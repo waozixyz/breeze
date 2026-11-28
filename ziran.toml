@@ -47,7 +47,7 @@ ref = "f15211470c1f0e256be93112780233904da3226a"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "0724d828113af5fba018c66103e6566ed733750e"
+ref = "04a6d240262896e596167ce1831bba91ed04bcf7"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
