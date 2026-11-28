@@ -539,6 +539,13 @@ def import_archive(archive, store, publishers_path=None):
 def receive_archive(store, publishers_path):
     if shlex.split(os.environ.get("SSH_ORIGINAL_COMMAND", "")) != ["inbe-packages", str(store)]:
         raise ValueError("upload key permits only publication to its configured package store")
+    # SSH uploads may enter as root while Mesh serves the store as its owner.
+    # Atomic writes are private files, so publish as that owner from the start.
+    if os.geteuid() == 0:
+        owner = store.stat()
+        os.setgroups([])
+        os.setgid(owner.st_gid)
+        os.setuid(owner.st_uid)
     with tempfile.TemporaryDirectory(prefix="inbe-receive-") as directory:
         archive = Path(directory) / "packages.tar"
         maximum = 7 * 64 * 1024 * 1024 + 1024 * 1024

@@ -6,7 +6,7 @@
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
-- Update the practice download server to accept the current signed packages.
+- Update the practice download server to accept the current signed packages and keep uploads readable by the server.
 
 ## [2.1.64] - 2026-11-28
 
