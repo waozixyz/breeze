@@ -6,7 +6,7 @@
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
-- Fix practice downloads at startup, keep package uploads readable by the server and reduce animation upload copies.
+- Fix startup downloads and browser builds, keep package uploads readable and reduce animation upload copies.
 
 ## [2.1.64] - 2026-11-28
 
