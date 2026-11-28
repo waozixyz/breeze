@@ -1,3 +1,4 @@
+#import "vec"
 #import "byte_text_linux"
 #import "text_buffer"
 #import "drawing_props"
@@ -99,8 +100,10 @@ Purple :: () -> Color {
 }
 
 test_habit_name_merge_import :: () {
-    source := make_root("habit-name-source")
-    dest := make_root("habit-name-dest")
+    source_text := TextCopy(make_root("habit-name-source"))
+    source := TextView(source_text)
+    dest_text := TextCopy(make_root("habit-name-dest"))
+    dest := TextView(dest_text)
     archive: TextBuffer
     append(*archive, source)
     append(*archive, "/export.zip")
@@ -145,8 +148,10 @@ test_habit_name_merge_import :: () {
 }
 
 test_import_conflict_prefers_data :: () {
-    source := make_root("conflict-source")
-    dest := make_root("conflict-dest")
+    source_text := TextCopy(make_root("conflict-source"))
+    source := TextView(source_text)
+    dest_text := TextCopy(make_root("conflict-dest"))
+    dest := TextView(dest_text)
     archive: TextBuffer
     append(*archive, source)
     append(*archive, "/conflict-export.zip")
@@ -449,9 +454,12 @@ assert_multi_habits_imported :: (root: string, want_speed: s32, expect_settings:
 }
 
 test_import_modes :: () {
-    source := make_root("multi-source")
-    dest_data := make_root("multi-dest-data")
-    dest_settings := make_root("multi-dest-settings")
+    source_text := TextCopy(make_root("multi-source"))
+    source := TextView(source_text)
+    dest_data_text := TextCopy(make_root("multi-dest-data"))
+    dest_data := TextView(dest_data_text)
+    dest_settings_text := TextCopy(make_root("multi-dest-settings"))
+    dest_settings := TextView(dest_settings_text)
     archive: TextBuffer
     append(*archive, source)
     append(*archive, "/multi-export.zip")
@@ -1113,7 +1121,8 @@ test_habit_wallet :: () {
     bought := read_db_text("SELECT id FROM habit_coins WHERE kind=1")
     coin_id: [64]u8
     unused AppCopyText(bought, coin_id[:])
-    reward_json := synced_changes("habit_reward", TextUntilNul(movie[:]), "habit_rewards", buffer[:])
+    reward_json_text := TextCopy(synced_changes("habit_reward", TextUntilNul(movie[:]), "habit_rewards", buffer[:]))
+    reward_json := TextView(reward_json_text)
     check_true("a reward's record has its name, price and symbol",
         contains(reward_json, "\"name\":\"Movie night\"") && contains(reward_json, "\"price\":5") &&
         contains(reward_json, "\"icon\":39"))
@@ -1129,12 +1138,14 @@ test_habit_wallet :: () {
     check_true("apply an older copy", storage_apply_sync_habit_rewards_json(TextUntilNul(older[:])) != 0)
     check_true("its price changes and its symbol stays",
         storage_habit_rewards_load(rewards[:]) == 1 && rewards[0].price == 7 && rewards[0].icon == film)
-    coin_json := synced_changes("habit_coin", TextUntilNul(coin_id[:]), "habit_coins", buffer[:])
+    coin_json_text := TextCopy(synced_changes("habit_coin", TextUntilNul(coin_id[:]), "habit_coins", buffer[:]))
+    coin_json := TextView(coin_json_text)
     exec_db_sql("DELETE FROM habit_coins WHERE kind=1;")
     check_int("without the purchase", cast(s32)storage_habit_wallet_halves(), 18)
     check_true("apply the purchase", storage_apply_sync_habit_coins_json(coin_json) != 0)
     check_int("the purchase arrives", cast(s32)storage_habit_wallet_halves(), 8)
-    habit_json := synced_changes("habit", "walk", "habits", buffer[:])
+    habit_json_text := TextCopy(synced_changes("habit", "walk", "habits", buffer[:]))
+    habit_json := TextView(habit_json_text)
     check_true("a habit's record has its coin fields",
         contains(habit_json, "\"difficulty\":2") && contains(habit_json, "\"coins_from\":20261001"))
     exec_db_sql("UPDATE habits SET coins_from=20261010,difficulty=0 WHERE id='walk';")
@@ -1210,7 +1221,8 @@ test_habit_daily_reward :: () {
     check_int("the balance holds every reward", cast(s32)storage_habit_wallet_halves(), 24)
     // Another device receives the records.
     buffer: [8192]u8
-    coin_json := synced_changes("habit_coin", "daily:20261016", "habit_coins", buffer[:])
+    coin_json_text := TextCopy(synced_changes("habit_coin", "daily:20261016", "habit_coins", buffer[:]))
+    coin_json := TextView(coin_json_text)
     check_true("the record has its kind and coins",
         contains(coin_json, "\"kind\":3") && contains(coin_json, "\"coins\":3"))
     exec_db_sql("DELETE FROM habit_coins WHERE id='daily:20261016';")
@@ -1282,7 +1294,8 @@ test_reward_catalog :: () {
 
 #program_export
 Check :: () -> s32 {
-    root := data_root()
+    root_text := TextCopy(data_root())
+    root := TextView(root_text)
     suffix := "/build/storage-habits-zi-test/data"
     if root.count < suffix.count || root[root.count - suffix.count:] != suffix {
         return 100
@@ -1429,6 +1442,7 @@ test_habit_shop_order_and_borrow_sync :: () {
         storage_apply_decrypted_record(collection, "habit_shop_borrow_limit", newest) != 0 &&
         storage_get_setting_int("habit_shop_borrow_limit", 0) == 250)
     exec_db_sql("UPDATE settings SET value='300' WHERE key='habit_shop_borrow_limit';")
+    SettingsCacheClear()
     check_true("a pending local edit wins a timestamp tie",
         storage_apply_decrypted_record(collection, "habit_shop_borrow_limit", newest) != 0 &&
         storage_get_setting_int("habit_shop_borrow_limit", 0) == 300)
@@ -1453,7 +1467,8 @@ test_habit_shop_order_and_borrow_sync :: () {
 }
 
 test_zero_target_and_custom_coins :: () {
-    root := make_root("habit-custom-coins")
+    root_text := TextCopy(make_root("habit-custom-coins"))
+    root := TextView(root_text)
     check_true("init custom coins db", storage_init(root) != 0)
     storage_close()
     raw_exec(root, "INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,counter_target,sort_order,deleted_at,custom_coins,coin_halves,coins_from,updated_at) VALUES('avoid',(SELECT id FROM users LIMIT 1),'Avoid',1,2,3,0,0,1,0,0,0,1,-4,20261001,1);INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES('avoid',20261001,1,0,0,1),('avoid',20261002,1,3,0,1),('avoid',20261003,1,1,0,1),('avoid',20261004,0,0,0,1);")
@@ -1484,7 +1499,8 @@ test_zero_target_and_custom_coins :: () {
     habits_save(*habits_a)
     check_int("negative coins apply per occurrence today", cast(s32)storage_habit_wallet_halves(), -20)
     buffer: [8192]u8
-    json := synced_changes("habit", "avoid", "habits", buffer[:])
+    json_text := TextCopy(synced_changes("habit", "avoid", "habits", buffer[:]))
+    json := TextView(json_text)
     check_true("sync carries zero targets and custom signed coins",
         contains(json, "\"counter_target\":0") && contains(json, "\"custom_coins\":1") &&
         contains(json, "\"coin_halves\":-2"))
@@ -1496,7 +1512,8 @@ test_zero_target_and_custom_coins :: () {
     check_true("keep a deleted habit's negative coins", storage_habit_coins_keep("avoid", 100) != 0)
     check_int("deletion preserves penalties", read_db_count(
         "SELECT COUNT(*) FROM habit_coins WHERE reward_id='' AND kind=2 AND coins=-10"), 1)
-    coin_json := synced_changes("habit_coin", "kept:avoid", "habit_coins", buffer[:])
+    coin_json_text := TextCopy(synced_changes("habit_coin", "kept:avoid", "habit_coins", buffer[:]))
+    coin_json := TextView(coin_json_text)
     exec_db_sql("DELETE FROM habit_coins WHERE id='kept:avoid';")
     check_true("sync kept negative coins", storage_apply_sync_habit_coins_json(coin_json) != 0)
     check_int("kept penalties stay negative after sync", read_db_count(
@@ -1512,7 +1529,8 @@ test_zero_target_and_custom_coins :: () {
     check_true("export custom coins", storage_export_zip(TextFromCString(*archive.bytes[0])) != 0)
     habits_free(*habits_a)
     storage_close()
-    destination := make_root("habit-custom-coins-import")
+    destination_text := TextCopy(make_root("habit-custom-coins-import"))
+    destination := TextView(destination_text)
     check_true("open custom coins import db", storage_init(destination) != 0)
     check_true("import custom coins", storage_import_zip(TextFromCString(*archive.bytes[0])) != 0)
     habits_a = Habits.{}

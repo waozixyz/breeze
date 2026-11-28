@@ -9,12 +9,12 @@ main :: () -> s32 {
     ids: [6]string = .["bruce_foundation_touch", "bruce_full_body_current",
     "bruce_elevator_trance", "bruce_spin_loosening", "bruce_rope_exit", "bruce_roll_out_exit"]
     paths: [6]string = .[
-    "../../modules/practices/astral_projection/sessions/bruce_foundation_touch.json",
-    "../../modules/practices/astral_projection/sessions/bruce_full_body_current.json",
-    "../../modules/practices/astral_projection/sessions/bruce_elevator_trance.json",
-    "../../modules/practices/astral_projection/sessions/bruce_spin_loosening.json",
-    "../../modules/practices/astral_projection/sessions/bruce_rope_exit.json",
-    "../../modules/practices/astral_projection/sessions/bruce_roll_out_exit.json"]
+    "build/packages/practices/astral_projection/sessions/bruce_foundation_touch.json",
+    "build/packages/practices/astral_projection/sessions/bruce_full_body_current.json",
+    "build/packages/practices/astral_projection/sessions/bruce_elevator_trance.json",
+    "build/packages/practices/astral_projection/sessions/bruce_spin_loosening.json",
+    "build/packages/practices/astral_projection/sessions/bruce_rope_exit.json",
+    "build/packages/practices/astral_projection/sessions/bruce_roll_out_exit.json"]
     boundaries: s32
     rig := WorkoutRig()
     for exercise: cast(s32)0..5 {

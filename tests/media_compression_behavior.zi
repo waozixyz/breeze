@@ -127,12 +127,14 @@ CompressionUploads :: (node: string, capture: string) -> string {
 
 #program_export
 Check :: () -> s32 {
-    test_root := data_root()
+    test_root_text := TextCopy(data_root())
+    test_root := TextView(test_root_text)
     suffix: string = "/build/media-compression-zi-test/data"
     if test_root.count < suffix.count || test_root[test_root.count - suffix.count:] != suffix { return 100 }
     guard := support_begin(test_root)
     if guard != 0 { return guard }
-    root := make_root("first")
+    root_text := TextCopy(make_root("first"))
+    root := TextView(root_text)
     check_true("open synthetic account", storage_init(root) != 0)
     CompressionAccount()
     fixture_path := PackageText(test_root[:test_root.count - 5], "/input.png")

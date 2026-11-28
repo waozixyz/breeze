@@ -23,7 +23,7 @@ liboqs-crypto-test: $(ZIRAN_BIN) $(LIBOQS_A)
 	@echo "Inbe liboqs: ML-DSA-44 and ML-KEM-768 checks passed"
 
 .PHONY: sync-account-zi-test
-sync-account-zi-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A)
+sync-account-zi-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A) $(AUDIO_MP3_A) $(AUDIO_VORBIS_LIBS) $(AUDIO_OPUS_A)
 	@env -u DISPLAY -u WAYLAND_DISPLAY \
 		sh tests/sync_account_zi_test.sh $(ZIRAN_BUILD_DIR)/bin/ziran $(LIBOQS_A)
 
@@ -43,6 +43,11 @@ storage-habits-zi-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A)
 storage-crash-zi-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A)
 	@env -u DISPLAY -u WAYLAND_DISPLAY \
 		sh tests/storage_crash_zi_test.sh $(ZIRAN_BUILD_DIR)/bin/ziran $(LIBOQS_A)
+
+.PHONY: diary-blob-crypto-zi-test
+diary-blob-crypto-zi-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A)
+	@env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
+		sh tests/diary_blob_crypto_zi_test.sh $(ZIRAN_BUILD_DIR)/bin/ziran $(LIBOQS_A)
 
 .PHONY: achievements-test achievement-catalog-test
 achievements-test: build-laws $(ZI2C_BIN) $(ZIRAN_BUILD_DIR)/libziran.a $(SQLITE_SRC) $(LIBOQS_A)

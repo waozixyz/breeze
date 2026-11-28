@@ -13,12 +13,15 @@ from practice_content import NAMES, bundle_assets
 from practice_media import media_path, packaged_path
 from tai_chi_preview import preview_course
 
-EMBEDDED_PACKAGE_LIMIT = 128 * 1024 * 1024
-
 def assets(data):
     return bundle_assets(data)
 
-root = bundle_assets((ROOT / 'build/inbe.zx').read_bytes(), maximum=EMBEDDED_PACKAGE_LIMIT)
+def embedded_assets(data):
+    # Inspect the complete locally built artifact. Downloaded practice packs
+    # below retain their separate resource-parser size limit.
+    return bundle_assets(data, maximum=len(data))
+
+root = embedded_assets((ROOT / 'build/inbe.zx').read_bytes())
 for name in ('apps', 'diary', 'lists', 'habits', 'practices', 'leaderboard'):
     path = 'assets/apps/icons/' + name + '.png'
     assert root[path] == (ROOT / path).read_bytes(), f'missing or stale launcher icon: {name}'
@@ -36,7 +39,7 @@ assert set(name for name in root if name.startswith('cells/')) == {
     'cells/lists.zx', 'cells/diary.zx', 'cells/leaderboard.zx'}
 # This built-in app includes offline course voices. Individual download packs
 # below still use the resource parser's separate, smaller size limit.
-practices = bundle_assets(root['cells/practices.zx'], maximum=EMBEDDED_PACKAGE_LIMIT)
+practices = embedded_assets(root['cells/practices.zx'])
 assert not any(name.startswith('assets/practices/ui/') for name in practices), 'unused practice tab art'
 assert root['cells/practices.zx'] == (ROOT / 'build/apps/practices.zx').read_bytes(), 'stale embedded Practices'
 preview_prefix = 'assets/practices/taichi-preview/'
@@ -80,11 +83,19 @@ source = '\n'.join(path.read_text(errors='replace') for path in (ROOT / 'src').r
                    if path.suffix in {'.zi', '.ts', '.tsx'})
 paths = set(re.findall(r'"((?:assets/)?(?:practices|pet)/[^"\n]+\.(?:png|jpg|jpeg|webp))"', source))
 assert paths
+# The short Workout banner names select a painted scene without a flattened
+# image. Check the exact layer resources used by that scene instead.
+scene_source = (ROOT / 'src/screens/practice_banner_scene.zi').read_text()
+scenes = {name: (landscape, character) for name, landscape, character in re.findall(
+    r'if asset == "([^"]+)" \{\s*return \.\{landscape = "([^"]+)",\s*character = "([^"]+)"',
+    scene_source)}
 for path in paths:
     path = path if path.startswith('assets/') else 'assets/' + path
-    assert path in combined, f'image is absent from package: {path}'
-    original = path.replace(preview_prefix, 'assets/practices/taichi/', 1)
-    assert combined[path] == media_path(original).read_bytes(), path
+    required = (path,) if path in combined else scenes.get(path, (path,))
+    for resource in required:
+        assert resource in combined, f'image is absent from package: {resource}'
+        original = resource.replace(preview_prefix, 'assets/practices/taichi/', 1)
+        assert combined[resource] == media_path(original).read_bytes(), resource
 for path in ('icons/ui.webp', 'icons/pfp.webp'):
     assert root[path] == (ROOT / 'build/packages/kryon' / path).read_bytes()
 for file in (ROOT / 'locales').glob('*.txt'):
@@ -99,12 +110,18 @@ for name in root:
         'test-background', 'source-icon', 'readme-', 'badge-', '-prompt.')), \
         f'development artwork shipped: {name}'
 assert not any(name.endswith('/banner.png') for name in practices)
-# Practice pictures ship only in their packs, apart from every practice's
-# banners: Practice's tabs show each practice before it is downloaded.
-banner = re.compile(r'assets/practices/[a-z_]+/banner-(?:light|dark|(?:short-)?(?:landscape|character))\.webp')
-assert not any(name.endswith(('.png', '.webp')) and name != preview_outline and not banner.fullmatch(name)
+# Banners and the lesson gallery show practices before their packs download.
+banner = re.compile(r'assets/practices/[a-z_]+/banner-(?:light|dark|(?:short-)?(?:landscape|character)(?:-dark)?)\.webp')
+gallery_prefix = 'assets/practices/shared/tai-chi-gallery/thumbnails/'
+gallery_source = (ROOT / 'apps/practice/src/native/course_view.zi').read_text()
+gallery = set(re.findall(r'"(' + re.escape(gallery_prefix) + r'[^"/]+\.webp)"', gallery_source))
+assert gallery
+assert {name for name in practices if name.startswith(gallery_prefix)} == gallery
+for name in gallery:
+    assert practices[name] == media_path(name).read_bytes(), name
+assert not any(name.endswith(('.png', '.webp')) and name != preview_outline and name not in gallery and not banner.fullmatch(name)
                for name in practices), \
-    [name for name in practices if name.endswith(('.png', '.webp')) and name != preview_outline and not banner.fullmatch(name)]
+    [name for name in practices if name.endswith(('.png', '.webp')) and name != preview_outline and name not in gallery and not banner.fullmatch(name)]
 for name in NAMES:
     for theme in ('light', 'dark'):
         path = f'assets/practices/{name}/banner-{theme}.webp'
@@ -129,9 +146,15 @@ sun_voices = [pack for pack in catalog['packs']
               if pack['practice'] == 'sunsalutation' and pack['language']]
 assert any(pack['language'] == 'en' and not pack.get('voice') for pack in sun_voices)
 assert any(pack['language'] == 'en' and pack.get('voice') == 'male' for pack in sun_voices)
-for pack in sun_voices:
+default_voices = [pack for pack in catalog['packs']
+                  if pack['practice'] in ('sunsalutation', 'astral_projection', 'workout')
+                  and pack['language']]
+for practice in ('astral_projection', 'workout'):
+    assert any(pack['practice'] == practice and pack['language'] == 'en'
+               and not pack.get('voice') for pack in default_voices), practice
+for pack in default_voices:
     assert not pack.get('product'), pack
-    filename = 'sunsalutation.' + pack['language']
+    filename = pack['practice'] + '.' + pack['language']
     if pack.get('voice'):
         filename += '.' + pack['voice']
     path = 'assets/practices/default/' + filename + '.zx'
@@ -152,5 +175,8 @@ with (ROOT / 'build/obj/inbe_embedded_assets.c').open('rb') as native_source:
     native_source.seek(-4096, 2)
     native = native_source.read().decode('ascii')
 entries = set(re.findall(r'\{(?:\(uint8_t \*\))?"([^"\n]+)"', native))
-assert entries == {'assets/app/icon.webp', 'apps/publishers.json', 'inbe.zx', 'apps.zx'}, entries
+bootstrap = {'assets/app/icon.webp', 'apps/publishers.json', 'inbe.zx', 'apps.zx'}
+bootstrap.update('assets/' + name + '/sidebar.shape'
+                 for name in ('diary', 'habits', 'leaderboard', 'lists', 'lumi', 'practices'))
+assert entries == bootstrap, entries
 print(f'Package assets: {len(root)} root resources, {len(practices)} Practice resources; exact image/font/locale ownership passed')

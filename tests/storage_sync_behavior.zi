@@ -1,3 +1,4 @@
+#import "vec"
 #import "number_text"
 #import "byte_text_linux"
 #import "drawing_props"
@@ -728,8 +729,10 @@ test_updated_device_downloads_before_sending :: () {
 // A habit an older version received without some settings gets them from
 // the account's record during the download, even where it looks newer.
 test_updated_device_fills_missing_settings :: () {
-    first := make_root("sync-fill-a")
-    second := make_root("sync-fill-b")
+    first_text := TextCopy(make_root("sync-fill-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-fill-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     source: Habits
@@ -771,8 +774,10 @@ test_updated_device_fills_missing_settings :: () {
 // added, go back out with it under this version's own changes, so an older
 // version never removes them for the account's other devices.
 test_unknown_record_fields_go_back_out :: () {
-    first := make_root("sync-fields-a")
-    second := make_root("sync-fields-b")
+    first_text := TextCopy(make_root("sync-fields-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-fields-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     habits_a = Habits.{}
@@ -805,8 +810,10 @@ test_unknown_record_fields_go_back_out :: () {
 
 // Device A's records applied on device B come out as the same habits.
 test_records_round_trip_between_devices :: () {
-    first := make_root("sync-device-a")
-    second := make_root("sync-device-b")
+    first_text := TextCopy(make_root("sync-device-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-device-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     habits_a = Habits.{}
@@ -869,8 +876,10 @@ ship_to :: (from_root: string, to_root: string, version: s32) -> bool {
 }
 
 test_deletion_round_trip :: () {
-    first := make_root("sync-delete-a")
-    second := make_root("sync-delete-b")
+    first_text := TextCopy(make_root("sync-delete-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-delete-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     habits_a = Habits.{}
@@ -904,8 +913,10 @@ test_deletion_round_trip :: () {
 // A newer remote count replaces the local one, in both directions, and a
 // queued local edit at the same time is not overwritten.
 test_counter_counts_apply :: () {
-    first := make_root("sync-counter-a")
-    second := make_root("sync-counter-b")
+    first_text := TextCopy(make_root("sync-counter-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-counter-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     habits_a = Habits.{}
@@ -936,8 +947,10 @@ test_counter_counts_apply :: () {
 
 // A queued local edit wins over an equal-time remote copy of the same day.
 test_queued_edit_beats_equal_time_remote :: () {
-    first := make_root("sync-equal-a")
-    second := make_root("sync-equal-b")
+    first_text := TextCopy(make_root("sync-equal-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-equal-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     habits_a = Habits.{}
@@ -974,8 +987,10 @@ share_counter_habit :: (first: string, second: string) {
 }
 
 test_counter_enabled_follows_remote :: () {
-    first := make_root("sync-toggle-a")
-    second := make_root("sync-toggle-b")
+    first_text := TextCopy(make_root("sync-toggle-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-toggle-b"))
+    second := TextView(second_text)
     share_counter_habit(first, second)
     raw_exec(first, "UPDATE habits SET counter_enabled=1,updated_at=1781903000;DELETE FROM sync_outbox;INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) SELECT 'habit',id,0,1781903000 FROM habits;")
     raw_exec(second, "UPDATE habits SET counter_enabled=0,updated_at=1781902800;DELETE FROM sync_outbox;")
@@ -987,8 +1002,10 @@ test_counter_enabled_follows_remote :: () {
 }
 
 test_queued_counter_enabled_survives_equal_remote :: () {
-    first := make_root("sync-queued-toggle-a")
-    second := make_root("sync-queued-toggle-b")
+    first_text := TextCopy(make_root("sync-queued-toggle-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-queued-toggle-b"))
+    second := TextView(second_text)
     share_counter_habit(first, second)
     raw_exec(first, "UPDATE habits SET counter_enabled=0,updated_at=1781902800;DELETE FROM sync_outbox;INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) SELECT 'habit',id,0,1781902800 FROM habits;")
     raw_exec(second, "UPDATE habits SET counter_enabled=1,updated_at=1781902800;DELETE FROM sync_outbox;INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) SELECT 'habit',id,0,1781902800 FROM habits;")
@@ -1000,8 +1017,10 @@ test_queued_counter_enabled_survives_equal_remote :: () {
 }
 
 test_stale_habit_save_keeps_remote_habits :: () {
-    first := make_root("sync-stale-a")
-    second := make_root("sync-stale-b")
+    first_text := TextCopy(make_root("sync-stale-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-stale-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     habits_a = Habits.{}
@@ -1038,8 +1057,10 @@ test_stale_habit_save_keeps_remote_habits :: () {
 }
 
 test_duplicate_named_habits_merge :: () {
-    first := make_root("sync-merge-a")
-    second := make_root("sync-merge-b")
+    first_text := TextCopy(make_root("sync-merge-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-merge-b"))
+    second := TextView(second_text)
     check_true("init device a", storage_init(first) != 0)
     set_account()
     storage_close()
@@ -1062,8 +1083,10 @@ test_duplicate_named_habits_merge :: () {
 }
 
 test_session_last_write_wins :: () {
-    first := make_root("sync-session-a")
-    second := make_root("sync-session-b")
+    first_text := TextCopy(make_root("sync-session-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-session-b"))
+    second := TextView(second_text)
     session_sql: string = "INSERT INTO sessions(id,user_id,started_at,local_date,topic,activity,source,imported_at,rounds_hash,deleted_at,updated_at) VALUES('session-equal-time',(SELECT id FROM users LIMIT 1),1781902800,20260619,0,1,'local',1781902800,'111',0,1781902800);"
     check_true("init device a", storage_init(first) != 0)
     set_account()
@@ -1087,8 +1110,10 @@ test_session_last_write_wins :: () {
 }
 
 test_linked_session_delete_syncs :: () {
-    first := make_root("sync-linked-a")
-    second := make_root("sync-linked-b")
+    first_text := TextCopy(make_root("sync-linked-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-linked-b"))
+    second := TextView(second_text)
     rounds: [1]s32 = .[60]
     id: [44]u8
     today := habits_today_index()
@@ -1269,7 +1294,8 @@ test_apply_inside_an_outer_transaction :: () {
     remote_records("review-remote-clean", "INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,sort_order,deleted_at,updated_at) VALUES('clean-habit',(SELECT id FROM users LIMIT 1),'Clean Breath',12,34,56,0,0,1,3,0,1782290000);INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES('clean-habit',20260624,1,5,0,1782290000);INSERT INTO sessions(id,user_id,started_at,local_date,topic,activity,source,imported_at,rounds_hash,deleted_at,updated_at) VALUES('clean-session',(SELECT id FROM users LIMIT 1),1782290000,20260624,2,2,'sync-test',1782290000,'505',0,1782290000);INSERT INTO session_rounds(session_id,round_index,seconds) VALUES('clean-session',0,44);")
     clean := TextBuffer.{}
     append(*clean, TextFromCString(*remote_records_text.bytes[0]))
-    root := make_root("review-nested")
+    root_text := TextCopy(make_root("review-nested"))
+    root := TextView(root_text)
     check_true("init db", storage_init(root) != 0)
     set_account()
     check_true("begin outer transaction", exec_sql("BEGIN IMMEDIATE") != 0)
@@ -1283,7 +1309,8 @@ test_apply_inside_an_outer_transaction :: () {
 
     // A local habit with the same name but another id is replaced by the
     // remote one, keeping its days.
-    second := make_root("review-id-repair")
+    second_text := TextCopy(make_root("review-id-repair"))
+    second := TextView(second_text)
     check_true("init repair db", storage_init(second) != 0)
     set_account()
     storage_close()
@@ -1483,7 +1510,8 @@ test_review_no_changes_resolves_automatically :: () {
     append(*seed, LOCAL_SQL)
     append(*seed, "UPDATE sessions SET activity=3;INSERT INTO elist_lists VALUES('local-only-list',(SELECT id FROM users LIMIT 1),'Keep this list',0,0,1782300000);")
     unused local_device("review-no-changes-local", TextFromCString(*seed.bytes[0]), "DELETE FROM sync_outbox;")
-    snapshot := snapshot_response(55, "no-changes-receipt")
+    snapshot_text := TextCopy(snapshot_response(55, "no-changes-receipt"))
+    snapshot := TextView(snapshot_text)
     plan: *u8 = null
     check_true("no-op preview succeeds", storage_sync_review_plan_for_json(snapshot, 2, *plan) != 0)
     check_true("no-op preview and trigger agree", TextFromCString(plan) == LocaleText("review_unchanged") &&
@@ -1573,7 +1601,8 @@ TOMBSTONE_RECORDS :: "{\"collection\":\"private.inbe.v1.elist-items\",\"id\":\"g
 // Puts the content-free deletions before the remote device's records, as
 // the node sent them, so every record after them must still apply.
 add_tombstone_records :: () {
-    records := TextFromCString(*remote_records_text.bytes[0])
+    records_text := TextCopy(TextFromCString(*remote_records_text.bytes[0]))
+    records := TextView(records_text)
     combined: TextBuffer
     append(*combined, "[")
     append(*combined, TOMBSTONE_RECORDS)
@@ -1784,8 +1813,10 @@ bundled_app_record_fixture :: (collection: string, key_id: string, app_key: stri
 }
 
 test_bundled_app_record_identity :: () {
-    source := make_root("sync-cell-identity-source")
-    target := make_root("sync-cell-identity-target")
+    source_text := TextCopy(make_root("sync-cell-identity-source"))
+    source := TextView(source_text)
+    target_text := TextCopy(make_root("sync-cell-identity-target"))
+    target := TextView(target_text)
     outer := "cell.lumi.message.outer"
     inner := "cell.lumi.message.inner"
     check_true("init record identity source", storage_init(source) != 0)
@@ -1943,8 +1974,10 @@ test_lumi_collection_migration_rollback :: () {
 }
 
 test_legacy_cells_and_lumi_scope :: () {
-    first := make_root("sync-lumi-legacy-source")
-    second := make_root("sync-lumi-legacy-restore")
+    first_text := TextCopy(make_root("sync-lumi-legacy-source"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-lumi-legacy-restore"))
+    second := TextView(second_text)
     check_true("init old encrypted record source", storage_init(first) != 0)
     set_account()
     check_true("seed historical combined Lumi", BundledAppRecordWrite("cell.lumi.message.historical", "Historical chat"))
@@ -1993,8 +2026,10 @@ test_legacy_cells_and_lumi_scope :: () {
 }
 
 test_bundled_app_records_round_trip :: () {
-    first := make_root("sync-cells-a")
-    second := make_root("sync-cells-b")
+    first_text := TextCopy(make_root("sync-cells-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-cells-b"))
+    second := TextView(second_text)
     check_true("init app device a", storage_init(first) != 0)
     set_account()
     LumiStoreReset()
@@ -2102,8 +2137,10 @@ store_default_apps :: () {
 // account's apps. The owner's choices reach the account's other devices,
 // each app on its own, and an older record never undoes a newer choice.
 test_app_choices_sync_between_devices :: () {
-    first := make_root("sync-apps-a")
-    second := make_root("sync-apps-b")
+    first_text := TextCopy(make_root("sync-apps-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-apps-b"))
+    second := TextView(second_text)
     check_true("init apps device a", storage_init(first) != 0)
     set_account()
     store_default_apps()
@@ -2159,8 +2196,10 @@ app_order_received :: () -> s32 {
 // local order wins a tie, and a record this version can't read changes
 // nothing without stopping the sync.
 test_nested_app_records_sync_between_devices :: () {
-    first := make_root("sync-nested-a")
-    second := make_root("sync-nested-b")
+    first_text := TextCopy(make_root("sync-nested-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-nested-b"))
+    second := TextView(second_text)
     key := "nested.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.position"
     check_true("init nested app device a", storage_init(first) != 0)
     set_account()
@@ -2193,8 +2232,10 @@ test_nested_app_records_sync_between_devices :: () {
 }
 
 test_app_order_syncs_between_devices :: () {
-    first := make_root("sync-order-a")
-    second := make_root("sync-order-b")
+    first_text := TextCopy(make_root("sync-order-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-order-b"))
+    second := TextView(second_text)
     check_true("init order device a", storage_init(first) != 0)
     set_account()
     storage_set_setting_text(AppOrderKey, "lumi,diary,habits")
@@ -2261,8 +2302,10 @@ MediaTestHash :: () -> string {
 // which released versions skip as an unknown collection. A record of a kind
 // or shape this version cannot read changes nothing and never stops a sync.
 test_media_compression_sync_between_devices :: () {
-    first := make_root("sync-compression-a")
-    second := make_root("sync-compression-b")
+    first_text := TextCopy(make_root("sync-compression-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-compression-b"))
+    second := TextView(second_text)
     check_true("init compression device a", storage_init(first) != 0)
     set_account()
     check_int("compression starts at quality 35", MediaCompressionQuality(), 35)
@@ -2287,9 +2330,9 @@ test_media_compression_sync_between_devices :: () {
         ciphertext: [4096]u8
         check_true("compression settings use encrypted envelopes",
             storage_json_array_object_text(payload(), "$.encrypted_records", index,
-                "nonce", *nonce[0], 128) != 0 && nonce[0] != cast(u8)0 &&
+            "nonce", *nonce[0], 128) != 0 && nonce[0] != cast(u8)0 &&
             storage_json_array_object_text(payload(), "$.encrypted_records", index,
-                "ciphertext", *ciphertext[0], 4096) != 0 && ciphertext[0] != cast(u8)0)
+            "ciphertext", *ciphertext[0], 4096) != 0 && ciphertext[0] != cast(u8)0)
     }
     check_true("compression values stay encrypted",
         !contains(payload(), "\"value\":"))
@@ -2307,7 +2350,8 @@ test_media_compression_sync_between_devices :: () {
     storage_close()
     check_true("receipt survives reopening", storage_init(first) != 0 && MediaCompressionSeen())
     storage_close()
-    other := make_root("sync-compression-other")
+    other_text := TextCopy(make_root("sync-compression-other"))
+    other := TextView(other_text)
     check_true("open another account", storage_init(other) != 0)
     set_account()
     storage_set_setting_text("sync_public_id", "compression-other-account")
@@ -2317,8 +2361,10 @@ test_media_compression_sync_between_devices :: () {
 }
 
 test_media_records_sync_between_devices :: () {
-    first := make_root("sync-media-a")
-    second := make_root("sync-media-b")
+    first_text := TextCopy(make_root("sync-media-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-media-b"))
+    second := TextView(second_text)
     check_true("init media device a", storage_init(first) != 0)
     set_account()
     item_key := PackageText(MEDIA_RECORD_PREFIX, MediaTestHash())
@@ -2407,8 +2453,10 @@ entity_reply_record :: (collection: string, id: string, nonce: string, ciphertex
 // seals the same bytes as this version, both ways. A record of another kind,
 // or one that does not open, changes nothing and never stops a sync.
 test_entity_records_sync_between_devices :: () {
-    first := make_root("sync-entity-a")
-    second := make_root("sync-entity-b")
+    first_text := TextCopy(make_root("sync-entity-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("sync-entity-b"))
+    second := TextView(second_text)
     check_true("init entity device a", storage_init(first) != 0)
     set_account()
     storage_set_setting_text("sync_public_id", ENTITY_VECTOR_ACCOUNT)
@@ -2527,8 +2575,10 @@ test_entity_records_sync_between_devices :: () {
 // standalone Entity provider. New installations pull before uploading an
 // old/default campaign, and both devices retain every earned completion.
 test_shared_game_progress :: () {
-    first := make_root("game-progress-a")
-    second := make_root("game-progress-b")
+    first_text := TextCopy(make_root("game-progress-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("game-progress-b"))
+    second := TextView(second_text)
     check_true("open shared progress a", storage_init(first) != 0)
     set_account()
     storage_set_setting_text("sync_public_id", ENTITY_VECTOR_ACCOUNT)
@@ -2606,8 +2656,10 @@ test_node_media_sessions :: () {
 }
 
 test_practice_session_details :: () {
-    first := make_root("practice-details-a")
-    second := make_root("practice-details-b")
+    first_text := TextCopy(make_root("practice-details-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("practice-details-b"))
+    second := TextView(second_text)
     repetitions: s32 = 3
     id: [96]u8
     details := SessionDetails.{.version = SessionDetailsVersion,
@@ -2663,8 +2715,10 @@ test_practice_session_details :: () {
 }
 
 test_entity_level_service :: () {
-    first := make_root("entity-levels-a")
-    second := make_root("entity-levels-b")
+    first_text := TextCopy(make_root("entity-levels-a"))
+    first := TextView(first_text)
+    second_text := TextCopy(make_root("entity-levels-b"))
+    second := TextView(second_text)
     id := "0123456789abcdef0123456789abcdef"
     key := "entity.levels.0123456789abcdef0123456789abcdef"
     put := "{\"operation\":\"put\",\"kind\":\"levels\",\"schema\":\"entity.levels.v1\",\"id\":\"0123456789abcdef0123456789abcdef\",\"document\":{\"format\":\"shovey-levels-1\",\"title\":\"Kept garden\",\"edition\":\"classic\",\"levels\":[]}}"
@@ -2801,7 +2855,13 @@ Check :: (count: s32, arguments: **u8) -> s32 {
         }
         return ApplyDiaryFixture(arguments[2], arguments[3], arguments[4], arguments[5], cast(s32)version.value)
     }
-    guard := support_begin("/mnt/storage/Projects/waozixyz/apps/breeze/build/storage-sync-zi-test/")
+    root_text := TextCopy(data_root())
+    root := TextView(root_text)
+    suffix := "/build/storage-sync-zi-test/data"
+    if root.count < suffix.count || root[root.count - suffix.count:] != suffix {
+        return 100
+    }
+    guard := support_begin(root)
     if guard != 0 { return guard }
     test_storage_note_accounting()
     test_game_score_upgrade()

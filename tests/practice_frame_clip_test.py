@@ -19,7 +19,7 @@ start = source.index('    if cast(s32)BeginFrame(app.ui.session, Layout.KeyHash(
 end = source.index('    #if #defined(ANDROID_BUILD)', start)
 prelude = source[start:end]
 fixture = '''Pixels :: #import "pixmap";
-Box :: #import "kryon/box";
+#import "practice_frame_clip_ui"
 Layout :: #import "kryon/layout";
 #import "drawing_props"
 #import "geometry"
@@ -62,8 +62,7 @@ main :: () -> s32 {
             if !Pixels.PixmapScale(1.0, 1.0) ||
                 !Pixels.PixmapResumeInto(WIDTH, HEIGHT, pixels[:], true) { return 2 }
             BeginViewport(*app, viewport)
-            Box.Draw(session, Box.Props.{.bounds = viewport,
-                .fill = Color.{.r = 244, .g = 248, .b = 247, .a = 255}})
+            PaintBox(session, viewport, Color.{.r = 244, .g = 248, .b = 247, .a = 255})
             if step < 6 {
                 offset := cast(float32)step * 2.0
                 dock := Rectangle.{6.0, 56.0 + offset, 36.0, 8.0}
@@ -71,8 +70,7 @@ main :: () -> s32 {
                 if edge == 2 { dock = .{6.0 - offset, 8.0, 8.0, 56.0} }
                 if edge == 3 { dock = .{34.0 + offset, 8.0, 8.0, 56.0} }
                 // Widget paint and the raw sidebar fill inherit the frame clip.
-                Box.Draw(session, Box.Props.{.bounds = dock,
-                    .fill = Color.{.r = 240, .g = 40, .b = 30, .a = 255}})
+                PaintBox(session, dock, Color.{.r = 240, .g = 40, .b = 30, .a = 255})
                 PaintRoundedFill(session, -1, dock, 2.0, 4,
                     Color.{.r = 240, .g = 40, .b = 30, .a = 255})
             }
@@ -93,12 +91,23 @@ main :: () -> s32 {
 '''
 path = OUTPUT / "practice_frame_clip.zi"
 path.write_text(fixture)
+(OUTPUT / "practice_frame_clip_ui.tsx").write_text('''
+import { Box } from "kryon/tsx/box";
+import { Session } from "kryon/session";
+import { Rectangle } from "kryon/geometry";
+import { Color } from "kryon/drawing_props";
+
+export function PaintBox(session: Session, bounds: Rectangle, fill: Color): void {
+    <Box session={session} props={{bounds: bounds, fill: fill}} />;
+}
+''')
 env = {key: value for key, value in os.environ.items() if key not in (
     "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS", "SESSION_MANAGER")}
 env.update(HARMONY_DESKTOP_RECOVERY="0", YUE_DESKTOP_RECOVERY="0")
 generated = OUTPUT / "c"
 subprocess.run([str(compiler), "build", "--project", "--offline", "--target=c", "--define", "ANDROID_BUILD",
-                "--root", str(ROOT), "--prune-stale", "-o", str(generated), str(path)],
+                "--root", str(ROOT), "--module-path", str(OUTPUT),
+                "--prune-stale", "-o", str(generated), str(path)],
                cwd=ROOT, env=env, check=True)
 includes = [part for folder in sorted({p.parent for p in generated.rglob("*.h")} | {generated})
             for part in ("-iquote", str(folder))]

@@ -1,3 +1,4 @@
+#import "vec"
 #import "byte_text_linux"
 #import "drawing_props"
 #import "zip"
@@ -155,7 +156,8 @@ write_zip :: (path: string, first_name: string, first: *u8, first_size: s64,
 }
 
 test_previous_and_current_archive_entries :: () {
-    source := make_root("archive-source")
+    source_text := TextCopy(make_root("archive-source"))
+    source := TextView(source_text)
     write_source_database(source)
     database: TextBuffer
     append(*database, source)
@@ -167,7 +169,8 @@ test_previous_and_current_archive_entries :: () {
     labels: [2]string = .["current", "previous"]
     which: s32 = 0
     while which < 2 {
-        dest := make_root(join("archive-dest-", labels[which]))
+        dest_text := TextCopy(make_root(join("archive-dest-", labels[which])))
+        dest := TextView(dest_text)
         archive: TextBuffer
         append(*archive, source)
         append(*archive, "/")
@@ -175,7 +178,11 @@ test_previous_and_current_archive_entries :: () {
         append(*archive, ".zip")
         write_zip(TextFromCString(*archive.bytes[0]), names[which], bytes, cast(s64)size, "", null, 0)
         check_true("init import destination", storage_init(dest) != 0)
-        check_true(join("import ", join(labels[which], " archive entry")),
+        label: TextBuffer
+        append(*label, "import ")
+        append(*label, labels[which])
+        append(*label, " archive entry")
+        check_true(TextFromCString(*label.bytes[0]),
             storage_import_zip(TextFromCString(*archive.bytes[0])) != 0)
         storage_close()
         assert_imported_database(dest)
@@ -186,8 +193,10 @@ test_previous_and_current_archive_entries :: () {
 // Historical archives hold session text files rather than a database. They
 // import their sessions, and importing again adds nothing.
 test_legacy_file_session_zip :: () {
-    source := make_root("legacy-zip-source")
-    dest := make_root("legacy-zip-dest")
+    source_text := TextCopy(make_root("legacy-zip-source"))
+    source := TextView(source_text)
+    dest_text := TextCopy(make_root("legacy-zip-dest"))
+    dest := TextView(dest_text)
     archive: TextBuffer
     append(*archive, source)
     append(*archive, "/legacy.zip")
@@ -210,8 +219,10 @@ test_legacy_file_session_zip :: () {
 }
 
 test_checkin_backup_restore :: () {
-    source := make_root("checkin-backup")
-    target := make_root("checkin-restored")
+    source_text := TextCopy(make_root("checkin-backup"))
+    source := TextView(source_text)
+    target_text := TextCopy(make_root("checkin-restored"))
+    target := TextView(target_text)
     archive: TextBuffer
     append(*archive, source)
     append(*archive, "/backup.zip")
@@ -345,8 +356,10 @@ write_tickmate_database :: (path: string) {
 }
 
 test_tickmate_import :: () {
-    source := make_root("tickmate-source")
-    dest := make_root("tickmate-dest")
+    source_text := TextCopy(make_root("tickmate-source"))
+    source := TextView(source_text)
+    dest_text := TextCopy(make_root("tickmate-dest"))
+    dest := TextView(dest_text)
     database: TextBuffer
     append(*database, source)
     append(*database, "/tickmate.db")
@@ -373,8 +386,10 @@ test_tickmate_import :: () {
 }
 
 test_tickmate_reimport_recovers_counts :: () {
-    source := make_root("tickmate-reimport-source")
-    dest := make_root("tickmate-reimport-dest")
+    source_text := TextCopy(make_root("tickmate-reimport-source"))
+    source := TextView(source_text)
+    dest_text := TextCopy(make_root("tickmate-reimport-dest"))
+    dest := TextView(dest_text)
     database: TextBuffer
     append(*database, source)
     append(*database, "/tickmate.db")

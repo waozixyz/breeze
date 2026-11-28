@@ -269,10 +269,12 @@ Check :: () -> s32 {
     // Habit saving calls data_init, which opens storage at the data root.
     // Never let that be a real data directory, and do it now so it cannot
     // replace a test's storage part way through.
-    root := data_root()
-    prefix: string = "/tmp/inbe-storage-import-zi-test/"
-    if root.count < prefix.count || TextFromBytes(BytesFromPointer(pointer_of(root), cast(u64)prefix.count)) != prefix {
-        return 100
+    {
+        root := data_root()
+        prefix: string = "/tmp/inbe-storage-import-zi-test/"
+        if root.count < prefix.count || TextFromBytes(BytesFromPointer(pointer_of(root), cast(u64)prefix.count)) != prefix {
+            return 100
+        }
     }
     data_init()
     storage_close()

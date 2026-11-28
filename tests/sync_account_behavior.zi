@@ -30,22 +30,23 @@ TestThreadCreate :: (thread: *u64, attributes: *void, function: WorkerFunction,
 TestThreadJoin :: (thread: u64, result: **void) -> s32 #foreign c "pthread_join";
 
 // The first cancellation must still observe the former account and owner.
-// The linker wraps the app's effect boundary; the real SQLite operations run.
+// Observe Android's host effect boundary; the real SQLite operations run.
 push_cancel_armed: bool;
 push_cancel_observed: bool;
 push_previous_account: [65]u8;
 push_previous_owner: [65]u8;
 
-#program_export "__wrap_PushSyncAccount"
-ObservePushAccount :: (scope: string) {
-    if !push_cancel_armed { return }
+#program_export "push_host_sync_scope"
+ObservePushAccount :: (scope: *u8) -> bool {
+    if !push_cancel_armed { return true }
     push_cancel_armed = false
     push_cancel_observed = true
-    check_true("account transition revokes push", scope.count == 0)
+    check_true("account transition revokes push", TextFromCString(scope).count == 0)
     check_true("push revoked before account publication",
         storage_get_setting_text("sync_public_id") == TextFromCString(*push_previous_account[0]))
     check_true("push revoked before owner publication",
         storage_sync_data_owner_public_id() == TextFromCString(*push_previous_owner[0]))
+    return true
 }
 
 arm_push_cancel :: () {
@@ -331,7 +332,7 @@ test_legacy_connected :: () {
     account: AccountKeys
     prepare_account(root, *values, *account)
     storage_set_setting_text("sync_server_url", "https://api.waozi.xyz")
-    exec_db_sql(join(join("INSERT OR REPLACE INTO meta(key,value) VALUES('sync_last_server_version','6638');", "INSERT OR REPLACE INTO meta(key,value) VALUES('sync_full_upload_done','1');"), "DELETE FROM settings WHERE key IN ('sync_server_connected','sync_enabled');"))
+    exec_db_sql("INSERT OR REPLACE INTO meta(key,value) VALUES('sync_last_server_version','6638');INSERT OR REPLACE INTO meta(key,value) VALUES('sync_full_upload_done','1');DELETE FROM settings WHERE key IN ('sync_server_connected','sync_enabled');")
     storage_close()
     check_true("reopen legacy storage", storage_init(root) != 0)
     check_true("legacy connected flag migrated", storage_get_setting_int("sync_enabled", 0) == 1)
@@ -363,7 +364,7 @@ test_disconnected_queue :: () {
     prepare_account(root, *values, *account)
     storage_set_setting_text("sync_server_url", "https://api.waozi.xyz")
     storage_set_sync_enabled(0)
-    exec_db_sql(join("INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) ", "VALUES('session','queued-local-session',0,strftime('%s','now'));"))
+    exec_db_sql("INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) VALUES('session','queued-local-session',0,strftime('%s','now'));")
     check_true("disconnected server helper", storage_sync_enabled() == 0)
     check_true("status loads", storage_sync_status(*status) != 0)
     check_true("status has account", status.has_account != 0)
@@ -386,11 +387,11 @@ test_disconnected_queue :: () {
     check_true("queue survives restart", storage_sync_status(*status) != 0 && status.queued_changes == 1)
     storage_set_sync_enabled(0)
     check_true("disconnect clears retry", storage_get_setting_int("sync_retry_attempt", -1) == 0)
-    exec_db_sql(join(join("DELETE FROM settings WHERE key='sync_enabled';", "INSERT OR REPLACE INTO settings(user_id,key,value,updated_at) "), "SELECT id,'sync_server_connected','0',strftime('%s','now') FROM users LIMIT 1;"))
+    exec_db_sql("DELETE FROM settings WHERE key='sync_enabled';INSERT OR REPLACE INTO settings(user_id,key,value,updated_at) SELECT id,'sync_server_connected','0',strftime('%s','now') FROM users LIMIT 1;")
     storage_close()
     check_true("open 1.9.19 disconnected account", storage_init(root) != 0)
     check_true("migration preserves explicit disconnect", storage_sync_enabled() == 0)
-    exec_db_sql(join("DELETE FROM settings WHERE key='sync_enabled';", "UPDATE settings SET value='1' WHERE key='sync_server_connected';"))
+    exec_db_sql("DELETE FROM settings WHERE key='sync_enabled';UPDATE settings SET value='1' WHERE key='sync_server_connected';")
     storage_close()
     check_true("open 1.9.19 connected account", storage_init(root) != 0)
     check_true("migration preserves enabled account", storage_sync_enabled() != 0)
@@ -409,7 +410,7 @@ test_backfill :: () {
     check_true("init backfill storage", storage_init(root) != 0)
     check_true("save existing local session",
         storage_save_session_at_for_activity(20260621, 8, 15, 0, *rounds[0], 3, 0, 1, null, 0) != 0)
-    exec_db_sql(join(join(join(join(join(join(join(join(join("INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,", "sync_mode,sync_activity,counter_enabled,sort_order,deleted_at,updated_at) "), "VALUES('habit-local',(SELECT id FROM users LIMIT 1),'Existing Local Habit',"), "64,128,192,1,1,1,0,0,strftime('%s','now'));"), "INSERT INTO habit_days(habit_id,local_date,completed,count,updated_at) "), "VALUES('habit-local',20260621,1,5,strftime('%s','now'));"), "INSERT OR REPLACE INTO meta(key,value) VALUES('sync_last_server_version','44');"), "INSERT OR REPLACE INTO meta(key,value) VALUES('sync_full_upload_done','1');"), "INSERT OR REPLACE INTO meta(key,value) VALUES('sync_backfill_v2_done','1');"), "DELETE FROM sync_outbox;"))
+    exec_db_sql("INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,sort_order,deleted_at,updated_at) VALUES('habit-local',(SELECT id FROM users LIMIT 1),'Existing Local Habit',64,128,192,1,1,1,0,0,strftime('%s','now'));INSERT INTO habit_days(habit_id,local_date,completed,count,updated_at) VALUES('habit-local',20260621,1,5,strftime('%s','now'));INSERT OR REPLACE INTO meta(key,value) VALUES('sync_last_server_version','44');INSERT OR REPLACE INTO meta(key,value) VALUES('sync_full_upload_done','1');INSERT OR REPLACE INTO meta(key,value) VALUES('sync_backfill_v2_done','1');DELETE FROM sync_outbox;")
     check_true("import account resets sync state", import_key_and_save(*account, *key_path[0],
         SyncAccountLocalDataChoice.SYNC_ACCOUNT_LOCAL_DATA_ASK) ==
         SyncAccountSaveResult.SYNC_ACCOUNT_SAVE_OK)
@@ -467,7 +468,7 @@ test_account_switch :: () {
     write_key_file(*key_path_one[0], *one, TextFromCString(*one.public_id[0]))
     write_key_file(*key_path_two[0], *two, TextFromCString(*two.public_id[0]))
     check_true("init account switch storage", storage_init(root) != 0)
-    exec_db_sql(join(join(join(join(join("INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,", "sync_mode,sync_activity,counter_enabled,sort_order,deleted_at,updated_at) "), "VALUES('habit-switch',(SELECT id FROM users LIMIT 1),'Switch Habit',"), "64,128,192,1,1,1,0,0,strftime('%s','now'));"), "INSERT INTO habit_days(habit_id,local_date,completed,count,updated_at) "), "VALUES('habit-switch',20260622,1,3,strftime('%s','now'));"))
+    exec_db_sql("INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,sort_order,deleted_at,updated_at) VALUES('habit-switch',(SELECT id FROM users LIMIT 1),'Switch Habit',64,128,192,1,1,1,0,0,strftime('%s','now'));INSERT INTO habit_days(habit_id,local_date,completed,count,updated_at) VALUES('habit-switch',20260622,1,3,strftime('%s','now'));")
     ask := SyncAccountLocalDataChoice.SYNC_ACCOUNT_LOCAL_DATA_ASK
     check_true("first account binds data", import_key_and_save(*account, *key_path_one[0], ask) ==
         SyncAccountSaveResult.SYNC_ACCOUNT_SAVE_OK)
@@ -482,7 +483,7 @@ test_account_switch :: () {
     check_true("blocked switch keeps local data", storage_has_local_syncable_data() != 0)
     check_true("second account can clear local data",
         import_key_and_save(*account, *key_path_two[0],
-            SyncAccountLocalDataChoice.SYNC_ACCOUNT_LOCAL_DATA_REPLACE) ==
+        SyncAccountLocalDataChoice.SYNC_ACCOUNT_LOCAL_DATA_REPLACE) ==
         SyncAccountSaveResult.SYNC_ACCOUNT_SAVE_OK)
     check_true("new account stored", sync_account_load(*loaded) != 0)
     check_true("new account public id",
@@ -559,8 +560,12 @@ test_public_id_display_groups :: () {
 
 #program_export
 Check :: () -> s32 {
-    ObservePushAccount("")
+    unused ObservePushAccount(cstr(""))
     // Never run against a real data directory.
+    root := DataEnvironment("APP_DATA_ROOT")
+    if root == null || !AppCopyText(TextFromCString(root), g_data_root[:]) {
+        return 100
+    }
     guard := support_begin("work/sync-account-zi-test/")
     if guard != 0 { return guard }
     test_push_account_revocation()

@@ -865,6 +865,7 @@ CheckPracticeRecoveryDecision :: () {
     draft.rounds[1] = 35
     buffer: [1024]u8
     check_true("encode unfinished rounds", PracticeDraftEncode(draft, buffer[:]))
+    loaded_buffer: [1024]u8
     json := AppTextFromCString(*buffer[0], 1024)
     parsed: PracticeRecoveryDraft
     check_true("parse a checkpoint", PracticeDraftParse(json, *parsed))
@@ -874,18 +875,18 @@ CheckPracticeRecoveryDecision :: () {
     check_int("write draft for Discard", storage_practice_draft_save(json), 1)
     check_true("Discard succeeds", PracticeDraftDecide(false))
     check_int("Discard stores no session", storage_session_count(), before)
-    check_true("Discard removes draft", storage_practice_draft_load(buffer[:]) == 0)
+    check_true("Discard removes draft", storage_practice_draft_load(loaded_buffer[:]) == 0)
     check_int("write draft for Save", storage_practice_draft_save(json), 1)
     unused exec_sql("CREATE TEMP TRIGGER fail_practice_recovery BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT, 'test failure'); END")
     check_true("failed Save reports failure", !PracticeDraftDecide(true))
-    check_true("failed Save retains draft", storage_practice_draft_load(buffer[:]) > 0)
+    check_true("failed Save retains draft", storage_practice_draft_load(loaded_buffer[:]) > 0)
     check_int("failed Save stores no session", storage_session_count(), before)
     unused exec_sql("DROP TRIGGER fail_practice_recovery")
     check_true("Save succeeds", PracticeDraftDecide(true))
     check_int("Save adds one session", storage_session_count(), before + 1)
     check_int("Save keeps start, activity and topic", read_db_count("SELECT COUNT(*) FROM sessions WHERE started_at=1794800000 AND activity=0 AND topic=2"), 1)
     check_int("Save keeps both completed rounds", read_db_count("SELECT COUNT(*) FROM session_rounds WHERE seconds IN (24,35)"), 2)
-    check_true("Save removes draft", storage_practice_draft_load(buffer[:]) == 0)
+    check_true("Save removes draft", storage_practice_draft_load(loaded_buffer[:]) == 0)
     check_true("second Save cannot duplicate", !PracticeDraftDecide(true))
     check_int("no duplicate session", storage_session_count(), before + 1)
     check_true("malformed checkpoint rejected", !PracticeDraftParse("{\"schema\":1}", *parsed))
