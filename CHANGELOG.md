@@ -6,6 +6,8 @@
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
+- Update the practice download server to accept the current signed packages.
+
 ## [2.1.64] - 2026-11-28
 
 - Learn Tai Chi through illustrated lessons, Foundations drills and Woman or Man playback.
