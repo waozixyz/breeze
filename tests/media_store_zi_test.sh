@@ -37,8 +37,9 @@ C
     -I"$root/vendor-builds/linux/x86_64/inbe-liboqs/include" \
     "$work/generated"/*.c "$root/vendor-builds/sqlite/sqlite3.c" "$liboqs" \
     -Wl,--gc-sections -ldl -lpthread -lz -lm -o "$work/test"
-APP_DATA_ROOT=$work/data
+test_root=$(mktemp -d /tmp/inbe-media-store-test.XXXXXX)
+trap 'rm -rf "$test_root"' EXIT HUP INT TERM
+APP_DATA_ROOT=$test_root/data
 export APP_DATA_ROOT
 env -u DISPLAY -u WAYLAND_DISPLAY "$work/test"
-rm -rf "$work/data"
 echo "Media library: one copy per photo, capture days, previews, Trash, queries and asset access passed"

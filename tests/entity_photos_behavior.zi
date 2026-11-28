@@ -318,7 +318,8 @@ LoadFixture :: (root: string) {
 
 #program_export
 Check :: () -> s32 {
-    guard := support_begin(data_root())
+    guard_prefix := TextCopy(data_root())
+    guard := support_begin(TextView(guard_prefix))
     if guard != 0 { return guard }
     walk := FixturePhoto(2600, 11)
     tea := FixturePhoto(2700, 12)
@@ -333,7 +334,8 @@ Check :: () -> s32 {
     orphan_hash := Hash(orphan)
 
     // The profile as 2.1.43 left it, with its files.
-    root := make_root("photos-2.1.43")
+    root_text := TextCopy(make_root("photos-2.1.43"))
+    root := TextView(root_text)
     LoadFixture(root)
     check_true("the 2.1.43 profile opens and upgrades", storage_init(root) != 0)
     check_int("the upgrade keeps its records", Count("SELECT COUNT(*) FROM settings WHERE key GLOB 'cell.*'"), 16)
