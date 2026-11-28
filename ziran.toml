@@ -43,7 +43,7 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "f15211470c1f0e256be93112780233904da3226a"
+ref = "ef3f600d0434282b0d994a46a171042362e6c4fc"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
@@ -56,7 +56,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "f5ee1580d78fe4453d5b8202396a3e0132fcdda3"
+ref = "7440da62617fc7b022bddc172f1f822a91186d53"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -68,11 +68,11 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "0aefd84c4f95ddfc385cf574c07596004a3f53b9"
+ref = "eac10f6ee195e2ff59eb895a85ecb3f8d39a86e8"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
-ref = "84ce51938ece21e1cf531beecd3b10f48c890bf9"
+ref = "57ea3dc3eb0065898e3e48e33f0105ec595db575"
 
 [dependencies.sqlite]
 git = "https://github.com/sqlite/sqlite.git"
@@ -105,7 +105,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "f8dfe1ea005e55b9975d4c0fab885bee640c6d96"
+ref = "62fd06619bf2f5c6eb505a372bf79527c1c72e8f"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -113,7 +113,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "e1cb08739ab9b5d24befbc0b01663a14bf2415d6"
+ref = "1565c3eee6861993625c1d5d5f0a2a449415e33e"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -121,7 +121,7 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "36b66d839526dab6b528fb6cd27f64a8efccda4f"
+ref = "8a17bcecb5511d0a75163f67155bc72856d2caa9"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.
