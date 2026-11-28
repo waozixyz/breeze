@@ -162,9 +162,11 @@ Check :: () -> s32 {
     Finish()
     check_int("authenticated refresh completes", lists_operation.result, 0)
     check_int("one refresh", calls, 1)
-    cache := ListsSharedCache()
-    check_int("pending invitation is cached", ArrayCount(cache, FieldAt(cache, 0, "invitations")), 1)
-    check_int("no shared content before acceptance", ArrayCount(cache, FieldAt(cache, 0, "lists")), 0)
+    {
+        cache := ListsSharedCache()
+        check_int("pending invitation is cached", ArrayCount(cache, FieldAt(cache, 0, "invitations")), 1)
+        check_int("no shared content before acceptance", ArrayCount(cache, FieldAt(cache, 0, "lists")), 0)
+    }
 
     message := ListsMessage.{.action = LISTS_ACCEPT}
     frame := ListsUiFrame.{.next_id = "accept-request"}

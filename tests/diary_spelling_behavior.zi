@@ -116,8 +116,10 @@ Check :: () -> s32 {
 
     check_true("a signed-in check starts", DiarySpellingStart("I wnet \"home\".\n\tBye\\") == "")
     check_true("the check waits for the node", DiarySpellingWaiting())
-    result := Finish()
-    check_true("the corrected entry returns", result.notice == "" && result.text == "I went home.")
+    {
+        result := Finish()
+        check_true("the corrected entry returns", result.notice == "" && result.text == "I went home.")
+    }
     check_int("one request per check", spelling_requests, 1)
     check_true("the entry is sent as escaped JSON",
         TextUntilNul(spelling_body[:]) == "{\"text\":\"I wnet \\\"home\\\".\\n\\tBye\\\\\"}")
@@ -125,31 +127,41 @@ Check :: () -> s32 {
 
     spelling_response = "{\"text\":\"Caf\\u00e9 \\u00fcber \\u65e5\\u672c\\n**12:30**\",\"remaining\":3}"
     check_true("a second check starts", DiarySpellingStart("Cafe uber 日本\n**12:30**") == "")
-    result = Finish()
-    check_true("escaped characters decode", result.notice == "" && result.text == "Café über 日本\n**12:30**")
+    {
+        result := Finish()
+        check_true("escaped characters decode", result.notice == "" && result.text == "Café über 日本\n**12:30**")
+    }
 
     spelling_status = 429
     spelling_response = "{\"error\":\"daily chat allowance reached\"}"
     check_true("a limited check starts", DiarySpellingStart("I wnet home.") == "")
-    result = Finish()
-    check_true("the daily limit is explained", result.notice == "diary_spelling_limit" && result.text == "")
+    {
+        result := Finish()
+        check_true("the daily limit is explained", result.notice == "diary_spelling_limit" && result.text == "")
+    }
 
     spelling_status = 503
     spelling_response = "{\"error\":\"online chat unavailable\"}"
     check_true("an unavailable check starts", DiarySpellingStart("I wnet home.") == "")
-    result = Finish()
-    check_true("an unavailable node is reported", result.notice == "diary_spelling_error" && result.text == "")
+    {
+        result := Finish()
+        check_true("an unavailable node is reported", result.notice == "diary_spelling_error" && result.text == "")
+    }
 
     spelling_status = 200
     spelling_response = "{\"remaining\":2}"
     check_true("a malformed check starts", DiarySpellingStart("I wnet home.") == "")
-    result = Finish()
-    check_true("an answer without text is an error", result.notice == "diary_spelling_error" && result.text == "")
+    {
+        result := Finish()
+        check_true("an answer without text is an error", result.notice == "diary_spelling_error" && result.text == "")
+    }
 
     spelling_response = "{\"text\":\"\",\"remaining\":1}"
     check_true("an empty-answer check starts", DiarySpellingStart("I wnet home.") == "")
-    result = Finish()
-    check_true("an empty correction is an error", result.notice == "diary_spelling_error")
+    {
+        result := Finish()
+        check_true("an empty correction is an error", result.notice == "diary_spelling_error")
+    }
 
     check_true("a cancelled check starts", DiarySpellingStart("I wnet home.") == "")
     DiarySpellingCancel()

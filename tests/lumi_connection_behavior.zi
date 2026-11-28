@@ -39,6 +39,7 @@
 #import "transaction"
 #import, file "../src/apps/catalog.zi";
 #import "vec"
+#import "text"
 #import "byte_text_linux"
 #import "json_scan"
 #import, file "../src/apps/app_tools.zi";
@@ -528,7 +529,8 @@ Check :: () -> s32 {
     }
     english_catalog = "[lumi_offline_unknown]\nOFFLINE\n---\n[lumi_online_setup]\nSETUP\n---\n[lumi_online_unavailable]\nUNAVAILABLE\n---\n[lumi_provider_rejected]\nREJECTED\n---\n"
     install_english_catalog()
-    root := data_root()
+    root_text := TextCopy(data_root())
+    root := TextView(root_text)
     check_true("fixture database initialized", storage_init(root) != 0)
     check_true("owner created", CreateAccountKeys(*owner) != 0)
     check_true("owner saved", sync_account_save(*owner,
@@ -642,14 +644,15 @@ Check :: () -> s32 {
     check_true("the completed turn releases its state", !LumiOnlineWaiting())
     continuation_test = false
     check_true("spelling starts after agreeing", DiarySpellingStart("Helo") == "" && DiarySpellingWaiting())
-    spelled := DiarySpellingPoll()
-    for step: cast(s32)0..19 {
+    spelling_answered := false
+    for step: cast(s32)0..20 {
+        spelled := DiarySpellingPoll()
         if spelled.finished {
+            spelling_answered = spelled.text == "Hello"
             break
         }
-        spelled = DiarySpellingPoll()
     }
-    check_true("spelling answered", spelled.finished && spelled.text == "Hello")
+    check_true("spelling answered", spelling_answered)
     check_int("one spelling request", spelling_requests, 1)
     check_true("icons asked after agreeing", HabitIconChoiceStart(*icon_habits))
     for step: cast(s32)0..19 {
