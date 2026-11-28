@@ -34,6 +34,7 @@ class RestrictedUploadTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.directory = Path(self.temporary.name)
         self.store = self.directory / "packages"
+        self.store.mkdir()
         self.key = Ed25519PrivateKey.generate()
         self.pins = self.directory / "publishers.json"
         public = self.key.public_key().public_bytes(serialization.Encoding.Raw,
@@ -97,7 +98,7 @@ class RestrictedUploadTest(unittest.TestCase):
                 result = subprocess.run(["python3", str(SCRIPT), "--receive-archive", "--store", str(self.store),
                                          "--publishers", str(self.pins)], input=b"", env=env, capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertFalse(self.store.exists())
+                self.assertEqual(list(self.store.iterdir()), [])
 
     def test_forged_metadata_cannot_replace_any_current_pointer(self):
         self.assertEqual(self.receive().returncode, 0)
