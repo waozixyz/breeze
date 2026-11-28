@@ -73,6 +73,8 @@ sed -e "s#https://innerbreeze.org/apt#file://$work/repo#" \
 apt_opts="-o Dir::Etc=$apt_dir/etc -o Dir::Etc::sourcelist=/dev/null -o Dir::State=$apt_dir/state
 	-o Dir::State::status=$apt_dir/state/status -o Dir::Cache=$apt_dir/cache -o Debug::NoLocking=1
 	-o APT::Architecture=amd64"
+# A root-run apt drops to _apt, which must traverse this isolated fixture.
+chmod 711 "$work"
 # shellcheck disable=SC2086
 apt-get $apt_opts update >"$work/apt-update.log" 2>&1 || { cat "$work/apt-update.log" >&2; fail "apt update failed"; }
 grep -q -E '^(W|E):' "$work/apt-update.log" && { cat "$work/apt-update.log" >&2; fail "apt update warned"; }
