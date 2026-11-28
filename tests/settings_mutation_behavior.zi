@@ -1,4 +1,5 @@
 #import, file "../src/screens/settings/settings_notifications.zi";
+#import "settings_notifications_ui"
 #import, file "../src/screens/settings/settings_breaks.zi";
 #import, file "../src/app/app_types.zi";
 #import, file "../src/app/metrics.zi";

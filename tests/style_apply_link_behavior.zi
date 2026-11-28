@@ -245,24 +245,27 @@ Answer :: () -> s32 {
     if !app_apply_style(app) { return 1 }
     // Body text takes the theme's Text size.
     if AppFontSize() != 18 || AppSmallFontSize() != 16 { return 13 }
-    rules := ActiveStyleRules()
-    if rules.count < 20 { return 2 }
+    if ActiveStyleRules().count < 20 {
+        return 2
+    }
     base: StyleData
     facts: StyleFacts = StyleDefaultFacts(StyleKindApp())
-    face: StyleData = ResolveStyleRules(rules, base, facts, 1)
-    if face.background != cast(u32)0xE2EEFCFF { return 3 }
+    if ResolveStyleRules(ActiveStyleRules(), base, facts, 1).background != cast(u32)0xE2EEFCFF {
+        return 3
+    }
     canvas := StyleTokenColor("canvas")
     if canvas.r != 0xE2 || canvas.g != 0xEE ||
     canvas.b != 0xFC || canvas.a != 0xFF { return 8 }
-    image_face := ResolveStyleRules(rules, base,
-        StyleDefaultFacts(StyleKindImage()), 1)
-    if image_face.background != cast(u32)0 { return 7 }
+    if ResolveStyleRules(ActiveStyleRules(), base,
+        StyleDefaultFacts(StyleKindImage()), 1).background != cast(u32)0 {
+        return 7
+    }
 
     app.dark_mode = 1
     if !app_apply_style(app) { return 4 }
-    rules = ActiveStyleRules()
-    face = ResolveStyleRules(rules, base, facts, 1)
-    if face.background != cast(u32)0x182838FF { return 5 }
+    if ResolveStyleRules(ActiveStyleRules(), base, facts, 1).background != cast(u32)0x182838FF {
+        return 5
+    }
     canvas = StyleTokenColor("canvas")
     if canvas.r != 0x18 || canvas.g != 0x28 ||
     canvas.b != 0x38 || canvas.a != 0xFF { return 9 }
