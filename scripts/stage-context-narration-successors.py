@@ -47,20 +47,24 @@ def validate_seals(sealed, original_generator):
             ROOT / 'scripts/generate-lumi-guide-narration.py')), 'Successor changed more than its verifier seal')
 
 
-def reseal_row(speech, practice, config, code, key, text, row, previous, clip):
+def reseal_row(speech, practice, config, code, key, text, row, previous, clip,
+               *, scope=None, successors=None, policy_shas=None):
+    scope = migration.EXPECTED if scope is None else scope
+    successors = SUCCESSORS if successors is None else successors
+    policy_shas = POLICY_SHAS if policy_shas is None else policy_shas
     full_key = code + '/' + key
-    require((practice, full_key) in migration.EXPECTED, 'Outside exact 13-row scope')
+    require((practice, full_key) in scope, 'Outside exact successor scope')
     require(row == previous, 'Accepted predecessor row changed: ' + full_key)
     proof = row['speaker_verification']
     require(proof['proof_sha256'] == context.json_hash({k: v for k, v in proof.items()
             if k != 'proof_sha256'}), 'Changed predecessor proof')
     require(context.file_hash(clip) == row['sha256'] == proof['clip_sha256'], 'Changed original clip')
     old_path = proof['policy_path']
-    require(old_path in SUCCESSORS, 'Unregistered predecessor policy')
-    rule = context.recipe(ROOT / SUCCESSORS[old_path], code, text, proof['voice_directory'])
+    require(old_path in successors, 'Unregistered predecessor policy')
+    rule = context.recipe(ROOT / successors[old_path], code, text, proof['voice_directory'])
     require(rule is not None, 'No exact successor rule')
     old_rule = {k: v for k, v in rule.items() if k != 'sha256'}
-    old_rule.update(policy_path=old_path, policy_sha256=POLICY_SHAS[old_path])
+    old_rule.update(policy_path=old_path, policy_sha256=policy_shas[old_path])
     require(context.json_hash(old_rule) == proof['recipe_sha256'], 'Changed original recipe semantics')
     module = speech.local_adapter(config, code)
     require(module is not None, 'Missing selected language adapter')
@@ -80,7 +84,7 @@ def reseal_row(speech, practice, config, code, key, text, row, previous, clip):
             'sun_salutation_voice_breathe_in', 'sun_salutation_voice_breathe_out'),
             'Unregistered derived context ASR binding')
         previous_identity = row['verification']
-        require(previous_identity['profile_sha256'] == POLICY_SHAS[old_path] and
+        require(previous_identity['profile_sha256'] == policy_shas[old_path] and
                 previous_identity['context_recipe_sha256'] == proof['recipe_sha256'],
                 'Changed predecessor derived ASR binding')
         expected_identity = dict(previous_identity, profile_sha256=rule['policy_sha256'],

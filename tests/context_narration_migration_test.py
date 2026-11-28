@@ -44,7 +44,8 @@ class MigrationTests(unittest.TestCase):
                                              'design/workout/narration.json'))
         profile = self.speech.local_adapter(config, code).descriptor(config)
         identity = c.source_identity(profile)
-        rule = c.recipe(ROOT / ('design/narration/' + policy + '-provider-v4.json'), code, text, voice)
+        version = '-provider-v6.json' if chinese else '-provider-v5.json'
+        rule = c.recipe(ROOT / ('design/narration/' + policy + version), code, text, voice)
         pcm = array('h', [int(2000 * math.sin(index * 2 * math.pi * 220 / 24000))
                           for index in range(48000)]).tobytes()
         parent = self.folder / 'parent.wav'
@@ -192,8 +193,11 @@ class MigrationTests(unittest.TestCase):
         spec.loader.exec_module(successors)
         # Pure reseal tests use current sealed synthetic rules. The historical
         # command's fixed helper seal is independently tested below.
-        successors.SUCCESSORS = {old: new.replace('-provider-v3.json', '-provider-v4.json')
-                                 for old, new in successors.SUCCESSORS.items()}
+        successors.SUCCESSORS = {
+            old: new.replace('-provider-v3.json', '-provider-v6.json'
+                if new.startswith('design/narration/short-context-') else '-provider-v5.json')
+            for old, new in successors.SUCCESSORS.items()}
+
         entry, alignment, crop = self.fixture(chinese)
         accepted, _ = migration.migrate_row(self.speech, entry, alignment, crop)
         key = 'sun_salutation_voice_breathe_in' if chinese else 'workout_say_go'
@@ -262,7 +266,7 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'predecessor row changed'):
             self.reseal_fixture(successors, entry, previous)
         entry['item']['key'] = 'unrequested'
-        with self.assertRaisesRegex(ValueError, 'exact 13-row scope'):
+        with self.assertRaisesRegex(ValueError, 'exact successor scope'):
             self.reseal_fixture(successors, entry)
 
     def test_successor_reseal_cannot_accept_unsafe_encoded_audio(self):
@@ -302,9 +306,9 @@ class HelperSuccessorScopeTests(unittest.TestCase):
         entries = []
         for practice, full_key in sorted(successor.EXPECTED):
             code, key = full_key.split('/', 1)
-            policy = ('short-context-provider-v4.json' if practice == 'sunsalutation' else
-                      'workout-portuguese-context-v3.json' if code == 'pt' else
-                      'workout-czech-context-provider-v4.json')
+            policy = ('short-context-provider-v6.json' if practice == 'sunsalutation' else
+                      'workout-portuguese-context-v4.json' if code == 'pt' else
+                      'workout-czech-context-provider-v5.json')
             entries.append(dict(item=dict(practice=practice,code=code,key=key),
                 parent=Path(__file__),clip=Path(__file__),
                 rule=dict(policy_path='design/narration/'+policy,

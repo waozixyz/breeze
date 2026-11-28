@@ -17,7 +17,7 @@ ROOT, speech = fixtures.ROOT, fixtures.speech
 class PortugueseCountTests(unittest.TestCase):
     def setUp(self):
         self.config = json.loads((ROOT / 'design/workout/narration.json').read_text())
-        self.policy = ROOT / 'design/narration/workout-portuguese-count-semantics-v1.json'
+        self.policy = ROOT / 'design/narration/workout-portuguese-count-semantics-v2.json'
 
     def rule(self, text):
         return c.recipe(self.policy, 'pt', text, 'workout/voice')
@@ -59,7 +59,7 @@ class PortugueseCountTests(unittest.TestCase):
                 c.rule_comparison(dict(rule, **{key: {}}))
         with self.assertRaises(ValueError):
             c.comparison_views(rule, '3.', '3.')
-        ordinary = c.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json',
+        ordinary = c.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json',
                             'pt', 'Três.', 'workout/voice')
         self.assertIsNone(c.rule_comparison(ordinary))
         self.assertEqual(c.parent_match(speech.complete_match, self.config, 'pt', rule,
@@ -90,11 +90,11 @@ class PortugueseCountTests(unittest.TestCase):
         }
         for name, digest in historical_pins.items():
             self.assertEqual(c.file_hash(ROOT / name), digest)
-        pairs = [('short-context-provider-v3', 'short-context-provider-v4'),
-                 ('workout-czech-context-provider-v3', 'workout-czech-context-provider-v4'),
-                 ('tai-chi-short-context-provider-v3', 'tai-chi-short-context-provider-v4'),
-                 ('workout-czech-count-semantics-v2', 'workout-czech-count-semantics-v3'),
-                 ('workout-portuguese-context-v2', 'workout-portuguese-context-v3')]
+        pairs = [('short-context-provider-v3', 'short-context-provider-v6'),
+                 ('workout-czech-context-provider-v3', 'workout-czech-context-provider-v5'),
+                 ('tai-chi-short-context-provider-v3', 'tai-chi-short-context-provider-v5'),
+                 ('workout-czech-count-semantics-v2', 'workout-czech-count-semantics-v4'),
+                 ('workout-portuguese-context-v2', 'workout-portuguese-context-v4')]
         for old, new in pairs:
             previous = json.loads((ROOT / 'design/narration' / (old + '.json')).read_text())
             current = c.load_policy(ROOT / 'design/narration' / (new + '.json'))
@@ -103,7 +103,7 @@ class PortugueseCountTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.load_policy(ROOT / 'design/narration' / (old + '.json'))
         numeric = c.load_policy(self.policy)
-        previous = c.load_policy(ROOT / 'design/narration/workout-portuguese-context-v3.json')
+        previous = c.load_policy(ROOT / 'design/narration/workout-portuguese-context-v4.json')
         expected = [dict(r, comparison={'version': c.PORTUGUESE_COUNT_COMPARISON})
                     for r in previous['rules'] if r['text'] in c.PORTUGUESE_COUNT_PARENTS]
         self.assertEqual(numeric, dict(previous, rules=expected))
@@ -117,7 +117,7 @@ class PortugueseCountTests(unittest.TestCase):
             if row['target'] in c.PORTUGUESE_COUNT_PARENTS:
                 rule = self.rule(row['target'])
             else:
-                rule = c.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json',
+                rule = c.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json',
                                 'pt', row['target'], 'workout/voice')
             try:
                 start, end = c.prefix_range(row['target'], row['actual_alignment'],

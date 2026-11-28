@@ -72,19 +72,19 @@ class LocalNarrationPipelineTests(unittest.TestCase):
         self.assertEqual(module.text_hash(female, male_pt[keys[0]], profile, 'pt'),
                          module.text_hash(old_config, male_pt[keys[0]], profile, 'pt'))
         import local_narration_context as context
-        rule = context.recipe(ROOT / 'design/narration/short-context-provider-v4.json', 'pt', 'Solte o ar.', 'sunsalutation/voice')
+        rule = context.recipe(ROOT / 'design/narration/short-context-provider-v6.json', 'pt', 'Solte o ar.', 'sunsalutation/voice')
         self.assertEqual(rule['parent_source']['file'], female['locale_text_files']['pt'])
         self.assertEqual(rule['parent_text'], female_pt['sun_salutation_voice_downward_dog'])
-        self.assertIsNone(context.recipe(ROOT / 'design/narration/short-context-provider-v4.json', 'pt', 'Expire.', 'sunsalutation/voice'))
-        self.assertIsNone(context.recipe(ROOT / 'design/narration/short-context-provider-v4.json', 'pt', 'Solte o ar.', 'sunsalutation/voice-male'))
-        bad = copy.deepcopy(context.load_policy(ROOT / 'design/narration/short-context-provider-v4.json'))
+        self.assertIsNone(context.recipe(ROOT / 'design/narration/short-context-provider-v6.json', 'pt', 'Expire.', 'sunsalutation/voice'))
+        self.assertIsNone(context.recipe(ROOT / 'design/narration/short-context-provider-v6.json', 'pt', 'Solte o ar.', 'sunsalutation/voice-male'))
+        bad = copy.deepcopy(context.load_policy(ROOT / 'design/narration/short-context-provider-v6.json'))
         for candidate in bad['rules']:
             if candidate['locale'] == 'pt':
                 candidate['parent_source'].update(file='design/sun-salutation/narration/text/pt.txt',
                     sha256=speech.ming_narration.file_hash(directory / 'pt.txt'))
         with patch.object(context, 'load_policy', return_value=bad):
             with self.assertRaises(ValueError):
-                context.recipe(ROOT / 'design/narration/short-context-provider-v4.json', 'pt', 'Solte o ar.', 'sunsalutation/voice')
+                context.recipe(ROOT / 'design/narration/short-context-provider-v6.json', 'pt', 'Solte o ar.', 'sunsalutation/voice')
 
     def test_russian_guide_voice_text_preserves_ui_other_lines_and_profiles(self):
         config = json.loads((ROOT / 'design/lumi-guide/narration.json').read_text())

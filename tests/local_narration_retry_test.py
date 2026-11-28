@@ -365,7 +365,7 @@ class RetryTests(unittest.TestCase):
 
     def test_context_plan_reserves_actual_parent_input_with_the_same_four_draw_budget(self):
         config = json.loads((ROOT / 'design/sun-salutation/narration/narration.json').read_text())
-        config['_context_profile'] = str(ROOT / 'design/narration/short-context-provider-v4.json')
+        config['_context_profile'] = str(ROOT / 'design/narration/short-context-provider-v6.json')
         config['_context_voice_directory'] = 'sunsalutation/voice'
         code, text = 'pt', 'Solte o ar.'
         actual = retry.effective_text(config, code, text)
@@ -925,7 +925,7 @@ class PortuguesePolicyTests(unittest.TestCase):
             'a89de167b6f76b428437c22116a0647dd85a3cdb6e8ac58c01e1af5d754fa02f')
         self.assertEqual(policy['helper_sha256'],
             'fcf1d55218627c04fbe787d1b66987d4f7f34e7261822f02e8cc8b2beef47c1f')
-        baseline = context.load_policy(ROOT / 'design/narration/short-context-provider-v4.json')
+        baseline = context.load_policy(ROOT / 'design/narration/short-context-provider-v6.json')
         for field in ('asr_model', 'asr_revision', 'asr_artifacts'):
             self.assertEqual(policy[field], baseline[field])
         self.assertEqual(len(policy['rules']), 6)
@@ -943,7 +943,7 @@ class PortuguesePolicyTests(unittest.TestCase):
             self.assertEqual(row['locale'], 'pt')
             self.assertEqual(row['maximum_parent_seconds'], 5.8)
             self.assertEqual(row['minimum_parent_match'], 0.92)
-            resolved = context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', row['text'], 'workout/voice')
+            resolved = context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', row['text'], 'workout/voice')
             self.assertEqual(resolved['parent_text'], row['parent_text'])
         for key in ('workout_say_count_3', 'workout_say_count_2', 'workout_say_count_1', 'workout_say_go'):
             self.assertEqual(config['maximum_clip_seconds_by_key'][key], 0.95)
@@ -953,12 +953,12 @@ class PortuguesePolicyTests(unittest.TestCase):
         import local_narration_context as context
         for text, _ in self.expected.values():
             for code in ('en', 'cs', 'ru'):
-                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', code, text, 'workout/voice'))
+                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', code, text, 'workout/voice'))
             for voice in ('workout/voice_male', 'taichi/voice', 'sunsalutation/voice'):
-                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text, voice))
-            self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text + ' ', 'workout/voice'))
+                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text, voice))
+            self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text + ' ', 'workout/voice'))
         for text in ('3.', '2.', '1.', 'Start!', 'Três', 'Inspire.'):
-            self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text, 'workout/voice'))
+            self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text, 'workout/voice'))
 
 
 
@@ -985,7 +985,7 @@ class PortuguesePolicySuccessorTests(unittest.TestCase):
         self.assertEqual(len(policy['rules']), 9)
         self.assertEqual({r['text']: r['parent_text'] for r in policy['rules'][6:]}, dict(self.additions.values()))
         for text, parent in self.additions.values():
-            resolved = context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text, 'workout/voice')
+            resolved = context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text, 'workout/voice')
             self.assertEqual(resolved['parent_text'], parent)
             self.assertTrue(parent.startswith(text + ' '))
             self.assertEqual(context.words(parent)[:len(context.words(text))], context.words(text))
@@ -1014,20 +1014,20 @@ class PortuguesePolicySuccessorTests(unittest.TestCase):
         for row in policy['rules']:
             text = row['text']
             for code in ('en', 'es', 'cs', 'de', 'fr', 'ru', 'ja', 'ko', 'zh'):
-                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', code, text, 'workout/voice'))
+                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', code, text, 'workout/voice'))
             for voice in ('workout/voice_male', 'taichi/voice', 'sunsalutation/voice'):
-                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text, voice))
+                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text, voice))
             for alias in (text + ' ', text.lower(), text[:-1], row['parent_text']):
-                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', alias, 'workout/voice'))
+                self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', alias, 'workout/voice'))
         for text in ('3.', '2.', '1.', 'Start!', 'Abdominais', 'Agachamento. Comece.',
                      'Subida no degrau. Vai!', 'Inspire.'):
-            self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text, 'workout/voice'))
+            self.assertIsNone(context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text, 'workout/voice'))
 
     def test_existing_six_recipes_keep_identical_verification_parameters(self):
         import local_narration_context as context
         for text, _ in PortuguesePolicyTests.expected.values():
             old = dict(next(r for r in json.loads(PortuguesePolicyTests.policy.read_text())['rules'] if r['text'] == text), voice_directory='workout/voice')
-            new = context.recipe(ROOT / 'design/narration/workout-portuguese-context-v3.json', 'pt', text, 'workout/voice')
+            new = context.recipe(ROOT / 'design/narration/workout-portuguese-context-v4.json', 'pt', text, 'workout/voice')
             for field in ('policy_path', 'policy_sha256', 'sha256'):
                 new.pop(field)
             self.assertEqual(new, old)
@@ -1036,9 +1036,9 @@ class PortuguesePolicySuccessorTests(unittest.TestCase):
         import local_narration_context as context
         pins = {
             'scripts/retry-local-narration.py': '64d08e6ff3267b0e84c1c7f0710c03cd6f413b0e329c96c0acdb0dd001c26308',
-            'scripts/generate-lumi-guide-narration.py': '7c16b2311d476322e31a4d8f187d585fc0c482a9e50440bd2775965cd681bb27',
+            'scripts/generate-lumi-guide-narration.py': 'addcf54fedccb5fc2451374bfef6929bd67cdc3a6bafcee7f81201874bbc9673',
             'scripts/local_narration_context.py': '8a1d08a8ad9a3bfec2e75150ebfa5ef9e76a2060857e14f352a4d1b18321e6cb',
-            'design/workout/narration.json': 'b4297ddf2a6acc746096910e7b443b5e5e38f7f3dcfa39e7638989c498a03d36',
+            'design/workout/narration.json': 'ebbe214afb1fca800bb541f62362bb75a60eec51479caf0f895774550f8add04',
         }
         for name, digest in pins.items():
             self.assertEqual(retry.checksum(ROOT / name), digest)
@@ -1051,7 +1051,7 @@ class PortuguesePolicySuccessorTests(unittest.TestCase):
         self.assertEqual(pipeline.LOCAL_PROVIDERS['chatterbox-portuguese'].descriptor(config)['minimum_speaker_cosine'], 0.65)
         for key in ('workout_say_count_3', 'workout_say_count_2', 'workout_say_count_1', 'workout_say_go'):
             self.assertEqual(config['maximum_clip_seconds_by_key'][key], 0.95)
-        baseline = context.load_policy(ROOT / 'design/narration/short-context-provider-v4.json')
+        baseline = context.load_policy(ROOT / 'design/narration/short-context-provider-v6.json')
         successor = json.loads(self.policy.read_text())
         for field in ('asr_model', 'asr_revision', 'asr_artifacts'):
             self.assertEqual(successor[field], baseline[field])

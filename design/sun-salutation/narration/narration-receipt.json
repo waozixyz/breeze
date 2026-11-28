@@ -25,8 +25,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "0ca06bb615e15edff1a8aecfa9e9f2d84238140c5c2d950390cc8b288f9719e7",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "62b30bb55d0c39050fb5eaf861b8580afcdff3575a34380419793a3e30512b83",
         "locale": "cs",
         "text_sha256": "cd45f2fe064ff6007c73d6fb166ca412d4955ff2b4f34f48d130d80d433849af",
         "voice_directory": "sunsalutation/voice",
@@ -120,7 +120,7 @@
           "encoded_packets_sha256": "c87241af07c66aa2ccfefd30fe04e4341e5bf4aa98d93859ddf5800623a1fb7a",
           "float_peak": 0.844862163066864
         },
-        "proof_sha256": "4779db18c2939958eb338bd808553ed96b794d48faa7fa98a486e4ef6c7bd9b3"
+        "proof_sha256": "baeec2175fab234fe8c88a3273327dee58716296dda9e4f8e1082ed736cc085f"
       },
       "transcription": {
         "audio": "/mnt/storage/Projects/waozixyz/apps/breeze/backup/narration/tmp/voice-f8m3kztj/clip.ogg",
@@ -135,7 +135,7 @@
         "long_form": true
       },
       "file": "assets/practices/sunsalutation/voice/cs/sun_salutation_voice_breathe_in.ogg",
-      "text_sha256": "c6b41fa238fc9aa3df838bcface79994455d4c5b025779f2404c83e7f5701431",
+      "text_sha256": "0ed1cd3202d417d6daea131abc4e91407a325c090351672c4d871defcfc5622e",
       "sha256": "6d78c4eb73717bca99442634adcfd3df269530fe46852640359b3cce9aa48192",
       "transcriber": "openai/whisper-large-v3-turbo",
       "bytes": 2492,
@@ -166,8 +166,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "80922b47530c9371e65841ad332e4e28fcc61506f1274178d75738e1e62d7d87",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "5a758b31efc37454f7ed2e9b24c81f616de15509d2ba713a199690ec15f1cb94",
         "locale": "cs",
         "text_sha256": "e440c55e8c112fa6a90609b93ced35668a51c5661e4a2d24c416e4c920cacaa5",
         "voice_directory": "sunsalutation/voice",
@@ -231,7 +231,7 @@
           "encoded_packets_sha256": "e153518de739e287f5ae954444c070c15f656704f3865c07b8b2437856b0f7ef",
           "float_peak": 0.9161393046379089
         },
-        "proof_sha256": "143ad3bf3946caeccbb5619f306b6b88caa02d37e1946f7e25f888066bf2446a"
+        "proof_sha256": "04459369e5f694c785c3bd9a3ef10215564e0c6c2c8440e5c8a6f55a3e4b933b"
       },
       "transcription": {
         "audio": "/mnt/storage/Projects/waozixyz/apps/breeze/backup/narration/tmp/voice-f5lb78c9/clip.ogg",
@@ -246,7 +246,7 @@
         "long_form": true
       },
       "file": "assets/practices/sunsalutation/voice/cs/sun_salutation_voice_breathe_out.ogg",
-      "text_sha256": "e60ed820769902ecb0c881fb4eed3ea8f96adf64cadffc15c1c8c792a37bfe15",
+      "text_sha256": "22d1cf4e4ea8f87e0f88a84b13ed00406406f5d61fd92569a8ca04c0d2576d14",
       "sha256": "ed31c22f153ac0fcddc2f5d1d0e755de6594091570c96160e6acad0bd1a3f133",
       "transcriber": "openai/whisper-large-v3-turbo",
       "bytes": 2580,
@@ -1833,8 +1833,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "251d137032625ab30d7e0bc61e0cc5596c5ae8764c7cfd5020de117aae52c4a5",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "153bb725ff79d849145391e34bf5eee6b08da4ad25b8a5dec44dbfbcb87bbae7",
         "locale": "es",
         "text_sha256": "9a562f5801c4d779cdc4207126fae33d64b070671654b455d85b7b70a904c7cf",
         "voice_directory": "sunsalutation/voice",
@@ -1929,7 +1929,7 @@
           "encoded_packets_sha256": "b4284b9d59a8088e18ff780d8cd6dfc9717257a403e63f9d065d47b582acb604",
           "float_peak": 0.36516880989074707
         },
-        "proof_sha256": "765802cc2eab3177ecd34e35d9ab390163a2bc202be6bb4b37d017b0af06aaf5"
+        "proof_sha256": "d99464dccc4baf355878789a97567bc426a29d85dbb8aa81bdd84b8ae7e27ddc"
       },
       "transcription": {
         "text": "¡Inhala!",
@@ -1985,7 +1985,7 @@
         ]
       },
       "file": "assets/practices/sunsalutation/voice/es/sun_salutation_voice_breathe_in.ogg",
-      "text_sha256": "b5ed622f175404bf9e351988f8ef9a62ba576cfaa893ed2685c5fb177c31624f",
+      "text_sha256": "ab3d8c296129adc25836966351481c545db6e80d23a1d71ee878a5183e3e1eaa",
       "sha256": "89d57980d4c3931b2393853a777a49643a76d53d38e749517418ed0cb3d102f1",
       "transcriber": "openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d",
       "bytes": 1501,
@@ -2018,8 +2018,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "e407d4ee66fdaa858c1762b0439c992c4fff1b8bb6a0fcb020f6df67588ebb55",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "38c5e477437dd8108959671033a2c42e4489ceec291bd40fd56ae1e8b80b90a9",
         "locale": "es",
         "text_sha256": "b7b7d6e9953e449fe30ed42cbcf2bb6066e2901adc730b383e4024321be07aae",
         "voice_directory": "sunsalutation/voice",
@@ -2104,7 +2104,7 @@
           "encoded_packets_sha256": "628f08461b71924980f3bb02f5b44c4fc4efeebd9e6c656ccb2308be51c943f9",
           "float_peak": 0.3832075297832489
         },
-        "proof_sha256": "07cc5cadb64b6e89999c733c1110b9b04a3793bb7e3f32dcad92ac89e7c7fc52"
+        "proof_sha256": "79a64760a78a2388c3429ec6f6164913d906558458ed880fad258c5b445b324e"
       },
       "transcription": {
         "text": "¡Exhala!",
@@ -2160,7 +2160,7 @@
         ]
       },
       "file": "assets/practices/sunsalutation/voice/es/sun_salutation_voice_breathe_out.ogg",
-      "text_sha256": "b229715f9468aa9906d76b2e8ab2f8b27e877a6830fe128371956f0de7c89914",
+      "text_sha256": "b7cea5b3d5fd4870297f91faad6b6df346aada79b8851136e8a1faa759355687",
       "sha256": "da18633dfa6a2f5554f913e1b246d00a35da9fd300c1382f0b6bf80ef52c1090",
       "transcriber": "openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d",
       "bytes": 1601,
@@ -2644,8 +2644,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "b83de4f69056a388e1af40759b8f60f49a48ef4cf31d5679803baead9bdde96f",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "6248213b2a26335c4a8ab89dc7b4340ca4cf13f07a1f4388e9b8bdee9a53dd2b",
         "locale": "fr",
         "text_sha256": "a1ab356c1f223b6da92df84e407ae7d0a78132904bc38ce5b047861fdb5603fe",
         "voice_directory": "sunsalutation/voice",
@@ -2735,7 +2735,7 @@
           "encoded_packets_sha256": "dbb650e6ee3fa44ebb31717ddb237b89fc9cff0f796629db1f149841c1d5616e",
           "float_peak": 0.5090069770812988
         },
-        "proof_sha256": "ecc063d1762b48d501e457d0fbd6087973048fa191f4c94716d99077a12877a1"
+        "proof_sha256": "806a4e61ff262557563c76be1ec014b58ad1ce3d2d8c578c01e3135a073b13af"
       },
       "transcription": {
         "text": "Inspirez.",
@@ -2791,7 +2791,7 @@
         ]
       },
       "file": "assets/practices/sunsalutation/voice/fr/sun_salutation_voice_breathe_in.ogg",
-      "text_sha256": "fad301f5ec8db121d833951fd89ed65c47507d2a5adc3619393b0a9148f3749c",
+      "text_sha256": "ba04f7792a2ff6fa2cad039ce2d9bac9dd0785bf20b6a2026fee1acb2df60f8e",
       "sha256": "9490b4dd2c589d57ae01a5fcae3ce80dfe7a3bebe92753077dcb289fb1c52284",
       "transcriber": "openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d",
       "bytes": 1459,
@@ -2824,8 +2824,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "42dc5c3046e5adf7353a92b84c43b9206c3360fa5188270cf672ddf8ac6f0140",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "8e95aaf9f86e28057121708a7767eaf17abae494b824af01807ccad0c9fdb191",
         "locale": "fr",
         "text_sha256": "6d4eab2baadef2498254f637e1a0ca50e6af502a389dbd824dd957bc9dc1bc7f",
         "voice_directory": "sunsalutation/voice",
@@ -2900,7 +2900,7 @@
           "encoded_packets_sha256": "c865950d3c843271f97c85f8fcb823721e5d37ba30729c7c1cde243cf1139aeb",
           "float_peak": 0.6675643920898438
         },
-        "proof_sha256": "e7c78202ba30a3ad2dcf90101f1880c99c8eeac8455d77902e4441dde4d385ee"
+        "proof_sha256": "1eb5bd399c70e859b743e402307b1f1a94bedf6bdde16ba344a7ae1710e5cad1"
       },
       "transcription": {
         "text": "Expirez.",
@@ -2956,7 +2956,7 @@
         ]
       },
       "file": "assets/practices/sunsalutation/voice/fr/sun_salutation_voice_breathe_out.ogg",
-      "text_sha256": "fbc624ab1c9f038c5878af7b8701b3b63e6225f92cd676784d326cab2e9584d8",
+      "text_sha256": "d02e13e4b21461e9c6ca79678da060f4a6be8df75c3aee71e60384a23a381f3c",
       "sha256": "49f70260ec0684d08cec0fb118a41fd47eb2ae8c6bab09bf13398906e01a095c",
       "transcriber": "openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d",
       "bytes": 1411,
@@ -4330,8 +4330,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "697ec7f227b6c260dcd15967772460e44eed610be3a0c4560373af37c8708d36",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "df94546a4298205f937a0162c1c26a15329275525577c05f2531634431ad6623",
         "locale": "pt",
         "text_sha256": "9de9dc4fbfd50eb7d129ac8b8cd3e321ebeacf1189aef45051badd59cc458868",
         "voice_directory": "sunsalutation/voice",
@@ -4430,7 +4430,7 @@
           "encoded_packets_sha256": "e4c3e796e699d8dcb4b74ec13764730844e05bfb6b1310faad922c9ff3988c75",
           "float_peak": 0.5635656118392944
         },
-        "proof_sha256": "e466ea67c23870aaa3e830e32dea6ed2b9d64bcc97b857915a84b4ed5953915c"
+        "proof_sha256": "af72a21ad65050554a01acd77b4ad830d5a7f191b1fedfe1d73b0bf7366af1a6"
       },
       "transcription": {
         "audio": "/mnt/storage/Projects/waozixyz/apps/breeze/backup/narration/tmp/voice-glm3xl52/clip.ogg",
@@ -4453,7 +4453,7 @@
         "cached": true
       },
       "file": "assets/practices/sunsalutation/voice/pt/sun_salutation_voice_breathe_in.ogg",
-      "text_sha256": "3e5b39c6fc54cfab499045151943ee962017437e489a8f443bacb407af01f58b",
+      "text_sha256": "96d3790673a9622caf0b7702078f93fb2cb2d0843b5b6fb5851b621dbf46af87",
       "sha256": "2693dfafddb0e46f113dbdb72bca6fa2f29503661f6af670002ade0f799406ea",
       "transcriber": "openai/whisper-large-v3-turbo",
       "bytes": 1317,
@@ -4484,8 +4484,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "27fc891b6db5619d11e553c76ec157ec0f3e6cf854ed1ad9b2c3554129a891e2",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "be06a636879579083e3e79f9052d2bb7767c4bd69ed2fe2c04ba92b1e7d8a59c",
         "locale": "pt",
         "text_sha256": "ea38b8b14af19476ea64a8e0d720372898ca9ee8ea13e7c01897410d37551d5b",
         "voice_directory": "sunsalutation/voice",
@@ -4589,7 +4589,7 @@
           "encoded_packets_sha256": "6acd0ee460e60a9eec9a0b776a0ba8c62bd53026226f560dbf790e00984a4b42",
           "float_peak": 0.4983821511268616
         },
-        "proof_sha256": "749dee76f67a7a224e66b93b3c41feab9e0e6c5adbebd809c6ec3ed06b3ef636"
+        "proof_sha256": "48db3abe10d39d56fca32c6bb502b3eed13447af45038c3d4ee94c537367b913"
       },
       "transcription": {
         "audio": "/mnt/storage/Projects/waozixyz/apps/breeze/backup/narration/tmp/voice-9ka966q2/clip.ogg",
@@ -4612,7 +4612,7 @@
         "cached": true
       },
       "file": "assets/practices/sunsalutation/voice/pt/sun_salutation_voice_breathe_out.ogg",
-      "text_sha256": "36cacd8b25973602f9e41e530cb83b0873d754d7b33ddd503bcf1386e3e97385",
+      "text_sha256": "1d1216445578912619f6d4f8c73a1caa93d771d542a4bbbeafea6f96a58d6ae8",
       "sha256": "7b133c76a1c62c80af5530538c7ff892ec2ce5c1c7954ca4c1ac1675db15e81b",
       "transcriber": "openai/whisper-large-v3-turbo",
       "bytes": 1904,
@@ -5767,8 +5767,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "5104f971e2aa48c28c96220f7be7a15f946c3948d0ad3f474573b86539b473f6",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "9da2e52530665c9a4d3d3594810f92d174585a6e081a73163284e97f76055de9",
         "locale": "ru",
         "text_sha256": "7d6505aa84cebc09c6c6ef05aecfbd3ecbebc6fecc2e451070ff1acfbd26ced8",
         "voice_directory": "sunsalutation/voice",
@@ -5857,7 +5857,7 @@
           "encoded_packets_sha256": "62732e59b21df008fb07e3694242d6188f1f93ae5ace5e093ea79de111257e41",
           "float_peak": 0.5917137265205383
         },
-        "proof_sha256": "d463b0ccb0589936ec193423e596220da458d31d7bbfe8497493e393f2d0cb9e"
+        "proof_sha256": "f1b8fd5ece2a29f50c70c718b3eff9b5a3d2cc48efb2c35f2ff56c3c8610442b"
       },
       "transcription": {
         "text": "вдохните.",
@@ -5871,7 +5871,7 @@
         "long_form": true
       },
       "file": "assets/practices/sunsalutation/voice/ru/sun_salutation_voice_breathe_in.ogg",
-      "text_sha256": "603921b21cd297f275599a56cd7756a6fe6e8525ff90a4e9a626b51066676efe",
+      "text_sha256": "840cb54f835a17598b38d1582217b2fce00682e8b5a0e87f2266ea8f5b17bc9b",
       "sha256": "1ce3e06693a31f4d8d7dfd405e98781429bf40ddaa7c4a7c285860111b474af6",
       "transcriber": "openai/whisper-small",
       "bytes": 1592,
@@ -5902,8 +5902,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "41603ce4c39b10539cc13da25641d1061718ceab0524a9544966a15623515beb",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "9a45d1e277650177b68d5d590e544fdeecd7ae1e76d6b90ffb1584e60fa6446b",
         "locale": "ru",
         "text_sha256": "4049c1ca79c9c85add86b6ac299b595243a59318f46461a0b6263035e99529de",
         "voice_directory": "sunsalutation/voice",
@@ -5967,7 +5967,7 @@
           "encoded_packets_sha256": "3d8b6864b43b2d7935b01c4bf94f171c7d6dcd552b8df60ccb2aae0cc7739565",
           "float_peak": 0.7203960418701172
         },
-        "proof_sha256": "cfd8b3ca603e7480f6e315093927b3ca236bd0c6a1f2c989404decba48f31a3a"
+        "proof_sha256": "d7dd745a342f6e66a345d1787bc6cc571f8f5e7a32879976c81404b9436058dd"
       },
       "transcription": {
         "text": "Выдохните.",
@@ -5981,7 +5981,7 @@
         "long_form": true
       },
       "file": "assets/practices/sunsalutation/voice/ru/sun_salutation_voice_breathe_out.ogg",
-      "text_sha256": "043691069582e6422e69995e7ce544ba83be21cbbe1e83646933c172fed8f677",
+      "text_sha256": "938a9e3d37a55076a10216dedf98791eabe19c277ba35918e88f59f7c1213ad2",
       "sha256": "952c6df9bcbf9f22b86dae8414be9ec161a1fbcb37f0d20d3bbd27249669f14b",
       "transcriber": "openai/whisper-small",
       "bytes": 1539,
@@ -6734,8 +6734,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "43b14c9b9df843b1cae8c0b953a9f4b7504a171b5d61b25f7c7ca8e394c5b090",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "d135d9dd5cf8eadd891d948d586c99b9110071b10e6d4262728472e2bbf20dcd",
         "locale": "zh",
         "text_sha256": "d6642a2033564aa9744d58f8fed87870a7405c5b586f7ddb5a6ea8a271e23ad9",
         "voice_directory": "sunsalutation/voice",
@@ -6835,7 +6835,7 @@
           "encoded_packets_sha256": "12347124c990955e4f0bbdb06bedfead73251a2275d65692b858493b355c6760",
           "float_peak": 0.31760329008102417
         },
-        "proof_sha256": "4c3dabd2001ba6864bae9083a39a500edbe298f25b055a05583485f522eeeb4b"
+        "proof_sha256": "e579adc39611b08674aba4b5748916196e39620d80bec23b721310b23d1ce1ba"
       },
       "transcription": {
         "text": "吸气",
@@ -6851,12 +6851,12 @@
         "long_form": true
       },
       "verification": {
-        "profile_sha256": "6dd41ce0fd1cfba7738483d780db918d5e4fcbf60f660ffea4d3271af871b1e2",
+        "profile_sha256": "c70e33ce3ef8dc6f9db6a6f68142e4cb6fb7f9f1750a104d912fda2438d7f2b2",
         "model": "openai/whisper-large-v3-turbo",
         "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
         "artifacts_sha256": "26bd917113c423f958851a575134fbf56e858929a2e90b759e4a9fe17899d9ed",
         "adapter_sha256": "8a1d08a8ad9a3bfec2e75150ebfa5ef9e76a2060857e14f352a4d1b18321e6cb",
-        "context_recipe_sha256": "43b14c9b9df843b1cae8c0b953a9f4b7504a171b5d61b25f7c7ca8e394c5b090"
+        "context_recipe_sha256": "d135d9dd5cf8eadd891d948d586c99b9110071b10e6d4262728472e2bbf20dcd"
       },
       "segmentation": {
         "plan": {
@@ -6893,7 +6893,7 @@
         ]
       },
       "file": "assets/practices/sunsalutation/voice/zh/sun_salutation_voice_breathe_in.ogg",
-      "text_sha256": "58d09dd376d337237ca7ba409ddf29780265693d92572c48bd3add072c117c96",
+      "text_sha256": "1546809d52d35895ea0dc7e60aef5ef6fd06a8c95390471462466d724476cb15",
       "sha256": "97d2a01e7a09334e242776935ff7992635b1b2ff74cc4a611b1d369dbafda5ee",
       "transcriber": "openai/whisper-large-v3-turbo@41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
       "bytes": 1848,
@@ -6926,8 +6926,8 @@
       "speaker_verification": {
         "scope": "context_parent",
         "version": "contiguous-prefix-v1",
-        "policy_path": "design/narration/short-context-provider-v5.json",
-        "recipe_sha256": "71f86773f3b69058f44426198c09d9455b0afef2265db184cd7b17114e4c6c6c",
+        "policy_path": "design/narration/short-context-provider-v6.json",
+        "recipe_sha256": "92d022577429ec2445a9339bf47782617b3f34d4eaaba1c30d070fcf853dbc15",
         "locale": "zh",
         "text_sha256": "ee5daa800b5834d07185177cda9460d9d54ad1c7be183a5f68dc550bc7e8c299",
         "voice_directory": "sunsalutation/voice",
@@ -7022,7 +7022,7 @@
           "encoded_packets_sha256": "035d3c9bfcff9ba847893b92547b6c67834a5c53934c4aff31e27b9aa3a73162",
           "float_peak": 0.36493414640426636
         },
-        "proof_sha256": "4eb33b261d9fbdd539b4eaa57a5c44b6d0c167e58e6e36989a4ecd69517572e2"
+        "proof_sha256": "d0932f81163605bf7c1b3d183c60ddb704865dc50863fbcaa98aa6d1976357f1"
       },
       "transcription": {
         "text": "呼气",
@@ -7038,12 +7038,12 @@
         "long_form": true
       },
       "verification": {
-        "profile_sha256": "6dd41ce0fd1cfba7738483d780db918d5e4fcbf60f660ffea4d3271af871b1e2",
+        "profile_sha256": "c70e33ce3ef8dc6f9db6a6f68142e4cb6fb7f9f1750a104d912fda2438d7f2b2",
         "model": "openai/whisper-large-v3-turbo",
         "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
         "artifacts_sha256": "26bd917113c423f958851a575134fbf56e858929a2e90b759e4a9fe17899d9ed",
         "adapter_sha256": "8a1d08a8ad9a3bfec2e75150ebfa5ef9e76a2060857e14f352a4d1b18321e6cb",
-        "context_recipe_sha256": "71f86773f3b69058f44426198c09d9455b0afef2265db184cd7b17114e4c6c6c"
+        "context_recipe_sha256": "92d022577429ec2445a9339bf47782617b3f34d4eaaba1c30d070fcf853dbc15"
       },
       "segmentation": {
         "plan": {
@@ -7080,7 +7080,7 @@
         ]
       },
       "file": "assets/practices/sunsalutation/voice/zh/sun_salutation_voice_breathe_out.ogg",
-      "text_sha256": "bcf76b000499bfa31037a92575b51c80ed92bc336a6976cea49436cee2e17835",
+      "text_sha256": "5bcd2c32fbbeefb9163b86d1152289e74e678e54c584a4b696784ca70dbfab09",
       "sha256": "cbb06190f02eeaee39d7005b4a3cfca5c9e8f71d8d1037427fc14564424dac55",
       "transcriber": "openai/whisper-large-v3-turbo@41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
       "bytes": 1645,

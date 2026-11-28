@@ -582,7 +582,7 @@ class CzechCountComparisonTests(unittest.TestCase):
         import local_narration_context as context
         self.context = context
         self.config = json.loads((ROOT / 'design/workout/narration.json').read_text())
-        self.policy = ROOT / 'design/narration/workout-czech-count-semantics-v3.json'
+        self.policy = ROOT / 'design/narration/workout-czech-count-semantics-v4.json'
 
     def rule(self, text):
         return self.context.recipe(self.policy, 'cs', text, 'workout/voice')
@@ -678,9 +678,9 @@ class CzechCountComparisonTests(unittest.TestCase):
             self.assertEqual(c.file_hash(path), checksum)
             with self.assertRaises(ValueError):
                 c.load_policy(path)
-        for old, new in [('short-context.json', 'short-context-provider-v4.json'),
-                         ('workout-czech-context.json', 'workout-czech-context-provider-v4.json'),
-                         ('tai-chi-short-context.json', 'tai-chi-short-context-provider-v4.json')]:
+        for old, new in [('short-context.json', 'short-context-provider-v6.json'),
+                         ('workout-czech-context.json', 'workout-czech-context-provider-v5.json'),
+                         ('tai-chi-short-context.json', 'tai-chi-short-context-provider-v5.json')]:
             original = json.loads((ROOT / 'design/narration' / old).read_text())
             successor = c.load_policy(ROOT / 'design/narration' / new)
             for field in ('voice_directory', 'rules', 'asr_model', 'asr_revision', 'asr_artifacts'):
