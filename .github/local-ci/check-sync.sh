@@ -26,8 +26,10 @@ fi
 # Emscripten's PATH entry holds a cmake directory, which make's own command
 # lookup would try to run instead of the cmake program. The server generates
 # its Go with Ziran, Breeze's own toolchain.
+# Carry the verified checkout identity into its artifact manifest. Nested Git
+# calls need not inherit this script's scoped ownership exception.
 make /src/build/packages/ziran/build/bin/zi2c
 make -C "$server" BUILD_DIR="$server/build" CMAKE="$(command -v cmake)" \
-    ZIRAN=/src/build/packages/ziran/build/bin/ziran build
+    LIBOQS_COMMIT="$actual" ZIRAN=/src/build/packages/ziran/build/bin/ziran build
 MESH_BIN="$server/mesh" make sync-server-test
 git -c safe.directory="$server" -C "$server" diff --exit-code "$commit" -- .

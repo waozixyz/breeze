@@ -426,10 +426,11 @@ expect_library_copies :: (url: string, second: string, a: string, b: string) {
     check_true("the preview's bytes are whole", MediaAssetView(preview_asset).found)
     check_true("opening the photo shows the preview first", MediaAsset(hash, true) == preview_asset)
     DiaryBlobsSendNative(url)
-    original_asset := MediaAsset(hash, true)
+    original_asset := PackageText(MediaAsset(hash, true), "")
     check_true("the original arrives once opened", original_asset.count > 0 &&
         original_asset[:14] != "media/preview/")
     check_true("the original opens whole", MediaAssetView(original_asset).data == image)
+    PackageFree(original_asset)
     PackageFree(preview_asset)
 
     // Turning photos on for the sync node sends it the copies it lacks.
@@ -468,11 +469,16 @@ Check :: () -> s32 {
 
     ask := SyncAccountLocalDataChoice.SYNC_ACCOUNT_LOCAL_DATA_ASK
     ok := SyncAccountSaveResult.SYNC_ACCOUNT_SAVE_OK
-    a := make_root("a")
-    b := make_root("b")
-    restored := make_root("restored")
-    friend_root := make_root("friend")
-    defaults_root := make_root("restored_defaults")
+    a := PackageText(make_root("a"), "")
+    defer PackageFree(a)
+    b := PackageText(make_root("b"), "")
+    defer PackageFree(b)
+    restored := PackageText(make_root("restored"), "")
+    defer PackageFree(restored)
+    friend_root := PackageText(make_root("friend"), "")
+    defer PackageFree(friend_root)
+    defaults_root := PackageText(make_root("restored_defaults"), "")
+    defer PackageFree(defaults_root)
     key_path: TextBuffer
     append(*key_path, data_root())
     append(*key_path, "/account.key")
