@@ -27,15 +27,15 @@ export function Overview(): void {
     let released = Model.FollowDrag();
     let active = Model.NewActive();
     let active_count = Model.ActiveIndices(nativeSlice(active));
-    let selected_position: s32 = s32(-1n);
-    for (let position = s32(0n); position < active_count; position += s32(1)) {
+    let selected_position: s32 = s32(-1);
+    for (let position = s32(0); position < active_count; position += s32(1)) {
         if (nativeAt(active, position) === list_state.selected) {
             selected_position = position;
         }
     }
     let deactivated_count = Model.row_count - active_count;
-    let show_section = Model.row_count > 0n;
-    let list_y = summary_y + Model.Scale(54n);
+    let show_section = Model.row_count > s32(0);
+    let list_y = summary_y + Model.Scale(s32(54));
     let list_bottom = y + height;
     let header_height = Model.Scale(Model.LIST_TABLE_HEADER_HEIGHT);
     let rows_y = list_y + header_height;
@@ -44,15 +44,15 @@ export function Overview(): void {
     }
     let viewport = Shared.Bounds(x, rows_y, width, list_bottom - rows_y);
     let row_height = Model.Scale(Model.LIST_ROW_HEIGHT);
-    let detail_height: s32 = s32(0n);
-    if (selected_position >= 0n) {
+    let detail_height: s32 = s32(0);
+    if (selected_position >= s32(0)) {
         detail_height = Model.RowDetailHeight(nativeAt(active, selected_position));
     }
     let active_height = active_count * row_height + detail_height;
-    if (active_count === 0n) {
-        active_height = Model.Scale(80n);
+    if (active_count === s32(0)) {
+        active_height = Model.Scale(s32(80));
     }
-    let section_height: s32 = s32(0n);
+    let section_height: s32 = s32(0);
     let inactive_row_height = Model.Scale(Model.LIST_DEACTIVATED_ROW_HEIGHT);
     if (show_section) {
         section_height = Model.Scale(Model.LIST_INACTIVE_HEADER_HEIGHT);
@@ -76,12 +76,12 @@ export function Overview(): void {
             bounds: Shared.Bounds(x, list_y, width, header_height + panel_rows_height),
             fill: list_state.surface_color,
             border: Shared.Alpha(list_state.text_color, 0.12),
-            radius: float32(Model.Scale(14n))
+            radius: float32(Model.Scale(s32(14)))
         }}
     />;
     if (list_state.reveal_selected) {
         list_state.reveal_selected = false;
-        if (selected_position >= 0n) {
+        if (selected_position >= s32(0)) {
             let card_top = HabitRowOffset(
                 selected_position,
                 selected_position,
@@ -99,12 +99,12 @@ export function Overview(): void {
             if (list_state.scroll > content_height - view_height) {
                 list_state.scroll = content_height - view_height;
             }
-            if (list_state.scroll < 0n) {
-                list_state.scroll = 0n;
+            if (list_state.scroll < s32(0)) {
+                list_state.scroll = s32(0);
             }
         }
     }
-    let layout: HabitTableLayout = {};
+    let layout = nativeInit<HabitTableLayout>({});
     const layout_ref = nativeRef(layout);
     let pad = s32(0);
     const pad_ref = nativeRef(pad);
@@ -122,11 +122,11 @@ export function Overview(): void {
         children: (scrolled: NativeScroll.ScrollResult): void => {
             nativeDeref(list_state).scroll = scrolled.scroll_offset;
 
-            nativeDeref(pad_ref) = Model.Scale(12n);
-            nativeDeref(table_x_ref) = s32(scrolled.content.x);
+            nativeSet(pad_ref, Model.Scale(s32(12)));
+            nativeSet(table_x_ref, s32(scrolled.content.x));
             let table_width = s32(scrolled.content.width);
             let name_preferred: s32 = Model.LIST_NAME_PREFERRED_WIDTH;
-            if (list_state.name_width > 0n) {
+            if (list_state.name_width > s32(0)) {
                 name_preferred = list_state.name_width;
             }
             if (name_preferred < Model.LIST_NAME_MIN_WIDTH) {
@@ -135,23 +135,23 @@ export function Overview(): void {
             if (name_preferred > Model.LIST_NAME_MAXIMUM_WIDTH) {
                 name_preferred = Model.LIST_NAME_MAXIMUM_WIDTH;
             }
-            nativeDeref(layout_ref) = HabitTableLayoutFor(
-                table_width - nativeDeref(pad_ref) * 2n,
+            nativeSet(layout_ref, HabitTableLayoutFor(
+                table_width - nativeDeref(pad_ref) * s32(2),
                 Model.Scale(name_preferred),
                 Model.Scale(Model.LIST_NAME_MIN_WIDTH),
                 Model.Scale(Model.LIST_ICON_COLUMN_WIDTH),
                 Model.Scale(Model.LIST_DAY_MIN_WIDTH),
                 Model.Scale(Model.LIST_DAY_MAX_WIDTH)
-            );
-            if (active_count === 0n) {
+            ));
+            if (active_count === s32(0)) {
                 <Text
                     session={list_state.session}
                     props={{
                         bounds: Shared.Bounds(
                             nativeDeref(table_x_ref) + nativeDeref(pad_ref),
-                            s32(scrolled.content.y) + Model.Scale(10n),
-                            table_width - nativeDeref(pad_ref) * 2n,
-                            Model.Scale(48n)
+                            s32(scrolled.content.y) + Model.Scale(s32(10)),
+                            table_width - nativeDeref(pad_ref) * s32(2),
+                            Model.Scale(s32(48))
                         ),
                         text: Model.Locale("habit_empty_title"),
                         size: list_state.font,
@@ -159,7 +159,7 @@ export function Overview(): void {
                     }}
                 />;
             }
-            for (let position = s32(0n); position < active_count; position += s32(1)) {
+            for (let position = s32(0); position < active_count; position += s32(1)) {
                 let index = nativeAt(active, position);
                 let open = position === selected_position;
                 let row = Shared.Bounds(
@@ -169,37 +169,37 @@ export function Overview(): void {
                     table_width,
                     row_height
                 );
-                if (position > 0n) {
+                if (position > s32(0)) {
                     Fill(
                         Shared.Bounds(
                             nativeDeref(table_x_ref) + nativeDeref(pad_ref),
                             s32(row.y),
-                            table_width - nativeDeref(pad_ref) * 2n,
+                            table_width - nativeDeref(pad_ref) * s32(2),
                             Model.Hairline()
                         ),
                         0.0,
                         Shared.Alpha(list_state.text_color, 0.08)
                     );
                 }
-                if (position === 0n) {
+                if (position === s32(0)) {
                     nativeDeref(list_state).anchor_table = row;
                 }
                 if (
                     Row(
                         index,
-                        position === 0n,
+                        position === s32(0),
                         row,
                         nativeDeref(layout_ref),
                         nativeDeref(pad_ref),
                         open
                     )
                 ) {
-                    Model.Ask(open ? HABITS_LIST_CLOSE : HABITS_LIST_OPEN, index, 0n);
+                    Model.Ask(open ? HABITS_LIST_CLOSE : HABITS_LIST_OPEN, index, s32(0));
                 }
                 if (open) {
                     RowDetail(
                         index,
-                        position === 0n,
+                        position === s32(0),
                         Shared.Bounds(
                             nativeDeref(table_x_ref),
                             s32(row.y + row.height),
@@ -246,7 +246,7 @@ export function Overview(): void {
                         bounds: Shared.Bounds(
                             nativeDeref(table_x_ref) + nativeDeref(pad_ref),
                             row_y,
-                            table_width - nativeDeref(pad_ref) * 2n,
+                            table_width - nativeDeref(pad_ref) * s32(2),
                             Model.Scale(Model.LIST_DEACTIVATED_HINT_HEIGHT)
                         ),
                         text: Model.Locale("habits_deactivated_hint"),
@@ -256,7 +256,7 @@ export function Overview(): void {
                     }}
                 />;
                 row_y += Model.Scale(Model.LIST_DEACTIVATED_HINT_HEIGHT);
-                for (let index = s32(0n); index < Model.row_count; index += s32(1)) {
+                for (let index = s32(0); index < Model.row_count; index += s32(1)) {
                     if (Model.Row(index).deactivated) {
                         DeactivatedRow(
                             index,

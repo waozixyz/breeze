@@ -171,6 +171,8 @@ TextInputBeginFrame :: (session: Session, modifiers: s32, navigation_key: s32) {
 }
 
 TextInputEndFrame :: () {
+    // A sampled key offered to public widgets belongs to this frame only.
+    unused KeyboardTake(text_input_frame_session)
     // Typing without a focused editor must not appear in a later field.
     while TypedCodepointTake(text_input_frame_session) != 0 {
     }

@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- Keep the Habits overview compatible with native TypeScript editor checking and stop editing keys repeating after release.
+
 - Award habit creation for habits you create; starter habits earn milestones through actual use.
 
 - Migrate the Habits screens and dialogs to Kryon TSX, with focused list, row and history modules under `src/ui/` and a `src/main.zi` program entry.
