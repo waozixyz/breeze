@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Keep the Habits overview compatible with native TypeScript editor checking and stop editing keys repeating after release.
+- Keep the Habits overview steady and stop keys repeating after you release them.
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
