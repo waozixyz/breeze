@@ -18,7 +18,7 @@ PhotoLegacy :: #import "apps/node_types";
 #import, file "../src/apps/media_compression_request.zi";
 #import, file "../src/app/assets.zi";
 
-#import "kryon/tree_draw"
+#import "kryon/Frame"
 #import "kryon/input_protocol"
 // A canonical leaf can be installed through more than one verified root.
 // Removing one root must preserve the remaining copy and its owned metadata.
