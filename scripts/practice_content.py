@@ -485,7 +485,12 @@ def stage_jungle_narration(configuration, assets_root, languages):
                 inventory, _, speech, config, _ = plan
                 short_keys = config.get('short_workout_keys', [])
                 short_recordings = {}
-                for _, key, text in speech.wanted(config, [language], short_keys):
+                values = speech.entries(speech.narration_text_path(config, language, speech.LOCALES))
+                # These extra cues are optional. Only ask the strict narration
+                # generator for them when the entire translated set exists.
+                short_rows = speech.wanted(config, [language], short_keys) if all(
+                    values.get(key, '').strip() for key in short_keys) else []
+                for _, key, text in short_rows:
                     name = key + '.ogg'
                     path = locale_prefix + name
                     audio = verified_jungle_clip(receipt['clips'].get(path), inventory, language, key, text,

@@ -86,6 +86,37 @@ with tempfile.TemporaryDirectory(prefix='narration-snapshot-', dir=ROOT / 'build
         assert sorted(p.name for p in target.iterdir()) == ['first_cue.ogg', 'second_cue.ogg']
         assert (target / 'second_cue.ogg').read_bytes() == audio
 
+    # Missing optional short-workout text must not abort a complete main pack.
+    # Present optional cues still need their exact text and audio provenance.
+    receipt['clips'].clear()
+    for code, key, text in rows + [('en', 'short_cue', 'Optional instruction.')]:
+        name = f'workout/voice-jungle/{code}/{key}.ogg'
+        recording = media / name
+        recording.parent.mkdir(parents=True, exist_ok=True)
+        recording.write_bytes(audio)
+        request = dict(practice_content.JUNGLE_REQUEST, language=code, text=text, seed=20261108)
+        identity = json.dumps(request, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+        receipt['clips'][name] = dict(request=request, request_sha256=sha256(identity.encode()).hexdigest(),
+                                      sha256=sha256(audio).hexdigest(), text_sha256=sha256(text.encode()).hexdigest(),
+                                      seconds=1.0, frames_48000=48000, practices={'workout': {'cue': key}})
+    index.write_text(json.dumps(receipt))
+    plan = ('workout', {}, speech, {'short_workout_keys': ['short_cue']}, [key for _, key, _ in rows])
+    values = {key: text for _, key, text in rows}
+    target = assets / 'practice-workout-voice-en/assets/practices/workout/voice/en'
+    with (patch.object(practice_content, 'media_path', side_effect=lookup),
+          patch.object(practice_content, 'narration_inventory', return_value=plan),
+          patch.object(speech, 'entries', return_value=values)):
+        assert practice_content.stage_jungle_narration(configuration, assets, {'en'}) == {('workout', 'en')}
+        assert sorted(p.name for p in target.iterdir()) == ['first_cue.ogg', 'second_cue.ogg']
+        values['short_cue'] = 'Optional instruction.'
+        assert practice_content.stage_jungle_narration(configuration, assets, {'en'}) == {('workout', 'en')}
+        assert sorted(p.name for p in target.iterdir()) == ['first_cue.ogg', 'second_cue.ogg', 'short_cue.ogg']
+        assert (target / 'short_cue.ogg').read_bytes() == audio
+        receipt['clips']['workout/voice-jungle/en/short_cue.ogg']['text_sha256'] = '0' * 64
+        index.write_text(json.dumps(receipt))
+        assert practice_content.stage_jungle_narration(configuration, assets, {'en'}) == {('workout', 'en')}
+        assert sorted(p.name for p in target.iterdir()) == ['first_cue.ogg', 'second_cue.ogg']
+
     # The original and selected Astral lessons share one voice pack but each
     # source has its own cue identity and timing limits.
     receipt['clips'].clear()
