@@ -9,14 +9,18 @@ if [ "$filesystem" != overlayfs ]; then
 fi
 commit=$(cat .github/sync-test-server-commit)
 python3 -c "$RELEASE_READY_SNAPSHOT" "$server" "$commit"
+# Initialize the pinned dependency in this private overlay. Alpha may have
+# no canonical submodule, or its checkout may track a different server commit.
+# Both the work tree and its Git directory stay under the proven overlay.
+git -c safe.directory="$server" -C "$server" submodule update --init --checkout -- vendor/liboqs
 expected=$(git -c safe.directory="$server" -C "$server" rev-parse HEAD:vendor/liboqs)
 actual=$(git -c safe.directory="$server/vendor/liboqs" -C "$server/vendor/liboqs" rev-parse HEAD)
 if [ "$expected" != "$actual" ]; then
-    echo "release-ready: canonical Mesh's liboqs must match the CI pin" >&2
+    echo "release-ready: private Mesh overlay's liboqs must match the CI pin" >&2
     exit 2
 fi
 if [ -n "$(git -c safe.directory="$server/vendor/liboqs" -C "$server/vendor/liboqs" status --porcelain --untracked-files=all)" ]; then
-    echo "release-ready: canonical Mesh's liboqs must be pristine" >&2
+    echo "release-ready: private Mesh overlay's liboqs must be pristine" >&2
     exit 2
 fi
 # Emscripten's PATH entry holds a cmake directory, which make's own command
