@@ -43,11 +43,11 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "ef3f600d0434282b0d994a46a171042362e6c4fc"
+ref = "bbaac5e493973e616e90f1f7ac84dfeb32134194"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "04a6d240262896e596167ce1831bba91ed04bcf7"
+ref = "f2156efb5b62e55e8514e235d60841088c7049b1"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -56,7 +56,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "7440da62617fc7b022bddc172f1f822a91186d53"
+ref = "c65010b8342555912c82c06f01ff18bca62def89"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -68,7 +68,7 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "eac10f6ee195e2ff59eb895a85ecb3f8d39a86e8"
+ref = "d096c45a7e15a2b2ba51e920a50de2157e12f0e9"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
@@ -105,7 +105,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "62fd06619bf2f5c6eb505a372bf79527c1c72e8f"
+ref = "c46c8d44eb465f5caf0a3cd0b7f89061a9903fea"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -113,7 +113,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "1565c3eee6861993625c1d5d5f0a2a449415e33e"
+ref = "17aba7043360465dff0a7f8b5964f561e5c563fe"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -121,13 +121,13 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "8a17bcecb5511d0a75163f67155bc72856d2caa9"
+ref = "5c13e3ce058bfbac15d7cd87883444ca0b55ff3b"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "524a49dbbf7c830e81d809f12ed134899bbdb7ea"
+ref = "182546e54a739009ed1c24ac144ea2a0db125467"
 source = true
 
 [dependencies.arcade]

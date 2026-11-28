@@ -17,6 +17,9 @@
 #import, file "tai_chi/tai_chi_view.zi";
 #import, file "tai_chi/tai_chi_math.zi";
 Image :: #import "kryon/image";
+#if OS == .LINUX || OS == .ANDROID {
+    SceneGpu :: #import "kryon/scene_gpu";
+}
 #if #defined(ANDROID_BUILD) {
     #import "std/format"
     #import, file "practice_figure_load.zi";
@@ -46,6 +49,7 @@ PracticeFigureTexture :: struct {
     tai_chi: bool
     animation_tick: s64
     used: u64
+    resident: bool
 }
 
 PracticeFigurePending :: struct {
@@ -114,6 +118,17 @@ PracticeFigurePrepare :: (session: Session, solved: *TaiChiSolved, rig: *TaiChiR
         }
     }
     slot := PracticeFigureTextureFor(session, key, width, height)
+    resident: bool
+    #if OS == .LINUX || OS == .ANDROID {
+        resident = SceneGpu.SceneGpuImageAvailable()
+    }
+    if slot.resident != resident {
+        PracticeFigureCancelTexture(slot)
+        BitmapImageRelease(slot.session, slot.texture)
+        slot.texture = .{}
+        slot.digest = 0
+        slot.resident = resident
+    }
     animation_tick := ifx seconds >= 0.0 then cast(s64)(seconds * 30.0) else -1
     changed := digest == 0 || slot.digest != digest || slot.man != man ||
     slot.training != placement.training || slot.training_shorts != placement.training_shorts ||
@@ -130,7 +145,7 @@ PracticeFigurePrepare :: (session: Session, solved: *TaiChiSolved, rig: *TaiChiR
         joints := PracticeFigureJoints(solved, rig)
         offset := FigureV3(placement.offset.x, placement.offset.y, placement.offset.z)
         pivot := FigureV3(placement.pivot.x, placement.pivot.y, placement.pivot.z)
-        ahead := placement.tai_chi && !placement.translucent && seconds >= 0.0 &&
+        ahead := !resident && placement.tai_chi && !placement.translucent && seconds >= 0.0 &&
         slot.texture.id != 0 && slot.man == man && slot.tai_chi && FigureStageAsyncAvailable(stage)
         if ahead {
             ahead = PracticeFigurePaintAhead(stage, pending, slot, *joints, center, view.yaw, view.tilt,
@@ -141,15 +156,34 @@ PracticeFigurePrepare :: (session: Session, solved: *TaiChiSolved, rig: *TaiChiR
             #if OS == .ANDROID {
                 gpu_frames := stage.gpu.resources.frames
             }
-            rendered := FigureStagePaint(stage, *joints, center, view.yaw, view.tilt, framing.view_height,
-                width, height, seconds, offset, pivot, placement.roll)
+            rendered: bool
+            #if OS == .LINUX || OS == .ANDROID {
+                if resident {
+                    tone := SceneGpu.SceneGpuImageTone.{scale_percent = .{100, 100, 100, 100}}
+                    if placement.translucent {
+                        tone = .{scale_percent = .{45, 45, 35, 48}, offset = .{120, 136, 160, 0}}
+                    }
+                    frame := FigureStagePaintImage(stage, *joints, center, view.yaw, view.tilt,
+                        framing.view_height, width, height, seconds, offset, pivot, placement.roll,
+                        session, slot.texture, tone)
+                    rendered = frame.frame.ok
+                    if rendered {
+                        slot.texture = frame.image
+                        PracticeFigurePublished(slot, man, placement, digest, animation_tick)
+                    }
+                }
+            }
+            if !resident {
+                rendered = FigureStagePaint(stage, *joints, center, view.yaw, view.tilt, framing.view_height,
+                    width, height, seconds, offset, pivot, placement.roll)
+            }
             #if OS == .ANDROID {
-                PracticeFigureReportRenderer(stage, man, rendered, stage.gpu.resources.frames > gpu_frames, width, height)
+                PracticeFigureReportRenderer(stage, man, rendered, stage.gpu.resources.frames > gpu_frames, width, height, resident)
             }
             if !rendered {
                 return result
             }
-            if !PracticeFigurePublish(stage, slot, width, height, man, placement, digest, animation_tick) {
+            if !resident && !PracticeFigurePublish(stage, slot, width, height, man, placement, digest, animation_tick) {
                 return result
             }
         }
@@ -230,16 +264,17 @@ PracticeFigureModelPath :: (man: bool) -> string {
         // result or a backend change, without adding work to settled frames.
         #scope_file
         PracticeFigureReportRenderer :: (stage: *FigureStage, man: bool, rendered: bool,
-            accelerated: bool, width: s32, height: s32) {
+            accelerated: bool, width: s32, height: s32, resident: bool) {
             index := ifx man then 1 else 0
-            status: s32 = ifx !rendered then 3 else ifx accelerated then 1 else 2
+            status: s32 = ifx !rendered then 4 else ifx resident then 1 else ifx accelerated then 2 else 3
             if practice_figure_renderer_status[index] == status {
                 return
             }
             practice_figure_renderer_status[index] = status
             line: Vec(u8)
-            BuilderPrint(*line, "APP PROBE: practice figure man=% rendered=% accelerated=% skinning=% path=offscreen-readback size=%x% msaa=% renderer=% diagnostic=%",
-                man, rendered, accelerated, stage.model.gpu_skinning, width, height, stage.gpu.samples,
+            path := ifx resident then "gpu-resident-image" else "offscreen-readback"
+            BuilderPrint(*line, "APP PROBE: practice figure man=% rendered=% accelerated=% skinning=% path=% size=%x% msaa=% renderer=% diagnostic=%",
+                man, rendered, accelerated, stage.model.gpu_skinning, path, width, height, stage.gpu.samples,
                 TextFromCString(*stage.gpu.capabilities.renderer[0]), stage.gpu.capabilities.diagnostic)
             TraceLog(3, TextView(line[:]))
             VecFree(line)
@@ -318,13 +353,18 @@ PracticeFigurePublish :: (stage: *FigureStage, slot: *PracticeFigureTexture, wid
         slot.digest = 0
         return false
     }
+    PracticeFigurePublished(slot, man, placement, digest, animation_tick)
+    return true
+}
+
+PracticeFigurePublished :: (slot: *PracticeFigureTexture, man: bool,
+    placement: PracticeFigurePlacement, digest: u64, animation_tick: s64) {
     slot.digest = digest
     slot.man = man
     slot.training = placement.training
     slot.training_shorts = placement.training_shorts
     slot.tai_chi = placement.tai_chi
     slot.animation_tick = animation_tick
-    return true
 }
 
 PracticeFigurePaintAhead :: (stage: *FigureStage, pending: *PracticeFigurePending,
