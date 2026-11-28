@@ -1173,7 +1173,7 @@ PracticeNarrationRequest :: (guide: bool, language: string) {
 PracticeNarrationEnsure :: (content: s32) {
     language: [16]u8
     unused AppCopyText(PracticeNarrationPreferred(content), language[:])
-    index := PracticeNarrationPack(content, TextUntilNul(language[:]), PracticeVoiceFor(content))
+    index := PracticeNarrationAvailablePack(content, TextUntilNul(language[:]))
     if index < 0 {
         return
     }

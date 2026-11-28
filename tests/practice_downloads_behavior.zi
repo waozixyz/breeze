@@ -87,10 +87,24 @@ CheckPracticeDownloads :: () -> s32 {
     }
     // The first catalog closes no pack, so the pictures already on screen
     // stay: the practice banners decoded once, not again when it loaded.
-    first_catalog := AssetTakeChanges()
-    if first_catalog.all || first_catalog.folders.count != 0 {
-        return 132
+    {
+        first_catalog := AssetTakeChanges()
+        if first_catalog.all || first_catalog.folders.count != 0 {
+            return 132
+        }
     }
+    // Public Tai Chi lessons do not unlock the paid narration. Automatic
+    // voice setup must leave that pack alone until this account owns it.
+    fixture_owned = false
+    paid_voice := PracticeNarrationPack(4, "en", "")
+    if paid_voice < 0 {
+        return 133
+    }
+    PracticeNarrationEnsure(4)
+    if practice_packs[paid_voice].requested || practice_packs[paid_voice].status != 0 {
+        return 134
+    }
+    fixture_owned = true
     PracticeContentRequest(0)
     FixturePracticePump(0, false, false, true)
     // Repeated requests while transferring must not enqueue the pack twice.
@@ -100,15 +114,17 @@ CheckPracticeDownloads :: () -> s32 {
         return 2
     }
     // A pack with pictures reports images under the practices as changed.
-    installed := AssetTakeChanges()
-    pictures_changed := installed.all
-    for folder: installed.folders {
-        if folder == PRACTICE_ASSET_FOLDER {
-            pictures_changed = true
+    {
+        installed := AssetTakeChanges()
+        pictures_changed := installed.all
+        for folder: installed.folders {
+            if folder == PRACTICE_ASSET_FOLDER {
+                pictures_changed = true
+            }
         }
-    }
-    if !pictures_changed {
-        return 130
+        if !pictures_changed {
+            return 130
+        }
     }
     FixturePracticePump(0, false, false, true)
     if FixtureStarts() != 1 {
@@ -155,7 +171,7 @@ CheckPracticeDownloads :: () -> s32 {
         PracticeDownloadsPump(4, false, false, true)
     }
     if FixtureStarts() != retry_starts || PracticeContentStatus(4) != 1 ||
-        practice_packs[PracticePackFind(4, "")].retry_at <= DownloadRecoveryNow() { return 67 }
+    practice_packs[PracticePackFind(4, "")].retry_at <= DownloadRecoveryNow() { return 67 }
     for step: cast(s32)0..cast(s32)11 {
         FixturePracticePump(4, false, false, true)
     }
@@ -241,9 +257,11 @@ CheckPracticeDownloads :: () -> s32 {
     }
     // Narration packs hold no pictures: readers find the recordings, and
     // every image on screen stays as it is.
-    narrated := AssetTakeChanges()
-    if narrated.all || narrated.folders.count != 0 || AssetGeneration() == generation {
-        return 131
+    {
+        narrated := AssetTakeChanges()
+        if narrated.all || narrated.folders.count != 0 || AssetGeneration() == generation {
+            return 131
+        }
     }
     // Both choices mount only their selected-language narration.
     for step: cast(s32)0..cast(s32)7 {
