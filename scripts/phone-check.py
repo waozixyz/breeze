@@ -110,16 +110,23 @@ class Phone:
         if f" {package}/" not in line:
             raise ValueError("Inner Breeze does not own the foreground window: " + line.strip())
 
-    def screenshot(self, package, path):
+    def screenshot(self, package, path, *, wait_seconds=0):
         from PIL import Image, ImageStat
 
-        self.focused(package)
-        data = self.adb("exec-out", "screencap", "-p")
-        with Image.open(io.BytesIO(data)) as image:
-            body = image.convert("RGB").crop((0, image.height // 10, image.width, image.height * 9 // 10))
-            if max(ImageStat.Stat(body).stddev) < 2:
+        deadline = time.monotonic() + wait_seconds
+        while True:
+            self.focused(package)
+            data = self.adb("exec-out", "screencap", "-p")
+            # Keep the actual rejected frame too; a previous run's preview
+            # must never stand in for a failed capture.
+            path.write_bytes(data)
+            with Image.open(io.BytesIO(data)) as image:
+                body = image.convert("RGB").crop((0, image.height // 10, image.width, image.height * 9 // 10))
+                if max(ImageStat.Stat(body).stddev) >= 2:
+                    return
+            if time.monotonic() >= deadline:
                 raise ValueError(f"Inner Breeze rendered a blank screen ({path.name})")
-        path.write_bytes(data)
+            time.sleep(0.5)
 
     def start(self, package, *extra):
         intent = []
@@ -414,7 +421,7 @@ def check(phone, apk, seconds, evidence):
         pid = phone.pid(package)
         if not pid:
             raise ValueError("Inner Breeze did not stay running after launch")
-        phone.screenshot(package, evidence / "launch.png")
+        phone.screenshot(package, evidence / "launch.png", wait_seconds=30)
         phone.start(package, "-a", START_PRACTICE, "--ei", "practice_id", str(WIM_HOF))
         time.sleep(3)
         phone.screenshot(package, evidence / "practice-start.png")
