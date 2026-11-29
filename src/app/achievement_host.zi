@@ -235,7 +235,8 @@ AchievementPageDocument :: (page: s32, app_filter: string = "") -> string {
         BuilderPrint(*out, ",\"id\":")
         EntityAchievements.EntityQuote(*out, TextUntilNul(entry.id[:]))
         BuilderPrint(*out, ",\"icon\":")
-        EntityAchievements.EntityQuote(*out, AchievementIconShape(*entry))
+        icon: [AchievementIconCapacity]u8
+        EntityAchievements.EntityQuote(*out, AchievementIconShape(*entry, icon[:]))
         BuilderPrint(*out, ",\"title\":")
         EntityAchievements.EntityQuote(*out, LocaleText(TextUntilNul(entry.title_key[:])))
         BuilderPrint(*out, ",\"description\":")

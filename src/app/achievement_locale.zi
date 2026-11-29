@@ -14,13 +14,16 @@ achievement_locale_asset: AchievementLocaleAssetFn;
 AchievementLocaleDirectoryFn :: #type (app: string) -> string;
 achievement_locale_directory: AchievementLocaleDirectoryFn;
 
-// A badge's shape from its own app's package, or "" without one.
-AchievementIconShape :: (entry: *AchievementDefinition) -> string {
+AchievementIconCapacity :: 1024;
+
+// Copy the badge shape into the buffer owned by the caller.
+AchievementIconShape :: (entry: *AchievementDefinition, shape: []u8) -> string {
     path := TextUntilNul(entry.icon[:])
     if path == "" { return "" }
     asset := AssetRead(path)
     if !asset.found && achievement_locale_asset != null { asset = achievement_locale_asset(TextUntilNul(entry.app[:]), path) }
-    return ifx asset.found && asset.data.count < 1024 then asset.data else ""
+    if !asset.found || asset.data.count >= shape.count || !CopyCString(asset.data, shape) { return "" }
+    return TextUntilNul(shape)
 }
 
 AchievementTranslation :: struct {

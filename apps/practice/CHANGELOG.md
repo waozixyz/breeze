@@ -5,6 +5,8 @@
 - Maintenance release for Inner Breeze 2.1.64.
 
 ## [Unreleased]
+- Keep Astral Projection text assets readable in WebAssembly builds.
+
 
 - Keep animated figures on the GPU in browser practice sessions.
 

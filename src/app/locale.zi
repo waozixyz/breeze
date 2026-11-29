@@ -1,5 +1,6 @@
 #import "locale_parser"
 #import "locale_policy"
+#import "byte_text_linux"
 #import, file "assets.zi";
 #import, file "text_buffers.zi";
 c_locale :: #system_library "c";

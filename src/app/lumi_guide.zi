@@ -117,10 +117,7 @@ LumiGuidePath :: (key: string, path: []u8) -> string {
 LumiGuideClip :: (key: string) -> AssetView {
     path: [192]u8
     found := LumiGuidePath(key, path[:])
-    if found.count == 0 {
-        return AssetView.{}
-    }
-    return AssetRead(found)
+    return AssetReadBytes(path[0:found.count])
 }
 
 LumiGuideSameVoice :: (key: string) -> bool {

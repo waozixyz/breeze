@@ -1972,7 +1972,11 @@ try {
     const command = displayRunner || browser;
     const argumentsForBrowser = displayRunner ?
       ['-a', '-s', '-screen 0 1366x900x24', browser, ...args] : args;
-    chrome = spawn(command, argumentsForBrowser, { stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: browserEnvironment });
+    // The disposable profile also gives Firefox a home owned by its test user.
+    chrome = spawn(command, argumentsForBrowser, {
+      stdio: ['ignore', 'pipe', 'pipe'], detached: true,
+      env: { ...browserEnvironment, HOME: userDataDir }
+    });
     chrome.once('error', error => {
       if (!failure)
         failure = error;

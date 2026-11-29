@@ -68,10 +68,7 @@ PracticeNarrationPath :: (practice: string, key: string, path: []u8) -> string {
 PracticeNarrationClip :: (practice: string, key: string) -> AssetView {
     path: [256]u8
     found := PracticeNarrationPath(practice, key, path[:])
-    if found.count == 0 {
-        return AssetView.{}
-    }
-    return AssetRead(found)
+    return AssetReadBytes(path[0:found.count])
 }
 
 PracticeNarrationStop :: () {

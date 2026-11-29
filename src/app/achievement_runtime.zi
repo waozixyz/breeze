@@ -256,8 +256,9 @@ AchievementDrawAlerts :: (app: *InnerBreeze) {
         else { BuilderPrint(*label, "%", LocaleText("achievement_unlocked")) }
         text := BuilderFinish(label)
         title := PackageText(LocaleText(TextUntilNul(entry.title_key[:])), "")
+        icon: [AchievementIconCapacity]u8
         AchievementToastShow(*achievement_toast, text, title,
-            AchievementIconShape(entry), HostSeconds())
+            AchievementIconShape(entry, icon[:]), HostSeconds())
         PackageFree(title)
         PackageFree(text)
     }

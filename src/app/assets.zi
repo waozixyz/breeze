@@ -200,11 +200,13 @@ AssetRead :: (path: string) -> AssetView {
 
 #program_export
 AssetReadBytes :: (path: []u8) -> AssetView {
-    result: AssetView
-    if path.count <= 0 || path.count > 4096 {
-        return result
-    }
-    return AssetViewFor(TextFromBytes(path))
+    if path.count <= 0 || path.count > 4096 { return .{} }
+    // A constructed path can live on the stack. The returned view borrows
+    // the mounted asset, whose storage does not depend on the lookup key.
+    asset := asset_lookup_bytes(*path[0], cast(usize)path.count)
+    if !asset.found { return .{} }
+    return .{.data = TextFromBytes(BytesFromPointer(asset.data, cast(u64)asset.size)),
+        .mime = TextFromCString(asset.mime), .found = true}
 }
 
 #program_export

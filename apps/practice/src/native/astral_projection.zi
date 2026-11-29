@@ -343,7 +343,8 @@ AstralTextAsset :: (code: string) -> AssetView {
     !AppAppendText(code, path[:]) || !AppAppendText(".txt", path[:]) {
         return AssetView.{}
     }
-    return AssetRead(TextUntilNul(path[:]))
+    length := TextUntilNul(path[:]).count
+    return AssetReadBytes(path[0:length])
 }
 
 AstralText :: (key: string) -> string {
