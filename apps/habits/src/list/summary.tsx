@@ -1,5 +1,5 @@
-import * as Shared from "habit_shared";
-import * as Model from "habit_list_view";
+import * as Shared from "../shared/surface.zi";
+import * as Model from "./state.zi";
 import { HABITS_LIST_ADD, HABITS_LIST_ALL_STATISTICS, HABITS_LIST_SHOP } from "habits_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import * as NativeText from "kryon/text";
@@ -8,7 +8,7 @@ import { SvgIcon } from "kryon/tsx/svg_icon";
 import { Text } from "kryon/tsx/text";
 import * as NativeStatisticsIcon from "mingcute/mingcute_regular_chart_line";
 import * as NativeShopIcon from "mingcute/mingcute_regular_shop";
-import { Fill, CoinAmount } from "habit_list_visuals";
+import { Fill, CoinAmount } from "./visuals.tsx";
 
 export function DrawHabitsSummary(x: s32, y: s32, width: s32): s32 {
     const list_state = Model.CurrentList();

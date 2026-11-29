@@ -1,5 +1,6 @@
+import * as Api from "../host/api.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
-import * as Shared from "habit_shared";
+import * as Shared from "../shared/surface.zi";
 // The habit editor: a habit's details (its name, description, colour and
 // icon), its routine (how it repeats, its days and when it reminds), and how
 // it is tracked (how hard it is and the coins a done day earns, counting or
@@ -7,9 +8,9 @@ import * as Shared from "habit_shared";
 // done). The host keeps the habit being edited; the editor changes it and
 // asks the host to save it, delete it, open the practice picker, or add or
 // remove a question.
-import { HabitsCoinColor } from "coin_color";
+import { HabitsCoinColor } from "../shared/coin_color.zi";
 import * as Coins from "habit_coins";
-import * as Model from "habit_edit_view";
+import * as Model from "./state.zi";
 import { HABIT_ICON_LETTER, HabitIconShape } from "habit_icons";
 import { HABIT_LINK_DIARY, HabitLinkSelect } from "habit_links";
 import { HabitGoalDefault, HabitSpanGoalDefault, HabitTimeTypedNumber } from "habit_questions";
@@ -1428,7 +1429,7 @@ function Questions(x: s32, y: s32, width: s32): void {
             question.low_text !== before.low_text ||
             question.high_text !== before.high_text
         ) {
-            Model.WriteHabitsEditQuestionHost(index, question);
+            Api.WriteHabitsEditQuestionHost(index, question);
             nativeSet(questions, index, question);
         }
         y = card_bottom + Model.Scale(Model.EDIT_QUESTION_GAP);
@@ -1534,7 +1535,7 @@ function Tracking(x: s32, y: s32, width: s32): void {
     }
     let linked: s32 = s32(0n);
     for (let index = s32(0n); index < edit_state.practice_count; index += s32(1)) {
-        if (Model.PracticeLinked(Model.ReadHabitsEditPracticeHost(index).mask)) {
+        if (Model.PracticeLinked(Api.ReadHabitsEditPracticeHost(index).mask)) {
             linked += 1n;
         }
     }
@@ -1788,7 +1789,7 @@ function PracticePicker(): void {
                     Model.practice_scroll = choices.scroll_offset;
                     let y = s32(choices.content.y);
                     for (let index = s32(0n); index < edit_state.practice_count; index += s32(1)) {
-                        let practice = Model.ReadHabitsEditPracticeHost(index);
+                        let practice = Api.ReadHabitsEditPracticeHost(index);
                         let checkbox = Checkbox({
                             session: edit_state.session,
                             props: {
@@ -1849,7 +1850,7 @@ function PracticePicker(): void {
 
 export function HabitsEditView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const edit_state = Model.CurrentEditor();
-    Model.SetEditor(Model.ReadHabitsEditHost());
+    Model.SetEditor(Api.ReadHabitsEditHost());
     edit_state.action = Habits.HABITS_EDIT_NONE;
     edit_state.action_index = -1n;
     edit_state.clipboard_write = false;
@@ -1861,7 +1862,7 @@ export function HabitsEditView(message: Habits.HabitsMessage): Habits.HabitsMess
         Model.practice_scroll = 0n;
         Form();
     }
-    Model.WriteHabitsEditHost(nativeDeref(edit_state));
+    Api.WriteHabitsEditHost(nativeDeref(edit_state));
     message.succeeded = true;
     return message;
 }

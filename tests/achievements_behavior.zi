@@ -34,7 +34,7 @@
 #import, file "../src/habits/habit_model.zi";
 #import, file "../src/habits/habit_types.zi";
 #import, file "../src/habits/habit_memory.zi";
-#import, file "../apps/habits/src/native/habits_achievements.zi";
+#import, file "../apps/habits/src/model/achievements.zi";
 #import, file "../src/app/achievement_host.zi";
 #import, file "../src/app/assets.zi";
 

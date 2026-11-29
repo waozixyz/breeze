@@ -1,6 +1,6 @@
-import * as Shared from "habit_shared";
+import * as Shared from "../shared/surface.zi";
 import { DateValid } from "date_parse";
-import * as Model from "habit_list_view";
+import * as Model from "./state.zi";
 import {
     HABIT_WEEKLY_INITIAL_DAYS,
     HABIT_WEEKLY_LOAD_DAYS,
@@ -17,8 +17,8 @@ import { TextAlign } from "kryon/text_align";
 import { Button } from "kryon/tsx/button";
 import { Scroll } from "kryon/tsx/scroll";
 import { Text } from "kryon/tsx/text";
-import { PressButton } from "habit_list_visuals";
-import { DayDot } from "habit_list_marks";
+import { PressButton } from "./visuals.tsx";
+import { DayDot } from "./marks.tsx";
 
 function DayButton(
     index: s32,

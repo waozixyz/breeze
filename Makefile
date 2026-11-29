@@ -475,6 +475,7 @@ GAME2D_MODULES := $(wildcard $(GAME2D_DIR)/src/*/*.zi)
 MESH_CLIENT_DIR ?= build/packages/mesh-client
 MESH_CLIENT_MODULES := $(wildcard $(MESH_CLIENT_DIR)/*.zi)
 ZIRAN_STD_MODULES := $(wildcard $(ZIRAN_DIR)/std/*.zi)
+HABITS_HOST_SOURCES := apps/habits/src/model/types.zi apps/habits/src/model/achievements.zi apps/habits/src/editor/dialogs.tsx
 KRYON_ZI_MODULES := $(shell find $(KRYON_DIR)/src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort)
 KRY_GEN_SRCS := $(addprefix $(KRY_GEN_DIR)/,$(addsuffix .c,$(basename $(ZI_SRCS))))
 KRY_GEN_SRCS += $(addprefix $(KRY_GEN_DIR)/,account.c auth.c authorization.c authorization_owner.c delegated.c async_delegated.c envelope.c byte_text_linux.c \
@@ -871,6 +872,8 @@ $(CLICK_BIN): $(CLICK_BUNDLE_RUNTIME)
 # Build fragments affect the artifacts even when Makefile itself is unchanged.
 BUILD_MAKEFILES := $(filter-out mk/tests-%.mk,$(MAKEFILE_LIST)) mk/native-objects.mk
 $(TARGET) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(WIN64_TARGET) $(WEB_JS_TARGET) $(WEB_TARGET) $(WEB_CANVAS_TARGET) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) $(APP_BUNDLES): $(BUILD_MAKEFILES)
+
+$(ZI_CHECK_STAMP) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(CLICK_GEN_STAMP): $(HABITS_HOST_SOURCES)
 
 # UI prerequisites are expanded only after all artifact paths are defined.
 include mk/tests-lumi.mk

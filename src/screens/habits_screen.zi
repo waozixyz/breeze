@@ -12,7 +12,7 @@
 #import "byte_text_linux"
 #import, file "../apps/module_host.zi";
 // Habit navigation. Habits draws the habit list and each habit's page
-// (apps/habits/src/native/habit_list_view.zi); this screen gives it the habits and
+// (apps/habits/src/list/screen.tsx); this screen gives it the habits and
 // their days and does what it asks. Habit persistence and counting rules
 // live in the habit modules.
 #import, file "../app/app.zi";
@@ -425,10 +425,9 @@ HabitScreenSpanTap :: (app: *InnerBreeze, index: s32, day_index: s32) {
     HabitScreenOpenEntry(app, index, day_index, "")
 }
 
-// The count dialog: the day's count with large steps down and up. Linked
-// practice sessions are the floor, and their sessions open from here. The
-// Habits package draws it (habits_view.zi); the host applies its step or
-// opens the day.
+// Habits draws the day's count dialog in day/count_dialog.tsx. The host
+// applies count steps and opens the day. Linked practice sessions set the
+// minimum count and can be opened from the dialog.
 HabitScreenCountDialog :: (app: *InnerBreeze) {
     if app.modal.active == 0 ||
     app.modal.type != cast(ModalType)ModalHabitCount { return }
@@ -521,7 +520,7 @@ HabitScreenListDay :: (app: *InnerBreeze, index: s32, day: s32) -> HabitsListDay
 
 HabitScreenListCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "habit_list_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "habit_list_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     app := cast(*InnerBreeze)context

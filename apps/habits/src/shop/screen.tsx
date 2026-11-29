@@ -1,6 +1,7 @@
+import * as Api from "../host/api.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
-import * as Cards from "habit_cards";
-import * as Shared from "habit_shared";
+import * as Cards from "../shared/cards.tsx";
+import * as Shared from "../shared/surface.zi";
 // The habit shop: the coins the habits earned and the rewards the person
 // sets, each with its symbol and its price in coins, to spend them on. A
 // reward is added or changed in the form under the list; a tap on a
@@ -33,7 +34,7 @@ import {
     RewardIconLabelKey,
     RewardIconShape
 } from "reward_icons";
-import * as Model from "shop_view";
+import * as Model from "./state.zi";
 
 export function RewardSymbol(icon: s32, bounds: Rectangle): void {
     const shop_state = Model.CurrentShop();
@@ -398,7 +399,7 @@ function BorrowRow(x: s32, y: s32, width: s32): s32 {
 // Narrow rows put the day below the name, leaving the amount on the right.
 function ActivityRow(index: s32, x: s32, y: s32, width: s32): s32 {
     const shop_state = Model.CurrentShop();
-    let line = Model.ReadHabitActivityHost(index);
+    let line = Api.ReadHabitActivityHost(index);
     let height = Model.ActivityRowHeight(index, width);
     let stacked = Model.ActivityStacked(line, width);
     let first_height = stacked ? height - Model.Scale(32n) : height;
@@ -479,7 +480,7 @@ export function SectionTitle(title: string, x: s32, y: s32, width: s32): s32 {
 
 function RewardRow(index: s32, x: s32, y: s32, width: s32): s32 {
     const shop_state = Model.CurrentShop();
-    let reward = Model.ReadHabitRewardHost(index);
+    let reward = Api.ReadHabitRewardHost(index);
     let height = Model.RewardRowHeight(index, width);
     let main_height = Model.RewardMainHeight(reward, width);
     let stacked = Model.RewardStacked(reward, width);
@@ -767,7 +768,7 @@ function Form(x: s32, y: s32, width: s32): void {
             )
         })
     ) {
-        Model.DeleteHabitRewardHost(shop_state.editing);
+        Api.DeleteHabitRewardHost(shop_state.editing);
         Model.FormReset();
         return;
     }
@@ -1053,14 +1054,14 @@ function BuyDialog(): void {
         return;
     }
     if (bought) {
-        Model.BuyHabitRewardHost(reward);
+        Api.BuyHabitRewardHost(reward);
         shop_state.action = Habits.HABITS_SHOP_CLOSE;
     }
 }
 
 export function HabitsShopView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const shop_state = Model.CurrentShop();
-    Model.SetShop(Model.ReadHabitsShopHost());
+    Model.SetShop(Api.ReadHabitsShopHost());
     shop_state.action = Habits.HABITS_SHOP_NONE;
     shop_state.clipboard_write = false;
     if (message.action === Habits.HABITS_SHOP_BUY_DIALOG) {
@@ -1068,7 +1069,7 @@ export function HabitsShopView(message: Habits.HabitsMessage): Habits.HabitsMess
     } else {
         ShopPage();
     }
-    Model.WriteHabitsShopHost(nativeDeref(shop_state));
+    Api.WriteHabitsShopHost(nativeDeref(shop_state));
     message.succeeded = true;
     return message;
 }

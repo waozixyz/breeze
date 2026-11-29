@@ -1,7 +1,8 @@
-Shared :: #import "habit_shared";
-#import "habit_shared"
-// Shop statistics state and host bindings. The host dispatch uses this module name.
-Shop :: #import "shop_view";
+Api :: #import, file "../host/api.zi";
+Shared :: #import, file "../shared/surface.zi";
+#import, file "../shared/surface.zi";
+// Shop statistics state.
+Shop :: #import, file "./state.zi";
 #import, file "../../../../src/apps/habits_types.zi";
 #import, file "../../../../src/apps/habits_ui_types.zi";
 Text :: #import "kryon/text";
@@ -12,10 +13,6 @@ Text :: #import "kryon/text";
 #import "vec"
 using Text.Wrap;
 
-host_api :: #system_library "host_api";
-ReadHabitsShopHost :: () -> HabitsShopFrame #foreign host_api;
-WriteHabitsShopHost :: (frame: HabitsShopFrame) #foreign host_api;
-ReadHabitRewardHost :: (index: s32) -> HabitsShopReward #foreign host_api;
 
 PurchaseDate :: (date: s32) -> string {
     month := (date / 100) % 100
@@ -118,7 +115,7 @@ StatisticsHeight :: (width: s32) -> s32 {
 }
 
 StatisticsRewardHeight :: (index: s32, width: s32) -> s32 {
-    reward := ReadHabitRewardHost(index)
+    reward := Api.ReadHabitRewardHost(index)
     return Shop.ParagraphHeight(reward.name, width - Shop.Scale(32), Shop.CurrentShop().font) +
         RewardStatisticsHeight(reward, width) + Shop.Scale(32)
 }

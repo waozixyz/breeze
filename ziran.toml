@@ -4,8 +4,7 @@ entry = "src/main.zi"
 module_roots = [
     "apps/diary/src/native",
     "apps/diary/src/ui",
-    "apps/habits/src/native",
-    "apps/habits/src/ui",
+    "apps/habits/src/host",
     "apps/inbe/src/native",
     "apps/inbe/src/ui",
     "apps/leaderboard/src/native",
@@ -43,7 +42,7 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "bbaac5e493973e616e90f1f7ac84dfeb32134194"
+ref = "1c0c6c3c2679806adf7ac9d57e7e6f8bbb897aec"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"

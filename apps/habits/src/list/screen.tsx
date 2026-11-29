@@ -1,13 +1,14 @@
-import * as Model from "habit_list_view";
+import * as Api from "../host/api.zi";
+import * as Model from "./state.zi";
 import { HABITS_SCREEN_HISTORY } from "habit_types";
 import { HABITS_LIST_NONE, HabitsMessage } from "habits_types";
 import { SamplePointer } from "kryon/pointer_input";
-import { Overview } from "habit_list_overview";
-import { HabitPage } from "habit_list_page";
+import { Overview } from "./overview.tsx";
+import { HabitPage } from "./page.tsx";
 
 export function HabitsListView(message: HabitsMessage): HabitsMessage {
     const list_state = Model.CurrentList();
-    Model.SetList(Model.ReadHabitsListHost());
+    Model.SetList(Api.ReadHabitsListHost());
     list_state.action = HABITS_LIST_NONE;
     list_state.action_habit = -1n;
     list_state.action_day = 0n;
@@ -34,7 +35,7 @@ export function HabitsListView(message: HabitsMessage): HabitsMessage {
     } else {
         Overview();
     }
-    Model.WriteHabitsListHost(nativeDeref(list_state));
+    Api.WriteHabitsListHost(nativeDeref(list_state));
     message.succeeded = true;
     return message;
 }

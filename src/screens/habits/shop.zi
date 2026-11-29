@@ -1,5 +1,5 @@
-// The habit shop's host side. Habits draws the shop (apps/habits/
-// shop_view.zi); the host keeps the coins, the rewards and the form's
+// The Habits package draws the shop in apps/habits/src/shop/screen.tsx.
+// The host keeps the coins, the rewards and the form's
 // state, gives them to the page each frame, and saves, deletes or buys a
 // reward when the page asks, checking each request against what is stored.
 #import "geometry"
@@ -268,7 +268,7 @@ HabitShopKeep :: (app: *InnerBreeze, frame: *HabitsShopFrame, observed: HabitsSh
 HabitShopCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     host := cast(*HabitShopUiContext)context
-    if TextFromCString(module) != "shop_view" && TextFromCString(module) != "shop_stats_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "shop_view") && TextFromCString(module) != "shop_stats_view" {
         return WidgetHostCall(cast(*void)host.app, module, function, arguments, count, result)
     }
     app := host.app

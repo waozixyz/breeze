@@ -1,6 +1,17 @@
 # Inner Breeze app packages
 
-Each authored app keeps its program entry in `apps/<app>/src/main.zi`, its TSX views in `src/ui/`, and native state, controllers and ABI bridges in `src/native/`. Package metadata, achievements, locales and changelogs stay at the app root. The entry builds to the app’s `.zx` program; the existing named native exports remain available to the host.
+Each authored app keeps a program entry in `apps/<app>/src/main.zi`.
+Habits builds that entry into its hosted `.zx` and exports `HabitsMain`.
+Its `application.zi` dispatches frames, `host/api.zi` declares Breeze
+capabilities, and `model/` owns habit records, day-action rules and
+achievement backfills. TSX views sit beside feature state and layout in
+`list/`, `editor/`, `day/`, `statistics/` and `shop/`. Other apps use
+`src/ui/` for TSX and `src/native/` for native modules. Package metadata,
+achievement catalogs, locales and changelogs stay at the app root.
+
+The reorganized Habits bundle requires host API 51 for its consolidated
+capability module. The host still accepts capability origins from API 50
+Habits bundles.
 
 Inner Breeze has a root package and six apps, including Lumi and Leaderboard.
 The interface calls these Apps and presents them in one sidebar settings list.
@@ -33,11 +44,11 @@ standard Kryon components inside their ZX bundles. Raylib, Android and canvas bi
 same typed render effects to their normal widgets. File dialogs, persistence,
 account sync and native input stay in the wrapper. Habits draws all of its
 screens in its package: the habit list and each habit's week and calendar
-(`apps/habits/src/ui/habit_list_screen.tsx`), a day's screen and the entry dialog
-(`habit_day_screen.tsx`), the editor with its practice picker
-(`habit_edit_screen.tsx`), the statistics (`habit_statistics_screen.tsx`), the count
-dialog and the editor's save/discard/delete confirmations (`habit_dialogs.tsx`
-and `editor_dialogs.tsx`). Practices draws its home in its package
+(`apps/habits/src/list/screen.tsx`), a day's screen and the entry dialog
+(`day/screen.tsx`), the editor with its practice picker (`editor/screen.tsx`),
+statistics (`statistics/screen.tsx`), the count dialog (`day/count_dialog.tsx`)
+and the editor's save, discard and delete confirmations (`editor/dialogs.tsx`).
+Practices draws its home in its package
 (`apps/practice/src/ui/practice_home_view_ui.tsx`): the host gives the chosen
 practice's banner, title, tabs and what its card offers (Start, or Install,
 Unlock or Cancel with the download's status and price, from
@@ -135,7 +146,7 @@ Wim Hof rounds and span times, then each answer chart, its points, each
 hold and each change. Their answer charts are plot's band chart, which the
 host draws for the package (`BandChartHostSupports` and `BandChartHostCall`
 from `plot/band_chart_host`).
-The habit shop is Habits' own page as well (`apps/habits/src/ui/shop_screen.tsx`): the
+The habit shop is Habits' own page as well (`apps/habits/src/shop/screen.tsx`): the
 package draws the coins, the rewards and the form and asks the wrapper to
 save, delete or buy a reward; the wrapper checks each request against what
 is stored, so a reward is bought only at its stored price with enough coins.

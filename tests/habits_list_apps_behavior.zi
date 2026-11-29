@@ -36,7 +36,7 @@ ListTestAssets :: (path: string) -> bool {
 
 ListTestCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "habit_list_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "habit_list_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

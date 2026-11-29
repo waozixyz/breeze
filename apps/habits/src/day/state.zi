@@ -1,6 +1,7 @@
+Api :: #import, file "../host/api.zi";
 TextField :: #import "kryon/text_field";
-#import "habit_shared"
-// Habit day and entry editor state and host bindings. The host dispatch uses this module name.
+#import, file "../shared/surface.zi";
+// Habit day and entry editor state.
 Dropdown :: #import "kryon/dropdown";
 Image :: #import "kryon/image";
 Text :: #import "kryon/text";
@@ -20,17 +21,6 @@ Text :: #import "kryon/text";
 #import, file "../../../../src/habits/habit_types.zi";
 
 using Text.Wrap;
-host_api :: #system_library "host_api";
-ReadHabitsDayHost :: () -> HabitsDayFrame #foreign host_api;
-WriteHabitsDayHost :: (frame: HabitsDayFrame) #foreign host_api;
-ReadHabitsDayEntryHost :: (index: s32) -> HabitsDayEntry #foreign host_api;
-ReadHabitsDaySessionHost :: (index: s32) -> HabitsDaySession #foreign host_api;
-ReadHabitsDayRoundHost :: (session: s32, round: s32) -> s32 #foreign host_api;
-ReadHabitsEntryHost :: () -> HabitsEntryFrame #foreign host_api;
-WriteHabitsEntryHost :: (frame: HabitsEntryFrame) #foreign host_api;
-ReadHabitsAnswerHost :: (index: s32) -> HabitsAnswer #foreign host_api;
-WriteHabitsAnswerHost :: (index: s32, answer: HabitsAnswer) -> bool #foreign host_api;
-HabitsLocaleHost :: (key: string) -> string #foreign host_api;
 day: HabitsDayFrame;
 entry: HabitsEntryFrame;
 // The page's look: the session and scale of the frame being drawn.
@@ -312,5 +302,5 @@ EntryClipboard :: (result: TextField.Result) {
 }
 
 Locale :: (key: string) -> string {
-    return HabitsLocaleHost(key)
+    return Api.HabitsLocaleHost(key)
 }

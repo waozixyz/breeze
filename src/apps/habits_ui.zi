@@ -23,7 +23,7 @@ habits_ui_codec: WidgetHabitsUiFrameCodec;
 
 HabitsUiCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "habits_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "habits_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

@@ -34,7 +34,7 @@
 #import, file "../practices/practice_downloads.zi";
 #import, file "../../apps/practice/src/native/practice_achievements.zi";
 #import, file "../../apps/diary/src/native/diary_achievements.zi";
-#import, file "../../apps/habits/src/native/habits_achievements.zi";
+#import, file "../../apps/habits/src/model/achievements.zi";
 #import, file "../../apps/lists/src/native/lists_achievements.zi";
 #import, file "../../apps/radio/src/native/radio_achievements.zi";
 

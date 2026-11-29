@@ -1,5 +1,6 @@
-#import "habit_shared"
-// Count dialog state and host bindings. The host dispatch uses this module name.
+Api :: #import, file "../host/api.zi";
+#import, file "../shared/surface.zi";
+// Count dialog state.
 #import "session"
 #import "geometry"
 #import "vec"
@@ -13,10 +14,6 @@ Text :: #import "kryon/text";
 #import, file "../../../../src/apps/habits_types.zi";
 #import, file "../../../../src/app/color.zi";
 
-host_api :: #system_library "host_api";
-ReadHabitsUiHost :: () -> HabitsUiFrame #foreign host_api;
-WriteHabitsUiHost :: (frame: HabitsUiFrame) #foreign host_api;
-HabitsLocaleHost :: (key: string) -> string #foreign host_api;
 frame: HabitsUiFrame;
 
 Scale :: (pixels: s32) -> s32 {
@@ -78,7 +75,7 @@ CurrentCountLabel :: () -> string {
 
 CounterTargetLabel :: () -> string {
     out: Vec(u8)
-    BuilderPrint(*out, "%  %", HabitsLocaleHost("habit_counter_target"), frame.target)
+    BuilderPrint(*out, "%  %", Api.HabitsLocaleHost("habit_counter_target"), frame.target)
     return BuilderFinish(out)
 }
 

@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Build and launch Habits from source with its desktop host from Make or VS Code.
+- Build and launch Habits from source with its desktop host from Make or VS Code. Organize its source by feature.
 
 - Keep the Habits overview steady and stop keys repeating after you release them.
 

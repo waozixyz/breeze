@@ -61,7 +61,7 @@ StatsTestCall :: (context: *void, module: *u8, function: *u8,
         }
         return answered
     }
-    if TextFromCString(module) != "habit_stats_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "habit_stats_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

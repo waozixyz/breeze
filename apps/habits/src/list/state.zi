@@ -1,5 +1,6 @@
-#import "habit_shared"
-// Habit list and history state and host bindings. The host dispatch uses this module name.
+Api :: #import, file "../host/api.zi";
+#import, file "../shared/surface.zi";
+// Habit list and history state.
 Press :: #import "kryon/press";
 Text :: #import "kryon/text";
 OwnedText :: #import "std/vec";
@@ -22,16 +23,10 @@ OwnedText :: #import "std/vec";
 #import, file "../../../../src/habits/habit_types.zi";
 #import, file "../../../../src/habits/habit_icons.zi";
 #import, file "../../../../src/habits/habit_date.zi";
-#import, file "coin_color.zi";
-#import, file "table_layout.zi";
+#import, file "../shared/coin_color.zi";
+#import, file "layout.zi";
 
 using ButtonState;
-host_api :: #system_library "host_api";
-ReadHabitsListHost :: () -> HabitsListFrame #foreign host_api;
-WriteHabitsListHost :: (frame: HabitsListFrame) #foreign host_api;
-ReadHabitsListRowHost :: (index: s32) -> HabitsListRow #foreign host_api;
-ReadHabitsListDayHost :: (index: s32, day: s32) -> HabitsListDay #foreign host_api;
-HabitsLocaleHost :: (key: string) -> string #foreign host_api;
 list: HabitsListFrame;
 rows: [HABIT_MAX]HabitsListRow;
 HabitsRowText :: struct {
@@ -286,7 +281,7 @@ StoreRowText :: (destination: *OwnedText.Text, value: string) {
 // borrow ends lexically before the next row is read.
 ReadListRow :: (index: s32) {
     {
-        row := ReadHabitsListRowHost(index)
+        row := Api.ReadHabitsListRowHost(index)
         StoreRowText(*row_text[index].name, row.name)
         StoreRowText(*row_text[index].description, row.description)
         rows[index].color = row.color
@@ -298,7 +293,7 @@ ReadListRow :: (index: s32) {
         rows[index].week_done = row.week_done
         rows[index].week_planned = row.week_planned
     }
-    today_days[index] = ReadHabitsListDayHost(index, list.today)
+    today_days[index] = Api.ReadHabitsListDayHost(index, list.today)
 }
 
 ReadRows :: () {
@@ -326,7 +321,7 @@ Day :: (index: s32, day: s32) -> HabitsListDay {
     if day == list.today {
         return today_days[index]
     }
-    return ReadHabitsListDayHost(index, day)
+    return Api.ReadHabitsListDayHost(index, day)
 }
 
 // The habit list shows active habits in their order; deactivated habits
@@ -603,5 +598,5 @@ SurfaceStyle :: () -> Surface {
 }
 
 Locale :: (key: string) -> string {
-    return HabitsLocaleHost(key)
+    return Api.HabitsLocaleHost(key)
 }

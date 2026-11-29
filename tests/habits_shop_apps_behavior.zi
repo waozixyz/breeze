@@ -41,7 +41,7 @@ ShopTestAssets :: (path: string) -> bool {
 
 ShopTestCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "shop_view" && TextFromCString(module) != "shop_stats_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "shop_view") && TextFromCString(module) != "shop_stats_view" {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

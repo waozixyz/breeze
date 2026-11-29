@@ -1,5 +1,5 @@
-import * as Shared from "habit_shared";
-import * as Model from "habit_list_view";
+import * as Shared from "../shared/surface.zi";
+import * as Model from "./state.zi";
 import { HABITS_LIST_DEACTIVATE, HABITS_LIST_MOVE, HABITS_LIST_REACTIVATE } from "habits_types";
 import { ButtonEmphasis, ButtonTone, ContentAlignment } from "kryon/control_props";
 import { Rectangle } from "kryon/geometry";
@@ -8,8 +8,8 @@ import { TextAlign } from "kryon/text_align";
 import { Button } from "kryon/tsx/button";
 import { SvgIcon } from "kryon/tsx/svg_icon";
 import { Text } from "kryon/tsx/text";
-import { Fill, Outline, PressButton } from "habit_list_visuals";
-import { HabitIcon } from "habit_list_marks";
+import { Fill, Outline, PressButton } from "./visuals.tsx";
+import { HabitIcon } from "./marks.tsx";
 
 function Grip(bounds: Rectangle): void {
     const list_state = Model.CurrentList();

@@ -1,4 +1,5 @@
-import * as Shared from "habit_shared";
+import * as Api from "../host/api.zi";
+import * as Shared from "../shared/surface.zi";
 // A separate, read-only view of the persisted shop purchase history.
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
@@ -6,7 +7,7 @@ import * as NativeText from "kryon/text";
 import { Box } from "kryon/tsx/box";
 import { Scroll } from "kryon/tsx/scroll";
 import { Text } from "kryon/tsx/text";
-import * as Shop from "shop_view";
+import * as Shop from "./state.zi";
 import {
     Filled,
     ParagraphHeight,
@@ -14,12 +15,10 @@ import {
     SHOP_GAP,
     SHOP_SCROLLBAR_ROOM,
     Scale
-} from "shop_view";
+} from "./state.zi";
 import { HABITS_SHOP_NONE, HABITS_SHOP_STATS_BACK, HabitsMessage } from "habits_types";
 import {
     PurchaseDate,
-    ReadHabitRewardHost,
-    ReadHabitsShopHost,
     RewardStatisticsText,
     StatisticsCardHeight,
     StatisticsColor,
@@ -29,9 +28,8 @@ import {
     StatisticsNumberHeight,
     StatisticsRewardHeight,
     StatisticsValue,
-    WriteHabitsShopHost
-} from "shop_stats_view";
-import { Card, PageHeader, SectionTitle } from "shop_screen";
+} from "./statistics_state.zi";
+import { Card, PageHeader, SectionTitle } from "./screen.tsx";
 
 function Statistics(x: s32, y: s32, width: s32): void {
     const shop_state = Shop.CurrentShop();
@@ -128,7 +126,7 @@ function Statistics(x: s32, y: s32, width: s32): void {
 
 function StatisticsReward(index: s32, x: s32, y: s32, width: s32): s32 {
     const shop_state = Shop.CurrentShop();
-    let reward = ReadHabitRewardHost(index);
+    let reward = Api.ReadHabitRewardHost(index);
     let height = StatisticsRewardHeight(index, width);
     Card(Shared.Bounds(x, y, width, height), "");
     let pad = Scale(16n);
@@ -224,11 +222,11 @@ function ShopStatisticsPage(): void {
 
 export function HabitsShopStatisticsView(message: HabitsMessage): HabitsMessage {
     const shop_state = Shop.CurrentShop();
-    Shop.SetShop(ReadHabitsShopHost());
+    Shop.SetShop(Api.ReadHabitsShopHost());
     shop_state.action = HABITS_SHOP_NONE;
     shop_state.clipboard_write = false;
     ShopStatisticsPage();
-    WriteHabitsShopHost(nativeDeref(shop_state));
+    Api.WriteHabitsShopHost(nativeDeref(shop_state));
     message.succeeded = true;
     return message;
 }

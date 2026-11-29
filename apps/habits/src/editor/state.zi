@@ -1,5 +1,7 @@
-#import "habit_shared"
-// Habit editor state and host bindings. The host dispatch uses this module name.
+Api :: #import, file "../host/api.zi";
+Dialogs :: #import, file "dialogs.tsx";
+#import, file "../shared/surface.zi";
+// Habit editor state.
 Dropdown :: #import "kryon/dropdown";
 Text :: #import "kryon/text";
 TextField :: #import "kryon/text_field";
@@ -21,18 +23,11 @@ TextField :: #import "kryon/text_field";
 #import, file "../../../../src/habits/habit_icons.zi";
 #import, file "../../../../src/habits/habit_links.zi";
 #import, file "../../../../src/habits/habit_coins.zi";
-#import, file "coin_color.zi";
+#import, file "../shared/coin_color.zi";
 #import, file "../../../../src/habits/habit_schedule.zi";
 #import, file "../../../../src/habits/habit_questions.zi";
 
 using Text.Wrap;
-host_api :: #system_library "host_api";
-ReadHabitsEditHost :: () -> HabitsEditFrame #foreign host_api;
-WriteHabitsEditHost :: (frame: HabitsEditFrame) #foreign host_api;
-ReadHabitsEditQuestionHost :: (index: s32) -> HabitsEditQuestion #foreign host_api;
-WriteHabitsEditQuestionHost :: (index: s32, question: HabitsEditQuestion) -> bool #foreign host_api;
-ReadHabitsEditPracticeHost :: (index: s32) -> HabitsEditPractice #foreign host_api;
-HabitsLocaleHost :: (key: string) -> string #foreign host_api;
 edit: HabitsEditFrame;
 // The questions as read this frame, and each one's place in a span: 1 for
 // the start, 2 for the end, 0 for any other.
@@ -53,6 +48,26 @@ EDIT_ICON_BUTTON_BASE :: 90000
 practice_scroll: s32;
 // A span goal's typed lengths follow the questions' goal fields.
 EDIT_SPAN_FIELD_CODE :: HABIT_QUESTION_MAX * 2
+
+DrawDialogFrame :: (message: HabitsMessage) -> HabitsMessage {
+    frame := Api.ReadHabitsUiHost()
+    deleting := message.action == HABITS_DELETE_DIALOG
+    result := Dialogs.HabitEditorDialog(Dialogs.HabitEditorDialogProps.{
+        .session = frame.session,
+        .deleting = deleting,
+        .title = Api.HabitsLocaleHost(ifx deleting then "habit_delete_title" else "habit_unsaved_title"),
+        .message = Api.HabitsLocaleHost(ifx deleting then "habit_delete_message" else "habit_unsaved_message"),
+        .keep_editing = Api.HabitsLocaleHost("habit_keep_editing"),
+        .save = Api.HabitsLocaleHost("save_button"),
+        .discard = Api.HabitsLocaleHost("discard_button"),
+        .cancel = Api.HabitsLocaleHost("cancel_button"),
+        .delete_label = Api.HabitsLocaleHost("delete_button")
+    })
+    frame.action = result.action
+    Api.WriteHabitsUiHost(frame)
+    message.succeeded = true
+    return message
+}
 
 // The colours a habit can take: seven first, five more behind "...".
 EditColor :: (index: s32) -> Color {
@@ -486,7 +501,7 @@ ReadQuestions :: () {
     edit.question_count = count
     seen: s32 = 0
     for index: cast(s32)0..count - 1 {
-        questions[index] = ReadHabitsEditQuestionHost(index)
+        questions[index] = Api.ReadHabitsEditQuestionHost(index)
         question_roles[index] = 0
         if edit.span && questions[index].answer_type == HABIT_ANSWER_TIME {
             seen += 1
@@ -674,5 +689,5 @@ Questions :: () -> []HabitsEditQuestion {
 }
 
 Locale :: (key: string) -> string {
-    return HabitsLocaleHost(key)
+    return Api.HabitsLocaleHost(key)
 }

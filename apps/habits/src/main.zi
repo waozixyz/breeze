@@ -1,6 +1,6 @@
-Host :: #import, file "native/habits.zi";
+Application :: #import, file "application.zi";
 
-#program_export
+#program_export "HabitsMain"
 main :: () -> s32 {
-    return Host.RunHostFrame()
+    return Application.RunFrame()
 }

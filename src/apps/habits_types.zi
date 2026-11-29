@@ -1,5 +1,11 @@
 #import, file "module_types.zi";
 #import "drawing_props"
+// The API module is stable in Habits bundles built for host API 51.
+// Accept the per-feature owners used by existing API 50 packages as well.
+HabitsHostOrigin :: (origin: string, legacy: string) -> bool {
+    return origin == "api" || origin == legacy
+}
+
 HABITS_EXPAND :: 1
 HABITS_FOCUS :: 2
 HABITS_HISTORY :: 3
@@ -9,26 +15,26 @@ HABITS_COLLAPSE :: 6
 HABITS_DAY_ACTION :: 7
 HABITS_COMMIT :: 8
 HABITS_ROUTE :: 9
-// Draws a counting habit's count dialog (habits_view.zi); its HabitsUiFrame
+// Draws a counting habit's count dialog (day/count_dialog.tsx); its HabitsUiFrame
 // says what the host does next.
 HABITS_COUNT_DIALOG :: 10
 HABITS_UNSAVED_DIALOG :: 11
 HABITS_DELETE_DIALOG :: 12
-// Draws the habit shop's page (shop_view.zi), and the dialog Buy opens; the
+// Draws the habit shop's page (shop/screen.tsx), and the dialog Buy opens; the
 // HabitsShopFrame says what the host does next.
 HABITS_SHOP_VIEW :: 13
 HABITS_SHOP_BUY_DIALOG :: 14
-// Draws the habit list or a habit's own page (habit_list_view.zi); the
+// Draws the habit list or a habit's own page (list/screen.tsx); the
 // HabitsListFrame says what the host does next.
 HABITS_LIST_VIEW :: 15
-// Draws a habit's day screen and the entry dialog (habit_day_view.zi); the
+// Draws a habit's day screen and the entry dialog (day/screen.tsx); the
 // HabitsDayFrame and HabitsEntryFrame say what the host does next.
 HABITS_DAY_VIEW :: 16
 HABITS_ENTRY_VIEW :: 17
-// Draws the habit editor and its practice picker (habit_edit_view.zi); the
+// Draws the habit editor and its practice picker (editor/screen.tsx); the
 // HabitsEditFrame says what the host does next.
 HABITS_EDIT_VIEW :: 18
-// Draws a habit's statistics (habit_stats_view.zi); the HabitsStatsFrame
+// Draws a habit's statistics (statistics/screen.tsx); the HabitsStatsFrame
 // says what the host does next.
 HABITS_STATS_VIEW :: 19
 HABITS_SHOP_STATS_VIEW :: 20

@@ -1,6 +1,6 @@
 import { Scroll } from "kryon/tsx/scroll";
-import * as Shared from "habit_shared";
-import * as Model from "habit_list_view";
+import * as Shared from "../shared/surface.zi";
+import * as Model from "./state.zi";
 import { HABITS_LIST_CLOSE, HABITS_LIST_NONE, HABITS_LIST_OPEN } from "habits_types";
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
@@ -8,11 +8,11 @@ import * as NativeText from "kryon/text";
 import { TextAlign } from "kryon/text_align";
 import { Box } from "kryon/tsx/box";
 import { Text } from "kryon/tsx/text";
-import { HabitRowOffset, HabitTableLayout, HabitTableLayoutFor } from "table_layout";
-import { Fill } from "habit_list_visuals";
-import { TableHeader, NameResize, Row, RowDetail } from "habit_list_rows";
-import { DeactivatedRow, InactiveHeader, Drop } from "habit_list_drag";
-import { DrawHabitsSummary } from "habit_list_summary";
+import { HabitRowOffset, HabitTableLayout, HabitTableLayoutFor } from "./layout.zi";
+import { Fill } from "./visuals.tsx";
+import { TableHeader, NameResize, Row, RowDetail } from "./rows.tsx";
+import { DeactivatedRow, InactiveHeader, Drop } from "./drag.tsx";
+import { DrawHabitsSummary } from "./summary.tsx";
 
 export function Overview(): void {
     const list_state = Model.CurrentList();

@@ -1,5 +1,5 @@
-import * as Shared from "habit_shared";
-import * as Model from "habit_list_view";
+import * as Shared from "../shared/surface.zi";
+import * as Model from "./state.zi";
 import { HABITS_LIST_EDIT, HABITS_LIST_HISTORY, HABITS_LIST_STATISTICS } from "habits_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Rectangle } from "kryon/geometry";
@@ -8,9 +8,9 @@ import * as NativeText from "kryon/text";
 import { TextAlign } from "kryon/text_align";
 import { Button } from "kryon/tsx/button";
 import { Text } from "kryon/tsx/text";
-import { HabitTableLayout } from "table_layout";
-import { Fill, PressButton, FigureCard } from "habit_list_visuals";
-import { HabitIcon, DayCell } from "habit_list_marks";
+import { HabitTableLayout } from "./layout.zi";
+import { Fill, PressButton, FigureCard } from "./visuals.tsx";
+import { HabitIcon, DayCell } from "./marks.tsx";
 
 export function TableHeader(x: s32, y: s32, layout: HabitTableLayout, height: s32): void {
     const list_state = Model.CurrentList();

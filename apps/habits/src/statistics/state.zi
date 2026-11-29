@@ -1,5 +1,6 @@
-#import "habit_shared"
-// Habit statistics state and host bindings. The host dispatch uses this module name.
+Api :: #import, file "../host/api.zi";
+#import, file "../shared/surface.zi";
+// Habit statistics state.
 #import "session"
 #import "geometry"
 #import "vec"
@@ -19,15 +20,6 @@ Text :: #import "kryon/text";
 #import, file "../../../../src/habits/habit_types.zi";
 
 using Text.Wrap;
-host_api :: #system_library "host_api";
-ReadHabitsStatsHost :: () -> HabitsStatsFrame #foreign host_api;
-WriteHabitsStatsHost :: (frame: HabitsStatsFrame) #foreign host_api;
-ReadHabitsStatsChartHost :: (chart: s32) -> HabitsStatsChart #foreign host_api;
-ReadHabitsStatsPointHost :: (chart: s32, index: s32) -> HabitsStatsPoint #foreign host_api;
-ReadHabitsStatsRecentHost :: (chart: s32, index: s32) -> HabitsStatsRecent #foreign host_api;
-ReadHabitsStatsHoldHost :: (index: s32) -> HabitsStatsHold #foreign host_api;
-ReadHabitsStatsChangeHost :: (index: s32) -> HabitsStatsChange #foreign host_api;
-HabitsLocaleHost :: (key: string) -> string #foreign host_api;
 stats: HabitsStatsFrame;
 
 STATS_CONTENT_MAX_WIDTH :: 440
@@ -259,7 +251,7 @@ SpanHeight :: (width: s32) -> s32 {
 ShownAnswers :: () -> s32 {
     shown: s32 = 0
     for chart: cast(s32)1..stats.question_count {
-        if ReadHabitsStatsChartHost(chart).shown {
+        if Api.ReadHabitsStatsChartHost(chart).shown {
             shown += 1
         }
     }
@@ -275,7 +267,7 @@ AnswersHeight :: (width: s32) -> s32 {
         height += SectionTitleHeight(Locale("habit_stats_answers_title"), width) + Scale(10)
     }
     for chart: cast(s32)1..stats.question_count {
-        answer := ReadHabitsStatsChartHost(chart)
+        answer := Api.ReadHabitsStatsChartHost(chart)
         if answer.shown {
             height += AnswerHeight(answer, width)
         }
@@ -345,7 +337,7 @@ ChangeRowsHeight :: (width: s32) -> s32 {
     row_width := width - Scale(STATS_CARD_PADDING) * 2
     height: s32 = 0
     for index: cast(s32)0..stats.change_count - 1 {
-        height += ChangeRowHeight(ReadHabitsStatsChangeHost(index).line, row_width)
+        height += ChangeRowHeight(Api.ReadHabitsStatsChangeHost(index).line, row_width)
     }
     return height
 }
@@ -467,5 +459,5 @@ SurfaceStyle :: () -> Surface {
 }
 
 Locale :: (key: string) -> string {
-    return HabitsLocaleHost(key)
+    return Api.HabitsLocaleHost(key)
 }

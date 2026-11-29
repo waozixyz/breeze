@@ -1,11 +1,11 @@
+import * as Api from "../host/api.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
-import * as Shared from "habit_shared";
+import * as Shared from "../shared/surface.zi";
 // Habits draws a counting habit's count dialog: the day's count with large
 // steps down and up. The host supplies the day's count and the theme, and
 // applies the step or opens the day the dialog asks for.
 import { color_with_alpha } from "color";
-import { HabitEditorDialog } from "editor_dialogs";
-import * as Model from "habits_view";
+import * as Model from "./count_state.zi";
 import * as Habits from "habits_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Rectangle } from "kryon/geometry";
@@ -116,7 +116,7 @@ function CountDialog(): void {
             height: content_h + Model.Scale(74n),
             scale: frame_state.scale,
             has_right_action: true,
-            right_label: Model.HabitsLocaleHost("close_button")
+            right_label: Api.HabitsLocaleHost("close_button")
         },
         children: (dialog: NativeModal.ModalFrameResult): void => {
             let content = dialog.layout.content;
@@ -125,7 +125,7 @@ function CountDialog(): void {
             let width = s32(content.width);
             let day_text = Model.DayText(frame_state.day);
             if (frame_state.today) {
-                day_text = Model.HabitsLocaleHost("habits_today");
+                day_text = Api.HabitsLocaleHost("habits_today");
             }
             CountLabel(Shared.Bounds(x, y, width, Model.Scale(24n)), day_text);
             y += Model.Scale(24n);
@@ -176,7 +176,7 @@ function CountDialog(): void {
                         props: {
                             id: 5720004n,
                             bounds: Shared.Bounds(x, y, width, button_h),
-                            label: Model.HabitsLocaleHost("habit_day_entries"),
+                            label: Api.HabitsLocaleHost("habit_day_entries"),
                             tone: ButtonTone.ButtonToneNeutral,
                             emphasis: ButtonEmphasis.ButtonEmphasisOutline
                         }
@@ -188,7 +188,7 @@ function CountDialog(): void {
                 y += button_h + gap;
             }
             if (frame_state.linked_count > 0n) {
-                let template = Model.HabitsLocaleHost(
+                let template = Api.HabitsLocaleHost(
                     frame_state.linked_count === 1n
                         ? "session_count_singular"
                         : "session_count_plural"
@@ -216,7 +216,7 @@ function CountDialog(): void {
                     props: {
                         id: 5720003n,
                         bounds: Shared.Bounds(x, y, width, button_h),
-                        label: Model.HabitsLocaleHost("done_button"),
+                        label: Api.HabitsLocaleHost("done_button"),
                         tone: ButtonTone.ButtonToneAccent,
                         emphasis: ButtonEmphasis.ButtonEmphasisFilled
                     }
@@ -234,32 +234,9 @@ function CountDialog(): void {
 
 export function HabitsCountView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const frame_state = Model.CurrentFrame();
-    Model.SetFrame(Model.ReadHabitsUiHost());
+    Model.SetFrame(Api.ReadHabitsUiHost());
     CountDialog();
-    Model.WriteHabitsUiHost(nativeDeref(frame_state));
-    message.succeeded = true;
-    return message;
-}
-
-export function HabitsEditorView(message: Habits.HabitsMessage): Habits.HabitsMessage {
-    const frame_state = Model.CurrentFrame();
-    Model.SetFrame(Model.ReadHabitsUiHost());
-    let deleting = message.action === Habits.HABITS_DELETE_DIALOG;
-    let result = HabitEditorDialog({
-        session: frame_state.session,
-        deleting: deleting,
-        title: Model.HabitsLocaleHost(deleting ? "habit_delete_title" : "habit_unsaved_title"),
-        message: Model.HabitsLocaleHost(
-            deleting ? "habit_delete_message" : "habit_unsaved_message"
-        ),
-        keep_editing: Model.HabitsLocaleHost("habit_keep_editing"),
-        save: Model.HabitsLocaleHost("save_button"),
-        discard: Model.HabitsLocaleHost("discard_button"),
-        cancel: Model.HabitsLocaleHost("cancel_button"),
-        delete_label: Model.HabitsLocaleHost("delete_button")
-    });
-    frame_state.action = result.action;
-    Model.WriteHabitsUiHost(nativeDeref(frame_state));
+    Api.WriteHabitsUiHost(nativeDeref(frame_state));
     message.succeeded = true;
     return message;
 }

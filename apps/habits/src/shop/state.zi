@@ -1,6 +1,7 @@
+Api :: #import, file "../host/api.zi";
 TextField :: #import "kryon/text_field";
-#import "habit_shared"
-// Habit shop state and host bindings. The host dispatch uses this module name.
+#import, file "../shared/surface.zi";
+// Habit shop state.
 #import "session"
 #import "geometry"
 #import "vec"
@@ -15,7 +16,7 @@ Text :: #import "kryon/text";
 #import "kryon/tree"
 #import, file "../../../../src/apps/habits_ui_types.zi";
 #import, file "../../../../src/apps/habits_types.zi";
-#import, file "coin_color.zi";
+#import, file "../shared/coin_color.zi";
 #import, file "../../../../src/habits/habit_types.zi";
 #import, file "../../../../src/habits/habit_icons.zi";
 #import, file "../../../../src/habits/reward_icons.zi";
@@ -26,15 +27,6 @@ RewardImage :: (icon: s32) -> Image.Props {
         .alt_text = Locale(RewardIconLabelKey(icon)), .smooth = true}
 }
 
-host_api :: #system_library "host_api";
-ReadHabitsShopHost :: () -> HabitsShopFrame #foreign host_api;
-WriteHabitsShopHost :: (frame: HabitsShopFrame) #foreign host_api;
-ReadHabitRewardHost :: (index: s32) -> HabitsShopReward #foreign host_api;
-SaveHabitRewardHost :: (reward: HabitsShopReward) -> bool #foreign host_api;
-DeleteHabitRewardHost :: (id: string) -> bool #foreign host_api;
-BuyHabitRewardHost :: (reward: HabitsShopReward) -> bool #foreign host_api;
-ReadHabitActivityHost :: (index: s32) -> HabitsShopActivity #foreign host_api;
-HabitsLocaleHost :: (key: string) -> string #foreign host_api;
 shop: HabitsShopFrame;
 
 SHOP_COLUMN_MAX :: 640
@@ -170,7 +162,7 @@ FormSubmit :: () {
     if name.count == 0 {
         return
     }
-    if !SaveHabitRewardHost(HabitsShopReward.{.id = shop.editing, .name = name,
+    if !Api.SaveHabitRewardHost(HabitsShopReward.{.id = shop.editing, .name = name,
             .price = shop.price, .icon = shop.icon}) {
         return
     }
@@ -203,7 +195,7 @@ ActivityStacked :: (line: HabitsShopActivity, width: s32) -> bool {
 }
 
 ActivityRowHeight :: (index: s32, width: s32) -> s32 {
-    line := ReadHabitActivityHost(index)
+    line := Api.ReadHabitActivityHost(index)
     if !ActivityStacked(line, width) {
         return Scale(SHOP_ACTIVITY_ROW)
     }
@@ -248,7 +240,7 @@ RewardMainHeight :: (reward: HabitsShopReward, width: s32) -> s32 {
 }
 
 RewardRowHeight :: (index: s32, width: s32) -> s32 {
-    reward := ReadHabitRewardHost(index)
+    reward := Api.ReadHabitRewardHost(index)
     return RewardMainHeight(reward, width)
 }
 
@@ -334,5 +326,5 @@ Clipboard :: (result: TextField.Result) {
 }
 
 Locale :: (key: string) -> string {
-    return HabitsLocaleHost(key)
+    return Api.HabitsLocaleHost(key)
 }

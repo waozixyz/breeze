@@ -1,6 +1,6 @@
-import * as Shared from "habit_shared";
+import * as Shared from "../shared/surface.zi";
 import { HabitIconShape } from "habit_icons";
-import * as Model from "habit_list_view";
+import * as Model from "./state.zi";
 import { HABITS_LIST_DAY } from "habits_types";
 import { Color, DarkenColor } from "kryon/drawing_props";
 import { Rectangle } from "kryon/geometry";
@@ -9,7 +9,7 @@ import { TextAlign } from "kryon/text_align";
 import { Press } from "kryon/tsx/press";
 import { SvgIcon } from "kryon/tsx/svg_icon";
 import { Text } from "kryon/tsx/text";
-import { Circle } from "habit_list_visuals";
+import { Circle } from "./visuals.tsx";
 
 export function HabitIcon(index: s32, bounds: Rectangle): void {
     const list_state = Model.CurrentList();

@@ -574,10 +574,11 @@ ModuleAllows :: (context: *void, module_name: string, name: string) -> bool {
     slot := cast(*ModuleSlot)context
     kind := slot.kind
     owner := ifx kind == MODULE_LISTS then "lists" else ifx kind == MODULE_HABITS then "habits" else ifx kind == MODULE_PRACTICE then "practice" else ifx kind == MODULE_DIARY then "diary" else ifx kind == MODULE_LUMI then "lumi" else ifx kind == MODULE_LEADERBOARD then "leaderboard" else "inbe"
-    allowed := module_name == owner && ModuleCapabilityAllowed(kind, name)
+    matches_owner := ifx kind == MODULE_HABITS then HabitsHostOrigin(module_name, owner) else module_name == owner
+    allowed := matches_owner && ModuleCapabilityAllowed(kind, name)
     // Any app may ask for smooth frames while it animates.
     allowed = allowed || name == "SmoothFramesHost"
-    if module_name == owner {
+    if matches_owner {
         read_name := ifx kind == MODULE_LISTS then "ReadListsHost" else ifx kind == MODULE_HABITS then "ReadHabitsHost" else ifx kind == MODULE_PRACTICE then "ReadPracticeHost" else ifx kind == MODULE_DIARY then "ReadDiaryHost" else ifx kind == MODULE_LUMI then "ReadLumiHost" else ifx kind == MODULE_LEADERBOARD then "ReadLeaderboardHost" else "ReadInbeHost"
         write_name := ifx kind == MODULE_LISTS then "WriteListsHost" else ifx kind == MODULE_HABITS then "WriteHabitsHost" else ifx kind == MODULE_PRACTICE then "WritePracticeHost" else ifx kind == MODULE_DIARY then "WriteDiaryHost" else ifx kind == MODULE_LUMI then "WriteLumiHost" else ifx kind == MODULE_LEADERBOARD then "WriteLeaderboardHost" else "WriteInbeHost"
         slot.has_read = slot.has_read || name == read_name
@@ -592,32 +593,32 @@ ModuleAllows :: (context: *void, module_name: string, name: string) -> bool {
     }
     if kind == MODULE_HABITS {
         allowed = allowed || WidgetHostSupports(module_name, name) ||
-        (module_name == "habits_view" &&
+        (HabitsHostOrigin(module_name, "habits_view") &&
             (name == "ReadHabitsUiHost" || name == "WriteHabitsUiHost" ||
             name == "HabitsLocaleHost")) ||
         (module_name == "shop_stats_view" &&
             (name == "ReadHabitsShopHost" || name == "WriteHabitsShopHost" ||
             name == "ReadHabitRewardHost")) ||
-        (module_name == "shop_view" &&
+        (HabitsHostOrigin(module_name, "shop_view") &&
             (name == "ReadHabitsShopHost" || name == "WriteHabitsShopHost" ||
             name == "ReadHabitRewardHost" || name == "SaveHabitRewardHost" ||
             name == "DeleteHabitRewardHost" || name == "BuyHabitRewardHost" ||
             name == "ReadHabitActivityHost" || name == "HabitsLocaleHost")) ||
-        (module_name == "habit_list_view" &&
+        (HabitsHostOrigin(module_name, "habit_list_view") &&
             (name == "ReadHabitsListHost" || name == "WriteHabitsListHost" ||
             name == "ReadHabitsListRowHost" || name == "ReadHabitsListDayHost" ||
             name == "HabitsLocaleHost")) ||
-        (module_name == "habit_day_view" &&
+        (HabitsHostOrigin(module_name, "habit_day_view") &&
             (name == "ReadHabitsDayHost" || name == "WriteHabitsDayHost" ||
             name == "ReadHabitsDayEntryHost" || name == "ReadHabitsDaySessionHost" ||
             name == "ReadHabitsDayRoundHost" || name == "ReadHabitsEntryHost" ||
             name == "WriteHabitsEntryHost" || name == "ReadHabitsAnswerHost" ||
             name == "WriteHabitsAnswerHost" || name == "HabitsLocaleHost")) ||
-        (module_name == "habit_edit_view" &&
+        (HabitsHostOrigin(module_name, "habit_edit_view") &&
             (name == "ReadHabitsEditHost" || name == "WriteHabitsEditHost" ||
             name == "ReadHabitsEditQuestionHost" || name == "WriteHabitsEditQuestionHost" ||
             name == "ReadHabitsEditPracticeHost" || name == "HabitsLocaleHost")) ||
-        (module_name == "habit_stats_view" &&
+        (HabitsHostOrigin(module_name, "habit_stats_view") &&
             (name == "ReadHabitsStatsHost" || name == "WriteHabitsStatsHost" ||
             name == "ReadHabitsStatsChartHost" || name == "ReadHabitsStatsPointHost" ||
             name == "ReadHabitsStatsRecentHost" || name == "ReadHabitsStatsHoldHost" ||

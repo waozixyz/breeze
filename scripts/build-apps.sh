@@ -46,17 +46,19 @@ for feature in lists habits practices diary lumi leaderboard; do
     source=$feature
     if [ "$feature" = practices ]; then source=practice; fi
     entry="$source:Main"
-    if [ "$feature" = habits ]; then entry=habits:RunHostFrame; fi
+    source_file="apps/$source/src/native/$source.zi"
+    if [ "$feature" = habits ]; then
+        source_file=apps/habits/src/main.zi
+        entry=main:main
+    fi
     locale_args=
     if [ "$feature" = diary ]; then locale_args="--asset-dir locales=build/package-assets/diary/locales"; fi
-    # Use the registered native frame entry; the per-app main wrappers share
-    # a module name with the host and are outside its flattened module roots.
     # shellcheck disable=SC2086
     bundle --root . $locale_args \
         --define KRYON_HOSTED_UI \
         --asset-dir "assets=build/package-assets/$feature/assets" \
         --entry "$entry" -o "$output/$feature.zx" \
-        "apps/$source/src/native/$source.zi"
+        "$source_file"
 done
 # Keep the historical shipped set and add complete packages below 1 decimal MB.
 # Optional apps remain outside cells/ and never change saved app selections.

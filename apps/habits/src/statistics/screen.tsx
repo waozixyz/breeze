@@ -1,12 +1,13 @@
-import * as Cards from "habit_cards";
-import * as Shared from "habit_shared";
+import * as Api from "../host/api.zi";
+import * as Cards from "../shared/cards.tsx";
+import * as Shared from "../shared/surface.zi";
 // A habit's statistics: its streaks and its last 30 days, a span habit's
 // lengths and when its spans started and ended, the moods after its
 // practices, its Wim Hof rounds, the weekdays it is done on, its practice
 // time or best streak, what each question's answers add up to with a chart
 // of the last 30 days, and its latest changes. The host counts the figures
 // from the habit's days and entries; the page lays them out and draws them.
-import * as Model from "habit_stats_view";
+import * as Model from "./state.zi";
 import * as Habit from "habit_types";
 import { HABITS_STATS_BACK, HABITS_STATS_NONE, HabitsMessage } from "habits_types";
 import { HabitsStatsChart, HabitsStatsPoint } from "habits_ui_types";
@@ -86,7 +87,7 @@ function TextAnswers(
     let row_y = y + Model.Scale(Model.STATS_FIGURE_HEIGHT);
     let index = s32(0n);
     while (index < chart.recent_count) {
-        let recent = Model.ReadHabitsStatsRecentHost(chart_index, index);
+        let recent = Api.ReadHabitsStatsRecentHost(chart_index, index);
         Fill(
             Shared.Bounds(row_x, row_y, row_width, Model.Scale(1n)),
             0.0,
@@ -133,7 +134,7 @@ function Answers(x: s32, y: s32, width: s32): void {
         chart_index <= stats_state.question_count;
         chart_index += s32(1)
     ) {
-        let chart = Model.ReadHabitsStatsChartHost(chart_index);
+        let chart = Api.ReadHabitsStatsChartHost(chart_index);
         if (!chart.shown) {
             continue;
         }
@@ -156,7 +157,7 @@ function Changes(x: s32, y: s32, width: s32): void {
     let row_width = width - padding * 2n;
     let row_y = y + padding;
     for (let index = s32(0n); index < stats_state.change_count; index += s32(1)) {
-        let change = Model.ReadHabitsStatsChangeHost(index);
+        let change = Api.ReadHabitsStatsChangeHost(index);
         if (index > 0n) {
             Fill(
                 Shared.Bounds(row_x, row_y, row_width, Model.Scale(1n)),
@@ -198,7 +199,7 @@ function Changes(x: s32, y: s32, width: s32): void {
 // The same chart draws one habit and the whole collection.
 function CompletionTrend(chart_index: s32, x: s32, y: s32, width: s32): void {
     const stats_state = Model.CurrentStatistics();
-    let chart = Model.ReadHabitsStatsChartHost(chart_index);
+    let chart = Api.ReadHabitsStatsChartHost(chart_index);
     let height = Model.Scale(Model.STATS_TREND_HEIGHT);
     Card(x, y, width, height);
     let left = x + Model.Scale(32n);
@@ -253,7 +254,7 @@ function CompletionTrend(chart_index: s32, x: s32, y: s32, width: s32): void {
     let first: HabitsStatsPoint = {};
     let last: HabitsStatsPoint = {};
     for (let slot = s32(0n); slot < count; slot += s32(1)) {
-        let point = Model.ReadHabitsStatsPointHost(chart_index, slot);
+        let point = Api.ReadHabitsStatsPointHost(chart_index, slot);
         let point_x = left + ((right - left) * slot) / (Model.STATS_DAYS - 1n);
         let point_y = bottom - ((bottom - top) * point.value) / highest;
         if (slot > 0n) {
@@ -384,13 +385,13 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
     let legend_x = x + Model.Scale(10n);
     let legend_y = y + Model.Scale(Model.STATS_TREND_HEIGHT + 60n);
     let legend_width = (width - Model.Scale(20n)) / columns;
-    let first = Model.TrendDate(Model.ReadHabitsStatsPointHost(-1n, 0n).label);
-    let last = Model.TrendDate(Model.ReadHabitsStatsPointHost(-1n, Model.STATS_DAYS - 1n).label);
+    let first = Model.TrendDate(Api.ReadHabitsStatsPointHost(-1n, 0n).label);
+    let last = Model.TrendDate(Api.ReadHabitsStatsPointHost(-1n, Model.STATS_DAYS - 1n).label);
     let detail: string = "";
     for (let offset = s32(1n); offset <= stats_state.trend_count; offset += s32(1)) {
         let index = (selected + offset) % stats_state.trend_count;
         let chart_index = -2n - index;
-        let chart = Model.ReadHabitsStatsChartHost(chart_index);
+        let chart = Api.ReadHabitsStatsChartHost(chart_index);
         let entry_x = legend_x + (index % columns) * legend_width;
         let entry_y = legend_y + (index / columns) * Model.Scale(Model.STATS_TREND_LEGEND_HEIGHT);
         let bounds = Shared.Bounds(
@@ -486,7 +487,7 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
         let previous_x = left;
         let previous_y = bottom;
         for (let point_index = s32(0n); point_index < count; point_index += s32(1)) {
-            let point = Model.ReadHabitsStatsPointHost(chart_index, point_index);
+            let point = Api.ReadHabitsStatsPointHost(chart_index, point_index);
             // Day slots plus recorded time preserve multiple sessions per day.
             let elapsed = s64(point.slot) * 86400n + point.time;
             let point_x = left + s32((s64(plot_width) * elapsed) / (30n * 86400n - 1n));
@@ -779,7 +780,7 @@ function HoldGraph(x: s32, y: s32, width: s32): void {
         if (count >= Model.STATS_HOLD_MAX) {
             break;
         }
-        let hold = Model.ReadHabitsStatsHoldHost(index);
+        let hold = Api.ReadHabitsStatsHoldHost(index);
         if (hold.days_ago < 0n || hold.days_ago >= days) {
             continue;
         }
@@ -982,7 +983,7 @@ function AnswerChart(chart_index: s32, chart: HabitsStatsChart, x: s32, y: s32, 
     }
     let high = float32(chart.highest);
     for (let index = s32(0n); index < count; index += s32(1)) {
-        let point = Model.ReadHabitsStatsPointHost(chart_index, index);
+        let point = Api.ReadHabitsStatsPointHost(chart_index, index);
         nativeSet(chart_points, index, {
             slot: point.slot,
             value: float32(point.value),
@@ -1102,7 +1103,7 @@ function Answer(chart_index: s32, chart: HabitsStatsChart, x: s32, y: s32, width
 // when its spans are judged, and when they started and ended on average.
 function Spans(x: s32, y: s32, width: s32): void {
     const stats_state = Model.CurrentStatistics();
-    let lengths = Model.ReadHabitsStatsChartHost(0n);
+    let lengths = Api.ReadHabitsStatsChartHost(0n);
     y += SectionTitle(Model.Locale("habit_stats_spans_title"), x, y, width) + Model.Scale(10n);
     let first = "-";
     let second = "-";
@@ -1308,7 +1309,7 @@ function Content(x: s32, y: s32, width: s32): void {
 
 export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
     const stats_state = Model.CurrentStatistics();
-    Model.SetStatistics(Model.ReadHabitsStatsHost());
+    Model.SetStatistics(Api.ReadHabitsStatsHost());
     stats_state.action = HABITS_STATS_NONE;
     let side = Model.Scale(16n);
     let x = side;
@@ -1320,7 +1321,7 @@ export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
     let top = PageHeader(x, Model.Scale(20n), width);
     if (top < 0n) {
         stats_state.action = HABITS_STATS_BACK;
-        Model.WriteHabitsStatsHost(nativeDeref(stats_state));
+        Api.WriteHabitsStatsHost(nativeDeref(stats_state));
         message.succeeded = true;
         return message;
     }
@@ -1350,7 +1351,7 @@ export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
     if (!scrolled.opened) {
         stats_state.scroll = scrolled.scroll_offset;
     }
-    Model.WriteHabitsStatsHost(nativeDeref(stats_state));
+    Api.WriteHabitsStatsHost(nativeDeref(stats_state));
     message.succeeded = true;
     return message;
 }

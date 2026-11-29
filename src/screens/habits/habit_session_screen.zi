@@ -1,6 +1,6 @@
 c3 :: #system_library "c";
 app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c3;
-// A habit's day screen. Habits draws it (apps/habits/src/native/habit_day_view.zi): the
+// A habit's day screen. Habits draws it (apps/habits/src/day/screen.tsx): the
 // day's entries, the practice sessions linked to it and a counting habit's
 // count. The host gives the day's entries and sessions, keeps the round
 // being changed, and deletes, saves or steps what the page asks for.
@@ -187,7 +187,7 @@ habit_day_session_at :: (index: s32) -> *HabitLinkedEntry {
 HabitDayCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     host := cast(*HabitDayUiContext)context
-    if TextFromCString(module) != "habit_day_view" {
+    if !HabitsHostOrigin(TextFromCString(module), "habit_day_view") {
         return WidgetHostCall(cast(*void)host.app, module, function, arguments, count, result)
     }
     app := host.app
