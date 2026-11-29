@@ -42,11 +42,11 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "3da112833c755fec4cf6cee816cf88cf89925a54"
+ref = "f065682d0dd8def8cb411d1362694d7378f7c172"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "536e41bac2c045ef90b354097c32d6f40ce4e435"
+ref = "ba458fcdc0240f933ed50656183470a9c2b1b7e2"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -55,7 +55,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "b0e224a7f7478f2e1446d12ffeb551f900af8570"
+ref = "b3099aef2643315b5b8310ff0a962a69502463fa"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -104,7 +104,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "31e67dc42df2032327289a5ee89dc3360e694871"
+ref = "1788862a28f8d41958bb1a421c91656293d512c9"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -112,7 +112,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "0702bbbd253b3cc13a83803784d6ebef5aea3ef3"
+ref = "10b0c09609bfed780dda78b5f65d24d1c6ba5525"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -120,7 +120,7 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "36e8d3470f9a1e513154e32adb18f560a51ff872"
+ref = "1a8c2a726e956a9ad046df473a8f3b8d20004782"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.

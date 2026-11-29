@@ -6,7 +6,7 @@
 
 - Build and launch Habits from source with its desktop host from Make or VS Code. Organize its source by feature.
 
-- Keep package loading, archive imports, sync status, friend notifications and desktop workers reliable in C and Go.
+- Keep package loading, archive imports, sync status, friend notifications, desktop workers and practice graphics reliable in C and Go.
 
 - Keep the Habits overview steady and stop keys repeating after you release them.
 
