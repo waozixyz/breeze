@@ -49,7 +49,7 @@ int32_t import_sqlite_db_file(String path, int64_t mode)
     return 1;
 }
 
-int32_t inspect_sqlite_db_file(String path, ArchiveInfo *info)
+int32_t inspect_sqlite_db_file(String path, StorageImportInfo *info)
 {
     char data[26] = {0};
     FILE *file = fopen(path.data, "rb");
@@ -123,7 +123,7 @@ int main(void)
     size_t size;
     uint8_t *zip = make_zip("inbe-data/inbe.db", "db-payload", &size);
     write_file(path, zip, size);
-    ArchiveInfo info = {0};
+    StorageImportInfo info = {0};
     assert(ArchiveInspectFile(StringView(path, strlen(path)), &info) == 1);
     assert(info.valid && info.session_count == 7 && inspected_databases == 1);
     assert(ArchiveImportFile(StringView(path, strlen(path)), 0) == 1);
@@ -152,7 +152,7 @@ int main(void)
     zip = make_zip("breathing-data/sessions/2026/06/13/breathing-010203",
                    "31\n35\n", &size);
     write_file(path, zip, size);
-    info = (ArchiveInfo){0};
+    info = (StorageImportInfo){0};
     assert(ArchiveInspectFile(StringView(path, strlen(path)), &info) == 1);
     assert(info.valid && info.has_sessions && info.session_count == 1);
     assert(imported_sessions == 0);

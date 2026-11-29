@@ -163,9 +163,17 @@ practice_transfer_work: *PracticeContentWork;
 practice_load_work: [PracticePackCapacity]*PracticeContentWork;
 practice_retired_work: *PracticeContentWork;
 practice_content_jobs: s32;
-practice_work_c :: #system_library "c";
-PracticeWorkAllocate :: (size: usize) -> *void #foreign practice_work_c "malloc";
-PracticeWorkRelease :: (memory: *void) #foreign practice_work_c "free";
+#if TARGET == .GO {
+    practice_work_go :: #system_library "go:builtin";
+    PracticeWorkNew :: () -> *PracticeContentWork #foreign practice_work_go "new";
+} else {
+    practice_work_c :: #system_library "c";
+    PracticeWorkAllocate :: (size: usize) -> *void #foreign practice_work_c "malloc";
+    PracticeWorkRelease :: (memory: *void) #foreign practice_work_c "free";
+    PracticeWorkNew :: () -> *PracticeContentWork {
+        return cast(*PracticeContentWork)PracticeWorkAllocate(size_of(PracticeContentWork))
+    }
+}
 
 PracticeContentWorkRun :: (argument: *void) {
     work := cast(*PracticeContentWork)argument
@@ -194,7 +202,9 @@ PracticeContentWorkFree :: (work: *PracticeContentWork) {
     PackageFree(work.path)
     PackageFree(work.fallback)
     practice_content_jobs -= 1
-    PracticeWorkRelease(cast(*void)work)
+    #if TARGET != .GO {
+        PracticeWorkRelease(cast(*void)work)
+    }
 }
 
 PracticeContentWorkRetire :: (work: *PracticeContentWork) {
@@ -226,7 +236,7 @@ PracticeContentWorkCollect :: () {
 }
 
 PracticeContentWorkStart :: (pack: PracticePack, path: string, fallback: string = "") -> *PracticeContentWork {
-    work := cast(*PracticeContentWork)PracticeWorkAllocate(size_of(PracticeContentWork))
+    work := PracticeWorkNew()
     if work == null {
         return null
     }

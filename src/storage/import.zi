@@ -9,15 +9,6 @@
 #import, file "achievement_records.zi";
 #import, file "storage_session_details.zi";
 c :: #system_library "c";
-StorageImportInfo :: struct {
-    valid: s32
-    has_sessions: s32
-    has_habits: s32
-    has_settings: s32
-    session_count: s32
-    habit_count: s32
-    setting_count: s32
-}
 IMPORT_ID_SIZE :: 37;
 sqlite3_bind_int :: (stmt: *void, index: s32, value: s32) -> s32 #foreign c;
 sqlite3_changes :: (db: *void) -> s32 #foreign c;
@@ -875,5 +866,5 @@ storage_import_zip_ex :: (path: string, mode: StorageImportMode) -> s32 {
 
 #program_export
 storage_inspect_import :: (path: string, info: *StorageImportInfo) -> s32 {
-    return ArchiveInspectFile(path, cast(*ArchiveInfo)info)
+    return ArchiveInspectFile(path, info)
 }

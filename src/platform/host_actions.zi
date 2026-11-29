@@ -34,9 +34,7 @@ using ExerciseType;
 using AppMainTab;
 using AppNavRoute;
 host_c :: #system_library "c";
-HostFree :: (bytes: *u8) #foreign host_c "free";
 app_close_modal :: (app: *InnerBreeze) #foreign host_c;
-HostDescriptor :: struct { data: *u8; count: s64 }
 HostActionCapacity :: 65536
 HostReceipt :: struct {
     request: [65]u8
@@ -174,8 +172,7 @@ AppMcpAction :: (app: *InnerBreeze, name: string, arguments: string) -> bool {
     BuilderPrint(*out, "mcp.%", name)
     control := BuilderFinish(out)
     defer {
-        descriptor := cast(*HostDescriptor)(*control)
-        HostFree(descriptor.data)
+        PackageFree(control)
     }
     return HostAction(app, control, arguments)
 }
@@ -291,14 +288,10 @@ ReportHostState :: (app: *InnerBreeze) {
     BuilderPrint(*out, "},\"tool_result\":%}", ifx last_tool_result.count > 0 then last_tool_result else "null")
     state := BuilderFinish(out)
     if state == published {
-        descriptor := cast(*HostDescriptor)(*state)
-        HostFree(descriptor.data)
+        PackageFree(state)
         return
     }
     PublishHostState(state)
-    if published.count > 0 {
-        descriptor := cast(*HostDescriptor)(*published)
-        HostFree(descriptor.data)
-    }
+    PackageFree(published)
     published = state
 }

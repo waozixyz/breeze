@@ -30,9 +30,17 @@ MediaCompressionWork :: struct {
     }
 }
 
-media_compression_c :: #system_library "c";
-MediaCompressionAllocate :: (size: usize) -> *void #foreign media_compression_c "malloc";
-MediaCompressionRelease :: (memory: *void) #foreign media_compression_c "free";
+#if TARGET == .GO {
+    media_compression_c_go :: #system_library "go:builtin";
+    MediaCompressionNew :: () -> *MediaCompressionWork #foreign media_compression_c_go "new";
+} else {
+    media_compression_c :: #system_library "c";
+    MediaCompressionAllocate :: (size: usize) -> *void #foreign media_compression_c "malloc";
+    MediaCompressionRelease :: (memory: *void) #foreign media_compression_c "free";
+    MediaCompressionNew :: () -> *MediaCompressionWork {
+        return cast(*MediaCompressionWork)MediaCompressionAllocate(size_of(MediaCompressionWork))
+    }
+}
 
 MediaCompressionWorkRun :: (argument: *void) {
     work := cast(*MediaCompressionWork)argument
@@ -90,12 +98,14 @@ MediaCompressionWorkFree :: (work: *MediaCompressionWork) {
     PackageFree(work.owner)
     PackageFree(work.hash)
     PackageFree(work.source)
-    MediaCompressionRelease(cast(*void)work)
+    #if TARGET != .GO {
+        MediaCompressionRelease(cast(*void)work)
+    }
 }
 
 MediaCompressionWorkStart :: (owner: string, hash: string, source: string,
     quality: s32, generation: s32) -> *MediaCompressionWork {
-    work := cast(*MediaCompressionWork)MediaCompressionAllocate(size_of(MediaCompressionWork))
+    work := MediaCompressionNew()
     if work == null {
         return null
     }

@@ -18,7 +18,6 @@ LOG_ERROR :: 5
 SyncLog :: (level: s32, message: string) {
     TraceLog(level, message)
 }
-app_notifications_on_friends_synced :: (app: *InnerBreeze) #foreign c "app_notifications_on_friends_synced";
 storage_last_sync_changed :: () -> s32 #foreign c "storage_last_sync_changed";
 app_reload_after_import :: (app: *InnerBreeze, reload_settings: s32) #foreign c "app_reload_after_import";
 #import, file "../platform/environment.zi";
@@ -461,7 +460,7 @@ app_social_apply_result :: (app: *InnerBreeze, requests_json: string,
         app.profile_friends_loaded = 1
         app.leaderboard_loaded = 1
         app.leaderboard_revision += 1
-        app_notifications_on_friends_synced(app)
+        on_friends_synced(app)
     }
 }
 

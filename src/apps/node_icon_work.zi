@@ -35,9 +35,17 @@ NodeIconWork :: struct {
     }
 }
 
-node_icon_c :: #system_library "c";
-NodeIconAllocate :: (size: usize) -> *void #foreign node_icon_c "malloc";
-NodeIconRelease :: (memory: *void) #foreign node_icon_c "free";
+#if TARGET == .GO {
+    node_icon_c_go :: #system_library "go:builtin";
+    NodeIconNew :: () -> *NodeIconWork #foreign node_icon_c_go "new";
+} else {
+    node_icon_c :: #system_library "c";
+    NodeIconAllocate :: (size: usize) -> *void #foreign node_icon_c "malloc";
+    NodeIconRelease :: (memory: *void) #foreign node_icon_c "free";
+    NodeIconNew :: () -> *NodeIconWork {
+        return cast(*NodeIconWork)NodeIconAllocate(size_of(NodeIconWork))
+    }
+}
 
 NodeAppIconValid :: (shape: string) -> bool {
     return shape.count > 6 && shape.count < NODE_APP_ICON_MAX && shape[:1] == "S"
@@ -123,12 +131,14 @@ NodeIconWorkFree :: (work: *NodeIconWork) {
     PackageFree(work.path)
     PackageFree(work.cache)
     PackageFree(work.resource)
-    NodeIconRelease(cast(*void)work)
+    #if TARGET != .GO {
+        NodeIconRelease(cast(*void)work)
+    }
 }
 
 NodeIconWorkCreate :: (path: string, cache: string, resource: string,
     release: PackageRelease, local: bool) -> *NodeIconWork {
-    work := cast(*NodeIconWork)NodeIconAllocate(size_of(NodeIconWork))
+    work := NodeIconNew()
     if work == null {
         return null
     }

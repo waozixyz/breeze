@@ -65,7 +65,7 @@ storage_sync_enabled(void)
 }
 
 int32_t
-storage_sync_status(StorageSyncStatus *status)
+storage_sync_status(SyncStatus *status)
 {
     status_reads++;
     memset(status, 0, sizeof(*status));

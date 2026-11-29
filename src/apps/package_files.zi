@@ -16,15 +16,18 @@ PackageText :: (parts: string, suffix: string) -> string {
 }
 
 PackageFree :: (value: string) {
-    if value.count == 0 {
-        return
+    #if TARGET != .GO {
+        if value.count == 0 {
+            return
+        }
+        bytes := cast(*TextDescriptor)(*value)
+        PackageFreeRaw(bytes.data)
     }
-    bytes := cast(*TextDescriptor)(*value)
-    PackageFreeRaw(bytes.data)
 }
-c :: #system_library "c";
-PackageFreeRaw :: (bytes: *u8) #foreign c "free";
-PackageAllocRaw :: (size: usize) -> *u8 #foreign c "malloc";
+#if TARGET != .GO {
+    c :: #system_library "c";
+    PackageFreeRaw :: (bytes: *u8) #foreign c "free";
+}
 
 PackageDirectory :: () -> string {
     database := storage_db_path()
@@ -68,24 +71,24 @@ PackageRead :: (path: string, maximum: s64) -> string {
     if cast(u64)allocation_size != cast(u64)(length + 1) {
         return ""
     }
-    // One allocation for the whole file: growing a vector byte by byte took
-    // 23 million pushes for Sun Salutation's 22 MB pack on every load.
-    data := PackageAllocRaw(allocation_size)
-    if data == null {
+    // Reserve the complete file and its terminator at once. Go owns the
+    // backing memory on its target; C retains the finished native allocation.
+    bytes: Vec(u8)
+    if !VecResizeBounded(bytes, length + 1, length + 1) ||
+    !VecResize(bytes, length) {
+        VecFree(bytes)
         return ""
     }
-    data[length] = cast(u8)0
-    bytes := BytesFromPointer(data, cast(u64)length)
     at: s64 = 0
     while at < length {
         count := ReadAt(file, bytes[at:length], at)
         if count <= 0 {
-            PackageFreeRaw(data)
+            VecFree(bytes)
             return ""
         }
         at += count
     }
-    return TextFromBytes(bytes)
+    return BuilderFinish(bytes)
 }
 
 // The file's size in bytes, or -1 when it cannot be opened.

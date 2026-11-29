@@ -2,6 +2,7 @@
 // syncing, its client ID and data owner, the status the app shows, and
 // clearing or purging local synced data.
 #import "url"
+#import, file "sync_status.zi";
 #import, file "../platform/android/android_push.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "state.zi";
@@ -193,23 +194,12 @@ storage_last_sync_changed :: () -> s32 {
     return storage_state_handle().last_sync_changed
 }
 
-StorageSyncStatus :: struct {
-    has_account: s32
-    enabled: s32
-    review_pending: s32
-    repair_pending: s32
-    full_upload_done: s32
-    server_version: s64
-    server_clock: s64
-    queued_changes: s64
-}
-
 #program_export
-storage_sync_status :: (status: *StorageSyncStatus) -> s32 {
+storage_sync_status :: (status: *SyncStatus) -> s32 {
     if status == null {
         return 0
     }
-    status.* = StorageSyncStatus.{}
+    status.* = SyncStatus.{}
     if storage_db_handle() == null {
         return 0
     }

@@ -33,9 +33,17 @@ PackageWork :: struct {
     }
 }
 
-package_work_c :: #system_library "c";
-PackageWorkAllocate :: (size: usize) -> *void #foreign package_work_c "malloc";
-PackageWorkRelease :: (memory: *void) #foreign package_work_c "free";
+#if TARGET == .GO {
+    package_work_c_go :: #system_library "go:builtin";
+    PackageWorkNew :: () -> *PackageWork #foreign package_work_c_go "new";
+} else {
+    package_work_c :: #system_library "c";
+    PackageWorkAllocate :: (size: usize) -> *void #foreign package_work_c "malloc";
+    PackageWorkRelease :: (memory: *void) #foreign package_work_c "free";
+    PackageWorkNew :: () -> *PackageWork {
+        return cast(*PackageWork)PackageWorkAllocate(size_of(PackageWork))
+    }
+}
 
 PackageWorkRun :: (argument: *void) {
     work := cast(*PackageWork)argument
@@ -85,12 +93,14 @@ PackageWorkFree :: (work: *PackageWork) {
     PackageFree(work.bytes)
     PackageFree(work.account)
     PackageFree(work.identity)
-    PackageWorkRelease(cast(*void)work)
+    #if TARGET != .GO {
+        PackageWorkRelease(cast(*void)work)
+    }
 }
 
 PackageWorkCreate :: (path: string, immutable: string, account: string,
     identity: string, release: PackageRelease, verify: bool = true) -> *PackageWork {
-    work := cast(*PackageWork)PackageWorkAllocate(size_of(PackageWork))
+    work := PackageWorkNew()
     if work == null {
         return null
     }
@@ -111,7 +121,7 @@ PackageWorkCreate :: (path: string, immutable: string, account: string,
 // Root assets have already crossed the host's trust boundary. Own a copy so
 // replacing the root cannot invalidate a preparation still using its bytes.
 PackageWorkEmbedded :: (bytes: string, account: string, identity: string) -> *PackageWork {
-    work := cast(*PackageWork)PackageWorkAllocate(size_of(PackageWork))
+    work := PackageWorkNew()
     if work == null {
         return null
     }

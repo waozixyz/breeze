@@ -58,7 +58,8 @@ import {
     storage_sync_review_clear_if_no_visible_diff,
     storage_sync_review_plan
 } from "sync_review";
-import { StorageSyncStatus, storage_sync_status } from "sync_state";
+import { SyncStatus } from "sync_status";
+import { storage_sync_status } from "sync_state";
 import {
     AppTextFromCString,
     FormatNumberTemplate,
@@ -196,7 +197,7 @@ export function settings_data_draw_sync_statusView(x: s32, width: s32, y: Native
     if (!NativePresent(app) || !NativePresent(y)) {
         return;
     }
-    let status: StorageSyncStatus = {};
+    let status: SyncStatus = {};
     if (storage_sync_status(nativeRef(status)) === 0n || status.has_account === 0n) {
         return;
     }

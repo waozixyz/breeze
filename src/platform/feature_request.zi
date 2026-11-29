@@ -19,7 +19,6 @@ FEATURE_X11 :: #defined(NATIVE_WINDOW_HAVE_SDL) && !#defined(_WIN32) && !#define
     FeatureInfo :: (window: *void, info: *FeatureWindowInfo) -> s32 #foreign sdl "SDL_GetWindowWMInfo";
     FeatureLoad :: (name: *u8, flags: s32) -> *void #foreign libc "dlopen";
     FeatureSymbol :: (library: *void, name: *u8) -> *void #foreign libc "dlsym";
-    FeatureCopy :: (destination: *void, source: *void, size: usize) -> *void #foreign libc "memcpy";
     FeatureAtom :: #type (*void, *u8, s32) -> usize #c_call;
     FeatureGet :: #type (*void, usize, usize, isize, isize, s32, usize,
         *usize, *s32, *usize, *usize, **u8) -> s32 #c_call;
@@ -34,17 +33,12 @@ FEATURE_X11 :: #defined(NATIVE_WINDOW_HAVE_SDL) && !#defined(_WIN32) && !#define
     flush_call: FeatureFlush;
     attempted: bool;
 
-    ResolveFeatureSymbol :: (slot: *void, name: string) -> bool {
+    ResolveFeatureSymbol :: (name: string) -> *void {
         bytes: [64]u8
         if !CopyCString(name, bytes[:]) {
-            return false
+            return null
         }
-        symbol := FeatureSymbol(library, *bytes[0])
-        if symbol == null {
-            return false
-        }
-        unused FeatureCopy(slot, cast(*void)*symbol, size_of(*void))
-        return true
+        return FeatureSymbol(library, *bytes[0])
     }
 
     LoadFeatureReader :: () -> bool {
@@ -54,13 +48,11 @@ FEATURE_X11 :: #defined(NATIVE_WINDOW_HAVE_SDL) && !#defined(_WIN32) && !#define
             unused CopyCString("libX11.so.6", name[:])
             library = FeatureLoad(*name[0], 1)
             if library != null {
-                if !ResolveFeatureSymbol(cast(*void)*atom_call, "XInternAtom") ||
-                !ResolveFeatureSymbol(cast(*void)*get_call, "XGetWindowProperty") ||
-                !ResolveFeatureSymbol(cast(*void)*free_call, "XFree") ||
-                !ResolveFeatureSymbol(cast(*void)*change_call, "XChangeProperty") ||
-                !ResolveFeatureSymbol(cast(*void)*flush_call, "XFlush") {
-                    return false
-                }
+                atom_call = cast(FeatureAtom)ResolveFeatureSymbol("XInternAtom")
+                get_call = cast(FeatureGet)ResolveFeatureSymbol("XGetWindowProperty")
+                free_call = cast(FeatureFree)ResolveFeatureSymbol("XFree")
+                change_call = cast(FeatureChange)ResolveFeatureSymbol("XChangeProperty")
+                flush_call = cast(FeatureFlush)ResolveFeatureSymbol("XFlush")
             }
         }
         return atom_call != null && get_call != null && free_call != null &&

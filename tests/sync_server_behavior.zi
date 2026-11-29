@@ -9,6 +9,7 @@
 #import, file "../src/storage/session_mood.zi";
 #import, file "../src/storage/storage_core.zi";
 #import, file "../src/storage/sync_state.zi";
+#import, file "../src/storage/sync_status.zi";
 #import, file "../src/storage/storage_settings.zi";
 #import, file "../src/storage/storage_json_sql.zi";
 #import, file "../src/storage/storage_sessions.zi";
@@ -178,7 +179,7 @@ synchronize :: (url: string) {
                 storage_sync_review_apply_remote_if_local_empty() != 0)
             check_true("review cleared", storage_sync_review_pending() == 0)
         }
-        status: StorageSyncStatus
+        status: SyncStatus
         check_true("status", storage_sync_status(*status) != 0)
         if status.queued_changes == 0 { return }
         attempt += 1

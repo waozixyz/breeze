@@ -18,10 +18,22 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     $(find "$work/c" -type f -name '*.c') \
     $(pkg-config --libs sdl2 cairo pangocairo fontconfig freetype2 gio-2.0 x11) \
     -lz -lm -ldl -pthread -latomic -o "$work/test"
+"$bin/ziran" build --project --offline --target=go --pkg main --exe \
+    --entry main_platform_behavior:main \
+    --define PLATFORM_DESKTOP --define DESKTOP_HOST --define NATIVE_WINDOW_HAVE_SDL \
+    --root "$root" --module-path "$root/tests" \
+    -o "$work/go" "$root/tests/main_platform_behavior.zi"
+(cd "$work/go" && CGO_ENABLED=1 GOEXPERIMENT=cgocheck2 GO111MODULE=off \
+    CGO_CFLAGS="-O2 -g -ffunction-sections -fdata-sections" \
+    CGO_LDFLAGS="-Wl,--gc-sections $(pkg-config --libs sdl2 cairo pangocairo fontconfig freetype2 gio-2.0 x11) -lz -lm -ldl -pthread -latomic" \
+    go build -race -p 2 -o "$work/test-go" .)
 cd "$work"
-env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u GDK_DISPLAY \
-    ./test 2> stderr
-test "$(cat stderr)" = "WARNING: IMAGE: retained
+for executable in test test-go; do
+    rm -f inbe.log
+    env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u GDK_DISPLAY \
+        "./$executable" 2> stderr
+    test "$(cat stderr)" = "WARNING: IMAGE: retained
 INFO: values 42 3.25 inbe.test"
-test "$(cat inbe.log)" = 'ERROR: WGL test failure'
+    test "$(cat inbe.log)" = 'ERROR: WGL test failure'
+done
 echo "Inbe Ziran process setup and logging test passed"

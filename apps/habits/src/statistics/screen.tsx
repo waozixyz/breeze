@@ -25,7 +25,7 @@ import { Button } from "kryon/tsx/button";
 import { Shape } from "kryon/tsx/shape";
 import { Scroll } from "kryon/tsx/scroll";
 import { Text } from "kryon/tsx/text";
-import { BandChart } from "plot/band_chart";
+import { BandChart } from "plot/tsx/band_chart";
 
 function Card(x: s32, y: s32, width: s32, height: s32): void {
     const stats_state = Model.CurrentStatistics();
@@ -1025,9 +1025,9 @@ function AnswerChart(chart_index: s32, chart: HabitsStatsChart, x: s32, y: s32, 
         high = low + 1.0;
     }
     let inset = Model.Scale(10n);
-    BandChart(
-        stats_state.session,
-        {
+    <BandChart
+        session={stats_state.session}
+        props={{
             key: NativeLayout.KeyHash("statistics/answer-chart") + u64(chart_index),
             bounds: Shared.Bounds(
                 x + inset,
@@ -1049,10 +1049,10 @@ function AnswerChart(chart_index: s32, chart: HabitsStatsChart, x: s32, y: s32, 
             grid_color: Shared.Alpha(stats_state.text_color, 0.15),
             text_color: stats_state.text_color,
             label_fill: LightenColor(stats_state.canvas_color, 6n)
-        },
-        nativeSlice(chart_points, 0n, count),
-        nativeSlice(chart_bands, 0n, band_count)
-    );
+        }}
+        points={nativeSlice(chart_points, 0n, count)}
+        bands={nativeSlice(chart_bands, 0n, band_count)}
+    />;
 }
 
 function Answer(chart_index: s32, chart: HabitsStatsChart, x: s32, y: s32, width: s32): void {

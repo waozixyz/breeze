@@ -29,6 +29,22 @@
 #import, file "../app/assets.zi";
 
 c :: #system_library "c";
+#if TARGET == .GO {
+    #import "std/go_types"
+    Context :: #import "std/context_go";
+    go_os :: #system_library "go:os";
+    go_signal :: #system_library "go:os/signal";
+    go_syscall :: #system_library "go:syscall";
+    go_context :: #system_library "go:context";
+    GoSignal :: #type #foreign go_os "Signal";
+    SetGoEnvironment :: (name: string, value: string) -> Error #foreign go_os "Setenv";
+    InterruptSignal :: () -> GoSignal #go_field #foreign go_os "Interrupt";
+    TerminateSignal :: () -> GoSignal #go_field #foreign go_syscall "SIGTERM";
+    SignalContext :: (parent: Context.Context, signals: []GoSignal) -> Context.Cancellation #go_results #go_variadic #foreign go_signal "NotifyContext";
+    ContextError :: (context: Context.Context) -> Error #foreign go_context "Context.Err";
+    go_shutdown: Context.Cancellation;
+    go_shutdown_installed: bool;
+}
 ScreenshotEnvironmentBytes :: (name: *u8) -> *u8 #foreign c "getenv";
 update_apply_at_exit :: () -> s32 #foreign c;
 ChangeDirectory :: (path: *u8) -> s32 #foreign c "chdir";
@@ -95,7 +111,7 @@ DESKTOP_WINDOW :: #defined(DESKTOP_HOST)
     SetExternalFramePacing :: (enabled: bool) #foreign c;
     web_loop_app: *void;
 }
-#if !#defined(PLATFORM_WEB) {
+#if !#defined(PLATFORM_WEB) && TARGET != .GO {
     atomic :: #system_library "atomic";
     ShutdownStore :: (value: *s32, replacement: s32,
         order: s32) #foreign atomic "__atomic_store_4";
@@ -107,16 +123,21 @@ DESKTOP_WINDOW :: #defined(DESKTOP_HOST)
 }
 
 SetProcessEnvironment :: (name: string, value: string) {
-    name_bytes: [64]u8
-    value_bytes: [512]u8
-    if !CopyCString(name, name_bytes[:]) ||
-    !CopyCString(value, value_bytes[:]) {
-        return
+    #if TARGET == .GO {
+        unused SetGoEnvironment(name, value)
     }
-    #if #defined(_WIN32) {
-        SetEnvironmentBytes(*name_bytes[0], *value_bytes[0])
-    } else {
-        SetEnvironmentBytes(*name_bytes[0], *value_bytes[0], 1)
+    #if TARGET != .GO {
+        name_bytes: [64]u8
+        value_bytes: [512]u8
+        if !CopyCString(name, name_bytes[:]) ||
+        !CopyCString(value, value_bytes[:]) {
+            return
+        }
+        #if #defined(_WIN32) {
+            SetEnvironmentBytes(*name_bytes[0], *value_bytes[0])
+        } else {
+            SetEnvironmentBytes(*name_bytes[0], *value_bytes[0], 1)
+        }
     }
 }
 
@@ -361,24 +382,47 @@ native_after_window :: (icon_path: *u8) -> s32 {
 }
 
 #if !#defined(PLATFORM_WEB) {
-    RequestShutdown :: (signal_number: s32) {
-        unused signal_number
-        ShutdownStore(*shutdown_requested, 1, 0)
+    #if TARGET != .GO {
+        RequestShutdown :: (signal_number: s32) {
+            unused signal_number
+            ShutdownStore(*shutdown_requested, 1, 0)
+        }
     }
     #program_export
     native_install_shutdown_handlers :: () {
-        callback: SignalCallback = RequestShutdown
-        InstallSignal(2, callback)
-        InstallSignal(15, callback)
+        #if TARGET == .GO {
+            signals: [2]GoSignal = .[InterruptSignal(), TerminateSignal()]
+            go_shutdown = SignalContext(Context.Background(), signals[:])
+            go_shutdown_installed = true
+        }
+        #if TARGET != .GO {
+            callback: SignalCallback = RequestShutdown
+            InstallSignal(2, callback)
+            InstallSignal(15, callback)
+        }
     }
     #program_export
     native_shutdown_requested :: () -> s32 {
-        return ShutdownLoad(*shutdown_requested, 0)
+        #if TARGET == .GO {
+            if go_shutdown_installed && ContextError(go_shutdown.value) != null {
+                return 1
+            }
+            return 0
+        }
+        #if TARGET != .GO {
+            return ShutdownLoad(*shutdown_requested, 0)
+        }
     }
 }
 
 #program_export
 native_platform_shutdown :: () {
+    #if TARGET == .GO {
+        if go_shutdown_installed {
+            Context.Cancel(go_shutdown.cancel)
+            go_shutdown_installed = false
+        }
+    }
     #if !DESKTOP_WINDOW {
         WindowCloseStop()
     }

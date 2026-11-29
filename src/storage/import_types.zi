@@ -3,3 +3,13 @@ StorageImportMode :: enum {
     STORAGE_IMPORT_DATA_ONLY :: 0
     STORAGE_IMPORT_DATA_AND_SETTINGS
 }
+
+StorageImportInfo :: struct {
+    valid: s32
+    has_sessions: s32
+    has_habits: s32
+    has_settings: s32
+    session_count: s32
+    habit_count: s32
+    setting_count: s32
+}

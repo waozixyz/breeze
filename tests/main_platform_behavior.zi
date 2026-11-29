@@ -8,6 +8,13 @@ ReadEnvironment :: (name: *u8) -> *u8 #foreign c "getenv";
 RaiseSignal :: (number: s32) -> s32 #foreign c "raise";
 FormatValues :: (output: *u8, capacity: usize, format: *u8,
     arguments: ..any) -> s32 #foreign c "snprintf";
+#if TARGET == .GO {
+    go_time :: #system_library "go:time";
+    test_go_os :: #system_library "go:os";
+    GoDuration :: #type #foreign go_time "Duration";
+    GoSleep :: (duration: GoDuration) #foreign go_time "Sleep";
+    GoEnvironment :: (name: string) -> string #foreign test_go_os "Getenv";
+}
 
 EnvironmentValue :: (name: string) -> string {
     bytes: [64]u8
@@ -26,13 +33,13 @@ main :: () -> s32 {
     app_id: [32]u8
     name: [32]u8
     if !CopyCString("inbe.test", app_id[:]) ||
-        !CopyCString("Inbe Test", name[:]) {
+    !CopyCString("Inbe Test", name[:]) {
         return 1
     }
     native_apply_desktop_identity(*app_id[0], *name[0])
     if EnvironmentValue("SDL_APP_NAME") != "Inbe Test" ||
-        EnvironmentValue("SDL_VIDEO_X11_WMCLASS") != "inbe.test" ||
-        EnvironmentValue("SDL_VIDEO_WAYLAND_APP_ID") != "inbe.test" {
+    EnvironmentValue("SDL_VIDEO_X11_WMCLASS") != "inbe.test" ||
+    EnvironmentValue("SDL_VIDEO_WAYLAND_APP_ID") != "inbe.test" {
         return 2
     }
     native_window_environment()
@@ -44,9 +51,25 @@ main :: () -> s32 {
     if root.count <= 21 || root[0:21] != "/tmp/inbe-screenshot-" {
         return 4
     }
+    #if TARGET == .GO {
+        if GoEnvironment("SDL_APP_NAME") != "Inbe Test" ||
+        GoEnvironment("APP_DATA_ROOT") != root {
+            return 11
+        }
+    }
     native_install_shutdown_handlers()
-    if native_shutdown_requested() != 0 || RaiseSignal(15) != 0 ||
-        native_shutdown_requested() != 1 {
+    if native_shutdown_requested() != 0 || RaiseSignal(15) != 0 {
+        return 5
+    }
+    #if TARGET == .GO {
+        for attempt: 0..999 {
+            if native_shutdown_requested() == 1 {
+                break
+            }
+            GoSleep(cast(GoDuration)1000000)
+        }
+    }
+    if native_shutdown_requested() != 1 {
         return 5
     }
     message: [3072]u8
@@ -78,5 +101,6 @@ main :: () -> s32 {
         return 9
     }
     TraceClose()
+    native_platform_shutdown()
     return 0
 }

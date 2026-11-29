@@ -9,6 +9,7 @@
 #import, file "../src/storage/session_mood.zi";
 #import, file "../src/storage/storage_core.zi";
 #import, file "../src/storage/sync_state.zi";
+#import, file "../src/storage/sync_status.zi";
 #import, file "../src/storage/storage_settings.zi";
 #import, file "../src/storage/sync_exchange.zi";
 #import, file "../src/storage/storage_sessions.zi";
@@ -360,7 +361,7 @@ test_disconnected_queue :: () {
     root := make_root("account")
     values: AccountValues
     account: AccountKeys
-    status: StorageSyncStatus
+    status: SyncStatus
     prepare_account(root, *values, *account)
     storage_set_setting_text("sync_server_url", "https://api.waozi.xyz")
     storage_set_sync_enabled(0)

@@ -54,13 +54,18 @@ PracticeBannerPhase :: enum { Idle; Pending; Painting; Ready; Failed }
 
 #if (#defined(DESKTOP_HOST) && !#defined(_WIN32)) || #defined(ANDROID_BUILD) {
     #import "std/thread_linux"
-    BannerMutex :: #import "std/mutex_linux";
-
-    banner_c :: #system_library "c";
-    BannerConditionInit :: (condition: *void, attributes: *void) -> s32 #foreign banner_c "pthread_cond_init";
-    BannerConditionWait :: (condition: *void, mutex: *void) -> s32 #foreign banner_c "pthread_cond_wait";
-    BannerConditionSignal :: (condition: *void) -> s32 #foreign banner_c "pthread_cond_signal";
-    BannerConditionDestroy :: (condition: *void) -> s32 #foreign banner_c "pthread_cond_destroy";
+    #if TARGET == .GO {
+        BannerMutex :: #import "std/sync_go";
+        PracticeBannerCondition :: struct { value: *BannerMutex.Condition }
+    } else {
+        BannerMutex :: #import "std/mutex_linux";
+        banner_c :: #system_library "c";
+        BannerConditionInit :: (condition: *void, attributes: *void) -> s32 #foreign banner_c "pthread_cond_init";
+        BannerConditionWait :: (condition: *void, mutex: *void) -> s32 #foreign banner_c "pthread_cond_wait";
+        BannerConditionSignal :: (condition: *void) -> s32 #foreign banner_c "pthread_cond_signal";
+        BannerConditionDestroy :: (condition: *void) -> s32 #foreign banner_c "pthread_cond_destroy";
+        PracticeBannerCondition :: struct { storage: [8]u64 }
+    }
 
     // A painter thread keeps the pixel work out of the frame: the frame only
     // uploads a finished picture.
@@ -72,7 +77,7 @@ PracticeBannerPhase :: enum { Idle; Pending; Painting; Ready; Failed }
         steam: Vec(u8)
         thread: Thread
         mutex: BannerMutex.Mutex
-        condition: [8]u64
+        condition: PracticeBannerCondition
         stop: bool
     }
 } else {
@@ -138,25 +143,63 @@ practice_banner_paint :: (work: *PracticeBannerWork, request: PracticeBannerRequ
 
 #if (#defined(DESKTOP_HOST) && !#defined(_WIN32)) || #defined(ANDROID_BUILD) {
     #scope_file
+    practice_banner_lock :: (work: *PracticeBannerWork) {
+        #if TARGET == .GO {
+            BannerMutex.Lock(*work.mutex)
+        } else {
+            unused BannerMutex.Lock(*work.mutex)
+        }
+    }
+
+    practice_banner_unlock :: (work: *PracticeBannerWork) {
+        #if TARGET == .GO {
+            BannerMutex.Unlock(*work.mutex)
+        } else {
+            unused BannerMutex.Unlock(*work.mutex)
+        }
+    }
+
+    practice_banner_signal :: (work: *PracticeBannerWork) {
+        #if TARGET == .GO {
+            BannerMutex.Signal(work.condition.value)
+        } else {
+            unused BannerConditionSignal(cast(*void)*work.condition.storage[0])
+        }
+    }
+
+    practice_banner_close :: (work: *PracticeBannerWork) {
+        #if TARGET == .GO {
+            work.condition.value = null
+        } else {
+            unused BannerConditionDestroy(cast(*void)*work.condition.storage[0])
+            unused BannerMutex.Close(*work.mutex)
+        }
+    }
+
+    #scope_file
     practice_banner_painter :: (argument: *void) {
         work := cast(*PracticeBannerWork)argument
-        condition := cast(*void)*work.condition[0]
-        unused BannerMutex.Lock(*work.mutex)
+        practice_banner_lock(work)
         while !work.stop {
             while work.phase != .Pending && !work.stop {
-                unused BannerConditionWait(condition, BannerMutex.Address(*work.mutex))
+                #if TARGET == .GO {
+                    BannerMutex.Wait(work.condition.value)
+                } else {
+                    unused BannerConditionWait(cast(*void)*work.condition.storage[0],
+                        BannerMutex.Address(*work.mutex))
+                }
             }
             if work.stop {
                 break
             }
             request := work.request
             work.phase = .Painting
-            unused BannerMutex.Unlock(*work.mutex)
+            practice_banner_unlock(work)
             painted := practice_banner_paint(work, request)
-            unused BannerMutex.Lock(*work.mutex)
+            practice_banner_lock(work)
             work.phase = ifx painted then .Ready else .Failed
         }
-        unused BannerMutex.Unlock(*work.mutex)
+        practice_banner_unlock(work)
     }
 
     #scope_file
@@ -164,20 +207,22 @@ practice_banner_paint :: (work: *PracticeBannerWork, request: PracticeBannerRequ
         if ThreadRunning(*work.thread) {
             return true
         }
-        if !BannerMutex.Open(*work.mutex) {
-            return false
-        }
-        condition := cast(*void)*work.condition[0]
-        if BannerConditionInit(condition, null) != 0 {
-            unused BannerMutex.Close(*work.mutex)
-            return false
+        #if TARGET == .GO {
+            work.condition.value = BannerMutex.NewCondition(*work.mutex)
+        } else {
+            if !BannerMutex.Open(*work.mutex) {
+                return false
+            }
+            if BannerConditionInit(cast(*void)*work.condition.storage[0], null) != 0 {
+                unused BannerMutex.Close(*work.mutex)
+                return false
+            }
         }
         procedure: ThreadProcedure = practice_banner_painter
         if ThreadStart(*work.thread, procedure, cast(*void)work) {
             return true
         }
-        unused BannerConditionDestroy(condition)
-        unused BannerMutex.Close(*work.mutex)
+        practice_banner_close(work)
         return false
     }
 
@@ -188,12 +233,12 @@ practice_banner_paint :: (work: *PracticeBannerWork, request: PracticeBannerRequ
         if !ThreadRunning(*work.thread) {
             return .Idle
         }
-        unused BannerMutex.Lock(*work.mutex)
+        practice_banner_lock(work)
         phase := work.phase
         if phase == .Ready || phase == .Failed {
             work.phase = .Idle
         }
-        unused BannerMutex.Unlock(*work.mutex)
+        practice_banner_unlock(work)
         return phase
     }
 
@@ -202,11 +247,11 @@ practice_banner_paint :: (work: *PracticeBannerWork, request: PracticeBannerRequ
         if !practice_banner_start(work) {
             return false
         }
-        unused BannerMutex.Lock(*work.mutex)
+        practice_banner_lock(work)
         work.request = request
         work.phase = .Pending
-        unused BannerConditionSignal(cast(*void)*work.condition[0])
-        unused BannerMutex.Unlock(*work.mutex)
+        practice_banner_signal(work)
+        practice_banner_unlock(work)
         return true
     }
 
@@ -215,14 +260,12 @@ practice_banner_paint :: (work: *PracticeBannerWork, request: PracticeBannerRequ
         if !ThreadRunning(*work.thread) {
             return
         }
-        condition := cast(*void)*work.condition[0]
-        unused BannerMutex.Lock(*work.mutex)
+        practice_banner_lock(work)
         work.stop = true
-        unused BannerConditionSignal(condition)
-        unused BannerMutex.Unlock(*work.mutex)
+        practice_banner_signal(work)
+        practice_banner_unlock(work)
         ThreadWait(*work.thread)
-        unused BannerConditionDestroy(condition)
-        unused BannerMutex.Close(*work.mutex)
+        practice_banner_close(work)
     }
 } else {
     #scope_file

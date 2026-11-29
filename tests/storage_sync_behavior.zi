@@ -14,6 +14,7 @@
 #import, file "../src/storage/sync_outbox.zi";
 #import, file "../src/storage/sync_migrations.zi";
 #import, file "../src/storage/sync_state.zi";
+#import, file "../src/storage/sync_status.zi";
 #import, file "../src/storage/storage_settings.zi";
 #import, file "../src/storage/entity_service.zi";
 #import, file "../src/storage/game_scores.zi";
@@ -545,7 +546,7 @@ test_shop_rewards_stay_private :: () {
 
 test_rejects_unknown_outbox_record :: () {
     root := make_root("sync-unknown")
-    status: StorageSyncStatus
+    status: SyncStatus
     check_true("init db", storage_init(root) != 0)
     set_account()
     exec_db_sql("INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) VALUES('unknown','record-1',0,1)")
@@ -1348,7 +1349,7 @@ test_snapshot_keeps_pending_yoga :: () {
 
 test_normal_response_records_server_hash :: () {
     root := make_root("review-normal")
-    status: StorageSyncStatus
+    status: SyncStatus
     check_true("init db", storage_init(root) != 0)
     check_true("apply a normal response", storage_apply_sync_response_json(
         "{\"protocol_version\":6,\"server_version\":5,\"server_clock\":77,\"server_state_hash\":\"normal-hash-001\",\"account_alias\":\"waozi\",\"changes\":{\"encrypted_records\":[]}}") != 0)
