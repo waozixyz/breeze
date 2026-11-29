@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- Build and launch Habits from the Breeze checkout with `make run-habits` or the VS Code workspace task.
+
 - Keep the Habits overview compatible with native TypeScript editor checking and stop editing keys repeating after release.
 
 - Award habit creation for habits you create; starter habits earn milestones through actual use.

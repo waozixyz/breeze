@@ -745,6 +745,15 @@ run: $(TARGET)
 	@root="$${XDG_DATA_HOME:-$$HOME/.local/share}/inbe-debug"; \
 	APP_DATA_ROOT="$$root" ./$(TARGET)
 
+HABITS_BUNDLE := $(BUILD_DIR)/apps/habits.zx
+
+.PHONY: build-habits run-habits
+build-habits: native $(HABITS_BUNDLE)
+
+run-habits: build-habits
+	@root="$${XDG_DATA_HOME:-$$HOME/.local/share}/inbe-debug"; \
+	APP_DATA_ROOT="$$root" ./$(TARGET) --bundle "$(abspath $(HABITS_BUNDLE))"
+
 run-fresh: $(TARGET)
 	@root=$$(mktemp -d /tmp/$(APP_NAME)-fresh.XXXXXX); \
 	echo "APP_DATA_ROOT=$$root"; \

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Build and launch Habits from source with its desktop host from Make or VS Code.
+
 - Keep the Habits overview steady and stop keys repeating after you release them.
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.

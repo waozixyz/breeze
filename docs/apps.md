@@ -985,6 +985,14 @@ metadata does not restore a second Diary engine. Native and Android use
 their ordinary photo pickers; Android's keeps the picked file's own bytes,
 as for Photos.
 
+From the Breeze repository root, `make build-habits` builds the desktop host
+and the Habits ZX bundle. Run `make run-habits`, or choose **Habits: Build and
+Run** from **Tasks: Run Task** in VS Code, to build both from the current checkout
+and open the resulting Habits bundle in the debug profile. Habits' entry calls
+`ReadHabitsHost` and other capabilities that Breeze registers when it loads the
+bundle. The Ziran extension's Native inspection target attempts to emit a
+direct ELF and reports `assembly.gap.machine-host` at the first such call.
+
 The desktop wrapper accepts `--bundle /path/to/inbe.zx`, or an individual
 Lumi, Habits, Practices, Lists or Diary ZX. A feature bundle opens its own app using
 the same host and account. Explicit local files still pass capability and
