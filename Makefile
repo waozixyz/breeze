@@ -685,10 +685,10 @@ $(KRYON_LIBRARY_BUILD_DIR)/libkryon.a: $(KRYON_UI_ZI) $(KRYON_DIR)/src/ui/module
 # Kryon's desktop decoder opens AVIF through libkryonavif.so beside the
 # program, from Kryon's pinned renderer-desktop artifact.
 NATIVE_AVIF_LIBRARY := $(NATIVE_BIN_DIR)/libkryonavif.so
-$(NATIVE_AVIF_LIBRARY): ziran.lock | $(ZIRAN_BIN)
+$(NATIVE_AVIF_LIBRARY): ziran.lock $(PACKAGES_MK) | $(ZIRAN_BIN)
 	mkdir -p $(dir $@)
 	@set -eu; descriptor=$$($(ZIRAN_BIN) pkg artifact kryon:renderer-desktop \
-		--platform linux-$(ARCH)-gnu); cp "$$(dirname "$$descriptor")/lib/libkryonavif.so" $@
+		--platform linux-$(ARCH)-gnu $(PACKAGE_FLAGS)); cp "$$(dirname "$$descriptor")/lib/libkryonavif.so" $@
 
 native: $(TARGET) $(NATIVE_AVIF_LIBRARY)
 

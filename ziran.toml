@@ -46,7 +46,7 @@ ref = "f065682d0dd8def8cb411d1362694d7378f7c172"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "ba458fcdc0240f933ed50656183470a9c2b1b7e2"
+ref = "55a24a22b03aec8afd4ab6d47d4114e2bc7b8a57"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -55,7 +55,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "b3099aef2643315b5b8310ff0a962a69502463fa"
+ref = "6f9aec1facf29b4411f9f7344b9d7c3d76768fc2"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -67,7 +67,7 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "15e197cd6a5dd147d2b7caa1c9e095e023f703e2"
+ref = "299559d364690c3f120034c9f9b602dddfee983e"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
@@ -104,7 +104,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "1788862a28f8d41958bb1a421c91656293d512c9"
+ref = "2e71632fd686e45ba378645f7cbd347faf5dc6bc"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -112,7 +112,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "10b0c09609bfed780dda78b5f65d24d1c6ba5525"
+ref = "eb894624041893eb1f02fa8bdfe039ab46905a02"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -120,13 +120,13 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "1a8c2a726e956a9ad046df473a8f3b8d20004782"
+ref = "3a269ec2fd7a697c0159d9c248497e8ad6445f7a"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "633c4e045e3c00870cd8a5dc9777f5dc402ede08"
+ref = "d5e0da76ff784ea11d7db992c6753755da329867"
 source = true
 
 [dependencies.arcade]

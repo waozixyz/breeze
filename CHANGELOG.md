@@ -21,6 +21,9 @@
 
 - Speed up local app verification with a smaller test image, incremental builds and lower-memory bundle checks.
 
+- Run exact app checks on Alpha without a host source checkout. Build the native AVIF decoder from the selected package graph.
+- Use the same published Kryon and Ziran revisions across Breeze apps and profiles.
+
 ## [2.1.64] - 2026-11-28
 
 - Learn Tai Chi through illustrated lessons, Foundations drills and Woman or Man playback.
