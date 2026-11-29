@@ -113,9 +113,9 @@ def prepare(root, revision, times_record=None):
     git("config", "--global", "--add", "safe.directory", str(root))
     git("lfs", "install", "--skip-repo")
     git("update-ref", "--no-deref", "HEAD", commit)
-    git("reset", "--hard", commit)
-    # reset alone reuses unchanged lower-layer files. Recreating directories
-    # makes them opaque in the overlay, hiding later peer additions as well.
+    git("read-tree", "--reset", commit)
+    # Recreating directories makes them opaque in the overlay, hiding later
+    # peer additions. Read the index first so source files are only written once.
     # Existing immutable submodules are retained and verified by their runner.
     retained = {".git", "build"}
     for entry in git("ls-files", "--stage", "-z").split(b"\0"):
