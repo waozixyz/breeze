@@ -27,8 +27,8 @@ for input in source saved; do
         std_path=$work/ir
     fi
     output=$work/$input
-    rm -rf "$output/c" "$output/go"
-    mkdir -p "$output/c" "$output/go"
+    rm -rf "$output/c"
+    mkdir -p "$output/c"
     "$bin/ziran" bundle --project --offline ${PACKAGE_FLAGS:-} --root "$module_root" \
         --entry route_catalog_behavior:Answer \
         -o "$output/routes.zx" "$file"
@@ -45,6 +45,9 @@ C
         "$output/c"/*.c -o "$output/c/test"
     env -u DISPLAY -u WAYLAND_DISPLAY "$output/c/test"
 
+    [ "${ZIRAN_TEST_GO:-0}" = 1 ] || continue
+    rm -rf "$output/go"
+    mkdir -p "$output/go"
     "$bin/ziran" build --target=go --project --offline ${PACKAGE_FLAGS:-} --no-main --root "$module_root" \
         -o "$output/go" "$file"
     cat > "$output/go/route_catalog_behavior_test.go" <<'GO'

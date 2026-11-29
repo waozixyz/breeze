@@ -79,8 +79,9 @@ builds and Flatpak use the locked Ziran toolchain; browser tests also need Node.
   saturation bound, stop rule, reset value, and storage names) are each rejected
   by the specific law that should catch them. This is what shows the laws are
   not vacuous.
-- `make sync-retry-zi-test`: behavior across the portable bundle and the C, C++,
-  and Go targets, from source and saved IR.
+- `make sync-retry-zi-test`: behavior across the portable bundle and the C and
+  C++ targets, from source and saved IR. `make go-conformance` runs the
+  experimental backend tests separately.
 - `make sync-recovery-test`: generated Ziran C and the coordinator.
 - `make version-test`: release synchronization and mismatch rejection.
 

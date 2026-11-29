@@ -1089,11 +1089,12 @@ pass stamp.
    another session's work.
 2. `RELEASE_READY_REVISION=COMMIT make release-ready` runs the local CI suites
    on physical Alpha in the Ubuntu 24.04 container with the candidate's locked packages:
-   Secret Scan, package URLs, file sizes, all tests, package
-   compatibility, Chrome and muted Firefox smoke tests, and the pinned real
-   Mesh sync server. Platform release builds remain separate. The existing
-   repository overlay materializes every candidate file and recreates source
-   directories, so later edits, new files and commits cannot enter the run.
+   Secret Scan, package URLs, file sizes, the application test suite, package
+   compatibility, and Chrome and muted Firefox smoke tests. The Mesh server
+   integration runs in its own workflow. Platform release builds remain
+   separate. The repository overlay materializes every candidate file and
+   recreates source directories, so later edits, new files and commits cannot
+   enter the run.
    Outputs stay in `build/release-ready/`. Custom `RELEASE_READY_OUTPUT` names
    reuse that folder; only `build/release-ready-phone/` has a separate purpose.
    Both use the shared, leased cache described in [building](building.md).

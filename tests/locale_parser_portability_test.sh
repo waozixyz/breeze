@@ -93,6 +93,9 @@ for input in source saved; do
         --entry app:Answer -o "$work/$input.zx" "$source"
     test "$("$ziran" run "$work/$input.zx")" = 42
     for target in c go; do
+        if [ "$target" = go ] && [ "${ZIRAN_TEST_GO:-0}" != 1 ]; then
+            continue
+        fi
         output=$work/$target-$input
         "$ziran" build --target="$target" \
             --root "$root" --module-path "$module_path" \

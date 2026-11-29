@@ -15,10 +15,8 @@
 # takes about 90 minutes.
 #
 # Covered: ci.yml Secret Scan, Package URLs, large-file guard, all three test
-# shards, Chrome/Firefox add-ons and smoke, the real pinned Mesh
-# sync server, and release.yml's package compatibility test. Platform release
-# builds remain separate. The server comes from its canonical checkout through
-# another private overlay; no temporary source checkout is created.
+# shards, Chrome/Firefox add-ons and smoke, and release.yml's package
+# compatibility test. Platform release builds remain separate.
 #
 #   sh scripts/release-ready.sh             every covered job; writes the stamp
 #   sh scripts/release-ready.sh TARGET...   only these make targets; no stamp
@@ -208,7 +206,6 @@ else
     job "Test: make test" make -k test
     job "Test: make package-compat-test" make package-compat-test
     job "Browser add-ons: Chrome and Firefox" sh .github/local-ci/check-browser.sh
-    job "Sync: pinned Mesh server" sh .github/local-ci/check-sync.sh
 fi
 if [ -n "$failed" ]; then
     printf "\nrelease-ready: FAILED:%s\n" "$failed"
@@ -227,16 +224,6 @@ else
     printf "\nrelease-ready: every covered local CI job passed\n"
 fi'
 
-sync_server=""
-sync_mount_source="$root/$output/sync-unused"
-mkdir -p "$sync_mount_source"
-if [ "$#" -eq 0 ]; then
-    sync_server=${RELEASE_READY_MESH_SOURCE:-"$root/../../../ziranlang/mesh"}
-    sync_server=$(CDPATH= cd -- "$sync_server" && pwd)
-    sync_commit=$(git show "$commit:.github/sync-test-server-commit")
-    git -C "$sync_server" cat-file -e "$sync_commit^{commit}"
-    sync_mount_source=$sync_server
-fi
 # Containers here need no session keyring. Creating one counts against the
 # account's kernel key quota (200 keys), which long-lived sessions fill, and
 # a full quota stops every container from starting.
@@ -278,7 +265,7 @@ else
             --change 'ENV EM_NODE_JS=/usr/local/bin/bun' \
             --change 'ENV EMSDK_NODE=/usr/local/bin/bun' \
             --change 'ENV EM_CONFIG=/opt/emsdk/.emscripten' \
-            --change 'ENV PATH=/opt/emsdk/upstream/emscripten:/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin' \
+            --change 'ENV PATH=/opt/emsdk/upstream/emscripten:/usr/local/bin:/usr/bin:/bin' \
             "$container" "$image"
     )
 fi
@@ -321,7 +308,6 @@ run_release_container \
     -v "$root/$output/build:/src/build" \
     -v "$cache/home:/home/ubuntu" \
     -v "$runtime_directory:/opt/js-runtime:ro" \
-    -v "$sync_mount_source:/sync-server:O" \
     $android_mount \
     -e HOME=/home/ubuntu -e XDG_CACHE_HOME=/home/ubuntu/.cache \
     -e GRADLE_USER_HOME=/home/ubuntu/.gradle \

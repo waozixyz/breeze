@@ -137,7 +137,7 @@ test: media-metadata-test media-store-test entity-photos-test
 test: node-app-records-test node-app-snapshot-test
 test: app-click-block-zi-test
 test: phone-check-gate-test
-test: release-tooling-test desktop-update-test
+test: release-tooling-test
 test: package-release-test
 test: app-preferences-sync-test
 test: package-version-test
@@ -176,3 +176,19 @@ test: android-push-delivery-test
 test: telegram-svg-test
 
 test: crash-report-test android-crash-reporter-test
+
+# Backend conformance for the experimental Go target.
+GO_CONFORMANCE_TESTS := app-zoom-test bottom-nav-policy-test break-rules-test \
+    breath-timing-test exercise-types-test font-assets-test frame-activity-test \
+    launcher-policy-test locale-zi-test main-platform-zi-test mini-mode-policy-test \
+    modal-rules-test navigation-routes-test route-catalog-test settings-cache-test \
+    social-action-queue-test sun-salutation-test sync-retry-zi-test sync-safety-test \
+    sync-worker-host-test
+ifeq ($(ZIRAN_TEST_GO),1)
+$(GO_CONFORMANCE_TESTS): $(ZIRAN_TOOLS_BIN_DIR)/zi2go
+endif
+
+.PHONY: go-conformance
+# Run sequentially to give codegen and the Go race checks the same memory budget.
+go-conformance:
+	$(MAKE) -j1 ZIRAN_TEST_GO=1 $(GO_CONFORMANCE_TESTS)

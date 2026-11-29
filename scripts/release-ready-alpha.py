@@ -80,21 +80,15 @@ def main():
     if not runtime or Path(runtime).name != 'bun':
         raise RuntimeError('Set JS_RUNTIME to the installed Bun executable')
     discovery = '''from pathlib import Path
-import json,subprocess
+import subprocess
 root=Path.home()/'Projects/waozixyz/apps/breeze'
-mesh=Path.home()/'Projects/ziranlang/mesh'
-for path in (root,mesh):
- assert (path/'.git').exists(),str(path)
+assert (root/'.git').exists(),str(root)
 origin=subprocess.check_output(['git','-C',str(root),'remote','get-url','origin'],text=True).strip()
 assert origin=='https://git.waozi.xyz/waozi/breeze.git',origin
-print(json.dumps([str(root),str(mesh)]))'''
-    root, mesh = json.loads(remote('python3 -c ' + shlex.quote(discovery),
-                                  capture_output=True, text=True).stdout)
+print(str(root))'''
+    root = remote('python3 -c ' + shlex.quote(discovery),
+                  capture_output=True, text=True).stdout.strip()
     copy_objects(ROOT, root, commit)
-    if not sys.argv[1:]:
-        mesh_commit = git('show', commit + ':.github/sync-test-server-commit')
-        mesh_source = Path(os.environ.get('RELEASE_READY_MESH_SOURCE', ROOT / '../../../ziranlang/mesh')).resolve()
-        copy_objects(mesh_source, mesh, mesh_commit)
     output = os.environ.get('RELEASE_READY_OUTPUT', 'build/release-ready')
     layout = git('show', commit + ':scripts/check-build-layout.py')
     output = subprocess.check_output([sys.executable, '-c', layout, output], text=True).strip()
@@ -110,7 +104,7 @@ print(json.dumps([str(root),str(mesh)]))'''
         raise RuntimeError('Alpha Bun differs from the explicitly selected runtime')
     environment = dict(RELEASE_READY_ROOT=root, RELEASE_READY_HOST='local',
                        RELEASE_READY_REVISION=commit, RELEASE_READY_OUTPUT=output,
-                       RELEASE_READY_MESH_SOURCE=mesh, JS_RUNTIME='/tmp/breeze-release-tools/bun',
+                       JS_RUNTIME='/tmp/breeze-release-tools/bun',
                        RELEASE_READY_GPU=os.environ.get('RELEASE_READY_GPU', 'auto'),
                        CC='/usr/bin/cc', HOST_CC='/usr/bin/cc', HARMONY_DESKTOP_RECOVERY='0')
     for name in ('RELEASE_READY_DNS', 'RELEASE_READY_INCREMENTAL', 'JS_TEST_FLAGS', 'ADDONS_LINTER',

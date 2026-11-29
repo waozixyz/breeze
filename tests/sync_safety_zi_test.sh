@@ -22,7 +22,7 @@ for input in source saved; do
         app_path=$work/ir
     fi
     output=$work/$input
-    mkdir -p "$output/c" "$output/go"
+    mkdir -p "$output/c"
     "$bin/ziran" bundle --project --offline ${PACKAGE_FLAGS:-} --root "$module_root" \
         --entry sync_safety_behavior:Answer \
         -o "$output/safety.zx" "$file"
@@ -39,6 +39,9 @@ C
         -o "$output/c/test"
     env -u DISPLAY -u WAYLAND_DISPLAY "$output/c/test"
 
+    [ "${ZIRAN_TEST_GO:-0}" = 1 ] || continue
+    rm -rf "$output/go"
+    mkdir -p "$output/go"
     "$bin/ziran" build --target=go --project --offline ${PACKAGE_FLAGS:-} --no-main --root "$module_root" \
         -o "$output/go" "$file"
     cat > "$output/go/sync_safety_behavior_test.go" <<'GO'

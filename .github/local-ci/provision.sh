@@ -6,11 +6,10 @@
 # the result with these settings:
 #   EM_NODE_JS=/usr/local/bin/bun EMSDK_NODE=/usr/local/bin/bun
 #   EM_CONFIG=/opt/emsdk/.emscripten
-#   PATH=/opt/emsdk/upstream/emscripten:/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin
+#   PATH=/opt/emsdk/upstream/emscripten:/usr/local/bin:/usr/bin:/bin
 set -eu
 BUN_VERSION=1.4.2
 BUN_SHA256=36368faef7527875d5ffa52e53cd48021741f2a83eb6208a8dd64068d422a913
-GO_VERSION=1.24.4
 profile=${1:-full}
 
 context=/tmp/inbe-ci-context
@@ -28,7 +27,7 @@ case "$profile" in
 esac
 
 # The hosted runner also ships git, Git LFS, curl, cmake, zip, jq, OpenSSL's
-# headers, libsodium, D-Bus, Java 21, Go and the Android SDK
+# headers, libsodium, D-Bus, Java 21 and the Android SDK
 # (scripts/release-ready.sh mounts this machine's).
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
@@ -72,7 +71,4 @@ if [ "$profile" = full ]; then
     ln -s /opt/firefox/firefox /usr/local/bin/firefox
 fi
 
-curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C /usr/local
-ln -s /usr/local/go/bin/go /usr/local/bin/go
-/usr/local/go/bin/go version
 rm -rf "$context"

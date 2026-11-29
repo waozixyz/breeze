@@ -145,37 +145,6 @@ jobs:
       - name: Run Tests
         run: sh scripts/test-shard.sh ${{ matrix.shard }} 3
 
-      - name: Read sync test server revision
-        if: matrix.shard == 0
-        id: sync-test-server
-        run: echo "revision=$(cat .github/sync-test-server-commit)" >> "$GITHUB_OUTPUT"
-
-      - name: Check out sync test server
-        if: matrix.shard == 0
-        uses: actions/checkout@v4
-        with:
-          repository: ziranlang/mesh
-          # Includes signed photo copies (blobs) and the private Lumi
-          # collection used for shared account activity.
-          ref: ${{ steps.sync-test-server.outputs.revision }}
-          path: .test-server
-          submodules: recursive
-
-      - name: Set up Go for sync test server
-        if: matrix.shard == 0
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: .test-server/go.mod
-          cache-dependency-path: .test-server/go.sum
-
-      - name: Verify sync and recovery
-        if: matrix.shard == 0
-        run: |
-          # The server generates its Go with Ziran, Breeze's own toolchain.
-          make "$GITHUB_WORKSPACE/build/packages/ziran/build/bin/zi2c"
-          make -C .test-server build ZIRAN="$GITHUB_WORKSPACE/build/packages/ziran/build/bin/ziran"
-          make sync-server-test MESH_BIN="$GITHUB_WORKSPACE/.test-server/mesh"
-
   browser-addons:
     # Builds the web app once, packages it for Chrome and Firefox, and runs
     # the smoke test in both browsers. It runs beside the tests; a failure in

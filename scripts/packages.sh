@@ -69,7 +69,8 @@ elif [ -z "${ZIRAN:-}" ]; then
         fi
     fi
     if [ ! -x "$ziran" ]; then
-        env -u DISPLAY -u WAYLAND_DISPLAY "$gnu_make" -C "$bootstrap" -s all >&2
+        env -u DISPLAY -u WAYLAND_DISPLAY "$gnu_make" -C "$bootstrap" -s \
+            BUILD_DIR="$bootstrap/build" "$ziran" >&2
     fi
 fi
 

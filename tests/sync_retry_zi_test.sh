@@ -22,8 +22,8 @@ for input in source saved; do
         module_path=$work/ir
     fi
     output=$work/$input
-    rm -rf "$output/c" "$output/go"
-    mkdir -p "$output/c" "$output/go"
+    rm -rf "$output/c"
+    mkdir -p "$output/c"
     "$bin/zi2zx" --root "$module_root" \
         --module-path "$module_path" \
         --entry sync_retry_behavior:Answer \
@@ -46,6 +46,9 @@ C
         "$output/c/sync_retry.c" -o "$output/c/boundary"
     env -u DISPLAY -u WAYLAND_DISPLAY "$output/c/boundary"
 
+    [ "${ZIRAN_TEST_GO:-0}" = 1 ] || continue
+    rm -rf "$output/go"
+    mkdir -p "$output/go"
     "$bin/zi2go" --no-main --root "$module_root" \
         --module-path "$module_path" -o "$output/go" "$file"
     cat > "$output/go/sync_retry_behavior_test.go" <<'GO'

@@ -22,8 +22,8 @@ for input in source saved; do
         module_path=$work/ir
     fi
     output=$work/$input
-    rm -rf "$output/c" "$output/go"
-    mkdir -p "$output/c" "$output/go"
+    rm -rf "$output/c"
+    mkdir -p "$output/c"
     "$bin/zi2zx" --root "$module_root" \
         --module-path "$module_path" \
         --entry frame_activity_behavior:Answer \
@@ -42,6 +42,9 @@ C
         "$output/c/main.c" -o "$output/c/test"
     env -u DISPLAY -u WAYLAND_DISPLAY "$output/c/test"
 
+    [ "${ZIRAN_TEST_GO:-0}" = 1 ] || continue
+    rm -rf "$output/go"
+    mkdir -p "$output/go"
     "$bin/zi2go" --no-main --root "$module_root" \
         --module-path "$module_path" -o "$output/go" "$file"
     cat > "$output/go/frame_activity_behavior_test.go" <<'GO'

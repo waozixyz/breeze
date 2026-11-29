@@ -22,7 +22,7 @@ for input in source saved; do
         app_path=$work/ir
     fi
     output=$work/$input
-    mkdir -p "$output/c" "$output/go"
+    mkdir -p "$output/c"
     "$bin/zi2zx" --root "$module_root" \
         --module-path "$app_path" \
         --entry social_action_queue_behavior:Answer \
@@ -40,6 +40,9 @@ C
         -o "$output/c/test"
     env -u DISPLAY -u WAYLAND_DISPLAY "$output/c/test"
 
+    [ "${ZIRAN_TEST_GO:-0}" = 1 ] || continue
+    rm -rf "$output/go"
+    mkdir -p "$output/go"
     "$bin/zi2go" --no-main --root "$module_root" \
         --module-path "$app_path" -o "$output/go" "$file"
     cat > "$output/go/social_action_queue_behavior_test.go" <<'GO'

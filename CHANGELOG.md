@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Remove the background desktop updater, its service and timer.
 - Habits in counter mode earn the configured number of coins for every count.
 
 - Right-click a counter habit’s day to subtract one. Filled count circles have a smooth edge.
@@ -10,13 +11,13 @@
 
 - Build and launch Habits from source with its desktop host from Make or VS Code. Organize its source by feature.
 
-- Keep package loading, archive imports, sync status, friend notifications, desktop workers and practice graphics reliable in C and Go.
+- Keep package loading, archive imports, sync status, friend notifications, desktop workers and practice graphics reliable.
 
 - Keep the Habits overview steady and stop keys repeating after you release them.
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
-- Fix downloads, browser extension startup, builds and package upload output. Keep reviewed app builds independent of local dependency overrides. Keep desktop and web figure animation on the GPU. Use native Ziran frame callbacks and Go sync workers.
+- Fix downloads, browser extension startup, builds and package upload output. Keep reviewed app builds independent of local dependency overrides. Keep desktop and web figure animation on the GPU. Use native Ziran frame callbacks and sync workers.
 
 - Speed up local app verification with a smaller test image, incremental builds and lower-memory bundle checks.
 

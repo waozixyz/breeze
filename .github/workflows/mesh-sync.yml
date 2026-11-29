@@ -1,0 +1,65 @@
+name: Mesh sync integration
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PACKAGE_FLAGS: --locked
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Fetch Ziran packages
+        uses: ./.github/actions/ziran-packages
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Test Dependencies
+        timeout-minutes: 15
+        run: .github/scripts/install-apt-packages.sh .github/apt/test-packages.txt
+
+      - name: Read sync test server revision
+        id: sync-test-server
+        run: echo "revision=$(cat .github/sync-test-server-commit)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out sync test server
+        uses: actions/checkout@v4
+        with:
+          repository: ziranlang/mesh
+          # Includes signed photo copies (blobs) and the private Lumi
+          # collection used for shared account activity.
+          ref: ${{ steps.sync-test-server.outputs.revision }}
+          path: .test-server
+          submodules: recursive
+
+      - name: Set up Go for sync test server
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: .test-server/go.mod
+          cache-dependency-path: .test-server/go.sum
+
+      - name: Verify sync and recovery
+        run: |
+          # The server generates its Go with Ziran, Breeze's own toolchain.
+          tools="$GITHUB_WORKSPACE/build/packages/ziran/build/bin"
+          make "$tools/zi2c" "$tools/zi2go"
+          make -C .test-server build ZIRAN="$tools/ziran"
+          make sync-server-test MESH_BIN="$GITHUB_WORKSPACE/.test-server/mesh"
