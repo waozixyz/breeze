@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Habits in counter mode earn the configured number of coins for every count.
+
 - Build and launch Habits from source with its desktop host from Make or VS Code. Organize its source by feature.
 
 - Keep package loading, archive imports, sync status, friend notifications and desktop workers reliable in C and Go.

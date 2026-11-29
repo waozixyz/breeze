@@ -344,8 +344,13 @@ DifficultyLabel :: (difficulty: s32) -> string {
     return Locale("habit_difficulty_medium")
 }
 
-// What a done day of a habit this hard earns, in words.
-DifficultyEarns :: (difficulty: s32) -> string {
+DifficultyEarns :: (difficulty: s32, counting: bool) -> string {
+    if counting {
+        out: Vec(u8)
+        BuilderPrint(*out, "%: %", Locale("habit_coins_per_occurrence"),
+            CoinText(HabitDifficultyHalfCoins(difficulty)))
+        return BuilderFinish(out)
+    }
     if difficulty == HABIT_DIFFICULTY_EASY {
         return Locale("habit_difficulty_earns_easy")
     }

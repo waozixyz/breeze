@@ -838,7 +838,7 @@ function Difficulty(x: s32, y: s32, width: s32): void {
             ),
             text: edit_state.custom_coins
                 ? Model.Locale("habit_coins_signed_hint")
-                : Model.DifficultyEarns(edit_state.difficulty),
+                : Model.DifficultyEarns(edit_state.difficulty, edit_state.counter_enabled),
             size: edit_state.small_font,
             class_name: edit_state.muted_class,
             vertical_align: TextAlign.TextAlignCenter,

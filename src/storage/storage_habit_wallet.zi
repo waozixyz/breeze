@@ -14,20 +14,14 @@ c :: #system_library "c";
 sqlite3_bind_int :: (statement: *void, index: s32, value: s32) -> s32 #foreign c "sqlite3_bind_int";
 sqlite3_column_int :: (statement: *void, column: s32) -> s32 #foreign c "sqlite3_column_int";
 
-// The half coins the done days of the user's habits earned, or of the
-// habit ?2 alone: easy one, medium two, hard four, very hard six
-// (HabitDifficultyHalfCoins). A day earns from its habit's coins_from day
-// on, as well as earlier days within the seven days ending when recorded.
-// Existing untouched history before the cutoff does not earn retroactively.
-// A day uses the difficulty
-// the habit had that day: a difficulty change applies
-// from the day it was made, so the days before keep the value the change
-// replaced. A day is done as the habit list shows it: counted to its
-// target, with linked practice sessions as the floor, or marked.
+// Counters and custom rates pay for each occurrence, with linked sessions
+// as the minimum count. Other habits pay once per completed day. Both use
+// the rate effective on that day. Days before coins_from only earn when
+// recorded within the same seven-day window after coin tracking began.
 StorageHabitEarnedHalvesSQL :: #string SQL
 WITH days AS (
 SELECT h.id,h.name,h.icon,d.local_date AS day,
-h.custom_coins,h.coin_halves,
+h.counter_enabled,h.custom_coins,h.coin_halves,
 COALESCE((SELECT c.old_value FROM habit_changes c
 WHERE c.habit_id=h.id AND c.kind=20 AND c.deleted_at=0 AND
 CAST(strftime('%Y%m%d',c.changed_at,'unixepoch','localtime') AS INTEGER)>d.local_date
@@ -38,11 +32,7 @@ CAST(strftime('%Y%m%d',c.changed_at,'unixepoch','localtime') AS INTEGER)>d.local
 ORDER BY c.changed_at,c.rowid LIMIT 1),h.difficulty) AS level,
 MAX(d.count,d.session_count,CASE WHEN d.completed<>0 AND
 NOT(h.counter_enabled<>0 AND h.counter_target=0) THEN 1 ELSE 0 END) AS occurrences,
-CASE WHEN h.counter_enabled<>0 AND h.counter_target=0 THEN
-(d.completed<>0 AND MAX(d.count,d.session_count)=0)
-WHEN h.counter_enabled<>0 THEN
-MAX(d.count,d.session_count,CASE WHEN d.completed<>0 THEN 1 ELSE 0 END)>=MAX(h.counter_target,1)
-ELSE d.completed<>0 OR d.count>0 OR d.session_count>0 END AS done
+(d.completed<>0 OR d.count>0 OR d.session_count>0) AS done
 FROM habit_days d JOIN habits h ON h.id=d.habit_id
 WHERE h.user_id=?1 AND h.deleted_at=0 AND h.coins_from>0 AND
 (d.local_date>=h.coins_from OR (
@@ -57,7 +47,8 @@ ELSE '0:'||CAST(CASE WHEN level=3 THEN 1 ELSE 2+2*MIN(MAX(level,0),2) END AS TEX
 END AS policy FROM days
 ), earned AS (
 SELECT id,name,icon,day,CAST(substr(policy,3) AS INTEGER)*
-CASE WHEN substr(policy,1,1)='1' THEN occurrences ELSE done END AS halves FROM valued
+CASE WHEN counter_enabled<>0 OR substr(policy,1,1)='1'
+THEN occurrences ELSE done END AS halves FROM valued
 )
 SELECT COALESCE(SUM(halves),0) FROM earned WHERE (?2='' OR id=?2)
 SQL
@@ -66,7 +57,7 @@ SQL
 StorageHabitActivitySQL :: #string SQL
 WITH days AS (
 SELECT h.id,h.name,h.icon,d.local_date AS day,d.updated_at AS at,
-h.custom_coins,h.coin_halves,
+h.counter_enabled,h.custom_coins,h.coin_halves,
 COALESCE((SELECT c.old_value FROM habit_changes c
 WHERE c.habit_id=h.id AND c.kind=20 AND c.deleted_at=0 AND
 CAST(strftime('%Y%m%d',c.changed_at,'unixepoch','localtime') AS INTEGER)>d.local_date
@@ -77,11 +68,7 @@ CAST(strftime('%Y%m%d',c.changed_at,'unixepoch','localtime') AS INTEGER)>d.local
 ORDER BY c.changed_at,c.rowid LIMIT 1),h.difficulty) AS level,
 MAX(d.count,d.session_count,CASE WHEN d.completed<>0 AND
 NOT(h.counter_enabled<>0 AND h.counter_target=0) THEN 1 ELSE 0 END) AS occurrences,
-CASE WHEN h.counter_enabled<>0 AND h.counter_target=0 THEN
-(d.completed<>0 AND MAX(d.count,d.session_count)=0)
-WHEN h.counter_enabled<>0 THEN
-MAX(d.count,d.session_count,CASE WHEN d.completed<>0 THEN 1 ELSE 0 END)>=MAX(h.counter_target,1)
-ELSE d.completed<>0 OR d.count>0 OR d.session_count>0 END AS done
+(d.completed<>0 OR d.count>0 OR d.session_count>0) AS done
 FROM habit_days d JOIN habits h ON h.id=d.habit_id
 WHERE h.user_id=?1 AND h.deleted_at=0 AND h.coins_from>0 AND
 (d.local_date>=h.coins_from OR (
@@ -96,7 +83,8 @@ ELSE '0:'||CAST(CASE WHEN level=3 THEN 1 ELSE 2+2*MIN(MAX(level,0),2) END AS TEX
 END AS policy FROM days
 ), earned AS (
 SELECT id,name,icon,day,at,CAST(substr(policy,3) AS INTEGER)*
-CASE WHEN substr(policy,1,1)='1' THEN occurrences ELSE done END AS halves FROM valued
+CASE WHEN counter_enabled<>0 OR substr(policy,1,1)='1'
+THEN occurrences ELSE done END AS halves FROM valued
 )
 SELECT name,icon,halves,day,at,kind FROM (
 SELECT name,icon,halves,day,at,id,0 AS kind FROM earned WHERE halves<>0
@@ -197,7 +185,7 @@ storage_habit_wallet_select :: (sql: string, habit_id: string,
     return value
 }
 
-// The half coins the done days of a habit earned, or of every habit for "".
+// The half coins a habit earned, or the total for every habit for "".
 storage_habit_earned_halves :: (habit_id: string) -> s64 {
     return storage_habit_wallet_select(StorageHabitEarnedHalvesSQL, habit_id,
         true)

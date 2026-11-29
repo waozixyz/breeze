@@ -1043,24 +1043,30 @@ test_new_habit_recent_coins :: () {
     storage_close()
 }
 
-// Done days earn coins by their habit's difficulty from its coins_from day
-// on, counted in half coins; a difficulty change pays from the day it was
-// made, so earlier days keep what they earned. Rewards spend coins, a
+// Checkmarks earn once a day and counters earn per occurrence. A difficulty
+// change pays from the day it was made, so earlier days keep their rates. Rewards spend coins, a
 // deleted habit's coins stay, and rewards, purchases and the habits' coin
 // fields travel to the other devices.
 test_habit_wallet :: () {
     root := make_root("habit-wallet")
     check_true("init db", storage_init(root) != 0)
     storage_close()
-    raw_exec(root, "INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,counter_target,sort_order,deleted_at,updated_at,difficulty,coins_from) VALUES('walk',(SELECT id FROM users LIMIT 1),'Walk',1,2,3,0,0,0,1,0,0,1782200000,0,20261001),('push',(SELECT id FROM users LIMIT 1),'Push ups',4,5,6,0,0,1,20,1,0,1782200000,2,20261003);INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES('walk',20260930,1,1,0,1),('walk',20261001,1,1,0,1),('walk',20261002,0,0,0,1),('walk',20261003,1,1,0,1),('push',20261002,1,20,0,1),('push',20261003,1,20,0,1),('push',20261004,1,5,0,1),('push',20261005,0,0,20,1);")
+    raw_exec(root, "INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,counter_target,sort_order,deleted_at,updated_at,difficulty,coins_from) VALUES('walk',(SELECT id FROM users LIMIT 1),'Walk',1,2,3,0,0,0,1,0,0,1782200000,0,20261001),('push',(SELECT id FROM users LIMIT 1),'Push ups',4,5,6,0,0,1,3,1,0,1782200000,2,20261003);INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES('walk',20260930,1,1,0,1),('walk',20261001,1,1,0,1),('walk',20261002,0,0,0,1),('walk',20261003,1,1,0,1),('push',20261002,1,20,0,1),('push',20261003,1,1,0,1),('push',20261004,1,3,0,1),('push',20261005,1,3,4,1);")
     check_true("reopen db", storage_init(root) != 0)
-    // Walk earns 1 on two days; push, very hard, 3 on its counted day and
-    // its day of linked sessions, not before its coins_from day nor short
-    // of its target.
-    check_int("done days earn by difficulty", cast(s32)storage_habit_wallet_halves(), 16)
+    // Walk earns one coin on each of two days. Push earns three per count,
+    // below, at and above target. Linked sessions set the floor.
+    check_int("counters earn for counts on eligible days", cast(s32)storage_habit_wallet_halves(), 52)
+    check_true("record one count below target", storage_habit_day_save("push", 20261006, 1, 1) != 0)
+    check_int("first count credits one reward", cast(s32)storage_habit_wallet_halves(), 58)
+    check_true("add a second count", storage_habit_day_save("push", 20261006, 1, 2) != 0)
+    check_int("second count credits the same reward", cast(s32)storage_habit_wallet_halves(), 64)
+    check_true("remove one count", storage_habit_day_save("push", 20261006, 1, 1) != 0)
+    check_int("decrement removes one reward", cast(s32)storage_habit_wallet_halves(), 58)
+    check_true("clear counts", storage_habit_day_save("push", 20261006, 0, 0) != 0)
+    check_int("clearing removes the day's earnings", cast(s32)storage_habit_wallet_halves(), 52)
     // Walk became hard on 2026-10-03: that day pays 2, the day before 1.
     exec_db_sql("UPDATE habits SET difficulty=1 WHERE id='walk';INSERT INTO habit_changes(id,user_id,habit_id,changed_at,kind,question,question_text,old_value,new_value,deleted_at,updated_at) VALUES('d1',(SELECT id FROM users LIMIT 1),'walk',CAST(strftime('%s','2026-10-03 12:00:00','utc') AS INTEGER),19,0,'','0','1',0,1);")
-    check_int("a difficulty change pays from its day", cast(s32)storage_habit_wallet_halves(), 18)
+    check_int("a difficulty change pays from its day", cast(s32)storage_habit_wallet_halves(), 54)
     habits_a = Habits.{}
     check_true("load habits", storage_habits_load(cast(*void)*habits_a) != 0)
     walk := find_habit(*habits_a, "Walk")
@@ -1071,7 +1077,7 @@ test_habit_wallet :: () {
     habits_save(*habits_a)
     check_int("the editor's change is logged",
         read_db_count("SELECT COUNT(*) FROM habit_changes WHERE habit_id='walk' AND kind=19 AND old_value='1' AND new_value='2'"), 1)
-    check_int("days before today keep their coins", cast(s32)storage_habit_wallet_halves(), 18)
+    check_int("days before today keep their coins", cast(s32)storage_habit_wallet_halves(), 54)
     // The shop.
     exec_db_sql("DELETE FROM sync_outbox;")
     movie: [HABIT_REWARD_ID_SIZE]u8
@@ -1087,14 +1093,14 @@ test_habit_wallet :: () {
     check_true("a reward keeps its symbol, and one without shows the gift",
         film > HABIT_ICON_GIFT && rewards[0].icon == film && rewards[1].icon == HABIT_ICON_GIFT)
     check_true("buy the movie night", storage_habit_reward_buy(*rewards[0]) != 0)
-    check_int("the price is spent", cast(s32)storage_habit_wallet_halves(), 8)
+    check_int("the price is spent", cast(s32)storage_habit_wallet_halves(), 44)
     activity: [HABIT_ACTIVITY_MAX]HabitCoinActivity
     check_int("activity keeps the latest coin movements",
-        storage_habit_activity_load(activity[:]), 5)
+        storage_habit_activity_load(activity[:]), 6)
     check_true("activity shows the purchase before the newest earned day",
         TextUntilNul(activity[0].name[:]) == "Movie night" && activity[0].halves == -10 &&
         activity[0].icon == film && TextUntilNul(activity[1].name[:]) == "Push ups" &&
-        activity[1].halves == 6 && activity[1].local_date == 20261005)
+        activity[1].halves == 24 && activity[1].local_date == 20261005)
     renamed: [HABIT_REWARD_ID_SIZE]u8
     check_true("rename a reward", storage_habit_reward_save(TextUntilNul(other[:]),
         "Long sauna", 20, HabitIconNumber("drop"), renamed[:]) != 0 &&
@@ -1114,8 +1120,8 @@ test_habit_wallet :: () {
     }
     habits_delete(*habits_a, position)
     habits_save(*habits_a)
-    check_int("its coins are kept", read_db_count("SELECT COUNT(*) FROM habit_coins WHERE id='kept:push' AND kind=2 AND coins=6 AND name='Push ups'"), 1)
-    check_int("the balance stays", cast(s32)storage_habit_wallet_halves(), 8)
+    check_int("its coins are kept", read_db_count("SELECT COUNT(*) FROM habit_coins WHERE id='kept:push' AND kind=2 AND coins=24 AND name='Push ups'"), 1)
+    check_int("the balance stays", cast(s32)storage_habit_wallet_halves(), 44)
     // The records another device receives.
     buffer: [8192]u8
     bought := read_db_text("SELECT id FROM habit_coins WHERE kind=1")
@@ -1141,9 +1147,9 @@ test_habit_wallet :: () {
     coin_json_text := TextCopy(synced_changes("habit_coin", TextUntilNul(coin_id[:]), "habit_coins", buffer[:]))
     coin_json := TextView(coin_json_text)
     exec_db_sql("DELETE FROM habit_coins WHERE kind=1;")
-    check_int("without the purchase", cast(s32)storage_habit_wallet_halves(), 18)
+    check_int("without the purchase", cast(s32)storage_habit_wallet_halves(), 54)
     check_true("apply the purchase", storage_apply_sync_habit_coins_json(coin_json) != 0)
-    check_int("the purchase arrives", cast(s32)storage_habit_wallet_halves(), 8)
+    check_int("the purchase arrives", cast(s32)storage_habit_wallet_halves(), 44)
     habit_json_text := TextCopy(synced_changes("habit", "walk", "habits", buffer[:]))
     habit_json := TextView(habit_json_text)
     check_true("a habit's record has its coin fields",
@@ -1154,7 +1160,7 @@ test_habit_wallet :: () {
         read_db_count("SELECT COUNT(*) FROM habits WHERE id='walk' AND coins_from=20261001 AND difficulty=2"), 1)
     // An easy habit earns half a coin on each done day.
     exec_db_sql("INSERT INTO habits(id,user_id,name,color_r,color_g,color_b,sync_mode,sync_activity,counter_enabled,counter_target,sort_order,deleted_at,updated_at,difficulty,coins_from) VALUES('read',(SELECT id FROM users LIMIT 1),'Read',7,8,9,0,0,0,1,2,0,1782200000,3,20261001);INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES('read',20261001,1,1,0,1),('read',20261002,1,1,0,1),('read',20261003,1,1,0,1);")
-    check_int("easy days earn half coins", cast(s32)storage_habit_wallet_halves(), 11)
+    check_int("easy days earn half coins", cast(s32)storage_habit_wallet_halves(), 47)
     check_true("each level's half coins",
         HabitDifficultyHalfCoins(HABIT_DIFFICULTY_EASY) == 1 &&
         HabitDifficultyHalfCoins(HABIT_DIFFICULTY_MEDIUM) == 2 &&
