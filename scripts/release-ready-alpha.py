@@ -123,7 +123,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-candidate-',dir='/var/tmp') as d
  if base:
   subprocess.run(['git','update-ref','refs/remotes/origin/master',base],check=True)
  else:
-  (Path(directory)/'shallow').write_text(commit+'\\n')
+  (Path(directory)/'shallow').write_text(commit+chr(10))
  script=subprocess.check_output(['git','show',commit+':scripts/release-ready.sh'],text=True)
  os.environ['RELEASE_READY_CANDIDATE']=directory
  raise SystemExit(subprocess.call(['sh','-c',script,'scripts/release-ready.sh',*sys.argv[2:]]))'''
