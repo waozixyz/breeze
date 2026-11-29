@@ -454,6 +454,9 @@ app_frame :: (argument: *void) {
     if TestDriverKeyDown(KEY_LEFT_CONTROL) {
         modifiers |= KeyModifierControl
     }
+    if TestDriverKeyDown(TextInputKeyLeftShift) {
+        modifiers |= KeyModifierShift
+    }
     TextInputBeginFrame(app.ui.session, modifiers, AppNavigationKey())
     defer { TextInputEndFrame() }
     zoom_key: s32 = 0
