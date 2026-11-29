@@ -29,6 +29,7 @@ copy_path() {
 
 for path in \
     .gitignore \
+    CHANGELOG.md \
     ziran.toml \
     ziran.lock \
     .github \
@@ -36,21 +37,27 @@ for path in \
     mk \
     README.md \
     manifest.json \
+    update_version.sh \
+    apps \
     assets \
+    droid/app/build.gradle \
+    fastlane/metadata/android/en-US/changelogs \
     locales \
     packaging \
     scripts \
+    site/build.sh \
     site-icons \
     src \
     tests \
+    themes \
     unpackaged_assets \
-    web-assets
+    web-assets \
+    windows/inbe.rc
  do
     copy_path "$path"
  done
 
-# Dependencies are pinned in ziran.lock. Ship the resolved checkouts so the
-# reviewed source builds without fetching, but not their build output.
+# Include the resolved dependency sources for review. Exclude generated builds.
 [ -f build/packages/.complete ] || sh scripts/packages.sh --locked
 mkdir -p "$STAGE_DIR/build"
 cp -RL build/packages "$STAGE_DIR/build/packages"
@@ -71,7 +78,6 @@ rm -f "$OUT_ABS"
            '*/node_modules/*' \
            'inbe-firefox-addons-source/build/obj/*' \
            '*/vendor-builds/*' \
-           '*/unpackaged_assets/audio/*' \
            '*/web-assets/dl/*' \
            '*/build/packages/sqlite/art/*' \
            '*/build/packages/sqlite/doc/*' \

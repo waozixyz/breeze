@@ -1,4 +1,4 @@
-// Borrow embedded app data. The generated asset table owns its bytes.
+// Borrow app data from the platform bundle or the generated asset table.
 #import "byte_text_linux"
 #if #defined(ANDROID_BUILD) {
     #import, file "../platform/android/android_package_assets.zi";
@@ -29,6 +29,10 @@ AssetBlobResult :: struct {
 AssetEntryAt :: (index: usize) -> *EmbeddedAssetEntry #foreign c "asset_entry_at";
 AssetEntryTotal :: () -> usize #foreign c "asset_entry_total";
 
+#if #defined(PLATFORM_WEB) {
+    AssetWebBundleEntry :: () -> *EmbeddedAssetEntry #foreign c "asset_web_bundle_entry";
+}
+
 AssetCompare :: (path: string, entry: *u8) -> s32 {
     index: usize = 0
     while index < cast(usize)path.count && entry[index] != cast(u8)0 {
@@ -54,6 +58,11 @@ AssetCompare :: (path: string, entry: *u8) -> s32 {
 AssetFind :: (path: string) -> *EmbeddedAssetEntry {
     if path.count == 0 {
         return null
+    }
+    #if #defined(PLATFORM_WEB) {
+        if path == "inbe.zx" {
+            return AssetWebBundleEntry()
+        }
     }
     low: usize = 0
     high := AssetEntryTotal()

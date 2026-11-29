@@ -319,6 +319,42 @@ document.addEventListener('visibilitychange', function() {
   if (document.visibilityState === 'hidden') flushStorageBeforePageSuspends();
 });
 
+var webAppBundle = null;
+
+async function fetchWebAppBundleFile(name) {
+  var response = await fetch('inbe-bundle/' + name + '?v=WEB_CACHE_BUSTER');
+  if (!response.ok) throw new Error('App bundle ' + name + ': HTTP ' + response.status);
+  return response;
+}
+
+async function loadWebAppBundle() {
+  var manifest = await (await fetchWebAppBundleFile('manifest.json')).json();
+  if (!Number.isSafeInteger(manifest.size) || manifest.size <= 0 || manifest.size > 0x7fffffff ||
+      !Array.isArray(manifest.parts) || !manifest.parts.length ||
+      manifest.parts.some(function(name, index) {
+        return name !== 'part-' + String(index).padStart(3, '0') + '.bin';
+      })) {
+    throw new Error('Invalid app bundle manifest');
+  }
+  var parts = await Promise.all(manifest.parts.map(async function(name) {
+    return new Uint8Array(await (await fetchWebAppBundleFile(name)).arrayBuffer());
+  }));
+  var size = parts.reduce(function(total, part) { return total + part.byteLength; }, 0);
+  if (size !== manifest.size) throw new Error('Incomplete app bundle');
+  return { size: size, parts: parts };
+}
+
+function prepareWebAppBundle() {
+  addRunDependency('inbe-app-bundle');
+  loadWebAppBundle().then(function(bundle) {
+    webAppBundle = bundle;
+    removeRunDependency('inbe-app-bundle');
+  }, function(error) {
+    Module.printErr('App bundle load failed: ' + error.message);
+    window.onerror();
+  });
+}
+
 var Module = {
   __inbeAppReady: false,
   __inbeRuntimeReady: false,
@@ -331,7 +367,7 @@ var Module = {
   __inbeStorageSyncResolve: null,
   __inbeScheduleStorageSync: scheduleStorageSync,
   __inbeFlushStorageSync: flushStorageSync,
-  preRun: [function() {
+  preRun: [prepareWebAppBundle, function() {
     reportStorageOriginProblem();
 
     if (typeof FS === 'undefined' || typeof IDBFS === 'undefined') {
@@ -369,6 +405,18 @@ var Module = {
       removeRunDependency('breathing-idbfs');
     });
   }],
+  onRuntimeInitialized: function() {
+    var address = Module._malloc(webAppBundle.size);
+    if (!address) throw new Error('Could not allocate the app bundle');
+    var offset = address;
+    webAppBundle.parts.forEach(function(part, index) {
+      Module.HEAPU8.set(part, offset);
+      offset += part.byteLength;
+      webAppBundle.parts[index] = null;
+    });
+    Module._app_web_bind_inbe_bundle(address, webAppBundle.size);
+    webAppBundle = null;
+  },
   postRun: [function() {
     markRuntimeReady();
   }],
