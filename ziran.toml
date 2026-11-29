@@ -46,7 +46,7 @@ ref = "f065682d0dd8def8cb411d1362694d7378f7c172"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "55a24a22b03aec8afd4ab6d47d4114e2bc7b8a57"
+ref = "5ea2f9a3889401a5d94f97d083f5716140343a2a"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -55,7 +55,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "6f9aec1facf29b4411f9f7344b9d7c3d76768fc2"
+ref = "5ce5b2e6a2732b0ab7d94c813ec1ea4765deadb9"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -67,7 +67,7 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "299559d364690c3f120034c9f9b602dddfee983e"
+ref = "0df4746a50e19c9b15cd22899be5f184ac8c5c52"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
@@ -104,7 +104,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "2e71632fd686e45ba378645f7cbd347faf5dc6bc"
+ref = "89d0c369688c3eb402fa06343aaa13eac9be60c9"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -112,7 +112,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "eb894624041893eb1f02fa8bdfe039ab46905a02"
+ref = "b729b8996e6d195743a5e78c2dc88f148cdf0db8"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -120,7 +120,7 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "3a269ec2fd7a697c0159d9c248497e8ad6445f7a"
+ref = "99e86b079840fe6df60d84bd7b2bdff311fb968a"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.

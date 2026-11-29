@@ -39,11 +39,10 @@ VoiceAudioCall :: (command: MediaAudioCommand) -> MediaAudioResult {
     if !SessionValid(voice_audio_session) {
         return MediaAudioResult.{.code = .Unavailable}
     }
-    MediaAudioBegin(*voice_audio_owner, voice_audio_session, VoiceAudioAllowed,
+    MediaAudioOwnerBind(*voice_audio_owner, voice_audio_session, VoiceAudioAllowed,
         VoiceAudioRead, null)
-    result := MediaAudio(voice_audio_session, command)
-    MediaAudioEnd()
-    return result
+    MediaAudioOwnerTick(*voice_audio_owner)
+    return MediaAudioOwnerCall(*voice_audio_owner, voice_audio_session, command)
 }
 
 // Starts path from its beginning at gain in the app's window; false when it

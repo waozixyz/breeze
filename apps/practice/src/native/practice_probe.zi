@@ -94,8 +94,11 @@ PracticeProbeDraw :: (app: *InnerBreeze, mode: s32, size: WindowSize, first_prob
 #if #defined(DESKTOP_HOST) {
     // The desktop host polls, rasterizes and presents around this.
     #program_export
-    practice_probe_frame :: (argument: *void) {
+    practice_probe_frame :: (argument: *void, drawable: bool) {
         unused argument
+        if !drawable {
+            return
+        }
         first_probe_frame := practice_probe_frame_count == 0
         practice_probe_frame_count += 1
         PracticeProbeDraw(practice_probe_app, practice_probe_mode, practice_probe_size,

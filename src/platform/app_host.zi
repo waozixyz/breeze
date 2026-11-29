@@ -273,7 +273,7 @@ FinishAppSetup :: (app: *InnerBreeze, argc: s32, argv: **u8) {
 }
 
 DrawFrame :: (app: *InnerBreeze) {
-    if !HostRunFrame(app_frame, cast(*void)app) {
+    if !HostRunFrame(AppFrame, cast(*void)app) {
         TraceLog(LOG_ERROR, "APP: frame failed")
         app.request_quit = 1
     }
@@ -302,8 +302,14 @@ AppNavigationKey :: () -> s32 {
     return 0
 }
 
-#program_export
-app_frame :: (argument: *void) {
+#if #defined(PLATFORM_WEB) {
+    #program_export
+    app_frame :: (argument: *void) {
+        AppFrame(argument, true)
+    }
+}
+
+AppFrame :: (argument: *void, drawable: bool) {
     app_profile_frame_sample()
     app := cast(*InnerBreeze)argument
     #if #defined(ANDROID_BUILD) {
@@ -345,9 +351,10 @@ app_frame :: (argument: *void) {
     }
     PollHostActions(app)
     ReportHostState(app)
+    if !drawable {
+        return
+    }
     #if #defined(ANDROID_BUILD) {
-        // The activity can outlive its surface. Process lifecycle work above,
-        // then wait for the next surface before reading window geometry.
         if HostWindowHidden() {
             return
         }

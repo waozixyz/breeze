@@ -29,11 +29,10 @@
     CanvasWindow :: #import "canvas_window";
 }
 
-HostFrameProcedure :: #type (argument: *void) -> void;
+HostFrameProcedure :: #type (argument: *void, drawable: bool) -> void;
 
-// Runs one frame of PROCEDURE. False when the frame could not run. A window
-// the window system ended runs no frame, and HostWindowClosing then reports
-// it.
+// Runs the application tick and supplies whether it can draw. A live Android
+// activity can tick without a surface. HostWindowClosing reports an ended window.
 HostRunFrame :: (procedure: HostFrameProcedure, argument: *void) -> bool {
     #if #defined(DESKTOP_HOST) {
         if !Desktop.PollDesktop() {
@@ -42,7 +41,7 @@ HostRunFrame :: (procedure: HostFrameProcedure, argument: *void) -> bool {
         }
         HostFrameStarted()
         Desktop.BeginDesktopFrame()
-        procedure(argument)
+        procedure(argument, true)
         presented := Desktop.EndDesktopFrame()
         if presented {
             HostMarkWindowPresented()
@@ -70,14 +69,14 @@ HostRunFrame :: (procedure: HostFrameProcedure, argument: *void) -> bool {
         }
         HostFrameStarted()
         Runtime.SetAndroidPausedSurfaceVisible((AndroidPictureWindowState() & 2) != 0)
-        Runtime.BeginAndroidFrame()
-        procedure(argument)
+        drawable := Runtime.BeginAndroidFrame()
+        procedure(argument, drawable)
         #if #defined(LUMI_ANDROID_FRAME_WATCH) {
             LumiWatchMark(LumiWatchPresent)
         }
         presented := Runtime.EndAndroidFrame()
         HostInputFrameEnd()
-        if presented {
+        if drawable && presented {
             HostMarkWindowPresented()
         }
         #if #defined(LUMI_ANDROID_FRAME_WATCH) {
@@ -85,7 +84,7 @@ HostRunFrame :: (procedure: HostFrameProcedure, argument: *void) -> bool {
         }
         return presented
     } else {
-        procedure(argument)
+        procedure(argument, true)
         return true
     }
 }
