@@ -99,6 +99,9 @@ android {
         ]
         externalNativeBuild {
             cmake {
+                // Gradle packages the app library. Build its codec dependencies
+                // without building the codec command-line applications.
+                targets 'main'
                 if (kryonDirOverride) {
                     arguments "-DKRYON_DIR=${kryonDirOverride}"
                 }
