@@ -111,9 +111,11 @@ HABITS_EDIT_PRACTICES :: 4
 HABITS_EDIT_PRACTICES_DONE :: 5
 HABITS_EDIT_ADD_QUESTION :: 6
 HABITS_EDIT_REMOVE_QUESTION :: 7
-// What the statistics ask for: Back to the habit list.
+// Actions the statistics page sends to its host.
 HABITS_STATS_NONE :: 0
 HABITS_STATS_BACK :: 1
+// The base plus the overview series index toggles that series.
+HABITS_STATS_TOGGLE_TREND :: 2
 
 HabitsMessage :: struct {
     abi: s32

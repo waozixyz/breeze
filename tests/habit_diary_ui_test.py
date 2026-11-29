@@ -158,10 +158,19 @@ with tempfile.TemporaryDirectory(prefix="profile-", dir=OUTPUT) as directory:
             assert plot["width"] > WIDTH * 0.75, "All Habits plot did not use the available width"
             legend = {"contains": "Diary navigation regression", "role": "checkbox"}
             assert reveal(driver, **legend)["selected"]
+            assert not reveal(driver, contains="Cold Shower", role="checkbox")["selected"], \
+                "An inactive series was selected by default"
+            reveal(driver, **legend)
             driver.press(**legend)
             assert not driver.wait(**legend)["selected"], "Habit was still shown after unchecking"
+            assert rows(database, "SELECT value FROM settings WHERE key='habit_stats_trend_selection'") == [("1",)]
+            driver.press(key=4300)
+            driver.press(key=4121)
+            assert not reveal(driver, **legend)["selected"], "Reopening Statistics lost the selection"
             driver.press(**legend)
             assert driver.wait(**legend)["selected"], "Habit did not return after rechecking"
+            assert rows(database, "SELECT value FROM settings WHERE key=?",
+                        (f"habit_stats_series.{habit_id}.count.0",)) == [("1",)]
             assert snapshot(database) == before, "Statistics changed habit or diary data"
             print("PASS all-habits statistics opens beside Shop with a wide graph and a toggle for the linked Diary habit", flush=True)
             driver.press(label="Apps", role="button")

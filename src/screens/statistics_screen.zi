@@ -8,6 +8,7 @@ habit_cached_linked_entries :: (app: *InnerBreeze,
 // changes, and gives them to the page on request.
 #import, file "../habits/habit_linked_rules.zi";
 #import, file "../habits/habit_calendar.zi";
+#import, file "../habits/habit_days.zi";
 #import, file "statistics_date_rules.zi";
 #import "date_time"
 #import, file "../habits/habit_types.zi";
@@ -18,6 +19,7 @@ habit_cached_linked_entries :: (app: *InnerBreeze,
 #import, file "../core/types.zi";
 #import, file "../app/app_types.zi";
 #import, file "../storage/storage_core.zi";
+#import, file "../storage/storage_settings.zi";
 #import, file "../storage/session_mood.zi";
 #import, file "../storage/storage_sessions.zi";
 #import, file "../app/locale.zi";
@@ -257,22 +259,39 @@ statistics_trend_selected: s32 = -1;
 StatisticsMetric :: struct {
     chart: HabitsStatsChart
     title: [256]u8
+    visibility_key: [128]u8
+    daily_count: bool
+    active_days: s32
     points: [HABIT_ANSWER_POINT_MAX]HabitsStatsPoint
 }
+STATISTICS_DEFAULT_TRENDS :: 5
+STATISTICS_TREND_SELECTION_KEY :: "habit_stats_trend_selection"
 statistics_metrics: [HABITS_STATS_TREND_MAX]StatisticsMetric;
 statistics_metric_count: s32;
 // Labels survive the whole draw without exhausting the shared frame text store.
 statistics_metric_labels: [HABITS_STATS_TREND_MAX][HABIT_ANSWER_POINT_MAX][64]u8;
 
-statistics_metric_begin :: (habit: *Habit, title: string, answer_type: s32) -> s32 {
+statistics_metric_begin :: (habit: *Habit, title: string, answer_type: s32,
+    kind: string, identity: s64 = 0) -> s32 {
     if statistics_metric_count >= HABITS_STATS_TREND_MAX {
         return -1
     }
     index := statistics_metric_count
     statistics_metric_count += 1
     metric := *statistics_metrics[index]
-    metric.chart = HabitsStatsChart.{.shown = true, .answer_type = answer_type,
+    metric.chart = HabitsStatsChart.{.answer_type = answer_type,
         .color = habit.color}
+    metric.daily_count = kind == "count"
+    metric.active_days = 0
+    digits: [32]u8
+    unused AppFormatS64(identity, digits[:])
+    key := metric.visibility_key[:]
+    unused AppCopyText("habit_stats_series.", key)
+    unused AppAppendText(AppTextFromCString(*habit.id[0], HABIT_ID_SIZE), key)
+    unused AppAppendText(".", key)
+    unused AppAppendText(kind, key)
+    unused AppAppendText(".", key)
+    unused AppAppendText(AppTextFromCString(*digits[0], 32), key)
     unused AppCopyText(AppTextFromCString(*habit.name[0], HABIT_NAME_SIZE), metric.title[:])
     if title.count > 0 {
         unused AppAppendText(" · ", metric.title[:])
@@ -312,8 +331,9 @@ statistics_metric_add :: (index: s32, slot: s32, time: s32, value: s32) {
     metric.chart.point_count = count + 1
 }
 
-statistics_metric_answers :: (habit: *Habit, title: string, answers: *HabitAnswerStats) {
-    index := statistics_metric_begin(habit, title, answers.answer_type)
+statistics_metric_answers :: (habit: *Habit, title: string, answers: *HabitAnswerStats,
+    kind: string, identity: s64 = 0) {
+    index := statistics_metric_begin(habit, title, answers.answer_type, kind, identity)
     for point: cast(s32)0..answers.point_count - 1 {
         source := answers.points[point]
         statistics_metric_add(index, source.slot,
@@ -324,8 +344,14 @@ statistics_metric_answers :: (habit: *Habit, title: string, answers: *HabitAnswe
 statistics_metric_finish :: () {
     for index: cast(s32)0..statistics_metric_count - 1 {
         metric := *statistics_metrics[index]
+        last_active_slot: s32 = -1
         for point: cast(s32)0..metric.chart.point_count - 1 {
             value := metric.points[point].value
+            slot := metric.points[point].slot
+            if !metric.daily_count && slot != last_active_slot {
+                metric.active_days += 1
+                last_active_slot = slot
+            }
             if point == 0 || value < metric.chart.lowest {
                 metric.chart.lowest = value
             }
@@ -336,15 +362,77 @@ statistics_metric_finish :: () {
     }
 }
 
+statistics_restore_trend_visibility :: () {
+    if storage_get_setting_int(STATISTICS_TREND_SELECTION_KEY, 0) != 0 {
+        for index: cast(s32)0..statistics_metric_count - 1 {
+            metric := *statistics_metrics[index]
+            key := AppTextFromCString(*metric.visibility_key[0], 128)
+            metric.chart.shown = storage_get_setting_int(key, 0) != 0
+        }
+        return
+    }
+    for choice: cast(s32)0..STATISTICS_DEFAULT_TRENDS - 1 {
+        best: s32 = -1
+        best_days: s32 = 0
+        for index: cast(s32)0..statistics_metric_count - 1 {
+            metric := *statistics_metrics[index]
+            if !metric.chart.shown && metric.active_days > best_days {
+                best = index
+                best_days = metric.active_days
+            }
+        }
+        if best < 0 { break }
+        statistics_metrics[best].chart.shown = true
+    }
+}
+
+statistics_toggle_trend_visibility :: (index: s32) {
+    if index < 0 || index >= statistics_metric_count { return }
+    metric := *statistics_metrics[index]
+    metric.chart.shown = !metric.chart.shown
+    if storage_get_setting_int(STATISTICS_TREND_SELECTION_KEY, 0) != 0 {
+        key := AppTextFromCString(*metric.visibility_key[0], 128)
+        storage_set_setting_int(key, ifx metric.chart.shown then 1 else 0)
+        return
+    }
+    // The first change records the whole selection, including an empty one.
+    storage_settings_begin_write()
+    for row: cast(s32)0..statistics_metric_count - 1 {
+        selected := *statistics_metrics[row]
+        if selected.chart.shown {
+            storage_set_setting_int(AppTextFromCString(*selected.visibility_key[0], 128), 1)
+        }
+    }
+    storage_set_setting_int(STATISTICS_TREND_SELECTION_KEY, 1)
+    storage_settings_end_write()
+}
+
+statistics_collect_count :: (habit: *Habit, linked: *HabitLinkedContext) {
+    index := statistics_metric_begin(habit, LocaleText("review_count"), HABIT_ANSWER_NUMBER, "count")
+    if index < 0 { return }
+    avoidance := habit_counting_enabled(habit) != 0 && habit_counter_target(habit) == 0
+    for slot: cast(s32)0..29 {
+        day := statistics_trend_days[slot]
+        count := HabitEffectiveDayCount(habit, day, linked)
+        statistics_metric_add(index, slot, 0, count)
+        if count > 0 || (avoidance && HabitCompletedFor(habit, day)) {
+            statistics_metrics[index].active_days += 1
+        }
+    }
+}
+
 statistics_collect_metrics :: (habit: *Habit, linked: *HabitLinkedContext) {
     first := statistics_metric_count
+    if habit_counting_enabled(habit) != 0 {
+        statistics_collect_count(habit, linked)
+    }
     habit_id := AppTextFromCString(*habit.id[0], HABIT_ID_SIZE)
     if habit.span != 0 {
         lengths: HabitAnswerStats
         starts: HabitAnswerStats
         ends: HabitAnswerStats
         unused storage_habit_span_stats(habit, statistics_trend_days[:], *lengths, *starts, *ends)
-        statistics_metric_answers(habit, LocaleText("habit_stats_spans_title"), *lengths)
+        statistics_metric_answers(habit, LocaleText("habit_stats_spans_title"), *lengths, "span")
     }
     for question: cast(s32)0..habit.question_count - 1 {
         source := *habit.questions[question]
@@ -356,7 +444,7 @@ statistics_collect_metrics :: (habit: *Habit, linked: *HabitLinkedContext) {
         }
         answers: HabitAnswerStats
         unused storage_habit_answer_stats(habit_id, source, statistics_trend_days[:], *answers)
-        statistics_metric_answers(habit, HabitQuestionText(source), *answers)
+        statistics_metric_answers(habit, HabitQuestionText(source), *answers, "answer", source.id)
     }
     if linked != null {
         for activity: cast(s32)0..EXERCISE_COUNT - 1 {
@@ -373,8 +461,9 @@ statistics_collect_metrics :: (habit: *Habit, linked: *HabitLinkedContext) {
                 }
                 repetitions := activity == EXERCISE_SUN_SALUTATION
                 if metric < 0 {
-                    metric = statistics_metric_begin(habit, practice_label(activity),
-                        ifx repetitions then HABIT_ANSWER_NUMBER else HABITS_METRIC_SECONDS)
+                    answer_type: s32 = ifx repetitions then HABIT_ANSWER_NUMBER else HABITS_METRIC_SECONDS
+                    metric = statistics_metric_begin(habit, practice_label(activity), answer_type,
+                        "practice", cast(s64)activity)
                 }
                 time := entry.hour * 3600 + entry.minute * 60 + entry.second
                 if repetitions {
@@ -390,10 +479,7 @@ statistics_collect_metrics :: (habit: *Habit, linked: *HabitLinkedContext) {
         }
     }
     if first == statistics_metric_count {
-        metric := statistics_metric_begin(habit, LocaleText("review_count"), HABIT_ANSWER_NUMBER)
-        for slot: cast(s32)0..29 {
-            statistics_metric_add(metric, slot, 0, HabitEffectiveDayCount(habit, statistics_trend_days[slot], linked))
-        }
+        statistics_collect_count(habit, linked)
     }
 }
 
@@ -422,22 +508,29 @@ statistics_prepare_trends :: (app: *InnerBreeze) {
     for index: cast(s32)0..app.habits.count - 1 {
         habit := *app.habits.items[index]
         linked := habit_cached_linked_entries(app, index, 0)
-        statistics_collect_metrics(habit, linked)
+        active := habit.deactivated == 0
+        if active {
+            statistics_collect_metrics(habit, linked)
+        }
         chart := HabitsStatsChart.{.title = AppTextFromCString(*habit.name[0], HABIT_NAME_SIZE),
             .shown = true, .point_count = 30, .highest = 1, .color = habit.color}
         for slot: cast(s32)0..29 {
             day := statistics_trend_days[slot]
             done: s32 = ifx HabitEffectiveDayComplete(habit, day, linked) then 1 else 0
             statistics_trend_done[index + 1][slot] = done
-            statistics_trend_done[0][slot] += done
+            if active {
+                statistics_trend_done[0][slot] += done
+            }
             chart.sum += cast(s64)done
             if habit_scheduled_day(habit, day) != 0 {
                 chart.answered += 1
             }
         }
         statistics_trend_charts[index + 1] = chart
-        statistics_trend_charts[0].sum += chart.sum
-        statistics_trend_charts[0].answered += chart.answered
+        if active {
+            statistics_trend_charts[0].sum += chart.sum
+            statistics_trend_charts[0].answered += chart.answered
+        }
     }
     for slot: cast(s32)0..29 {
         if statistics_trend_done[0][slot] > statistics_trend_charts[0].highest {
@@ -445,6 +538,7 @@ statistics_prepare_trends :: (app: *InnerBreeze) {
         }
     }
     statistics_metric_finish()
+    statistics_restore_trend_visibility()
 }
 
 statistics_trend_row :: (chart: s32) -> s32 {
@@ -464,7 +558,8 @@ habit_stats_overview_frame_for :: (app: *InnerBreeze) -> HabitsStatsFrame {
         .card_fill = card.fill, .card_border = card.border, .muted_class = MutedTextClass(),
         .modal_active = app.modal.active != 0, .color = StyleTokenColor("accent"),
         .name = LocaleText("habit_stats_all_habits"), .overview = true,
-        .habit_count = app.habits.count, .trend_count = statistics_metric_count, .scroll = app.habits.scroll,
+        .habit_count = habits_active_count(*app.habits), .trend_count = statistics_metric_count,
+        .scroll = app.habits.scroll,
         .last_30_done = cast(s32)statistics_trend_charts[0].sum,
         .last_30_due = statistics_trend_charts[0].answered}
 }
@@ -683,6 +778,10 @@ HabitStatsCall :: (context: *void, module: *u8, function: *u8,
         habit_stats_frame.scroll = observed.scroll
         habit_stats_frame.hold_days = observed.hold_days
         habit_stats_frame.action = observed.action
+        if habit_stats_frame.overview && observed.action >= HABITS_STATS_TOGGLE_TREND {
+            statistics_toggle_trend_visibility(observed.action - HABITS_STATS_TOGGLE_TREND)
+            habit_stats_frame.action = HABITS_STATS_NONE
+        }
         return 1
     }
     if name == "ReadHabitsStatsChartHost" && count == 1 &&

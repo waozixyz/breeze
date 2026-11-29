@@ -7,6 +7,7 @@
 ## [Unreleased]
 
 - Use the available width in All Habits statistics, show or hide each chart line with its checkbox, and plot zero counts on the baseline.
+- Start All Habits with the most active series, remember checkbox selections, and omit archived habits. Show earlier checkmarks at one alongside later recorded counts.
 
 - Earn the configured coin amount on every count, including counts below or above the daily target.
 

@@ -9,7 +9,7 @@ import * as Shared from "../shared/surface.zi";
 // from the habit's days and entries; the page lays them out and draws them.
 import * as Model from "./state.zi";
 import * as Habit from "habit_types";
-import { HABITS_STATS_BACK, HABITS_STATS_NONE, HabitsMessage } from "habits_types";
+import { HABITS_STATS_BACK, HABITS_STATS_NONE, HABITS_STATS_TOGGLE_TREND, HabitsMessage } from "habits_types";
 import { HabitsStatsChart, HabitsStatsPoint } from "habits_ui_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Color, LightenColor } from "kryon/drawing_props";
@@ -387,6 +387,8 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
     let legend_x = x + Model.Scale(10n);
     let legend_y = y + Model.Scale(Model.STATS_TREND_HEIGHT + 60n);
     let legend_width = (width - Model.Scale(20n)) / columns;
+    let legend_row = Model.HabitTrendLegendRowHeight();
+    let legend_inset = Model.HabitTrendLegendInset();
     let first = Model.TrendDate(Api.ReadHabitsStatsPointHost(-1n, 0n).label);
     let last = Model.TrendDate(Api.ReadHabitsStatsPointHost(-1n, Model.STATS_DAYS - 1n).label);
     let detail: string = "";
@@ -395,20 +397,15 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
         let chart_index = -2n - index;
         let chart = Api.ReadHabitsStatsChartHost(chart_index);
         let entry_x = legend_x + (index % columns) * legend_width;
-        let entry_y = legend_y + (index / columns) * Model.Scale(Model.STATS_TREND_LEGEND_HEIGHT);
-        let bounds = Shared.Bounds(
-            entry_x,
-            entry_y,
-            legend_width - Model.Scale(4n),
-            Model.Scale(Model.STATS_TREND_LEGEND_HEIGHT - 4n)
-        );
-        const shown = Model.TrendShown(index);
+        let entry_y = legend_y + (index / columns) * legend_row;
+        let entry_width = legend_width - Model.Scale(4n);
+        let entry_height = legend_row - Model.Scale(4n);
         <Box
             session={stats_state.session}
             props={{
-                bounds: bounds,
-                fill: Shared.Alpha(chart.color, shown ? 0.16 : 0.04),
-                border: Shared.Alpha(chart.color, shown ? 0.85 : 0.35),
+                bounds: Shared.Bounds(entry_x, entry_y, entry_width, entry_height),
+                fill: Shared.Alpha(chart.color, chart.shown ? 0.16 : 0.04),
+                border: Shared.Alpha(chart.color, chart.shown ? 0.85 : 0.35),
                 radius: float32(Model.Scale(8n))
             }}
         />;
@@ -416,14 +413,17 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
             session: stats_state.session,
             props: {
                 id: 6101000n + index,
-                bounds: bounds,
+                bounds: Shared.Bounds(entry_x + legend_inset, entry_y, entry_width - legend_inset * 2n, entry_height),
                 label: chart.title,
-                checked: shown,
+                checked: chart.shown,
                 disabled: stats_state.modal_active
             }
         });
         if (visibility.changed) {
-            Model.SetTrendShown(index, visibility.checked);
+            stats_state.action = HABITS_STATS_TOGGLE_TREND + index;
+            if (!visibility.checked && Model.trend_selected_habit === index) {
+                Model.trend_selected_habit = -1n;
+            }
         }
         if (!visibility.checked) {
             continue;
@@ -1320,7 +1320,7 @@ export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
     }
     let top = PageHeader(x, Model.Scale(20n), width);
     if (top < 0n) {
-        Model.ResetTrendVisibility();
+        Model.trend_selected_habit = -1n;
         stats_state.action = HABITS_STATS_BACK;
         Api.WriteHabitsStatsHost(nativeDeref(stats_state));
         message.succeeded = true;

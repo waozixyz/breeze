@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Widen All Habits statistics, toggle chart lines with colored checkboxes, and put zero counts at the bottom.
+- Start All Habits with the most active series, remember checkbox selections, and omit archived habits. Show earlier checkmarks at one alongside later recorded counts.
 - Keep the browser asset bundle bridge in Ziran so Android source generation accepts the shared tree.
 - Reject packages for older ZX revisions before opening them.
 
