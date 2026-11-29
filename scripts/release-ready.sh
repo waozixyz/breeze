@@ -23,8 +23,8 @@
 #   sh scripts/release-ready.sh             every covered job; writes the stamp
 #   sh scripts/release-ready.sh TARGET...   only these make targets; no stamp
 # RELEASE_READY_INCREMENTAL=1 (targets only) keeps the times of files the
-# commit did not change and the Gradle and CMake build directories between
-# runs, so a rebuild compiles only what changed (scripts/phone-install.sh).
+# commit did not change and the generated dependencies between runs, so a
+# rebuild compiles only what changed (scripts/phone-install.sh and apps-test).
 # RELEASE_READY_DNS optionally supplies a resolver when rootless DNS is broken.
 # RELEASE_READY_GPU=auto exposes an installed NVIDIA driver for hardware tests;
 # hardware requires it, and software retains the ordinary headless CI renderer.
@@ -143,6 +143,7 @@ fi
 # Runs inside the container, from this variable rather than the script file,
 # because resetting the overlay to HEAD may rewrite this script.
 inside='set -eu
+native_record=""
 if [ -n "$RELEASE_READY_INCREMENTAL" ]; then
     times=build/incremental/source-times.json
     image_record=build/incremental/image-id
@@ -152,10 +153,26 @@ if [ -n "$RELEASE_READY_INCREMENTAL" ]; then
         printf "%s\n" "$RELEASE_READY_IMAGE_ID" > "$image_record"
     fi
     python3 -c "$RELEASE_READY_SNAPSHOT" /src "$RELEASE_READY_COMMIT" "$times"
-    for directory in droid/.gradle droid/.kotlin droid/build droid/app/build droid/app/.cxx; do
-        mkdir -p "build/incremental/$directory"
-        ln -s "/src/build/incremental/$directory" "$directory"
-    done
+    if [ "$#" -eq 1 ] && [ "$1" = apps-test ]; then
+        native_build=build/incremental/vendor-builds
+        native_record=$native_build/.passed-inputs
+        native_recipes=$(git rev-parse "$RELEASE_READY_COMMIT:ziran.toml" \
+            "$RELEASE_READY_COMMIT:ziran.lock" "$RELEASE_READY_COMMIT:Makefile" "$RELEASE_READY_COMMIT:mk")
+        native_inputs=$(printf "%s\n" "$RELEASE_READY_IMAGE_ID" "$native_recipes" | sha256sum)
+        if [ ! -f "$native_record" ] || [ "$(cat "$native_record")" != "$native_inputs" ]; then
+            rm -rf "$native_build"
+            mkdir -p "$native_build"
+        fi
+        # Keep the normal build path in the overlay. A failed run leaves no
+        # record that would let the next run trust partially generated files.
+        rm -f "$native_record"
+        ln -s "$native_build" vendor-builds
+    else
+        for directory in droid/.gradle droid/.kotlin droid/build droid/app/build droid/app/.cxx; do
+            mkdir -p "build/incremental/$directory"
+            ln -s "/src/build/incremental/$directory" "$directory"
+        done
+    fi
 else
     # Outputs this run builds from fresh times must not be trusted later
     # against the times recorded for another commit.
@@ -200,6 +217,9 @@ fi
 git diff --exit-code "$RELEASE_READY_COMMIT" -- .
 if [ -n "$RELEASE_READY_INCREMENTAL" ]; then
     python3 -c "$RELEASE_READY_SNAPSHOT" --record-times /src "$times"
+fi
+if [ -n "$native_record" ]; then
+    printf "%s\n" "$native_inputs" > "$native_record"
 fi
 if [ "$#" -gt 0 ]; then
     printf "\nrelease-ready: make %s passed\n" "$*"
