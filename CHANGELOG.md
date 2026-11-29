@@ -6,7 +6,7 @@
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
-- Fix downloads, browser extension startup, builds and package upload output. Keep desktop and web figure animation on the GPU. Use native Ziran frame callbacks and Go sync workers.
+- Fix downloads, browser extension startup, builds and package upload output. Keep reviewed app builds independent of local dependency overrides. Keep desktop and web figure animation on the GPU. Use native Ziran frame callbacks and Go sync workers.
 
 ## [2.1.64] - 2026-11-28
 

@@ -13,19 +13,6 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def module_roots(manifest):
-    text = manifest.read_text()
-    try:
-        import tomllib
-        return tomllib.loads(text)['package']['module_roots']
-    except ModuleNotFoundError:
-        # Python before 3.11, as on the Ubuntu 22.04 package builders: the
-        # manifest keeps module_roots as one list of strings on one line.
-        import ast
-        import re
-        return ast.literal_eval(re.search(r'^module_roots\s*=\s*(\[[^\]]*\])', text, re.M).group(1))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ziran', type=Path, required=True)
@@ -35,18 +22,25 @@ def main():
     # controller from the locked package graph, including on development hosts.
     with tempfile.TemporaryDirectory(prefix='apps-lock-', dir=ROOT / 'build') as directory:
         context = Path(directory)
-        for name in ('ziran.toml', 'ziran.lock'):
-            shutil.copyfile(ROOT / name, context / name)
-        # Ziran resolves a project only when its module roots exist; the
-        # controller needs none of this app's modules, so they stay empty.
-        for directory in module_roots(ROOT / 'ziran.toml'):
-            (context / directory).mkdir(parents=True, exist_ok=True)
-        package = Path(subprocess.check_output(
-            [str(args.ziran.resolve()), 'pkg', 'path', 'apps', '--locked'],
-            cwd=context, text=True).strip())
         lock = json.loads((ROOT / 'ziran.lock').read_text())
         identity = lock['root']['dependencies']['apps']
         app = next(item for item in lock['packages'] if item['id'] == identity)
+        toolchain = lock['toolchain']
+        # Resolve only the reviewed controller. Development overrides in the
+        # host's lock can differ from its manifest and do not belong here.
+        (context / 'ziran.toml').write_text(
+            '[package]\nname = ' + json.dumps(lock['root']['name']) +
+            '\nmodule_roots = ["src"]\n\n[toolchain]\ngit = ' +
+            json.dumps(toolchain['url']) + '\nref = ' +
+            json.dumps(toolchain['commit']) + '\n\n[dependencies.apps]\ngit = ' +
+            json.dumps(app['url']) + '\nref = ' + json.dumps(app['commit']) + '\n')
+        (context / 'src').mkdir()
+        shutil.copyfile(ROOT / 'ziran.lock', context / 'ziran.lock')
+        subprocess.run([str(args.ziran.resolve()), 'lock', '--offline'],
+                       cwd=context, check=True)
+        package = Path(subprocess.check_output(
+            [str(args.ziran.resolve()), 'pkg', 'path', 'apps', '--locked'],
+            cwd=context, text=True).strip())
         controller_lock = json.loads((package / 'ziran.lock').read_text())
         toolchain = controller_lock['toolchain']
         # Resolve the locked source using this launcher, then build the three
