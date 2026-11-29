@@ -4,6 +4,8 @@ g++-mingw-w64-x86-64-win32
 zlib1g-dev
 libz-mingw-w64-dev
 zip
+# The pinned desktop renderer uses packages compressed with Zstandard.
+zstd
 nsis
 python3-fonttools
 nasm

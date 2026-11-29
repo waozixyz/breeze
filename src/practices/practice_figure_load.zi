@@ -3,8 +3,12 @@
 // the flat figure until the model is ready. The stage belongs to the thread
 // until PracticeFigureLoadReady or PracticeFigureLoadWait has seen it finish.
 #import "figure_stage"
-#import "std/thread_linux"
 #import "std/vec"
+#if #defined(_WIN32) {
+    #import "std/thread_windows"
+} else {
+    #import "std/thread_linux"
+}
 
 figure_load_c :: #system_library "c";
 FigureLoadCopy :: (output: *void, input: *void, count: usize) -> *void #foreign figure_load_c "memcpy";
