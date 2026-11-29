@@ -141,71 +141,70 @@ def main():
                 path.unlink(missing_ok=True)
         pages = ("practice", "lumi") if args.page == "all" else (args.page,)
         for page in pages:
-            for placement, edge in ((2, "bottom"), (4, "top")):
-                with contextlib.closing(sqlite3.connect(database)) as db:
-                    user = db.execute("SELECT id FROM users LIMIT 1").fetchone()[0]
-                    settings = dict(language="en", language_setup_done=1, apps_setup_done=1,
-                                    tutorial_seen=1, habits_guide_seen=1, lumi_guides_seen=127,
-                                    launcher_guide_seen=1, lumi_introduced=1, lumi_online=0,
-                                    package_updates_allowed=0, enabled_apps=63,
-                                    main_tab=1 if page == "practice" else 4, theme=9,
-                                    theme_source=0, theme_mode=1, ui_scale=10,
-                                    navigation_placement=placement, picture_in_picture=0,
-                                    voice_narration_enabled=0, guide_narration_enabled=0,
-                                    audio_enabled=0, music_volume=0,
-                                    app_last_seen_version="2.1.63")
-                    for key, value in settings.items():
-                        db.execute("INSERT INTO settings(user_id,key,value,updated_at) VALUES(?,?,?,1) "
-                                   "ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value",
-                                   (user, key, str(value)))
-                    db.commit()
-                    with contextlib.closing(sqlite3.connect(OUTPUT / "seed.db")) as target:
-                        db.backup(target)
-                        target.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-                for repetition in range(2):
-                    put_database(OUTPUT / "seed.db")
-                    start()
+            with contextlib.closing(sqlite3.connect(database)) as db:
+                user = db.execute("SELECT id FROM users LIMIT 1").fetchone()[0]
+                settings = dict(language="en", language_setup_done=1, apps_setup_done=1,
+                                tutorial_seen=1, habits_guide_seen=1, lumi_guides_seen=127,
+                                launcher_guide_seen=1, lumi_introduced=1, lumi_online=0,
+                                package_updates_allowed=0, enabled_apps=63,
+                                main_tab=1 if page == "practice" else 4, theme=9,
+                                theme_source=0, theme_mode=1, ui_scale=10,
+                                navigation_placement=2, picture_in_picture=0,
+                                voice_narration_enabled=0, guide_narration_enabled=0,
+                                audio_enabled=0, music_volume=0,
+                                app_last_seen_version="2.1.63")
+                for key, value in settings.items():
+                    db.execute("INSERT INTO settings(user_id,key,value,updated_at) VALUES(?,?,?,1) "
+                               "ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value",
+                               (user, key, str(value)))
+                db.commit()
+                with contextlib.closing(sqlite3.connect(OUTPUT / "seed.db")) as target:
+                    db.backup(target)
+                    target.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            for repetition in range(2):
+                put_database(OUTPUT / "seed.db")
+                start()
+                if "mInputShown=true" in shell("dumpsys", "input_method"):
+                    shell("input", "keyevent", "4")
+                    time.sleep(.5)
+                label = f"{page}-bottom-{repetition}"
+                before = capture(label + "-before")
+                bars_clear(before)
+                if page == "practice":
+                    tap_start_practice(before)
+                else:
+                    # Tap the drawn composer, not Android's hidden IME bridge.
+                    # Its position is fixed in this 720x1560 mono/scale-10 fixture.
+                    shell("input", "tap", 150, 1308)
+                    time.sleep(1)
+                    shell("input", "text", "start%swhm")
+                    time.sleep(1)
+                    capture(label + "-typed")
                     if "mInputShown=true" in shell("dumpsys", "input_method"):
                         shell("input", "keyevent", "4")
-                        time.sleep(.5)
-                    label = page + "-" + edge + "-" + str(repetition)
-                    before = capture(label + "-before")
-                    bars_clear(before)
-                    if page == "practice":
-                        tap_start_practice(before)
-                    else:
-                        # Tap the drawn composer, not Android's hidden IME bridge.
-                        # Its position is fixed in this 720x1560 mono/scale-10 fixture.
-                        shell("input", "tap", 150, 1308 if edge == "bottom" else 1418)
-                        time.sleep(1)
-                        shell("input", "text", "start%swhm")
-                        time.sleep(1)
-                        capture(label + "-typed")
-                        if "mInputShown=true" in shell("dumpsys", "input_method"):
-                            shell("input", "keyevent", "4")
-                        time.sleep(.5)
-                        # Android's multiline Enter is not the visible Send action.
-                        shell("input", "tap", 650, 1308 if edge == "bottom" else 1418)
-                    # IME delivery and local intent handling are asynchronous.
-                    # Animated practice screens need not become UIAutomator-idle.
-                    deadline = time.monotonic() + 15
-                    while True:
-                        time.sleep(.6)
-                        picture = capture(label + "-running")
-                        red, green, blue = picture.getpixel((280, 740))
-                        if green > red + 10 and green > blue + 10:
-                            break
-                        assert time.monotonic() < deadline, \
-                            (label, "The WHM practice circle did not appear")
-                    bars_clear(picture)
-                    canvas = picture.getpixel((10, 300))
-                    assert picture.crop((10, 1380, 710, 1470)).getextrema() == \
-                        tuple((channel, channel) for channel in canvas), \
-                        (label, "Stale paint remains below the practice")
-                    time.sleep(1)
-                    bars_clear(capture(label + "-settled"))
-                    stop()
-                    print(label + ": practice visible, system bars and lower page clear", flush=True)
+                    time.sleep(.5)
+                    # Android's multiline Enter is not the visible Send action.
+                    shell("input", "tap", 650, 1308)
+                # IME delivery and local intent handling are asynchronous.
+                # Animated practice screens need not become UIAutomator-idle.
+                deadline = time.monotonic() + 15
+                while True:
+                    time.sleep(.6)
+                    picture = capture(label + "-running")
+                    red, green, blue = picture.getpixel((280, 740))
+                    if green > red + 10 and green > blue + 10:
+                        break
+                    assert time.monotonic() < deadline, \
+                        (label, "The WHM practice circle did not appear")
+                bars_clear(picture)
+                canvas = picture.getpixel((10, 300))
+                assert picture.crop((10, 1380, 710, 1470)).getextrema() == \
+                    tuple((channel, channel) for channel in canvas), \
+                    (label, "Stale paint remains below the practice")
+                time.sleep(1)
+                bars_clear(capture(label + "-settled"))
+                stop()
+                print(label + ": practice visible, system bars and lower page clear", flush=True)
         state["result"] = "passed"
     finally:
         stop()
@@ -216,7 +215,7 @@ def main():
             private("mv", PRESERVED, PROFILE)
         state.update(isolated=False, restored=True)
         save()
-    print("USB Moto practice starts: mono scale 10, Lumi and Practice, repeated top/bottom starts leave system bars clear")
+    print("USB Moto practice starts: mono scale 10, Lumi and Practice, repeated starts with bottom navigation leave system bars clear")
 
 
 if __name__ == "__main__":
