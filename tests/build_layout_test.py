@@ -92,12 +92,21 @@ args = sys.argv[1:]
 if args[:2] == ['image', 'exists']:
     sys.exit(int(os.environ.get('FIXTURE_IMAGE_STATUS', '0')))
 if args[:2] == ['image', 'inspect']:
-    assert args[2:4] == ['--format', '{{.Id}}'], args
-    print(hashlib.sha256(args[4].encode()).hexdigest())
+    assert args[2] == '--format', args
+    if args[3] == '{{.Id}}':
+        print(hashlib.sha256(args[4].encode()).hexdigest())
+    else:
+        assert 'recipe-sha256' in args[3] and 'context-sha256' in args[3], args
+        if os.environ.get('FIXTURE_IMAGE_NO_PROVENANCE'):
+            print(':')
+        else:
+            print(hashlib.sha256(b'fixed image inputs\\n').hexdigest() + ':' + 'b' * 64)
     sys.exit(0)
 if args[0] in ('create', 'start', 'commit', 'rm'):
     with open('image-builds.jsonl', 'a') as stream:
         stream.write(json.dumps(args) + '\\n')
+    if args[0] == 'start' and os.environ.get('FIXTURE_REMOVE_IMAGE_INPUT'):
+        pathlib.Path('build/release-ready/provision/context.tar').unlink()
     sys.exit(int(os.environ.get('FIXTURE_PROVISION_STATUS', '0')) if args[0] == 'start' else 0)
 assert args[0] == 'run', args
 mounts = [args[i+1] for i, value in enumerate(args) if value == '-v']
@@ -205,6 +214,24 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
         self.assertIn("ENV EM_CONFIG=/opt/emsdk/.emscripten", changes)
         self.assertEqual(remove, ["rm", "-f", container])
         self.assertEqual(self.records()[0]["environment"]["JS_RUNTIME"], "/opt/js-runtime/bun")
+
+    def test_corrupt_cached_image_is_replaced(self):
+        self.environment["FIXTURE_IMAGE_NO_PROVENANCE"] = "1"
+        result = self.run_build(targets=("apps-test",))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        builds = (self.root / "image-builds.jsonl").read_text()
+        self.assertIn('"commit"', builds)
+        self.assertEqual(len(self.records()), 1)
+
+    def test_deleted_provision_input_prevents_image_reuse(self):
+        self.environment["FIXTURE_IMAGE_STATUS"] = "1"
+        self.environment["FIXTURE_REMOVE_IMAGE_INPUT"] = "1"
+        result = self.run_build(targets=("apps-test",))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("provisioning inputs changed", result.stderr)
+        builds = (self.root / "image-builds.jsonl").read_text()
+        self.assertNotIn('"commit"', builds)
+        self.assertFalse((self.root / "runs.jsonl").exists())
 
     def test_failed_provision_does_not_commit_an_image_or_stamp(self):
         self.environment.update(FIXTURE_IMAGE_STATUS="1", FIXTURE_PROVISION_STATUS="19")

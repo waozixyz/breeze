@@ -231,14 +231,23 @@ printf '[containers]\nkeyring = false\n' > "$output/containers.conf"
 CONTAINERS_CONF_OVERRIDE="$root/$output/containers.conf"
 export CONTAINERS_CONF_OVERRIDE
 
+recipe_sha=$(git show "$commit:.github/local-ci/provision.sh" | sha256sum | cut -c1-64)
+provision_image=1
 if podman image exists "$image"; then
-    :
+    provenance=$(podman image inspect --format \
+        '{{index .Labels "org.innerbreeze.recipe-sha256"}}:{{index .Labels "org.innerbreeze.context-sha256"}}' "$image")
+    context_sha=${provenance#*:}
+    if [ "${provenance%:*}" = "$recipe_sha" ] && [ "${#context_sha}" -eq 64 ]; then
+        case "$context_sha" in *[!0-9a-f]*) ;; *) provision_image=0 ;; esac
+    fi
 else
     image_status=$?
     if [ "$image_status" -gt 1 ]; then
         echo "release-ready: the container engine could not inspect the CI image" >&2
         exit "$image_status"
     fi
+fi
+if [ "$provision_image" -eq 1 ]; then
     # Run the candidate's recipe on the pinned base image and
     # commit the result with its provenance. Both inputs are hashed files
     # under build/, never the changing checkout.
@@ -249,6 +258,7 @@ else
     mkdir -p "$provision"
     git archive --format=tar -o "$provision/context.tar" "$commit:.github"
     git show "$commit:.github/local-ci/provision.sh" > "$provision/provision.sh"
+    context_sha=$(sha256sum < "$provision/context.tar" | cut -c1-64)
     # Standard Podman keeps provisioning reviewable and works without a
     # Harmony-specific engine extension. Commit only a successful recipe.
     (
@@ -259,9 +269,14 @@ else
             -v "$provision:/run/harmony-container:ro" \
             "$base" sh /run/harmony-container/provision.sh "$image_profile" >/dev/null
         podman start --attach "$container"
+        if ! printf '%s  %s\n' "$context_sha" "$provision/context.tar" \
+                "$recipe_sha" "$provision/provision.sh" | sha256sum --check --status; then
+            echo 'release-ready: provisioning inputs changed while the container ran' >&2
+            exit 1
+        fi
         podman commit \
-            --change "LABEL org.innerbreeze.context-sha256=$(sha256sum < "$provision/context.tar" | cut -c1-64)" \
-            --change "LABEL org.innerbreeze.recipe-sha256=$(sha256sum < "$provision/provision.sh" | cut -c1-64)" \
+            --change "LABEL org.innerbreeze.context-sha256=$context_sha" \
+            --change "LABEL org.innerbreeze.recipe-sha256=$recipe_sha" \
             --change 'ENV EM_NODE_JS=/usr/local/bin/bun' \
             --change 'ENV EMSDK_NODE=/usr/local/bin/bun' \
             --change 'ENV EM_CONFIG=/opt/emsdk/.emscripten' \
