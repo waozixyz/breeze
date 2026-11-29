@@ -19,6 +19,19 @@ mkdir -p "$work/generated"
 env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u GDK_DISPLAY \
     "$work/test"
 
+"$bin/ziran" ir --target=go --root "$root/tests" \
+    -o "$work/ir" "$root/tests/sync_worker_host_link.zi"
+for extension in zi zir; do
+    source="$root/tests/sync_worker_host_link.zi"
+    if [ "$extension" = zir ]; then source="$work/ir/sync_worker_host_link.zir"; fi
+    output="$work/go-$extension"
+    "$bin/ziran" build --target=go --exe --pkg main \
+        --entry sync_worker_host_link:main --root "$root/tests" \
+        -o "$output" "$source"
+    CGO_ENABLED=0 GO111MODULE=off go -C "$output" run .
+    CGO_ENABLED=1 GO111MODULE=off go -C "$output" run -race .
+done
+
 "$bin/zi2zir" --check-only --define PLATFORM_WEB --root "$root/src" \
     "$root/src/app/sync_worker_host.zi"
 echo "Inbe Ziran sync worker host test passed"

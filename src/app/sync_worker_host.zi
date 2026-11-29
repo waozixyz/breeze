@@ -1,5 +1,4 @@
 // The app's background sync lock and detached worker lifetime.
-c :: #system_library "c";
 
 #scope_export
 SyncWorkerFn :: #type (*void) -> void;
@@ -8,14 +7,27 @@ SyncWorkerCall :: struct {
     userdata: *void
 }
 
-HostWorkerAllocate :: (count: usize, size: usize) -> *void #foreign c "calloc";
-HostWorkerFree :: (value: *void) #foreign c "free";
-HostWorkerAbort :: () #foreign c "abort";
-
 SYNC_WEB :: #defined(PLATFORM_WEB)
 SYNC_WINDOWS :: #defined(_WIN32)
 
-#if !SYNC_WEB && !SYNC_WINDOWS {
+#if TARGET == .GO && !SYNC_WEB {
+    GoSync :: #import "std/sync_go";
+    GoTime :: #import "std/time_go";
+    builtin :: #system_library "go:builtin";
+    clock :: #system_library "go:time";
+    GoStartWorker :: (worker: SyncWorkerFn, userdata: *void) #foreign builtin "spawn";
+    GoSleep :: (duration: GoTime.Duration) #foreign clock "Sleep";
+    sync_go_mutex: GoSync.Mutex;
+}
+
+#if TARGET != .GO {
+    c :: #system_library "c";
+    HostWorkerAllocate :: (count: usize, size: usize) -> *void #foreign c "calloc";
+    HostWorkerFree :: (value: *void) #foreign c "free";
+    HostWorkerAbort :: () #foreign c "abort";
+}
+
+#if TARGET != .GO && !SYNC_WEB && !SYNC_WINDOWS {
     PosixOnceRoutine :: #type () -> void #c_call;
     PosixThreadRoutine :: #type (*void) -> *void #c_call;
     PosixOnce :: (state: *s32, routine: PosixOnceRoutine) -> s32 #foreign c "pthread_once";
@@ -50,7 +62,7 @@ SYNC_WINDOWS :: #defined(_WIN32)
     }
 }
 
-#if SYNC_WINDOWS && !SYNC_WEB {
+#if TARGET != .GO && SYNC_WINDOWS && !SYNC_WEB {
     WindowsThreadRoutine :: #type (*void) -> u32 #c_call;
     WindowsLock :: (lock: *usize) #foreign c "AcquireSRWLockExclusive";
     WindowsUnlock :: (lock: *usize) #foreign c "ReleaseSRWLockExclusive";
@@ -76,11 +88,15 @@ sync_host_lock :: () {
     #if SYNC_WEB {
         return
     }
-    #if SYNC_WINDOWS {
+    #if TARGET == .GO && !SYNC_WEB {
+        GoSync.Lock(*sync_go_mutex)
+        return
+    }
+    #if TARGET != .GO && SYNC_WINDOWS {
         WindowsLock(*sync_windows_lock)
         return
     }
-    #if !SYNC_WEB && !SYNC_WINDOWS {
+    #if TARGET != .GO && !SYNC_WEB && !SYNC_WINDOWS {
         once_routine: PosixOnceRoutine = InitSyncMutex
         if PosixOnce(*sync_mutex_once, once_routine) != 0 {
             HostWorkerAbort()
@@ -96,11 +112,15 @@ sync_host_unlock :: () {
     #if SYNC_WEB {
         return
     }
-    #if SYNC_WINDOWS {
+    #if TARGET == .GO && !SYNC_WEB {
+        GoSync.Unlock(*sync_go_mutex)
+        return
+    }
+    #if TARGET != .GO && SYNC_WINDOWS {
         WindowsUnlock(*sync_windows_lock)
         return
     }
-    #if !SYNC_WEB && !SYNC_WINDOWS {
+    #if TARGET != .GO && !SYNC_WEB && !SYNC_WINDOWS {
         if PosixMutexUnlock(sync_mutex) != 0 {
             HostWorkerAbort()
         }
@@ -117,37 +137,43 @@ sync_host_start :: (worker: SyncWorkerFn, userdata: *void) -> s32 {
     if worker == null {
         return 0
     }
-    // A Ziran callback carries context and code pointers, plus userdata.
-    call := cast(*SyncWorkerCall)HostWorkerAllocate(3,
-        size_of(*void))
-    if call == null {
-        return 0
-    }
-    call.worker = worker
-    call.userdata = userdata
-    #if SYNC_WINDOWS {
-        routine: WindowsThreadRoutine = RunWindowsSyncWorker
-        thread := WindowsCreateThread(null, 0, routine,
-            cast(*void)call, 0, null)
-        if thread == null {
-            HostWorkerFree(cast(*void)call)
-            return 0
-        }
-        WindowsCloseHandle(thread)
+    #if TARGET == .GO && !SYNC_WEB {
+        GoStartWorker(worker, userdata)
         return 1
     }
-    #if !SYNC_WEB && !SYNC_WINDOWS {
-        routine: PosixThreadRoutine = RunPosixSyncWorker
-        thread: usize
-        if PosixThreadCreate(*thread, null, routine,
-            cast(*void)call) != 0 {
-            HostWorkerFree(cast(*void)call)
+    #if TARGET != .GO {
+        // A Ziran callback carries context and code pointers, plus userdata.
+        call := cast(*SyncWorkerCall)HostWorkerAllocate(3,
+            size_of(*void))
+        if call == null {
             return 0
         }
-        if PosixThreadDetach(thread) != 0 {
-            HostWorkerAbort()
+        call.worker = worker
+        call.userdata = userdata
+        #if SYNC_WINDOWS {
+            routine: WindowsThreadRoutine = RunWindowsSyncWorker
+            thread := WindowsCreateThread(null, 0, routine,
+                cast(*void)call, 0, null)
+            if thread == null {
+                HostWorkerFree(cast(*void)call)
+                return 0
+            }
+            WindowsCloseHandle(thread)
+            return 1
         }
-        return 1
+        #if !SYNC_WEB && !SYNC_WINDOWS {
+            routine: PosixThreadRoutine = RunPosixSyncWorker
+            thread: usize
+            if PosixThreadCreate(*thread, null, routine,
+                cast(*void)call) != 0 {
+                HostWorkerFree(cast(*void)call)
+                return 0
+            }
+            if PosixThreadDetach(thread) != 0 {
+                HostWorkerAbort()
+            }
+            return 1
+        }
     }
     return 0
 }
@@ -160,11 +186,15 @@ sync_host_sleep_seconds :: (seconds: s32) {
     #if SYNC_WEB {
         return
     }
-    #if SYNC_WINDOWS {
+    #if TARGET == .GO && !SYNC_WEB {
+        GoSleep(cast(GoTime.Duration)(cast(s64)seconds * 1000000000))
+        return
+    }
+    #if TARGET != .GO && SYNC_WINDOWS {
         WindowsSleep(cast(u32)seconds * cast(u32)1000)
         return
     }
-    #if !SYNC_WEB && !SYNC_WINDOWS {
+    #if TARGET != .GO && !SYNC_WEB && !SYNC_WINDOWS {
         remaining := cast(u32)seconds
         while remaining > 0 {
             remaining = PosixSleep(remaining)

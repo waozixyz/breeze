@@ -1,7 +1,17 @@
 #import, file "../src/app/sync_worker_host.zi";
 
-c :: #system_library "c";
-TestUsleep :: (microseconds: u32) -> s32 #foreign c "usleep";
+#if TARGET == .GO {
+    TestClock :: #import "std/time_go";
+    test_clock :: #system_library "go:time";
+    TestSleep :: (duration: TestClock.Duration) #foreign test_clock "Sleep";
+    TestUsleep :: (microseconds: u32) -> s32 {
+        TestSleep(cast(TestClock.Duration)(cast(s64)microseconds * 1000))
+        return 0
+    }
+} else {
+    c :: #system_library "c";
+    TestUsleep :: (microseconds: u32) -> s32 #foreign c "usleep";
+}
 worker_done: s32;
 
 Worker :: (userdata: *void) {

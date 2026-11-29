@@ -29,7 +29,7 @@
     CanvasWindow :: #import "canvas_window";
 }
 
-HostFrameProcedure :: #type (argument: *void) #c_call;
+HostFrameProcedure :: #type (argument: *void) -> void;
 
 // Runs one frame of PROCEDURE. False when the frame could not run. A window
 // the window system ended runs no frame, and HostWindowClosing then reports
