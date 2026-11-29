@@ -368,7 +368,6 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
         let name = NodeAppOfferName(offer);
         if (
             NodeAppOfferShown(offer) &&
-            name !== "arcade" &&
             NodeAppSlotFor(name) < 0n &&
             (app.launcher_editing || !AppPropertiesHidden(name))
         ) {

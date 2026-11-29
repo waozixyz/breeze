@@ -166,6 +166,8 @@ def open_arcade():
     """Arcade from Apps. Before it is on the device, Apps asks first: Download
     beside Cancel confirms, then Open once it is ready."""
     driver.press(label="Apps", role="button")
+    driver.press(label="Find an app", role="text_field")
+    driver.type("Arcade")
     press_button("arcade")
     deadline = time.monotonic() + 60
     while driver.find(label="Find an app", role="text_field", visible=True):

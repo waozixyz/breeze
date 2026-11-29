@@ -65,8 +65,8 @@ app_nav_route_available :: (app: *InnerBreeze, route: s32) -> bool {
     slot := AppNavNodeSlot(route)
     if slot >= 0 {
         // A replaced app, such as Chess inside Arcade, has no place of its own.
-        return app != null && NodeAppName(slot).count > 0 && NodeAppName(slot) != "arcade" &&
-        NodeAppReplacement(NodeAppName(slot)).count == 0
+        name := NodeAppName(slot)
+        return app != null && name.count > 0 && NodeAppReplacement(name).count == 0
     }
     bit := app_nav_route_bit(route)
     if route == APP_NAV_ROUTE_LUMI {
