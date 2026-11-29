@@ -255,7 +255,8 @@ CheckHabitStatsOverview :: (habit_count: s32) -> s32 {
         .color = Color.{.r = 120, .g = 190, .b = 230, .a = 255},
         .overview = true, .habit_count = habit_count, .trend_count = habit_count, .name = "All habits",
         .last_30_done = 15, .last_30_due = habit_count * 30}
-    stats_test_trend_shown = .[true, true]
+    stats_test_trend_shown[0] = true
+    stats_test_trend_shown[1] = true
     stats_test_reads = 0
     stats_test_written = 0
     stats_test_charts = 0
@@ -296,9 +297,10 @@ CheckHabitStatsOverview :: (habit_count: s32) -> s32 {
     if first_line.start_y != baseline { return 10 }
     if habit_count > 1 && (second_line.start_y >= baseline ||
         first_line.bounds.x != second_line.bounds.x) { return 11 }
+    // Keep the screen identity so the next frame can consume the activation.
     for step: cast(s32)2..3 {
         if !TreeActivateAt(session, legend) { return 12 }
-        BeginFrame(session, cast(u64)step, bounds)
+        BeginFrame(session, cast(u64)1, bounds)
         WidgetHostBegin(session, StatsTestAssets)
         AppsUiBegin(StatsTestCall, null)
         drawn = HabitsRun(HabitsMessage.{.action = HABITS_STATS_VIEW}).succeeded

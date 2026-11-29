@@ -49,6 +49,20 @@ def wait_for(driver, predicate):
         driver.wait_idle(frames=2)
 
 
+def open_statistics(driver):
+    # An achievement toast can appear between locating and pressing the button.
+    deadline = time.monotonic() + 20
+    while not driver.find(label="All habits", visible=True):
+        assert time.monotonic() < deadline, "Statistics stayed covered"
+        buttons = driver.find(key=4121, visible=True)
+        if buttons:
+            statistics = buttons[0]
+            pointer = driver.pointer(*driver.center(statistics))
+            if pointer["hit"] == statistics["index"]:
+                driver.press(key=4121, settle=False)
+        time.sleep(0.05)
+
+
 with tempfile.TemporaryDirectory(prefix="profile-", dir=OUTPUT) as directory:
     profile = Path(directory)
     driver = UiDriver(OUTPUT / "driver")
@@ -141,18 +155,7 @@ with tempfile.TemporaryDirectory(prefix="profile-", dir=OUTPUT) as directory:
             assert snapshot(database) == before, "Completed linked day tap changed diary or completion data"
             print("PASS completed linked day opens its diary and preserves all entries and completions", flush=True)
             driver.press(label="Habits")
-            # The achievement toast can arrive as Habits opens and cover Statistics.
-            driver.wait_idle(frames=2, timeout=2)
-            deadline = time.monotonic() + 20
-            while True:
-                statistics = driver.wait(key=4121)
-                pointer = driver.pointer(*driver.center(statistics))
-                if pointer["hit"] == statistics["index"]:
-                    break
-                assert time.monotonic() < deadline, "Statistics stayed covered"
-            pressed = driver.press(key=4121, settle=False)
-            assert pressed["hit"] == pressed["nodes"][0]["index"], "Pointer did not reach Statistics"
-            driver.wait(label="All habits")
+            open_statistics(driver)
             driver.wait(label="Measurements, last 30 days")
             plot = driver.wait(key=6100000)
             assert plot["width"] > WIDTH * 0.75, "All Habits plot did not use the available width"
@@ -165,7 +168,7 @@ with tempfile.TemporaryDirectory(prefix="profile-", dir=OUTPUT) as directory:
             assert not driver.wait(**legend)["selected"], "Habit was still shown after unchecking"
             assert rows(database, "SELECT value FROM settings WHERE key='habit_stats_trend_selection'") == [("1",)]
             driver.press(key=4300)
-            driver.press(key=4121)
+            open_statistics(driver)
             assert not reveal(driver, **legend)["selected"], "Reopening Statistics lost the selection"
             driver.press(**legend)
             assert driver.wait(**legend)["selected"], "Habit did not return after rechecking"

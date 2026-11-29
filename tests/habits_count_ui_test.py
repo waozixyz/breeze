@@ -335,10 +335,10 @@ with scene("habit_edit") as (driver, database):
     driver.pointer(200, 450, wheel=-7)
     driver.release_pointer()
     driver.wait_idle(frames=5)
-    window = subprocess.check_output([
-        "xdotool", "search", "--onlyvisible", "--pid", str(driver.process.pid)], text=True)
-    subprocess.run(["import", "-window", window.splitlines()[0],
-                    str(TEST_DIR / "zero-target-negative-coins.png")], check=True)
+    picture = TEST_DIR / "zero-target-negative-coins.png"
+    captured = driver.send("capture", path=picture)
+    expect(captured["ok"], True, captured["error"])
+    expect(picture.is_file(), True, "test driver saved the editor screenshot")
     driver.press(label="Create habit", role="button")
     expect(sql(database, "SELECT counter_target||':'||custom_coins||':'||coin_halves "
                "FROM habits WHERE name='Reverse habit' AND deleted_at=0"),
