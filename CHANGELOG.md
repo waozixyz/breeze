@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Build the Linux AVIF decoder with the pinned Ziran compiler.
 - Keep Android timers and lifecycle events running when a drawing surface is unavailable.
 - Widen All Habits statistics, toggle chart lines with colored checkboxes, and put zero counts at the bottom.
 - Start All Habits with the most active series, remember checkbox selections, and omit archived habits. Show earlier checkmarks at one alongside later recorded counts.

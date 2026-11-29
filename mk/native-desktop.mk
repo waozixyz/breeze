@@ -17,4 +17,8 @@ KRYON_NATIVE_BACKEND_DEPS += $(AUDIO_OPUS_A)
 NATIVE_SYSTEM_LDLIBS := $(AUDIO_OPUS_A) $(NATIVE_SYSTEM_LDLIBS)
 endif
 
+# The renderer artifact runs Kryon's codec build in a child make process.
+$(NATIVE_BIN_DIR)/libkryonavif.so: private export ZIRAN := $(abspath $(ZIRAN_BIN))
+$(NATIVE_BIN_DIR)/libkryonavif.so: mk/native-desktop.mk
+
 $(TARGET): mk/native-desktop.mk
