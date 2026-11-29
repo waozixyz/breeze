@@ -315,12 +315,20 @@ run_release_container() {
         "$@"
     fi
 }
+candidate_volume=
+candidate_git=
+if [ -n "${RELEASE_READY_CANDIDATE:-}" ]; then
+    candidate_volume=$RELEASE_READY_CANDIDATE:/run/breeze-candidate:ro
+    candidate_git=/src/.git:mode=0700,uid=$(id -u),gid=$(id -g)
+fi
 # shellcheck disable=SC2086
 run_release_container \
     podman run --rm --pull=never --userns=keep-id --cgroups=disabled \
     $dns_option \
     -v "$root:/src:O" \
     -v "$root/$output/build:/src/build" \
+    ${candidate_volume:+--volume="$candidate_volume"} \
+    ${candidate_git:+--tmpfs="$candidate_git"} \
     -v "$cache/home:/home/ubuntu" \
     -v "$runtime_directory:/opt/js-runtime:ro" \
     $android_mount \
@@ -330,6 +338,7 @@ run_release_container \
     -e ADDONS_LINTER="$container_linter" \
     -e EM_NODE_JS="$container_runtime" -e EMSDK_NODE="$container_runtime" \
     -e CI=true -e RELEASE_READY_COMMIT="$commit" \
+    -e RELEASE_READY_ORIGIN="${RELEASE_READY_ORIGIN:-}" \
     -e RELEASE_READY_IMAGE_ID="$image_id" \
     -e RELEASE_READY_INCREMENTAL="$incremental" \
     -e RELEASE_READY_SNAPSHOT="$snapshot" \

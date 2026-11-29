@@ -72,7 +72,7 @@ def record_final_times(git, root, record):
     write_times(record, times)
 
 
-def overlay_git(root):
+def overlay_git(root, *, initialize=False):
     """Return Git for root once it is proven to be a private release overlay."""
     filesystem = subprocess.check_output(
         ["stat", "-f", "-c", "%T", root], text=True).strip()
@@ -81,20 +81,34 @@ def overlay_git(root):
                         for fields in mounts)
     if root not in (Path("/src"), Path("/sync-server")) or filesystem != "overlayfs" or not private_mount:
         raise ValueError("release source is not a dedicated private overlay; refusing to change it")
-    if not (root / ".git").is_dir() or (root / ".git").is_symlink():
-        raise ValueError("release overlay must contain the canonical Git directory")
-
     def git(*arguments):
         return subprocess.check_output(
             ["git", "-c", "safe.directory=" + str(root), "-c", "core.hooksPath=/dev/null",
              "-C", str(root), *arguments])
 
+    directory = root / ".git"
+    if initialize and root == Path("/src"):
+        candidate = Path("/run/breeze-candidate")
+        origin = os.environ.get("RELEASE_READY_ORIGIN")
+        if candidate.is_dir() and origin:
+            if directory.is_symlink() or any(directory.iterdir()):
+                raise ValueError("release candidate needs an empty private Git directory")
+            git("init", "--quiet")
+            (directory / "objects" / "info" / "alternates").write_text(str(candidate / "objects") + "\n")
+            if (candidate / "shallow").is_file():
+                shutil.copyfile(candidate / "shallow", directory / "shallow")
+            else:
+                base = (candidate / "refs" / "remotes" / "origin" / "master").read_text().strip()
+                git("update-ref", "refs/remotes/origin/master", base)
+            git("config", "remote.origin.url", origin)
+    if not directory.is_dir() or directory.is_symlink():
+        raise ValueError("release overlay must contain its Git directory")
     return git
 
 
 def prepare(root, revision, times_record=None):
     root = Path(root).resolve(strict=True)
-    git = overlay_git(root)
+    git = overlay_git(root, initialize=True)
     commit = git("rev-parse", revision + "^{commit}").decode().strip()
     git("config", "--global", "--add", "safe.directory", str(root))
     git("lfs", "install", "--skip-repo")

@@ -21,35 +21,25 @@ def remote(command, **kwargs):
     return subprocess.run([*SSH, command], check=True, **kwargs)
 
 
-def copy_objects(source, destination, commit):
-    """Transfer missing Git objects only; never move refs or touch source files."""
-    probe = remote(shlex.join(['git', '-C', destination, 'rev-parse', 'HEAD']),
-                   capture_output=True, text=True).stdout.strip()
-    exists = subprocess.run([*SSH, shlex.join(['git', '-C', destination,
-                            'cat-file', '-e', commit + '^{commit}'])], capture_output=True)
-    if exists.returncode == 0:
-        return
-    if exists.returncode != 128:
-        raise RuntimeError('Could not inspect Alpha candidate objects')
-    revisions = commit + '\n'
-    known = subprocess.run(['git', '-C', str(source), 'cat-file', '-e', probe + '^{commit}'],
-                           capture_output=True)
-    if known.returncode == 0:
-        revisions += '^' + probe + '\n'
-    producer = subprocess.Popen(['git', '-C', str(source), '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m',
-                                 'pack-objects', '--stdout', '--revs'],
-                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    producer.stdin.write(revisions.encode())
-    producer.stdin.close()
-    try:
-        consumer = subprocess.run([*SSH, shlex.join(['git', '-C', destination,
-                                  'index-pack', '--stdin'])], stdin=producer.stdout)
-    finally:
-        producer.stdout.close()
-        code = producer.wait()
-    if code or consumer.returncode:
-        raise RuntimeError('Candidate object transfer failed')
-    remote(shlex.join(['git', '-C', destination, 'cat-file', '-e', commit + '^{commit}']))
+def run_candidate(command, commit, base):
+    """Stream the candidate, including history for the full release checks."""
+    pack = ['git', 'pack-objects', '--stdout', '--threads=1', '--window-memory=64m']
+    if base:
+        pack.append('--revs')
+        objects = commit + '\n' + base
+    else:
+        objects = git('rev-list', '--objects', '--no-object-names', '--max-count=1', commit)
+    with subprocess.Popen(pack,
+                          cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as producer:
+        producer.stdin.write((objects + '\n').encode())
+        producer.stdin.close()
+        try:
+            result = subprocess.run([*SSH, shlex.join(command)], stdin=producer.stdout)
+        finally:
+            producer.stdout.close()
+        if producer.wait() != 0:
+            raise RuntimeError('Candidate object transfer failed')
+    return result.returncode
 
 
 def record_stamp(stamp, output, commit):
@@ -79,16 +69,9 @@ def main():
         runtime = str(candidate) if candidate.is_file() else None
     if not runtime or Path(runtime).name != 'bun':
         raise RuntimeError('Set JS_RUNTIME to the installed Bun executable')
-    discovery = '''from pathlib import Path
-import subprocess
-root=Path.home()/'Projects/waozixyz/apps/breeze'
-assert (root/'.git').exists(),str(root)
-origin=subprocess.check_output(['git','-C',str(root),'remote','get-url','origin'],text=True).strip()
-assert origin=='https://git.waozi.xyz/waozi/breeze.git',origin
-print(str(root))'''
-    root = remote('python3 -c ' + shlex.quote(discovery),
-                  capture_output=True, text=True).stdout.strip()
-    copy_objects(ROOT, root, commit)
+    origin = git('remote', 'get-url', 'origin')
+    if origin != 'https://git.waozi.xyz/waozi/breeze.git':
+        raise RuntimeError('The Alpha gate requires the canonical Breeze origin')
     output = os.environ.get('RELEASE_READY_OUTPUT', 'build/release-ready')
     layout = git('show', commit + ':scripts/check-build-layout.py')
     output = subprocess.check_output([sys.executable, '-c', layout, output], text=True).strip()
@@ -102,7 +85,8 @@ print(str(root))'''
     actual_runtime = remote('sha256sum /tmp/breeze-release-tools/bun', capture_output=True, text=True).stdout.split()[0]
     if actual_runtime != expected_runtime:
         raise RuntimeError('Alpha Bun differs from the explicitly selected runtime')
-    environment = dict(RELEASE_READY_ROOT=root, RELEASE_READY_HOST='local',
+    base = '' if sys.argv[1:] == ['apps-test'] else git('rev-parse', 'refs/remotes/origin/master^{commit}')
+    environment = dict(RELEASE_READY_HOST='local', RELEASE_READY_ORIGIN=origin, RELEASE_READY_BASE=base,
                        RELEASE_READY_REVISION=commit, RELEASE_READY_OUTPUT=output,
                        JS_RUNTIME='/tmp/breeze-release-tools/bun',
                        RELEASE_READY_GPU=os.environ.get('RELEASE_READY_GPU', 'auto'),
@@ -111,11 +95,17 @@ print(str(root))'''
                  'WEB_SMOKE_BROWSER_ARGS', 'WEB_SMOKE_CHROMIUM_ARGS'):
         if name in os.environ:
             environment[name] = os.environ[name]
-    setup = '''import os,subprocess,sys
+    setup = '''import json,os,subprocess,sys,tempfile
 from pathlib import Path
-root=sys.argv[1]
+root=Path.home()/'Projects/waozixyz/apps/breeze'
+if root.resolve(strict=True)!=root or not (root/'build').is_dir():
+ raise RuntimeError('Alpha Breeze build directory is unavailable')
+available=next(line for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))
+if int(available.split()[1])<2*1024*1024:
+ raise RuntimeError('The Alpha gate needs 2 GiB available to start')
 os.chdir(root)
-os.environ.update(__import__('json').loads(sys.argv[2]))
+os.environ.update(json.loads(sys.argv[1]))
+os.environ['RELEASE_READY_ROOT']=str(root)
 for key in ('DISPLAY','WAYLAND_DISPLAY','XAUTHORITY','DBUS_SESSION_BUS_ADDRESS'):
  os.environ.pop(key,None)
 tools=Path('/tmp/breeze-container-tools')
@@ -124,19 +114,31 @@ if (tools/'root/usr/bin/podman').is_file():
  paths.insert(0,str(tools/'root/usr/bin'))
  os.environ['CONTAINERS_CONF']=str(tools/'containers.conf')
 os.environ['PATH']=':'.join(paths)
-script=subprocess.check_output(['git','show',os.environ['RELEASE_READY_REVISION']+':scripts/release-ready.sh'],text=True)
-os.execvp('sh',['sh','-c',script,'scripts/release-ready.sh',*sys.argv[3:]])'''
+commit=os.environ['RELEASE_READY_REVISION']
+with tempfile.TemporaryDirectory(prefix='breeze-candidate-',dir='/var/tmp') as directory:
+ subprocess.run(['git','init','--quiet','--bare',directory],check=True)
+ os.environ['GIT_DIR']=directory
+ subprocess.run(['git','index-pack','--stdin','--threads=1'],check=True)
+ base=os.environ['RELEASE_READY_BASE']
+ if base:
+  subprocess.run(['git','update-ref','refs/remotes/origin/master',base],check=True)
+ else:
+  (Path(directory)/'shallow').write_text(commit+'\\n')
+ script=subprocess.check_output(['git','show',commit+':scripts/release-ready.sh'],text=True)
+ os.environ['RELEASE_READY_CANDIDATE']=directory
+ raise SystemExit(subprocess.call(['sh','-c',script,'scripts/release-ready.sh',*sys.argv[2:]]))'''
+    cpus = os.environ.get('RELEASE_READY_CPUS', '6,7')
     command = ['systemd-run', '--user', '--scope', '--quiet', '--expand-environment=no', '--unit=breeze-release-ready-alpha',
                '-p', 'MemoryMax=' + os.environ.get('RELEASE_READY_MEMORY', '6G'),
                '-p', 'MemorySwapMax=0', '-p', 'CPUQuota=' + os.environ.get('RELEASE_READY_CPU', '200%'),
-               '-p', 'AllowedCPUs=' + os.environ.get('RELEASE_READY_CPUS', '2,3'),
-               '-p', 'TasksMax=1024', 'python3', '-c', setup, root,
+               '-p', 'AllowedCPUs=' + cpus, '-p', 'TasksMax=1024', 'taskset', '-c', cpus, 'python3', '-c', setup,
                json.dumps(environment), *sys.argv[1:]]
-    result = subprocess.run([*SSH, shlex.join(command)])
-    if result.returncode:
-        return result.returncode
+    status = run_candidate(command, commit, base)
+    if status:
+        return status
     if not sys.argv[1:]:
-        stamp = remote(shlex.join(['cat', root + '/' + output + '/stamp.json']), capture_output=True).stdout
+        stamp_path = 'Projects/waozixyz/apps/breeze/' + output + '/stamp.json'
+        stamp = remote('cat "$HOME"/' + shlex.quote(stamp_path), capture_output=True).stdout
         record_stamp(stamp, output, commit)
     return 0
 
