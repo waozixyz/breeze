@@ -12,7 +12,7 @@
 
 - Fix downloads, browser extension startup, builds and package upload output. Keep reviewed app builds independent of local dependency overrides. Keep desktop and web figure animation on the GPU. Use native Ziran frame callbacks and Go sync workers.
 
-- Speed up local app verification with a smaller test image and incremental builds.
+- Speed up local app verification with a smaller test image, incremental builds and lower-memory bundle checks.
 
 ## [2.1.64] - 2026-11-28
 

@@ -2,10 +2,13 @@
 #include "ziran_host.h"
 #include "sqlite3.h"
 #include <assert.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -340,20 +343,20 @@ int main(int argc, char **argv)
 {
     assert(argc == 12);
     for(int i = 0; i < 11; i++) {
-        FILE *file = fopen(argv[i + 1], "rb");
-        assert(file != NULL);
-        assert(fseek(file, 0, SEEK_END) == 0);
-        long size = ftell(file);
-        assert(size > 0 && fseek(file, 0, SEEK_SET) == 0);
-        payloads[i] = malloc((size_t)size);
-        sizes[i] = (size_t)size;
-        assert(payloads[i] != NULL && fread(payloads[i], 1, sizes[i], file) == sizes[i]);
-        fclose(file);
+        int file = open(argv[i + 1], O_RDONLY);
+        assert(file >= 0);
+        struct stat info;
+        assert(fstat(file, &info) == 0 && info.st_size > 0 && (uintmax_t)info.st_size <= SIZE_MAX);
+        sizes[i] = (size_t)info.st_size;
+        // The fixture bytes stay borrowed for the whole run, including preloads.
+        payloads[i] = mmap(NULL, sizes[i], PROT_READ, MAP_PRIVATE, file, 0);
+        assert(payloads[i] != MAP_FAILED);
+        assert(close(file) == 0);
     }
     check_practice_inventory_capability();
     int result = CheckModules();
     for(int i = 0; i < 11; i++) {
-        free(payloads[i]);
+        assert(munmap(payloads[i], sizes[i]) == 0);
     }
     if(result != 0) {
         fprintf(stderr, "Module integration failed: %d\n", result);

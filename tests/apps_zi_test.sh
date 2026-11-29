@@ -12,8 +12,8 @@ webp=${WEBP_A:-$root/vendor-builds/linux/x86_64/kryon-webp/libkryonwebp.a}
 test -f "$webp"
 # The radio player decodes MP3 with Ziran's dr_mp3 archive.
 audio=$root/vendor-builds/linux/x86_64/audio-codecs
-rm -rf "$work/generated" "$work/wrong-record" "$work/wrong-scalar"
-mkdir -p "$work/generated" "$work/wrong-record" "$work/wrong-scalar"
+rm -rf "$work/generated" "$work/wrong-record" "$work/wrong-scalar" "$work/invalid-nested"
+mkdir -p "$work/generated" "$work/wrong-record" "$work/wrong-scalar" "$work/invalid-nested"
 if [ -z "${APPS_TEST_BUNDLES:-}" ]; then
     sh "$root/scripts/build-apps.sh" "$ziran"
 fi
@@ -52,9 +52,13 @@ done
 "$ziran" bundle --project --offline --root "$root" \
     --define KRYON_HOSTED_UI --entry main:main -o "$work/missing-assets.zx" \
     "$root/apps/inbe/src/main.zi"
-mkdir -p "$work/invalid-nested"
+# The root must have Habits, Practices and Lumi to reach the malformed Lists
+# child. The Practice program needs no media for its startup handshake here.
 printf 'ZX' > "$work/invalid-nested/lists.zx"
-cp "$bundles/apps/habits.zx" "$bundles/apps/practices.zx" "$work/invalid-nested/"
+cp "$bundles/apps/habits.zx" "$bundles/apps/lumi.zx" "$work/invalid-nested/"
+"$ziran" bundle --project --offline --root "$root" \
+    --define KRYON_HOSTED_UI --entry practice:Main -o "$work/invalid-nested/practices.zx" \
+    "$root/apps/practice/src/native/practice.zi"
 "$ziran" bundle --project --offline --root "$root" \
     --define KRYON_HOSTED_UI --entry main:main \
     --asset-dir "cells=$work/invalid-nested" -o "$work/invalid-nested.zx" \

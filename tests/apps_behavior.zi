@@ -190,7 +190,9 @@ CheckRootConfiguration :: () {
     Expect(ModuleTestPackageBytes(), 74)
     Expect(!AppsOpenPackage(""), 57)
     Expect(!AppsOpenPackage(ModuleTestText("missing-assets")), 58)
-    Expect(!AppsOpenPackage(ModuleTestText("invalid-nested")), 59)
+    Expect(AppsOpenPackage(ModuleTestText("invalid-nested")), 59)
+    AppsFinishOpening()
+    Expect(AppsInstalledMask() == (APP_HABITS | APP_PRACTICE | APP_LUMI), 59)
     Expect(AppsOpenPackage(ModuleTestText("inbe")), 60)
     // The apps open on their own threads; their assets read once they are open.
     AppsFinishOpening()
