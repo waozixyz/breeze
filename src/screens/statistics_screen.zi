@@ -254,19 +254,18 @@ statistics_trend_count: s32;
 statistics_trend_selected: s32 = -1;
 
 // Measured series keep every recorded value; missing days add no synthetic zero.
-STATISTICS_METRIC_MAX :: 1024
 StatisticsMetric :: struct {
     chart: HabitsStatsChart
     title: [256]u8
     points: [HABIT_ANSWER_POINT_MAX]HabitsStatsPoint
 }
-statistics_metrics: [STATISTICS_METRIC_MAX]StatisticsMetric;
+statistics_metrics: [HABITS_STATS_TREND_MAX]StatisticsMetric;
 statistics_metric_count: s32;
 // Labels survive the whole draw without exhausting the shared frame text store.
-statistics_metric_labels: [STATISTICS_METRIC_MAX][HABIT_ANSWER_POINT_MAX][64]u8;
+statistics_metric_labels: [HABITS_STATS_TREND_MAX][HABIT_ANSWER_POINT_MAX][64]u8;
 
 statistics_metric_begin :: (habit: *Habit, title: string, answer_type: s32) -> s32 {
-    if statistics_metric_count >= STATISTICS_METRIC_MAX {
+    if statistics_metric_count >= HABITS_STATS_TREND_MAX {
         return -1
     }
     index := statistics_metric_count

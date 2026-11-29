@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- Use the available width in All Habits statistics, show or hide each chart line with its checkbox, and plot zero counts on the baseline.
+
 - Earn the configured coin amount on every count, including counts below or above the daily target.
 
 - Right-click a counter habit’s day in the overview to subtract one. Filled count circles have a smooth edge.

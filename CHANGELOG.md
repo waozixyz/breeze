@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Widen All Habits statistics, toggle chart lines with colored checkboxes, and put zero counts at the bottom.
+- Keep the browser asset bundle bridge in Ziran so Android source generation accepts the shared tree.
+
 - Remove the background desktop updater, its service and timer.
 - Habits in counter mode earn the configured number of coins for every count.
 

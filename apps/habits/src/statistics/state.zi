@@ -41,6 +41,7 @@ STATS_BACK_SHAPE :: "S1.8rr:M15 5L8 12L15 19"
 STATS_MINUTES_PER_DAY :: 1440
 STATS_TREND_HEIGHT :: 200
 STATS_TREND_LEGEND_HEIGHT :: 44
+trend_hidden: [HABITS_STATS_TREND_MAX]bool;
 trend_selected_habit: s32 = -1;
 trend_selected_chart: s32 = -1;
 trend_selected_slot: s32 = 29;
@@ -155,7 +156,8 @@ TrendDate :: (label: string) -> string {
 }
 
 HabitTrendLegendColumns :: (width: s32) -> s32 {
-    return ifx width >= Scale(260) then 2 else 1
+    columns := (width - Scale(20)) / Scale(180)
+    return ifx columns > 1 then columns else 1
 }
 
 HabitsTrendsHeight :: (width: s32) -> s32 {
@@ -434,7 +436,46 @@ CurrentStatistics :: () -> *HabitsStatsFrame {
 }
 
 SetStatistics :: (value: HabitsStatsFrame) {
+    if stats.session.slot != value.session.slot || stats.session.epoch != value.session.epoch ||
+        stats.overview != value.overview || stats.trend_count != value.trend_count {
+        ResetTrendVisibility()
+    }
     stats = value
+}
+
+ResetTrendVisibility :: () {
+    for index: cast(s32)0..HABITS_STATS_TREND_MAX - 1 {
+        trend_hidden[index] = false
+    }
+    trend_selected_habit = -1
+}
+
+TrendShown :: (index: s32) -> bool {
+    return !trend_hidden[index]
+}
+
+SetTrendShown :: (index: s32, shown: bool) {
+    trend_hidden[index] = !shown
+    if !shown && trend_selected_habit == index {
+        trend_selected_habit = -1
+    }
+}
+
+TrendMinimum :: (chart: HabitsStatsChart) -> s32 {
+    // Counts and elapsed durations have a true zero. Clock times and signed
+    // observations keep their measured lower bound.
+    if chart.answer_type == HABIT_ANSWER_TIME || chart.lowest < 0 {
+        return chart.lowest
+    }
+    return 0
+}
+
+TrendPointY :: (value: s32, lowest: s32, highest: s32, top: s32, bottom: s32) -> s32 {
+    range := cast(s64)highest - lowest
+    if range == 0 {
+        return ifx lowest == 0 then bottom else (top + bottom) / 2
+    }
+    return bottom - cast(s32)((cast(s64)(bottom - top) * (cast(s64)value - lowest)) / range)
 }
 
 HoldPoints :: () -> []HoldPoint {

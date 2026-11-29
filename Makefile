@@ -500,7 +500,7 @@ GENERATED_NATIVE_C = $(shell find $(KRY_GEN_DIR) -type f -name '*.c' | LC_ALL=C 
 WINDOWS_SRC := $(APP_SRCS) $(EMBEDDED_ASSETS_C)
 GENERATED_WINDOWS_C = $(shell find $(WINDOWS_GEN_DIR) -type f -name '*.c' | LC_ALL=C sort)
 WEB_APP_SRCS := $(APP_SRCS)
-WEB_SRC := $(WEB_APP_SRCS) src/platform/web_asset_bundle.c $(WEB_EMBEDDED_ASSETS_C)
+WEB_SRC := $(WEB_APP_SRCS) $(WEB_EMBEDDED_ASSETS_C)
 GENERATED_WEB_C = $(shell find $(WEB_GEN_DIR) -type f -name '*.c' | LC_ALL=C sort)
 
 APP_INCLUDE := -Isrc -Isrc/app -Isrc/core -Isrc/screens -Isrc/screens/settings -Isrc/practices -Isrc/practices/whm -Isrc/practices/meditation -Isrc/practices/sun_salutation -Isrc/practices/tai_chi -Isrc/storage -Isrc/platform -Isrc/platform/android -Isrc/third_party

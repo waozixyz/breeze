@@ -22,6 +22,7 @@ import * as NativeText from "kryon/text";
 import { TextAlign } from "kryon/text_align";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
+import { Checkbox } from "kryon/tsx/checkbox";
 import { Shape } from "kryon/tsx/shape";
 import { Scroll } from "kryon/tsx/scroll";
 import { Text } from "kryon/tsx/text";
@@ -341,12 +342,13 @@ function CompletionTrend(chart_index: s32, x: s32, y: s32, width: s32): void {
     />;
 }
 
-// Every series shares dates, but uses its own measured minimum and maximum.
-// No numeric y axis is shown until a line or its legend is selected.
+// Each series shares dates and keeps its own units. Selecting a point shows
+// the scale and the exact value for that series.
 function CompletionTrends(x: s32, y: s32, width: s32): void {
     const stats_state = Model.CurrentStatistics();
     Card(x, y, width, Model.HabitsTrendsHeight(width));
-    let left = x + Model.Scale(78n);
+    let axis_width = Model.Scale(58n);
+    let left = x + axis_width;
     let right = x + width - Model.Scale(14n);
     let top = y + Model.Scale(18n);
     let bottom = y + Model.Scale(Model.STATS_TREND_HEIGHT - 52n);
@@ -398,81 +400,65 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
             entry_x,
             entry_y,
             legend_width - Model.Scale(4n),
-            Model.Scale(Model.STATS_TREND_LEGEND_HEIGHT)
+            Model.Scale(Model.STATS_TREND_LEGEND_HEIGHT - 4n)
         );
-        if (index === selected) {
-            Fill(bounds, float32(Model.Scale(8n)), Shared.Alpha(chart.color, 0.16));
-        }
-        if (
-            Button({
-                session: stats_state.session,
-                props: {
-                    id: 6101000n + index,
-                    bounds: bounds,
-                    label: chart.title,
-                    invisible: true,
-                    selected: index === selected,
-                    disabled: stats_state.modal_active
-                }
-            })
-        ) {
-            Model.trend_selected_habit = index === selected ? -1n : index;
-            Model.trend_selected_slot = chart.point_count - 1n;
-        }
-        let chip_size = Model.Scale(8n);
-        Fill(
-            Shared.Bounds(
-                entry_x + Model.Scale(8n),
-                entry_y + Model.Scale(18n),
-                chip_size,
-                chip_size
-            ),
-            float32(chip_size) * 0.5,
-            chart.color
-        );
-        <Text
+        const shown = Model.TrendShown(index);
+        <Box
             session={stats_state.session}
             props={{
-                bounds: Shared.Bounds(
-                    entry_x + Model.Scale(22n),
-                    entry_y,
-                    legend_width - Model.Scale(32n),
-                    Model.Scale(Model.STATS_TREND_LEGEND_HEIGHT)
-                ),
-                text: chart.title,
-                size: stats_state.small_font,
-                vertical_align: TextAlign.TextAlignCenter,
-                wrap: NativeText.Wrap.TextWrapEllipsis
+                bounds: bounds,
+                fill: Shared.Alpha(chart.color, shown ? 0.16 : 0.04),
+                border: Shared.Alpha(chart.color, shown ? 0.85 : 0.35),
+                radius: float32(Model.Scale(8n))
             }}
         />;
-        if (index === selected && chart.point_count > 0n) {
-            <Text
-                session={stats_state.session}
-                props={{
-                    bounds: Shared.Bounds(
-                        x + Model.Scale(4n),
-                        (chart.lowest === chart.highest ? (top + bottom) / 2n : top) -
-                            Model.Scale(8n),
-                        Model.Scale(66n),
-                        Model.Scale(18n)
-                    ),
-                    text: Model.MetricValueText(chart.answer_type, chart.highest),
-                    size: stats_state.small_font,
-                    class_name: stats_state.muted_class,
-                    align: TextAlign.TextAlignEnd
-                }}
-            />;
-            if (chart.lowest !== chart.highest) {
+        const visibility = Checkbox({
+            session: stats_state.session,
+            props: {
+                id: 6101000n + index,
+                bounds: bounds,
+                label: chart.title,
+                checked: shown,
+                disabled: stats_state.modal_active
+            }
+        });
+        if (visibility.changed) {
+            Model.SetTrendShown(index, visibility.checked);
+        }
+        if (!visibility.checked) {
+            continue;
+        }
+        const lowest = Model.TrendMinimum(chart);
+        if (index === Model.trend_selected_habit && chart.point_count > 0n) {
+            if (chart.highest !== lowest || lowest !== 0n) {
+                <Text
+                    session={stats_state.session}
+                    props={{
+                        bounds: Shared.Bounds(
+                            x + Model.Scale(4n),
+                            (chart.highest === lowest ? (top + bottom) / 2n : top) -
+                                Model.Scale(8n),
+                            axis_width - Model.Scale(8n),
+                            Model.Scale(18n)
+                        ),
+                        text: Model.MetricValueText(chart.answer_type, chart.highest),
+                        size: stats_state.small_font,
+                        class_name: stats_state.muted_class,
+                        align: TextAlign.TextAlignEnd
+                    }}
+                />;
+            }
+            if (chart.highest !== lowest || lowest === 0n) {
                 <Text
                     session={stats_state.session}
                     props={{
                         bounds: Shared.Bounds(
                             x + Model.Scale(4n),
                             bottom - Model.Scale(8n),
-                            Model.Scale(66n),
+                            axis_width - Model.Scale(8n),
                             Model.Scale(18n)
                         ),
-                        text: Model.MetricValueText(chart.answer_type, chart.lowest),
+                        text: Model.MetricValueText(chart.answer_type, lowest),
                         size: stats_state.small_font,
                         class_name: stats_state.muted_class,
                         align: TextAlign.TextAlignEnd
@@ -491,12 +477,7 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
             // Day slots plus recorded time preserve multiple sessions per day.
             let elapsed = s64(point.slot) * 86400n + point.time;
             let point_x = left + s32((s64(plot_width) * elapsed) / (30n * 86400n - 1n));
-            let point_y = top + (bottom - top) / 2n;
-            let range = s64(chart.highest) - chart.lowest;
-            if (range > 0n) {
-                point_y =
-                    bottom - s32((s64(bottom - top) * (s64(point.value) - chart.lowest)) / range);
-            }
+            const point_y = Model.TrendPointY(point.value, lowest, chart.highest, top, bottom);
             if (point_index > 0n) {
                 ChartLine(previous_x, previous_y, point_x, point_y, chart.color);
             }
@@ -508,40 +489,42 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
                 float32(dot) * 0.5,
                 chart.color
             );
-            let distance = Model.TrendDistance(
-                pointer.x,
-                pointer.y,
-                point_x,
-                point_y,
-                point_x,
-                point_y
-            );
-            if (distance <= nearest_distance) {
-                nearest_distance = distance;
-                nearest_series = index;
-                nearest_point = point_index;
-            }
-            if (point_index > 0n) {
-                let segment_distance = Model.TrendDistance(
+            if (choose) {
+                let distance = Model.TrendDistance(
                     pointer.x,
                     pointer.y,
-                    previous_x,
-                    previous_y,
+                    point_x,
+                    point_y,
                     point_x,
                     point_y
                 );
-                if (segment_distance < nearest_distance) {
-                    nearest_distance = segment_distance;
+                if (distance <= nearest_distance) {
+                    nearest_distance = distance;
                     nearest_series = index;
-                    let before = Model.TrendDistance(
+                    nearest_point = point_index;
+                }
+                if (point_index > 0n) {
+                    let segment_distance = Model.TrendDistance(
                         pointer.x,
                         pointer.y,
                         previous_x,
                         previous_y,
-                        previous_x,
-                        previous_y
+                        point_x,
+                        point_y
                     );
-                    nearest_point = before < distance ? point_index - 1n : point_index;
+                    if (segment_distance < nearest_distance) {
+                        nearest_distance = segment_distance;
+                        nearest_series = index;
+                        let before = Model.TrendDistance(
+                            pointer.x,
+                            pointer.y,
+                            previous_x,
+                            previous_y,
+                            previous_x,
+                            previous_y
+                        );
+                        nearest_point = before < distance ? point_index - 1n : point_index;
+                    }
                 }
             }
             if (index === selected && point_index === Model.trend_selected_slot) {
@@ -554,6 +537,23 @@ function CompletionTrends(x: s32, y: s32, width: s32): void {
     if (choose && nearest_series >= 0n) {
         Model.trend_selected_habit = nearest_series;
         Model.trend_selected_slot = nearest_point;
+    }
+    if (Model.trend_selected_habit < 0n) {
+        <Text
+            session={stats_state.session}
+            props={{
+                bounds: Shared.Bounds(
+                    x + Model.Scale(4n),
+                    bottom - Model.Scale(8n),
+                    axis_width - Model.Scale(8n),
+                    Model.Scale(18n)
+                ),
+                text: "0",
+                size: stats_state.small_font,
+                class_name: stats_state.muted_class,
+                align: TextAlign.TextAlignEnd
+            }}
+        />;
     }
     <Text
         session={stats_state.session}
@@ -1314,12 +1314,13 @@ export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
     let side = Model.Scale(16n);
     let x = side;
     let width = stats_state.view_width - side * 2n;
-    if (width > Model.Scale(Model.STATS_CONTENT_MAX_WIDTH)) {
+    if (!stats_state.overview && width > Model.Scale(Model.STATS_CONTENT_MAX_WIDTH)) {
         x += (width - Model.Scale(Model.STATS_CONTENT_MAX_WIDTH)) / 2n;
         width = Model.Scale(Model.STATS_CONTENT_MAX_WIDTH);
     }
     let top = PageHeader(x, Model.Scale(20n), width);
     if (top < 0n) {
+        Model.ResetTrendVisibility();
         stats_state.action = HABITS_STATS_BACK;
         Api.WriteHabitsStatsHost(nativeDeref(stats_state));
         message.succeeded = true;

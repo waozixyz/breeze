@@ -600,6 +600,7 @@ HabitsStatsChart :: struct {
 // goal it had then, with the average an average goal compared it to in
 // hundredths, or -1.
 HABITS_METRIC_SECONDS :: 6
+HABITS_STATS_TREND_MAX :: 1024
 
 HabitsStatsPoint :: struct {
     slot: s32

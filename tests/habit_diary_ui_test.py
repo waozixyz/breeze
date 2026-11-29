@@ -153,17 +153,17 @@ with tempfile.TemporaryDirectory(prefix="profile-", dir=OUTPUT) as directory:
             pressed = driver.press(key=4121, settle=False)
             assert pressed["hit"] == pressed["nodes"][0]["index"], "Pointer did not reach Statistics"
             driver.wait(label="All habits")
-            driver.wait(label="Daily completions")
-            legend = {"label": "Diary navigation regression", "role": "button"}
-            reveal(driver, **legend)
+            driver.wait(label="Measurements, last 30 days")
+            plot = driver.wait(key=6100000)
+            assert plot["width"] > WIDTH * 0.75, "All Habits plot did not use the available width"
+            legend = {"contains": "Diary navigation regression", "role": "checkbox"}
+            assert reveal(driver, **legend)["selected"]
             driver.press(**legend)
-            assert driver.wait(**legend)["selected"]
-            reveal(driver, key=6100000 + 29)
-            driver.wait(key=6100000 + 29, label=f"{today} · 1")
-            driver.press(key=6100000 + 29)
-            driver.wait(label=f"Diary navigation regression · {today} · 1")
+            assert not driver.wait(**legend)["selected"], "Habit was still shown after unchecking"
+            driver.press(**legend)
+            assert driver.wait(**legend)["selected"], "Habit did not return after rechecking"
             assert snapshot(database) == before, "Statistics changed habit or diary data"
-            print("PASS all-habits statistics opens beside Shop and graphs the linked diary completion", flush=True)
+            print("PASS all-habits statistics opens beside Shop with a wide graph and a toggle for the linked Diary habit", flush=True)
             driver.press(label="Apps", role="button")
             driver.wait(label="Pinned")
             driver.press(focus_id=6792, role="button")

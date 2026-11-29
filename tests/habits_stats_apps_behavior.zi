@@ -5,6 +5,8 @@
 #import "session"
 #import "geometry"
 #import "kryon/tree"
+#import "tree_input"
+#import "widget_kind"
 #import "kryon/Frame"
 #import "paint_queue"
 #import "bundle_host"
@@ -21,6 +23,7 @@
 
 using HostValueKind;
 using PaintKind;
+using WidgetKind;
 
 stats_test_frame: HabitsStatsFrame;
 stats_test_codec: WidgetHabitsStatsFrameCodec;
@@ -88,8 +91,12 @@ StatsTestCall :: (context: *void, module: *u8, function: *u8,
                 .sum = ifx empty then 0 else 15, .answered = ifx empty then 0 else 30,
                 .color = StatsTestChartColor(chart)}
             if chart <= -2 {
-                value.lowest = ifx chart == -2 then 10 else 100
-                value.highest = value.lowest * 30
+                value.answer_type = HABIT_ANSWER_NUMBER
+                value.lowest = ifx chart == -2 then 0 else 10
+                value.highest = ifx stats_test_frame.habit_count == 1 then 0 else 290
+                if chart == -3 {
+                    value.highest *= 10
+                }
             }
             result.* = WidgetEncodeHabitsStatsChart(value, *stats_test_chart_codec)
             return 1
@@ -110,7 +117,13 @@ StatsTestCall :: (context: *void, module: *u8, function: *u8,
             empty := stats_test_frame.overview && stats_test_frame.habit_count == 0
             value: s32 = ifx empty then 0 else index % 2
             if chart <= -2 {
-                value = (index + 1) * (ifx chart == -2 then 10 else 100)
+                value = 0
+                if stats_test_frame.habit_count > 1 {
+                    value = index * (ifx chart == -2 then 10 else 100)
+                    if chart == -3 && index == 0 {
+                        value = 10
+                    }
+                }
             }
             result.* = WidgetEncodeHabitsStatsPoint(HabitsStatsPoint.{
                     .slot = index, .value = value, .good = 1,
@@ -197,26 +210,41 @@ CheckHabitStats :: () -> s32 {
     return 0
 }
 
+StatsLineGeometry :: struct {
+    bounds: Rectangle
+    start_y: float32
+}
+
 // Get the first painted line in a habit's saved color.
-HabitTrendLineBounds :: (session: Session, color: Color) -> Rectangle {
+HabitTrendLine :: (session: Session, color: Color) -> StatsLineGeometry {
     count := PendingPaintCount(session)
     for index: cast(s32)0..count - 1 {
         command := PendingPaintAt(session, index)
         if command.kind == cast(s32)PaintKindShapeLine && command.color.r == color.r && command.color.g == color.g &&
         command.color.b == color.b && command.color.a == color.a {
-            return command.bounds
+            return StatsLineGeometry.{.bounds = command.bounds, .start_y = command.bounds.y + command.origin.y}
         }
     }
-    return Rectangle.{}
+    return StatsLineGeometry.{}
+}
+
+StatsWidget :: (session: Session, key: u64) -> s32 {
+    for index: cast(s32)0..TreeCount(session) - 1 {
+        if TreeNodeAt(session, index).key == key {
+            return index
+        }
+    }
+    return -1
 }
 
 // The overview paints each habit's line on the same plot in its saved color.
 CheckHabitStatsOverview :: (habit_count: s32) -> s32 {
     session := SessionOpen()
-    bounds := Rectangle.{0.0, 0.0, 400.0, 2400.0}
+    defer { unused SessionClose(session) }
+    bounds := Rectangle.{0.0, 0.0, 1100.0, 2400.0}
     BeginFrame(session, cast(u64)1, bounds)
     stats_test_frame = HabitsStatsFrame.{.session = session, .scale = 1.0,
-        .view_width = 400, .view_height = 2400, .font = 16, .small_font = 14,
+        .view_width = 1100, .view_height = 2400, .font = 16, .small_font = 14,
         .text_color = Color.{.r = 230, .g = 230, .b = 240, .a = 255},
         .canvas_color = Color.{.r = 20, .g = 20, .b = 30, .a = 255},
         .card_fill = Color.{.r = 30, .g = 30, .b = 40, .a = 255},
@@ -238,10 +266,9 @@ CheckHabitStatsOverview :: (habit_count: s32) -> s32 {
     AppsUiEnd()
     WidgetHostEnd()
     painted := PendingPaintCount(session)
-    first_line := HabitTrendLineBounds(session, StatsTestChartColor(-2))
-    second_line := HabitTrendLineBounds(session, StatsTestChartColor(-3))
+    first_line := HabitTrendLine(session, StatsTestChartColor(-2))
+    second_line := HabitTrendLine(session, StatsTestChartColor(-3))
     unused EndFrame(session)
-    unused SessionClose(session)
     if !drawn || painted == 0 { return 1 }
     if stats_test_reads != 1 || stats_test_written != 1 { return 2 }
     series_count := ifx habit_count > 0 then habit_count else 1
@@ -249,10 +276,38 @@ CheckHabitStatsOverview :: (habit_count: s32) -> s32 {
     if stats_test_trends != series_count { return 4 }
     if stats_test_charts != 0 || stats_test_holds != 0 ||
     stats_test_changes != 0 || stats_test_band_charts != 0 || stats_test_refused { return 5 }
-    if (first_line.width > 0.0) != (habit_count > 0) { return 6 }
-    if (second_line.width > 0.0) != (habit_count > 1) { return 7 }
-    // Different raw ranges normalize to the same shape on the shared dates.
-    if habit_count > 1 && (first_line.x != second_line.x || first_line.y != second_line.y ||
-        first_line.height != second_line.height || first_line.width != second_line.width) { return 8 }
+    if (first_line.bounds.width > 0.0) != (habit_count > 0) { return 6 }
+    if (second_line.bounds.width > 0.0) != (habit_count > 1) { return 7 }
+    if habit_count <= 0 {
+        return 0
+    }
+    legend_key: u64 = 6101000
+    legend := StatsWidget(session, legend_key)
+    plot := TreeNodeAt(session, StatsWidget(session, 6100000)).bounds
+    if plot.width < 900.0 || legend < 0 { return 8 }
+    checkbox := TreeNodeAt(session, legend)
+    if checkbox.kind != cast(s32)WidgetKindCheckbox || !checkbox.selected { return 9 }
+    baseline := plot.y + plot.height - 8.0
+    if first_line.start_y != baseline { return 10 }
+    if habit_count > 1 && (second_line.start_y >= baseline ||
+        first_line.bounds.x != second_line.bounds.x) { return 11 }
+    for step: cast(s32)2..3 {
+        if !TreeActivateAt(session, legend) { return 12 }
+        BeginFrame(session, cast(u64)step, bounds)
+        WidgetHostBegin(session, StatsTestAssets)
+        AppsUiBegin(StatsTestCall, null)
+        drawn = HabitsRun(HabitsMessage.{.action = HABITS_STATS_VIEW}).succeeded
+        AppsUiEnd()
+        WidgetHostEnd()
+        line := HabitTrendLine(session, StatsTestChartColor(-2))
+        other_line := HabitTrendLine(session, StatsTestChartColor(-3))
+        unused EndFrame(session)
+        legend = StatsWidget(session, legend_key)
+        if !drawn || legend < 0 { return 13 }
+        expected := step == 3
+        if TreeNodeAt(session, legend).selected != expected ||
+            (line.bounds.width > 0.0) != expected { return 14 }
+        if (other_line.bounds.width > 0.0) != (habit_count > 1) { return 15 }
+    }
     return 0
 }

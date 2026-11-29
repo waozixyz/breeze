@@ -30,7 +30,15 @@ AssetEntryAt :: (index: usize) -> *EmbeddedAssetEntry #foreign c "asset_entry_at
 AssetEntryTotal :: () -> usize #foreign c "asset_entry_total";
 
 #if #defined(PLATFORM_WEB) {
-    AssetWebBundleEntry :: () -> *EmbeddedAssetEntry #foreign c "asset_web_bundle_entry";
+    web_bundle_data: *u8;
+    web_bundle_size: usize;
+
+    // The browser transfers the bundle before main and keeps its bytes alive.
+    #program_export
+    app_web_bind_inbe_bundle :: (data: *u8, size: usize) {
+        web_bundle_data = data
+        web_bundle_size = size
+    }
 }
 
 AssetCompare :: (path: string, entry: *u8) -> s32 {
@@ -58,11 +66,6 @@ AssetCompare :: (path: string, entry: *u8) -> s32 {
 AssetFind :: (path: string) -> *EmbeddedAssetEntry {
     if path.count == 0 {
         return null
-    }
-    #if #defined(PLATFORM_WEB) {
-        if path == "inbe.zx" {
-            return AssetWebBundleEntry()
-        }
     }
     low: usize = 0
     high := AssetEntryTotal()
@@ -169,6 +172,16 @@ AssetViewFor :: (path: string) -> AssetView {
         }
     }
     result: AssetView
+    #if #defined(PLATFORM_WEB) {
+        if path == "inbe.zx" {
+            if web_bundle_data != null && web_bundle_size != 0 {
+                result.data = TextFromBytes(BytesFromPointer(web_bundle_data, cast(u64)web_bundle_size))
+                result.mime = "application/octet-stream"
+                result.found = true
+            }
+            return result
+        }
+    }
     entry := AssetFind(path)
     if entry == null {
         return result
