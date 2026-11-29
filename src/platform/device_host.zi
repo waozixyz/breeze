@@ -1,5 +1,4 @@
 // Device controls operate only on the window supplied by the app runtime.
-#import "c_string"
 #if #defined(PLATFORM_WEB) {
     #import "web_window"
 }
@@ -29,15 +28,8 @@ DEVICE_DESKTOP_SDL :: #defined(NATIVE_WINDOW_HAVE_SDL) && !#defined(ANDROID_BUIL
 
 #if #defined(PLATFORM_WEB) {
     c :: #system_library "c";
-    BrowserScriptInt :: (script: *u8) -> s32 #foreign c "emscripten_run_script_int";
-    BrowserScript :: (script: *u8) #foreign c "emscripten_run_script";
-
-    DeviceRunScript :: (script: string) {
-        bytes: [768]u8
-        if CopyCString(script, bytes[:]) {
-            BrowserScript(*bytes[0])
-        }
-    }
+    BrowserSystemDark :: () -> s32 #foreign c "browser_system_dark";
+    BrowserSetOrientation :: (mode: s32) #foreign c "browser_set_device_orientation";
 }
 
 #program_export
@@ -56,10 +48,7 @@ app_device_system_dark :: () -> s32 {
         return AndroidDeviceSystemDark()
     }
     #if #defined(PLATFORM_WEB) {
-        script: [192]u8
-        if CopyCString("window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0", script[:]) {
-            return BrowserScriptInt(*script[0])
-        }
+        return BrowserSystemDark()
     }
     return 0
 }
@@ -146,13 +135,7 @@ app_device_fullscreen :: (enabled: s32) {
 app_device_web_orientation :: (mode: s32) {
     #if #defined(PLATFORM_WEB) {
         SetBrowserOrientation(mode)
-        if mode == 1 {
-            DeviceRunScript("(function(){var o=window.screen&&window.screen.orientation;if(o&&o.lock){var p=o.lock('portrait');if(p&&p.catch)p.catch(function(){});}})()")
-        } else if mode == 2 {
-            DeviceRunScript("(function(){var o=window.screen&&window.screen.orientation;if(o&&o.lock){var p=o.lock('landscape');if(p&&p.catch)p.catch(function(){});}})()")
-        } else {
-            DeviceRunScript("(function(){var o=window.screen&&window.screen.orientation;if(o&&o.unlock)o.unlock();})()")
-        }
+        BrowserSetOrientation(mode)
     }
     unused mode
 }

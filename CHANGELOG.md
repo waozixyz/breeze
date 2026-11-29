@@ -6,7 +6,7 @@
 
 - Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
 
-- Fix startup downloads and builds, keep package uploads readable, and keep animated figures on the GPU in desktop and web builds using the same Kryon widget API.
+- Fix downloads, browser extension startup, builds and package upload output. Keep desktop and web figure animation on the GPU.
 
 ## [2.1.64] - 2026-11-28
 

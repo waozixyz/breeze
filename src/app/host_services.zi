@@ -24,7 +24,7 @@ HostGetEnvironment :: (name: *u8) -> *u8 #foreign c "getenv";
 }
 
 #if #defined(PLATFORM_WEB) {
-    HostBrowserText :: (script: *u8) -> *u8 #foreign c "emscripten_run_script_string";
+    HostBrowserLocales :: (output: *u8, capacity: s32) #foreign c "browser_locale_preferences";
     HostBrowserNow :: () -> float64 #foreign c "emscripten_get_now";
 }
 
@@ -82,10 +82,7 @@ app_getenv_bytes :: (name: *u8) -> *u8 {
 #program_export
 app_locale_preferences :: () -> string {
     #if #defined(PLATFORM_WEB) {
-        script: [192]u8
-        CopyCString("typeof navigator === 'undefined' ? '' : (navigator.languages || [navigator.language || 'en']).join(';')", script[:])
-        host_locale_preferences[0] = cast(u8)0
-        HostAppendLocale(HostBrowserText(*script[0]), 0)
+        HostBrowserLocales(*host_locale_preferences[0], 256)
         return app_text_from_cstring(*host_locale_preferences[0], 256)
     }
     #if #defined(ANDROID_BUILD) {

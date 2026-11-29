@@ -1,5 +1,24 @@
 // Browser effects imported by the Ziran app through Emscripten.
 addToLibrary({
+  browser_locale_preferences__deps: ['$stringToUTF8'],
+  browser_locale_preferences: (output, capacity) => {
+    const locales = typeof navigator === 'undefined'
+      ? ''
+      : (navigator.languages || [navigator.language || 'en']).join(';');
+    stringToUTF8(locales, output, capacity);
+  },
+
+  browser_system_dark: () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 1 : 0,
+
+  browser_set_device_orientation: mode => {
+    const orientation = window.screen?.orientation;
+    if (mode === 1 || mode === 2) {
+      orientation?.lock?.(mode === 1 ? 'portrait' : 'landscape')?.catch(() => {});
+    } else {
+      orientation?.unlock?.();
+    }
+  },
+
   browser_uses_viewport_scale: () => {
     const mobile = navigator.userAgentData?.mobile ||
       /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||

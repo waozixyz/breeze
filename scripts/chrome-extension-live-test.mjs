@@ -2,15 +2,10 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { accessSync, constants, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-
-if (typeof WebSocket === "undefined") {
-  console.error("chrome extension live test needs Node with global WebSocket support");
-  process.exit(1);
-}
 
 const extensionRoot = resolve(process.argv[2] || "build/dist/chrome-web-store");
 const timeoutMs = Number(process.env.INBE_EXTENSION_TEST_TIMEOUT_MS || 120000);
@@ -60,70 +55,68 @@ function delay(ms) {
   return new Promise((resolveDelay) => setTimeout(resolveDelay, ms));
 }
 
-function readDevtoolsPort() {
-  const path = join(userDataDir, "DevToolsActivePort");
-  if (!existsSync(path)) return 0;
-  const port = Number(readFileSync(path, "utf8").split("\n", 1)[0]);
-  return Number.isFinite(port) && port > 0 ? port : 0;
-}
-
-async function waitForDevtools(chrome, stderrLines) {
-  const start = Date.now();
-  let exited = false;
-
-  chrome.once("exit", () => {
-    exited = true;
-  });
-  while (Date.now() - start < timeoutMs) {
-    if (exited) {
-      const stderr = stderrLines.join("").trim();
-      throw new Error(`Chromium exited before DevTools was ready${stderr ? `: ${stderr.slice(-3000)}` : ""}`);
-    }
-    const port = readDevtoolsPort();
-    if (port) return port;
-    await delay(100);
-  }
-  throw new Error("timed out waiting for Chromium DevTools port");
-}
-
 class Cdp {
-  constructor(url) {
-    this.ws = new WebSocket(url);
+  constructor(chrome) {
+    this.input = chrome.stdio[3];
     this.nextId = 1;
     this.pending = new Map();
-    this.events = [];
-    this.ready = new Promise((resolveReady, rejectReady) => {
-      this.ws.addEventListener("open", resolveReady, { once: true });
-      this.ws.addEventListener("error", rejectReady, { once: true });
+    this.exceptions = new Map();
+    this.error = null;
+    let buffered = "";
+    let stderrTail = "";
+    chrome.stderr.on("data", (data) => {
+      stderrTail = (stderrTail + data).slice(-3000);
     });
-    this.ws.addEventListener("message", (event) => this.onMessage(event));
+    chrome.stdio[4].setEncoding("utf8").on("data", (chunk) => {
+      const messages = (buffered + chunk).split("\0");
+      buffered = messages.pop();
+      for (const message of messages) this.onMessage(JSON.parse(message));
+    });
+    chrome.once("error", (error) => this.fail(error));
+    chrome.once("close", (code, signal) => {
+      this.fail(new Error(`Chromium closed (${code ?? signal}): ${stderrTail.trim()}`));
+    });
+    this.input.on("error", (error) => this.fail(error));
+    chrome.stdio[4].on("error", (error) => this.fail(error));
   }
 
-  onMessage(event) {
-    const message = JSON.parse(event.data);
-    if (message.id && this.pending.has(message.id)) {
-      const { resolve, reject } = this.pending.get(message.id);
-      this.pending.delete(message.id);
-      if (message.error) reject(new Error(`${message.error.message || "CDP error"} ${JSON.stringify(message.error)}`));
-      else resolve(message.result || {});
+  onMessage(message) {
+    if (message.method === "Runtime.exceptionThrown") {
+      const error = message.params.exceptionDetails;
+      this.exceptions.set(message.sessionId, error.exception?.description || error.text);
       return;
     }
-    this.events.push(message);
+    const request = this.pending.get(message.id);
+    if (!request) return;
+    this.pending.delete(message.id);
+    clearTimeout(request.timer);
+    if (message.error) request.reject(new Error(`${request.method}: ${message.error.message}`));
+    else request.resolve(message.result || {});
   }
 
   async send(method, params = {}, sessionId = undefined) {
-    await this.ready;
+    if (this.error) throw this.error;
     const id = this.nextId++;
     const payload = { id, method, params };
     if (sessionId) payload.sessionId = sessionId;
-    this.ws.send(JSON.stringify(payload));
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`timed out waiting for ${method}`));
+      }, timeoutMs);
+      this.pending.set(id, { method, resolve, reject, timer });
+      this.input.write(JSON.stringify(payload) + "\0");
     });
   }
 
-  close() {
-    this.ws.close();
+  fail(error) {
+    if (this.error) return;
+    this.error = error;
+    for (const request of this.pending.values()) {
+      clearTimeout(request.timer);
+      request.reject(error);
+    }
+    this.pending.clear();
   }
 }
 
@@ -166,15 +159,39 @@ async function waitForPageReady(cdp, sessionId) {
     const value = await evaluate(cdp, sessionId, `JSON.stringify({
       extension: !!window.__inbeExtension,
       runtimeReady: !!(window.Module && Module.__inbeRuntimeReady),
+      focused: document.hasFocus(),
+      visibility: document.visibilityState,
+      status: document.querySelector('#status')?.textContent,
+      runtimeScript: !!document.querySelector('script[src="index.js"]'),
+      appReady: !!window.Module?.__inbeAppReady,
+      storageError: window.Module?.__inbeStorageLastError,
+      asyncifyState: window.Module?.Asyncify?.state,
+      lastLog: window.Module?.__inbeLastLog,
       href: location.href
     })`);
     const state = JSON.parse(value);
-    lastState = state;
+    lastState = { ...state, exception: cdp.exceptions.get(sessionId) };
     if (state.runtimeReady) return state;
     await delay(500);
   }
   assert.equal(lastState.extension, true, `extension flag missing at ${lastState.href || "unknown page"}`);
   throw new Error(`extension app page did not become runtime-ready: ${JSON.stringify(lastState)}`);
+}
+
+async function waitForWorkerApi(cdp, sessionId) {
+  const start = Date.now();
+  let lastState;
+  while (Date.now() - start < timeoutMs) {
+    lastState = JSON.parse(await evaluate(cdp, sessionId, `JSON.stringify({
+      hasBreakApi: !!globalThis.__inbeExtensionBreaks,
+      hasChromeStorage: !!globalThis.chrome?.storage?.local,
+      hasNotifications: !!globalThis.chrome?.notifications,
+      hasAlarms: !!globalThis.chrome?.alarms
+    })`));
+    if (Object.values(lastState).every(Boolean)) return;
+    await delay(250);
+  }
+  throw new Error(`extension service worker did not initialize: ${JSON.stringify(lastState)}`);
 }
 
 async function waitForWorkerBreakConfig(cdp, worker, predicate, label) {
@@ -203,58 +220,42 @@ async function main() {
   });
   await new Promise((resolveReady) => syncServer.listen(0, "127.0.0.1", resolveReady));
   const syncServerPort = syncServer.address().port;
-  const stderrLines = [];
   const args = [
     "--headless=new",
-    "--disable-gpu",
+    "--use-gl=angle",
+    "--use-angle=swiftshader-webgl",
+    "--enable-unsafe-swiftshader",
     "--disable-breakpad",
     "--disable-crash-reporter",
     "--disable-crashpad",
     "--disable-dev-shm-usage",
     "--no-first-run",
     "--no-default-browser-check",
-    "--remote-debugging-port=0",
+    "--remote-debugging-pipe",
+    "--enable-unsafe-extension-debugging",
     `--user-data-dir=${userDataDir}`,
-    `--disable-extensions-except=${extensionRoot}`,
-    `--load-extension=${extensionRoot}`,
     "about:blank",
   ];
   if (process.env.INBE_EXTENSION_NO_SANDBOX || (typeof process.getuid === "function" && process.getuid() === 0))
     args.splice(1, 0, "--no-sandbox");
 
-  const chrome = spawn(chromium, args, { stdio: ["ignore", "ignore", "pipe"] });
-  chrome.stderr.on("data", (data) => stderrLines.push(data.toString()));
+  const chrome = spawn(chromium, args, { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
 
-  let cdp;
   try {
-    const port = await waitForDevtools(chrome, stderrLines);
-    const version = await fetch(`http://127.0.0.1:${port}/json/version`).then((res) => res.json());
-    cdp = new Cdp(version.webSocketDebuggerUrl);
-    await cdp.ready;
+    // Chrome's unpacked-extension command is available over its private debugging pipe.
+    const cdp = new Cdp(chrome);
+    const { id: extensionId } = await cdp.send("Extensions.loadUnpacked", { path: extensionRoot });
     await cdp.send("Target.setDiscoverTargets", { discover: true });
 
     const workerTarget = await waitForTarget(
       cdp,
       (target) => target.type === "service_worker" &&
-        target.url.startsWith("chrome-extension://") &&
-        target.url.endsWith("/service_worker.js"),
+        target.url === `chrome-extension://${extensionId}/service_worker.js`,
       "extension service worker",
     );
-    const extensionId = new URL(workerTarget.url).host;
     const worker = await attach(cdp, workerTarget.targetId);
-
-    const workerApi = await evaluate(cdp, worker, `JSON.stringify({
-      hasBreakApi: !!globalThis.__inbeExtensionBreaks,
-      hasChromeStorage: !!(chrome && chrome.storage && chrome.storage.local),
-      hasNotifications: !!(chrome && chrome.notifications),
-      hasAlarms: !!(chrome && chrome.alarms)
-    })`);
-    assert.deepEqual(JSON.parse(workerApi), {
-      hasBreakApi: true,
-      hasChromeStorage: true,
-      hasNotifications: true,
-      hasAlarms: true,
-    });
+    // CDP can discover the worker before Chrome installs its extension APIs.
+    await waitForWorkerApi(cdp, worker);
 
     const appUrl = `chrome-extension://${extensionId}/index.html`;
     await waitForWorkerBreakConfig(cdp, worker, (config) => config !== null, "at installation");
@@ -280,6 +281,7 @@ async function main() {
     assert.deepEqual(openedTargets.targetInfos.filter((target) => target.url === breakSettingsUrl)
       .map((target) => target.targetId), [settingsTarget.targetId], "opening again reuses the existing tab");
     const page = await attach(cdp, settingsTarget.targetId);
+    await cdp.send("Page.bringToFront", {}, page);
     const readyState = await waitForPageReady(cdp, page);
     assert.ok(readyState.href.includes("chrome-extension://"));
 
@@ -320,7 +322,6 @@ async function main() {
 
     console.log(`Chrome extension live test passed (${extensionId})`);
   } finally {
-    if (cdp) cdp.close();
     chrome.kill("SIGTERM");
     await delay(250);
     await new Promise((resolveClosed) => syncServer.close(resolveClosed));
