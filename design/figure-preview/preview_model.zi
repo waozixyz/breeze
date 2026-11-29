@@ -1,4 +1,5 @@
-// A live preview of the shared practice figure: pick the woman or the man,
+// Native state, command-line tools and drawing for the TSX figure preview.
+// Pick the woman or the man,
 // a practice and one of its items, play, pause, scrub or slow it down, turn
 // and zoom. The poses are the practices' own (preview_practices.zi); the
 // figures are practices' CC0 VRoid models (shared/figure). Breeze's current
@@ -29,14 +30,6 @@
 #import "kryon/desktop_runtime"
 #import "kryon/drawing_props"
 Desktop :: #import "kryon/desktop_loop";
-Box :: #import "kryon/box";
-Button :: #import "kryon/button";
-Dropdown :: #import "kryon/dropdown";
-Image :: #import "kryon/image";
-Segmented :: #import "kryon/segmented_control";
-Slider :: #import "kryon/slider";
-Text :: #import "kryon/text";
-Toggle :: #import "kryon/toggle";
 Raster :: #import "std/image";
 Timer :: #import "std/timer_linux";
 #import "std/c_string"
@@ -105,10 +98,11 @@ preview_clock: s64;
 // its own and never an edit of the last frame's.
 preview_page: s32;
 preview_time_text: [2][32]u8;
+preview_speed_text: [2][32]u8;
 preview_practices_path: [1024]u8;
 preview_practices_length: s64;
 
-main :: (argc: s32, argv: **u8) -> s32 {
+PreviewStart :: (argc: s32, argv: **u8) -> s32 {
     practices := PreviewPracticesPath()
     if practices.count == 0 {
         print("figure preview: no practices checkout; set FIGURE_PRACTICES or lock the package\n")
@@ -237,32 +231,115 @@ main :: (argc: s32, argv: **u8) -> s32 {
     if argc >= 3 && TextFromCString(argv[1]) == "--capture" {
         return PreviewCapture(*preview_backdrops, *preview_library, TextFromCString(argv[2]), practices)
     }
-    return Desktop.RunTitled(PreviewDraw, 1360, 900, "Figure preview")
+    return -1
 }
 
-PreviewDraw :: (session: Session, viewport: Rectangle) -> s32 {
-    draw_started := Timer.MonotonicNanoseconds()
-    defer {
-        preview_last_draw_ms = cast(float64)(Timer.MonotonicNanoseconds() - draw_started) / 1000000.0
-    }
-    input := CaptureFrameInput(session)
-    state := *preview_state
-    panel_width: float32 = 360.0
-    area := Rectangle.{viewport.x, viewport.y, viewport.width - panel_width, viewport.height}
-    panel := Rectangle.{viewport.x + area.width, viewport.y, panel_width, viewport.height}
-    Box.Draw(session, Box.Props.{.key = 1, .bounds = area, .fill = .{243, 237, 225, 255}})
-    Box.Draw(session, Box.Props.{.key = 2, .bounds = panel, .fill = .{232, 225, 211, 255}})
+// The UI reads a value snapshot. Domain updates stay in this module.
+PreviewRead :: () -> PreviewState {
+    return preview_state
+}
 
-    duration := PreviewDuration(*preview_library, state.practice, state.item)
-    now := Timer.MonotonicNanoseconds()
-    elapsed := ifx preview_clock == 0 then 0 else now - preview_clock
-    preview_clock = now
+PreviewDurationNow :: () -> float64 {
+    return PreviewDuration(*preview_library, preview_state.practice, preview_state.item)
+}
+
+PreviewItemsCount :: () -> s32 {
+    return PreviewItemCount(*preview_library, preview_state.practice)
+}
+
+PreviewItemLabel :: (index: s32) -> string {
+    return PreviewItemName(*preview_library, preview_state.practice, index)
+}
+
+PreviewChoosePractice :: (practice: s32) {
+    if practice == preview_state.practice || practice < 0 || practice > 3 {
+        return
+    }
+    preview_state.practice = practice
+    preview_state.item = PreviewDefaultItem(*preview_library, practice)
+    preview_state.seconds = 0.0
+    DesktopRequestFrame()
+}
+
+PreviewChooseItem :: (item: s32) {
+    if item == preview_state.item || item < 0 || item >= PreviewItemsCount() {
+        return
+    }
+    preview_state.item = item
+    preview_state.seconds = 0.0
+    DesktopRequestFrame()
+}
+
+PreviewTogglePlayback :: () {
+    if !preview_state.playing && preview_state.seconds >= PreviewDurationNow() {
+        preview_state.seconds = 0.0
+    }
+    preview_state.playing = !preview_state.playing
+    preview_clock = 0
+    DesktopRequestFrame()
+}
+
+PreviewFrontView :: () {
+    preview_state.turn = 0.0
+    preview_state.lift = 0.0
+    preview_state.zoom = 1.0
+    DesktopRequestFrame()
+}
+
+PreviewSeek :: (seconds: float32) {
+    preview_state.seconds = FigureClamp(cast(float64)seconds, 0.0, PreviewDurationNow())
+    preview_state.playing = false
+    DesktopRequestFrame()
+}
+
+PreviewSetSpeed :: (speed: float32) {
+    preview_state.speed = FigureClamp(cast(float64)speed, 0.05, 2.0)
+    DesktopRequestFrame()
+}
+
+PreviewChoosePerson :: (person: s32) {
+    if person == 0 || person == 1 {
+        preview_state.man = person == 1
+        DesktopRequestFrame()
+    }
+}
+
+PreviewSetFlatFigure :: (current: bool) {
+    preview_state.current = current
+    DesktopRequestFrame()
+}
+
+PreviewTimeLabel :: () -> string {
+    return PreviewSeconds(preview_state.seconds, PreviewDurationNow(), preview_time_text[preview_page][:])
+}
+
+PreviewSpeedLabel :: () -> string {
+    return FormatDecimal(preview_state.speed, 2, preview_speed_text[preview_page][:])
+}
+
+PreviewFigureLoaded :: () -> bool {
+    return preview_figure.loaded
+}
+
+PreviewStageFailed :: () -> bool {
+    return preview_failed
+}
+
+PreviewAstralEven :: () -> bool {
+    return preview_state.practice == PREVIEW_ASTRAL && preview_library.astral_even
+}
+
+PreviewBeginFrame :: (session: Session, area: Rectangle) -> s64 {
+    started := Timer.MonotonicNanoseconds()
+    state := *preview_state
+    input := CaptureFrameInput(session)
+    elapsed := ifx preview_clock == 0 then 0 else started - preview_clock
+    preview_clock = started
+    preview_page = 1 - preview_page
     if state.playing {
-        // A stalled frame never jumps the figure ahead by more than a moment.
         state.seconds += FigureClamp(cast(float64)elapsed / 1000000000.0, 0.0, 0.1) * state.speed
+        duration := PreviewDurationNow()
         if state.seconds >= duration {
-            // A completed demonstration holds its final pose. Wrapping to
-            // time zero teleported a travelling stance across the stage.
             state.seconds = duration
             state.playing = false
         }
@@ -271,10 +348,10 @@ PreviewDraw :: (session: Session, viewport: Rectangle) -> s32 {
     if !state.playing {
         preview_timing = .{}
     }
-    // Turn and tilt by dragging over her; zoom with the wheel.
+    // Pointer motion belongs to the custom native scene, not a second UI tree.
     pointer := input.pointer
-    inside := pointer.x >= area.x && pointer.x < area.x + area.width && pointer.y >= area.y &&
-    pointer.y < area.y + area.height
+    inside := pointer.x >= area.x && pointer.x < area.x + area.width &&
+        pointer.y >= area.y && pointer.y < area.y + area.height
     if pointer.pressed && inside {
         state.dragging = true
         state.drag_x = pointer.x
@@ -285,126 +362,42 @@ PreviewDraw :: (session: Session, viewport: Rectangle) -> s32 {
         state.lift = FigureClamp(state.lift + cast(float64)(pointer.y - state.drag_y) * 0.006, -1.2, 1.45)
         state.drag_x = pointer.x
         state.drag_y = pointer.y
+        state.dragging = pointer.down
         DesktopRequestFrame()
-        if !pointer.down {
-            state.dragging = false
-        }
     }
     if inside && input.wheel != 0.0 {
         state.zoom = FigureClamp(state.zoom * Pow(0.88, cast(float64)input.wheel), 0.25, 3.0)
     }
-
-    PreviewPaintStage(session, area)
-
-    x := panel.x + 20.0
-    width := panel.width - 40.0
-    y := panel.y + 18.0
-    Text.Draw(session, Text.Props.{.key = 10, .bounds = .{x, y, width, 30.0}, .text = "Figure preview",
-        .size = 22})
-    y += 42.0
-    options: [4]Segmented.SegmentOption
-    options[0].label = "Tai Chi"
-    options[1].label = "Sun"
-    options[2].label = "Workout"
-    options[3].label = "Astral"
-    chosen := Segmented.Draw(session, Segmented.Props.{.key = 11, .bounds = .{x, y, width, 40.0},
-        .selected_index = state.practice, .has_selection = true}, options[:]).selected_index
-    if chosen != state.practice && chosen >= 0 && chosen <= 3 {
-        state.practice = chosen
-        state.item = PreviewDefaultItem(*preview_library, chosen)
-        state.seconds = 0.0
-    }
-    y += 52.0
-    items: [PREVIEW_ITEM_LIMIT]Dropdown.Option
-    count := PreviewItemCount(*preview_library, state.practice)
-    for index: cast(s32)0..count - 1 {
-        items[index].label = PreviewItemName(*preview_library, state.practice, index)
-    }
-    picked := Dropdown.Draw(session, Dropdown.Props.{.key = 12, .bounds = .{x, y, width, 40.0},
-        .selected_index = state.item}, items[0:count]).selected_index
-    if picked != state.item && picked >= 0 && picked < count {
-        state.item = picked
-        state.seconds = 0.0
-    }
-    y += 54.0
-    if Button.Draw(session, Button.Props.{.key = 13, .bounds = .{x, y, width * 0.48, 40.0},
-        .label = ifx state.playing then "Pause" else "Play"}) != 0 {
-        if !state.playing && state.seconds >= duration {
-            state.seconds = 0.0
-        }
-        state.playing = !state.playing
-        preview_clock = 0
-        DesktopRequestFrame()
-    }
-    if Button.Draw(session, Button.Props.{.key = 14, .bounds = .{x + width * 0.52, y, width * 0.48, 40.0},
-        .label = "Front view"}) != 0 {
-        state.turn = 0.0
-        state.lift = 0.0
-        state.zoom = 1.0
-    }
-    y += 54.0
-    preview_page = 1 - preview_page
-    at := Slider.Draw(session, Slider.Props.{.key = cast(u64)(15 + preview_page * 1000), .bounds = .{x, y, width, 56.0},
-        .label = "Time", .value_text = PreviewSeconds(state.seconds, duration, preview_time_text[preview_page][:]), .value = cast(float32)state.seconds,
-        .min = 0.0, .max = cast(float32)duration})
-    if at.changed {
-        state.seconds = cast(float64)at.value
-        state.playing = false
-    }
-    y += 62.0
-    speed_digits: [32]u8
-    speed := Slider.Draw(session, Slider.Props.{.key = 16, .bounds = .{x, y, width, 64.0}, .label = "Speed",
-        .value_text = FormatDecimal(state.speed, 2, speed_digits[:]), .value = cast(float32)state.speed,
-        .min = 0.05, .max = 2.0})
-    if speed.changed {
-        state.speed = cast(float64)speed.value
-    }
-    y += 62.0
-    people: [2]Segmented.SegmentOption
-    people[0].label = "Woman"
-    people[1].label = "Man"
-    person := Segmented.Draw(session, Segmented.Props.{.key = 29, .bounds = .{x, y, width, 40.0},
-        .selected_index = ifx state.man then 1 else 0, .has_selection = true}, people[:]).selected_index
-    if person == 0 || person == 1 {
-        state.man = person == 1
-    }
-    y += 50.0
-    state.current = Toggle.Draw(session, Toggle.Props.{.key = 23, .bounds = .{x, y, width, 40.0},
-        .label = "Current flat figure", .value = state.current}).value
-    y += 56.0
-    note := "The figures are pixiv's CC0 VRoid sample models."
-    if !preview_figure.loaded {
-        note = "The figure could not be loaded."
-    }
-    if preview_failed {
-        note = "The stage could not be painted."
-    }
-    Text.Draw(session, Text.Props.{.key = 21, .bounds = .{x, y, width, 66.0}, .text = note, .size = 14})
-    y += 70.0
-    Text.Draw(session, Text.Props.{.key = 22, .bounds = .{x, y, width, 44.0},
-        .text = "Drag over the stage to turn around it; scroll to zoom.", .size = 14})
-    if state.practice == PREVIEW_ASTRAL && preview_library.astral_even {
-        y += 46.0
-        Text.Draw(session, Text.Props.{.key = 24, .bounds = .{x, y, width, 44.0},
-            .text = "These practices have no astral session timings yet; steps are 20 s apart.", .size = 14})
-    }
-    return 0
+    return started
 }
 
-PreviewPaintStage :: (session: Session, area: Rectangle) {
+PreviewEndFrame :: (started: s64) {
+    preview_last_draw_ms = cast(float64)(Timer.MonotonicNanoseconds() - started) / 1000000.0
+}
+
+PreviewStop :: () {
+    if preview_texture.id != 0 {
+        BitmapImageRelease(preview_owner, preview_texture)
+        preview_texture = .{}
+    }
+    PreviewFigureRelease(*preview_figure)
+    PreviewBackdropsRelease(*preview_backdrops)
+    VecFree(preview_picture.pixels)
+}
+
+PreviewStageTexture :: (session: Session, area: Rectangle) -> Texture2D {
     state := *preview_state
     if area.width < 16.0 || area.height < 16.0 {
-        return
+        return .{}
     }
     if !state.current {
         unused PreviewFigureUse(*preview_figure, TextView(preview_practices_path[0:preview_practices_length]), state.man)
     }
-    moving := state.playing || state.dragging
     scale := FigureMin(760.0 / cast(float64)area.height, 1.0)
     width := cast(s32)(cast(float64)area.width * scale)
     height := cast(s32)(cast(float64)area.height * scale)
     if width < 16 || height < 16 {
-        return
+        return .{}
     }
     key := PreviewKey(width, height)
     if key != preview_painted_key || preview_texture.id == 0 {
@@ -433,10 +426,7 @@ PreviewPaintStage :: (session: Session, area: Rectangle) {
             }
         }
     }
-    if preview_texture.id != 0 {
-        Image.Draw(session, Image.Props.{.key = 3, .bounds = area, .texture = preview_texture, .smooth = !moving,
-            .alt_text = "The practice stage"})
-    }
+    return preview_texture
 }
 
 // Everything the picture depends on; the backdrop alone does not move.

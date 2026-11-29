@@ -24,27 +24,30 @@ practice and item, plays, pauses, scrubs and slows the clock. Drag over the
 stage to turn around it.
 Scroll to zoom. The panel can also show Breeze's flat figure.
 
-The preview locks its own Kryon and Practices dependencies. The build
-uses Breeze's Tai Chi, Sun Salutation and practice modules directly.
+The preview locks its own Kryon and Practices dependencies. The maintained
+screen is `figure_preview.tsx`: its controls, layout, labels and event wiring
+compose Kryon's typed components. `preview_model.zi` owns playback, camera,
+native scene resources and the command-line review tools. The Makefile includes
+the shared choreography modules from the same Breeze checkout; external figure
+types and components resolve through the manifest and lock.
 
 ## Build and run
 
 Run from this folder in a managed Harmony command.
 
 ```sh
-../../build/packages/ziran/build/bin/ziran build --project --locked --target=c --exe --release \
-    --module-path ../../src/practices/tai_chi \
-    --module-path ../../src/practices/sun_salutation \
-    --module-path ../../apps/practice \
-    --entry figure_preview:main -o build/app figure_preview.zi
-PATH="$(cd ../../build/packages/ziran/build/bin && pwd):$PATH" ./build/app/figure_preview
+make run
 ```
 
-The preview reads models and course data from `ziran pkg path practices
---locked`. Put the compiler on `PATH` for runtime package lookup. To develop
+`make check` checks the mixed TSX and native program; `make ir` saves its
+checked desktop IR under `build/ir`. `make` builds the executable at
+`build/app/figure_preview` with the ordinary Ziran project command.
+Without `FIGURE_PRACTICES`, the preview resolves the locked Practices assets
+with `ziran pkg path practices --locked` using the compiler on `PATH`. To develop
 against a local Practices checkout, set `practices` under `[overrides]` in
-`ziran.local.toml` for compilation and set `FIGURE_PRACTICES=/path/to/practices`
-when running the preview. The window logs its renderer and frame timing every
+`ziran.local.toml`, use `make PACKAGE_FLAGS=`, and set
+`FIGURE_PRACTICES=/path/to/practices` when running the preview.
+The window logs its renderer and frame timing every
 30 animation frames, including median and 95th-percentile frame intervals
 and how many frames the window was visible, focused or minimized.
 
