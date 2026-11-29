@@ -12,6 +12,7 @@ import tarfile
 import argparse
 import re
 import shutil
+from hashlib import sha256
 from io import BytesIO
 from urllib.error import HTTPError
 
@@ -273,6 +274,10 @@ def main():
         data = (options.bundle_build_dir / "apps/habits.zx").read_bytes()
         (fixtures / "habits-bytes").write_bytes(data)
         (fixtures / "corrupt-bytes").write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        old_zx = data[:4] + (ledger["zx_revision"] - 1).to_bytes(4, "little") + data[8:]
+        (fixtures / "old-zx-bytes").write_bytes(old_zx)
+        old_zx_digest = sha256(old_zx).hexdigest()
+        altered("old-zx", lambda value: value["artifacts"][0].update(sha256=old_zx_digest))
         (fixtures / "diary-bytes").write_bytes((options.bundle_build_dir / "apps/diary.zx").read_bytes())
         updated = json.loads(json.dumps(values["diary"]))
         diary_version = list(map(int, updated["version"].split(".")))

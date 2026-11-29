@@ -123,6 +123,11 @@ PackageVerifyBytes :: (bytes: string, release: PackageRelease) -> bool {
     bytes[2] != cast(u8)0 || bytes[3] != cast(u8)0 {
         return false
     }
+    revision := cast(u32)bytes[4] | (cast(u32)bytes[5] << 8) |
+        (cast(u32)bytes[6] << 16) | (cast(u32)bytes[7] << 24)
+    if revision != cast(u32)PackageZxRevision {
+        return false
+    }
     actual: [65]u8
     payload := cast(*TextDescriptor)(*bytes)
     Sha256Hex(payload.data,

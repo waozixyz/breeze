@@ -36,6 +36,10 @@ CheckPackageReleases :: () -> s32 {
     if PackageVerifyBytes(PackageFixture("corrupt-bytes"), habits) {
         return 21
     }
+    old := PackageParseRelease(PackageFixture("old-zx"), 2, public)
+    if !old.valid || PackageVerifyBytes(PackageFixture("old-zx-bytes"), old) {
+        return 27
+    }
     root := PackageParseRelease(PackageFixture("inbe"), 0, public)
     if !PackageVerifyBytes(PackageFixture("root-bytes"), root) {
         return 22
