@@ -429,7 +429,7 @@ with contextlib.ExitStack() as stack:
                             capture(window, name)
                         reveal_action("Sign in to another account")
                         driver.press(label="Sign in to another account", role="button")
-                        driver.wait(label="Choose backup file", role="button")
+                        driver.wait(label="Choose key file", role="button")
                         one_header("Sign in")
                         driver.press(label="Back", role="button")
                         driver.wait(label="Change picture", role="button", visible=False)
