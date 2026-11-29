@@ -11,7 +11,6 @@
 #import "dpi"
 #import "drawing_props"
 Button :: #import "kryon/button";
-Shape :: #import "kryon/shape";
 Text :: #import "kryon/text";
 #import "text_align"
 #import "text_measure"
@@ -49,11 +48,6 @@ Contrast :: (background: Color) -> Color {
         return Color.{0, 0, 0, 255}
     }
     return Color.{255, 255, 255, 255}
-}
-
-ThinRing :: (center: Vector2, radius: float32, color: Color) {
-    Shape.Ring(whm.session, Shape.RingProps.{.center = center, .inner_radius = radius - 0.75,
-            .outer_radius = radius + 0.75, .start_angle = 0.0, .end_angle = 360.0, .color = color})
 }
 
 // The circle, with the band inside its edge filling as the round goes on

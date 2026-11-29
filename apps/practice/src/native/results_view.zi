@@ -13,7 +13,6 @@ Box :: #import "kryon/box";
 Button :: #import "kryon/button";
 Layout :: #import "kryon/layout";
 Scroll :: #import "kryon/scroll";
-Shape :: #import "kryon/shape";
 Text :: #import "kryon/text";
 #import "drawing_props"
 #import "text_align"
@@ -306,46 +305,6 @@ ContentHeight :: () -> s32 {
     }
     return height + Scale(20)
 }
-
-Content :: (x: s32, width: s32, top: s32, best: s32, average: s32) {
-    y := top + Scale(20)
-    Shape.Circle(results.session, Shape.CircleProps.{
-            .center = Vector2.{cast(float32)results.center_x, cast(float32)(y + Scale(20))},
-            .radius = cast(float32)Scale(170), .fill = Alpha(Accent(), 0.17),
-            .edge = Alpha(results.canvas_color, 0.0), .has_edge = true})
-    Label(Locale("results_title"), x, y, width, Scale(25), Scale(14), cast(TextAlign)TextAlignStart)
-    Label(results.name, x, y + Scale(30), width, Scale(50), FitFont(results.name, width, Scale(34), Scale(20)),
-        cast(TextAlign)TextAlignStart)
-    y += Scale(86 + 14)
-    if results.activity == EXERCISE_WIM_HOF {
-        Metrics(x, y, width, best, average)
-        y += Scale(78 + 14)
-        Chart(x, y, width, best)
-        y += ChartHeight() + Scale(14)
-    } else {
-        OtherSummary(x, y, width)
-        y += Scale(50 + OtherCount() * 38 + 14)
-    }
-    // Temporary results are not kept, so there is no save status and no
-    // mood to record.
-    if !results.temporary {
-        Status(x, y, width)
-        y += Scale(50 + 14)
-    }
-    if HabitOfferHeight() > 0 {
-        HabitOffer(x, y, width)
-        y += HabitOfferHeight() + Scale(14)
-    }
-    if !results.temporary {
-        MoodPicker(x, y, width)
-        y += Scale(MOOD_CARD_HEIGHT + 14)
-    }
-    if results.activity == EXERCISE_WIM_HOF && results.round_count > 1 {
-        RoundList(x, y, width)
-    }
-}
-
-
 
 PracticeResultsView :: (message: PracticeMessage) -> PracticeMessage {
     results = ReadPracticeResultsHost()

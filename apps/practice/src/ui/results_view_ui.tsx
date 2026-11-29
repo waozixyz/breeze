@@ -2,7 +2,6 @@ import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in results_view.zi.
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
-import * as NativeShape from "kryon/shape";
 import * as NativeText from "kryon/text";
 import * as State_results_view from "results_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -12,7 +11,7 @@ import { TextAlign } from "kryon/text_align";
 import { Wrap } from "kryon/text_props";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
-import { Shape } from "kryon/tsx/shape";
+import { Circle, Ring, Shape } from "kryon/tsx/shape";
 import { Text } from "kryon/tsx/text";
 import {
     PRACTICE_HABIT_OFFER_ADDED,
@@ -30,14 +29,16 @@ import {
     ChartRoundLabel,
     ChartX,
     ChartY,
-    Content,
     ContentHeight,
     Corner,
     Duration,
     EmptyString,
     Filled,
     FitFont,
+    HabitOfferHeight,
     Locale,
+    MOOD_CARD_HEIGHT,
+    OtherCount,
     MoodColor,
     MoodLabelKey,
     MoodMuted,
@@ -101,40 +102,55 @@ export function MoodFace(mood: s32, center_x: s32, center_y: s32, size: s32): vo
     }
     let stroke = float32(Scale(2n));
     if (selected) {
-        NativeShape.Ring(State_results_view.results.session, {
-            center: centre,
-            inner_radius: radius + float32(Scale(2n)),
-            outer_radius: radius + float32(Scale(4n)),
-            end_angle: 360.0,
-            color: Accent()
-        });
+        <Ring
+            session={State_results_view.results.session}
+            props={{
+                center: centre,
+                inner_radius: radius + float32(Scale(2n)),
+                outer_radius: radius + float32(Scale(4n)),
+                end_angle: 360.0,
+                color: Accent()
+            }}
+        />;
     }
-    NativeShape.Circle(State_results_view.results.session, {
-        center: centre,
-        radius: radius,
-        fill: fill
-    });
-    NativeShape.Ring(State_results_view.results.session, {
-        center: centre,
-        inner_radius: radius - 1.5,
-        outer_radius: radius,
-        end_angle: 360.0,
-        color: Alpha(DarkenColor(fill, 40n), 0.55)
-    });
+    <Circle
+        session={State_results_view.results.session}
+        props={{
+            center: centre,
+            radius: radius,
+            fill: fill
+        }}
+    />;
+    <Ring
+        session={State_results_view.results.session}
+        props={{
+            center: centre,
+            inner_radius: radius - 1.5,
+            outer_radius: radius,
+            end_angle: 360.0,
+            color: Alpha(DarkenColor(fill, 40n), 0.55)
+        }}
+    />;
     let eye = radius * 0.11;
     if (eye < 1.5) {
         eye = 1.5;
     }
-    NativeShape.Circle(State_results_view.results.session, {
-        center: MoodPoint(cx - radius * 0.36, cy - radius * 0.2),
-        radius: eye,
-        fill: detail
-    });
-    NativeShape.Circle(State_results_view.results.session, {
-        center: MoodPoint(cx + radius * 0.36, cy - radius * 0.2),
-        radius: eye,
-        fill: detail
-    });
+    <Circle
+        session={State_results_view.results.session}
+        props={{
+            center: MoodPoint(cx - radius * 0.36, cy - radius * 0.2),
+            radius: eye,
+            fill: detail
+        }}
+    />;
+    <Circle
+        session={State_results_view.results.session}
+        props={{
+            center: MoodPoint(cx + radius * 0.36, cy - radius * 0.2),
+            radius: eye,
+            fill: detail
+        }}
+    />;
     if (mood <= 1n) {
         <Shape
             session={State_results_view.results.session}
@@ -154,23 +170,29 @@ export function MoodFace(mood: s32, center_x: s32, center_y: s32, size: s32): vo
                 color: detail
             }}
         />;
-        NativeShape.Ring(State_results_view.results.session, {
-            center: MoodPoint(cx, cy + radius * 0.74),
-            inner_radius: radius * 0.34 - stroke * 0.5,
-            outer_radius: radius * 0.34 + stroke * 0.5,
-            start_angle: 205.0,
-            end_angle: 335.0,
-            color: detail
-        });
+        <Ring
+            session={State_results_view.results.session}
+            props={{
+                center: MoodPoint(cx, cy + radius * 0.74),
+                inner_radius: radius * 0.34 - stroke * 0.5,
+                outer_radius: radius * 0.34 + stroke * 0.5,
+                start_angle: 205.0,
+                end_angle: 335.0,
+                color: detail
+            }}
+        />;
     } else if (mood === 2n) {
-        NativeShape.Ring(State_results_view.results.session, {
-            center: MoodPoint(cx, cy + radius * 0.7),
-            inner_radius: radius * 0.34 - stroke * 0.5,
-            outer_radius: radius * 0.34 + stroke * 0.5,
-            start_angle: 215.0,
-            end_angle: 325.0,
-            color: detail
-        });
+        <Ring
+            session={State_results_view.results.session}
+            props={{
+                center: MoodPoint(cx, cy + radius * 0.7),
+                inner_radius: radius * 0.34 - stroke * 0.5,
+                outer_radius: radius * 0.34 + stroke * 0.5,
+                start_angle: 215.0,
+                end_angle: 325.0,
+                color: detail
+            }}
+        />;
     } else if (mood === 3n) {
         <Shape
             session={State_results_view.results.session}
@@ -182,30 +204,39 @@ export function MoodFace(mood: s32, center_x: s32, center_y: s32, size: s32): vo
             }}
         />;
     } else if (mood === 4n) {
-        NativeShape.Ring(State_results_view.results.session, {
-            center: MoodPoint(cx, cy + radius * 0.06),
-            inner_radius: radius * 0.4 - stroke * 0.5,
-            outer_radius: radius * 0.4 + stroke * 0.5,
-            start_angle: 25.0,
-            end_angle: 155.0,
-            color: detail
-        });
+        <Ring
+            session={State_results_view.results.session}
+            props={{
+                center: MoodPoint(cx, cy + radius * 0.06),
+                inner_radius: radius * 0.4 - stroke * 0.5,
+                outer_radius: radius * 0.4 + stroke * 0.5,
+                start_angle: 25.0,
+                end_angle: 155.0,
+                color: detail
+            }}
+        />;
     } else {
-        NativeShape.Ring(State_results_view.results.session, {
-            center: MoodPoint(cx, cy + radius * 0.12),
-            inner_radius: 0.0,
-            outer_radius: radius * 0.5,
-            start_angle: 0.0,
-            end_angle: 180.0,
-            color: detail
-        });
-        NativeShape.Circle(State_results_view.results.session, {
-            center: MoodPoint(cx, cy + radius * 0.5),
-            radius: radius * 0.16,
-            fill: faded
-                ? Alpha({ r: 236n, g: 108n, b: 128n, a: 255n }, 0.45)
-                : { r: 236n, g: 108n, b: 128n, a: 255n }
-        });
+        <Ring
+            session={State_results_view.results.session}
+            props={{
+                center: MoodPoint(cx, cy + radius * 0.12),
+                inner_radius: 0.0,
+                outer_radius: radius * 0.5,
+                start_angle: 0.0,
+                end_angle: 180.0,
+                color: detail
+            }}
+        />;
+        <Circle
+            session={State_results_view.results.session}
+            props={{
+                center: MoodPoint(cx, cy + radius * 0.5),
+                radius: radius * 0.16,
+                fill: faded
+                    ? Alpha({ r: 236n, g: 108n, b: 128n, a: 255n }, 0.45)
+                    : { r: 236n, g: 108n, b: 128n, a: 255n }
+            }}
+        />;
     }
 }
 
@@ -341,20 +372,26 @@ export function Chart(x: s32, y: s32, width: s32, best: s32): void {
     Card(x, y, width, ChartHeight());
     if (State_results_view.results.round_count <= 1n) {
         let glow: Vector2 = { x: float32(x + width / 2n), y: float32(y + Scale(91n)) };
-        NativeShape.Circle(State_results_view.results.session, {
-            center: glow,
-            radius: float32(Scale(62n)),
-            fill: Alpha(accent, 0.18),
-            edge: Alpha(State_results_view.results.surface_color, 0.0),
-            has_edge: true
-        });
-        NativeShape.Ring(State_results_view.results.session, {
-            center: glow,
-            inner_radius: float32(Scale(46n)),
-            outer_radius: float32(Scale(48n)),
-            end_angle: 360.0,
-            color: Alpha(accent, 0.7)
-        });
+        <Circle
+            session={State_results_view.results.session}
+            props={{
+                center: glow,
+                radius: float32(Scale(62n)),
+                fill: Alpha(accent, 0.18),
+                edge: Alpha(State_results_view.results.surface_color, 0.0),
+                has_edge: true
+            }}
+        />;
+        <Ring
+            session={State_results_view.results.session}
+            props={{
+                center: glow,
+                inner_radius: float32(Scale(46n)),
+                outer_radius: float32(Scale(48n)),
+                end_angle: 360.0,
+                color: Alpha(accent, 0.7)
+            }}
+        />;
     }
     Label(
         Locale("round_times_title"),
@@ -436,11 +473,14 @@ export function Chart(x: s32, y: s32, width: s32, best: s32): void {
                 }}
             />;
         }
-        NativeShape.Circle(State_results_view.results.session, {
-            center: point,
-            radius: float32(Scale(5n)),
-            fill: State_results_view.results.text_color
-        });
+        <Circle
+            session={State_results_view.results.session}
+            props={{
+                center: point,
+                radius: float32(Scale(5n)),
+                fill: State_results_view.results.text_color
+            }}
+        />;
     }
     for (let index = s32(0n); index < State_results_view.results.round_count; index += s32(1)) {
         if (index % step === 0n || index === State_results_view.results.round_count - 1n) {
@@ -602,16 +642,22 @@ export function Status(x: s32, y: s32, width: s32): void {
         }}
     />;
     let center: Vector2 = { x: float32(x + Scale(29n)), y: float32(y + Scale(25n)) };
-    NativeShape.Circle(State_results_view.results.session, {
-        center: center,
-        radius: float32(Scale(12n)),
-        fill: Alpha(icon, 0.25)
-    });
-    NativeShape.Circle(State_results_view.results.session, {
-        center: center,
-        radius: float32(Scale(5n)),
-        fill: icon
-    });
+    <Circle
+        session={State_results_view.results.session}
+        props={{
+            center: center,
+            radius: float32(Scale(12n)),
+            fill: Alpha(icon, 0.25)
+        }}
+    />;
+    <Circle
+        session={State_results_view.results.session}
+        props={{
+            center: center,
+            radius: float32(Scale(5n)),
+            fill: icon
+        }}
+    />;
     Label(
         status,
         x + Scale(52n),
@@ -631,16 +677,22 @@ export function HabitOffer(x: s32, y: s32, width: s32): void {
         let icon: Color = { r: 108n, g: 199n, b: 145n, a: 255n };
         Card(x, y, width, Scale(50n));
         let center: Vector2 = { x: float32(x + Scale(29n)), y: float32(y + Scale(25n)) };
-        NativeShape.Circle(State_results_view.results.session, {
-            center: center,
-            radius: float32(Scale(12n)),
-            fill: Alpha(icon, 0.25)
-        });
-        NativeShape.Circle(State_results_view.results.session, {
-            center: center,
-            radius: float32(Scale(5n)),
-            fill: icon
-        });
+        <Circle
+            session={State_results_view.results.session}
+            props={{
+                center: center,
+                radius: float32(Scale(12n)),
+                fill: Alpha(icon, 0.25)
+            }}
+        />;
+        <Circle
+            session={State_results_view.results.session}
+            props={{
+                center: center,
+                radius: float32(Scale(5n)),
+                fill: icon
+            }}
+        />;
         Label(
             added,
             x + Scale(52n),
@@ -709,6 +761,51 @@ export function HabitOffer(x: s32, y: s32, width: s32): void {
         })
     ) {
         State_results_view.results.action = PRACTICE_RESULTS_ADD_HABIT;
+    }
+}
+
+function Content(x: s32, width: s32, top: s32, best: s32, average: s32): void {
+    let results = State_results_view.results;
+    let y = top + Scale(20n);
+    <Circle
+        session={results.session}
+        props={{
+            center: { x: float32(results.center_x), y: float32(y + Scale(20n)) },
+            radius: float32(Scale(170n)),
+            fill: Alpha(Accent(), 0.17),
+            edge: Alpha(results.canvas_color, 0.0),
+            has_edge: true
+        }}
+    />;
+    Label(Locale("results_title"), x, y, width, Scale(25n), Scale(14n), TextAlign.TextAlignStart);
+    Label(results.name, x, y + Scale(30n), width, Scale(50n),
+        FitFont(results.name, width, Scale(34n), Scale(20n)), TextAlign.TextAlignStart);
+    y = y + Scale(86n + 14n);
+    let whm = results.activity === s32(ExerciseType.EXERCISE_WIM_HOF);
+    if (whm) {
+        Metrics(x, y, width, best, average);
+        y = y + Scale(78n + 14n);
+        Chart(x, y, width, best);
+        y = y + ChartHeight() + Scale(14n);
+    } else {
+        OtherSummary(x, y, width);
+        y = y + Scale(50n + OtherCount() * 38n + 14n);
+    }
+    if (!results.temporary) {
+        Status(x, y, width);
+        y = y + Scale(50n + 14n);
+    }
+    let offer_height = HabitOfferHeight();
+    if (offer_height > 0n) {
+        HabitOffer(x, y, width);
+        y = y + offer_height + Scale(14n);
+    }
+    if (!results.temporary) {
+        MoodPicker(x, y, width);
+        y = y + Scale(MOOD_CARD_HEIGHT + 14n);
+    }
+    if (whm && results.round_count > 1n) {
+        RoundList(x, y, width);
     }
 }
 

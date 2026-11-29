@@ -25,7 +25,6 @@ sync_habits_for_activity :: (app: *InnerBreeze, activity: s32) #foreign c3;
 #import, file "../../core/types.zi";
 #import, file "../../app/app_types.zi";
 #import, file "../../app/session_screen.zi";
-Layout :: #import "kryon/layout";
 Text :: #import "kryon/text";
 #import "geometry"
 #import "css/Css"
@@ -417,12 +416,4 @@ pattern_circle_max_radius :: () -> s32 {
         max_r = AppScale(104)
     }
     return max_r
-}
-
-patterns :: (app: *InnerBreeze) {
-    root: Layout.Props
-    root.key = Layout.KeyHash("patterns/root")
-    unused Layout.Screen(CurrentApp().ui.session, root)
-    patterns_draw_screen(app, app.ui.view_width / 2, app.ui.view_height / 2)
-    End(CurrentApp().ui.session)
 }

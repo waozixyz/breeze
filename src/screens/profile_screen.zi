@@ -15,7 +15,6 @@ Box :: #import "kryon/box";
 Button :: #import "kryon/button";
 Dropdown :: #import "kryon/dropdown";
 Image :: #import "kryon/image";
-Layout :: #import "kryon/layout";
 Scroll :: #import "kryon/scroll";
 Shape :: #import "kryon/shape";
 Text :: #import "kryon/text";
@@ -265,16 +264,6 @@ profile_draw_data :: (app: *InnerBreeze, x: s32, w: s32, y: *s32) {
 
 profile_screen_handle_platform_import :: (app: *InnerBreeze) {
     settings_data_handle_import(app)
-}
-
-
-
-profile :: (app: *InnerBreeze) {
-    root: Layout.Props
-    root.key = Layout.KeyHash("profile/root")
-    unused Layout.Screen(app.ui.session, root)
-    unused profile_screen_draw(app)
-    unused End(app.ui.session)
 }
 
 #program_export

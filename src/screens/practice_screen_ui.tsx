@@ -20,6 +20,8 @@ import { CurrentTheme } from "kryon/theme";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
 import { Image } from "kryon/tsx/image";
+import { Group } from "kryon/tsx/group";
+import { TreeRootBounds } from "kryon/tree";
 import { TitleBar } from "kryon/tsx/title_bar";
 import { LocaleText } from "locale";
 import { manual_screen_draw } from "manual_dispatch";
@@ -39,6 +41,7 @@ import {
     practice_home_box_frame,
     practice_home_inside,
     practice_home_painting_height,
+    practice_screen_draw_home_hero,
     practice_screen_leave_config,
     practice_screen_subscreen_integrated
 } from "practice_screen";
@@ -315,4 +318,16 @@ export function practice_screen_draw_modal(app: NativeRef<InnerBreeze>): void {
             practice.draw_config(app);
         }
     }
+}
+
+export function PracticeHomeScreen(app: NativeRef<InnerBreeze>): void {
+    let bounds = TreeRootBounds(app.ui.session);
+    Group({
+        session: app.ui.session,
+        props: {
+            key: NativeLayout.KeyHash("start/root"),
+            bounds: { x: 0.0, y: 0.0, width: bounds.width, height: bounds.height }
+        },
+        children: (): void => { practice_screen_draw_home_hero(app); }
+    });
 }

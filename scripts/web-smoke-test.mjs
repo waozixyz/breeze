@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 
 import { createServer } from 'node:http';
-import { createReadStream, mkdirSync, mkdtempSync, rmSync, existsSync, accessSync, constants, readFileSync, writeFileSync } from 'node:fs';
-import { join, normalize, resolve, sep } from 'node:path';
+import { appendFileSync, createReadStream, mkdirSync, mkdtempSync, rmSync, existsSync, accessSync, constants, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, normalize, resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { inflateSync } from 'node:zlib';
 import { verifyAppearanceCanvas, verifySunSalutationCanvas } from './web-sun-salutation-test.mjs';
-import { verifyCanvasTextResolution } from './web-canvas-text-test.mjs';
+import { canvasTextInstrumentation, verifyCanvasTextResolution } from './web-canvas-text-test.mjs';
+import { canvasContextFinder, canvasPixelReader } from './web-gpu-pixels.mjs';
 import { waitForFirefoxBidi } from './firefox-startup.mjs';
 import { musicAudioInstrumentation, verifyMusicAcrossTabs } from './web-music-test.mjs';
 import { connectProtocol, fetchWithDeadline, withDeadline, validateChromiumSocketPath } from './web-smoke-protocol.mjs';
@@ -43,6 +44,8 @@ mkdirSync(profileRoot, { recursive: true });
 const userDataDir = mkdtempSync(join(profileRoot, 'profile-'));
 let smokeSignal;
 const browserEnvironment = { ...process.env };
+if (process.env.WEB_SMOKE_REQUIRE_HARDWARE_GPU === '1')
+  delete browserEnvironment.LIBGL_ALWAYS_SOFTWARE;
 delete browserEnvironment.DISPLAY;
 delete browserEnvironment.WAYLAND_DISPLAY;
 delete browserEnvironment.XAUTHORITY;
@@ -150,7 +153,7 @@ const server = createServer(async (req, res) => {
   const practiceFixture = url.pathname.replace('/__test_practice_content__/', '');
   if (url.pathname.startsWith('/__test_practice_content__/') &&
       ['whm.zx', 'meditation.zx', 'sunsalutation.zx', 'sunsalutation.es.zx', 'sunsalutation.es.male.zx',
-       'patterns.zx', 'taichi.zx', 'taichi.en.zx', 'taichi.es.zx'].includes(practiceFixture)) {
+       'patterns.zx', 'taichi.zx', 'taichi.en.zx'].includes(practiceFixture)) {
     const fixture = new URL('../build/practice-content/' + practiceFixture, import.meta.url);
     if (!existsSync(fixture)) {
       res.writeHead(404);
@@ -394,7 +397,8 @@ async function waitForHealthyPage(client) {
         const M = globalThis.Module;
         const asyncifyState = M && M.Asyncify && typeof M.Asyncify.state === 'number' ? M.Asyncify.state : 0;
         if (renderer === 'canvas') {
-          const ctx = canvas.getContext('2d');
+          // Observe the context kept by the renderer, never initialize it.
+          const ctx = M?.__inbeRuntimeReady ? ${canvasContextFinder}(canvas) : null;
           const width = canvas.width || canvas.clientWidth;
           const height = canvas.height || canvas.clientHeight;
           return {
@@ -489,7 +493,7 @@ async function waitForHealthyBidiPage(client, context) {
         const M = globalThis.Module;
         const asyncifyState = M && M.Asyncify && typeof M.Asyncify.state === 'number' ? M.Asyncify.state : 0;
         if (${JSON.stringify(renderer)} === 'canvas') {
-          const ctx = canvas.getContext('2d');
+          const ctx = M?.__inbeRuntimeReady ? ${canvasContextFinder}(canvas) : null;
           const width = canvas.width || canvas.clientWidth;
           const height = canvas.height || canvas.clientHeight;
           return {
@@ -546,7 +550,7 @@ function writeFirefoxPrefs() {
     'user_pref("browser.warnOnQuit", false);',
     'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
     'user_pref("dom.webgpu.enabled", false);',
-    'user_pref("gfx.webrender.software", true);',
+    `user_pref("gfx.webrender.software", ${process.env.WEB_SMOKE_REQUIRE_HARDWARE_GPU !== '1'});`,
     'user_pref("media.autoplay.default", 0);',
     // Silence the test profile's output while keeping media playback active.
     'user_pref("media.volume_scale", "0.0");',
@@ -715,21 +719,7 @@ async function verifyAppSettingsReloadPersistence(client) {
 async function verifyBrowserStartupScale(client, url) {
   const desktop = { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false };
   const desktopAgent = await pageJson(client, 'navigator.userAgent');
-  await client.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
-    window.startupPaintScales = new Map();
-    const contexts = [CanvasRenderingContext2D];
-    if (typeof OffscreenCanvasRenderingContext2D !== 'undefined')
-      contexts.push(OffscreenCanvasRenderingContext2D);
-    for (const { prototype } of contexts) {
-      const fillText = prototype.fillText;
-      prototype.fillText = function(text, ...args) {
-        const canvas = window.Module?.canvas;
-        if (canvas && this.canvas.width === canvas.width && this.canvas.height === canvas.height)
-          window.startupPaintScales.set(text, this.getTransform().a / devicePixelRatio);
-        return fillText.call(this, text, ...args);
-      };
-    }
-  })()` });
+  await client.send('Page.addScriptToEvaluateOnNewDocument', { source: canvasTextInstrumentation });
 
   let launch = 0;
   async function check(metrics, expected) {
@@ -743,7 +733,8 @@ async function verifyBrowserStartupScale(client, url) {
       const rect = canvas.getBoundingClientRect();
       return { width: rect.width, height: rect.height, ratio: devicePixelRatio,
         backingWidth: canvas.width, backingHeight: canvas.height,
-        scales: [...window.startupPaintScales.values()] };
+        scales: [...new Map(window.__inbeTextProbe.draws.map(draw =>
+          [draw.text, draw.scale / devicePixelRatio])).values()] };
     })()`);
     const { width, height, deviceScaleFactor } = metrics;
     const atExpectedScale = state.scales.filter(scale => Math.abs(scale - expected) < 0.01);
@@ -990,7 +981,10 @@ async function waitAnimationFrames(client, frameCount = 3) {
       else requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
-    setTimeout(() => resolve({ ok: false, reason: 'timeout', frames }), 5000);
+    setTimeout(() => resolve({ ok: false, reason: 'timeout', frames,
+      visibility: document.visibilityState, route: location.hash,
+      asyncify: Module.Asyncify?.state, busy: !!Module.Asyncify?.currData
+    }), 5000);
   })))()`, true);
   if (!result?.ok)
     throw new Error(`animation frames stalled: ${JSON.stringify(result)}`);
@@ -1666,13 +1660,8 @@ function renderLiveExpression(rendererKind) {
   if (canvas.clientWidth === 0 || canvas.clientHeight === 0)
     return { ok: false, reason: 'canvas has zero display size' };
   const renderer = ${JSON.stringify(rendererKind)};
-  let ctx = null;
-  if (renderer === 'canvas') {
-    ctx = canvas.getContext('2d');
-    if (!ctx)
-      return { ok: false, reason: 'no Canvas2D context' };
-  } else {
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+  {
+    const gl = ${canvasContextFinder}(canvas);
     if (!gl)
       return { ok: false, reason: 'no WebGL context' };
     if (!gl.getParameter(gl.VERSION))
@@ -1695,13 +1684,13 @@ function renderLiveExpression(rendererKind) {
   if (renderer === 'canvas') {
     const w = Math.max(1, Math.min(64, canvas.width || canvas.clientWidth || 1));
     const h = Math.max(1, Math.min(64, canvas.height || canvas.clientHeight || 1));
-    const data = ctx.getImageData(0, 0, w, h).data;
+    const data = ${canvasPixelReader}(canvas, 0, 0, w, h);
     let nonzero = 0;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i] || data[i + 1] || data[i + 2] || data[i + 3]) nonzero++;
     }
     if (!nonzero)
-      return { ok: false, reason: 'Canvas2D pixels are blank' };
+      return { ok: false, reason: 'WebGL2 presentation pixels are blank' };
     return { ok: true, renderer, frames, nonzero };
   }
   return { ok: true, renderer, frames };
@@ -1734,10 +1723,11 @@ async function verifyRenderingLiveBidi(client, context) {
 async function installPracticeContentFixtures(client) {
   await pageJson(client, `(async () => {
     FS.mkdirTree('/home/inbe/packages');
-    // Sun Salutation's spoken cues are their own narration packs, like Tai Chi's;
-    // the Spanish run plays both voices without downloading them.
+    // Sun Salutation's Spanish run plays both published voices. The Tai Chi
+    // chooser uses its published English pack; incomplete narration is excluded
+    // from the content catalog and must not become a required fixture.
     for (const name of ['whm', 'meditation', 'sunsalutation', 'sunsalutation.es', 'sunsalutation.es.male',
-                        'patterns', 'taichi', 'taichi.en', 'taichi.es']) {
+                        'patterns', 'taichi', 'taichi.en']) {
       const response = await fetch('/__test_practice_content__/' + name + '.zx');
       if (!response.ok) throw new Error('Missing practice fixture: ' + name);
       FS.writeFile('/home/inbe/packages/practice-' + name + '.zx', new Uint8Array(await response.arrayBuffer()));
@@ -1826,6 +1816,54 @@ async function sunSalutationChecks(client, browser) {
   await verifySunSalutationCanvas(driver);
 }
 
+async function traceChromeMusicChecks(client) {
+  const output = process.env.WEB_SMOKE_MUSIC_TRACE;
+  if (!output) return musicChecks(client);
+  await client.send('Tracing.start', {
+    transferMode: 'ReturnAsStream',
+    traceConfig: {
+      recordMode: 'recordContinuously',
+      includedCategories: ['devtools.timeline', 'toplevel', 'blink', 'cc', 'gpu',
+        'renderer.scheduler', 'v8', 'disabled-by-default-v8.wasm']
+    }
+  });
+  let failed = false;
+  try {
+    await musicChecks(client);
+  } catch (error) {
+    failed = true;
+    throw error;
+  } finally {
+    try {
+      await client.send('Tracing.end');
+      const deadline = Date.now() + 10000;
+      let complete;
+      do {
+        complete = client.events.find(event => event.method === 'Tracing.tracingComplete');
+        if (complete) break;
+        await delay(50);
+      } while (Date.now() < deadline);
+      if (!complete?.params.stream) throw new Error('Chrome did not finish its music trace');
+      mkdirSync(dirname(output), { recursive: true });
+      writeFileSync(output, '');
+      const handle = complete.params.stream;
+      try {
+        for (;;) {
+          const chunk = await client.send('IO.read', { handle, size: 1024 * 1024 });
+          appendFileSync(output, chunk.base64Encoded ? Buffer.from(chunk.data, 'base64') : chunk.data);
+          if (chunk.eof) break;
+        }
+      } finally {
+        await client.send('IO.close', { handle });
+      }
+      console.log(`Chrome music timeline written: ${output}`);
+    } catch (error) {
+      console.error(`Chrome music timeline failed: ${error.stack || error.message}`);
+      if (!failed) throw error;
+    }
+  }
+}
+
 async function musicChecks(client) {
   try {
     await verifyMusicAcrossTabs({
@@ -1852,7 +1890,7 @@ async function musicChecks(client) {
     const screenshot = await client.send('Page.captureScreenshot', { format: 'png', fromSurface: true });
     writeFileSync('build/music-browser-failure.png', Buffer.from(screenshot.data, 'base64'));
     const recent = client.events.map(eventText).filter(text => /AUDIO|music|decode/i.test(text)).slice(-8);
-    throw new Error(`${error.message}; audio logs: ${recent.join(' | ')}`);
+    throw new Error(`${error.stack || error.message}; audio logs: ${recent.join(' | ')}`);
   }
 }
 
@@ -1946,6 +1984,11 @@ try {
     await client.send('session.subscribe', { events: ['log.entryAdded'] });
     const created = await client.send('browsingContext.create', { type: 'tab' });
     const context = created.context;
+    await client.send('script.addPreloadScript', {
+      functionDeclaration: `() => { ${canvasTextInstrumentation}; }`,
+      contexts: [context]
+    });
+    await client.send('browsingContext.activate', { context });
     await client.send('browsingContext.navigate', {
       context,
       url: `http://127.0.0.1:${port}/index.html`,
@@ -1953,6 +1996,24 @@ try {
     });
     await waitForHealthyBidiPage(client, context);
     await verifyRenderingLiveBidi(client, context);
+    if (process.env.WEB_SMOKE_REQUIRE_HARDWARE_GPU === '1') {
+      const result = await client.send('script.evaluate', {
+        target: { context }, awaitPromise: false, resultOwnership: 'none',
+        expression: `JSON.stringify((() => {
+          const gl = Module.canvas.getContext('webgl2');
+          if (!gl) throw new Error('The app has no WebGL2 context');
+          const debug = gl.getExtension('WEBGL_debug_renderer_info');
+          return {
+            renderer: gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+            vendor: gl.getParameter(debug ? debug.UNMASKED_VENDOR_WEBGL : gl.VENDOR)
+          };
+        })())`
+      });
+      const gpu = bidiJsonResult(result, 'hardware GPU verification');
+      if (!gpu.renderer || /swiftshader|llvmpipe|softpipe|software/i.test(gpu.renderer))
+        throw new Error(`Hardware WebGL is unavailable: ${JSON.stringify(gpu)}`);
+      console.log(`web smoke: hardware GPU verified: ${gpu.vendor}; ${gpu.renderer}`);
+    }
     await verifyAppSettingsImmediateBidi(client, context);
     await verifySyncKeyImportBidi(client, context);
     const pageClient = firefoxPageClient(client, context);
@@ -1984,6 +2045,7 @@ try {
       // Emulate WebGL only; emulating 2D GPU composition as well makes
       // canvas-to-canvas copies dominate animation on headless runners.
       '--use-angle=swiftshader-webgl',
+      ...(process.env.WEB_SMOKE_CHROMIUM_ARGS || '').split(/\s+/).filter(Boolean),
       ...browserArgs,
       'about:blank'
     ];
@@ -2009,6 +2071,15 @@ try {
     const browserTarget = await jsonRequest(`${devtools}/json/version`);
     const browserClient = await connect(browserTarget.webSocketDebuggerUrl);
     try {
+      if (process.env.WEB_SMOKE_REQUIRE_HARDWARE_GPU === '1') {
+        const { gpu } = await browserClient.send('SystemInfo.getInfo');
+        const devices = gpu.devices.map(device => device.deviceString).join('; ');
+        if (!devices || /swiftshader|llvmpipe|softpipe|software/i.test(devices) ||
+            gpu.featureStatus.webgl !== 'enabled' || gpu.featureStatus.gpu_compositing !== 'enabled') {
+          throw new Error(`Hardware WebGL and compositing are unavailable: ${JSON.stringify(gpu)}`);
+        }
+        console.log(`web smoke: hardware GPU verified: ${devices}`);
+      }
       // The saved zoom belongs to a disposable context with its own IndexedDB.
       const { browserContextId } = await browserClient.send('Target.createBrowserContext', { disposeOnDetach: true });
       const { targetId } = await browserClient.send('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -2018,6 +2089,7 @@ try {
       client = await connect(target.webSocketDebuggerUrl);
       await client.send('Runtime.enable');
       await client.send('Page.enable');
+      await client.send('Page.bringToFront');
       await verifyBrowserStartupScale(client, url);
     } finally {
       browserClient.close();
@@ -2031,7 +2103,9 @@ try {
     await client.send('Runtime.enable');
     await client.send('Log.enable');
     await client.send('Page.enable');
+    await client.send('Page.bringToFront');
     await client.send('Page.addScriptToEvaluateOnNewDocument', { source: musicAudioInstrumentation });
+    await client.send('Page.addScriptToEvaluateOnNewDocument', { source: canvasTextInstrumentation });
     if (process.env.WEB_SMOKE_NO_WEBGL === '1') {
       await client.send('Page.addScriptToEvaluateOnNewDocument', { source: `
         for (const prototype of [HTMLCanvasElement.prototype, OffscreenCanvas.prototype]) {
@@ -2049,7 +2123,7 @@ try {
       });
     await client.send('Page.navigate', { url });
     await waitForHealthyPage(client);
-    await musicChecks(client);
+    await traceChromeMusicChecks(client);
     if (process.env.WEB_SMOKE_CPU_THROTTLE)
       await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await verifyRenderingLive(client);

@@ -1,6 +1,5 @@
 #import, file "../platform/host_clock.zi";
 #import "geometry"
-Layout :: #import "kryon/layout";
 #import "kryon/tree"
 #import "vec"
 #import, file "../apps/module_host.zi";
@@ -504,12 +503,4 @@ draw_elist_screen :: (app: *InnerBreeze) {
         return
     }
     elist_accept_message(app, message)
-}
-
-elist :: (app: *InnerBreeze) {
-    root: Layout.Props
-    root.key = Layout.KeyHash("elist/root")
-    unused Layout.Screen(app.ui.session, root)
-    draw_elist_screen(app)
-    End(app.ui.session)
 }

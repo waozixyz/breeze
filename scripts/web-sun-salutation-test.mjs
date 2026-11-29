@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { canvasPixelReader } from './web-gpu-pixels.mjs';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const inventory = readFileSync(new URL('../src/practices/sun_salutation/sun_salutation_inventory.zi', import.meta.url), 'utf8');
@@ -9,6 +10,7 @@ const frameSources = [...inventory.matchAll(/sun_salutation_frame_sources_\d+:[^
 const frameTable = readFileSync(new URL('../src/practices/sun_salutation/sun_salutation_frames.zi', import.meta.url), 'utf8');
 const moveFrames = Number(frameTable.match(/SUN_SALUTATION_MOVE_FRAMES :: (\d+)/)[1]);
 const characterFrames = 1 + 11 * moveFrames;
+const zxRevision = JSON.parse(readFileSync(new URL('../apps/versions.json', import.meta.url), 'utf8')).zx_revision;
 
 const stateExpression = `(() => {
   const canvas = Module.canvas;
@@ -22,10 +24,9 @@ const stateExpression = `(() => {
     paused: Module._app_web_test_sun_salutation_paused(),
     screen: Module._app_web_test_screen()
   };
-  const context = canvas.getContext('2d');
   const top = Math.floor(canvas.height * 0.25);
   const height = Math.max(1, canvas.height - top - 90);
-  const pixels = context.getImageData(0, top, canvas.width, height).data;
+  const pixels = ${canvasPixelReader}(canvas, 0, top, canvas.width, height);
   let painted = 0;
   let hash = 2166136261;
   for (let offset = 0; offset < pixels.length; offset += 4) {
@@ -99,9 +100,9 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
     const bundle = new Uint8Array(await response.arrayBuffer());
     const view = new DataView(bundle.buffer);
     const wide = offset => Number(view.getBigUint64(offset, true));
-    // A ZX 28 executable: "ZX", two zero bytes and the version, a 64-byte
+    // The host's pinned ZX executable: "ZX", two zero bytes and the version, a 64-byte
     // header, then 32-byte section records; section kind 3 holds the assets.
-    if (view.getUint32(0, true) !== 0x0000585a || view.getUint32(4, true) !== 28)
+    if (view.getUint32(0, true) !== 0x0000585a || view.getUint32(4, true) !== ${zxRevision})
       throw new Error('Unsupported Practices package');
     const sections = view.getUint32(32, true);
     if (view.getUint32(8, true) !== 64 || view.getUint32(12, true) !== 32 ||
@@ -221,7 +222,16 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
       active: false, last: 0, gaps: [], decodes: [], readbacks: 0, uploads: 0,
       meshSources: new WeakMap(), meshTransfers: 0, meshPixels: 0, meshStacks: [],
       meshResizes: 0, meshFullCopies: 0, meshRetainedCrops: 0, meshInvalidCrops: 0,
-      meshDraws: 0, meshVertices: 0, meshIndices: 0, meshBuffers: 0, meshBytes: 0, meshUploads: 0
+      meshDraws: 0, meshVertices: 0, meshIndices: 0, meshBuffers: 0, meshBytes: 0, meshUploads: 0,
+      gpuFigureCanvases: new WeakSet(), gpuFigureDraws: 0, gpuFigureTransfers: 0,
+      skinPaletteUploads: 0
+    };
+    probe.glyphCanvases = new WeakSet();
+    probe.frame = 0;
+    probe.drawnFrame = -1;
+    const requestFrame = window.requestAnimationFrame;
+    window.requestAnimationFrame = function(callback) {
+      return requestFrame.call(this, timestamp => { probe.frame++; callback(timestamp); });
     };
     // Resizing a WebGL canvas reallocates its backing surface. Count writes,
     // even unchanged dimensions, to catch per-frame allocation regressions.
@@ -232,36 +242,73 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
         Object.defineProperty(prototype, dimension, {
           ...descriptor,
           set(value) {
-            if (probe.active && probe.meshSources.get(this)) probe.meshResizes++;
+            if (probe.active && (probe.meshSources.get(this) ||
+                probe.gpuFigureCanvases.has(this))) probe.meshResizes++;
             descriptor.set.call(this, value);
           }
         });
       }
     }
-    for (const method of ['drawArrays', 'drawElements', 'bufferData', 'texImage2D']) {
-      const original = WebGLRenderingContext.prototype[method];
-      WebGLRenderingContext.prototype[method] = function(...args) {
-        if (probe.active) {
-          if (method === 'drawArrays' || method === 'drawElements') {
-            probe.meshDraws++;
-            if (method === 'drawElements') probe.meshIndices += args[1];
+    for (const prototype of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+      for (const method of ['drawArrays', 'drawElements', 'bufferData', 'texImage2D',
+        'texSubImage2D', 'readPixels']) {
+        if (!Object.hasOwn(prototype, method)) continue;
+        const original = prototype[method];
+        prototype[method] = function(...args) {
+          if (probe.active) {
+            if (method === 'drawArrays' || method === 'drawElements') {
+              probe.meshDraws++;
+              if (this.canvas !== Module.canvas) {
+                probe.gpuFigureCanvases.add(this.canvas);
+                probe.gpuFigureDraws++;
+              }
+              if (this.canvas === Module.canvas && probe.drawnFrame !== probe.frame) {
+                const now = performance.now();
+                if (probe.last) probe.gaps.push(now - probe.last);
+                probe.last = now;
+                probe.drawnFrame = probe.frame;
+              }
+              if (method === 'drawElements') probe.meshIndices += args[1];
+            }
+            if (method === 'bufferData') {
+              probe.meshBuffers++;
+              const source = args[1];
+              const elementBytes = source?.BYTES_PER_ELEMENT || 1;
+              const offset = (args[3] || 0) * elementBytes;
+              const bytes = typeof source === 'number' ? source
+                : args[4] ? args[4] * elementBytes : Math.max(0, (source?.byteLength || 0) - offset);
+              probe.meshBytes += bytes;
+              if (args[0] === 34962) probe.meshVertices += bytes / 20;
+            }
+            const textureUpload = method === 'texImage2D' || method === 'texSubImage2D';
+            if (textureUpload) probe.meshUploads++;
+            // The host snapshots Wasm bytes into independent typed arrays.
+            // Byte pixels are frame copies; float bone palettes are the compact
+            // inputs to GPU skinning and must remain distinct from those copies.
+            if (textureUpload) {
+              const typeIndex = method === 'texImage2D' && args.length === 6 ? 4
+                : method === 'texSubImage2D' && args.length === 7 ? 5 : 7;
+              const typed = args.some(value => ArrayBuffer.isView(value));
+              if ((typed && args[typeIndex] === this.UNSIGNED_BYTE) ||
+                  args.some(value => typeof ImageData !== 'undefined' && value instanceof ImageData))
+                probe.uploads++;
+              if (typed && args[typeIndex] === this.FLOAT) probe.skinPaletteUploads++;
+              if (this.canvas === Module.canvas &&
+                  args.some(value => probe.gpuFigureCanvases.has(value))) probe.gpuFigureTransfers++;
+            }
+            if (method === 'readPixels' && !globalThis.__inbeGpuTestSnapshot) probe.readbacks++;
           }
-          if (method === 'bufferData') {
-            probe.meshBuffers++;
-            probe.meshBytes += args[1].byteLength || 0;
-            if (args[0] === 34962) probe.meshVertices += (args[1].byteLength || 0) / 20;
-          }
-          if (method === 'texImage2D') probe.meshUploads++;
-        }
-        return original.apply(this, args);
-      };
+          return original.apply(this, args);
+        };
+      }
     }
     for (const prototype of [CanvasRenderingContext2D.prototype,
       ...(typeof OffscreenCanvasRenderingContext2D === 'undefined' ? [] :
         [OffscreenCanvasRenderingContext2D.prototype])]) {
-      for (const method of ['drawImage', 'getImageData', 'putImageData']) {
+      for (const method of ['fillText', 'drawImage', 'getImageData', 'putImageData']) {
         const original = prototype[method];
         prototype[method] = function(...args) {
+          if (method === 'fillText') probe.glyphCanvases.add(this.canvas);
           if (probe.active) {
             if (method === 'drawImage' && this.canvas === Module.canvas) {
               const now = performance.now();
@@ -295,7 +342,8 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
                 }
               }
             }
-            if (this.canvas !== Module.canvas && method === 'getImageData') probe.readbacks++;
+            if (this.canvas !== Module.canvas && method === 'getImageData' &&
+                !probe.glyphCanvases.has(this.canvas)) probe.readbacks++;
             if (method === 'putImageData') probe.uploads++;
           }
           return original.apply(this, args);
@@ -494,6 +542,8 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
       meshRetainedCrops: probe.meshRetainedCrops, meshInvalidCrops: probe.meshInvalidCrops,
       meshDraws: probe.meshDraws, meshVertices: probe.meshVertices, meshIndices: probe.meshIndices,
       meshBuffers: probe.meshBuffers, meshBytes: probe.meshBytes, meshUploads: probe.meshUploads,
+      gpuFigureDraws: probe.gpuFigureDraws, gpuFigureTransfers: probe.gpuFigureTransfers,
+      skinPaletteUploads: probe.skinPaletteUploads,
       meshStacks: probe.meshStacks
     };
   })()`);
@@ -513,6 +563,8 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
     throw new Error(`Sun Salutation mesh surfaces were not reused with bounded crops: ${JSON.stringify(performance)}`);
   if (performance.readbacks !== 0 || performance.uploads !== 0)
     throw new Error(`Sun Salutation playback copied textures through CPU pixel buffers: ${JSON.stringify(performance)}`);
+  if (performance.gpuFigureDraws < 60 || performance.gpuFigureTransfers < 60)
+    throw new Error(`Sun Salutation did not animate through GPU scene images: ${JSON.stringify(performance)}`);
   if (output) writeFileSync(join(output, `${browser}-animation-performance.json`), JSON.stringify(performance, null, 2));
   if (output) writeFileSync(join(output, `${browser}-sun-salutation.json`), JSON.stringify({ assets, evidence }, null, 2));
 }
@@ -536,11 +588,11 @@ export async function verifyAppearanceCanvas({ evaluate, click, resize, capture,
     if (bounds.width <= 0 || bounds.height <= 0) throw new Error('Appearance Mode dropdown is missing');
     // The third option extends over the Layout card. Its label and background
     // must visibly replace the pixels beneath it when the dropdown opens.
-    const patch = `Array.from(Module.canvas.getContext('2d').getImageData(
+    const patch = `Array.from(${canvasPixelReader}(Module.canvas,
       ${Math.round(bounds.x + 12)}, ${Math.round(bounds.y + bounds.height * 3.25)},
-      85, ${Math.round(bounds.height * 0.5)}).data)`;
+      85, ${Math.round(bounds.height * 0.5)}))`;
     const before = await evaluate(patch);
-    const light = await evaluate("Array.from(Module.canvas.getContext('2d').getImageData(5, 150, 1, 1).data).slice(0, 3)");
+    const light = await evaluate(`Array.from(${canvasPixelReader}(Module.canvas, 5, 150, 1, 1)).slice(0, 3)`);
     await click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     await delay(300);
     const opened = await evaluate(patch);
@@ -553,7 +605,7 @@ export async function verifyAppearanceCanvas({ evaluate, click, resize, capture,
     await save(`appearance-dropdown-${viewport.width}`);
     await click(bounds.x + bounds.width / 2, bounds.y + bounds.height * 3.5);
     await delay(300);
-    const dark = await evaluate("Array.from(Module.canvas.getContext('2d').getImageData(5, 150, 1, 1).data).slice(0, 3)");
+    const dark = await evaluate(`Array.from(${canvasPixelReader}(Module.canvas, 5, 150, 1, 1)).slice(0, 3)`);
     if (dark.reduce((sum, value) => sum + value, 0) >= light.reduce((sum, value) => sum + value, 0) * 0.6)
       throw new Error(`Appearance dropdown lower option did not enable dark mode: ${JSON.stringify({ light, dark })}`);
     await save(`appearance-dark-${viewport.width}`);

@@ -271,7 +271,7 @@ WEB_SHARED_ICON_SHEETS := platforms language tiles
 # terminal or Plan 9 hosts.
 KRYON_SRCS := $(filter-out $(KRYON_DIR)/src/backend/libdraw_%.c $(KRYON_DIR)/src/backend/termi_%.c \
 	$(KRYON_DIR)/src/platform/plan9/%.c,$(KRYON_SRCS))
-# The web build uses kryon's Canvas2D backend directly, with no WebGL.
+# The web host uses Kryon's GPU page presenter and WebGL2 scene images.
 KRYON_WEB_SRCS := $(KRYON_SRCS)
 KRYON_WEB_SRCS := $(filter-out $(KRYON_DIR)/src/backend/dom_%.c,$(KRYON_WEB_SRCS))
 KRYON_WINDOWS_SRCS := $(filter-out $(KRYON_DIR)/src/file_dialog/file_dialog.c,$(KRYON_SRCS))

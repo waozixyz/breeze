@@ -17,8 +17,7 @@ c :: #system_library "c";
 #import, file "../../core/types.zi";
 #import, file "../../app/app_types.zi";
 #import "geometry"
-Layout :: #import "kryon/layout";
-#import "kryon/tree"
+#import "habit_edit_ui"
 #import "css/Css"
 #import "byte_text_linux"
 #import "bundle_host"
@@ -761,9 +760,5 @@ habit_edit_draw :: (app: *InnerBreeze) {
         app_switch_screen(app, ScreenHabits)
         return
     }
-    root: Layout.Props
-    root.key = Layout.KeyHash("habit_edit/root")
-    unused Layout.Screen(app.ui.session, root)
-    habit_edit_draw_form(app)
-    unused End(app.ui.session)
+    HabitEditScreen(app)
 }

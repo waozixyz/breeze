@@ -1,3 +1,4 @@
+#import "app_route_url_ui"
 c :: #system_library "c";
 #import, file "../habits/habit_types.zi";
 #import, file "app_types.zi";
@@ -51,8 +52,10 @@ app_sync_route_from_url :: (app: *InnerBreeze) {
     routes: [RouteCount]RouterRoute
     FillRoutes(routes[:])
     props: RouterProps = app_router_props(app)
-    result: RouterResult = Router(app.ui.session, props, app.ui.route_router, routes[:],
-        app_route_hash(), app_route_base(), app_route_version())
+    AppRouteFromUrl(app, props, routes[:])
+}
+
+app_apply_url_route :: (app: *InnerBreeze, props: RouterProps, routes: []RouterRoute, result: RouterResult) {
     // An address can name a screen the app does not show now: first-run
     // audio setup once it is done, anything but practices in mini mode, or
     // an app from the node that is not on this device. The address then

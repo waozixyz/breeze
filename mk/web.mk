@@ -6,7 +6,7 @@ $(WEB_GEN_STAMP): $(wildcard ziran.local.toml build/packages/*/ziran.toml) Makef
 	python3 scripts/stage-practice-figure.py
 	sh scripts/run-ziran.sh $(ZIRAN_BIN) build --target=c --project --offline $(PACKAGE_FLAGS) \
 		--module-path $(PRACTICE_FIGURE_DIR) --no-main --root . --target-os web --target-cpu wasm32 \
-		--define PLATFORM_WEB --define __EMSCRIPTEN__ \
+		--define PLATFORM_WEB --define __EMSCRIPTEN__ --define KRYON_WEBGL2 \
 		-o $(WEB_GEN_DIR) $(ZI_SRCS) $(KRYON_DIR)/src/backend/canvas_raster.zi $(KRYON_DIR)/src/backend/canvas_audio.zi $(KRYON_DIR)/src/backend/page_route.zi
 	touch $@
 	find $(WEB_GEN_DIR) -type f \( -name '*.c' -o -name '*.h' \) -exec touch -r $@ {} +
@@ -48,6 +48,7 @@ $(WEB_JS_TARGET): | zi-check
 		$(WEB_SRC) $(GENERATED_WEB_C) $(SQLITE_SRC) $(WEB_BUNDLE_RUNTIME) \
 		$(foreach library,$(WEB_HOST_JS),--js-library $(library)) \
 		$(WEB_LIBOQS_A) \
+		-sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -lGL \
 		-sASYNCIFY -sASYNCIFY_STACK_SIZE=1048576 -fexceptions \
 		-sFORCE_FILESYSTEM=1 -sFETCH=1 -sUSE_ZLIB=1 -lidbfs.js \
 		-sALLOW_MEMORY_GROWTH=1 -sINITIAL_HEAP=16777216 -sSTACK_SIZE=33554432 \
@@ -85,6 +86,7 @@ $(WEB_CANVAS_TARGET): | zi-check
 		$(WEB_SRC) $(GENERATED_WEB_C) $(SQLITE_SRC) $(WEB_BUNDLE_RUNTIME) \
 		$(foreach library,$(WEB_HOST_JS),--js-library $(library)) \
 		$(WEB_LIBOQS_A) \
+		-sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -lGL \
 		-sASYNCIFY -sASYNCIFY_STACK_SIZE=1048576 -fexceptions \
 		-sFORCE_FILESYSTEM=1 -sFETCH=1 -sUSE_ZLIB=1 -lidbfs.js \
 		-sALLOW_MEMORY_GROWTH=1 -sINITIAL_HEAP=16777216 -sSTACK_SIZE=33554432 \

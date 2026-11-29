@@ -1,7 +1,6 @@
 import { Scroll } from "kryon/tsx/scroll";
 import { ResolvedModal } from "kryon/tsx/modal";
 // Authored UI composition; native application state remains in course_view.zi.
-import * as NativeShape from "kryon/shape";
 import * as NativeImage from "kryon/image";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
@@ -23,7 +22,7 @@ import { SemanticKind } from "kryon/semantic";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
 import { Image } from "kryon/tsx/image";
-import { Shape } from "kryon/tsx/shape";
+import { Ring, Shape } from "kryon/tsx/shape";
 import { Text } from "kryon/tsx/text";
 import {
     PRACTICE_COURSE_CLOSE,
@@ -113,14 +112,17 @@ export function LessonCard(
                     radius: 12.0 * unit
                 }}
             />;
-            NativeShape.Ring(State_course_view.course.session, {
-                center: { x: center.x, y: center.y - 5.0 * unit },
-                inner_radius: 5.0 * unit,
-                outer_radius: 7.0 * unit,
-                start_angle: 180.0,
-                end_angle: 360.0,
-                color: { r: 255n, g: 255n, b: 255n, a: 255n }
-            });
+            <Ring
+                session={State_course_view.course.session}
+                props={{
+                    center: { x: center.x, y: center.y - 5.0 * unit },
+                    inner_radius: 5.0 * unit,
+                    outer_radius: 7.0 * unit,
+                    start_angle: 180.0,
+                    end_angle: 360.0,
+                    color: { r: 255n, g: 255n, b: 255n, a: 255n }
+                }}
+            />;
             <Box
                 session={State_course_view.course.session}
                 props={{

@@ -17,7 +17,7 @@
 #import, file "tai_chi/tai_chi_view.zi";
 #import, file "tai_chi/tai_chi_math.zi";
 Image :: #import "kryon/image";
-#if OS == .LINUX || OS == .ANDROID {
+#if OS == .LINUX || OS == .ANDROID || (OS == .WEB && #defined(KRYON_WEBGL2)) {
     SceneGpu :: #import "kryon/scene_gpu";
 }
 #if #defined(ANDROID_BUILD) {
@@ -122,6 +122,9 @@ PracticeFigurePrepare :: (session: Session, solved: *TaiChiSolved, rig: *TaiChiR
     #if OS == .LINUX || OS == .ANDROID {
         resident = SceneGpu.SceneGpuImageAvailable()
     }
+    #if OS == .WEB && #defined(KRYON_WEBGL2) {
+        resident = true
+    }
     if slot.resident != resident {
         PracticeFigureCancelTexture(slot)
         BitmapImageRelease(slot.session, slot.texture)
@@ -157,7 +160,7 @@ PracticeFigurePrepare :: (session: Session, solved: *TaiChiSolved, rig: *TaiChiR
                 gpu_frames := stage.gpu.resources.frames
             }
             rendered: bool
-            #if OS == .LINUX || OS == .ANDROID {
+            #if OS == .LINUX || OS == .ANDROID || (OS == .WEB && #defined(KRYON_WEBGL2)) {
                 if resident {
                     tone := SceneGpu.SceneGpuImageTone.{scale_percent = .{100, 100, 100, 100}}
                     if placement.translucent {

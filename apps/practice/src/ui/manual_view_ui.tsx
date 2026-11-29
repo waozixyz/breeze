@@ -15,6 +15,7 @@ import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
 import { Image } from "kryon/tsx/image";
 import { Progress } from "kryon/tsx/progress";
+import { Ring } from "kryon/tsx/shape";
 import { DiscreteSlider } from "kryon/tsx/slider";
 import { Text } from "kryon/tsx/text";
 import { TitleBar } from "kryon/tsx/title_bar";
@@ -45,7 +46,6 @@ import {
     SunVisualHeight,
     Title,
     WhmBodyKey,
-    WhmCircle,
     WhmHint,
     WhmSafety,
     WhmTitleKey,
@@ -53,6 +53,26 @@ import {
 } from "manual_view";
 import { PRACTICE_MANUAL_CLOSE, PRACTICE_MANUAL_START } from "practice_types";
 import { ExerciseType } from "exercise_types";
+
+function WhmCircle(center_x: s32, center_y: s32, radius: s32, label: string): void {
+    let manual = State_manual_view.manual;
+    Disc(center_x, center_y, radius + Scale(18n), Alpha(manual.guide_foreground, 0.20));
+    Disc(center_x, center_y, radius, manual.guide_background);
+    <Ring
+        session={manual.session}
+        props={{
+            center: { x: float32(center_x), y: float32(center_y) },
+            inner_radius: float32(radius - Scale(2n)),
+            outer_radius: float32(radius),
+            end_angle: 360.0,
+            color: manual.guide_foreground
+        }}
+    />;
+    if (label.count > 0n) {
+        Label(label, Bounds(center_x - radius, center_y - radius, radius * 2n, radius * 2n),
+            manual.font, true);
+    }
+}
 
 export function Paragraph(
     text: string,

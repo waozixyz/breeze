@@ -16,7 +16,6 @@ Image :: #import "kryon/image";
 Layout :: #import "kryon/layout";
 Progress :: #import "kryon/progress";
 Scroll :: #import "kryon/scroll";
-Shape :: #import "kryon/shape";
 Slider :: #import "kryon/slider";
 Text :: #import "kryon/text";
 TitleBar :: #import "kryon/title_bar";
@@ -273,20 +272,6 @@ WhmPageHeight :: (width: s32) -> s32 {
         height += WhmHintHeight(Locale(WhmHintKey(page)), width)
     }
     return height
-}
-
-// The breath, or the held breath with its time, in a soft ring.
-WhmCircle :: (center_x: s32, center_y: s32, radius: s32, label: string) {
-    Disc(center_x, center_y, radius + Scale(18), Alpha(manual.guide_foreground, 0.20))
-    Disc(center_x, center_y, radius, manual.guide_background)
-    Shape.Ring(manual.session, Shape.RingProps.{
-            .center = Vector2.{cast(float32)center_x, cast(float32)center_y},
-            .inner_radius = cast(float32)(radius - Scale(2)), .outer_radius = cast(float32)radius,
-            .end_angle = 360.0, .color = manual.guide_foreground})
-    if label.count > 0 {
-        Label(label, Bounds(center_x - radius, center_y - radius, radius * 2, radius * 2),
-            manual.font, true)
-    }
 }
 
 WhmSafety :: (x: s32, width: s32, y: *s32) {

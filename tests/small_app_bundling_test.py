@@ -95,6 +95,9 @@ class BundlingTests(unittest.TestCase):
         declarations = json.loads((ROOT / 'apps/bundled.json').read_text())
         item = declarations['arcade']
         path = ROOT / item['path']
+        host = json.loads((ROOT / 'apps/versions.json').read_text())
+        self.assertLessEqual(host['oldest_host_api'], item['host_api'])
+        self.assertLessEqual(item['host_api'], host['host_api'])
         info = inspect_bundle(path)
         self.assertLess(info['bundle_bytes'], 32_768)
         self.assertEqual(info['bundle_bytes'], item['bytes'])
@@ -110,6 +113,10 @@ class BundlingTests(unittest.TestCase):
         self.assertEqual(source['url'].removesuffix('.git'), item['source'])
         catalog = json.loads(bundle_assets(path.read_bytes())['assets/apps/catalog.json'])
         artwork = path.parent / (path.stem + '.games') / (catalog['art']['sha256'] + '.zx')
+        for bundle in (path, artwork):
+            with bundle.open('rb') as stream:
+                self.assertEqual(stream.read(4), b'ZX\x00\x00')
+                self.assertEqual(int.from_bytes(stream.read(4), 'little'), host['zx_revision'])
         required = {item['path'], str(artwork.relative_to(ROOT))}
         tracked = subprocess.check_output(
             ['git', '-C', str(ROOT), 'ls-files', '-z', '--', *sorted(required)]

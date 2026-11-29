@@ -108,13 +108,14 @@ Main :: () -> s32 {
     # the resource parser's default bound.
     with (root / 'build/inbe.zx').open('rb') as stream:
         with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
-            root_assets = bundle_assets(data, maximum=128 * 1024 * 1024,
+            root_assets = bundle_assets(data, maximum=len(data),
                 include_paths={'assets/apps/bundled/releases.json'})
     arcade_assets = bundle_assets((root / 'apps/bundled/arcade.zx').read_bytes())
     arcade_art = json.loads(arcade_assets['assets/apps/catalog.json'])['art']['sha256'] + '.zx'
     (fixture / 'embedded-releases.json').write_bytes(root_assets['assets/apps/bundled/releases.json'])
     release = dict(app_id='inbe.fixture', sequence=2, version='2.0.0', runtime='kryon-app-v1',
-                   host_api=43, module_api=2, data_schema=0, key_id='other', dependencies=[],
+                   host_api=json.loads((root / 'apps/versions.json').read_text())['host_api'],
+                   module_api=2, data_schema=0, key_id='other', dependencies=[],
                    artifacts=[dict(variant='module', sha256=hashlib.sha256(packed_root.read_bytes()).hexdigest(),
                                    size=packed_root.stat().st_size)])
     release['signature'] = key.sign(signing_message(release)).hex()

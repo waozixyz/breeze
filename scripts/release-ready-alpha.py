@@ -111,8 +111,10 @@ print(json.dumps([str(root),str(mesh)]))'''
     environment = dict(RELEASE_READY_ROOT=root, RELEASE_READY_HOST='local',
                        RELEASE_READY_REVISION=commit, RELEASE_READY_OUTPUT=output,
                        RELEASE_READY_MESH_SOURCE=mesh, JS_RUNTIME='/tmp/breeze-release-tools/bun',
+                       RELEASE_READY_GPU=os.environ.get('RELEASE_READY_GPU', 'auto'),
                        CC='/usr/bin/cc', HOST_CC='/usr/bin/cc', HARMONY_DESKTOP_RECOVERY='0')
-    for name in ('RELEASE_READY_DNS', 'RELEASE_READY_INCREMENTAL', 'JS_TEST_FLAGS', 'ADDONS_LINTER'):
+    for name in ('RELEASE_READY_DNS', 'RELEASE_READY_INCREMENTAL', 'JS_TEST_FLAGS', 'ADDONS_LINTER',
+                 'WEB_SMOKE_BROWSER_ARGS', 'WEB_SMOKE_CHROMIUM_ARGS'):
         if name in os.environ:
             environment[name] = os.environ[name]
     setup = '''import os,subprocess,sys

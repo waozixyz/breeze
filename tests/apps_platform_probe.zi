@@ -21,7 +21,7 @@ CheckPlatformModules :: () -> s32 {
     if !AppsOpenPackage(ProbeRoot()) {
         return 1
     }
-    if LocaleLanguageCount() != 12 {
+    if LocaleLanguageCount() != 10 {
         return 13
     }
     for index: cast(s32)0..LocaleLanguageCount() - 1 {

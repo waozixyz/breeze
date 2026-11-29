@@ -1,9 +1,9 @@
+import { Circle, Ring } from "kryon/tsx/shape";
 import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in movement_view.zi.
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeSegmentedControl from "kryon/segmented_control";
-import * as NativeShape from "kryon/shape";
 import * as NativeText from "kryon/text";
 import * as NativeToolbar from "kryon/toolbar";
 import * as State_movement_view from "movement_view";
@@ -117,26 +117,35 @@ export function SunBreathCue(y: s32, width: s32): void {
     let inner_radius = radius - float32(Scale(1n));
     let amount =
         float32(SalutationClamp(State_movement_view.movement.progress, 0n, 1000n)) / 1000.0;
-    NativeShape.Circle(State_movement_view.movement.session, {
-        center: center,
-        radius: inner_radius,
-        fill: Alpha(State_movement_view.movement.accent_color, 0.12)
-    });
-    NativeShape.Ring(State_movement_view.movement.session, {
-        center: center,
-        inner_radius: inner_radius,
-        outer_radius: radius,
-        start_angle: 0.0,
-        end_angle: 360.0,
-        color: Alpha(State_movement_view.movement.accent_color, 0.55)
-    });
-    NativeShape.Ring(State_movement_view.movement.session, {
-        center: center,
-        outer_radius: inner_radius,
-        start_angle: -90.0,
-        end_angle: -90.0 + amount * 360.0,
-        color: State_movement_view.movement.accent_color
-    });
+    <Circle
+        session={State_movement_view.movement.session}
+        props={{
+            center: center,
+            radius: inner_radius,
+            fill: Alpha(State_movement_view.movement.accent_color, 0.12)
+        }}
+    />;
+    <Ring
+        session={State_movement_view.movement.session}
+        props={{
+            center: center,
+            inner_radius: inner_radius,
+            outer_radius: radius,
+            start_angle: 0.0,
+            end_angle: 360.0,
+            color: Alpha(State_movement_view.movement.accent_color, 0.55)
+        }}
+    />;
+    <Ring
+        session={State_movement_view.movement.session}
+        props={{
+            center: center,
+            outer_radius: inner_radius,
+            start_angle: -90.0,
+            end_angle: -90.0 + amount * 360.0,
+            color: State_movement_view.movement.accent_color
+        }}
+    />;
     <Text
         session={State_movement_view.movement.session}
         props={{
@@ -575,14 +584,17 @@ export function WorkoutCountdown(center: Vector2, radius: float32): void {
         }
     }
     let thickness = float32(Scale(6n));
-    NativeShape.Ring(State_movement_view.movement.session, {
-        center: center,
-        inner_radius: radius - thickness,
-        outer_radius: radius,
-        start_angle: 0.0,
-        end_angle: 360.0,
-        color: Alpha(State_movement_view.movement.text_color, 0.12)
-    });
+    <Ring
+        session={State_movement_view.movement.session}
+        props={{
+            center: center,
+            inner_radius: radius - thickness,
+            outer_radius: radius,
+            start_angle: 0.0,
+            end_angle: 360.0,
+            color: Alpha(State_movement_view.movement.text_color, 0.12)
+        }}
+    />;
     let left: float32 = 1.0;
     if (State_movement_view.movement.length_ms > 0n) {
         left =
@@ -591,14 +603,17 @@ export function WorkoutCountdown(center: Vector2, radius: float32): void {
                 float32(State_movement_view.movement.length_ms);
     }
     if (left > 0.0) {
-        NativeShape.Ring(State_movement_view.movement.session, {
-            center: center,
-            inner_radius: radius - thickness,
-            outer_radius: radius,
-            start_angle: -90.0,
-            end_angle: -90.0 + 360.0 * left,
-            color: State_movement_view.movement.accent_color
-        });
+        <Ring
+            session={State_movement_view.movement.session}
+            props={{
+                center: center,
+                inner_radius: radius - thickness,
+                outer_radius: radius,
+                start_angle: -90.0,
+                end_angle: -90.0 + 360.0 * left,
+                color: State_movement_view.movement.accent_color
+            }}
+        />;
     }
     <Text
         session={State_movement_view.movement.session}

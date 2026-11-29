@@ -22,7 +22,6 @@ Text :: #import "kryon/text";
 #import "kryon/app_context_host"
 #import "kryon/loading_indicator"
 #import "drawing_props"
-#import "kryon/tree"
 #import "tree_input"
 #import "test_driver"
 #import, file "../platform/text_input_host.zi";
@@ -355,6 +354,19 @@ AppScreenOpening :: (app: *InnerBreeze) -> bool {
     return slot >= 0 && !AppsFeatureOpenNow(slot)
 }
 
+NodeScreenDrawHosted :: (app: *InnerBreeze, slot: s32, message: AppMessage, pictures: *NodeScreenPictures) -> bool {
+    NodeAppUiBegin(NodeScreenUiCall, cast(*void)app)
+    unused NodeAppRunMessage(slot, message)
+    NodeAppUiEnd()
+    identity := NodeScreenIdentity(slot)
+    pictures.* = NodeScreenPictureProgress(slot)
+    ready := pictures.ready >= pictures.total
+    runtime := NodeTreeRuntime(slot)
+    node_screen_hold_pictures = runtime != null && runtime.node != null && !runtime.node.collection &&
+        NodeScreenHoldPictures(*node_screen_loading, identity, ready)
+    return NodeScreenNeedsCover(*node_screen_loading, identity, ready)
+}
+
 #program_export
 node_app_screen_draw :: (app: *InnerBreeze) {
     node_screen_hold_pictures = false
@@ -413,24 +425,9 @@ node_app_screen_draw :: (app: *InnerBreeze) {
     } else {
         WidgetHostBegin(app.ui.session, HostedAssetAllowed, WidgetHostPackedPath)
     }
-    // The app draws only inside its area: covers sliding past its edge
-    // would otherwise paint over the sidebar's negative content x.
     area := Rectangle.{0.0, 0.0, cast(float32)app.ui.view_width,
         cast(float32)(app.ui.view_height - app_content_bottom_reserved(app))}
-    clip := Layout.Group(app.ui.session, Layout.Props.{.bounds = area, .key = Layout.KeyHash("inbe/node-app-clip")})
-    if clip.node >= 0 { TreeSetChildClip(app.ui.session, clip.node, area) }
-    NodeAppUiBegin(NodeScreenUiCall, cast(*void)app)
-    unused NodeAppRunMessage(slot, message)
-    NodeAppUiEnd()
-    identity := NodeScreenIdentity(slot)
-    pictures := NodeScreenPictureProgress(slot)
-    runtime := NodeTreeRuntime(slot)
-    node_screen_hold_pictures = runtime != null && runtime.node != null && !runtime.node.collection &&
-    NodeScreenHoldPictures(*node_screen_loading, identity, pictures.ready >= pictures.total)
-    if NodeScreenNeedsCover(*node_screen_loading, identity, pictures.ready >= pictures.total) {
-        NodeScreenCover(app, area, pictures)
-    }
-    if clip.opened { unused End(app.ui.session) }
+    NodeScreenFrame(app, area, slot, message)
     WidgetHostEnd()
     profile_page: [768]u8
     if NodeTreeTakeProfile(profile_page[:]) {

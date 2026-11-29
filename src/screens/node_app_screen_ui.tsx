@@ -1,17 +1,20 @@
 // Authored UI composition; native application state remains in node_app_screen.zi.
 import * as NativeLayout from "kryon/layout";
 import { InnerBreeze } from "app_types";
+import { AppMessage } from "apps/node_types";
 import { app_nav_route_shape } from "bottom_nav";
 import { HostSeconds } from "host_clock";
 import { StyleTokenColor } from "kryon/drawing_props";
 import { Rectangle } from "kryon/geometry";
 import { Box } from "kryon/tsx/box";
+import { ResolvedGroup } from "kryon/tsx/group";
+import { TreeSetChildClip } from "kryon/tree";
 import { LoadingScreen } from "kryon/tsx/loading_screen";
 import { LocaleText } from "locale";
 import { MetricsScale } from "metrics";
 import { PackageText, PackageFree } from "package_files";
 import { app_main_tab_route } from "navigation_routes";
-import { NodeScreenPictures } from "node_app_screen";
+import { NodeScreenDrawHosted, NodeScreenPictures } from "node_app_screen";
 import { NODE_APP_GENERIC_ICON, NodeAppIconShape, NodeAppName, NodeAppTitle } from "node_apps";
 import { AppRequestSmoothFrames } from "smooth_frames";
 import { ScreenNodeApp } from "types";
@@ -52,7 +55,7 @@ export function NodeScreenProgress(
     AppRequestSmoothFrames(2n);
 }
 
-export function NodeScreenCover(
+function NodeScreenCover(
     app: NativeRef<InnerBreeze>,
     area: Rectangle,
     pictures: NodeScreenPictures
@@ -76,4 +79,24 @@ export function NodeScreenCover(
         true
     );
     PackageFree(title);
+}
+
+export function NodeScreenFrame(
+    app: NativeRef<InnerBreeze>,
+    area: Rectangle,
+    slot: s32,
+    message: AppMessage
+): void {
+    ResolvedGroup({
+        session: app.ui.session,
+        props: { bounds: area, key: NativeLayout.KeyHash("inbe/node-app-clip") },
+        children: (clip: NativeLayout.LayoutContainer): void => {
+            // Keep hosted widgets and the loading cover clear of the sidebar.
+            TreeSetChildClip(app.ui.session, clip.node, area);
+            let pictures: NodeScreenPictures = {};
+            if (NodeScreenDrawHosted(app, slot, message, nativeRef(pictures))) {
+                NodeScreenCover(app, area, pictures);
+            }
+        }
+    });
 }

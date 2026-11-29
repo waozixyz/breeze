@@ -26,6 +26,8 @@
 # commit did not change and the Gradle and CMake build directories between
 # runs, so a rebuild compiles only what changed (scripts/phone-install.sh).
 # RELEASE_READY_DNS optionally supplies a resolver when rootless DNS is broken.
+# RELEASE_READY_GPU=auto exposes an installed NVIDIA driver for hardware tests;
+# hardware requires it, and software retains the ordinary headless CI renderer.
 set -eu
 
 root=${RELEASE_READY_ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}
@@ -263,8 +265,19 @@ if [ -n "${RELEASE_READY_DNS:-}" ]; then
     esac
     dns_option="--dns=$RELEASE_READY_DNS"
 fi
+run_release_container() {
+    if gpu_helper=$(git show "$commit:scripts/release-ready-gpu.py" 2>/dev/null) && [ -n "$gpu_helper" ]; then
+        python3 -c "$gpu_helper" "$@"
+    elif [ "${RELEASE_READY_GPU:-software}" = hardware ]; then
+        echo 'release-ready: the candidate has no hardware rendering helper' >&2
+        return 2
+    else
+        "$@"
+    fi
+}
 # shellcheck disable=SC2086
-podman run --rm --pull=never --userns=keep-id --cgroups=disabled \
+run_release_container \
+    podman run --rm --pull=never --userns=keep-id --cgroups=disabled \
     $dns_option \
     -v "$root:/src:O" \
     -v "$root/$output/build:/src/build" \

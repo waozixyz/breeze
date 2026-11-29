@@ -26,7 +26,6 @@ app_draw_session_exit_modal :: (app: *InnerBreeze, can_save: s32,
 #import, file "../../app/app_types.zi";
 #import, file "../../app/session_screen.zi";
 #import, file "../../app/activity_start.zi";
-Layout :: #import "kryon/layout";
 Modal :: #import "kryon/modal";
 Text :: #import "kryon/text";
 #import "kryon/tree"
@@ -687,14 +686,6 @@ meditation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) {
     }
     just_completed := !was_complete && app.meditation.complete_waiting != 0
     MeditationCheckpoint(app, just_completed)
-}
-
-meditation :: (app: *InnerBreeze) {
-    root: Layout.Props
-    root.key = Layout.KeyHash("meditation/root")
-    unused Layout.Screen(CurrentApp().ui.session, root)
-    meditation_draw_screen(app, app.ui.view_width / 2, app.ui.view_height / 2)
-    End(CurrentApp().ui.session)
 }
 
 meditation_draw_setup_modal :: (app: *InnerBreeze)  {

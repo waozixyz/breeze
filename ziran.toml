@@ -47,7 +47,7 @@ ref = "bbaac5e493973e616e90f1f7ac84dfeb32134194"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "f2156efb5b62e55e8514e235d60841088c7049b1"
+ref = "71a62c5a0d94960863338b25e8927eb1a78baae0"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -56,7 +56,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "c65010b8342555912c82c06f01ff18bca62def89"
+ref = "c536d337938da292622569d0c48c639bb9ab1edc"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -68,7 +68,7 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "d096c45a7e15a2b2ba51e920a50de2157e12f0e9"
+ref = "15e197cd6a5dd147d2b7caa1c9e095e023f703e2"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
@@ -105,7 +105,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "c46c8d44eb465f5caf0a3cd0b7f89061a9903fea"
+ref = "e25bad10974a469cd2c8554c7188d0c006dc27f8"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -113,7 +113,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "17aba7043360465dff0a7f8b5964f561e5c563fe"
+ref = "afac03a9e2903f319ed3edd347812bd0cc543287"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -121,16 +121,16 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "5c13e3ce058bfbac15d7cd87883444ca0b55ff3b"
+ref = "95813c62a2421d74b8a14e217cf623fa67724c2d"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "182546e54a739009ed1c24ac144ea2a0db125467"
+ref = "633c4e045e3c00870cd8a5dc9777f5dc402ede08"
 source = true
 
 [dependencies.arcade]
 git = "https://git.waozi.xyz/waozi/arcade.git"
-ref = "fc3eb2b65f5ea84e30de86b2a1c6c3dc7c643c07"
+ref = "12b2d5644d3cabb26aa6a6e95016c6b5b59235e3"
 source = true

@@ -1,17 +1,30 @@
 // Authored UI composition; native application state remains in whm_view.zi.
-import * as NativeShape from "kryon/shape";
 import * as NativeText from "kryon/text";
 import * as State_whm_view from "whm_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
+import { Color } from "kryon/drawing_props";
 import { Vector2 } from "kryon/geometry";
 import { TextAlign } from "kryon/text_align";
 import { Wrap } from "kryon/text_props";
 import { Button } from "kryon/tsx/button";
-import { Shape } from "kryon/tsx/shape";
+import { Circle, Ring, Shape } from "kryon/tsx/shape";
 import { Text } from "kryon/tsx/text";
 import { PRACTICE_WHM_BREATH } from "practice_types";
-import { Contrast, Scale, ThinRing, WHM_PI, Width, WithAlpha } from "whm_view";
+import { Contrast, Scale, WHM_PI, Width, WithAlpha } from "whm_view";
 import { Cos, Sin } from "std/math";
+
+function ThinRing(center: Vector2, radius: float32, color: Color): void {
+    <Ring
+        session={State_whm_view.whm.session}
+        props={{
+            center: center,
+            inner_radius: radius - 0.75,
+            outer_radius: radius + 0.75,
+            end_angle: 360.0,
+            color: color
+        }}
+    />;
+}
 
 export function ProgressCircle(): void {
     let gap = Scale(5n);
@@ -32,45 +45,57 @@ export function ProgressCircle(): void {
         x: float32(State_whm_view.whm.center_x),
         y: float32(State_whm_view.whm.center_y)
     };
-    NativeShape.Circle(State_whm_view.whm.session, {
-        center: center,
-        radius: State_whm_view.whm.radius,
-        fill: State_whm_view.whm.accent_color
-    });
+    <Circle
+        session={State_whm_view.whm.session}
+        props={{
+            center: center,
+            radius: State_whm_view.whm.radius,
+            fill: State_whm_view.whm.accent_color
+        }}
+    />;
     if (outer <= inner) {
         return;
     }
     let contrast = Contrast(State_whm_view.whm.accent_color);
     let band = WithAlpha(contrast, 72n);
-    NativeShape.Ring(State_whm_view.whm.session, {
-        center: center,
-        inner_radius: inner,
-        outer_radius: outer,
-        start_angle: 0.0,
-        end_angle: 360.0,
-        color: WithAlpha(contrast, 30n)
-    });
-    let progress = State_whm_view.whm.progress;
-    if (State_whm_view.whm.countdown) {
-        if (progress < 1.0) {
-            NativeShape.Ring(State_whm_view.whm.session, {
-                center: center,
-                inner_radius: inner,
-                outer_radius: outer,
-                start_angle: -450.0,
-                end_angle: -90.0 - 360.0 * progress,
-                color: band
-            });
-        }
-    } else if (progress > 0.0) {
-        NativeShape.Ring(State_whm_view.whm.session, {
+    <Ring
+        session={State_whm_view.whm.session}
+        props={{
             center: center,
             inner_radius: inner,
             outer_radius: outer,
-            start_angle: -90.0,
-            end_angle: -90.0 + 360.0 * progress,
-            color: band
-        });
+            start_angle: 0.0,
+            end_angle: 360.0,
+            color: WithAlpha(contrast, 30n)
+        }}
+    />;
+    let progress = State_whm_view.whm.progress;
+    if (State_whm_view.whm.countdown) {
+        if (progress < 1.0) {
+            <Ring
+                session={State_whm_view.whm.session}
+                props={{
+                    center: center,
+                    inner_radius: inner,
+                    outer_radius: outer,
+                    start_angle: -450.0,
+                    end_angle: -90.0 - 360.0 * progress,
+                    color: band
+                }}
+            />;
+        }
+    } else if (progress > 0.0) {
+        <Ring
+            session={State_whm_view.whm.session}
+            props={{
+                center: center,
+                inner_radius: inner,
+                outer_radius: outer,
+                start_angle: -90.0,
+                end_angle: -90.0 + 360.0 * progress,
+                color: band
+            }}
+        />;
     }
     let ring = WithAlpha(contrast, 175n);
     ThinRing(center, inner, ring);

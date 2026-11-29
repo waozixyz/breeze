@@ -1,5 +1,5 @@
 // Authored UI composition; native application state remains in meditation_view.zi.
-import * as NativeShape from "kryon/shape";
+import { Circle } from "kryon/tsx/shape";
 import * as NativeText from "kryon/text";
 import * as State_meditation_view from "meditation_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -85,16 +85,22 @@ export function PracticeMeditationView(message: PracticeMessage): PracticeMessag
     };
     let halo = State_meditation_view.meditation.accent_color;
     halo.a = u8(255.0 * 0.24);
-    NativeShape.Circle(State_meditation_view.meditation.session, {
-        center: center,
-        radius: float32(radius + Scale(20n)),
-        fill: halo
-    });
-    NativeShape.Circle(State_meditation_view.meditation.session, {
-        center: center,
-        radius: float32(radius),
-        fill: State_meditation_view.meditation.accent_color
-    });
+    <Circle
+        session={State_meditation_view.meditation.session}
+        props={{
+            center: center,
+            radius: float32(radius + Scale(20n)),
+            fill: halo
+        }}
+    />;
+    <Circle
+        session={State_meditation_view.meditation.session}
+        props={{
+            center: center,
+            radius: float32(radius),
+            fill: State_meditation_view.meditation.accent_color
+        }}
+    />;
     <Text
         session={State_meditation_view.meditation.session}
         props={{

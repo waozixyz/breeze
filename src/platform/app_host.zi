@@ -46,7 +46,7 @@ app_getenv_bytes :: (name: *u8) -> *u8 #foreign c;
 }
 #import "c_string"
 #import "geometry"
-#import "tree_draw"
+#import "kryon/Frame"
 #import "kryon/tree"
 #import "tree_input"
 #import "session"

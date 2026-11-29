@@ -73,14 +73,20 @@ def main():
         (context / 'src').mkdir(exist_ok=True)
         shutil.copyfile(package / 'ziran.lock', context / 'ziran.lock')
         subprocess.run([str(compiler), 'lock', '--offline'], cwd=context, check=True)
-        subprocess.run(['python3', str(package / 'scripts/build-ui.py'),
-                        '--output', str(args.output.resolve()), '--project', str(context),
-                        '--compiler', str(compiler)], cwd=ROOT, check=True)
         expected = re.search(r'AppsControllerSha256\s*::\s*"([a-f0-9]{64})"',
                              (ROOT / 'src/apps/apps_controller.zi').read_text()).group(1)
-        actual = hashlib.sha256((args.output / 'apps.zx').read_bytes()).hexdigest()
-        if actual != expected:
-            raise SystemExit('Apps controller does not match the reviewed host digest')
+        output = args.output.resolve()
+        output.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='controller-', dir=output) as staging:
+            staged = Path(staging)
+            subprocess.run(['python3', str(package / 'scripts/build-ui.py'),
+                            '--output', str(staged), '--project', str(context),
+                            '--compiler', str(compiler)], cwd=ROOT, check=True)
+            actual = hashlib.sha256((staged / 'apps.zx').read_bytes()).hexdigest()
+            if actual != expected:
+                raise SystemExit('Apps controller does not match the reviewed host digest')
+            for name in ('apps.sha256', 'manifest.json', 'apps.zx'):
+                (staged / name).replace(output / name)
 
 
 if __name__ == '__main__':

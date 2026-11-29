@@ -1,5 +1,5 @@
 // Authored UI composition; native application state remains in patterns_view.zi.
-import * as NativeShape from "kryon/shape";
+import { Circle } from "kryon/tsx/shape";
 import * as NativeText from "kryon/text";
 import * as State_patterns_view from "patterns_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -50,16 +50,22 @@ export function PracticePatternsView(message: PracticeMessage): PracticeMessage 
     let center_x = State_patterns_view.patterns.center_x;
     let center_y = State_patterns_view.patterns.center_y;
     let center: Vector2 = { x: float32(center_x), y: float32(center_y) };
-    NativeShape.Circle(State_patterns_view.patterns.session, {
-        center: center,
-        radius: float32(State_patterns_view.patterns.max_radius),
-        fill: State_patterns_view.patterns.well_color
-    });
-    NativeShape.Circle(State_patterns_view.patterns.session, {
-        center: center,
-        radius: State_patterns_view.patterns.circle_radius,
-        fill: State_patterns_view.patterns.accent_color
-    });
+    <Circle
+        session={State_patterns_view.patterns.session}
+        props={{
+            center: center,
+            radius: float32(State_patterns_view.patterns.max_radius),
+            fill: State_patterns_view.patterns.well_color
+        }}
+    />;
+    <Circle
+        session={State_patterns_view.patterns.session}
+        props={{
+            center: center,
+            radius: State_patterns_view.patterns.circle_radius,
+            fill: State_patterns_view.patterns.accent_color
+        }}
+    />;
     let phase_font = Scale(NativeText.Text32);
     if (
         Width(State_patterns_view.patterns.phase_label, phase_font) >

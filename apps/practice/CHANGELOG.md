@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- Keep animated figures on the GPU in browser practice sessions.
+
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Author the practice pages, guides, settings and workout editor with Kryon TSX components.

@@ -87,6 +87,19 @@ def host_range(ledger):
     return ledger.get("oldest_host_api", ledger["host_api"]), ledger["host_api"]
 
 
+def latest_package_url(route, ledger):
+    oldest, current = host_range(ledger)
+    query = urllib.parse.urlencode({
+        "host_api": current,
+        "oldest_host_api": oldest,
+        "module_api": ledger["module_api"],
+        "bucket": 0,
+        "format": "zx",
+        "zx": ledger["zx_revision"],
+    })
+    return f"{route}/latest?{query}"
+
+
 def latest_release_tag():
     """GitHub's public latest link avoids shared anonymous API rate limits."""
     request = urllib.request.Request(f"https://github.com/{REPOSITORY}/releases/latest",
@@ -141,7 +154,7 @@ def forward(binary, origin, ledger, output):
     for name, app_id, _, feature in PACKAGES:
         route = f"{origin}/api/v2/packages/{app_id}"
         try:
-            metadata = json.loads(fetch(f"{route}/latest?host_api={current}&module_api={ledger['module_api']}&format=zx", 65536))
+            metadata = json.loads(fetch(latest_package_url(route, ledger), 65536))
         except urllib.error.HTTPError as error:
             if error.code == 404:
                 print(f"forward {app_id}: the node has no release this build can run")
@@ -169,8 +182,7 @@ def published_release(origin, ledger, app_id, output):
     oldest, current = host_range(ledger)
     route = f"{origin}/api/v2/packages/{app_id}"
     try:
-        metadata = json.loads(fetch(
-            f"{route}/latest?host_api={current}&module_api={ledger['module_api']}&format=zx", 65536))
+        metadata = json.loads(fetch(latest_package_url(route, ledger), 65536))
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
@@ -271,6 +283,11 @@ def reverse(tag, ledger, output):
     if released.get("package_format", "zib") != ledger.get("package_format", "zib"):
         print(f"reverse {tag}: the released app runs {released.get('package_format', 'zib')} packages and is "
               f"never offered these {ledger.get('package_format', 'zib')} ones; nothing to check")
+        return 0
+    released_revision = released.get("zx_revision")
+    if released_revision is not None and released_revision != ledger["zx_revision"]:
+        print(f"reverse {tag}: the released app runs ZX {released_revision}. "
+              f"These packages require ZX {ledger['zx_revision']}.")
         return 0
     oldest, current = host_range(released)
     candidates = [package for package in PACKAGES

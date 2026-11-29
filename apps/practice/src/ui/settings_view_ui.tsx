@@ -6,14 +6,13 @@ import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeSegmentedControl from "kryon/segmented_control";
-import * as NativeShape from "kryon/shape";
 import * as NativeSlider from "kryon/slider";
 import * as NativeToggle from "kryon/toggle";
 import * as State_settings_view from "settings_view";
 import { PracticeFigure } from "figure_view";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { DarkenColor, LightenColor } from "kryon/drawing_props";
-import { Rectangle } from "kryon/geometry";
+import { Rectangle, Vector2 } from "kryon/geometry";
 import { TextAlign } from "kryon/text_align";
 import { Wrap } from "kryon/text_props";
 import { ToggleSize } from "kryon/toggle_measure";
@@ -21,7 +20,7 @@ import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
 import { Dropdown } from "kryon/tsx/dropdown";
 import { SegmentedControl } from "kryon/tsx/segmented_control";
-import { Shape } from "kryon/tsx/shape";
+import { Circle, Ring, Shape } from "kryon/tsx/shape";
 import { DiscreteSlider } from "kryon/tsx/slider";
 import { Text } from "kryon/tsx/text";
 import { TitleBar } from "kryon/tsx/title_bar";
@@ -71,7 +70,7 @@ import {
     Ask,
     AttributionHeight,
     Bounds,
-    BreathPreview,
+    BreathPreviewRadius,
     ContentHeight,
     CountText,
     CustomMinutesLabel,
@@ -505,16 +504,19 @@ export function WhmBreath(x: s32, width: s32, y: NativeRef<s32>): void {
     halo.a = u8(255.0 * 0.16);
     let clear = State_settings_view.settings.canvas_color;
     clear.a = 0n;
-    NativeShape.Circle(State_settings_view.settings.session, {
-        center: {
-            x: float32(inner_x + inner_width / 2n),
-            y: float32(inner_y + preview_height / 2n)
-        },
-        radius: float32(Scale(72n)),
-        fill: halo,
-        edge: clear,
-        has_edge: true
-    });
+    <Circle
+        session={State_settings_view.settings.session}
+        props={{
+            center: {
+                x: float32(inner_x + inner_width / 2n),
+                y: float32(inner_y + preview_height / 2n)
+            },
+            radius: float32(Scale(72n)),
+            fill: halo,
+            edge: clear,
+            has_edge: true
+        }}
+    />;
     BreathPreview(
         inner_x + inner_width / 2n,
         inner_y + preview_height / 2n,
@@ -1565,4 +1567,24 @@ export function SessionAudio(): void {
         Ask(PRACTICE_SETTINGS_BACK, 0n);
         return;
     }
+}
+
+function BreathPreview(center_x: s32, center_y: s32, width: s32, height: s32, share: float32): void {
+    let radius = BreathPreviewRadius(width, height, share);
+    if (radius <= 0.0) {
+        return;
+    }
+    const center: Vector2 = { x: float32(center_x), y: float32(center_y) };
+    let settings = State_settings_view.settings;
+    <Circle session={settings.session} props={{ center: center, radius: radius, fill: settings.accent_color }} />;
+    <Ring
+        session={settings.session}
+        props={{
+            center: center,
+            inner_radius: radius - 0.75,
+            outer_radius: radius + 0.75,
+            end_angle: 360.0,
+            color: settings.text_color
+        }}
+    />;
 }

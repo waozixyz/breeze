@@ -31,7 +31,6 @@ Button :: #import "kryon/button";
 Dropdown :: #import "kryon/dropdown";
 Image :: #import "kryon/image";
 #import "image_raster"
-Layout :: #import "kryon/layout";
 Text :: #import "kryon/text";
 TitleBar :: #import "kryon/title_bar";
 #import "kryon/tree"
@@ -1075,16 +1074,12 @@ practice_screen_draw_first_run_guide :: (app: *InnerBreeze) {
 }
 
 start :: (app: *InnerBreeze) {
-    root: Layout.Props
-    root.key = Layout.KeyHash("start/root")
-    unused Layout.Screen(CurrentApp().ui.session, root)
     if app == null {
         return
     }
     practice_clamp_activity_to_tab(app)
     app.practice_home_bounds_valid = 0
-    unused practice_screen_draw_home_hero(app)
-    End(CurrentApp().ui.session)
+    PracticeHomeScreen(app)
 }
 
 practice_recovery_failed: bool;

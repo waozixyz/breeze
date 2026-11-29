@@ -396,15 +396,6 @@ sun_salutation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) 
     unused center_y
 }
 
-sun_salutation :: (app: *InnerBreeze) {
-    root: Layout.Props
-    root.key = Layout.KeyHash("sun_salutation/root")
-    unused Layout.Screen(CurrentApp().ui.session, root)
-    sun_salutation_draw_screen(app, app.ui.view_width / 2,
-        app.ui.view_height / 2)
-    End(CurrentApp().ui.session)
-}
-
 sun_salutation_handle_exit_modal :: (app: *InnerBreeze) -> s32  {
     return sun_salutation_handle_exit_modalView(app)
 }
