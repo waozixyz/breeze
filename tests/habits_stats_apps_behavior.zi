@@ -92,10 +92,10 @@ StatsTestCall :: (context: *void, module: *u8, function: *u8,
                 .color = StatsTestChartColor(chart)}
             if chart <= -2 {
                 value.answer_type = HABIT_ANSWER_NUMBER
-                value.lowest = ifx chart == -2 then 0 else 10
                 value.highest = ifx stats_test_frame.habit_count == 1 then 0 else 290
                 if chart == -3 {
-                    value.highest *= 10
+                    value.lowest = 200
+                    value.highest = 3100
                 }
             }
             result.* = WidgetEncodeHabitsStatsChart(value, *stats_test_chart_codec)
@@ -119,10 +119,7 @@ StatsTestCall :: (context: *void, module: *u8, function: *u8,
             if chart <= -2 {
                 value = 0
                 if stats_test_frame.habit_count > 1 {
-                    value = index * (ifx chart == -2 then 10 else 100)
-                    if chart == -3 && index == 0 {
-                        value = 10
-                    }
+                    value = ifx chart == -2 then index * 10 else 200 + index * 100
                 }
             }
             result.* = WidgetEncodeHabitsStatsPoint(HabitsStatsPoint.{
