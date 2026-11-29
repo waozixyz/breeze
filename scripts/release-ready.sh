@@ -93,18 +93,29 @@ if [ -z "$runtime" ] || [ "$(basename "$runtime")" != bun ]; then
     echo "release-ready: set JS_RUNTIME to an installed Bun executable; the CI image has no Node" >&2
     exit 2
 fi
-cp "$runtime" "$runtime_directory/bun"
-chmod 755 "$runtime_directory/bun"
+if [ ! -x "$runtime_directory/bun" ] || ! cmp -s "$runtime" "$runtime_directory/bun"; then
+    cp "$runtime" "$runtime_directory/bun"
+    chmod 755 "$runtime_directory/bun"
+fi
 container_runtime=/opt/js-runtime/bun
 container_test_flags=${JS_TEST_FLAGS:-test}
 container_linter=${ADDONS_LINTER:-"/opt/js-runtime/bun x --bun addons-linter"}
+# The push hook runs the Linux app check by itself. Browser and cross-build
+# tooling is only needed in the general-purpose image.
+image_profile=full
+if [ "$#" -eq 1 ] && [ "$1" = apps-test ]; then
+    image_profile=apps-test
+fi
 image_tag=$({
+    printf '%s\n' "$image_profile"
     git show "$commit:.github/local-ci/base-image"
     git show "$commit:.github/local-ci/provision.sh"
     git show "$commit:.github/apt/test-packages.txt"
-    git show "$commit:.github/apt/web-packages.txt"
-    git show "$commit:.github/apt/windows-packages.txt"
-    git show "$commit:.github/emscripten-version"
+    if [ "$image_profile" = full ]; then
+        git show "$commit:.github/apt/web-packages.txt"
+        git show "$commit:.github/apt/windows-packages.txt"
+        git show "$commit:.github/emscripten-version"
+    fi
 } | sha256sum | cut -c1-12)-bun
 image=localhost/inbe-ci:$image_tag
 
@@ -133,7 +144,14 @@ fi
 # because resetting the overlay to HEAD may rewrite this script.
 inside='set -eu
 if [ -n "$RELEASE_READY_INCREMENTAL" ]; then
-    python3 -c "$RELEASE_READY_SNAPSHOT" /src "$RELEASE_READY_COMMIT" build/incremental/source-times.json
+    times=build/incremental/source-times.json
+    image_record=build/incremental/image-id
+    if [ ! -f "$image_record" ] || [ "$(cat "$image_record")" != "$RELEASE_READY_IMAGE_ID" ]; then
+        rm -f "$times"
+        mkdir -p build/incremental
+        printf "%s\n" "$RELEASE_READY_IMAGE_ID" > "$image_record"
+    fi
+    python3 -c "$RELEASE_READY_SNAPSHOT" /src "$RELEASE_READY_COMMIT" "$times"
     for directory in droid/.gradle droid/.kotlin droid/build droid/app/build droid/app/.cxx; do
         mkdir -p "build/incremental/$directory"
         ln -s "/src/build/incremental/$directory" "$directory"
@@ -181,7 +199,7 @@ if [ -n "$failed" ]; then
 fi
 git diff --exit-code "$RELEASE_READY_COMMIT" -- .
 if [ -n "$RELEASE_READY_INCREMENTAL" ]; then
-    python3 -c "$RELEASE_READY_SNAPSHOT" --record-times /src build/incremental/source-times.json
+    python3 -c "$RELEASE_READY_SNAPSHOT" --record-times /src "$times"
 fi
 if [ "$#" -gt 0 ]; then
     printf "\nrelease-ready: make %s passed\n" "$*"
@@ -224,16 +242,15 @@ else
     mkdir -p "$provision"
     git archive --format=tar -o "$provision/context.tar" "$commit:.github"
     git show "$commit:.github/local-ci/provision.sh" > "$provision/provision.sh"
-    podman pull "$base"
     # Standard Podman keeps provisioning reviewable and works without a
     # Harmony-specific engine extension. Commit only a successful recipe.
     (
         container="inbe-ci-provision-$image_tag-$$"
         trap 'podman rm -f "$container" >/dev/null' EXIT
         trap 'exit 130' HUP INT TERM
-        podman create --name "$container" --user 0 --cgroups=disabled \
+        podman create --pull=missing --name "$container" --user 0 --cgroups=disabled \
             -v "$provision:/run/harmony-container:ro" \
-            "$base" sh /run/harmony-container/provision.sh >/dev/null
+            "$base" sh /run/harmony-container/provision.sh "$image_profile" >/dev/null
         podman start --attach "$container"
         podman commit \
             --change "LABEL org.innerbreeze.context-sha256=$(sha256sum < "$provision/context.tar" | cut -c1-64)" \
@@ -245,6 +262,7 @@ else
             "$container" "$image"
     )
 fi
+image_id=$(podman image inspect --format '{{.Id}}' "$image")
 
 rm -f "$output/stamp.json"
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -291,6 +309,7 @@ run_release_container \
     -e ADDONS_LINTER="$container_linter" \
     -e EM_NODE_JS="$container_runtime" -e EMSDK_NODE="$container_runtime" \
     -e CI=true -e RELEASE_READY_COMMIT="$commit" \
+    -e RELEASE_READY_IMAGE_ID="$image_id" \
     -e RELEASE_READY_INCREMENTAL="$incremental" \
     -e RELEASE_READY_SNAPSHOT="$snapshot" \
     -w /src "$image" sh -c "$inside" release-ready "$@" || status=$?

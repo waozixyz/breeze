@@ -92,7 +92,11 @@ import hashlib, json, os, pathlib, sys, time
 args = sys.argv[1:]
 if args[:2] == ['image', 'exists']:
     sys.exit(int(os.environ.get('FIXTURE_IMAGE_STATUS', '0')))
-if args[0] in ('pull', 'create', 'start', 'commit', 'rm'):
+if args[:2] == ['image', 'inspect']:
+    assert args[2:4] == ['--format', '{{.Id}}'], args
+    print(hashlib.sha256(args[4].encode()).hexdigest())
+    sys.exit(0)
+if args[0] in ('create', 'start', 'commit', 'rm'):
     with open('image-builds.jsonl', 'a') as stream:
         stream.write(json.dumps(args) + '\\n')
     sys.exit(int(os.environ.get('FIXTURE_PROVISION_STATUS', '0')) if args[0] == 'start' else 0)
@@ -181,17 +185,16 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
 
     def test_missing_image_is_provisioned_from_hashed_candidate_inputs(self):
         self.environment["FIXTURE_IMAGE_STATUS"] = "1"
-        result = self.run_build()
+        result = self.run_build(targets=("apps-test",))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        pull, create, start, commit, remove = [json.loads(line) for line in
+        create, start, commit, remove = [json.loads(line) for line in
                            (self.root / "image-builds.jsonl").read_text().splitlines()]
-        self.assertEqual(pull, ["pull", "fixed image inputs"])
-        self.assertEqual(create[:2], ["create", "--name"])
-        container = create[2]
+        self.assertEqual(create[:3], ["create", "--pull=missing", "--name"])
+        container = create[3]
         folder = self.root / "build/release-ready/provision"
-        self.assertEqual(create[3:], ["--user", "0", "--cgroups=disabled", "-v",
+        self.assertEqual(create[4:], ["--user", "0", "--cgroups=disabled", "-v",
                          str(folder) + ":/run/harmony-container:ro", "fixed image inputs",
-                         "sh", "/run/harmony-container/provision.sh"])
+                         "sh", "/run/harmony-container/provision.sh", "apps-test"])
         self.assertEqual(start, ["start", "--attach", container])
         self.assertEqual(commit[-2:], [container, self.records()[0]["image"]])
         changes = [commit[i + 1] for i, value in enumerate(commit) if value == "--change"]
@@ -211,7 +214,8 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
         self.assertEqual(result.returncode, 19, result.stdout + result.stderr)
         calls = [json.loads(line) for line in
                  (self.root / "image-builds.jsonl").read_text().splitlines()]
-        self.assertEqual([call[0] for call in calls], ["pull", "create", "start", "rm"])
+        self.assertEqual([call[0] for call in calls], ["create", "start", "rm"])
+        self.assertEqual(calls[0][-1], "full")
         self.assertFalse(self.records())
         self.assertFalse((self.root / "build/release-ready/stamp.json").exists())
 
@@ -225,14 +229,16 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
         self.assertIn("Bun", result.stderr)
         self.assertFalse(self.records())
 
-    def test_windows_package_list_is_part_of_the_image_fingerprint(self):
-        first = self.run_build()
-        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
-        self.environment["FIXTURE_WINDOWS_INPUT"] = "windows-v2"
-        second = self.run_build()
-        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
-        records = self.records()
-        self.assertNotEqual(records[0]["image"], records[1]["image"])
+    def test_windows_package_list_only_changes_the_full_image(self):
+        for packages in ("windows-v1", "windows-v2"):
+            self.environment["FIXTURE_WINDOWS_INPUT"] = packages
+            for targets in (("apps-test",), ("apps-test", "android-debug")):
+                result = self.run_build(targets=targets)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        apps_before, full_before, apps_after, full_after = self.records()
+        self.assertNotEqual(apps_before["image"], full_before["image"])
+        self.assertNotEqual(full_before["image"], full_after["image"])
+        self.assertEqual(apps_before["image"], apps_after["image"])
 
     def test_container_query_failure_does_not_claim_a_missing_image(self):
         self.environment["FIXTURE_IMAGE_STATUS"] = "125"

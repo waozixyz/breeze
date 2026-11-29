@@ -96,6 +96,7 @@ def run(checks, ranges):
             label = name
             if candidate is not None:
                 check_environment["RELEASE_READY_REVISION"] = candidate
+                check_environment.setdefault("RELEASE_READY_INCREMENTAL", "1")
                 label += " at " + candidate[:12]
             started = time.monotonic()
             result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, env=check_environment)

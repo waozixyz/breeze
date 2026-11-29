@@ -47,8 +47,13 @@ def restore_unchanged_times(git, root, record):
     files keep the current time. It is written before building, so a failed
     build cannot leave outputs that look newer than a later content change."""
     previous = json.loads(record.read_text()) if record.exists() else {}
+    tracked = dict(tracked_files(git))
+    if previous.keys() - tracked.keys():
+        # Make cannot depend on a deleted file. Fresh timestamps rebuild the
+        # affected generated output even when all remaining inputs match.
+        previous = {}
     current = {}
-    for name, identity in tracked_files(git):
+    for name, identity in tracked.items():
         known = previous.get(name)
         if known and known[0] == identity:
             os.utime(root / name, ns=(known[1], known[1]), follow_symlinks=False)
