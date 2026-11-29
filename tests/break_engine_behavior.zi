@@ -365,11 +365,13 @@ test_reading_mode :: () {
     expect(e.timers[BREAK_REST].state == BreakStateBreaking,
         "rest break started while reading")
     expect(e.reading_active == 0, "reading latch cleared at rest break")
+    unused step_second(*e, 1, *brk)
+    expect(e.reading_active == 0, "input during a rest break cannot relatch reading")
     run_seconds(*e, 599, 0)
     ev = step_second(*e, 0, *brk)
     expect(ev == BreakEventTaken && e.stats[BREAK_REST].taken == 1,
         "rest break completes once the user actually rests")
-    expect(e.usage_today_s == 10, "idle rest time is not usage")
+    expect(e.usage_today_s == 11, "idle rest time is not usage")
 }
 
 test_micro_counts_toward_daily_limit :: () {

@@ -7,6 +7,7 @@ import { Rectangle } from "kryon/geometry";
 import * as NativeText from "kryon/text";
 import { TextAlign } from "kryon/text_align";
 import { Press } from "kryon/tsx/press";
+import { Circle as FilledCircle } from "kryon/tsx/shape";
 import { SvgIcon } from "kryon/tsx/svg_icon";
 import { Text } from "kryon/tsx/text";
 import { Circle } from "./visuals.tsx";
@@ -63,25 +64,32 @@ export function DayDot(
 ): void {
     const list_state = Model.CurrentList();
     let show_count = counting && count > 0n;
-    if (complete) {
+    if (complete && show_count) {
+        <FilledCircle
+            session={list_state.session}
+            props={{
+                center: { x: float32(center_x), y: float32(center_y) },
+                radius: float32(radius),
+                fill: accent
+            }}
+        />;
+    } else if (complete) {
         Circle(center_x, center_y, radius, DarkenColor(accent, 12n));
         Circle(center_x, center_y, radius - Model.Scale(1n), accent);
-        if (!show_count) {
-            let reach = radius - Model.Scale(4n);
-            <SvgIcon
-                session={list_state.session}
-                props={{
-                    bounds: Shared.Bounds(
-                        center_x - reach,
-                        center_y - reach,
-                        reach * 2n,
-                        reach * 2n
-                    ),
-                    shape: Model.LIST_CHECK_SHAPE,
-                    color: Model.TextOn(accent)
-                }}
-            />;
-        }
+        let reach = radius - Model.Scale(4n);
+        <SvgIcon
+            session={list_state.session}
+            props={{
+                bounds: Shared.Bounds(
+                    center_x - reach,
+                    center_y - reach,
+                    reach * 2n,
+                    reach * 2n
+                ),
+                shape: Model.LIST_CHECK_SHAPE,
+                color: Model.TextOn(accent)
+            }}
+        />;
     } else {
         Circle(center_x, center_y, radius, Shared.Alpha(list_state.text_color, 0.26));
         Circle(center_x, center_y, radius - Model.Scale(1n), list_state.surface_color);
@@ -192,5 +200,8 @@ export function DayCell(
     }
     if (press.clicked) {
         Model.Ask(HABITS_LIST_DAY, index, day);
+    } else if (press.right_clicked && row.counting) {
+        Model.Ask(HABITS_LIST_DAY, index, day);
+        list_state.action_decrement = true;
     }
 }

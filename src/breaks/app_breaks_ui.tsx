@@ -5,9 +5,13 @@ import * as NativeToast from "kryon/toast";
 import * as State_app_breaks from "app_breaks";
 import { break_hud_label, break_hud_time_reserve } from "app_breaks";
 import { InnerBreeze } from "app_types";
-import { BreakReminderLayout, BreakReminderLayoutResult } from "break_reminder_layout";
+import {
+    BreakIdleColor,
+    BreakReminderLayout,
+    BreakReminderLayoutResult
+} from "break_reminder_layout";
 import { BreakFormatDuration, BreakNextDueSeconds } from "break_rules";
-import { BREAK_TYPE_COUNT, BreakStateBreaking, BreakStateRunning, BreakTimer } from "break_types";
+import { BREAK_TYPE_COUNT, BreakModeSuspended, BreakStateBreaking, BreakTimer } from "break_types";
 import { CurrentApp } from "current_app";
 import { GetDPIScale } from "dpi_state";
 import { HostSeconds } from "host_clock";
@@ -82,7 +86,7 @@ export function app_breaks_hud_drawView(
     let border: Color = DarkenColor(StyleTokenColor("text"), 62n);
     let fill = StyleTokenColor("progress");
     let overdue = StyleTokenColor("danger");
-    let idle_col = StyleTokenColor("link");
+    let idle_col = BreakIdleColor();
     <Box
         session={app.ui.session}
         props={{
@@ -183,8 +187,7 @@ export function app_breaks_hud_drawView(
                                     width: float32(fraction),
                                     height: bar_bounds.height
                                 },
-                                fill: fill,
-                                border: fill
+                                fill: idle_col
                             }}
                         />;
                     }
@@ -245,24 +248,27 @@ export function app_breaks_hud_drawView(
                         />;
                     }
                     if (
-                        timer.state === BreakStateRunning &&
                         timer.duration_s > 0n &&
-                        timer.idle_s > 0n &&
-                        timer.idle_latched === 0n
+                        timer.idle_latched === 0n &&
+                        app.breaks.mode !== BreakModeSuspended &&
+                        app.break_absence_clock.observed_idle_s > 0n
                     ) {
-                        let tip = ((bar_w - 2n - fraction) * timer.idle_s) / timer.duration_s;
-                        if (tip > 0n) {
+                        let idle = app.break_absence_clock.observed_idle_s;
+                        if (idle > timer.duration_s) {
+                            idle = timer.duration_s;
+                        }
+                        let bar_fill = ((bar_w - 2n) * idle) / timer.duration_s;
+                        if (bar_fill > 0n) {
                             <Box
                                 session={app.ui.session}
                                 props={{
                                     bounds: {
-                                        x: bar_bounds.x + 1.0 + float32(fraction),
+                                        x: bar_bounds.x + 1.0,
                                         y: bar_bounds.y,
-                                        width: float32(tip),
+                                        width: float32(bar_fill),
                                         height: bar_bounds.height
                                     },
-                                    fill: idle_col,
-                                    border: idle_col
+                                    fill: idle_col
                                 }}
                             />;
                         }

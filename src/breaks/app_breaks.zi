@@ -307,8 +307,13 @@ app_breaks_window_update :: (app: *InnerBreeze) {
             scale = 1
         }
         monitor_width, monitor_height := HostMonitorSize()
-        win_w := monitor_width * 60 / 100
-        win_h := monitor_height * 66 / 100
+        win_w, win_h := break_overlay_size()
+        if monitor_width > 0 && win_w > monitor_width {
+            win_w = monitor_width
+        }
+        if monitor_height > 0 && win_h > monitor_height {
+            win_h = monitor_height
+        }
         // The Windows RGFW/OpenGL 1.1 compatibility context can reject large
         // framebuffer objects (notably on VMs and high-DPI displays). Keep the
         // auxiliary render target inside the broadly supported 1024px range.
@@ -321,13 +326,6 @@ app_breaks_window_update :: (app: *InnerBreeze) {
                 win_h = 640
             }
         }
-        if win_w < AppScale(340) {
-            win_w = AppScale(340)
-        }
-        if win_h < AppScale(320) {
-            win_h = AppScale(320)
-        }
-
         if break_window.handle != null && (app.break_window_w != win_w  || app.break_window_h != win_h) {
             close_break_window()
         }
@@ -401,7 +399,7 @@ app_breaks_window_click :: (app: *InnerBreeze, t: s32, x: s32, y: s32,
         return
     }
 
-    // Practice chips below the panel (geometry shared with the draw path).
+    // Practice chips and action buttons share their bounds with the draw path.
     rects: [6] Rectangle
     ids: [6] s32 = .[0, 0, 0, 0, 0, 0]
     chips := break_overlay_practice_chips(app, view_w, view_h,
@@ -423,61 +421,20 @@ app_breaks_window_click :: (app: *InnerBreeze, t: s32, x: s32, y: s32,
 
     }
 
-    panel_w := view_w * 72 / 100
-    if panel_w > AppScale(560) {
-        panel_w = AppScale(560)
-    }
-    if panel_w < AppScale(280) {
-        panel_w = AppScale(280)
-    }
-    panel_h := view_h * 46 / 100
-    if panel_h > AppScale(420) {
-        panel_h = AppScale(420)
-    }
-    if panel_h < AppScale(240) {
-        panel_h = AppScale(240)
-    }
-    panel_y := view_h / 2 - panel_h / 2
-    button_y := panel_y + panel_h - AppScale(56)
-    if y < button_y - AppScale(8) || y > button_y + AppScale(40) {
-        return
-    }
-    button_w := AppScale(132)
-    gap := AppScale(12)
-    half := button_w / 2 + AppScale(10)
-    count: s32 = 0
-    if timer.show_postpone != 0 {
-        count += 1
-    }
-    if timer.show_skip != 0 {
-        count += 1
-    }
-    if t == BREAK_MICRO {
-        count += 1
-    }
-    if count == 0 {
-        return
-    }
-    row_w := count * button_w + (count - 1) * gap
-    cx := view_w / 2 - row_w / 2
-    if timer.show_postpone != 0 {
-        if x >= cx - half && x <= cx + half {
+    panel := break_overlay_panel(view_w, view_h)
+    for id: BREAK_OVERLAY_POSTPONE_ID..BREAK_OVERLAY_REST_ID {
+        bounds := break_overlay_action_bounds(panel, timer, t, cast(s32)id)
+        if bounds.width <= 0.0 || !PointInBounds(cast(float32)x, cast(float32)y, bounds) {
+            continue
+        }
+        if id == BREAK_OVERLAY_POSTPONE_ID {
             app.breaks = BreakPostpone(app.breaks, t)
-            return
-        }
-        cx += button_w + gap
-    }
-    if timer.show_skip != 0 {
-        if x >= cx - half && x <= cx + half {
+        } else if id == BREAK_OVERLAY_SKIP_ID {
             app.breaks = BreakSkip(app.breaks, t)
-            return
-        }
-        cx += button_w + gap
-    }
-    if t == BREAK_MICRO {
-        if x >= cx - half && x <= cx + half {
+        } else {
             app.breaks = BreakForce(app.breaks, BREAK_REST)
         }
+        return
     }
 }
 

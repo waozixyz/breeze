@@ -38,6 +38,54 @@ app_breaks_open_habits :: (app: *InnerBreeze, t: s32) #foreign c;
 
 BREAK_OVERLAY_HABITS_CHIP_ID :: -1
 BREAK_OVERLAY_CHIP_MAX :: 6
+BREAK_OVERLAY_POSTPONE_ID :: 4101
+BREAK_OVERLAY_SKIP_ID :: 4102
+BREAK_OVERLAY_REST_ID :: 4103
+
+break_overlay_size :: () -> s32, s32 {
+    return AppScale(480), AppScale(334)
+}
+
+break_overlay_panel :: (view_w: s32, view_h: s32) -> Rectangle {
+    width, height := break_overlay_size()
+    if width > view_w {
+        width = view_w
+    }
+    if height > view_h {
+        height = view_h
+    }
+    return Rectangle.{cast(float32)((view_w - width) / 2),
+        cast(float32)((view_h - height) / 2), cast(float32)width, cast(float32)height}
+}
+
+break_overlay_action_bounds :: (panel: Rectangle, timer: *BreakTimer,
+    break_type: s32, id: s32) -> Rectangle {
+    ids: [3]s32
+    count: s32 = 0
+    if timer.show_postpone != 0 {
+        ids[count] = BREAK_OVERLAY_POSTPONE_ID
+        count += 1
+    }
+    if timer.show_skip != 0 {
+        ids[count] = BREAK_OVERLAY_SKIP_ID
+        count += 1
+    }
+    if break_type == BREAK_MICRO {
+        ids[count] = BREAK_OVERLAY_REST_ID
+        count += 1
+    }
+    gap := cast(float32)AppScale(8)
+    pad := cast(float32)AppScale(16)
+    for slot: 0..count - 1 {
+        if ids[slot] == id {
+            available := panel.width - 2.0 * pad - cast(float32)(count - 1) * gap
+            width := available / cast(float32)count
+            return Rectangle.{panel.x + pad + cast(float32)slot * (width + gap),
+                panel.y + panel.height - cast(float32)AppScale(163), width, cast(float32)AppScale(40)}
+        }
+    }
+    return Rectangle.{}
+}
 
 break_overlay_remaining_s :: (app: *InnerBreeze, t: s32) -> s32 {
     timer := *app.breaks.timers[t]
@@ -50,7 +98,7 @@ break_overlay_remaining_s :: (app: *InnerBreeze, t: s32) -> s32 {
 
 
 
-// Practice chips below the panel: running a practice replaces the break
+// Practice chips below the actions: running a practice replaces the break
 // (app_breaks_start_practice takes it and freezes scheduling for the
 // session). Shared by the draw path and both click paths so the geometry
 // has a single source of truth.
@@ -80,26 +128,11 @@ break_overlay_practice_chips :: (app: *InnerBreeze, view_w: s32, view_h: s32,
         return 0
     }
 
-    panel_w := view_w * 72 / 100
-    if panel_w > AppScale(560) {
-        panel_w = AppScale(560)
-    }
-    if panel_w < AppScale(280) {
-        panel_w = AppScale(280)
-    }
-    panel_h := view_h * 46 / 100
-    if panel_h > AppScale(420) {
-        panel_h = AppScale(420)
-    }
-    if panel_h < AppScale(240) {
-        panel_h = AppScale(240)
-    }
-    panel_y := view_h / 2 - panel_h / 2
-
-    avail := panel_w - AppScale(48)
-    gap := AppScale(8)
-    chip_h := AppScale(34)
-    y := panel_y + panel_h + AppScale(14)
+    panel := break_overlay_panel(view_w, view_h)
+    avail := cast(s32)panel.width - AppScale(32)
+    gap := AppScale(6)
+    chip_h := AppScale(31)
+    y := cast(s32)(panel.y + panel.height) - AppScale(113)
 
     total := (count - 1) * gap
     {

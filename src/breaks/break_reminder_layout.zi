@@ -1,4 +1,10 @@
 #import "geometry"
+#import "drawing_props"
+
+#scope_export
+BreakIdleColor :: () -> Color {
+    return Color.{232, 152, 62, 255}
+}
 
 #scope_export
 BreakReminderLayoutResult :: struct {

@@ -8,6 +8,8 @@
 
 - Earn the configured coin amount on every count, including counts below or above the daily target.
 
+- Right-click a counter habit’s day in the overview to subtract one. Filled count circles have a smooth edge.
+
 - Build and launch Habits from the Breeze checkout with `make run-habits` or the VS Code workspace task.
 
 - Keep answer statistics charts working with the shared chart components.

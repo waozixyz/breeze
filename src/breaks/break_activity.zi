@@ -21,6 +21,7 @@ BreakAbsenceClock :: struct {
     frame_seconds: float64
     idle_seconds: float64
     reading_idle_ms: s64
+    observed_idle_s: s32
 }
 
 BreakAbsenceSample :: struct {
@@ -67,6 +68,7 @@ BreakObserveAbsence :: (clock: BreakAbsenceClock, elapsed_seconds: float64,
         observed = 2147483647.0
     }
     result.idle_seconds = cast(s32)observed
+    result.clock.observed_idle_s = result.idle_seconds
     result.clock.idle_seconds = ifx backgrounded then observed else 0.0
     result.clock.elapsed_seconds = elapsed_seconds
     result.clock.frame_seconds = frame_seconds

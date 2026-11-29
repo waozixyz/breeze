@@ -4,6 +4,10 @@
 
 - Habits in counter mode earn the configured number of coins for every count.
 
+- Right-click a counter habit’s day to subtract one. Filled count circles have a smooth edge.
+
+- See idle time fill an orange line toward your next automatic rest reset. The desktop break reminder opens in a compact window.
+
 - Build and launch Habits from source with its desktop host from Make or VS Code. Organize its source by feature.
 
 - Keep package loading, archive imports, sync status, friend notifications, desktop workers and practice graphics reliable in C and Go.
