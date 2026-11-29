@@ -14,23 +14,24 @@ typedef struct ZirMemoryReader {
     size_t offset;
 } ZirMemoryReader;
 
-static ssize_t
-ZirMemoryRead(void *context, char *buffer, size_t count)
+static int
+ZirMemoryRead(void *context, char *buffer, int count)
 {
     ZirMemoryReader *reader = context;
-    if(reader->offset >= reader->size) {
+    if(count <= 0 || reader->offset >= reader->size) {
         return 0;
     }
-    if(count > reader->size - reader->offset) {
-        count = reader->size - reader->offset;
+    size_t size = (size_t)count;
+    if(size > reader->size - reader->offset) {
+        size = reader->size - reader->offset;
     }
-    memcpy(buffer, reader->data + reader->offset, count);
-    reader->offset += count;
-    return (ssize_t)count;
+    memcpy(buffer, reader->data + reader->offset, size);
+    reader->offset += size;
+    return (int)size;
 }
 
 static fpos_t
-ZirMemorySeek(void *context, off_t position, int whence)
+ZirMemorySeek(void *context, fpos_t position, int whence)
 {
     ZirMemoryReader *reader = context;
     size_t base = whence == SEEK_SET ? 0 :
