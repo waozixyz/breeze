@@ -1,4 +1,4 @@
-#include "storage/device_key_store.h"
+#include "device_key_store.h"
 #include "zir_string.h"
 
 #include <assert.h>
@@ -83,10 +83,10 @@ int main(void)
         StringView((char *)generated.key_id, 64), &loaded));
     assert(memcmp(generated.private_key, loaded.private_key, 64) == 0);
     Device device = DeviceFromKey(&loaded);
-    assert(device.signer == SignDeviceMessage);
+    assert(device.signer.call != NULL && device.signing_context == &loaded);
     char signature_hex[129];
     const char message[] = "daochi-tx-v1\n6\nfixture\n";
-    assert(device.signer(device.signing_context,
+    assert(device.signer.call(device.signer.context, device.signing_context,
         StringLiteral(message),
         (Slice){.data = signature_hex, .length = sizeof signature_hex}));
     uint8_t signature[64];

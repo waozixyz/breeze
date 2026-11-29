@@ -221,8 +221,8 @@ app-preferences-sync-test:
 	python3 tests/app_preferences_sync_test.py
 
 .PHONY: device-key-test
-device-key-test: $(ZI2C_BIN)
-	python3 tests/device_key_zi_test.py $(ZI2C_BIN)
+device-key-test: $(ZIRAN_BIN)
+	PACKAGE_FLAGS="$(PACKAGE_FLAGS)" python3 tests/device_key_zi_test.py $(ZIRAN_BIN)
 
 .PHONY: telegram-authorization-test telegram-bridge-test telegram-host-test telegram-entry-protocol-test telegram-account-flow-test telegram-account-ui-test settings-telegram-ui-test lumi-authorization-test delegate-account-test storage-delegate-test lumi-delegate-scope-test
 

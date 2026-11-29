@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("compiler", nargs="?", type=Path, default=ROOT / "build/packages/ziran/build/bin/zi2c")
+parser.add_argument("compiler", nargs="?", type=Path, default=ROOT / "build/packages/ziran/build/bin/ziran")
 parser.add_argument("--wasm", action="store_true")
 parser.add_argument("--emcc", default=os.environ.get("EMCC", "/home/wao/emsdk/upstream/emscripten/emcc"))
 args = parser.parse_args()
@@ -19,18 +19,16 @@ with tempfile.TemporaryDirectory(prefix="inbe-device-key-") as temporary:
     generated = Path(temporary) / "generated"
     executable = Path(temporary) / ("test.js" if args.wasm else "test")
     subprocess.run([
-        str(args.compiler), "--no-main", "--root", str(ROOT / "src"),
-        *(["--define", "PLATFORM_WEB", "--define", "__EMSCRIPTEN__"] if args.wasm else []),
-        "--module-path", str(ROOT / "build/packages/ziran/std"),
-        *subprocess.check_output(["sh", str(ROOT / "scripts/package-paths.sh"), str(ROOT / "build/packages")], text=True).split(),
-        "--module-path", str(ROOT / "build/packages/mesh-client"),
-        "--module-path", str(ROOT / "build/packages/kryon/src/ui"),
-        "--module-path", str(ROOT / "build/packages/kryon/src/backend"),
+        "sh", str(ROOT / "scripts/run-ziran.sh"), str(args.compiler.resolve()),
+        "build", "--target=c", "--project", "--offline",
+        *shlex.split(os.environ.get("PACKAGE_FLAGS", "")), "--no-main", "--root", str(ROOT / "src"),
+        *(["--target-os", "web", "--target-cpu", "wasm32",
+           "--define", "PLATFORM_WEB", "--define", "__EMSCRIPTEN__"] if args.wasm else []),
         "-o", str(generated), str(ROOT / "src/storage/device_key_store.zi"),
         str(ROOT / "src/app/update_transport.zi"),
-    ], check=True)
+    ], cwd=ROOT, check=True)
     names = {"device_key_store.c", "device_key.c", "mesh_client__crypto.c",
-             "crypto__sha256.c", "mesh_client__keys.c", "byte_text_linux.c",
+             "crypto__sha256.c", "mesh_client__keys.c", "std_byte_text_linux.c",
              "oqs__Oqs.c", "update_transport.c"}
     sources = sorted(str(path) for path in generated.rglob("*.c")
                      if path.name in names)
@@ -40,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix="inbe-device-key-") as temporary:
         "-Werror", "-Wno-unused-function", "-Wno-unused-variable",
         "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections",
         f"-I{ROOT / 'build/packages/ziran/include'}", f"-I{generated}",
-        f"-I{generated / 'storage'}", f"-I{monocypher}",
+        f"-I{monocypher}",
         f"-I{monocypher / 'optional'}",
         str(ROOT / "tests/device_key_zi_test.c"), *sources,
         str(monocypher / "monocypher.c"),

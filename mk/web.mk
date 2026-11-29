@@ -167,7 +167,7 @@ firefox-addons-source-zip:
 verify-firefox-addons: firefox-addons-lint firefox-addons-source-zip
 
 .PHONY: device-key-wasm-test
-device-key-wasm-test: $(ZI2C_BIN)
-	python3 tests/device_key_zi_test.py $(ZI2C_BIN) --wasm --emcc $(WEB_CC)
+device-key-wasm-test: $(ZIRAN_BIN)
+	PACKAGE_FLAGS="$(PACKAGE_FLAGS)" python3 tests/device_key_zi_test.py $(ZIRAN_BIN) --wasm --emcc $(WEB_CC)
 
 web-smoke-test: device-key-wasm-test
