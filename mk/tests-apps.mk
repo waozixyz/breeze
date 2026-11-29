@@ -16,8 +16,8 @@ apps-test: library-reader-test apps $(ZIRAN_BUILD_DIR)/libziran.a $(LIBOQS_A) $(
 apps-platform-test: apps $(ZIRAN_BUILD_DIR)/libziran.a $(SQLITE_SRC) $(LIBOQS_A)
 	sh tests/apps_platform_test.sh $(ZIRAN_BIN) native $(LIBOQS_A) $(SQLITE_SRC)
 
-apps-android-probe: apps
-	sh tests/apps_platform_test.sh $(ZIRAN_BIN) android
+apps-android-probe: apps $(SQLITE_SRC)
+	sh tests/apps_platform_test.sh $(ZIRAN_BIN) android '' "$(SQLITE_SRC)"
 
 # Optional interoperability check against the current Kryon and Werkzeug builds.
 .PHONY: portable-apps-ui-test

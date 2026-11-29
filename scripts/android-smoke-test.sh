@@ -79,7 +79,7 @@ observe() {
 }
 foreground() {
     adb_run shell dumpsys activity activities > "$logs/android-smoke-activity.txt"
-    grep -E 'mResumedActivity|topResumedActivity' "$logs/android-smoke-activity.txt" |
+    grep -E '^[[:space:]]*(ResumedActivity:|mResumedActivity:|topResumedActivity=)' "$logs/android-smoke-activity.txt" |
         grep -F "$app_id/" > /dev/null || fail 'app is not the resumed activity'
 }
 

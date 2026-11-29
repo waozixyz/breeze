@@ -62,7 +62,9 @@ def start():
 
 def capture(label):
     activities = shell("dumpsys", "activity", "activities")
-    assert any(PACKAGE + "/" in line for line in activities.splitlines() if "mResumedActivity:" in line)
+    prefixes = ("ResumedActivity:", "mResumedActivity:", "topResumedActivity=")
+    assert any(PACKAGE + "/" in line for line in activities.splitlines()
+               if line.lstrip().startswith(prefixes))
     data = adb("exec-out", "screencap", "-p").stdout
     (OUTPUT / (label + ".png")).write_bytes(data)
     return Image.open(io.BytesIO(data)).convert("RGB")
@@ -175,7 +177,7 @@ def main():
                 else:
                     # Tap the drawn composer, not Android's hidden IME bridge.
                     # Its position is fixed in this 720x1560 mono/scale-10 fixture.
-                    shell("input", "tap", 150, 1308)
+                    shell("input", "tap", 328, 1324)
                     time.sleep(1)
                     shell("input", "text", "start%swhm")
                     time.sleep(1)
@@ -184,7 +186,7 @@ def main():
                         shell("input", "keyevent", "4")
                     time.sleep(.5)
                     # Android's multiline Enter is not the visible Send action.
-                    shell("input", "tap", 650, 1308)
+                    shell("input", "tap", 684, 1324)
                 # IME delivery and local intent handling are asynchronous.
                 # Animated practice screens need not become UIAutomator-idle.
                 deadline = time.monotonic() + 15

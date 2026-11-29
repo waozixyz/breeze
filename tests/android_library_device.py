@@ -63,7 +63,9 @@ class Device:
 
     def foreground(self):
         activities = self.shell("dumpsys", "activity", "activities")
-        return next((line.strip() for line in activities.splitlines() if "mResumedActivity:" in line), "")
+        prefixes = ("ResumedActivity:", "mResumedActivity:", "topResumedActivity=")
+        return next((line.strip() for line in activities.splitlines()
+                     if line.lstrip().startswith(prefixes)), "")
 
     def owns_foreground(self):
         current = self.foreground()
