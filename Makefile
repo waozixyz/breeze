@@ -467,7 +467,8 @@ APP_RESOURCES += $(wildcard apps/*/achievements.json) $(wildcard apps/*/achievem
 APP_RESOURCES += $(wildcard assets/*/sidebar.shape)
 
 APPS_BUNDLE ?= build/apps-ui/apps.zx
-EMBEDDED_ASSET_FILES := apps/publishers.json $(INBE_BUNDLE) assets/app/icon.webp tests/fixtures/package-image.avif assets/habits/sidebar.shape assets/practices/sidebar.shape assets/lists/sidebar.shape assets/diary/sidebar.shape assets/leaderboard/sidebar.shape assets/lumi/sidebar.shape
+EMBEDDED_ASSET_FILES := apps/publishers.json $(INBE_BUNDLE) assets/app/icon.webp assets/habits/sidebar.shape assets/practices/sidebar.shape assets/lists/sidebar.shape assets/diary/sidebar.shape assets/leaderboard/sidebar.shape assets/lumi/sidebar.shape
+NATIVE_EMBEDDED_ASSET_FILES := $(EMBEDDED_ASSET_FILES) $(if $(filter linux,$(NATIVE_PLATFORM)),tests/fixtures/package-image.avif)
 KRY_GEN_DIR := $(BUILD_DIR)/kryon/generated
 # Dependencies are imported as PACKAGE/Module through their linked packages.
 # Web-only TSX is reached through its conditional native dispatcher.
@@ -564,7 +565,7 @@ APPIMAGE_NAME := $(APP_NAME)-linux-$(ARCH).AppImage
 APPIMAGE_TARGET := $(LINUX_DIST_DIR)/$(APPIMAGE_NAME)
 APPIMAGE_INTERPRETER ?= $(if $(filter x86_64 amd64,$(ARCH)),/lib64/ld-linux-x86-64.so.2,$(if $(filter aarch64 arm64,$(ARCH)),/lib/ld-linux-aarch64.so.1,))
 LINUXDEPLOY ?= linuxdeploy
-WEB_EMSDK_BIN ?= $(HOME)/emsdk/upstream/emscripten
+WEB_EMSDK_BIN ?= $(if $(strip $(EMSDK)),$(EMSDK),$(HOME)/emsdk)/upstream/emscripten
 WEB_CC ?= $(if $(wildcard $(WEB_EMSDK_BIN)/emcc),$(WEB_EMSDK_BIN)/emcc,emcc)
 WEB_AR ?= $(if $(wildcard $(WEB_EMSDK_BIN)/emar),$(WEB_EMSDK_BIN)/emar,emar)
 WEB_RANLIB ?= $(if $(wildcard $(WEB_EMSDK_BIN)/emranlib),$(WEB_EMSDK_BIN)/emranlib,emranlib)
@@ -769,8 +770,8 @@ theme-catalog-bundle-check:
 	@cmp themes/catalog_light.css $(KRYON_DIR)/themes/catalog_light.css
 	@cmp themes/catalog_dark.css $(KRYON_DIR)/themes/catalog_dark.css
 
-$(EMBEDDED_ASSETS_C): Makefile $(EMBEDDED_ASSET_FILES) $(APPS_BUNDLE) scripts/embed-app-assets.py src/app/assets_host.h | $(BUILD_OBJ_DIR) theme-catalog-bundle-check
-	python3 scripts/embed-app-assets.py $@ $(EMBEDDED_ASSET_FILES) --apps-controller "$(APPS_BUNDLE)"
+$(EMBEDDED_ASSETS_C): Makefile $(NATIVE_EMBEDDED_ASSET_FILES) $(APPS_BUNDLE) scripts/embed-app-assets.py src/app/assets_host.h | $(BUILD_OBJ_DIR) theme-catalog-bundle-check
+	python3 scripts/embed-app-assets.py $@ $(NATIVE_EMBEDDED_ASSET_FILES) --apps-controller "$(APPS_BUNDLE)"
 
 $(KRYON_ICON_ASSETS_C) $(KRYON_ICON_NAMES_C) $(KRYON_ICON_TYPES_H): $(KRYON_ICON_FILES) $(KRYON_DIR)/scripts/embed-icon-sheets.py  | $(BUILD_OBJ_DIR)
 	cd $(KRYON_DIR) && python3 scripts/embed-icon-sheets.py "$(KRYON_ICON_DIR)" \
@@ -851,7 +852,7 @@ $(APPIMAGE_TARGET) $(DEB_TARGET) $(RPM_TARGET) $(SNAP_TARGET) $(FLATPAK_TARGET) 
 android-release android-bundle android-copy-release-apks android-copy-fdroid-apk android-copy-bundle windows-setup site: version-check
 
 # Actual artifacts are gated too, including direct and incremental builds.
-$(TARGET) $(WIN64_TARGET) $(WEB_JS_TARGET) $(WEB_CANVAS_TARGET): $(SYNC_RETRY_SOURCE) | build-laws
+$(TARGET) $(WIN64_TARGET) $(WEB_LINK_OUTPUTS) $(WEB_CANVAS_TARGET): $(SYNC_RETRY_SOURCE) | build-laws
 
 BUNDLE_RUNTIME_INPUTS := $(wildcard $(ZIRAN_DIR)/cmd/zir/*.[ch]) $(ZIRAN_DIR)/Makefile scripts/build-bundle-runtime.py $(ZI2C_BIN)
 WEB_BUNDLE_RUNTIME := $(abspath $(BUILD_DIR)/bundle-runtime/web/libziran.a)
@@ -864,12 +865,12 @@ $(WINDOWS_BUNDLE_RUNTIME): $(BUNDLE_RUNTIME_INPUTS)
 $(CLICK_BUNDLE_RUNTIME): $(BUNDLE_RUNTIME_INPUTS)
 	python3 scripts/build-bundle-runtime.py --source $(ZIRAN_DIR) --host-zi2c '$(ZI2C_BIN)' --output $(dir $@) --cc '$(AARCH64_CC)' --ar '$(AARCH64_AR)' --objcopy aarch64-linux-gnu-objcopy
 $(WIN64_TARGET): $(WINDOWS_BUNDLE_RUNTIME)
-$(WEB_JS_TARGET) $(WEB_CANVAS_TARGET): $(WEB_BUNDLE_RUNTIME)
+$(WEB_LINK_OUTPUTS) $(WEB_CANVAS_TARGET): $(WEB_BUNDLE_RUNTIME)
 $(CLICK_BIN): $(CLICK_BUNDLE_RUNTIME)
 
 # Build fragments affect the artifacts even when Makefile itself is unchanged.
 BUILD_MAKEFILES := $(filter-out mk/tests-%.mk,$(MAKEFILE_LIST)) mk/native-objects.mk
-$(TARGET) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(WIN64_TARGET) $(WEB_JS_TARGET) $(WEB_TARGET) $(WEB_CANVAS_TARGET) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) $(APP_BUNDLES): $(BUILD_MAKEFILES)
+$(TARGET) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(WIN64_TARGET) $(WEB_LINK_OUTPUTS) $(WEB_TARGET) $(WEB_CANVAS_TARGET) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) $(APP_BUNDLES): $(BUILD_MAKEFILES)
 $(ZI_CHECK_STAMP) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(CLICK_GEN_STAMP): $(HABITS_SOURCES)
 
 # UI prerequisites are expanded only after all artifact paths are defined.

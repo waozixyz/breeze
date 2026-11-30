@@ -40,8 +40,39 @@ WEB_BUNDLE_PACKAGER := scripts/package-web-bundle.py
 $(WEB_EMBEDDED_ASSETS_C): Makefile mk/web.mk $(WEB_EMBEDDED_ASSET_FILES) $(APPS_BUNDLE) scripts/embed-app-assets.py src/app/assets_host.h | $(WEB_OBJ_DIR) theme-catalog-bundle-check
 	python3 scripts/embed-app-assets.py $@ $(WEB_EMBEDDED_ASSET_FILES) --apps-controller "$(APPS_BUNDLE)"
 
-$(WEB_JS_TARGET): Makefile $(WEB_SRC) $(SQLITE_SRC) $(SQLITE_AMALGAMATION_H) $(FONT_FILES) $(WEB_GEN_STAMP) $(WEB_LIBOQS_A) $(WEB_HOST_JS) web-tools-check | $(WEB_DIST_DIR)
-$(WEB_JS_TARGET): | zi-check
+# Emscripten produces both files in one link. Missing either must relink.
+WEB_LINK_OUTPUTS := $(WEB_JS_TARGET) $(WEB_DIST_DIR)/index.wasm
+WEB_LINK_CONFIG := $(WEB_OBJ_DIR)/link-config
+WEB_PACKAGE_CONFIG := $(WEB_OBJ_DIR)/package-config
+WEB_LINK_CONFIG_VARS := WEB_CC WEB_AR WEB_RANLIB WEB_EMCMAKE WEB_CFLAGS WEB_APP_INCLUDE SQLITE_BUILD_DIR WEB_LIBOQS_INCLUDE WEB_SRC WEB_HOST_JS WEB_GEN_DIR EMCC_CFLAGS EM_CONFIG EMSDK EM_CACHE
+web-shell-quote = '$(subst ','"'"',$(1))'
+
+# Keep the stamp's mtime when flags and the selected SDK are unchanged.
+# Tool availability remains mandatory on every invocation without forcing a link.
+.PHONY: web-link-config-force
+web-link-config-force:
+
+$(WEB_LINK_CONFIG): web-link-config-force | $(WEB_OBJ_DIR) web-tools-check
+	@set -eu; temporary=$$(mktemp "$@.XXXXXX"); \
+	trap 'rm -f "$$temporary"' EXIT; \
+	{ \
+		printf '%s\n' $(foreach name,$(WEB_LINK_CONFIG_VARS),$(call web-shell-quote,$(name)=$($(name)))); \
+		command -v "$(WEB_CC)"; \
+		python3 -c 'import hashlib, pathlib, sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$$(command -v "$(WEB_CC)")"; \
+		"$(WEB_CC)" --version; \
+		if [ -f "$${EM_CONFIG:-$$HOME/.emscripten}" ]; then \
+			python3 -c 'import hashlib, pathlib, sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$${EM_CONFIG:-$$HOME/.emscripten}"; \
+		fi; \
+	} > "$$temporary"; \
+	if ! cmp -s "$$temporary" "$@"; then mv -f "$$temporary" "$@"; fi
+
+$(WEB_PACKAGE_CONFIG): web-link-config-force | $(WEB_OBJ_DIR)
+	@set -eu; temporary=$$(mktemp "$@.XXXXXX"); \
+	trap 'rm -f "$$temporary"' EXIT; \
+	printf '%s\n' $(call web-shell-quote,$(WEB_CACHE_BUSTER)) > "$$temporary"; \
+	if ! cmp -s "$$temporary" "$@"; then mv -f "$$temporary" "$@"; fi
+
+$(WEB_LINK_OUTPUTS) &: Makefile $(WEB_SRC) $(SQLITE_SRC) $(SQLITE_AMALGAMATION_H) $(FONT_FILES) $(WEB_GEN_STAMP) $(WEB_LIBOQS_A) $(WEB_HOST_JS) $(WEB_LINK_CONFIG) | $(WEB_DIST_DIR) web-tools-check zi-check
 	rm -f $(WEB_DIST_DIR)/index.data
 	$(WEB_CC) $(WEB_CFLAGS) \
 		-iquote$(WEB_GEN_DIR) -iquote$(WEB_GEN_DIR)/src $(WEB_APP_INCLUDE) \
@@ -59,11 +90,13 @@ $(WEB_JS_TARGET): | zi-check
 		-sFORCE_FILESYSTEM=1 -sFETCH=1 -sUSE_ZLIB=1 -lidbfs.js \
 		-sALLOW_MEMORY_GROWTH=1 -sINITIAL_HEAP=16777216 -sSTACK_SIZE=33554432 \
 		-sEXPORTED_RUNTIME_METHODS=Asyncify,FS,HEAPU8 \
-		-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_app_web_bind_inbe_bundle,_app_web_get_play_in_background,_app_web_set_backgrounded,_app_web_background_tick,_app_web_launch_practice,_app_web_open_referral,_app_web_extension_host,_app_web_extension_can_suspend,_app_web_extension_break_now,_app_web_extension_breaks_enabled,_app_web_extension_break_timer_enabled,_app_web_extension_break_timer_limit_s,_app_web_extension_break_timer_duration_s,_app_web_extension_break_timer_postpone_s,_app_web_extension_break_timer_max_prompts,_app_web_extension_break_timer_show_skip,_app_web_extension_break_timer_show_postpone,_app_web_extension_open_break_settings,_app_web_extension_open_habits,_app_web_test_save_onboarding_state,_app_web_test_onboarding_state,_app_web_test_show_first_run_guide,_app_web_test_first_run_guide_active,_app_web_test_first_run_guide_count,_app_web_test_first_run_guide_step,_app_web_test_first_run_guide_text_clipped,_app_web_test_first_run_guide_next_x,_app_web_test_first_run_guide_next_y,_app_web_test_first_run_guide_close_x,_app_web_test_first_run_guide_close_y,_app_web_test_first_run_guide_anchor_x,_app_web_test_first_run_guide_anchor_y,_app_web_test_first_run_guide_anchor_w,_app_web_test_first_run_guide_anchor_h,_app_web_test_sync_key_state,_app_web_test_import_sync_key,_app_web_test_habits_click_x,_app_web_test_habits_click_y,_app_web_test_show_practice_home,_app_web_test_review_practice_cache,_app_web_test_practice_selected,_app_web_test_practice_tab,_app_web_test_complete_practice,_app_web_test_completion_stage,_app_web_test_completed_practice_persisted,_app_web_test_screen,_app_web_test_tai_chi_course_open,_app_web_test_route_transition_active,_app_web_test_practice_start_click_x,_app_web_test_practice_start_click_y,_app_web_test_practice_action_click_x,_app_web_test_practice_action_click_y,_app_web_test_sun_salutation_control_x,_app_web_test_sun_salutation_control_y,_app_web_test_sun_salutation_step,_app_web_test_sun_salutation_ticks,_app_web_test_sun_salutation_paused,_app_web_test_sun_salutation_character,_app_web_test_show_appearance,_app_web_test_prepare_music,_app_web_test_music_button_x,_app_web_test_music_button_y,_app_web_test_control_x,_app_web_test_control_y,_app_web_test_control_width,_app_web_test_control_height,_app_web_test_enable_extension_breaks
+		-sEXPORTED_FUNCTIONS=_main,_malloc,_free,_app_web_bind_inbe_bundle,_app_web_get_play_in_background,_app_web_set_backgrounded,_app_web_background_tick,_app_web_launch_practice,_app_web_open_referral,_app_web_extension_host,_app_web_extension_can_suspend,_app_web_extension_break_now,_app_web_extension_breaks_enabled,_app_web_extension_break_timer_enabled,_app_web_extension_break_timer_limit_s,_app_web_extension_break_timer_duration_s,_app_web_extension_break_timer_postpone_s,_app_web_extension_break_timer_max_prompts,_app_web_extension_break_timer_show_skip,_app_web_extension_break_timer_show_postpone,_app_web_extension_open_break_settings,_app_web_extension_open_habits,_app_web_test_save_onboarding_state,_app_web_test_onboarding_state,_app_web_test_show_first_run_guide,_app_web_test_first_run_guide_active,_app_web_test_first_run_guide_count,_app_web_test_first_run_guide_step,_app_web_test_first_run_guide_text_clipped,_app_web_test_first_run_guide_next_x,_app_web_test_first_run_guide_next_y,_app_web_test_first_run_guide_close_x,_app_web_test_first_run_guide_close_y,_app_web_test_first_run_guide_anchor_x,_app_web_test_first_run_guide_anchor_y,_app_web_test_first_run_guide_anchor_w,_app_web_test_first_run_guide_anchor_h,_app_web_test_sync_key_state,_app_web_test_import_sync_key,_app_web_test_habits_click_x,_app_web_test_habits_click_y,_app_web_test_show_practice_home,_app_web_test_review_practice_cache,_app_web_test_practice_selected,_app_web_test_practice_tab,_app_web_test_complete_practice,_app_web_test_completion_stage,_app_web_test_completed_practice_persisted,_app_web_test_screen,_app_web_test_tai_chi_course_open,_app_web_test_route_transition_active,_app_web_test_practice_start_click_x,_app_web_test_practice_start_click_y,_app_web_test_practice_action_click_x,_app_web_test_practice_action_click_y,_app_web_test_sun_salutation_control_x,_app_web_test_sun_salutation_control_y,_app_web_test_sun_salutation_step,_app_web_test_sun_salutation_ticks,_app_web_test_sun_salutation_paused,_app_web_test_sun_salutation_character,_app_web_test_show_appearance,_app_web_test_prepare_music,_app_web_test_music_button_x,_app_web_test_music_button_y,_app_web_test_control_x,_app_web_test_control_y,_app_web_test_control_width,_app_web_test_control_height,_app_web_test_enable_extension_breaks \
+		&& test -f $(WEB_JS_TARGET) && test -f $(WEB_DIST_DIR)/index.wasm \
+		|| { rm -f $(WEB_LINK_OUTPUTS); exit 1; }
 
-$(WEB_TARGET): src/web_shell.html $(WEB_BOOT_JS) $(WEB_JS_TARGET) $(INBE_BUNDLE) $(WEB_BUNDLE_PACKAGER) manifest.json $(WEB_ASSET_FILES) | $(WEB_DIST_DIR)
+$(WEB_TARGET): src/web_shell.html $(WEB_BOOT_JS) $(WEB_LINK_OUTPUTS) $(WEB_PACKAGE_CONFIG) $(INBE_BUNDLE) $(WEB_BUNDLE_PACKAGER) manifest.json $(WEB_ASSET_FILES) | $(WEB_DIST_DIR)
+	rm -f $@
 	python3 $(WEB_BUNDLE_PACKAGER) $(INBE_BUNDLE) $(WEB_DIST_DIR)/inbe-bundle
-	perl -0pe 's#\{\{\{ APP_SCRIPT \}\}\}#$(WEB_APP_SCRIPT)#g; s/WEB_CACHE_BUSTER/$(WEB_CACHE_BUSTER)/g' src/web_shell.html > $@
 	cp $(WEB_BOOT_JS) $(WEB_DIST_DIR)/index_boot.js
 	perl -0pi -e 's/WEB_CACHE_BUSTER/$(WEB_CACHE_BUSTER)/g' $(WEB_DIST_DIR)/index_boot.js
 	rm -rf $(WEB_DIST_DIR)/canvas
@@ -73,6 +106,7 @@ $(WEB_TARGET): src/web_shell.html $(WEB_BOOT_JS) $(WEB_JS_TARGET) $(INBE_BUNDLE)
 	rm -f $(WEB_DIST_DIR)/web-assets/canvas_index.html
 	cp -R site-icons $(WEB_DIST_DIR)/
 	perl -0pe 's/WEB_CACHE_BUSTER/$(WEB_CACHE_BUSTER)/g' manifest.json > $(WEB_DIST_DIR)/webmanifest.json
+	perl -0pe 's#\{\{\{ APP_SCRIPT \}\}\}#$(WEB_APP_SCRIPT)#g; s/WEB_CACHE_BUSTER/$(WEB_CACHE_BUSTER)/g' src/web_shell.html > $@ || { rm -f $@; exit 1; }
 
 web-canvas: web
 
@@ -140,7 +174,7 @@ $(CHROME_WEB_STORE_ZIP): $(WEB_TARGET) $(CHROME_WEB_STORE_MANIFEST) $(CHROME_WEB
 	cp $(CHROME_WEB_STORE_WORKER) $(CHROME_WEB_STORE_DIR)/service_worker.js
 	cp $(CHROME_WEB_STORE_ICONS) $(CHROME_WEB_STORE_DIR)/icons/
 	rm -f $(CHROME_WEB_STORE_ZIP)
-	cd $(CHROME_WEB_STORE_DIR) && zip -9 -r $(abspath $(CHROME_WEB_STORE_ZIP)) .
+	cd $(CHROME_WEB_STORE_DIR) && zip -9 -r $(abspath $(CHROME_WEB_STORE_ZIP)) . || { rm -f $(abspath $(CHROME_WEB_STORE_ZIP)); exit 1; }
 
 firefox-addons: $(FIREFOX_ADDONS_ZIP)
 
@@ -156,7 +190,7 @@ $(FIREFOX_ADDONS_ZIP): $(WEB_TARGET) src/web_shell.html $(FIREFOX_ADDONS_MANIFES
 	perl -0pe 's#\{\{\{ APP_SCRIPT \}\}\}#$(FIREFOX_ADDONS_APP_SCRIPT)#g; s/WEB_CACHE_BUSTER/$(WEB_CACHE_BUSTER)/g' src/web_shell.html > $(FIREFOX_ADDONS_INDEX)
 	cp $(FIREFOX_ADDONS_ICONS) $(FIREFOX_ADDONS_DIR)/icons/
 	rm -f $(FIREFOX_ADDONS_ZIP)
-	cd $(FIREFOX_ADDONS_DIR) && zip -9 -r $(abspath $(FIREFOX_ADDONS_ZIP)) .
+	cd $(FIREFOX_ADDONS_DIR) && zip -9 -r $(abspath $(FIREFOX_ADDONS_ZIP)) . || { rm -f $(abspath $(FIREFOX_ADDONS_ZIP)); exit 1; }
 
 firefox-addons-lint: $(FIREFOX_ADDONS_ZIP)
 	$(ADDONS_LINTER) $(FIREFOX_ADDONS_ZIP)

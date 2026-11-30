@@ -27,9 +27,67 @@ jobs:
           GIT_LFS_SKIP_SMUDGE: '1'
         with:
           persist-credentials: false
+          # checkout v4 requests blob:none when sparse-checkout is set.
+          # Keep the complete scan inputs of scripts/check-version.py here.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /.github/
+            /CHANGELOG.md
+            /Makefile
+            /droid/app/build.gradle
+            /fastlane/metadata/android/en-US/changelogs/
+            /mk/
+            /packaging/click/control
+            /packaging/click/inbe.metainfo.xml
+            /packaging/click/manifest.json
+            /packaging/firefox-addons/manifest.json
+            /packaging/linux/appimage/inbe.appdata.xml
+            /packaging/linux/apt/
+            /packaging/snap/snap/gui/inbe.metainfo.xml
+            /packaging/snap/snap/snapcraft.yaml
+            /scripts/
+            /site/
+            /site-icons/
+            /src/
+            /tests/apt_repo_test.sh
+            /tests/site_assets_test.mjs
+            /tests/site_web_build_test.sh
+            /tests/telegram_bridge_test.mjs
+            /unpackaged_assets/audio/
+            /update_version.sh
+            /web-assets/
+            /windows/inbe.rc
+            /ziran.lock
 
-      - name: Fetch the website's audio from Gitea LFS
+      - name: Identify exact meditation audio inputs
+        id: audio-inputs
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SITE_ASSET_VERSION"
+          key=$(sh site/fetch-meditation-audio.sh key)
+          printf 'key=%s\n' "$key" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the exact meditation audio objects
+        id: audio-restore
+        uses: https://github.com/actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
+        with:
+          path: build/site-lfs
+          key: breeze-pages-audio-${{ steps.audio-inputs.outputs.key }}
+
+      - name: Verify and materialize the website's audio
+        env:
+          AUDIO_CACHE_HIT: ${{ steps.audio-restore.outputs.cache-hit }}
         run: sh site/fetch-meditation-audio.sh
+
+      - name: Save the verified meditation audio objects
+        if: gitea.event_name != 'pull_request' && steps.audio-restore.outputs.cache-hit != 'true'
+        uses: https://github.com/actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
+        with:
+          path: build/site-lfs
+          key: breeze-pages-audio-${{ steps.audio-inputs.outputs.key }}
 
       - name: Check preinstalled Node.js 22
         id: node-check
@@ -76,6 +134,15 @@ jobs:
 
       - name: Install site build dependencies
         run: USER="$(id -un)" .github/scripts/install-apt-packages.sh .github/apt/empty-packages.txt apt-utils gnupg ripgrep unzip zip zstd
+
+      - name: Expand the exact source tree for the web build
+        if: steps.web-cache.outputs.ready != 'true'
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: |
+          set -eu
+          git sparse-checkout disable
+          test "$(git rev-parse HEAD)" = "$SITE_ASSET_VERSION"
 
       - name: Install web build dependencies
         if: steps.web-cache.outputs.ready != 'true'

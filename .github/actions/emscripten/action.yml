@@ -38,10 +38,13 @@ runs:
           rm -rf "$HOME/emsdk"
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
         fi
-        if [ ! -x "$HOME/emsdk/upstream/emscripten/emcc" ]; then
-          "$HOME/emsdk/emsdk" install "$EMSCRIPTEN_VERSION"
-        fi
+        "$HOME/emsdk/emsdk" install "$EMSCRIPTEN_VERSION"
         "$HOME/emsdk/emsdk" activate "$EMSCRIPTEN_VERSION"
+        actual=$("$HOME/emsdk/upstream/emscripten/emcc" --version | sed -n '1s/^emcc .*) \([^ ]*\).*/\1/p')
+        if [ "$actual" != "$EMSCRIPTEN_VERSION" ]; then
+          printf 'Expected Emscripten %s, found %s\n' "$EMSCRIPTEN_VERSION" "$actual" >&2
+          exit 1
+        fi
         echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
         echo "EM_CONFIG=$HOME/emsdk/.emscripten" >> "$GITHUB_ENV"
         echo "INBE_NODE_BIN=$(dirname "$(command -v node)")" >> "$GITHUB_ENV"

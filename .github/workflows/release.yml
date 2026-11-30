@@ -139,8 +139,7 @@ jobs:
           required = {
               'Secret Scan', 'Test (0/3)', 'Test (1/3)', 'Test (2/3)',
               'F-Droid / F-Droid security and clean build', 'Verify F-Droid reproducibility',
-              'Build Web', 'Build Chrome Extension', 'Build Firefox Add-on', 'Build Windows',
-              'Build Android',
+              'Build Web and Browser Extensions', 'Build Windows', 'Build Android',
               'Build Linux AppImage (x86_64, ubuntu-22.04, x86_64)',
               'Build Linux AppImage (aarch64, ubuntu-22.04-arm, aarch64)',
               'Build Linux Deb (amd64, ubuntu-22.04)', 'Build Linux Deb (arm64, ubuntu-22.04-arm)',
@@ -149,6 +148,10 @@ jobs:
               'Build Linux Flatpak (x86_64, ubuntu-22.04)', 'Build Linux Flatpak (aarch64, ubuntu-22.04-arm)',
           }
           jobs = api(f'repos/{repository}/actions/runs/{run_id}/jobs?per_page=100')['jobs']
+          web_job = 'Build Web and Browser Extensions'
+          if not any(job['name'] == web_job for job in jobs):
+              required.remove(web_job)
+              required.update(('Build Web', 'Build Chrome Extension', 'Build Firefox Add-on'))
           for name in required:
               matches = [job for job in jobs if job['name'] == name]
               if (len(matches) != 1 or matches[0]['status'] != 'completed' or
@@ -290,7 +293,7 @@ jobs:
 
   build-web:
     if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
-    name: Build Web
+    name: Build Web and Browser Extensions
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: secret-scan
@@ -328,132 +331,65 @@ jobs:
       - name: Set up Emscripten
         uses: ./.github/actions/emscripten
 
-      - name: Build Web ZIP
+      - name: Prepare unpackaged web assets
+        id: prepare-assets
         run: |
           set -euo pipefail
           export PATH="$INBE_NODE_BIN:$PATH"
           node --version
           make package-unpackaged-assets
+
+      - name: Build Web ZIP
+        id: web-zip
+        run: |
+          set -euo pipefail
+          export PATH="$INBE_NODE_BIN:$PATH"
+          node --version
           make web
           mkdir -p build/release/web
           cp build/dist/inbe-web.zip build/release/web/
 
+      - name: Build Chrome Extension ZIP
+        id: chrome-zip
+        if: always() && !cancelled() && steps.prepare-assets.outcome == 'success'
+        run: |
+          set -euo pipefail
+          export PATH="$INBE_NODE_BIN:$PATH"
+          node --version
+          make chrome-web-store
+          mkdir -p build/release/chrome-web-store
+          cp build/dist/inbe-chrome-web-store.zip build/release/chrome-web-store/
+
+      - name: Build Firefox Add-on ZIP
+        id: firefox-zip
+        if: always() && !cancelled() && steps.prepare-assets.outcome == 'success'
+        run: |
+          set -euo pipefail
+          export PATH="$INBE_NODE_BIN:$PATH"
+          node --version
+          make firefox-addons
+          make firefox-addons-lint
+          mkdir -p build/release/firefox-addons
+          cp build/dist/inbe-firefox-addons.zip build/release/firefox-addons/
+
       - name: Upload Web Artifact
+        if: always() && !cancelled() && steps.web-zip.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: release-web
           path: build/release/web/*
           if-no-files-found: error
 
-  build-chrome-extension:
-    if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
-    name: Build Chrome Extension
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    needs: secret-scan
-    env:
-      APT_CACHE_DIR: /tmp/apt-cache
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.revision || github.sha }}
-          fetch-depth: 1
-          lfs: true
-
-      - name: Fetch Ziran packages
-        uses: ./.github/actions/ziran-packages
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Cache Web apt packages
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.APT_CACHE_DIR }}
-          key: web-apt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/apt/web-packages.txt') }}
-          restore-keys: |
-            web-apt-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Install Web Dependencies
-        timeout-minutes: 15
-        run: .github/scripts/install-apt-packages.sh .github/apt/web-packages.txt python3-pil
-
-      - name: Set up Emscripten
-        uses: ./.github/actions/emscripten
-
-      - name: Build Chrome Extension ZIP
-        run: |
-          set -euo pipefail
-          export PATH="$INBE_NODE_BIN:$PATH"
-          node --version
-          make package-unpackaged-assets
-          make chrome-web-store
-          mkdir -p build/release/chrome-web-store
-          cp build/dist/inbe-chrome-web-store.zip build/release/chrome-web-store/
-
       - name: Upload Chrome Extension Artifact
+        if: always() && !cancelled() && steps.chrome-zip.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: release-chrome-web-store
           path: build/release/chrome-web-store/*
           if-no-files-found: error
 
-  build-firefox-addons:
-    if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
-    name: Build Firefox Add-on
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    needs: secret-scan
-    env:
-      APT_CACHE_DIR: /tmp/apt-cache
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.revision || github.sha }}
-          fetch-depth: 1
-          lfs: true
-
-      - name: Fetch Ziran packages
-        uses: ./.github/actions/ziran-packages
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Cache Web apt packages
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.APT_CACHE_DIR }}
-          key: web-apt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/apt/web-packages.txt') }}
-          restore-keys: |
-            web-apt-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Install Web Dependencies
-        timeout-minutes: 15
-        run: .github/scripts/install-apt-packages.sh .github/apt/web-packages.txt python3-pil
-
-      - name: Set up Emscripten
-        uses: ./.github/actions/emscripten
-
-      - name: Build Firefox Add-on ZIP
-        run: |
-          set -euo pipefail
-          export PATH="$INBE_NODE_BIN:$PATH"
-          node --version
-          make package-unpackaged-assets
-          make firefox-addons
-          make firefox-addons-lint
-          mkdir -p build/release/firefox-addons
-          cp build/dist/inbe-firefox-addons.zip build/release/firefox-addons/
-
       - name: Upload Firefox Add-on Artifact
+        if: always() && !cancelled() && steps.firefox-zip.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: release-firefox-addons
@@ -1005,7 +941,7 @@ jobs:
 
       - name: Install translation check dependency
         timeout-minutes: 15
-        run: .github/scripts/install-apt-packages.sh .github/apt/android-packages.txt
+        run: .github/scripts/install-apt-packages.sh .github/apt/android-packages.txt ccache
 
       - name: Fetch Ziran packages
         uses: ./.github/actions/ziran-packages
@@ -1018,15 +954,28 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Cache Android native build
+      - name: Configure Android compiler cache
+        id: android-ccache
+        run: |
+          set -euo pipefail
+          version=$(ccache --version | sed -n '1s/^ccache version //p')
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          cat > "$RUNNER_TEMP/breeze-android-ccache.conf" <<'EOF'
+          compiler_check = content
+          direct_mode = false
+          hash_dir = true
+          run_second_cpp = true
+          max_size = 1G
+          EOF
+
+      - name: Cache Android compiler objects
         uses: actions/cache@v4
         with:
-          path: |
-            droid/app/.cxx
-            droid/app/build/intermediates/cxx
-          key: android-native-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-android-nasm.py') }}-${{ hashFiles('droid/app/src/main/cpp/CMakeLists.txt', 'droid/app/build.gradle', 'droid/build.gradle', 'src/**/*.zi', 'src/**/*.c', 'src/**/*.h', 'ziran.lock') }}
+          path: ${{ runner.temp }}/breeze-android-ccache
+          key: android-signed-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.android-ccache.outputs.version }}-${{ hashFiles('.github/android-sdk-packages.txt', '.github/scripts/install-android-sdk.py', '.github/scripts/install-android-nasm.py', 'ziran.lock') }}-${{ inputs.revision || github.sha }}
           restore-keys: |
-            android-native-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-android-nasm.py') }}-
+            android-signed-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.android-ccache.outputs.version }}-${{ hashFiles('.github/android-sdk-packages.txt', '.github/scripts/install-android-sdk.py', '.github/scripts/install-android-nasm.py', 'ziran.lock') }}-
 
       - name: Prepare Android signing key
         env:
@@ -1046,6 +995,9 @@ jobs:
 
       - name: Build Android APK and AAB
         env:
+          CCACHE_DIR: ${{ runner.temp }}/breeze-android-ccache
+          CCACHE_CONFIGPATH: ${{ runner.temp }}/breeze-android-ccache.conf
+          CCACHE_TEMPDIR: ${{ runner.temp }}/breeze-android-ccache-tmp
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           WAOZI_DRIVE_PICKER_KEY: ${{ secrets.WAOZI_DRIVE_PICKER_KEY }}
@@ -1157,8 +1109,6 @@ jobs:
       - secret-scan
       - test
       - build-web
-      - build-chrome-extension
-      - build-firefox-addons
       - build-linux-appimage
       - build-linux-deb
       - build-linux-rpm
@@ -1601,7 +1551,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     needs:
-      - build-chrome-extension
+      - build-web
       - release
     if: always() && !cancelled() && needs.release.result == 'success' && needs.release.outputs.tag_pushed == 'true'
 
@@ -1729,7 +1679,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     needs:
-      - build-firefox-addons
+      - build-web
       - release
     if: always() && !cancelled() && needs.release.result == 'success' && needs.release.outputs.tag_pushed == 'true'
 

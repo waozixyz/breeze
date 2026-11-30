@@ -188,16 +188,15 @@ jobs:
         uses: ./.github/actions/emscripten
 
       - name: Build Chrome and Firefox ZIPs
+        id: browser-zips
         run: |
           set -euo pipefail
           export PATH="$INBE_NODE_BIN:$PATH"
           node --version
           make package-unpackaged-assets
-          make chrome-web-store
+          make -k chrome-web-store firefox-addons firefox-addons-lint
           test -f build/dist/inbe-chrome-web-store.zip
-          make firefox-addons
           test -f build/dist/inbe-firefox-addons.zip
-          make firefox-addons-lint
 
       # The web build renders on canvas, so this is also the canvas smoke
       # test.
@@ -208,6 +207,8 @@ jobs:
           make web-smoke-test
 
       - name: Install Firefox (Mozilla build)
+        id: firefox
+        if: ${{ !cancelled() && steps.browser-zips.outcome == 'success' }}
         timeout-minutes: 15
         run: |
           set -euo pipefail
@@ -225,6 +226,7 @@ jobs:
           echo "$HOME/firefox" >> "$GITHUB_PATH"
 
       - name: Run Web Smoke Test (Firefox)
+        if: ${{ !cancelled() && steps.firefox.outcome == 'success' }}
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
