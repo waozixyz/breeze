@@ -42,11 +42,11 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "f065682d0dd8def8cb411d1362694d7378f7c172"
+ref = "52aa406339da1e6d3c064d785f266dc87bdfd57d"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "5ea2f9a3889401a5d94f97d083f5716140343a2a"
+ref = "5a08a3141c72cc419c0a4ff87c878ffac077071e"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -55,7 +55,7 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "5ce5b2e6a2732b0ab7d94c813ec1ea4765deadb9"
+ref = "fa1ff8342915530d4f899c4fcf3cc724137fa9d8"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
@@ -67,7 +67,7 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "0df4746a50e19c9b15cd22899be5f184ac8c5c52"
+ref = "c75190e4dc7d596be5a78f2f53793d77ebb00b10"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
@@ -104,7 +104,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "89d0c369688c3eb402fa06343aaa13eac9be60c9"
+ref = "616f340d98c1e4609f98a6f832637dc2d314e0b2"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -112,7 +112,7 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "b729b8996e6d195743a5e78c2dc88f148cdf0db8"
+ref = "ec4918db6c3d46d934cb693e33a8129c80e5103b"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -120,7 +120,7 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "99e86b079840fe6df60d84bd7b2bdff311fb968a"
+ref = "27a6d2fdda22ba4866fe8d6eee7a4eb808fc525c"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.

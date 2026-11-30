@@ -129,30 +129,33 @@ def course_narration_keys(data):
 
 ZX28 = b'ZX\0\0\x1c\0\0\0'
 ZX29 = b'ZX\0\0\x1d\0\0\0'
+ZX30 = b'ZX\0\0\x1e\0\0\0'
+ZX_EXECUTABLE_HEADERS = (ZX28, ZX29, ZX30)
 ZX28_ASSETS = 3
 
 
 def zx28_assets_section(data):
-    """The bounds of a revision-28/29 executable's asset section (kind 3).
+    """The bounds of the asset section in the ZX 28 through 30 layout.
 
     Ziran's ASSEMBLY/zx-executable-format.md: a 64-byte header, then 32-byte
     directory records in increasing kind order; the file length is exact."""
+    revision = int.from_bytes(data[4:8], 'little')
     if len(data) < 64:
-        raise ValueError('truncated ZX 28 container')
+        raise ValueError(f'truncated ZX {revision} container')
     header_size, record_size = struct.unpack_from('<II', data, 8)
     count = struct.unpack_from('<I', data, 32)[0]
     length, directory = struct.unpack_from('<QQ', data, 40)
     if (header_size != 64 or record_size != 32 or directory != 64 or
             length != len(data) or not 3 <= count <= 1024 or
             directory + count * record_size > len(data)):
-        raise ValueError('invalid ZX 28 container')
+        raise ValueError(f'invalid ZX {revision} container')
     for index in range(count):
         kind, flags, offset, size = struct.unpack_from('<IIQQ', data, directory + index * record_size)
         if kind == ZX28_ASSETS:
             if not flags & 1 or offset + size > len(data):
-                raise ValueError('invalid ZX 28 asset section')
+                raise ValueError(f'invalid ZX {revision} asset section')
             return offset, offset + size
-    raise ValueError('ZX 28 container has no asset section')
+    raise ValueError(f'ZX {revision} container has no asset section')
 
 
 def zx28_bundle_assets(data, include_paths):
@@ -192,10 +195,10 @@ def zx28_bundle_assets(data, include_paths):
 
 
 def bundle_assets(data, *, maximum=MAXIMUM, include_paths=None):
-    """Read resources from ZX 28/29 or released v26/v27; never run code."""
+    """Read resources from ZX 28 through 30 or released v26/v27."""
     if len(data) > maximum:
         raise ValueError('unsupported resource bundle')
-    if data[:8] in (ZX28, ZX29):
+    if data[:8] in ZX_EXECUTABLE_HEADERS:
         return zx28_bundle_assets(data, include_paths)
     if data[:8] not in (b'ZX\0\0\x1a\0\0\0', b'ZX\0\0\x1b\0\0\0'):
         raise ValueError('unsupported resource bundle')
@@ -250,7 +253,7 @@ def bundle_assets(data, *, maximum=MAXIMUM, include_paths=None):
 
 def catalog_from_bundle(data):
     # Older releases have no content catalog and remain installable.
-    if data[:8] not in (b'ZX\0\0\x1a\0\0\0', ZX28, ZX29):
+    if data[:8] not in (b'ZX\0\0\x1a\0\0\0', *ZX_EXECUTABLE_HEADERS):
         return []
     assets = bundle_assets(data, maximum=len(data), include_paths={CATALOG})
     if CATALOG not in assets:

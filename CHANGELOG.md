@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Build on Ziran 52aa4063 and Kryon 5a08a314 with ZX revision 30, so published practice packs match local builds again.
 - Habits: wider All Habits statistics with toggleable chart lines, coins for every count, and right-click to subtract one.
 - See idle time fill toward your next rest reset; the break reminder opens in a compact window, and every app has its own icon.
 - Smoother circles and steadier package loading, sync, Android timers and builds.

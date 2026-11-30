@@ -4,4 +4,4 @@ PackageHostAPI :: 51
 PackageHostAPIOldest :: 50
 PackageModuleAPI :: 2
 // The ZX executable revision this host runs; the node offers only packages of it.
-PackageZxRevision :: 29
+PackageZxRevision :: 30
