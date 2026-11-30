@@ -112,6 +112,10 @@ def prepare(root, revision, times_record=None):
     commit = git("rev-parse", revision + "^{commit}").decode().strip()
     git("config", "--global", "--add", "safe.directory", str(root))
     git("lfs", "install", "--skip-repo")
+    if root == Path("/src"):
+        # Git metadata is private to each gate, while the gate's cache lease
+        # also covers the content-addressed LFS objects shared between gates.
+        git("config", "lfs.storage", str(Path.home() / ".cache/inbe-lfs"))
     git("update-ref", "--no-deref", "HEAD", commit)
     git("read-tree", "--reset", commit)
     # Recreating directories makes them opaque in the overlay, hiding later
