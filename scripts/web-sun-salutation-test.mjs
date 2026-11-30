@@ -45,53 +45,7 @@ const stateExpression = `(() => {
   };
 })()`;
 
-export async function verifySunSalutationCanvas({ evaluate, click, scroll, resize, capture, callHook, browser }) {
-  const poseCount = Number(process.env.WEB_SMOKE_SUN_POSES || 12);
-  if (!Number.isInteger(poseCount) || poseCount < 2 || poseCount > 12)
-    throw new Error('WEB_SMOKE_SUN_POSES must be an integer from 2 to 12');
-  const output = process.env.WEB_SMOKE_ARTIFACT_DIR;
-  if (output) mkdirSync(output, { recursive: true });
-  const evidence = [];
-
-  async function save(name) {
-    if (output) writeFileSync(join(output, `${browser}-${name}.png`), await capture());
-  }
-
-  async function target(prefix, index) {
-    const point = await evaluate(`(() => {
-      const canvas = Module.canvas;
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: rect.left + Module._${prefix}_x(${index}) * rect.width / canvas.width,
-        y: rect.top + Module._${prefix}_y(${index}) * rect.height / canvas.height
-      };
-    })()`);
-    if (!(point.x >= 0 && point.y >= 0)) {
-      await save(`missing-${prefix}`);
-      const state = await evaluate(`(() => ({
-        screen: Module._app_web_test_screen(),
-        selected: Module._app_web_test_practice_selected(),
-        tab: Module._app_web_test_practice_tab(),
-        transition: Module._app_web_test_route_transition_active(),
-        width: Module.canvas.width, height: Module.canvas.height
-      }))()`);
-      throw new Error(`missing ${prefix} target: ${JSON.stringify({ point, state })}`);
-    }
-    return point;
-  }
-
-  async function control(index) {
-    const point = await target('app_web_test_sun_salutation_control', index);
-    await click(point.x, point.y);
-    await delay(100);
-  }
-
-  async function state() {
-    const result = await evaluate(stateExpression);
-    if (result.painted < 250) throw new Error(`Sun Salutation artwork is missing: ${JSON.stringify(result)}`);
-    return result;
-  }
-
+export async function verifySunSalutationAssets({ evaluate, browser }) {
   // Decode every shipped frame in the browser, including frames a slow device
   // can skip during playback. This verifies the separate practice content pack.
   const assets = await evaluate(`(async () => {
@@ -216,6 +170,54 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
   })()`, true);
   console.log(`web Sun Salutation: decoded ${assets.frames} frames (${browser})`);
   console.log(`web Sun Salutation: maximum foot movement ${assets.maximumFootJump.toFixed(2)}px (${browser})`);
+}
+
+export async function verifySunSalutationCanvas({ evaluate, click, scroll, resize, capture, callHook, browser }) {
+  const poseCount = Number(process.env.WEB_SMOKE_SUN_POSES || 12);
+  if (!Number.isInteger(poseCount) || poseCount < 2 || poseCount > 12)
+    throw new Error('WEB_SMOKE_SUN_POSES must be an integer from 2 to 12');
+  const output = process.env.WEB_SMOKE_ARTIFACT_DIR;
+  if (output) mkdirSync(output, { recursive: true });
+  const evidence = [];
+
+  async function save(name) {
+    if (output) writeFileSync(join(output, `${browser}-${name}.png`), await capture());
+  }
+
+  async function target(prefix, index) {
+    const point = await evaluate(`(() => {
+      const canvas = Module.canvas;
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: rect.left + Module._${prefix}_x(${index}) * rect.width / canvas.width,
+        y: rect.top + Module._${prefix}_y(${index}) * rect.height / canvas.height
+      };
+    })()`);
+    if (!(point.x >= 0 && point.y >= 0)) {
+      await save(`missing-${prefix}`);
+      const state = await evaluate(`(() => ({
+        screen: Module._app_web_test_screen(),
+        selected: Module._app_web_test_practice_selected(),
+        tab: Module._app_web_test_practice_tab(),
+        transition: Module._app_web_test_route_transition_active(),
+        width: Module.canvas.width, height: Module.canvas.height
+      }))()`);
+      throw new Error(`missing ${prefix} target: ${JSON.stringify({ point, state })}`);
+    }
+    return point;
+  }
+
+  async function control(index) {
+    const point = await target('app_web_test_sun_salutation_control', index);
+    await click(point.x, point.y);
+    await delay(100);
+  }
+
+  async function state() {
+    const result = await evaluate(stateExpression);
+    if (result.painted < 250) throw new Error(`Sun Salutation artwork is missing: ${JSON.stringify(result)}`);
+    return result;
+  }
 
   await evaluate(`(() => {
     const probe = window.__inbeAnimationProbe = {

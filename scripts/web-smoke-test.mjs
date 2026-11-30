@@ -6,7 +6,7 @@ import { dirname, join, normalize, resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { inflateSync } from 'node:zlib';
-import { verifyAppearanceCanvas, verifySunSalutationCanvas } from './web-sun-salutation-test.mjs';
+import { verifyAppearanceCanvas, verifySunSalutationAssets, verifySunSalutationCanvas } from './web-sun-salutation-test.mjs';
 import { canvasTextInstrumentation, verifyCanvasTextResolution } from './web-canvas-text-test.mjs';
 import { canvasContextFinder, canvasPixelReader } from './web-gpu-pixels.mjs';
 import { waitForFirefoxBidi } from './firefox-startup.mjs';
@@ -148,8 +148,15 @@ function isInside(base, path) {
   return path === base || rel;
 }
 
+const sunAssetsPage = '/__test_sun_assets__';
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
+  if (url.pathname === sunAssetsPage) {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end('<!doctype html><title>Sun Salutation asset checks</title>');
+    return;
+  }
   const practiceFixture = url.pathname.replace('/__test_practice_content__/', '');
   if (url.pathname.startsWith('/__test_practice_content__/') &&
       ['whm.zx', 'meditation.zx', 'sunsalutation.zx', 'sunsalutation.es.zx', 'sunsalutation.es.male.zx',
@@ -1015,18 +1022,17 @@ async function dispatchCanvasClick(client, x, y) {
   await waitAnimationFrames(client, 3);
 }
 
-async function dispatchCanvasDrag(client, x, y, endX, endY) {
+async function dispatchCanvasDrag(client, x, y, endX, endY, moveSamples = 6) {
   await waitRouteTransition(client);
   await client.send('Input.dispatchMouseEvent', {
     type: 'mousePressed', x, y, button: 'left', clickCount: 1
   });
-  // The idle input sampler needs a held press. Wall-clock spacing keeps the
-  // complete swipe inside its 1.2 second limit even when frames arrive late.
+  // Leave time for the idle input sampler to see the press and each held move.
   await delay(45);
-  for (let step = 1; step <= 6; step++) {
+  for (let step = 1; step <= moveSamples; step++) {
     await client.send('Input.dispatchMouseEvent', {
-      type: 'mouseMoved', x: x + (endX - x) * step / 6,
-      y: y + (endY - y) * step / 6, button: 'left', buttons: 1
+      type: 'mouseMoved', x: x + (endX - x) * step / moveSamples,
+      y: y + (endY - y) * step / moveSamples, button: 'left', buttons: 1
     });
     await delay(45);
   }
@@ -1781,6 +1787,26 @@ async function verifyTaiChiCourse(client) {
   console.log('web Tai Chi: course chooser opens and renders');
 }
 
+async function checkSunSalutationAssets(client, port, browser) {
+  // Decode the content pack in an empty document before starting the renderer.
+  const url = `http://127.0.0.1:${port}${sunAssetsPage}`;
+  await client.send('Page.navigate', { url });
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      if (await pageJson(client, 'location.href') === url) break;
+    } catch (error) {
+      if (!isTransientTargetNavigationError(error)) throw error;
+    }
+    if (Date.now() >= deadline) throw new Error('Sun Salutation asset page did not load');
+    await delay(20);
+  }
+  await verifySunSalutationAssets({
+    browser,
+    evaluate: (expression, awaitPromise) => pageJson(client, expression, awaitPromise)
+  });
+}
+
 async function sunSalutationChecks(client, browser) {
   await startCachedPractice(client, 2);
   await waitAnimationFrames(client, 3);
@@ -1809,7 +1835,10 @@ async function sunSalutationChecks(client, browser) {
     },
     click: async (x, y, endX, endY) => {
       if (endX === undefined) return dispatchCanvasClick(client, x, y);
-      await dispatchCanvasDrag(client, x, y, endX, endY);
+      // Each acknowledged Chromium move can wait for an expensive canvas frame.
+      // A held midpoint and endpoint give the input sampler two positions.
+      const moveSamples = browser === 'chromium' ? 2 : 6;
+      await dispatchCanvasDrag(client, x, y, endX, endY, moveSamples);
     },
     scroll: async (x, y, deltaY) => {
       await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
@@ -2002,6 +2031,8 @@ try {
       contexts: [context]
     });
     await client.send('browsingContext.activate', { context });
+    const pageClient = firefoxPageClient(client, context);
+    await checkSunSalutationAssets(pageClient, port, 'firefox');
     await client.send('browsingContext.navigate', {
       context,
       url: `http://127.0.0.1:${port}/index.html`,
@@ -2029,7 +2060,6 @@ try {
     }
     await verifyAppSettingsImmediateBidi(client, context);
     await verifySyncKeyImportBidi(client, context);
-    const pageClient = firefoxPageClient(client, context);
     await verifyReloadPersistence(pageClient);
     await verifyAppSettingsReloadPersistence(pageClient);
     await verifySetupRouteDoesNotOverrideSavedOnboarding(pageClient, port);
@@ -2103,6 +2133,7 @@ try {
       await client.send('Runtime.enable');
       await client.send('Page.enable');
       await client.send('Page.bringToFront');
+      await checkSunSalutationAssets(client, port, 'chromium');
       await verifyBrowserStartupScale(client, url);
     } finally {
       browserClient.close();
