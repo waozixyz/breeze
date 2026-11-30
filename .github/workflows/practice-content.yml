@@ -1,0 +1,57 @@
+name: Publish prepared practice content
+on:
+  workflow_dispatch:
+    inputs:
+      practices_revision:
+        description: Exact Practices commit (empty uses ziran.lock)
+        required: false
+        type: string
+      sun_only:
+        description: Publish only the Sun Salutation picture pack
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: inbe-practice-content-publishing
+  cancel-in-progress: false
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Fetch exact prepared files without compiling or generating content
+        env:
+          CONTENT_REVISION: ${{ inputs.practices_revision }}
+        run: python3 scripts/fetch-practice-publication.py "$CONTENT_REVISION"
+      - run: python3 -m pip install cryptography
+      - name: Publish and verify immutable packs without an app release
+        env:
+          INBE_PACKAGE_SIGNING_KEY: ${{ secrets.INBE_PACKAGE_SIGNING_KEY }}
+          INBE_PACKAGE_KEY_ID: ${{ vars.INBE_PACKAGE_KEY_ID }}
+          INBE_NODE_SSH_TARGET: ${{ secrets.INBE_NODE_SSH_TARGET }}
+          INBE_NODE_PACKAGE_STORE: ${{ secrets.INBE_NODE_PACKAGE_STORE }}
+          SSH_KEY: ${{ secrets.INBE_NODE_SSH_KEY }}
+          SSH_HOSTS: ${{ secrets.INBE_NODE_KNOWN_HOSTS }}
+          SUN_ONLY: ${{ inputs.sun_only }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          directory = Path(os.environ['RUNNER_TEMP']) / 'content-ssh'
+          directory.mkdir(mode=0o700)
+          for filename, variable in [('node.key', 'SSH_KEY'), ('known_hosts', 'SSH_HOSTS')]:
+              path = directory / filename
+              path.write_text(os.environ[variable] + '\n')
+              path.chmod(0o600)
+          PY
+          export PYTHONPATH="$PWD/build/content-publication-api"
+          export INBE_SSH_IDENTITY="$RUNNER_TEMP/content-ssh/node.key"
+          export INBE_SSH_KNOWN_HOSTS="$RUNNER_TEMP/content-ssh/known_hosts"
+          args=()
+          if [ "$SUN_ONLY" = true ]; then args+=(--content sunsalutation); fi
+          python3 scripts/upload-practice-packs.py --prepared build/content-publication "${args[@]}"
+      - name: Remove transport key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/content-ssh"

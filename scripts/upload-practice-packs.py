@@ -1,30 +1,18 @@
 #!/usr/bin/env python3
-"""Put every practice pack this build needs on Waozi's node.
+"""Publish pinned, prepared practice content without building any app.
 
-The app downloads each practice and narration pack by its SHA-256 from the
-node, so a build installed on a phone only works when its packs are there.
-Pushed builds get theirs from the App packages workflow; a local build does
-not. The owner allows uploading practice packs at any time (never app
-releases or latest-v2.json): this signs the built packs with the Inbe
-publisher key, uploads only those the node does not hold yet (a paid pack's
-product marker first, so it is never served without a grant) and checks
-that each one is served afterwards. Sun Salutation, the largest pack, is then
-downloaded from the node in full and checked, so every phone build tests
-that practices really download.
+Run after standalone content preparation and committing the Practices snapshot:
+    python3 scripts/upload-practice-packs.py --prepared PATH/TO/prepared
 
-Run after `make` or a phone build, from the repository root:
-    python3 scripts/upload-practice-packs.py
-
-Limit staging, signing and transport to exact built pack filenames:
-    python3 scripts/upload-practice-packs.py --pack astral_projection.pt --pack guide.pt
-The existing --content option selects base content only.
+Signing uses INBE_PACKAGE_SIGNING_KEY or the existing local publisher key.
+Only immutable packs and descriptors are uploaded; app pointers are unchanged.
 """
 import argparse
-from datetime import datetime
 from hashlib import sha256
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import shlex
@@ -38,10 +26,11 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 NODE = "https://api.waozi.xyz/api/v2/packages/inbe.practices/"
-TARGET = "root@107.175.0.107"
-STORE = "/var/lib/daochi/daochi.db.packages"
+TARGET = os.environ.get("INBE_NODE_SSH_TARGET", "root@107.175.0.107")
+STORE = os.environ.get("INBE_NODE_PACKAGE_STORE", "/var/lib/daochi/daochi.db.packages")
 KEY = ROOT / "backup/package-publisher/2026-10/publisher.pem"
-KEY_ID = "inbe-2026-10"
+KEY_ID = os.environ.get("INBE_PACKAGE_KEY_ID", "inbe-2026-10")
+PACK_DIRECTORY = ROOT / "build/practice-content"
 RECEIPT = ROOT / "backup/practice-packs/uploads.txt"
 # The node's proxy refuses Python's default user agent with 403, which would
 # read as a paid pack that is present.
@@ -96,7 +85,7 @@ def stage_payload(directory, pack):
     name = pack_identifier(pack)
     digest = pack['sha256']
     target = directory / (digest + '.zx')
-    shutil.copyfile(ROOT / 'build/practice-content' / (name + '.zx'), target)
+    shutil.copyfile(PACK_DIRECTORY / (name + '.zx'), target)
     with target.open('rb') as stream:
         checksum = sha256()
         while block := stream.read(65536):
@@ -163,7 +152,9 @@ if actual != sys.argv[1] or revision != sys.argv[2]:
 
 def stage_selected_packs(store, packs):
     """Sign only the selected immutable content; never stage app releases."""
-    key = package_release.serialization.load_pem_private_key(KEY.read_bytes(), password=None)
+    secret = os.environ.get('INBE_PACKAGE_SIGNING_KEY')
+    key_bytes = secret.encode() if secret else KEY.read_bytes()
+    key = package_release.serialization.load_pem_private_key(key_bytes, password=None)
     if not isinstance(key, package_release.Ed25519PrivateKey):
         raise ValueError('publisher key must be Ed25519')
     publishers = json.loads((ROOT / 'apps/publishers.json').read_text())
@@ -218,16 +209,22 @@ def main():
                            help='exact catalog filename without .zx, e.g. astral_projection.pt, guide.pt or taichi.en.male; repeat for another pack')
     parser.add_argument('--signed-metadata', type=Path,
                         help='restore selected public packs with their original signed descriptors')
+    from practice_media import MEDIA
+    parser.add_argument('--prepared', type=Path, default=MEDIA / 'prepared',
+                        help='Committed prepared content snapshot, independent of builds')
     args = parser.parse_args()
+    global PACK_DIRECTORY
+    PACK_DIRECTORY = args.prepared / 'packs'
     if args.signed_metadata and (not args.pack or args.check):
         parser.error('--signed-metadata requires --pack and cannot be used with --check')
-    practices = (ROOT / 'build/apps/practices.zx').read_bytes()
+    catalog = json.loads((args.prepared / 'assets/catalog.json').read_bytes())
+    practices = catalog['packs'] + [dict(practice='guide', **row) for row in catalog.get('guide', [])]
     try:
-        listed = select_packs(package_release.catalog_from_bundle(practices), args.pack, args.content)
+        listed = select_packs(practices, args.pack, args.content)
     except ValueError as error:
         parser.error(str(error))
     sun_content = any(pack['practice'] == 'sunsalutation' and not pack['language'] for pack in listed)
-    with tempfile.TemporaryDirectory(prefix="inbe-practice-packs-", dir=ROOT / "build") as scratch:
+    with tempfile.TemporaryDirectory(prefix="inbe-practice-packs-") as scratch:
         store = Path(scratch)
         # Availability checks need only the catalog, not a signing key or any
         # unrelated app bundle. Installation must also work on build hosts
@@ -241,7 +238,7 @@ def main():
                     missing.append(pack)
                 elif status != expected:
                     raise SystemExit(f"node answered {status} for practice pack {pack_identifier(pack)}")
-            print(f"{len(listed)} packs built, {len(missing)} missing on the node")
+            print(f"{len(listed)} pinned packs, {len(missing)} missing on the node")
             if missing:
                 for pack in missing:
                     print(f"missing: {pack_identifier(pack)}", file=sys.stderr)
@@ -272,7 +269,7 @@ def main():
                 missing.append(path)
             elif status != (403 if gated else 200):
                 raise SystemExit(f"node answered {status} for {'paid' if gated else 'free'} pack {digest}")
-        print(f"{len(packs)} packs built, {len(missing)} missing on the node")
+        print(f"{len(packs)} pinned packs, {len(missing)} missing on the node")
         if not missing:
             if args.pack is not None:
                 for path in packs:
@@ -299,7 +296,11 @@ def main():
         # account rather than the SSH upload user. Keep private pack files
         # readable by that owner after extraction.
         permissions = ' '.join(shlex.quote(name) for name in members)
-        ssh = ['ssh', '-o', 'BatchMode=yes']
+        ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes']
+        if os.environ.get('INBE_SSH_IDENTITY'):
+            ssh += ['-i', os.environ['INBE_SSH_IDENTITY'], '-o', 'IdentitiesOnly=yes']
+        if os.environ.get('INBE_SSH_KNOWN_HOSTS'):
+            ssh += ['-o', 'UserKnownHostsFile=' + os.environ['INBE_SSH_KNOWN_HOSTS']]
         target = 'cd ' + shlex.quote(STORE) + ' && '
         if args.signed_metadata:
             ssh += ['-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=8']
@@ -321,11 +322,6 @@ def main():
                 raise SystemExit(f"pack {digest} is not served exactly")
             if path in missing:
                 lines.append(f"{digest} {path.stat().st_size} {'paid' if gated else 'free'}")
-        RECEIPT.parent.mkdir(parents=True, exist_ok=True)
-        with RECEIPT.open("a") as receipt:
-            receipt.write(datetime.now().astimezone().isoformat(timespec="seconds") +
-                          f" uploaded {len(lines)} practice packs\n")
-            receipt.writelines(line + "\n" for line in lines)
         print("\n".join(lines))
         print(f"Uploaded {len(lines)} practice packs; each is served")
         if sun_content and not sun_salutation_downloads(listed):

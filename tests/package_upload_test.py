@@ -164,8 +164,8 @@ class ExactPracticeUploadTest(unittest.TestCase):
         (self.root / 'apps').mkdir()
         (self.root / 'build/apps').mkdir(parents=True)
         (self.root / 'build/apps/practices.zx').write_bytes(b'catalog fixture')
-        content = self.root / 'build/practice-content'
-        content.mkdir()
+        content = self.root / 'prepared/packs'
+        content.mkdir(parents=True)
         self.key = Ed25519PrivateKey.generate()
         self.key_file = self.root / 'publisher.pem'
         self.key_file.write_bytes(self.key.private_bytes(serialization.Encoding.PEM,
@@ -191,6 +191,8 @@ class ExactPracticeUploadTest(unittest.TestCase):
             self.catalog.append(row)
             self.payloads[row['sha256']] = data
             (content / (identifier + '.zx')).write_bytes(data)
+        (self.root / 'prepared/assets').mkdir()
+        (self.root / 'prepared/assets/catalog.json').write_text(json.dumps(dict(packs=self.catalog)))
         self.remote, self.requests, self.transports, self.staged = {}, [], [], []
 
     def run_upload(self, arguments, selected, *, existing=False, corrupt=False):
@@ -256,6 +258,7 @@ class ExactPracticeUploadTest(unittest.TestCase):
                              {row['sha256'] for row in rows})
 
         with (patch.object(uploader, 'ROOT', self.root), patch.object(uploader, 'KEY', self.key_file),
+              patch.object(uploader, 'PACK_DIRECTORY', self.root / 'prepared/packs'),
               patch.object(uploader, 'KEY_ID', 'test'),
               patch.object(uploader, 'RECEIPT', self.root / 'uploads.txt'),
               patch.object(uploader.package_release, 'catalog_from_bundle', return_value=self.catalog),
@@ -267,7 +270,7 @@ class ExactPracticeUploadTest(unittest.TestCase):
               patch.object(uploader.urllib.request, 'urlopen', side_effect=open_url),
               patch.object(uploader, 'archive_destination_guard', return_value='test-store-match'),
               patch.object(uploader.subprocess, 'run', side_effect=transport),
-              patch.object(sys, 'argv', ['upload-practice-packs.py', *arguments]),
+              patch.object(sys, 'argv', ['upload-practice-packs.py', '--prepared', str(self.root / 'prepared'), *arguments]),
               redirect_stdout(StringIO()), redirect_stderr(StringIO())):
             try:
                 result = uploader.main()
@@ -281,6 +284,7 @@ class ExactPracticeUploadTest(unittest.TestCase):
         rows = [row for row in self.catalog if uploader.pack_identifier(row) == identifier]
         store = self.root / 'signed-archive'
         with (patch.object(uploader, 'ROOT', self.root), patch.object(uploader, 'KEY', self.key_file),
+              patch.object(uploader, 'PACK_DIRECTORY', self.root / 'prepared/packs'),
               patch.object(uploader, 'KEY_ID', 'test')):
             uploader.stage_selected_packs(store, rows)
         return store / 'inbe.practices'
@@ -382,7 +386,7 @@ class ExactPracticeUploadTest(unittest.TestCase):
             self.assertEqual((self.requests, self.transports), ([], []))
 
     def test_changed_selected_payload_never_reaches_transport(self):
-        (self.root / 'build/practice-content/guide.pt.zx').write_bytes(b'changed')
+        (self.root / 'prepared/packs/guide.pt.zx').write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, 'differs from its signed catalog'):
             self.run_upload(['--pack', 'guide.pt'], {'guide.pt'})
         self.assertEqual((self.requests, self.transports), ([], []))

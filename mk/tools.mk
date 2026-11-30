@@ -3,7 +3,7 @@
 screenshot: $(TARGET)
 	./scripts/generate-screenshots.sh "$(TARGET)"
 
-.PHONY: screenshot-verify screenshot-review screenshot-export screenshot-source-check play-preflight lumi-promo lumi-narration
+.PHONY: screenshot-verify screenshot-review screenshot-export screenshot-source-check play-preflight lumi-promo
 screenshot-source-check: $(ZIRAN_BIN) | build-laws
 	@ZI_CHECK_DEFINES="$(ZI_NATIVE_DEFINES)" python3 scripts/check-zi-sources.py $(ZIRAN_BIN)
 
@@ -21,9 +21,6 @@ play-preflight:
 
 lumi-promo:
 	python3 scripts/render-lumi-promo.py
-
-lumi-narration:
-	python3 scripts/generate-lumi-narration.py
 
 hooks-install:
 	sh ./scripts/install-git-hooks.sh

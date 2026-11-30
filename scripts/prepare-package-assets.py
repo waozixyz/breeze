@@ -19,6 +19,7 @@ parser.add_argument('--output', default='build/package-assets',
                     help='Build directory for staged package assets')
 parser.add_argument('--apps-controller', type=Path, default=ROOT / 'build/apps-ui/apps.zx',
                     help='Reviewed Apps controller to include in the root package')
+parser.add_argument('--prepare-content', action='store_true', help='Standalone content preparation only')
 parser.add_argument('--node-only', action='store_true',
                     help='Stage only assets for independently offered node apps')
 options = parser.parse_args()
@@ -72,7 +73,8 @@ sources = {p: p.relative_to(ROOT).as_posix()
            for pattern in patterns for p in ROOT.glob(pattern) if p.is_file()}
 if not options.node_only:
     sources.update({p: PREFIX + p.relative_to(MEDIA).as_posix()
-                    for pattern in practice_patterns for p in MEDIA.glob(pattern) if p.is_file()})
+                    for pattern in practice_patterns for p in MEDIA.glob(pattern) if p.is_file()
+                    and (options.prepare_content or '/banner-' in p.as_posix() or p.relative_to(MEDIA).parts[0] == 'shared')})
     if not any(path.startswith(PREFIX) for path in sources.values()):
         raise SystemExit(f'no practice media in {MEDIA}; run make packages')
 supported = supported_languages()
@@ -123,8 +125,12 @@ for file, path in sorted(sources.items(), key=lambda source: source[1]):
 
 if not options.node_only:
     # Public basics are separate from the unchanged grant-gated full course.
-    from tai_chi_preview import stage_preview
-    stage_preview(MEDIA, OUTPUT / 'practices/assets')
+    if options.prepare_content:
+        from tai_chi_preview import stage_preview
+        stage_preview(MEDIA, OUTPUT / 'practices/assets')
+    else:
+        from prepared_practice_content import stage
+        stage(OUTPUT)
 
     # Catalog outlines are small metadata, available before an app is installed.
     # The app retains its own copy for standalone and embedded use.
