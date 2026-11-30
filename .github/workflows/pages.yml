@@ -6,7 +6,8 @@ on:
     types: [completed]
     branches: [master]
 
-permissions: {}
+permissions:
+  actions: read
 
 jobs:
   refresh-gitea-after-release:
@@ -14,7 +15,23 @@ jobs:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
+      - name: Check whether this run published a release
+        id: publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RUN: ${{ github.event.workflow_run.id }}
+          RELEASE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN/attempts/$RELEASE_ATTEMPT/jobs"
+          published=$(gh api --paginate "$endpoint?per_page=100" | jq -s -r '
+            any(.[] | .jobs[];
+              .name == "Release" and .conclusion == "success" and
+              any(.steps[]; .name == "Create GitHub Release" and .conclusion == "success"))')
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
       - name: Dispatch the current Gitea master workflow
+        if: steps.publication.outputs.published == 'true'
         env:
           BREEZE_PAGES_DISPATCH_TOKEN: ${{ secrets.BREEZE_PAGES_DISPATCH_TOKEN }}
         run: |
