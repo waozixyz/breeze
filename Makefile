@@ -475,7 +475,7 @@ GAME2D_MODULES := $(wildcard $(GAME2D_DIR)/src/*/*.zi)
 MESH_CLIENT_DIR ?= build/packages/mesh-client
 MESH_CLIENT_MODULES := $(wildcard $(MESH_CLIENT_DIR)/*.zi)
 ZIRAN_STD_MODULES := $(wildcard $(ZIRAN_DIR)/std/*.zi)
-HABITS_HOST_SOURCES := $(shell find apps/habits/src/habit apps/habits/src/host apps/habits/src/native -type f \( -name '*.zi' -o -name '*.tsx' \) | LC_ALL=C sort) apps/habits/src/model/types.zi apps/habits/src/editor/dialogs.tsx
+HABITS_HOST_SOURCES := $(shell find apps/habits/src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort)
 KRYON_ZI_MODULES := $(shell find $(KRYON_DIR)/src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort)
 KRY_GEN_SRCS := $(addprefix $(KRY_GEN_DIR)/,$(addsuffix .c,$(basename $(ZI_SRCS))))
 KRY_GEN_SRCS += $(addprefix $(KRY_GEN_DIR)/,account.c auth.c authorization.c authorization_owner.c delegated.c async_delegated.c envelope.c byte_text_linux.c \
