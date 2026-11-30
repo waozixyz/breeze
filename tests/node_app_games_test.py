@@ -32,11 +32,11 @@ class GameArchiveTests(unittest.TestCase):
         self.game = b'ZX\0\0game bytes'
         self.name = sha256(self.game).hexdigest() + '.zx'
         self.child = dict(bundle='assets/games/example.zx', sha256=self.name[:-3])
-        self.bundle = self.root / 'arcade.zx'
+        self.bundle = self.root / 'collection.zx'
         self.bundle.write_bytes(fixture_bundle({'assets/apps/catalog.json':
                                                json.dumps({'children': [self.child]}).encode()}))
-        self.archive = self.root / 'arcade.games.tar'
-        self.output = self.root / 'arcade.games'
+        self.archive = self.root / 'collection.games.tar'
+        self.output = self.root / 'collection.games'
 
     def archive_games(self, entries):
         with tarfile.open(self.archive, 'w') as archive:

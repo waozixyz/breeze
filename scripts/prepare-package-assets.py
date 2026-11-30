@@ -134,8 +134,7 @@ if not options.node_only:
 
     # Catalog outlines are small metadata, available before an app is installed.
     # The app retains its own copy for standalone and embedded use.
-    for name in ('habits', 'practices', 'lists', 'diary', 'leaderboard',
-                 'arcade') + NODE_APPS:
+    for name in ('habits', 'practices', 'lists', 'diary', 'leaderboard') + NODE_APPS:
         source = ROOT / 'assets' / name / 'sidebar.shape'
         if source.is_file():
             destination = OUTPUT / 'inbe/assets/apps/icons' / (name + '.shape')

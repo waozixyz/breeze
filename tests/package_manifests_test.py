@@ -75,9 +75,9 @@ class RegistrationTest(unittest.TestCase):
 
     def test_suspension_keeps_the_registration_and_raises_its_sequence(self):
         public = manifests.public_hex(self.publisher)
-        existing = manifests.manifest_for(dict(name="chess", id="inbe.chess", version="1.0.1", title="Chess"),
+        existing = manifests.manifest_for(dict(name="example", id="inbe.example", version="1.0.1", title="Example"),
                                           {}, "publisher", public)
-        suspended = manifests.suspension_for("inbe.chess", existing, "publisher", public, 1)
+        suspended = manifests.suspension_for("inbe.example", existing, "publisher", public, 1)
         self.assertEqual(suspended["status"], "suspended")
         self.assertEqual(suspended["manifest_sequence"], 1)
         for field in ("app_id", "display_name", "keys", "current_client_version", "source_url"):
@@ -90,11 +90,11 @@ class RegistrationTest(unittest.TestCase):
         self.publisher.public_key().verify(bytes.fromhex(request["manifest_signature"]),
                                            b"daochi-app-manifest-v1\n" + manifests.canonical_bytes(suspended))
         for app_id, registered, key_id, sequence in (
-                ("inbe.chess", {}, "publisher", 1),
-                ("inbe.chess", dict(existing, status="suspended"), "publisher", 2),
-                ("inbe.chess", existing, "publisher", 0),
-                ("inbe.chess", existing, "other", 1),
-                ("inbe.arcade", existing, "publisher", 1)):
+                ("inbe.example", {}, "publisher", 1),
+                ("inbe.example", dict(existing, status="suspended"), "publisher", 2),
+                ("inbe.example", existing, "publisher", 0),
+                ("inbe.example", existing, "other", 1),
+                ("inbe.collection", existing, "publisher", 1)):
             with self.subTest(app_id=app_id, key_id=key_id, sequence=sequence), self.assertRaises(ValueError):
                 manifests.suspension_for(app_id, registered, key_id, public, sequence)
 
@@ -102,16 +102,16 @@ class RegistrationTest(unittest.TestCase):
         ledger = ROOT / "build/package-manifests-test/versions.json"
         ledger.parent.mkdir(parents=True, exist_ok=True)
         ledger.write_text(json.dumps({"node_apps": {
-            "arcade": {"id": "inbe.arcade", "title": "Arcade", "version": "0.5.0", "sequence": 1},
-            "chess": {"id": "inbe.chess", "title": "Chess", "version": "1.2.0", "sequence": 5},
-            "pushy": {"id": "arcade.pushy", "title": "Pushy", "version": "0.3.0", "sequence": 4}}}))
+            "collection": {"id": "inbe.collection", "title": "Collection", "version": "0.5.0", "sequence": 1},
+            "example": {"id": "inbe.example", "title": "Example", "version": "1.2.0", "sequence": 5},
+            "child": {"id": "collection.child", "title": "Child", "version": "0.3.0", "sequence": 4}}}))
         versions = json.loads((ROOT / "apps/versions.json").read_text())
         # Games inside a collection are not registered on their own.
         self.assertEqual([name for name, _ in manifests.ledger_components(versions, ledger, None)],
-                         ["arcade", "chess"])
-        self.assertEqual(manifests.ledger_components(versions, ledger, "arcade")[0][1]["id"], "inbe.arcade")
+                         ["collection", "example"])
+        self.assertEqual(manifests.ledger_components(versions, ledger, "collection")[0][1]["id"], "inbe.collection")
         with self.assertRaisesRegex(ValueError, "not an app"):
-            manifests.ledger_components(versions, ledger, "pushy")
+            manifests.ledger_components(versions, ledger, "child")
         self.assertEqual(manifests.ledger_components(versions, None, "lists")[0][1]["id"], "inbe.lists")
 
     def test_optional_apps_do_not_claim_root_account_collections(self):

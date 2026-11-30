@@ -426,6 +426,11 @@ Check :: () -> s32 {
     root: [14]u8
     unused CopyCString("APP_DATA_ROOT", root[:])
     if storage_init(TextFromCString(DelegateFixtureEnvironment(*root[0]))) == 0 { return 1 }
+    if IconsEnvironmentPath("NODE_CHILD_OFFLINE") == "1" {
+        result := NodeAppEmbeddedOfflineCheck()
+        storage_close()
+        return result
+    }
     NodeInstalledClear()
     unused CopyCString(NodeTreeAccount(), node_installed_account[:])
     first: NodeInstalledLeaf

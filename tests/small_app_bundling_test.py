@@ -2,14 +2,12 @@
 from hashlib import sha256
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from small_app_bundling import inspect_bundle, stage, MANDATORY, LIMIT_BYTES
-from practice_content import bundle_assets
 from node_app_games_test import fixture_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,46 +88,6 @@ class BundlingTests(unittest.TestCase):
         (resources / (digest + '.zx')).write_bytes(b'wrong artwork')
         with self.assertRaisesRegex(ValueError, 'missing required artwork'):
             stage({}, {'collection': declaration}, self.bundles, self.optional, self.mandatory)
-
-    def test_reviewed_arcade_catalog_and_art_are_exact_without_games(self):
-        declarations = json.loads((ROOT / 'apps/bundled.json').read_text())
-        item = declarations['arcade']
-        path = ROOT / item['path']
-        host = json.loads((ROOT / 'apps/versions.json').read_text())
-        self.assertLessEqual(host['oldest_host_api'], item['host_api'])
-        self.assertLessEqual(item['host_api'], host['host_api'])
-        info = inspect_bundle(path)
-        self.assertLess(info['bundle_bytes'], 32_768)
-        self.assertEqual(info['bundle_bytes'], item['bytes'])
-        self.assertEqual(info['sha256'], item['sha256'])
-        self.assertLess(info['complete_bytes'], 2 * 1024 * 1024 + info['bundle_bytes'])
-        lock = json.loads((ROOT / 'ziran.lock').read_text())
-        source = next(p for p in lock['packages']
-                      if p['id'] == lock['root']['dependencies']['arcade'])
-        self.assertTrue(source['source'])
-        # The baseline retains its independently reviewed source revision.
-        # Updating a source-only metadata dependency does not rebuild it.
-        self.assertRegex(item['source_commit'], r'^[0-9a-f]{40}$')
-        self.assertEqual(source['url'].removesuffix('.git'), item['source'])
-        catalog = json.loads(bundle_assets(path.read_bytes())['assets/apps/catalog.json'])
-        artwork = path.parent / (path.stem + '.games') / (catalog['art']['sha256'] + '.zx')
-        for bundle in (path, artwork):
-            with bundle.open('rb') as stream:
-                self.assertEqual(stream.read(4), b'ZX\x00\x00')
-                self.assertEqual(int.from_bytes(stream.read(4), 'little'), host['zx_revision'])
-        required = {item['path'], str(artwork.relative_to(ROOT))}
-        tracked = subprocess.check_output(
-            ['git', '-C', str(ROOT), 'ls-files', '-z', '--', *sorted(required)]
-        ).decode().split('\0')
-        self.assertEqual(set(filter(None, tracked)), required,
-                         'reviewed baseline and artwork must be included in the commit')
-        info = stage({}, declarations, self.bundles, self.optional, self.mandatory)['optional']['arcade']
-        self.assertTrue(info['included'])
-        self.assertEqual(len(list((self.optional / 'arcade').glob('*.zx'))), 1)
-        self.assertGreater(sum(info['optional_downloads'].values()), 50_000_000)
-        item['sha256'] = '0' * 64
-        with self.assertRaisesRegex(ValueError, 'reviewed declaration'):
-            stage({}, declarations, self.bundles, self.optional, self.mandatory)
 
     def test_missing_inline_cover_cannot_qualify_as_complete(self):
         path = self.candidate('incomplete', 100)

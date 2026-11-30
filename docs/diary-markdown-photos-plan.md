@@ -306,7 +306,7 @@ The hosted asset policy allows `media/<sha256>.<fmt>` and
 
 `inbe.photos`, now built and released in `waozixyz/photos`, is not part of
 the APK's bundled cells. It is listed under More apps and installed from the node's signed package store,
-through the node-app mechanism the Chess app introduces (a registry entry,
+through the generic node-app mechanism (a registry entry,
 `app_used_photos` in `private.inbe.v1.app-installs`, a device-local node-app
 slot). Its first version:
 

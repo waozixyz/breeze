@@ -128,8 +128,3 @@ ref = "c6881368c61f5f33654f698d8a5a9a4f6ce33ba3"
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
 ref = "177fa0c07cb5841cf92405967c6cee32fe3e29df"
-
-[dependencies.arcade]
-git = "https://git.waozi.xyz/waozi/arcade.git"
-ref = "12b2d5644d3cabb26aa6a6e95016c6b5b59235e3"
-source = true

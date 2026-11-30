@@ -6,7 +6,7 @@ key alone cannot authorize registration. Output contains public manifests and
 signatures only; neither private key is copied to the node or the output.
 
 --app NAME prepares one app, also from another project's ledger
-(--app-ledger, such as Arcade's inbe.arcade). --suspend prepares that app's
+(--app-ledger for its independent app IDs). --suspend prepares that app's
 suspension: the node then stops listing and serving it, and devices that
 installed it keep their copy. A suspension needs a manifest sequence above
 the node's, so an older approval cannot undo it.
@@ -212,7 +212,7 @@ def main():
     parser.add_argument("--key-id", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--app-ledger", type=Path, help="owning project's node-app version ledger")
-    parser.add_argument("--app", help="prepare only this app, such as arcade")
+    parser.add_argument("--app", help="prepare only this app, such as photos")
     parser.add_argument("--suspend", action="store_true",
                         help="prepare the --app's suspension instead of its registration")
     parser.add_argument("--manifest-sequence", type=int, default=0,

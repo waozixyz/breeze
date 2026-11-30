@@ -357,10 +357,9 @@ also ship as offline baselines unless their ledger entry sets `download_only`.
 Radio is download-only and never ships inside Inner Breeze. Required app
 artwork counts toward that limit; the shared Apps controller already supplied
 by the host counts once. A tiny collection catalog is not the size of its
-downloadable games. Arcade is
-explicitly included in `apps/bundled.json`, independently of the automatic
-limit: its 7,714-byte catalog plus 1,258,475-byte library artwork ship together.
-Its five games (74,615,750 bytes) remain separate, consented downloads. The
+downloadable children. `apps/bundled.json` can explicitly include reviewed
+local baselines independently of the automatic limit; it currently declares
+none. Existing downloaded apps and their saved data remain available. The
 reviewed local artifacts are digest-pinned; builds never fetch or execute an
 unsigned remote app to qualify it. `scripts/small_app_bundling.py` writes the
 selection and sizes to `build/small-app-bundling.json`.
@@ -629,10 +628,8 @@ it:
 2. Here: the toolchain and Apps pins, and `host_api`, `oldest_host_api` and
    every package's `host_api` in `apps/versions.json`. The Apps node host
    takes its limit from `PackageHostAPI`.
-3. Arcade: its toolchain and Apps pins, the game contract
-   (`standards/game-v1.json`, `src/game_contract.zi`, every game's
-   `catalog.json`) and a new version of every game, then its node release.
-   Released hosts keep the Arcade built for them.
+3. Independent app publishers update their own interface declarations and
+   releases separately. Breeze builds do not require their source or artifacts.
 4. The release here; App packages publishes the bundled apps, practice
    packs and node apps for the new interface on the release push.
 Records between them match fields by name, so a field one side lacks keeps its
@@ -743,19 +740,11 @@ with revisions and removal follow the shared-list rules, so a friend accepts
 or declines and a stale save is refused. Their content is not end-to-end
 encrypted, like shared lists.
 
-Chess (`inbe.chess`) is owned by Arcade, including its source, assets,
-translations, tests and independent release ledger. Inbe consumes its signed
-node package and preserves existing installations, records and friend games.
-It no longer builds or versions Chess. The game offers the computer at three levels
-(search depth 1, 3 and 5 with bounded positions, a few positions per frame
-so the app keeps drawing) and games with friends, one shared record per game
-with its moves in coordinates. From the Arcade repository,
-`python3 scripts/package-release.py --store ... --key ... --key-id ...`
-stages its release through Inbe's existing signed publisher; with
-`--ssh-target`, `--remote-store` and `--verify-origin` it publishes it. The
-App packages workflow never publishes these apps. For a local preview or a
-test, `INBE_NODE_APP_FILE=/absolute/path/chess.zx` offers that package as if
-the node did; it passes the same interface, identity and resource checks.
+Independent apps own their source, assets, translations, tests and release
+ledgers. Existing installations, records and friend games remain available
+through the generic signed node-app loader. For a local preview or test,
+`INBE_NODE_APP_FILE=/absolute/path/example.zx` offers that package as if the
+node did; it passes the same interface, identity and resource checks.
 On Android debug builds, a single `<name>.zx` in the app's external files
 folder is offered only when the launch intent includes `--ez local_node_app true`.
 Ordinary launches ignore these files and keep using signed node packages.
@@ -763,7 +752,7 @@ Ordinary launches ignore these files and keep using signed node packages.
 ## Photos and the account's media library
 
 Photos (`inbe.photos`, host interface 13) is built, tested and released in
-its own repository, waozixyz/photos, like Chess in Arcade. Inbe neither
+its own repository, waozixyz/photos. Inbe neither
 builds, bundles nor versions it: the normal app catalog offers the node's
 signed package, whose icon comes from that release, and installing it
 downloads it. Existing installations and their records stay. Released

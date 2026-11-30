@@ -4,7 +4,7 @@
 
 - Practices owns its pages, timing and recovery, with stable prepared downloads and narration.
 - Habits runs on its own or in Breeze, with chart toggles, coins for every count and right-click to subtract one.
-- Core: steadier builds, animation, loading, sync and timers, with idle-time progress, compact reminders and app icons.
+- Core: steadier builds, animation, loading, sync, timers, idle progress, compact reminders, icons and smaller bundles.
 
 ## [2.1.64] - 2026-11-28
 

@@ -1,11 +1,12 @@
 """Check installed apps, background icons and queued images with production SQLite."""
 import argparse
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import threading
 from photos_client_fixture import photos_client_fixture
 import ctypes.util
 import hashlib
 import json
-import mmap
 import os
 from pathlib import Path
 import shutil
@@ -18,6 +19,49 @@ import sys
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+
+
+@contextmanager
+def child_packages_fixture(payloads):
+    """Use the real child downloader, including a same-size bad first reply."""
+    bodies = {hashlib.sha256(data).hexdigest(): data for data in payloads}
+    digests = list(bodies)
+    requests = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            requests.append(self.path)
+            digest = self.path.removeprefix('/api/v2/packages/inbe.collection/').removesuffix('.zx')
+            if self.path != f'/api/v2/packages/inbe.collection/{digest}.zx' or digest not in bodies:
+                self.send_error(404)
+                return
+            data = bodies[digest]
+            if digest == digests[0] and requests.count(self.path) == 1:
+                data = data[:-1] + bytes([data[-1] ^ 1])
+            self.send_response(200)
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        yield {'NODE_CHILD_FIXTURE_ORIGIN': f'http://127.0.0.1:{server.server_port}'}
+        expected = [f'/api/v2/packages/inbe.collection/{digest}.zx'
+                    for digest, count in zip(digests, (2, 1)) for _ in range(count)]
+        assert requests == expected, requests
+    except BaseException:
+        print(f'Child fixture requests before failure: {requests}', flush=True)
+        raise
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
 
 
 def main():
@@ -93,7 +137,7 @@ Main :: () -> s32 {
     from node_release import signing_message
     key = Ed25519PrivateKey.generate()
     public = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
-    publishers = [dict(key_id='baseline', public_key='1' * 64, app_ids=['inbe.fixture', 'inbe.photos', 'inbe.diary']),
+    publishers = [dict(key_id='baseline', public_key='1' * 64, app_ids=['inbe.fixture', 'inbe.photos', 'inbe.diary', 'inbe.collection']),
                   dict(key_id='other', public_key=public, app_ids=['inbe.fixture']),
                   dict(key_id='outside', public_key='3' * 64, app_ids=['inbe.someone-else'])]
     photos_key = Ed25519PrivateKey.generate()
@@ -101,18 +145,59 @@ Main :: () -> s32 {
     publishers.append(dict(key_id='photos-fixture', public_key=photos_public, app_ids=['inbe.photos']))
     publishers += json.loads((root / 'apps/publishers.json').read_text())
     (fixture / 'publishers.json').write_text(json.dumps(publishers))
-    sys.path.insert(0, str(root / 'scripts'))
-    from practice_content import bundle_assets
-    # Read only release metadata from the complete local root, keeping large
-    # embedded media out of the fixture's Python heap. Network packs retain
-    # the resource parser's default bound.
-    with (root / 'build/inbe.zx').open('rb') as stream:
-        with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
-            root_assets = bundle_assets(data, maximum=len(data),
-                include_paths={'assets/apps/bundled/releases.json'})
-    arcade_assets = bundle_assets((root / 'apps/bundled/arcade.zx').read_bytes())
-    arcade_art = json.loads(arcade_assets['assets/apps/catalog.json'])['art']['sha256'] + '.zx'
-    (fixture / 'embedded-releases.json').write_bytes(root_assets['assets/apps/bundled/releases.json'])
+    # A local collection exercises the trusted host controller and offline
+    # companion artwork without depending on an independently published app.
+    collection_assets = fixture / 'collection-assets'
+    collection_assets.mkdir(exist_ok=True)
+    art = fixture / 'collection-art.zx'
+    subprocess.run([str(args.ziran.resolve()), 'bundle', '--root', str(fixture),
+                    '--entry', 'fixture:Main', '--asset-dir', f'assets/fixture={fixture / "valid"}',
+                    '-o', str(art), str(source)], cwd=root, env=environment, check=True)
+    art_hash = hashlib.sha256(art.read_bytes()).hexdigest()
+    children = []
+    guest_source = guest.read_text()
+    for index in range(1, 6):
+        child = leaf
+        if index > 1:
+            guest.write_text(guest_source.replace('AppIdentity("fixture")', f'AppIdentity("fixture{index}")'))
+            child = fixture / f'child{index}.zx'
+            subprocess.run([str(args.ziran.resolve()), 'bundle', '--project', '--offline',
+                            '--root', str(root), '--module-path', str(fixture),
+                            '--entry', 'fixture_app:Main', '-o', str(child), str(guest)],
+                           cwd=root, env=environment, check=True)
+        children.append(dict(id=f'inbe.fixture{index}', title=f'Fixture {index}',
+                             expected_id='fixture' if index == 1 else f'fixture{index}',
+                             protocol='app/1', version='1.0.0',
+                             sha256=hashlib.sha256(child.read_bytes()).hexdigest(), bytes=child.stat().st_size,
+                             bundle=f'assets/fixture/child{index}.zx',
+                             cover=dict(portrait='assets/fixture/picture.png')))
+    # The first child's identity stays stable across a content update.
+    guest.write_text(guest_source.replace('AppDescribe("Fixture", "")', 'AppDescribe("Fixture updated", "")'))
+    updated_leaf = fixture / 'leaf-updated.zx'
+    subprocess.run([str(args.ziran.resolve()), 'bundle', '--project', '--offline',
+                    '--root', str(root), '--module-path', str(fixture), '--entry', 'fixture_app:Main',
+                    '-o', str(updated_leaf), str(guest)], cwd=root, env=environment, check=True)
+    host_api = json.loads((root / 'apps/versions.json').read_text())['host_api']
+    for updated in (False, True):
+        if updated:
+            children[0].update(version='2.0.0', sha256=hashlib.sha256(updated_leaf.read_bytes()).hexdigest(),
+                               bytes=updated_leaf.stat().st_size)
+        catalog = dict(schema=1, id='inbe.collection', title='Collection', harness='apps.zx',
+                       presentation=dict(mode='covers'), children=children,
+                       art=dict(sha256=art_hash, bytes=art.stat().st_size))
+        (collection_assets / 'catalog.json').write_text(json.dumps(catalog))
+        suffix = '-updated' if updated else ''
+        collection = fixture / f'collection{suffix}.zx'
+        subprocess.run([str(args.ziran.resolve()), 'bundle', '--root', str(fixture),
+                        '--entry', 'fixture:Main', '--asset-dir', f'assets/apps={collection_assets}',
+                        '-o', str(collection), str(source)], cwd=root, env=environment, check=True)
+        metadata = dict(collection=dict(id='inbe.collection', key_id='baseline', host_api=host_api,
+                                       version='2.0.0' if updated else '1.0.0', sequence=2 if updated else 1,
+                                       bytes=collection.stat().st_size,
+                                       complete_bytes=collection.stat().st_size + art.stat().st_size,
+                                       sha256=hashlib.sha256(collection.read_bytes()).hexdigest()))
+        (fixture / f'embedded-releases{suffix}.json').write_text(json.dumps(metadata))
+    collection = fixture / 'collection.zx'
     release = dict(app_id='inbe.fixture', sequence=2, version='2.0.0', runtime='kryon-app-v1',
                    host_api=json.loads((root / 'apps/versions.json').read_text())['host_api'],
                    module_api=2, data_schema=0, key_id='other', dependencies=[],
@@ -153,11 +238,13 @@ Main :: () -> s32 {
     if result.returncode:
         raise SystemExit('Snapshot native link failed; see compiler diagnostics above')
     server = photos_client_fixture(args.photos_module, photos_key, signing_message) if args.photos_module else nullcontext({})
-    with tempfile.TemporaryDirectory(prefix='profile-', dir=work) as profile, server as photos_env:
+    with tempfile.TemporaryDirectory(prefix='profile-', dir=work) as profile, server as photos_env, \
+            child_packages_fixture([leaf.read_bytes(), updated_leaf.read_bytes()]) as child_env:
         (Path(profile) / 'packages').mkdir()
-        subprocess.run([str(work / 'test')], env=environment | {
+        test_environment = environment | {
             'APP_DATA_ROOT': profile,
             **photos_env,
+            **child_env,
             'PHOTOS_LEGACY_MODULE': str(args.legacy_photos_module.resolve()) if args.legacy_photos_module else '',
             'ICON_CACHE_PATH': str(Path(profile) / 'fixture.icon'),
             'IMAGE_REPLACEMENT_BUNDLE': str(fixture / 'replacement.zx'),
@@ -167,21 +254,30 @@ Main :: () -> s32 {
             'NODE_OPEN_LEAF_BUNDLE': str(leaf),
             'NODE_EMBEDDED_PUBLISHERS': str(fixture / 'publishers.json'),
             'NODE_EMBEDDED_UPDATE': str(fixture / 'update.json'),
-            'NODE_EMBEDDED_REAL_METADATA': str(fixture / 'embedded-releases.json'),
-            'NODE_EMBEDDED_ARCADE': str(root / 'apps/bundled/arcade.zx'),
-            'NODE_EMBEDDED_ART': str(root / 'apps/bundled/arcade.games' / arcade_art),
-            'NODE_EMBEDDED_ART_PATH': 'assets/apps/bundled/arcade/' + arcade_art,
+            'NODE_EMBEDDED_COLLECTION_METADATA': str(fixture / 'embedded-releases.json'),
+            'NODE_EMBEDDED_COLLECTION': str(collection),
+            'NODE_EMBEDDED_COLLECTION_UPDATED': str(fixture / 'collection-updated.zx'),
+            'NODE_EMBEDDED_METADATA_UPDATED': str(fixture / 'embedded-releases-updated.json'),
+            'NODE_CHILD_UPDATED_BUNDLE': str(updated_leaf),
+            'NODE_EMBEDDED_ART': str(art),
+            'NODE_EMBEDDED_ART_PATH': 'assets/apps/bundled/collection/' + art_hash + '.zx',
             'NODE_EMBEDDED_CONTROLLER': str(controller),
             **{f'ICON_{name.upper()}_BUNDLE': str(fixture / f'{name}.zx')
                for name in ('valid', 'invalid', 'empty', 'corrupt')},
-        }, check=True)
+        }
+        subprocess.run([str(work / 'test')], env=test_environment, check=True)
+        subprocess.run([str(work / 'test')], env=test_environment | {'NODE_CHILD_OFFLINE': '1'}, check=True)
+        for payload in (leaf, updated_leaf):
+            digest = hashlib.sha256(payload.read_bytes()).hexdigest()
+            cached = Path(profile) / 'packages' / f'child-inbe.collection-{digest}.zx'
+            assert cached.read_bytes() == payload.read_bytes(), cached
     if args.legacy_photos_module:
         print('Legacy Photos module: launcher validation and read-only identification passed')
     if args.photos_module:
         print('Actual Photos module: corrupt retries rejected; terminal state retained during metadata check; explicit signed retry, portrait/desktop wrench grant and offline reopen passed')
     print('Installed apps: leaf discovery, background icons, stale-job isolation, deferred images and shared mappings passed')
     print('Photos compression: grant queues once; wrong app, publisher, account, validation, scanning and malformed request rejected')
-    print('Embedded apps: identity, publisher scope, API, size and digest rejection; fallback publisher binding; newer signed update precedence; actual Arcade with complete art and no games opened offline')
+    print('Embedded apps: identity, publisher scope, API, size and digest rejection; fallback publisher binding; newer signed update precedence; local collection art; child corrupt retry, verified disk reopen, installed-only update, retained record and offline process restart')
 
 
 if __name__ == '__main__':

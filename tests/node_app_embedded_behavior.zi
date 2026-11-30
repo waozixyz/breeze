@@ -31,14 +31,14 @@ EmbeddedWrite :: (fd: s32, data: *void, count: usize) -> s64 #foreign embedded_c
 embedded_test_bytes: string;
 embedded_test_metadata: string;
 embedded_test_publishers: string;
-embedded_test_arcade: string;
+embedded_test_collection: string;
 embedded_test_art: string;
 embedded_test_controller: string;
 
 EmbeddedTestAsset :: (path: string) -> AssetView {
     data := ""
     if path == "assets/apps/bundled/fixture.zx" { data = embedded_test_bytes }
-    if path == "assets/apps/bundled/arcade.zx" { data = embedded_test_arcade }
+    if path == "assets/apps/bundled/collection.zx" { data = embedded_test_collection }
     if path == IconsEnvironmentPath("NODE_EMBEDDED_ART_PATH") {
         data = embedded_test_art
     }
@@ -58,9 +58,248 @@ EmbeddedTestMetadata :: (id: string, key: string, api: s32, size: s64, hash: str
     embedded_test_metadata = BuilderFinish(text)
 }
 
+// Exercise actual HTTP and disk verification without any game dependency.
+EmbeddedChildReady :: (slot: s32, entry: *AppEntry, expected: string,
+    expect_retry: bool = false) -> bool {
+    index := NodeChildFind(*node_runners[slot], entry)
+    if index < 0 {
+        return false
+    }
+    deadline := EmbeddedNow() + 10.0
+    retried := false
+    tick: s64 = 1000000
+    while node_children[index].status != 2 && EmbeddedNow() < deadline {
+        if node_children[index].recovery.attempts > 0 {
+            retried = true
+            if node_children[index].verified || node_children[index].bytes.count > 0 ||
+            PackageFileSize(node_children[index].path) > 0 {
+                return false
+            }
+        }
+        // Advance only the retry clock; parsing and transfer remain real workers.
+        NodeChildPump(true, tick)
+        tick += 1
+        EmbeddedYield()
+    }
+    return node_children[index].status == 2 && node_children[index].verified &&
+        node_children[index].bytes == expected && retried == expect_retry
+}
+
+EmbeddedOpenChild :: (slot: s32) -> *AppNode {
+    host := node_runners[slot].nested
+    deadline := EmbeddedNow() + 10.0
+    opened: s32
+    handle: AppHandle
+    while opened == 0 && EmbeddedNow() < deadline {
+        opened = AppHostOpenChild(host, AppHandle.{0, 1}, "inbe.fixture1", *handle)
+        EmbeddedYield()
+    }
+    if opened != 1 {
+        return null
+    }
+    return AppTreeNode(*host.tree, handle)
+}
+
+EmbeddedReopen :: (slot: s32) -> bool {
+    if !NodeAppOpen(slot) {
+        return false
+    }
+    deadline := EmbeddedNow() + 10.0
+    while !NodeAppRunning(slot) && EmbeddedNow() < deadline {
+        unused NodeOpenPump(true)
+        EmbeddedYield()
+    }
+    return NodeAppRunning(slot) && node_runners[slot].nested != null
+}
+
+EmbeddedChildDownloadCheck :: (slot: s32) -> s32 {
+    origin := package_origin
+    answer := package_updates_answer
+    defer {
+        package_origin = origin
+        package_updates_answer = answer
+    }
+    unused CopyCString(IconsEnvironmentPath("NODE_CHILD_FIXTURE_ORIGIN"), package_origin[:])
+    package_updates_answer = 1
+    runner := *node_runners[slot]
+    host := runner.nested
+    root := AppTreeNode(*host.tree, AppHandle.{0, 1})
+    entry := AppCatalogAt(*root.catalog, 0)
+    if entry == null {
+        return 220
+    }
+    child := root.catalog.children
+    while child != null {
+        download: AppDownload
+        if !NodeChildDownload(cast(*void)runner, root, *child.entry, *download) ||
+        download.downloading || download.cached {
+            return 221
+        }
+        child = child.next
+    }
+    reply: AppsReply
+    if NodeChildFetch(cast(*void)runner, "wrong-account", root, entry, APPS_INSTALL, *reply) ||
+    !NodeChildFetch(cast(*void)runner, NodeTreeAccount(), root, entry, APPS_INSTALL, *reply) ||
+    reply.status != APPS_QUEUED {
+        return 222
+    }
+    if !EmbeddedChildReady(slot, entry, embedded_test_bytes, true) {
+        return 223
+    }
+    opened := EmbeddedOpenChild(slot)
+    if opened == null {
+        return 224
+    }
+    handle: AppHandle
+    for at: cast(s64)0..host.tree.nodes.count - 1 {
+        if host.tree.nodes[at].node == opened {
+            handle = AppHandle.{at, opened.generation}
+            break
+        }
+    }
+    locator: AppLocator
+    defer {
+        AppLocatorClear(*locator)
+    }
+    if !AppTreeLocate(*host.tree, handle, *locator) ||
+    !NodeTreeEffect(cast(*void)runner, NodeTreeAccount(), *locator, APPS_INSTALL, *reply) ||
+    reply.status != APPS_APPLIED {
+        return 225
+    }
+    record := NodeTreeRecordKey(runner, opened, "test_progress")
+    defer {
+        PackageFree(record)
+    }
+    storage_set_setting_text(record, "{\"position\":40}")
+    if !NodeTreeSave(cast(*void)runner, opened) || !NodeAppClose(slot) || node_child_memory != 0 {
+        return 226
+    }
+    // Closing releases all resident bytes. Reopening must verify the disk copy,
+    // with no second HTTP request (the Python fixture asserts exact routes).
+    if !EmbeddedReopen(slot) {
+        return 227
+    }
+    runner = *node_runners[slot]
+    host = runner.nested
+    root = AppTreeNode(*host.tree, AppHandle.{0, 1})
+    entry = AppCatalogAt(*root.catalog, 0)
+    if !EmbeddedChildReady(slot, entry, embedded_test_bytes) || EmbeddedOpenChild(slot) == null ||
+    !NodeAppClose(slot) || node_child_memory != 0 {
+        return 228
+    }
+
+    // Replace only the declared content digest. The verified publisher and child
+    // identity retain install consent and records; untouched children stay absent.
+    PackageFree(embedded_test_metadata)
+    PackageFree(embedded_test_collection)
+    embedded_test_metadata = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_METADATA_UPDATED"), 16384)
+    embedded_test_collection = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_COLLECTION_UPDATED"), PackageMaximumBytes)
+    updated := PackageRead(IconsEnvironmentPath("NODE_CHILD_UPDATED_BUNDLE"), PackageMaximumBytes)
+    defer {
+        PackageFree(updated)
+    }
+    if updated == embedded_test_bytes || !EmbeddedReopen(slot) {
+        return 229
+    }
+    runner = *node_runners[slot]
+    host = runner.nested
+    root = AppTreeNode(*host.tree, AppHandle.{0, 1})
+    entry = AppCatalogAt(*root.catalog, 0)
+    download: AppDownload
+    if !NodeChildInstalled(root, entry) ||
+    !NodeChildDownload(cast(*void)runner, root, entry, *download) || !download.downloading ||
+    !EmbeddedChildReady(slot, entry, updated) {
+        return 230
+    }
+    child = root.catalog.children.next
+    while child != null {
+        untouched: AppDownload
+        if !NodeChildDownload(cast(*void)runner, root, *child.entry, *untouched) ||
+        untouched.downloading || untouched.cached {
+            return 231
+        }
+        child = child.next
+    }
+    opened = EmbeddedOpenChild(slot)
+    if opened == null {
+        return 232
+    }
+    after := NodeTreeRecordKey(runner, opened, "test_progress")
+    defer {
+        PackageFree(after)
+    }
+    saved := NodeAppRecordRead(after)
+    defer {
+        PackageFree(saved)
+    }
+    if after != record || saved != "{\"position\":40}" {
+        return 233
+    }
+    if !NodeAppClose(slot) || node_child_memory != 0 || !EmbeddedReopen(slot) {
+        return 234
+    }
+    host = node_runners[slot].nested
+    root = AppTreeNode(*host.tree, AppHandle.{0, 1})
+    entry = AppCatalogAt(*root.catalog, 0)
+    if !EmbeddedChildReady(slot, entry, updated) || EmbeddedOpenChild(slot) == null ||
+    !NodeAppClose(slot) {
+        return 235
+    }
+    return 0
+}
+
+// A second native process shares only the profile and exact fixture files.
+// No resident cache or runtime state can conceal a missing persisted download.
+NodeAppEmbeddedOfflineCheck :: () -> s32 {
+    embedded_test_publishers = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_PUBLISHERS"), 16384)
+    embedded_test_metadata = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_METADATA_UPDATED"), 16384)
+    embedded_test_collection = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_COLLECTION_UPDATED"), PackageMaximumBytes)
+    embedded_test_art = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_ART"), PackageMaximumBytes)
+    embedded_test_controller = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_CONTROLLER"), PackageMaximumBytes)
+    updated := PackageRead(IconsEnvironmentPath("NODE_CHILD_UPDATED_BUNDLE"), PackageMaximumBytes)
+    AssetBindProvider(EmbeddedTestAsset)
+    defer {
+        AssetUnbindProvider()
+        PackageFree(embedded_test_publishers)
+        PackageFree(embedded_test_metadata)
+        PackageFree(embedded_test_collection)
+        PackageFree(embedded_test_art)
+        PackageFree(embedded_test_controller)
+        PackageFree(updated)
+    }
+    slot := cast(s32)(NodeAppSlots - 2)
+    NodeAppAssign(slot, "collection")
+    NodeAppSetMark("collection", true)
+    // A disk cache miss must fail this test, never reach a public node.
+    unused CopyCString(IconsEnvironmentPath("NODE_CHILD_FIXTURE_ORIGIN"), package_origin[:])
+    if !EmbeddedReopen(slot) {
+        return 236
+    }
+    runner := *node_runners[slot]
+    root := AppTreeNode(*runner.nested.tree, AppHandle.{0, 1})
+    entry := AppCatalogAt(*root.catalog, 0)
+    if !NodeChildInstalled(root, entry) || !EmbeddedChildReady(slot, entry, updated) {
+        return 237
+    }
+    opened := EmbeddedOpenChild(slot)
+    if opened == null {
+        return 238
+    }
+    record := NodeTreeRecordKey(runner, opened, "test_progress")
+    saved := NodeAppRecordRead(record)
+    defer {
+        PackageFree(record)
+        PackageFree(saved)
+    }
+    if saved != "{\"position\":40}" || !NodeAppClose(slot) {
+        return 239
+    }
+    return 0
+}
+
 NodeAppEmbeddedCheck :: () -> s32 {
     slot := cast(s32)(NodeAppSlots - 2)
-    arcade_marked := NodeAppMarked("arcade")
+    collection_marked := NodeAppMarked("collection")
     embedded_test_bytes = PackageRead(IconsEnvironmentPath("NODE_OPEN_LEAF_BUNDLE"), PackageMaximumBytes)
     embedded_test_publishers = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_PUBLISHERS"), 16384)
     hash := IconsEnvironmentPath("NODE_OPEN_LEAF_SHA256")
@@ -71,7 +310,7 @@ NodeAppEmbeddedCheck :: () -> s32 {
         PackageFree(embedded_test_bytes)
         PackageFree(embedded_test_metadata)
         PackageFree(embedded_test_publishers)
-        PackageFree(embedded_test_arcade)
+        PackageFree(embedded_test_collection)
         PackageFree(embedded_test_art)
         PackageFree(embedded_test_controller)
         embedded_test_bytes = ""
@@ -79,7 +318,7 @@ NodeAppEmbeddedCheck :: () -> s32 {
         node_runners[slot].embedded_release = PackageRelease.{}
         package_cached_releases[NodeAppIndex(slot)] = PackageRelease.{}
         NodeAppAssign(slot, "")
-        NodeAppSetMark("arcade", arcade_marked)
+        NodeAppSetMark("collection", collection_marked)
     }
     NodeAppAssign(slot, "fixture")
     EmbeddedTestMetadata("inbe.fixture", "baseline", PackageHostAPI, embedded_test_bytes.count, hash)
@@ -155,19 +394,19 @@ NodeAppEmbeddedCheck :: () -> s32 {
     while !PackageWorkReady(node_open_work) && EmbeddedNow() < deadline { EmbeddedYield() }
     if !node_open_work.ok { return 176 }
     if !NodeOpenDiscard() { return 177 }
-    // The actual Arcade collection opens using this host's existing trusted
-    // controller. Its complete library art resolves offline; games stay absent.
+    // A local collection opens using this host's existing trusted controller.
+    // Its complete library art resolves offline; downloadable children stay absent.
     PackageFree(embedded_test_metadata)
-    embedded_test_metadata = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_REAL_METADATA"), 16384)
-    embedded_test_arcade = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_ARCADE"), PackageMaximumBytes)
+    embedded_test_metadata = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_COLLECTION_METADATA"), 16384)
+    embedded_test_collection = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_COLLECTION"), PackageMaximumBytes)
     embedded_test_art = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_ART"), PackageMaximumBytes)
     embedded_test_controller = PackageRead(IconsEnvironmentPath("NODE_EMBEDDED_CONTROLLER"), PackageMaximumBytes)
     package_cached_releases[NodeAppIndex(slot)] = PackageRelease.{}
     NodeAppAssign(slot, "")
-    arcade_slot := NodeAppInstall("arcade")
-    if arcade_slot < 0 { return 178 }
-    slot = arcade_slot
-    if !NodeAppMarked("arcade") || PackagePending(NodeAppIndex(slot)) { return 178 }
+    collection_slot := NodeAppInstall("collection")
+    if collection_slot < 0 { return 178 }
+    slot = collection_slot
+    if !NodeAppMarked("collection") || PackagePending(NodeAppIndex(slot)) { return 178 }
     deadline = EmbeddedNow() + 10.0
     previous_stage: s32 = -1
     while !NodeAppRunning(slot) && EmbeddedNow() < deadline {
@@ -189,7 +428,7 @@ NodeAppEmbeddedCheck :: () -> s32 {
         }
         if stage != previous_stage {
             message: Vec(u8)
-            BuilderPrint(*message, "Arcade open stage %\n", stage)
+            BuilderPrint(*message, "Collection open stage %\n", stage)
             diagnostic := BuilderFinish(message)
             buffer: [128]u8
             unused CopyCString(diagnostic, buffer[:])
@@ -204,8 +443,8 @@ NodeAppEmbeddedCheck :: () -> s32 {
     if host == null { return 179 }
     root := AppTreeNode(*host.tree, AppHandle.{0, 1})
     if root == null || root.catalog.count != 5 ||
-    NodeAppPackageSize(slot) != embedded_test_arcade.count + embedded_test_art.count { return 180 }
-    path := "assets/arcade/covers/shovey-portrait.webp"
+    NodeAppPackageSize(slot) != embedded_test_collection.count + embedded_test_art.count { return 180 }
+    path := "assets/fixture/picture.png"
     deadline = EmbeddedNow() + 10.0
     while !AppHostAsset(root, path).found && EmbeddedNow() < deadline {
         NodeChildPump()
@@ -218,6 +457,7 @@ NodeAppEmbeddedCheck :: () -> s32 {
         if !AppHostAsset(root, TextUntilNul(child.entry.cover.portrait[:])).found { return 183 }
         child = child.next
     }
-    if !NodeAppClose(slot) { return 184 }
+    downloaded := EmbeddedChildDownloadCheck(slot)
+    if downloaded != 0 { return downloaded }
     return 0
 }

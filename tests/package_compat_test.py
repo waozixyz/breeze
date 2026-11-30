@@ -11,9 +11,7 @@ format: an app released before the ZX format never asks the node for `.zx`
 packages, so there is nothing to check against it.
 
 Bundled packages are loaded with --bundle, which validates them and fails the
-run when the host rejects them. The node's Arcade, and Chess while the node
-still serves it on its own, are installed through More apps, played against
-the computer and restarted to check the saved game.
+run when the host rejects them.
 """
 import argparse
 import hashlib
@@ -177,95 +175,6 @@ def forward(binary, origin, ledger, output):
     return checked
 
 
-def published_release(origin, ledger, app_id, output):
-    """Download the node's release of app_id for this build, or None if it serves none."""
-    oldest, current = host_range(ledger)
-    route = f"{origin}/api/v2/packages/{app_id}"
-    try:
-        metadata = json.loads(fetch(latest_package_url(route, ledger), 65536))
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            return None
-        raise
-    if not oldest <= metadata["host_api"] <= current or metadata["module_api"] != ledger["module_api"]:
-        raise AssertionError(f"The published {app_id} package does not support this host")
-    artifact = metadata["artifacts"][0]
-    data = fetch(f"{route}/{artifact['sha256']}.zx", artifact["size"])
-    if len(data) != artifact["size"] or hashlib.sha256(data).hexdigest() != artifact["sha256"]:
-        raise AssertionError(f"The node's {app_id} bytes differ from its release")
-    directory = output / ("published-" + app_id.split(".")[-1])
-    directory.mkdir(parents=True, exist_ok=True)
-    bundle = directory / (app_id.split(".")[-1] + ".zx")
-    bundle.write_bytes(data)
-    (directory / "release.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    return bundle, metadata
-
-
-def published_release_retried(origin, ledger, app_id, output, attempts=6, delay=15):
-    """The node restarts for a minute or so whenever it is deployed; ask
-    again for a while before deciding that it serves no release."""
-    for attempt in range(attempts):
-        try:
-            return published_release(origin, ledger, app_id, output)
-        except (OSError, ValueError) as error:
-            if attempt == attempts - 1:
-                raise
-            print(f"forward {app_id}: the node did not answer ({error}); asking again")
-            time.sleep(delay)
-    return None
-
-
-def published_companions(origin, bundle):
-    """The art and games a published collection downloads, fetched from the
-    node beside it as Arcade's build lays them out."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from node_app_games import required_games
-    from practice_content import bundle_assets
-    catalog = json.loads(bundle_assets(bundle.read_bytes())["assets/apps/catalog.json"])
-    sizes = {child["sha256"]: child["bytes"] for child in catalog["children"]}
-    if catalog.get("art"):
-        sizes[catalog["art"]["sha256"]] = catalog["art"]["bytes"]
-    games = bundle.parent / "arcade.games"
-    games.mkdir(exist_ok=True)
-    for name in sorted(required_games(bundle)):
-        digest = name.removesuffix(".zx")
-        data = fetch(f"{origin}/api/v2/packages/inbe.arcade/{name}", sizes[digest])
-        if len(data) != sizes[digest] or hashlib.sha256(data).hexdigest() != digest:
-            raise AssertionError(f"The node's Arcade download {digest} differs from its catalog")
-        (games / name).write_bytes(data)
-    metadata = {"children": catalog["children"], "art": catalog.get("art")}
-    bundle.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n")
-
-
-def published_games(binary, origin, ledger, output):
-    """Install and play the node's games, independently of Arcade's checkout.
-
-    Arcade carries Chess; Chess on its own is checked only while the node
-    still serves it. At least one of them must be served.
-    """
-    environment = {key: value for key, value in os.environ.items() if key not in SCRUBBED}
-    environment["YUE_DESKTOP_RECOVERY"] = "0"
-    checked = 0
-    for app_id, test in (("inbe.arcade", "tests/arcade_ui_test.sh"), ("inbe.chess", "tests/chess_ui_test.sh")):
-        published = published_release_retried(origin, ledger, app_id, output)
-        if published is None:
-            print(f"forward {app_id}: the node serves no release")
-            continue
-        bundle, metadata = published
-        extra = []
-        if app_id == "inbe.arcade":
-            # Arcade packs no games: its covers, downloads and offline reopen.
-            published_companions(origin, bundle)
-            extra = ["--downloads-only"]
-        subprocess.run(["sh", str(ROOT / test), str(binary), str(bundle), *extra],
-                       env=environment, check=True, timeout=600)
-        print(f"forward {app_id} {metadata['version']}: install, play, board and saved restart passed")
-        checked += 1
-    if checked == 0:
-        raise AssertionError("The node serves neither Arcade nor Chess")
-    return checked
-
-
 def released_app(tag, output):
     """Unpack the release's Linux AppImage without FUSE."""
     image = output / "released.AppImage"
@@ -324,7 +233,6 @@ def main():
         binary = args.binary.resolve(strict=True)
         origin = args.origin.rstrip("/")
         checked += forward(binary, origin, ledger, output)
-        checked += published_games(binary, origin, ledger, output)
     if not args.skip_reverse:
         tag = args.release
         if tag is None:
