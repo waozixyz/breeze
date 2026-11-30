@@ -127,75 +127,75 @@
       "url": "https://github.com/xiph/opus.git"
     },
     {
-      "commit": "286ad28dec34faa222bf6780e1956c0e6294d1f5",
-      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1"},
-      "dependency_refs": {"kryon": "75745646aba1572bb71422af5a87e2818101f327"},
-      "id": "waozi_xyz_kryonlabs_css_286ad28dec34",
+      "commit": "8e7511bafaa73139e892ffe826b21be9205cae2f",
+      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e"},
+      "dependency_refs": {"kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22"},
+      "id": "waozi_xyz_kryonlabs_css_8e7511bafaa7",
       "name": "Css",
-      "ref": "286ad28dec34faa222bf6780e1956c0e6294d1f5",
+      "ref": "8e7511bafaa73139e892ffe826b21be9205cae2f",
       "url": "https://git.waozi.xyz/kryonlabs/css.git"
     },
     {
-      "commit": "125429dc1c280ead9a9b31ab3d2ab6e359ccae94",
-      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1"},
-      "dependency_refs": {"kryon": "75745646aba1572bb71422af5a87e2818101f327"},
-      "id": "waozi_xyz_kryonlabs_game2d_125429dc1c28",
+      "commit": "602dffc03697440dbee237c2b4525a57dbc773c6",
+      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e"},
+      "dependency_refs": {"kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22"},
+      "id": "waozi_xyz_kryonlabs_game2d_602dffc03697",
       "name": "Game2D",
-      "ref": "125429dc1c280ead9a9b31ab3d2ab6e359ccae94",
+      "ref": "602dffc03697440dbee237c2b4525a57dbc773c6",
       "url": "https://git.waozi.xyz/kryonlabs/game2d.git"
     },
     {
-      "commit": "75745646aba1572bb71422af5a87e2818101f327",
+      "commit": "5b0f2f4a750ed93f143568e9d636be95b49dda22",
       "dependencies": {"audio": "waozi_xyz_ziranlang_audio_b5c6b56b7117", "avif": "waozi_xyz_ziranlang_avif_6ff696d436b6", "image_codec": "waozi_xyz_ziranlang_image_codec_3017f0d1cc56", "libaom": "src_aomedia_googlesource_com_aom_b141d9c45db2", "libavif": "src_github_com_AOMediaCodec_libavif_1aadfad932c9", "libwebp": "src_github_com_webmproject_libwebp_1844042d1ca7", "sdl3": "src_github_com_libsdl_org_SDL_829a65d769d9", "webp": "waozi_xyz_ziranlang_webp_4b9a61d32460"},
       "dependency_refs": {"audio": "b5c6b56b71172c4361ae01e3afdd2118bdac0975", "avif": "6ff696d436b6b4f142eb1e3ecf210de7adfa048f", "image_codec": "3017f0d1cc56975aa29c600a1f55a62e1193cf7b", "libaom": "b141d9c45db236335351c8a4b2a14b3ade27c937", "libavif": "1aadfad932c98c069a1204261b1856f81f3bc199", "libwebp": "1844042d1ca751e62e61df7617dba19c98588339", "sdl3": "829a65d769d935c4852f8159e964312c0957260a", "webp": "4b9a61d32460d481624fe0f83996a7de50327dfe"},
-      "id": "waozi_xyz_kryonlabs_kryon_75745646aba1",
+      "id": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e",
       "name": "kryon",
-      "ref": "75745646aba1572bb71422af5a87e2818101f327",
+      "ref": "5b0f2f4a750ed93f143568e9d636be95b49dda22",
       "url": "https://git.waozi.xyz/kryonlabs/kryon.git"
     },
     {
-      "commit": "03278b5a73ffea43a0d59fe600a1aba2eea241c5",
-      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1"},
-      "dependency_refs": {"kryon": "75745646aba1572bb71422af5a87e2818101f327"},
-      "id": "waozi_xyz_kryonlabs_plot_03278b5a73ff",
+      "commit": "3cf089e7dc23a5e09a3c4edce20592092eb2845c",
+      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e"},
+      "dependency_refs": {"kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22"},
+      "id": "waozi_xyz_kryonlabs_plot_3cf089e7dc23",
       "name": "plot",
-      "ref": "03278b5a73ffea43a0d59fe600a1aba2eea241c5",
+      "ref": "3cf089e7dc23a5e09a3c4edce20592092eb2845c",
       "url": "https://git.waozi.xyz/kryonlabs/plot.git"
     },
     {
-      "commit": "c6881368c61f5f33654f698d8a5a9a4f6ce33ba3",
-      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7"},
-      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163"},
-      "id": "waozi_xyz_waozi_apps_c6881368c61f",
+      "commit": "3cd1e0ae208d31c7fef8c31f14d0c7433877bba0",
+      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7"},
+      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163"},
+      "id": "waozi_xyz_waozi_apps_3cd1e0ae208d",
       "name": "Apps",
-      "ref": "c6881368c61f5f33654f698d8a5a9a4f6ce33ba3",
+      "ref": "3cd1e0ae208d31c7fef8c31f14d0c7433877bba0",
       "url": "https://git.waozi.xyz/waozi/apps.git"
     },
     {
-      "commit": "ecc0055c98f0277ea6e873d0621d6e15c4368f59",
-      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "curl": "src_github_com_curl_curl_19b299005fbe", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7", "monocypher": "src_github_com_LoupVaillant_Monocypher_e65d27722a43", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236", "qrcode": "waozi_xyz_ziranlang_qrcode_2944b2e668e7", "zlib": "src_github_com_madler_zlib_51b7f2abdade"},
-      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "curl": "19b299005fbe2d895f4ad525cfdae62a2220c3ea", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163", "monocypher": "e65d27722a43e9ed88da1987f3ad5675503c8cad", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3", "qrcode": "2944b2e668e735438d8ce24e47a39be3f5c36af5", "zlib": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"},
-      "id": "waozi_xyz_waozi_entity_ecc0055c98f0",
+      "commit": "5f424008d80f305d5de8d4145545e7804106e558",
+      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "curl": "src_github_com_curl_curl_19b299005fbe", "kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7", "monocypher": "src_github_com_LoupVaillant_Monocypher_e65d27722a43", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236", "qrcode": "waozi_xyz_ziranlang_qrcode_2944b2e668e7", "zlib": "src_github_com_madler_zlib_51b7f2abdade"},
+      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "curl": "19b299005fbe2d895f4ad525cfdae62a2220c3ea", "kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163", "monocypher": "e65d27722a43e9ed88da1987f3ad5675503c8cad", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3", "qrcode": "2944b2e668e735438d8ce24e47a39be3f5c36af5", "zlib": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"},
+      "id": "waozi_xyz_waozi_entity_5f424008d80f",
       "name": "Entity",
-      "ref": "ecc0055c98f0277ea6e873d0621d6e15c4368f59",
+      "ref": "5f424008d80f305d5de8d4145545e7804106e558",
       "url": "https://git.waozi.xyz/waozi/entity.git"
     },
     {
-      "commit": "1c3ae8d0df6073503b452c8a20713ff06805d7d0",
-      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "entity": "waozi_xyz_waozi_entity_ecc0055c98f0", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "plot": "waozi_xyz_kryonlabs_plot_03278b5a73ff"},
-      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "entity": "ecc0055c98f0277ea6e873d0621d6e15c4368f59", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mingcute": "9cc6872f75447c3a24c16764f9829d0f58751cb0", "plot": "03278b5a73ffea43a0d59fe600a1aba2eea241c5"},
-      "id": "waozi_xyz_waozi_habits_1c3ae8d0df60",
+      "commit": "fee969cc5a89c2eac57d53a01ca51369e708387e",
+      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "entity": "waozi_xyz_waozi_entity_5f424008d80f", "kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "plot": "waozi_xyz_kryonlabs_plot_3cf089e7dc23"},
+      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "entity": "5f424008d80f305d5de8d4145545e7804106e558", "kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22", "mingcute": "9cc6872f75447c3a24c16764f9829d0f58751cb0", "plot": "3cf089e7dc23a5e09a3c4edce20592092eb2845c"},
+      "id": "waozi_xyz_waozi_habits_fee969cc5a89",
       "name": "Habits",
-      "ref": "1c3ae8d0df6073503b452c8a20713ff06805d7d0",
+      "ref": "fee969cc5a89c2eac57d53a01ca51369e708387e",
       "url": "https://git.waozi.xyz/waozi/habits.git"
     },
     {
-      "commit": "177fa0c07cb5841cf92405967c6cee32fe3e29df",
-      "dependencies": {"apps": "waozi_xyz_waozi_apps_c6881368c61f", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1"},
-      "dependency_refs": {"apps": "c6881368c61f5f33654f698d8a5a9a4f6ce33ba3", "kryon": "75745646aba1572bb71422af5a87e2818101f327"},
-      "id": "waozi_xyz_waozi_practices_177fa0c07cb5",
+      "commit": "e2df32254ec2a07fe7834471c2049158a04db853",
+      "dependencies": {"apps": "waozi_xyz_waozi_apps_3cd1e0ae208d", "kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e"},
+      "dependency_refs": {"apps": "3cd1e0ae208d31c7fef8c31f14d0c7433877bba0", "kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22"},
+      "id": "waozi_xyz_waozi_practices_e2df32254ec2",
       "name": "practices",
-      "ref": "177fa0c07cb5841cf92405967c6cee32fe3e29df",
+      "ref": "e2df32254ec2a07fe7834471c2049158a04db853",
       "url": "https://git.waozi.xyz/waozi/practices.git"
     },
     {
@@ -278,13 +278,13 @@
     }
   ],
   "root": {
-    "dependencies": {"apps": "waozi_xyz_waozi_apps_c6881368c61f", "audio": "waozi_xyz_ziranlang_audio_b5c6b56b7117", "avif": "waozi_xyz_ziranlang_avif_6ff696d436b6", "crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "css": "waozi_xyz_kryonlabs_css_286ad28dec34", "curl": "src_github_com_curl_curl_19b299005fbe", "entity": "waozi_xyz_waozi_entity_ecc0055c98f0", "game2d": "waozi_xyz_kryonlabs_game2d_125429dc1c28", "habits": "waozi_xyz_waozi_habits_1c3ae8d0df60", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "liboqs": "src_github_com_open_quantum_safe_liboqs_3ad27a398f00", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "monocypher": "src_github_com_LoupVaillant_Monocypher_e65d27722a43", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236", "plot": "waozi_xyz_kryonlabs_plot_03278b5a73ff", "practices": "waozi_xyz_waozi_practices_177fa0c07cb5", "qrcode": "waozi_xyz_ziranlang_qrcode_2944b2e668e7", "rini": "src_github_com_raysan5_rini_b31299434c78", "sqlite": "src_github_com_sqlite_sqlite_58626f682afb"},
-    "dependency_refs": {"apps": "c6881368c61f5f33654f698d8a5a9a4f6ce33ba3", "audio": "b5c6b56b71172c4361ae01e3afdd2118bdac0975", "avif": "6ff696d436b6b4f142eb1e3ecf210de7adfa048f", "crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "css": "286ad28dec34faa222bf6780e1956c0e6294d1f5", "curl": "19b299005fbe2d895f4ad525cfdae62a2220c3ea", "entity": "ecc0055c98f0277ea6e873d0621d6e15c4368f59", "game2d": "125429dc1c280ead9a9b31ab3d2ab6e359ccae94", "habits": "1c3ae8d0df6073503b452c8a20713ff06805d7d0", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "liboqs": "3ad27a398f00c7066585aca4c5d2f210991f119b", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163", "mingcute": "master", "monocypher": "e65d27722a43e9ed88da1987f3ad5675503c8cad", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3", "plot": "03278b5a73ffea43a0d59fe600a1aba2eea241c5", "practices": "177fa0c07cb5841cf92405967c6cee32fe3e29df", "qrcode": "2944b2e668e735438d8ce24e47a39be3f5c36af5", "rini": "main", "sqlite": "master"},
+    "dependencies": {"apps": "waozi_xyz_waozi_apps_3cd1e0ae208d", "audio": "waozi_xyz_ziranlang_audio_b5c6b56b7117", "avif": "waozi_xyz_ziranlang_avif_6ff696d436b6", "crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "css": "waozi_xyz_kryonlabs_css_8e7511bafaa7", "curl": "src_github_com_curl_curl_19b299005fbe", "entity": "waozi_xyz_waozi_entity_5f424008d80f", "game2d": "waozi_xyz_kryonlabs_game2d_602dffc03697", "habits": "waozi_xyz_waozi_habits_fee969cc5a89", "kryon": "waozi_xyz_kryonlabs_kryon_5b0f2f4a750e", "liboqs": "src_github_com_open_quantum_safe_liboqs_3ad27a398f00", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "monocypher": "src_github_com_LoupVaillant_Monocypher_e65d27722a43", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236", "plot": "waozi_xyz_kryonlabs_plot_3cf089e7dc23", "practices": "waozi_xyz_waozi_practices_e2df32254ec2", "qrcode": "waozi_xyz_ziranlang_qrcode_2944b2e668e7", "rini": "src_github_com_raysan5_rini_b31299434c78", "sqlite": "src_github_com_sqlite_sqlite_58626f682afb"},
+    "dependency_refs": {"apps": "3cd1e0ae208d31c7fef8c31f14d0c7433877bba0", "audio": "b5c6b56b71172c4361ae01e3afdd2118bdac0975", "avif": "6ff696d436b6b4f142eb1e3ecf210de7adfa048f", "crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "css": "8e7511bafaa73139e892ffe826b21be9205cae2f", "curl": "19b299005fbe2d895f4ad525cfdae62a2220c3ea", "entity": "5f424008d80f305d5de8d4145545e7804106e558", "game2d": "602dffc03697440dbee237c2b4525a57dbc773c6", "habits": "fee969cc5a89c2eac57d53a01ca51369e708387e", "kryon": "5b0f2f4a750ed93f143568e9d636be95b49dda22", "liboqs": "3ad27a398f00c7066585aca4c5d2f210991f119b", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163", "mingcute": "master", "monocypher": "e65d27722a43e9ed88da1987f3ad5675503c8cad", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3", "plot": "3cf089e7dc23a5e09a3c4edce20592092eb2845c", "practices": "e2df32254ec2a07fe7834471c2049158a04db853", "qrcode": "2944b2e668e735438d8ce24e47a39be3f5c36af5", "rini": "main", "sqlite": "master"},
     "name": "Inbe"
   },
   "toolchain": {
-    "commit": "83bf12be824fda6ddf2afd86026698427775740d",
-    "ref": "83bf12be824fda6ddf2afd86026698427775740d",
+    "commit": "d40a52cb2ee6df875f9754b728106f60be192d6b",
+    "ref": "d40a52cb2ee6df875f9754b728106f60be192d6b",
     "url": "https://git.waozi.xyz/ziranlang/ziran.git"
   }
 }
