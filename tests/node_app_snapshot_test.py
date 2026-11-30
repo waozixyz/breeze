@@ -177,6 +177,9 @@ Main :: () -> s32 {
     subprocess.run([str(args.ziran.resolve()), 'bundle', '--project', '--offline',
                     '--root', str(root), '--module-path', str(fixture), '--entry', 'fixture_app:Main',
                     '-o', str(updated_leaf), str(guest)], cwd=root, env=environment, check=True)
+    collection_source = fixture / 'collection.zi'
+    collection_source.write_text(guest_source.replace('AppIdentity("fixture")', 'AppIdentity("collection")')
+                                 .replace('AppDescribe("Fixture", "")', 'AppDescribe("Collection", "")'))
     host_api = json.loads((root / 'apps/versions.json').read_text())['host_api']
     for updated in (False, True):
         if updated:
@@ -188,9 +191,10 @@ Main :: () -> s32 {
         (collection_assets / 'catalog.json').write_text(json.dumps(catalog))
         suffix = '-updated' if updated else ''
         collection = fixture / f'collection{suffix}.zx'
-        subprocess.run([str(args.ziran.resolve()), 'bundle', '--root', str(fixture),
-                        '--entry', 'fixture:Main', '--asset-dir', f'assets/apps={collection_assets}',
-                        '-o', str(collection), str(source)], cwd=root, env=environment, check=True)
+        subprocess.run([str(args.ziran.resolve()), 'bundle', '--project', '--offline',
+                        '--root', str(root), '--module-path', str(fixture),
+                        '--entry', 'collection:Main', '--asset-dir', f'assets/apps={collection_assets}',
+                        '-o', str(collection), str(collection_source)], cwd=root, env=environment, check=True)
         metadata = dict(collection=dict(id='inbe.collection', key_id='baseline', host_api=host_api,
                                        version='2.0.0' if updated else '1.0.0', sequence=2 if updated else 1,
                                        bytes=collection.stat().st_size,
