@@ -1137,7 +1137,24 @@ jobs:
           done < <(scripts/list-expected-release-assets.sh "$VERSION")
           exit "$missing"
 
+      - name: Determine Release Publication
+        id: release_intent
+        run: |
+          set -euo pipefail
+          publish=true
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            VERSION=$(python3 scripts/check-version.py --print-version)
+            test -n "$VERSION"
+            receipt=$(git ls-tree --name-only HEAD -- "releases/phone-checks/$VERSION.json")
+            if [ -z "$receipt" ]; then
+              echo "Verified build artifacts for $VERSION. Publishing on push requires a committed phone check."
+              publish=false
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
       - name: Require Phone Check or Explicit Owner Waiver for a New Version
+        if: steps.release_intent.outputs.publish == 'true'
         run: |
           set -euo pipefail
           VERSION=$(python3 scripts/check-version.py --print-version)
@@ -1150,9 +1167,15 @@ jobs:
       - name: Create and Push Tag If Version Is New
         id: tag_version
         env:
+          PUBLISH_RELEASE: ${{ steps.release_intent.outputs.publish }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          if [ "$PUBLISH_RELEASE" != true ]; then
+            echo "tag_pushed=false" >> "$GITHUB_OUTPUT"
+            echo "release_upload=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           VERSION=$(python3 scripts/check-version.py --print-version)
           if [ -z "$VERSION" ]; then
             echo "Could not read APP_VERSION_STRING"
@@ -1190,6 +1213,7 @@ jobs:
           fi
 
       - name: Push the Verified Release Tag to Gitea
+        if: steps.release_intent.outputs.publish == 'true'
         env:
           GITEA_RELEASE_TOKEN: ${{ secrets.GITEA_RELEASE_TOKEN }}
           RELEASE_TAG: ${{ steps.tag_version.outputs.tag_name }}
