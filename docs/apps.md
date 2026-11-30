@@ -1,12 +1,16 @@
 # Inner Breeze app packages
 
 Each authored app keeps a program entry in `apps/<app>/src/main.zi`.
-Habits builds that entry into its hosted `.zx` and exports `HabitsMain`.
-Its `application.zi` dispatches frames, `host/api.zi` declares Breeze
-capabilities, and `model/` owns habit records, day-action rules and
-achievement backfills. TSX views sit beside feature state and layout in
-`list/`, `editor/`, `day/`, `statistics/` and `shop/`. Other apps use
-`src/ui/` for TSX and `src/native/` for native modules. Package metadata,
+Habits builds that entry into its hosted `.zx`: `main.zi` dispatches frames
+and exports `HabitsMain`. All Habits code lives in `apps/habits/src`:
+`host/` declares the Breeze capabilities and their records, `habit/` holds
+the habit model shared with Breeze's storage and sync, `native/` is Breeze's
+side of Habits (its host screens, capability service and achievement
+backfills), and `model/` owns day-action rules. TSX views sit beside feature
+state and layout in `list/`, `editor/`, `day/`, `statistics/` and `shop/`.
+These directories are module roots, so code imports Habits modules by name
+(`#import "habit_types"`). Other apps use `src/ui/` for TSX and `src/native/`
+for native modules. Package metadata,
 achievement catalogs, locales and changelogs stay at the app root.
 
 The reorganized Habits bundle requires host API 51 for its consolidated
@@ -134,7 +138,7 @@ draft back; the host validates and saves it with the same habit rules as
 before. The eight writing icons added in host interface 38 keep stable numbers
 77–84; Habits packages offering these choices require that host so the editor
 preserves them when saving. A link is one bit of the habit's `sync_activity`
-(`src/habits/habit_links.zi`): a practice checks the day of a saved session,
+(`apps/habits/src/habit/habit_links.zi`): a practice checks the day of a saved session,
 and Diary checks a day with a real entry (`DiaryStoreSave` reports it, and
 linking a habit brings its earlier entry days along). Another app links by
 adding its bit and label there and reporting its days through

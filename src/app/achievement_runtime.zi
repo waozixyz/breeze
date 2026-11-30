@@ -16,8 +16,8 @@
 #import, file "app_types.zi";
 #import, file "current_app.zi";
 #import, file "../../apps/lumi/src/native/lumi_achievements.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_memory.zi";
+#import "habit_types";
+#import "habit_memory";
 #import, file "session_screen.zi";
 #import, file "metrics.zi";
 #import, file "locale.zi";
@@ -34,7 +34,7 @@
 #import, file "../practices/practice_downloads.zi";
 #import, file "../../apps/practice/src/native/practice_achievements.zi";
 #import, file "../../apps/diary/src/native/diary_achievements.zi";
-#import, file "../../apps/habits/src/model/achievements.zi";
+#import "habit_achievements";
 #import, file "../../apps/lists/src/native/lists_achievements.zi";
 #import, file "../../apps/radio/src/native/radio_achievements.zi";
 

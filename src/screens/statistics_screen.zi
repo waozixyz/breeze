@@ -6,14 +6,14 @@ habit_cached_linked_entries :: (app: *InnerBreeze,
 // this host counts the figures from the habit's days, its linked sessions,
 // their moods and its entries, keeps them cached until the stored data
 // changes, and gives them to the page on request.
-#import, file "../habits/habit_linked_rules.zi";
-#import, file "../habits/habit_calendar.zi";
-#import, file "../habits/habit_days.zi";
+#import "habit_linked_rules";
+#import "habit_calendar";
+#import "habit_days";
 #import, file "statistics_date_rules.zi";
 #import "date_time"
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_answer_stats.zi";
+#import "habit_types";
+#import "habit_questions";
+#import "habit_answer_stats";
 #import, file "../storage/storage_habits.zi";
 #import, file "../storage/db.zi";
 #import, file "../core/types.zi";
@@ -31,7 +31,7 @@ habit_cached_linked_entries :: (app: *InnerBreeze,
 #import "hosted_values"
 #import "widget_host"
 #import "plot/band_chart_host"
-#import, file "../habits/habit_model.zi";
+#import "habit_model";
 #import, file "../app/exercise_types.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "../app/metrics.zi";
@@ -39,11 +39,11 @@ habit_cached_linked_entries :: (app: *InnerBreeze,
 #import, file "../app/current_app.zi";
 #import, file "../app/cards.zi";
 #import, file "habit_change_text.zi";
-#import, file "habits/habit_session_screen.zi";
+#import "habit_session_screen";
 #import, file "../practices/practice_registry.zi";
-#import, file "../habits/habit_changes.zi";
-#import, file "../apps/habits_ui_types.zi";
-#import, file "../apps/habits_types.zi";
+#import "habit_changes";
+#import "habits_ui_types";
+#import "habits_types";
 #import, file "../apps/app_codec.zi";
 #import, file "../apps/hosted_assets.zi";
 #import, file "../apps/module_host.zi";

@@ -48,11 +48,11 @@ Shared :: #import "entity/native_files";
 #import "std/vec"
 #import "std/format"
 #import, file "../screens/dew_worth.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_calendar.zi";
-#import, file "../habits/habit_icons.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_linked_rules.zi";
+#import "habit_model";
+#import "habit_calendar";
+#import "habit_icons";
+#import "habit_types";
+#import "habit_linked_rules";
 #import, file "../storage/sync_node_storage.zi";
 #import, file "current_app.zi";
 #import, file "../platform/text_input_host.zi";

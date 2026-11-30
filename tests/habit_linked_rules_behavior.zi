@@ -1,7 +1,7 @@
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_days.zi";
-#import, file "../src/habits/habit_links.zi";
-#import, file "../src/habits/habit_linked_rules.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_days.zi";
+#import, file "../apps/habits/src/habit/habit_links.zi";
+#import, file "../apps/habits/src/habit/habit_linked_rules.zi";
 #import, file "../src/app/exercise_types.zi";
 #import, file "../src/app/session_details.zi";
 

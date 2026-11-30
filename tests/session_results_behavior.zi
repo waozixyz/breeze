@@ -8,9 +8,9 @@
 #import, file "../src/storage/storage_core.zi";
 #import, file "../src/storage/storage_sessions.zi";
 #import, file "../src/storage/session_mood.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
-#import, file "../src/habits/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
 #import, file "../src/core/types.zi";
 #import, file "../src/app/audio_meter_host.zi";
 #import, file "../src/app/music_library_host.zi";

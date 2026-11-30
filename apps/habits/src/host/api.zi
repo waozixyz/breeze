@@ -1,7 +1,7 @@
 // Capabilities provided to the Habits package by Breeze.
-#import, file "../../../../src/apps/habits_types.zi";
-#import, file "../../../../src/apps/habits_ui_types.zi";
-#import, file "../../../../src/habits/habit_types.zi";
+#import "habits_types";
+#import "habits_ui_types";
+#import "habit_types";
 
 host_api :: #system_library "host_api";
 HabitsLocaleHost :: (key: string) -> string #foreign host_api;

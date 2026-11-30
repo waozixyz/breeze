@@ -1,13 +1,13 @@
 #import "drawing_props"
 #import "geometry"
-#import, file "../core/types.zi";
-#import, file "../app/session_details.zi";
+#import "types";
+#import "session_details";
 
 HABIT_SESSION_EDIT_NONE :: 0
 HABIT_SESSION_EDIT_ROUND :: 1
 
 // Keep the type module used by existing host callers and generated C.
-#load "../../apps/habits/src/model/types.zi";
+#load "../model/types.zi";
 
 HABIT_PENDING_DAY_SAVE_MAX :: 128
 HABIT_LINKED_ENTRY_MAX :: 128

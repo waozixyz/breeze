@@ -14,8 +14,15 @@ KRYON = ROOT / 'build/packages/kryon'
 # come from each app source's own `Alias :: #import "kryon/..."` line.
 KRYON_MODULES = ['session', 'geometry', 'drawing_props', 'control_props', 'text_input',
                  'semantic', 'text_align', 'swipe_props']
-APP_TYPES = ['diary_ui_types', 'inbe_ui_types', 'lists_ui_types', 'lumi_ui_types',
-             'lumi_types', 'habits_ui_types', 'practice_ui_types']
+APP_TYPES = {
+    'diary_ui_types': 'apps/diary/src/native',
+    'inbe_ui_types': 'src/apps',
+    'lists_ui_types': 'src/apps',
+    'lumi_ui_types': 'src/apps',
+    'lumi_types': 'src/apps',
+    'habits_ui_types': 'apps/habits/src/host',
+    'practice_ui_types': 'src/apps',
+}
 ROOTS = ['DiaryUiFrame', 'InbeUiFrame', 'ListsUiFrame', 'ListsUiRow', 'ListsUiPerson', 'ListsUiRequest', 'LumiUiFrame',
          'LumiChatRow', 'LumiTask', 'LumiAction', 'LumiTools', 'LumiDonation',
          'HabitsUiFrame', 'HabitsShopFrame',
@@ -37,12 +44,12 @@ kryon_sources = {path.stem: path for path in (KRYON / 'src/ui').rglob('*.zi')
                  if path.name != 'module.zi'}
 for module in KRYON_MODULES:
     command += ['--source', str(kryon_sources[module])]
-for name in APP_TYPES:
-    command += ['--source', str(ROOT / ('apps/diary/src/native' if name == 'diary_ui_types' else 'src/apps') / (name + '.zi'))]
+for name, directory in APP_TYPES.items():
+    command += ['--source', str(ROOT / directory / (name + '.zi'))]
 for root in ROOTS:
     command += ['--root', root]
 for line in ['"std/bundle_host"', '"std/byte_text_linux"', '"hosted_values"', '"widget_codec"',
-             *(f', file "../../apps/diary/src/native/{name}.zi";' if name == 'diary_ui_types' else f', file "{name}.zi";' for name in APP_TYPES), *(f'"{module}"' for module in KRYON_MODULES)]:
+             *(f'"{name}"' for name in APP_TYPES), *(f'"{module}"' for module in KRYON_MODULES)]:
     command += ['--import', line]
 command += sys.argv[1:]
 sys.exit(subprocess.run(command).returncode)

@@ -15,7 +15,7 @@ c :: #system_library "c";
 #import "mesh_client/crypto"
 #import, file "../storage/data.zi";
 #import, file "../breaks/break_types.zi";
-#import, file "../screens/habits_screen.zi";
+#import "habits_screen";
 #import, file "../guide.zi";
 #import, file "../apps/module_host.zi";
 #import, file "../apps/package_manager.zi";
@@ -45,7 +45,7 @@ web_open_page :: (app: *InnerBreeze) {
     }
 }
 
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
 #import, file "route_types.zi";

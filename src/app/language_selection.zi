@@ -1,8 +1,8 @@
 c :: #system_library "c";
 #import "c_string"
 #import "locale_policy"
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/view_settings.zi";
+#import "habit_types";
+#import "view_settings";
 #import, file "app_types.zi";
 #import, file "app_settings.zi";
 #import, file "fonts.zi";

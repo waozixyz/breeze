@@ -2,8 +2,8 @@
 // coins spent on them. Rewards and coin records sync as encrypted records
 // (private.inbe.v1.habit-rewards and private.inbe.v1.habit-coins) with
 // deletions, so every device of the account shows the same shop and coins.
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_coins.zi";
+#import "habit_types";
+#import "habit_coins";
 #import, file "../app/text_buffers.zi";
 #import, file "state.zi";
 #import, file "sqlite.zi";

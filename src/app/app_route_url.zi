@@ -1,6 +1,6 @@
 #import "app_route_url_ui"
 c :: #system_library "c";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "app_types.zi";
 #import, file "route_types.zi";
 

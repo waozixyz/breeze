@@ -1,5 +1,5 @@
-#import, file "habit_types.zi";
-#import, file "habit_schedule.zi";
+#import "habit_types";
+#import "habit_schedule";
 
 habit_counting_enabled :: (habit: *Habit) -> s32 {
     if habit != null && habit.counter_enabled != 0 { return 1 }

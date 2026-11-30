@@ -1,11 +1,11 @@
 // How a habit's goals and the changes of its settings read in its
 // statistics: a goal as the editor's option names it, with its bounds, and
 // each change as one line.
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_answer_stats.zi";
-#import, file "../habits/habit_changes.zi";
-#import, file "../habits/habit_coins.zi";
+#import "habit_types";
+#import "habit_questions";
+#import "habit_answer_stats";
+#import "habit_changes";
+#import "habit_coins";
 #import, file "../app/locale.zi";
 #import, file "../app/text_buffers.zi";
 #import "vec"

@@ -1,5 +1,5 @@
 // Ownership of habit day storage and the cached linked-session view.
-#import, file "habit_types.zi";
+#import "habit_types";
 
 c :: #system_library "c";
 free :: (pointer: *void) #foreign c;

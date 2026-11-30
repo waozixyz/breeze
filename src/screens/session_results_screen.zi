@@ -33,7 +33,7 @@ Text :: #import "kryon/text";
 #import, file "../apps/app_codec.zi";
 #import, file "../apps/hosted_assets.zi";
 #import, file "../apps/module_host.zi";
-#import, file "../habits/habit_model.zi";
+#import "habit_model";
 
 
 

@@ -21,10 +21,10 @@
 #import, file "../src/storage/sync_runtime.zi";
 #import, file "../src/storage/account_types.zi";
 #import, file "../src/screens/elist_types.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
 #import, file "../src/storage/storage_habits.zi";
-#import, file "../src/habits/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
 #import, file "../src/app/account_activity_model.zi";
 #import, file "../src/storage/bundled_app_records.zi";
 #import "text_buffer"

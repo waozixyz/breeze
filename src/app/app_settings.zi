@@ -1,6 +1,6 @@
 c :: #system_library "c";
 app_force_dark_mode :: () -> bool #foreign c;
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../breaks/break_types.zi";
 #import, file "../breaks/break_calendar.zi";
 #import, file "../practices/sun_salutation/sun_salutation_rules.zi";

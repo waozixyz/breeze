@@ -87,7 +87,7 @@ CheckNodePackagePreparation :: (bytes: string) {
 #import, file "../src/apps/shared_state.zi";
 #import, file "../src/apps/lists_types.zi";
 #import, file "../src/apps/lists_visibility.zi";
-#import, file "../src/apps/habits_types.zi";
+#import, file "../apps/habits/src/host/habits_types.zi";
 #import, file "../src/apps/practice_types.zi";
 #import, file "../src/apps/inbe_types.zi";
 #import, file "../apps/diary/src/native/diary_types.zi";
@@ -119,9 +119,9 @@ Dates :: #import, file "../apps/diary/src/native/diary_date.zi";
 #import, file "../src/storage/storage_thread_buffers.zi";
 #import, file "../src/app/host_services.zi";
 #import, file "../src/screens/elist_types.zi";
-#import, file "../src/habits/habit_model.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
 #import, file "../src/app/text_buffers.zi";
 #import, file "../src/app/app_size.zi";
 #import "byte_text_linux"

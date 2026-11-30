@@ -1,4 +1,4 @@
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../core/types.zi";
 #import, file "../core/breath_timing.zi";
 #import, file "../app/app_types.zi";

@@ -1,8 +1,8 @@
 c :: #system_library "c";
 realloc :: (ptr: *void, size: usize) -> *void #foreign c;
 free :: (ptr: *void) #foreign c;
-#import, file "habit_types.zi";
-#import, file "habit_calendar.zi";
+#import "habit_types";
+#import "habit_calendar";
 
 #program_export
 HabitCompletedFor :: (habit: *Habit, day_index: s32) -> bool {

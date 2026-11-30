@@ -3,15 +3,15 @@ c :: #system_library "c";
 #import "drawing_props"
 
 
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_memory.zi";
-#import, file "../habits/habit_days.zi";
-#import, file "../habits/habit_calendar.zi";
-#import, file "../habits/habit_schedule.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_answer_stats.zi";
-#import, file "../habits/habit_changes.zi";
-#import, file "../habits/habit_coins.zi";
+#import "habit_types";
+#import "habit_memory";
+#import "habit_days";
+#import "habit_calendar";
+#import "habit_schedule";
+#import "habit_questions";
+#import "habit_answer_stats";
+#import "habit_changes";
+#import "habit_coins";
 #import, file "storage_habit_wallet.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "state.zi";

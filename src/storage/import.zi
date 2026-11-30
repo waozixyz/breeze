@@ -1,10 +1,10 @@
-#import, file "../habits/habit_coins.zi";
+#import "habit_coins";
 
 
 
 
 
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "achievement_import.zi";
 #import, file "achievement_records.zi";
 #import, file "storage_session_details.zi";

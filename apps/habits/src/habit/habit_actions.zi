@@ -1,14 +1,14 @@
-#import, file "habit_model.zi";
-#import, file "habit_sessions.zi";
-#import, file "habit_linked_rules.zi";
-#import, file "habit_types.zi";
-#import, file "habit_calendar.zi";
-#import, file "habit_schedule.zi";
-#import, file "habit_questions.zi";
+#import "habit_model";
+#import "habit_sessions";
+#import "habit_linked_rules";
+#import "habit_types";
+#import "habit_calendar";
+#import "habit_schedule";
+#import "habit_questions";
 #import "date_time"
-#import, file "../app/app_types.zi";
-#import, file "../app/text_buffers.zi";
-#import, file "../storage/storage_habits.zi";
+#import "app_types";
+#import "text_buffers";
+#import "storage_habits";
 
 c :: #system_library "c";
 app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c;

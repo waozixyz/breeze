@@ -13,10 +13,10 @@
 #import "widget_host"
 #import "drawing_props"
 #import, file "../src/apps/module_host.zi";
-#import, file "../src/apps/habits_types.zi";
-#import, file "../src/apps/habits_ui_types.zi";
+#import, file "../apps/habits/src/host/habits_types.zi";
+#import, file "../apps/habits/src/host/habits_ui_types.zi";
 #import, file "../src/apps/app_codec.zi";
-#import, file "../src/habits/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
 
 using HostValueKind;
 

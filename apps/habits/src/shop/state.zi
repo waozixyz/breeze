@@ -14,13 +14,13 @@ Text :: #import "kryon/text";
 #import "text_measure"
 #import "control_props"
 #import "kryon/tree"
-#import, file "../../../../src/apps/habits_ui_types.zi";
-#import, file "../../../../src/apps/habits_types.zi";
+#import "habits_ui_types";
+#import "habits_types";
 #import, file "../shared/coin_color.zi";
-#import, file "../../../../src/habits/habit_types.zi";
-#import, file "../../../../src/habits/habit_icons.zi";
-#import, file "../../../../src/habits/reward_icons.zi";
-#import, file "../../../../src/habits/habit_coins.zi";
+#import "habit_types";
+#import "habit_icons";
+#import "reward_icons";
+#import "habit_coins";
 // Generated reward artwork shares the regular image surface with other app media.
 RewardImage :: (icon: s32) -> Image.Props {
     return Image.Props.{.asset_path = RewardIconAsset(icon),

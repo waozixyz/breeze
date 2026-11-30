@@ -1,6 +1,6 @@
-#import, file "habit_types.zi";
-#import, file "../app/app_types.zi";
-#import, file "../app/settings_store.zi";
+#import "habit_types";
+#import "app_types";
+#import "settings_store";
 
 ClampHabitViewSetting :: (value: s32, minimum: s32, maximum: s32) -> s32 {
     if value < minimum {

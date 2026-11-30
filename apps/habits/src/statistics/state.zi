@@ -15,9 +15,9 @@ Text :: #import "kryon/text";
 #import "kryon/tree"
 #import "plot/band_chart"
 #import "plot/band_chart_props"
-#import, file "../../../../src/apps/habits_ui_types.zi";
-#import, file "../../../../src/apps/habits_types.zi";
-#import, file "../../../../src/habits/habit_types.zi";
+#import "habits_ui_types";
+#import "habits_types";
+#import "habit_types";
 
 using Text.Wrap;
 stats: HabitsStatsFrame;

@@ -2,9 +2,9 @@ Api :: #import, file "../host/api.zi";
 Shared :: #import, file "../shared/surface.zi";
 #import, file "../shared/surface.zi";
 // Shop statistics state.
-Shop :: #import, file "./state.zi";
-#import, file "../../../../src/apps/habits_types.zi";
-#import, file "../../../../src/apps/habits_ui_types.zi";
+Shop :: #import, file "state.zi";
+#import "habits_types";
+#import "habits_ui_types";
 Text :: #import "kryon/text";
 #import "kryon/drawing_props"
 #import "text_measure"

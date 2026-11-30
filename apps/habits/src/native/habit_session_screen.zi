@@ -4,12 +4,12 @@ app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c3;
 // day's entries, the practice sessions linked to it and a counting habit's
 // count. The host gives the day's entries and sessions, keeps the round
 // being changed, and deletes, saves or steps what the page asks for.
-#import, file "../../habits/habit_linked_rules.zi";
-#import, file "../../habits/habit_types.zi";
-#import, file "../../core/types.zi";
-#import, file "../../app/app_types.zi";
-#import, file "../../app/session_details.zi";
-#import, file "../../app/locale.zi";
+#import "habit_linked_rules";
+#import "habit_types";
+#import "types";
+#import "app_types";
+#import "session_details";
+#import "locale";
 #import "geometry"
 #import "drawing_props"
 #import "session"
@@ -17,28 +17,28 @@ app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c3;
 #import "bundle_host"
 #import "hosted_values"
 #import "widget_host"
-#import, file "../../app/app.zi";
-#import, file "../../app/app_route_state.zi";
-#import, file "../../app/app_nav_state.zi";
-#import, file "../../habits/habit_calendar.zi";
-#import, file "../../practices/practice_registry.zi";
-#import, file "../../storage/data.zi";
-#import, file "../../habits/habit_model.zi";
-#import, file "../../habits/habit_sessions.zi";
-#import, file "../../app/text_buffers.zi";
-#import, file "../../platform/text_input_host.zi";
-#import, file "habit_session_rules.zi";
-#import, file "habit_entries.zi";
-#import, file "../../habits/habit_actions.zi";
-#import, file "../../app/exercise_types.zi";
-#import, file "../../app/metrics.zi";
-#import, file "../../app/color.zi";
-#import, file "../../app/cards.zi";
-#import, file "../../apps/habits_ui_types.zi";
-#import, file "../../apps/habits_types.zi";
-#import, file "../../apps/app_codec.zi";
-#import, file "../../apps/hosted_assets.zi";
-#import, file "../../apps/module_host.zi";
+#import "app";
+#import "app_route_state";
+#import "app_nav_state";
+#import "habit_calendar";
+#import "practice_registry";
+#import "data";
+#import "habit_model";
+#import "habit_sessions";
+#import "text_buffers";
+#import "text_input_host";
+#import "habit_session_rules";
+#import "habit_entries";
+#import "habit_actions";
+#import "exercise_types";
+#import "metrics";
+#import "color";
+#import "cards";
+#import "habits_ui_types";
+#import "habits_types";
+#import "app_codec";
+#import "hosted_assets";
+#import "module_host";
 
 using ExerciseType;
 using HostValueKind;

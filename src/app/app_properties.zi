@@ -7,7 +7,7 @@
 #import, file "settings_key.zi";
 #import, file "settings_store.zi";
 #import, file "../apps/catalog.zi";
-#import, file "../habits/habit_icons.zi";
+#import "habit_icons";
 
 c :: #system_library "c";
 AppPropertiesSettingText :: (key: string) -> string #foreign c "storage_get_setting_text";

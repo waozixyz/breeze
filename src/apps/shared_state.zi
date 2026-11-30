@@ -3,21 +3,21 @@
 #import, file "module_host.zi";
 ModuleHost :: #import, file "module_host.zi";
 #import, file "lists_types.zi";
-#import, file "habits_types.zi";
+#import "habits_types";
 #import, file "practice_types.zi";
 #import, file "../app/app_types.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "../storage/storage_elist.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_links.zi";
+#import "habit_model";
+#import "habit_links";
 #import, file "diary_store.zi";
 #import, file "../../apps/diary/src/native/diary_achievements.zi";
 #import, file "../storage/temporary_data.zi";
 #import "vec"
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_schedule.zi";
-#import, file "../habits/habit_coins.zi";
+#import "habit_types";
+#import "habit_questions";
+#import "habit_schedule";
+#import "habit_coins";
 
 #scope_file
 shared_app: *InnerBreeze;

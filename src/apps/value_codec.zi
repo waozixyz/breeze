@@ -2,7 +2,7 @@
 // No native application pointers cross the portable module boundary.
 #import, file "module_types.zi";
 #import, file "lists_types.zi";
-#import, file "habits_types.zi";
+#import "habits_types";
 #import, file "practice_types.zi";
 #import, file "inbe_types.zi";
 #import, file "../../apps/diary/src/native/diary_types.zi";

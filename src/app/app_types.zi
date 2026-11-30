@@ -15,7 +15,7 @@
 #import, file "launcher_policy.zi";
 #import, file "../breaks/break_types.zi";
 #import, file "../breaks/break_activity.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../storage/account_types.zi";
 #import, file "../practices/sun_salutation/sun_salutation_rules.zi";
 #import, file "../practices/tai_chi/tai_chi_rules.zi";

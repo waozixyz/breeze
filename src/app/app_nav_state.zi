@@ -1,7 +1,7 @@
 #import "keys"
 #import, file "entity_host.zi";
 #import, file "modal_rules.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
 #import, file "exercise_types.zi";

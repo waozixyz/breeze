@@ -2,7 +2,7 @@ c :: #system_library "c";
 #import, file "app_types.zi";
 
 #import, file "app.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "settings_store.zi";
 #import, file "../platform/web_storage.zi";
 

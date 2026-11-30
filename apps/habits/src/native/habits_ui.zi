@@ -4,12 +4,12 @@
 #import "bundle_host"
 #import "hosted_values"
 #import "widget_host"
-#import, file "habits_ui_types.zi";
-#import, file "habits_types.zi";
-#import, file "app_codec.zi";
-#import, file "hosted_assets.zi";
-#import, file "module_host.zi";
-#import, file "../app/locale.zi";
+#import "habits_ui_types";
+#import "habits_types";
+#import "app_codec";
+#import "hosted_assets";
+#import "module_host";
+#import "locale";
 
 using HostValueKind;
 

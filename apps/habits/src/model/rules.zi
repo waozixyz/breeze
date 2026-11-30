@@ -1,6 +1,6 @@
 // Rules for habit names and for the action a day press requests.
-#import, file "../../../../src/apps/habits_types.zi";
-#import, file "../../../../src/habits/habit_links.zi";
+#import "habits_types";
+#import "habit_links";
 
 HabitTrimName :: (name: string) -> string {
     start: s64 = 0

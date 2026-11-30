@@ -1,5 +1,5 @@
 // Reward-only choices append to saved habit IDs without changing them.
-#import, file "habit_icons.zi";
+#import "habit_icons";
 
 REWARD_ICON_COFFEE :: 85
 REWARD_ICON_BUBBLE_TEA :: 86

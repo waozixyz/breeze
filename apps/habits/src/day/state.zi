@@ -16,9 +16,9 @@ Text :: #import "kryon/text";
 #import "control_props"
 #import "semantic"
 #import "kryon/tree"
-#import, file "../../../../src/apps/habits_ui_types.zi";
-#import, file "../../../../src/apps/habits_types.zi";
-#import, file "../../../../src/habits/habit_types.zi";
+#import "habits_ui_types";
+#import "habits_types";
+#import "habit_types";
 
 using Text.Wrap;
 day: HabitsDayFrame;

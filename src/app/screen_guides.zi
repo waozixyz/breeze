@@ -11,7 +11,7 @@ Layout :: #import "kryon/layout";
 #import "kryon/tree"
 #import "widget_kind"
 #import, file "../core/types.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "app_types.zi";
 #import, file "locale.zi";
 #import, file "metrics.zi";

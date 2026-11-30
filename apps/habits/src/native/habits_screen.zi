@@ -1,56 +1,56 @@
 #import "widgets_ui"
-#import, file "../platform/host_clock.zi";
-#import, file "../apps/shared_state.zi";
-#import, file "../apps/habits_types.zi";
-#import, file "../apps/habits_ui_types.zi";
-#import, file "../apps/habits_ui.zi";
-#import, file "../apps/app_codec.zi";
-#import, file "../apps/hosted_assets.zi";
+#import "host_clock";
+#import "shared_state";
+#import "habits_types";
+#import "habits_ui_types";
+#import "habits_ui";
+#import "app_codec";
+#import "hosted_assets";
 #import "widget_host"
 #import "hosted_values"
 #import "bundle_host"
 #import "byte_text_linux"
-#import, file "../apps/module_host.zi";
+#import "module_host";
 // Habit navigation. Habits draws the habit list and each habit's page
 // (apps/habits/src/list/screen.tsx); this screen gives it the habits and
 // their days and does what it asks. Habit persistence and counting rules
 // live in the habit modules.
-#import, file "../app/app.zi";
-#import, file "../core/types.zi";
-#import, file "../app/app_types.zi";
-#import, file "../app/route_types.zi";
-#import, file "../app/app_route_state.zi";
-#import, file "../app/app_modal_state.zi";
-#import, file "../app/modal_rules.zi";
-#import, file "../app/app_settings.zi";
-#import, file "../app/app_sync.zi";
-#import, file "../app/widgets.zi";
-#import, file "../app/app_nav_state.zi";
-#import, file "../app/color.zi";
-#import, file "../app/locale.zi";
-#import, file "../app/metrics.zi";
-#import, file "../app/text_buffers.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_calendar.zi";
-#import, file "../habits/habit_sessions.zi";
-#import, file "../habits/habit_linked_rules.zi";
-#import, file "../habits/habit_date.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_actions.zi";
-#import, file "../storage/storage_habits.zi";
-#import, file "../storage/sync_state.zi";
-#import, file "../platform/web_storage.zi";
-#import, file "habits/edit.zi";
-#import, file "habits/habit_entries.zi";
-#import, file "habits/shop.zi";
-#import, file "../habits/habit_icons.zi";
-#import, file "../apps/habit_icon_choice.zi";
-#import, file "../app/exercise_types.zi";
-#import, file "../habits/habit_links.zi";
-#import, file "statistics_screen.zi";
-#import, file "diary_screen.zi";
-#import, file "../app/cards.zi";
+#import "app";
+#import "types";
+#import "app_types";
+#import "route_types";
+#import "app_route_state";
+#import "app_modal_state";
+#import "modal_rules";
+#import "app_settings";
+#import "app_sync";
+#import "widgets";
+#import "app_nav_state";
+#import "color";
+#import "locale";
+#import "metrics";
+#import "text_buffers";
+#import "habit_types";
+#import "habit_model";
+#import "habit_calendar";
+#import "habit_sessions";
+#import "habit_linked_rules";
+#import "habit_date";
+#import "habit_questions";
+#import "habit_actions";
+#import "storage_habits";
+#import "sync_state";
+#import "web_storage";
+#import "edit";
+#import "habit_entries";
+#import "shop";
+#import "habit_icons";
+#import "habit_icon_choice";
+#import "exercise_types";
+#import "habit_links";
+#import "statistics_screen";
+#import "diary_screen";
+#import "cards";
 #import "date_parse"
 #import "date_time"
 #import "geometry"
@@ -58,7 +58,7 @@
 #import "session"
 Layout :: #import "kryon/layout";
 #import "css/Css"
-#import, file "../app/settings_store.zi";
+#import "settings_store";
 
 using ModalType;
 using HostValueKind;

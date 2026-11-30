@@ -21,7 +21,7 @@ LOG_ERROR :: 5
 #import, file "manual_seen.zi";
 #import, file "manual_seen_actions.zi";
 #import, file "../breaks/break_types.zi";
-#import, file "../habits/habit_model.zi";
+#import "habit_model";
 #import, file "audio.zi";
 #import, file "../platform/practice_window_host.zi";
 

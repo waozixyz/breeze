@@ -29,7 +29,7 @@ TEST_DIR = ROOT / "build/habits-table-ui-test"
 TEST_DIR.mkdir(parents=True, exist_ok=True)
 ORDER = "Meditation|Yoga|Sit ups|Push ups|Cold Shower|Jumping Rope"
 # Rows and their day circles have no labels; their ids are fixed by
-# src/screens/habits_screen.zi (row 4200 + index, circle 5200000 + ...).
+# apps/habits/src/native/habits_screen.zi (row 4200 + index, circle 5200000 + ...).
 ROW_KEYS = range(4200, 4300)
 DAY_KEYS = range(5200000, 5300000)
 driver = UiDriver(TEST_DIR / "driver")

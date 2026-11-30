@@ -3,8 +3,8 @@
 #import, file "../src/app/notification_reminder_rules.zi";
 #import, file "../src/app/notification_reminders.zi";
 #import, file "../src/app/app_types.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_schedule.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_schedule.zi";
 #import, file "notification_game_host_behavior.zi";
 #import "notification"
 #import, file "../src/apps/lumi_notifications.zi";

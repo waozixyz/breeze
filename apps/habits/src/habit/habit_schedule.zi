@@ -3,7 +3,7 @@
 // changes how earlier days were planned or the days recorded on them.
 #import "date_parse"
 #import "byte_text_linux"
-#import, file "habit_types.zi";
+#import "habit_types";
 
 HabitScheduleDate :: struct {
     year: s32

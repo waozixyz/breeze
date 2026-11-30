@@ -14,21 +14,21 @@ Tm :: struct {
     tm_isdst: s32
 }
 
-#import, file "../core/types.zi";
-#import, file "../app/app_types.zi";
-#import, file "../app/app.zi";
-#import, file "habit_types.zi";
-#import, file "habit_icons.zi";
-#import, file "habit_memory.zi";
-#import, file "habit_calendar.zi";
-#import, file "habit_days.zi";
-#import, file "../app/exercise_types.zi";
-#import, file "../app/text_buffers.zi";
-#import, file "../storage/storage_habits.zi";
-#import, file "../app/locale.zi";
-#import, file "../storage/data.zi";
-#import, file "../storage/temporary_data.zi";
-#import, file "../storage/storage_core.zi";
+#import "types";
+#import "app_types";
+#import "app";
+#import "habit_types";
+#import "habit_icons";
+#import "habit_memory";
+#import "habit_calendar";
+#import "habit_days";
+#import "exercise_types";
+#import "text_buffers";
+#import "storage_habits";
+#import "locale";
+#import "data";
+#import "temporary_data";
+#import "storage_core";
 
 
 

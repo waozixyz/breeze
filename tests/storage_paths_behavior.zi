@@ -6,9 +6,9 @@
 #import, file "../src/storage/db.zi";
 #import, file "../src/storage/storage_core.zi";
 #import, file "../src/storage/storage_layout.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
-#import, file "../src/habits/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
 #import, file "../src/storage/storage_sessions.zi";
 #import, file "../src/storage/storage_habits.zi";
 #import, file "../src/storage/session_mood.zi";

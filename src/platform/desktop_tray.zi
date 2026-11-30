@@ -4,8 +4,8 @@ tray_memcmp :: (left: *void, right: *void, count: usize) -> s32 #foreign c "memc
 #import, file "host_window.zi";
 #import, file "host_window_state.zi";
 #import, file "app_trace.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_days.zi";
+#import "habit_types";
+#import "habit_days";
 #import, file "../core/types.zi";
 #import, file "../core/breath_timing.zi";
 #import, file "../app/app_types.zi";

@@ -8,13 +8,13 @@
 #import, file "../src/storage/db.zi";
 #import, file "../src/storage/storage_core.zi";
 #import, file "../src/storage/storage_habits.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
-#import, file "../src/habits/habit_model.zi";
-#import, file "../src/habits/habit_calendar.zi";
-#import, file "../src/habits/habit_schedule.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_calendar.zi";
+#import, file "../apps/habits/src/habit/habit_schedule.zi";
 #import, file "../src/core/types.zi";
-#import, file "../src/screens/habits/edit.zi";
+#import, file "../apps/habits/src/native/edit.zi";
 #import, file "apps_test_fixture.zi";
 #import, file "background_audio_stub.zi";
 

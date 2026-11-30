@@ -2,10 +2,10 @@
 #import, file "../src/apps/module_host.zi";
 #import, file "../src/apps/inbe_types.zi";
 #import, file "../src/apps/lists_types.zi";
-#import, file "../src/apps/habits_types.zi";
+#import, file "../apps/habits/src/host/habits_types.zi";
 #import, file "../src/apps/practice_types.zi";
 #import, file "../src/core/types.zi";
-#import, file "../src/habits/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
 #import, file "../src/app/locale.zi";
 #import, file "apps_locale_behavior.zi";
 c :: #system_library "c";

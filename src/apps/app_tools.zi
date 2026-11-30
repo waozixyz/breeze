@@ -33,13 +33,13 @@
 #import, file "../app/exercise_types.zi";
 #import, file "../practices/practice_registry.zi";
 #import, file "../app/account_activity.zi";
-#import, file "../habits/habit_actions.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_schedule.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_answer_stats.zi";
-#import, file "../habits/habit_calendar.zi";
+#import "habit_actions";
+#import "habit_model";
+#import "habit_schedule";
+#import "habit_types";
+#import "habit_questions";
+#import "habit_answer_stats";
+#import "habit_calendar";
 #import, file "lumi_habit_tools.zi";
 #import "date_time"
 #import "std/text"

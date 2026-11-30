@@ -11,10 +11,10 @@
 #import, file "../app/app_nav_state.zi";
 #import, file "../app/route_types.zi";
 #import, file "../app/text_buffers.zi";
-#import, file "../habits/habit_date.zi";
-#import, file "../habits/habit_calendar.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_days.zi";
+#import "habit_date";
+#import "habit_calendar";
+#import "habit_model";
+#import "habit_days";
 
 using AppNavRoute;
 

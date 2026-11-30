@@ -1,4 +1,4 @@
-#import, file "../src/screens/habits/habit_session_rules.zi";
+#import, file "../apps/habits/src/native/habit_session_rules.zi";
 
 #program_export
 Answer :: () -> s32 {

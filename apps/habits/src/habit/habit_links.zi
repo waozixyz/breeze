@@ -5,7 +5,7 @@
 // for more practices.
 // Another app links by adding its bit and label here and reporting the days
 // it was used through habits_mark_link_day.
-#import, file "../app/exercise_types.zi";
+#import "exercise_types";
 
 HABIT_LINK_DIARY :: 16777216
 

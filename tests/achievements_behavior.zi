@@ -31,10 +31,10 @@
 #import, file "../src/storage/sync_state.zi";
 #import, file "../src/storage/meta.zi";
 #import, file "../src/storage/storage_habits.zi";
-#import, file "../src/habits/habit_model.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
-#import, file "../apps/habits/src/model/achievements.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
+#import, file "../apps/habits/src/native/habit_achievements.zi";
 #import, file "../src/app/achievement_host.zi";
 #import, file "../src/app/assets.zi";
 

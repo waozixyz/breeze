@@ -13,7 +13,7 @@
 #import, file "storage_settings.zi";
 #import, file "achievements.zi";
 #import, file "../../apps/practice/src/native/practice_achievements.zi";
-#import, file "../../apps/habits/src/model/achievements.zi";
+#import "habit_achievements";
 c :: #system_library "c";
 storage_clear_local_sync_data_impl :: () -> s32 #foreign c "storage_clear_local_sync_data";
 

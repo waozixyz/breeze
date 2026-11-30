@@ -2,17 +2,17 @@
 #import "std/text_buffer"
 #import "std/vec"
 #import "std/text"
-#import, file "../../../../src/storage/achievements.zi";
-#import, file "../../../../src/storage/achievement_sources.zi";
-#import, file "../../../../src/storage/sqlite.zi";
-#import, file "../../../../src/storage/db.zi";
-#import, file "../../../../src/storage/state.zi";
-#import, file "../../../../src/storage/storage_core.zi";
-#import, file "../../../../src/app/text_buffers.zi";
-#import, file "../../../../src/habits/habit_types.zi";
-#import, file "../../../../src/habits/habit_calendar.zi";
-#import, file "../../../../src/habits/habit_schedule.zi";
-#import, file "../../../../src/apps/package_files.zi";
+#import "achievements";
+#import "achievement_sources";
+#import "sqlite";
+#import "db";
+#import "state";
+#import "storage_core";
+#import "text_buffers";
+#import "habit_types";
+#import "habit_calendar";
+#import "habit_schedule";
+#import "package_files";
 
 AchievementHabitCreatedBackfill :: (offset: s32) -> s32 {
     // Starter habits are supplied by setup, not created by the person.

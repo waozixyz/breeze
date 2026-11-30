@@ -8,7 +8,7 @@ c :: #system_library "c";
 #import, file "../platform/host_keys.zi";
 #import, file "../platform/host_input.zi";
 #import, file "../platform/host_window_state.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 WEB :: #defined(PLATFORM_WEB)
 #import, file "../core/types.zi";
 #import, file "../app/app_types.zi";

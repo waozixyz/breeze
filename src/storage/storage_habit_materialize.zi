@@ -1,6 +1,6 @@
 
 
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../app/text_buffers.zi";
 #import, file "db.zi";
 #import, file "state.zi";

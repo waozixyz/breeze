@@ -2,28 +2,28 @@
 // (apps/habits/src/day/screen.tsx) over both habit screens, and the entries
 // the day's screen lists. The host keeps the dialog's entry and saves,
 // skips or deletes it when the dialog asks.
-#import, file "../../habits/habit_types.zi";
-#import, file "../../habits/habit_model.zi";
-#import, file "../../habits/habit_questions.zi";
-#import, file "../../habits/habit_answer_stats.zi";
-#import, file "../../habits/habit_actions.zi";
-#import, file "../../habits/habit_sessions.zi";
-#import, file "../../storage/storage_habits.zi";
-#import, file "../../storage/db.zi";
-#import, file "../../app/app_types.zi";
-#import, file "../../app/app.zi";
-#import, file "../../app/app_modal_state.zi";
-#import, file "../../app/modal_rules.zi";
-#import, file "../../app/locale.zi";
-#import, file "../../app/metrics.zi";
-#import, file "../../app/text_buffers.zi";
-#import, file "../../app/cards.zi";
-#import, file "../../platform/text_input_host.zi";
-#import, file "../../apps/habits_ui_types.zi";
-#import, file "../../apps/habits_types.zi";
-#import, file "../../apps/app_codec.zi";
-#import, file "../../apps/hosted_assets.zi";
-#import, file "../../apps/module_host.zi";
+#import "habit_types";
+#import "habit_model";
+#import "habit_questions";
+#import "habit_answer_stats";
+#import "habit_actions";
+#import "habit_sessions";
+#import "storage_habits";
+#import "db";
+#import "app_types";
+#import "app";
+#import "app_modal_state";
+#import "modal_rules";
+#import "locale";
+#import "metrics";
+#import "text_buffers";
+#import "cards";
+#import "text_input_host";
+#import "habits_ui_types";
+#import "habits_types";
+#import "app_codec";
+#import "hosted_assets";
+#import "module_host";
 #import "date_time"
 #import "geometry"
 #import "drawing_props"

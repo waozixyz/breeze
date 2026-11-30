@@ -37,8 +37,8 @@
 #import, file "account_activity.zi";
 #import, file "account_activity_view.zi";
 #import "tree_input"
-#import, file "../screens/habits/edit.zi";
-#import, file "../screens/habits_screen.zi";
+#import "edit";
+#import "habits_screen";
 #import, file "../screens/elist_screen.zi";
 #import, file "app_sync.zi";
 #import, file "../apps/lists_network.zi";
@@ -76,7 +76,7 @@
 #import, file "../screens/practice_screen.zi";
 #import, file "../practices/practice_registry.zi";
 #import, file "../screens/session_results_screen.zi";
-#import, file "../screens/habits/habit_session_screen.zi";
+#import "habit_session_screen";
 #import, file "metrics.zi";
 #import, file "current_app.zi";
 #import "kryon/control_props"

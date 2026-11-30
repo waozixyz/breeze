@@ -13,15 +13,15 @@
 #import "text_buffer"
 #import "byte_text_linux"
 #import "auth"
-#import, file "package_files.zi";
-#import, file "../storage/sync_state.zi";
-#import, file "../storage/delegate_store.zi";
-#import, file "../storage/sync_async.zi";
-#import, file "../platform/network_transport.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_icons.zi";
-#import, file "../app/text_buffers.zi";
-#import, file "lumi_connection.zi";
+#import "package_files";
+#import "sync_state";
+#import "delegate_store";
+#import "sync_async";
+#import "network_transport";
+#import "habit_types";
+#import "habit_icons";
+#import "text_buffers";
+#import "lumi_connection";
 
 habit_icon_operation: StoredOperation;
 habit_icon_session: Session;

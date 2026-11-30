@@ -1,9 +1,9 @@
-#import, file "habit_types.zi";
-#import, file "habit_days.zi";
-#import, file "habit_calendar.zi";
-#import, file "../app/exercise_types.zi";
-#import, file "../core/types.zi";
-#import, file "../app/session_details.zi";
+#import "habit_types";
+#import "habit_days";
+#import "habit_calendar";
+#import "exercise_types";
+#import "types";
+#import "session_details";
 
 using HabitSyncMode;
 

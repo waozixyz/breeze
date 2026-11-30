@@ -18,11 +18,11 @@ OwnedText :: #import "std/vec";
 #import "input_protocol"
 #import "icon"
 #import "kryon/tree"
-#import, file "../../../../src/apps/habits_ui_types.zi";
-#import, file "../../../../src/apps/habits_types.zi";
-#import, file "../../../../src/habits/habit_types.zi";
-#import, file "../../../../src/habits/habit_icons.zi";
-#import, file "../../../../src/habits/habit_date.zi";
+#import "habits_ui_types";
+#import "habits_types";
+#import "habit_types";
+#import "habit_icons";
+#import "habit_date";
 #import, file "../shared/coin_color.zi";
 #import, file "layout.zi";
 

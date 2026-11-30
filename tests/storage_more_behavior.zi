@@ -14,10 +14,10 @@
 #import, file "../src/storage/storage_sessions.zi";
 #import, file "../src/storage/storage_elist.zi";
 #import, file "../src/screens/elist_types.zi";
-#import, file "../src/habits/habit_types.zi";
-#import, file "../src/habits/habit_memory.zi";
+#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../apps/habits/src/habit/habit_memory.zi";
 #import, file "../src/storage/storage_habits.zi";
-#import, file "../src/habits/habit_model.zi";
+#import, file "../apps/habits/src/habit/habit_model.zi";
 
 c :: #system_library "c";
 zip_open :: (path: *u8, mode: *u8) -> *void #foreign c "fopen";

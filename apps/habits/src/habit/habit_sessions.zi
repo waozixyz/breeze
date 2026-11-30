@@ -2,22 +2,22 @@ c :: #system_library "c";
 free :: (ptr: *void) #foreign c;
 calloc :: (count: usize, size: usize) -> *void #foreign c;
 app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c;
-#import, file "../core/types.zi";
-#import, file "../app/app_types.zi";
-#import, file "../app/app.zi";
-#import, file "../app/app_route_state.zi";
-#import, file "../app/exercise_types.zi";
-#import, file "../storage/data.zi";
-#import, file "../storage/storage_sessions.zi";
-#import, file "../storage/storage_session_details.zi";
-#import, file "../app/session_details.zi";
-#import, file "habit_types.zi";
-#import, file "habit_memory.zi";
-#import, file "habit_model.zi";
-#import, file "habit_days.zi";
-#import, file "habit_linked_rules.zi";
-#import, file "../app/text_buffers.zi";
-#import, file "../app/app_modal_state.zi";
+#import "types";
+#import "app_types";
+#import "app";
+#import "app_route_state";
+#import "exercise_types";
+#import "data";
+#import "storage_sessions";
+#import "storage_session_details";
+#import "session_details";
+#import "habit_types";
+#import "habit_memory";
+#import "habit_model";
+#import "habit_days";
+#import "habit_linked_rules";
+#import "text_buffers";
+#import "app_modal_state";
 
 
 

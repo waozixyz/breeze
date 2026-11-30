@@ -18,10 +18,10 @@
 #import, file "../app/route_types.zi";
 #import, file "../app/locale.zi";
 #import, file "../app/text_buffers.zi";
-#import, file "../habits/habit_actions.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_schedule.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_actions";
+#import "habit_model";
+#import "habit_schedule";
+#import "habit_types";
 #import, file "../screens/lumi_screen.zi";
 
 using AppNavRoute;

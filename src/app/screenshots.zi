@@ -1,17 +1,17 @@
 #import, file "../platform/host_clock.zi";
 #import "entity/dew_model"
 #import "entity/dew_play"
-#import, file "../habits/habit_icons.zi";
-#import, file "../habits/habit_coins.zi";
+#import "habit_icons";
+#import "habit_coins";
 #import, file "../storage/storage_habit_wallet.zi";
-#import, file "../screens/habits/shop.zi";
+#import "shop";
 #import "keys"
 #import "date_time"
 #import, file "lumi_guide.zi";
 #import, file "screen_guides.zi";
 #import, file "modal_rules.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_model.zi";
+#import "habit_types";
+#import "habit_model";
 #import, file "../core/types.zi";
 #import, file "../apps/inbe_types.zi";
 #import, file "../apps/module_host.zi";
@@ -59,14 +59,14 @@
 #import, file "../storage/account_types.zi";
 #import, file "../storage/sync_result.zi";
 #import, file "../screens/elist_types.zi";
-#import, file "../screens/habits/edit.zi";
-#import, file "../screens/habits_screen.zi";
-#import, file "../habits/habit_questions.zi";
-#import, file "../habits/habit_changes.zi";
-#import, file "../habits/habit_actions.zi";
-#import, file "../habits/habit_sessions.zi";
-#import, file "../screens/habits/habit_entries.zi";
-#import, file "../habits/habit_answer_stats.zi";
+#import "edit";
+#import "habits_screen";
+#import "habit_questions";
+#import "habit_changes";
+#import "habit_actions";
+#import "habit_sessions";
+#import "habit_entries";
+#import "habit_answer_stats";
 #import, file "../storage/storage_habits.zi";
 #import, file "../screens/lumi_screen.zi";
 #import, file "text_buffers.zi";

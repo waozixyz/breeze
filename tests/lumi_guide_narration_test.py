@@ -21,7 +21,7 @@ ziran = sys.argv[1] if len(sys.argv) > 1 else str(root / "build/packages/ziran/b
 config = json.loads((root / "design/lumi-guide/narration.json").read_text(encoding="utf-8"))
 narrated = set(config["keys"])
 named = set()
-for source in (root / "src").rglob("*"):
+for source in [*(root / "src").rglob("*"), *(root / "apps").rglob("*")]:
     if source.suffix not in {".zi", ".ts", ".tsx"}:
         continue
     text = source.read_text(encoding="utf-8")

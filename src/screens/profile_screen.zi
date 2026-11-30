@@ -4,9 +4,9 @@
 c3 :: #system_library "c";
 #import "keys"
 #import, file "../app/modal_rules.zi";
-#import, file "../habits/habit_types.zi";
-#import, file "../habits/habit_model.zi";
-#import, file "../habits/habit_calendar.zi";
+#import "habit_types";
+#import "habit_model";
+#import "habit_calendar";
 #import, file "../app/app_types.zi";
 #import, file "../app/profile_image_picker.zi";
 #import, file "../app/entity_host.zi";

@@ -1,4 +1,4 @@
-#import, file "../habits/habit_calendar.zi";
+#import "habit_calendar";
 
 // Gregorian civil-day arithmetic keeps chart buckets stable across DST changes.
 statistics_day_number :: (day_index: s32) -> s64 {

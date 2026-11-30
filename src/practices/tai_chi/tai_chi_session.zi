@@ -10,7 +10,7 @@ c3 :: #system_library "c";
 app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c3;
 sync_habits_for_activity :: (app: *InnerBreeze, activity: s32) #foreign c3;
 save_settings :: (app: *InnerBreeze) #foreign c3 "save_settings";
-#import, file "../../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../../app/modal_rules.zi";
 #import, file "../../core/types.zi";
 #import, file "../../app/app_types.zi";

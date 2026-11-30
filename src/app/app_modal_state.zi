@@ -1,5 +1,5 @@
 c :: #system_library "c";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
 #import, file "route_types.zi";

@@ -7,7 +7,7 @@ c :: #system_library "c";
 #import, file "../app/text_buffers.zi";
 #import, file "../apps/practice_types.zi";
 #import, file "../apps/inbe_types.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "../storage/temporary_data.zi";
 
 // The storage implementation is a separate Ziran translation unit.

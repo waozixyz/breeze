@@ -10,7 +10,7 @@ CompressionIcon :: #import "mingcute/mingcute_regular_tool";
 #import, file "app_types.zi";
 #import, file "../core/types.zi";
 #import, file "route_types.zi";
-#import, file "../habits/habit_types.zi";
+#import "habit_types";
 #import, file "app_nav_state.zi";
 #import, file "app_launcher_state.zi";
 #import, file "app_modal_state.zi";
