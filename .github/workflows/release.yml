@@ -885,7 +885,7 @@ jobs:
     if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
     name: Build Android
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     needs: secret-scan
     env:
       APT_CACHE_DIR: /tmp/apt-cache
