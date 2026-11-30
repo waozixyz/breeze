@@ -51,6 +51,7 @@ for feature in lists habits practices diary lumi leaderboard; do
     fi
     locale_args=
     if [ "$feature" = diary ]; then locale_args="--asset-dir locales=build/package-assets/diary/locales"; fi
+    if [ "$feature" = habits ]; then locale_args="--asset-dir assets/habits/rewards=apps/habits/assets/habits/rewards"; fi
     # shellcheck disable=SC2086
     bundle --root . $locale_args \
         --define KRYON_HOSTED_UI \

@@ -1,0 +1,24 @@
+[package]
+name = "Habits"
+entry = "src/main.zi"
+module_roots = ["src", "src/habit", "src/host"]
+
+[toolchain]
+git = "https://git.waozi.xyz/ziranlang/ziran.git"
+ref = "52aa406339da1e6d3c064d785f266dc87bdfd57d"
+
+[dependencies.crypto]
+git = "https://git.waozi.xyz/ziranlang/crypto.git"
+ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
+
+[dependencies.kryon]
+git = "https://git.waozi.xyz/kryonlabs/kryon.git"
+ref = "7dc876a6ca5b1d4872f6f3aaee3fc374f9cf821f"
+
+[dependencies.mingcute]
+git = "https://github.com/kryonlabs/mingcute.git"
+ref = "9cc6872f75447c3a24c16764f9829d0f58751cb0"
+
+[dependencies.plot]
+git = "https://git.waozi.xyz/kryonlabs/plot.git"
+ref = "8b0b69c8c7666645c9940ae5d08b7fd651d081f3"

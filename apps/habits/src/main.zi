@@ -1,3 +1,4 @@
+#if #defined(KRYON_HOSTED_UI) {
 // Habits owns page transitions, linked-day actions, form validation, the
 // habit list and each habit's page, the count dialog and the shop.
 #import "habits_types";
@@ -141,4 +142,26 @@ main :: () -> s32 {
     }
     Api.WriteHabitsHost(HabitsApply(message))
     return 0
+}
+} else {
+    App :: #import "kryon/app";
+    Context :: #import "kryon/app_context";
+    Theme :: #import "kryon/theme";
+    Habits :: #import, file "draw.zi";
+    Storage :: #import, file "document_store.zi";
+
+    store: Storage.HabitsDocumentStore;
+
+    Draw :: (frame: App.Frame) {
+        if frame.first {
+            Context.AppIdentity("inbe.habits")
+            Habits.SetEndpoints(Storage.DocumentRecords(*store), .{})
+        }
+        Habits.Draw(.{.slot = frame.slot, .epoch = frame.epoch}, frame.viewport, Theme.CurrentTheme().dark)
+    }
+
+    #program_export
+    main :: () -> s32 {
+        return App.Run(.{.title = "Habits", .width = 1000, .height = 760}, Draw)
+    }
 }

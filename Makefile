@@ -40,7 +40,7 @@ PACKAGE_OVERRIDES := $(wildcard ziran.local.toml)
 $(PACKAGES_MK): ziran.toml ziran.lock $(PACKAGE_OVERRIDES) scripts/packages.sh
 	sh scripts/packages.sh $(PACKAGE_FLAGS)
 	printf 'PACKAGES_READY := 1\nPACKAGES_RESOLUTION := %s|%s\n' '$(strip $(PACKAGE_FLAGS))' '$(PACKAGE_OVERRIDES)' > $@
-ifneq ($(filter-out clean distclean,$(or $(MAKECMDGOALS),all)),)
+ifneq ($(filter-out clean distclean build-habits run-habits,$(or $(MAKECMDGOALS),all)),)
 include $(PACKAGES_MK)
 # The same directory holds local and locked links. Reselect when the caller
 # switches mode or removes an override file, even if the lock is unchanged.
@@ -460,6 +460,7 @@ APP_SOURCES := $(shell find apps src/apps -type f \( -name '*.zi' -o -name '*.ts
 APP_RESOURCES := $(shell rg --files assets/habits assets/lists assets/diary assets/lumi assets/mcp assets/navigation assets/apps/icons 2>/dev/null)
 APP_RESOURCES += $(shell find -L $(PRACTICE_MEDIA) -type f -not -path '*/.git/*' 2>/dev/null) $(shell rg --files design/tai-chi/text 2>/dev/null) apps/practice/content.json $(wildcard design/tai-chi/narration*.json design/workout/narration*.json design/narration/*.json) $(wildcard design/sun-salutation/narration/*.json) $(wildcard design/sun-salutation/narration/text/*.txt design/sun-salutation/narration/text-female/*.txt) $(wildcard design/lumi-guide/*.json) $(wildcard design/astral-projection/*.json) scripts/practice_content.py scripts/practice_media.py scripts/tai_chi_preview.py apps/practice/src/native/course_access.zi scripts/generate-lumi-guide-narration.py
 APP_RESOURCES += $(wildcard design/lumi-guide/text-female/*.txt)
+APP_RESOURCES += $(wildcard apps/habits/assets/habits/rewards/*)
 APP_RESOURCES += $(wildcard apps/*/achievements.json) $(wildcard apps/*/achievement-locales/*.json)
 APP_RESOURCES += $(wildcard assets/*/sidebar.shape)
 
@@ -750,14 +751,21 @@ run: $(TARGET)
 	@root="$${XDG_DATA_HOME:-$$HOME/.local/share}/inbe-debug"; \
 	APP_DATA_ROOT="$$root" ./$(TARGET)
 
-HABITS_BUNDLE := $(BUILD_DIR)/apps/habits.zx
+HABITS_DIR := apps/habits
+HABITS_BUNDLE := $(BUILD_DIR)/habits/habits.zx
+HABITS_ZIRAN ?= ziran
+HABITS_SOURCES := $(shell rg --files $(HABITS_DIR)/src $(HABITS_DIR)/assets)
 
 .PHONY: build-habits run-habits
-build-habits: native $(HABITS_BUNDLE)
+build-habits: $(HABITS_BUNDLE)
 
-run-habits: build-habits
-	@root="$${XDG_DATA_HOME:-$$HOME/.local/share}/inbe-debug"; \
-	APP_DATA_ROOT="$$root" ./$(TARGET) --bundle "$(abspath $(HABITS_BUNDLE))"
+$(HABITS_BUNDLE): $(HABITS_DIR)/ziran.toml $(HABITS_DIR)/ziran.lock $(HABITS_SOURCES)
+	mkdir -p $(dir $@)
+	cd $(HABITS_DIR) && $(HABITS_ZIRAN) bundle --project --offline $(PACKAGE_FLAGS) \
+		--root src --entry main:main --asset-dir assets=assets -o $(abspath $@) src/main.zi
+
+run-habits: $(HABITS_BUNDLE)
+	cd $(HABITS_DIR) && $(HABITS_ZIRAN) run --backend native $(abspath $(HABITS_BUNDLE))
 
 run-fresh: $(TARGET)
 	@root=$$(mktemp -d /tmp/$(APP_NAME)-fresh.XXXXXX); \
