@@ -169,7 +169,7 @@ EmbeddedChildDownloadCheck :: (slot: s32) -> s32 {
     reply.status != APPS_APPLIED {
         return 225
     }
-    record := NodeTreeRecordKey(runner, opened, "test_progress")
+    record := NodeTreeRecordKey(runner, opened, "test-progress")
     defer {
         PackageFree(record)
     }
@@ -227,7 +227,7 @@ EmbeddedChildDownloadCheck :: (slot: s32) -> s32 {
     if opened == null {
         return 232
     }
-    after := NodeTreeRecordKey(runner, opened, "test_progress")
+    after := NodeTreeRecordKey(runner, opened, "test-progress")
     defer {
         PackageFree(after)
     }
@@ -288,7 +288,7 @@ NodeAppEmbeddedOfflineCheck :: () -> s32 {
     if opened == null {
         return 238
     }
-    record := NodeTreeRecordKey(runner, opened, "test_progress")
+    record := NodeTreeRecordKey(runner, opened, "test-progress")
     saved := NodeAppRecordRead(record)
     defer {
         PackageFree(record)
