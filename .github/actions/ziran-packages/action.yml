@@ -1,11 +1,9 @@
 name: Fetch Ziran packages
 description: >
-  Fetch the packages pinned in ziran.lock. The built Ziran compiler is cached
-  by the runner image and the toolchain commit, so bumping another package
-  such as Kryon keeps it; the package checkouts are cached by the runner image
-  and the whole lock and fall back to the previous checkouts, so a bump
-  fetches only what changed. Sources are saved before builds write generated
-  output into the checkouts.
+  Fetch the packages pinned in ziran.lock. Cache Git repositories by runner OS
+  and lock, reusing the previous repositories for that OS when the lock changes.
+  Keep the compiled toolchain cache scoped to the runner OS, architecture,
+  image, and toolchain commit.
 
 inputs:
   save-toolchain:
@@ -21,13 +19,36 @@ runs:
       id: toolchain
       shell: sh
       run: |
-        commit=$(python3 -c 'import json; print(json.load(open("ziran.lock"))["toolchain"]["commit"])')
-        echo "commit=$commit" >> "$GITHUB_OUTPUT"
+        python3 - >> "$GITHUB_OUTPUT" <<'PY'
+        import hashlib
+        import json
+
+        with open("ziran.lock") as lock:
+            toolchain = json.load(lock)["toolchain"]
+        commit = toolchain["commit"]
+        # Match the pinned checkout path used by scripts/packages.sh.
+        source_id = hashlib.sha256(f"{toolchain['url']}\n{commit}".encode()).hexdigest()[:16]
+        print(f"commit={commit}")
+        print(f"source_id=p{source_id}")
+        PY
         # A compiler built on a newer image needs its newer C library, so
         # images do not share one: ubuntu-22.04 cannot run a glibc 2.39 build.
         libc=$(getconf GNU_LIBC_VERSION 2>/dev/null | tr ' ' '-' || true)
         echo "system=${ImageOS:-local}-${libc:-nolibc}" >> "$GITHUB_OUTPUT"
 
+    # Keep only Git metadata. The locked fetch materializes missing files from
+    # the pinned commits, and can also build Ziran inside its checkout.
+    - name: Restore the package sources
+      id: source-cache
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ~/.cache/ziran/sources/*/.git
+        key: ziran-sources-v3-${{ runner.os }}-${{ hashFiles('ziran.lock') }}
+        restore-keys: |
+          ziran-sources-v3-${{ runner.os }}-
+
+    # Restore the complete pinned checkout even when the Git source cache
+    # misses. The checkout path makes the cache version specific to this pin.
     - name: Restore the Ziran toolchain
       if: inputs.save-toolchain == 'true'
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -35,9 +56,8 @@ runs:
         path: |
           build/ziran-bootstrap
           build/ziran-toolchain
+          ~/.cache/ziran/sources/${{ steps.toolchain.outputs.source_id }}
         key: ziran-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-${{ steps.toolchain.outputs.commit }}
-        restore-keys: |
-          ziran-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-
 
     - name: Restore the Ziran toolchain without saving it
       if: inputs.save-toolchain != 'true'
@@ -46,28 +66,17 @@ runs:
         path: |
           build/ziran-bootstrap
           build/ziran-toolchain
+          ~/.cache/ziran/sources/${{ steps.toolchain.outputs.source_id }}
         key: ziran-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-${{ steps.toolchain.outputs.commit }}
-        restore-keys: |
-          ziran-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-
-
-    - name: Restore the package sources
-      id: source-cache
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-      with:
-        path: ~/.cache/ziran/sources
-        key: ziran-sources-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-${{ hashFiles('ziran.lock') }}
-        restore-keys: |
-          ziran-sources-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-
 
     - name: Fetch Ziran packages
       shell: sh
       run: sh scripts/packages.sh --locked
 
-    # A later test or build failure still leaves the verified lock available to
-    # the next run. Capture it before native toolchains and artifacts inflate it.
+    # Save the verified lock before tests and builds so other jobs can reuse it.
     - name: Save the package sources
       if: steps.source-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
-        path: ~/.cache/ziran/sources
+        path: ~/.cache/ziran/sources/*/.git
         key: ${{ steps.source-cache.outputs.cache-primary-key }}
