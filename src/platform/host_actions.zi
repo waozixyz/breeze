@@ -245,7 +245,7 @@ ReportHostState :: (app: *InnerBreeze) {
     remote_control_ready := remote_fresh && account_activity.pending_control[0] == cast(u8)0
     out: Vec(u8)
     BuilderPrint(*out, "{\"interface\":\"harmony.app-state.v1\",\"feature\":%,\"host_feature\":%,\"screen\":%,\"practice\":%,\"practice_running\":%,\"paused\":%,\"round\":%,\"breath\":%,\"last_request_id\":\"%\",\"last_request_ok\":%,\"breath_phase\":%,\"music_playing\":%,\"music_track\":%,\"music_volume\":%,\"cue_volume\":%,\"controls\":[", feature, app.host_feature, app.breathing.screen, active_id, active != null, app.session_paused != 0, app.breathing.round, BreathCountValue(app.breathing), AppTextFromCString(*last_request[0], 65), last_ok, app.breathing.phase,
-        app.meditation.music_playing != 0, app.meditation.music_track,
+        app.meditation_audio.music_playing != 0, app.meditation.music_track,
         app.music_volume, app.sound_volume)
     names: [11]string = .{"open.practices", "open.habits", "open.lists",
         "practice.whm.start", "practice.meditation.start", "practice.sun_salutation.start",

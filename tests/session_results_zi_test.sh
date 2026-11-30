@@ -24,7 +24,7 @@ root, work = map(Path, sys.argv[1:])
 (work / 'session_results_test_root.zi').write_text(
     'SessionResultsTestRoot :: "' + str(work / 'data') + '";\n')
 source = (root / 'src/practices/meditation/meditation_session.zi').read_text()
-start = source.index('background_remainder_ms:')
+start = source.index('meditation_start_seconds ::')
 end = source.index('\nsave_elapsed ::', start)
 body = source[start:end]
 assert 'meditation_start_configured ::' in body and 'meditation_advance_elapsed ::' in body
@@ -36,7 +36,7 @@ imports = ['apps/shared_state', 'apps/module_host',
            'storage/data', 'practices/session_results']
 header = ''.join('#import, file "' + os.path.relpath(root / 'src' / (name + '.zi'), work) + '";\n'
                  for name in imports)
-for name in ['practice_types', 'exercise_types', 'meditation_timing', 'practice_routes', 'types']:
+for name in ['practice_types', 'exercise_types', 'meditation_timing', 'practice_routes', 'types', 'practice_state', 'meditation_session_state']:
     header += '#import "practices/' + name + '"\n'
 header += '#import, file "' + os.path.relpath(root / 'apps/practice/src/native/recovery.zi', work) + '";\n'
 header += '''#import "byte_text_linux"

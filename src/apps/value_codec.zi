@@ -1,9 +1,8 @@
-#import "practices/types"
 // Generated from protocol records by scripts/generate-module-codecs.py.
 // No native application pointers cross the portable module boundary.
 #import, file "module_types.zi";
 #import, file "lists_types.zi";
-#import "habits_types";
+#import "habits_types"
 #import "practices/practice_types"
 #import, file "inbe_types.zi";
 #import, file "../../apps/diary/src/native/diary_types.zi";
@@ -13,7 +12,9 @@
 #import "byte_text_linux"
 #import "hosted_values"
 #import "drawing_props"
-#import, file "../core/types.zi";
+#import "practices/types"
+#import "practices/practice_state"
+#import "practices/meditation_session_state"
 #import "practices/patterns_types"
 #import "practices/sun_salutation_rules"
 
@@ -1719,11 +1720,253 @@ DecodePatterns :: (value: HostValue) -> Patterns {
     return data
 }
 
+MeditationPracticeStateCodec :: struct {
+    fields: [13]HostField
+    music_practice_tracks_elements: [7]HostValue
+}
+
+EncodeMeditationPracticeState :: (data: MeditationPracticeState, codec: *MeditationPracticeStateCodec) -> HostValue {
+    value: HostValue
+    value.kind = cast(s32)HostRecord
+    value.type_name = HostTextData("practice_state.MeditationPracticeState")
+    value.fields = *codec.fields[0]
+    value.field_count = 13
+    codec.fields[0].name = HostTextData("duration_seconds")
+    codec.fields[0].value = HostScalar("s32", cast(s64)data.duration_seconds)
+    codec.fields[1].name = HostTextData("remaining_seconds")
+    codec.fields[1].value = HostScalar("s32", cast(s64)data.remaining_seconds)
+    codec.fields[2].name = HostTextData("overtime_seconds")
+    codec.fields[2].value = HostScalar("s32", cast(s64)data.overtime_seconds)
+    codec.fields[3].name = HostTextData("frame_ticks")
+    codec.fields[3].value = HostScalar("s32", cast(s64)data.frame_ticks)
+    codec.fields[4].name = HostTextData("complete_waiting")
+    codec.fields[4].value = HostScalar("s32", cast(s64)data.complete_waiting)
+    codec.fields[5].name = HostTextData("duration_mode")
+    codec.fields[5].value = HostScalar("s32", cast(s64)data.duration_mode)
+    codec.fields[6].name = HostTextData("custom_minutes")
+    codec.fields[6].value = HostScalar("s32", cast(s64)data.custom_minutes)
+    codec.fields[7].name = HostTextData("show_extend_controls")
+    codec.fields[7].value = HostScalar("s32", cast(s64)data.show_extend_controls)
+    codec.fields[8].name = HostTextData("overtime_enabled")
+    codec.fields[8].value = HostScalar("s32", cast(s64)data.overtime_enabled)
+    codec.fields[9].name = HostTextData("interval_bell_minutes")
+    codec.fields[9].value = HostScalar("s32", cast(s64)data.interval_bell_minutes)
+    codec.fields[10].name = HostTextData("music_track")
+    codec.fields[10].value = HostScalar("s32", cast(s64)data.music_track)
+    codec.fields[11].name = HostTextData("music_practice_mask")
+    codec.fields[11].value = HostScalar("s32", cast(s64)data.music_practice_mask)
+    codec.fields[12].name = HostTextData("music_practice_tracks")
+    codec.fields[12].value.kind = cast(s32)HostArray
+    codec.fields[12].value.type_name = HostTextData("[7]s32")
+    codec.fields[12].value.length = 7
+    codec.fields[12].value.elements = *codec.music_practice_tracks_elements[0]
+    {
+        i: s32 = 0
+        while i < 7 {
+            codec.music_practice_tracks_elements[i] = HostScalar("s32", cast(s64)data.music_practice_tracks[i])
+            i += 1
+        }
+    }
+    return value
+}
+
+DecodeMeditationPracticeState :: (value: HostValue) -> MeditationPracticeState {
+    data: MeditationPracticeState
+    {
+        field_at := HostFieldAt(value, 0, "duration_seconds")
+        if field_at >= 0 {
+            data.duration_seconds = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 1, "remaining_seconds")
+        if field_at >= 0 {
+            data.remaining_seconds = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 2, "overtime_seconds")
+        if field_at >= 0 {
+            data.overtime_seconds = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 3, "frame_ticks")
+        if field_at >= 0 {
+            data.frame_ticks = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 4, "complete_waiting")
+        if field_at >= 0 {
+            data.complete_waiting = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 5, "duration_mode")
+        if field_at >= 0 {
+            data.duration_mode = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 6, "custom_minutes")
+        if field_at >= 0 {
+            data.custom_minutes = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 7, "show_extend_controls")
+        if field_at >= 0 {
+            data.show_extend_controls = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 8, "overtime_enabled")
+        if field_at >= 0 {
+            data.overtime_enabled = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 9, "interval_bell_minutes")
+        if field_at >= 0 {
+            data.interval_bell_minutes = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 10, "music_track")
+        if field_at >= 0 {
+            data.music_track = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 11, "music_practice_mask")
+        if field_at >= 0 {
+            data.music_practice_mask = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 12, "music_practice_tracks")
+        if field_at >= 0 {
+            {
+                i: s32 = 0
+                while i < 7 {
+                    data.music_practice_tracks[i] = cast(s32)value.fields[field_at].value.elements[i].integer
+                    i += 1
+                }
+            }
+        }
+    }
+    return data
+}
+
+MeditationClockCodec :: struct {
+    fields: [2]HostField
+}
+
+EncodeMeditationClock :: (data: MeditationClock, codec: *MeditationClockCodec) -> HostValue {
+    value: HostValue
+    value.kind = cast(s32)HostRecord
+    value.type_name = HostTextData("meditation_session_state.MeditationClock")
+    value.fields = *codec.fields[0]
+    value.field_count = 2
+    codec.fields[0].name = HostTextData("remainder_ms")
+    codec.fields[0].value = HostScalar("s32", cast(s64)data.remainder_ms)
+    codec.fields[1].name = HostTextData("bell_index")
+    codec.fields[1].value = HostScalar("s32", cast(s64)data.bell_index)
+    return value
+}
+
+DecodeMeditationClock :: (value: HostValue) -> MeditationClock {
+    data: MeditationClock
+    {
+        field_at := HostFieldAt(value, 0, "remainder_ms")
+        if field_at >= 0 {
+            data.remainder_ms = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 1, "bell_index")
+        if field_at >= 0 {
+            data.bell_index = cast(s32)value.fields[field_at].value.integer
+        }
+    }
+    return data
+}
+
+MeditationSessionEventsCodec :: struct {
+    fields: [6]HostField
+}
+
+EncodeMeditationSessionEvents :: (data: MeditationSessionEvents, codec: *MeditationSessionEventsCodec) -> HostValue {
+    value: HostValue
+    value.kind = cast(s32)HostRecord
+    value.type_name = HostTextData("meditation_session_state.MeditationSessionEvents")
+    value.fields = *codec.fields[0]
+    value.field_count = 6
+    codec.fields[0].name = HostTextData("checkpoint")
+    codec.fields[0].value = HostScalar("bool", ifx data.checkpoint then 1 else 0)
+    codec.fields[1].name = HostTextData("checkpoint_boundary")
+    codec.fields[1].value = HostScalar("bool", ifx data.checkpoint_boundary then 1 else 0)
+    codec.fields[2].name = HostTextData("finish")
+    codec.fields[2].value = HostScalar("bool", ifx data.finish then 1 else 0)
+    codec.fields[3].name = HostTextData("completion_bell")
+    codec.fields[3].value = HostScalar("bool", ifx data.completion_bell then 1 else 0)
+    codec.fields[4].name = HostTextData("interval_bell")
+    codec.fields[4].value = HostScalar("bool", ifx data.interval_bell then 1 else 0)
+    codec.fields[5].name = HostTextData("fade_music")
+    codec.fields[5].value = HostScalar("bool", ifx data.fade_music then 1 else 0)
+    return value
+}
+
+DecodeMeditationSessionEvents :: (value: HostValue) -> MeditationSessionEvents {
+    data: MeditationSessionEvents
+    {
+        field_at := HostFieldAt(value, 0, "checkpoint")
+        if field_at >= 0 {
+            data.checkpoint = value.fields[field_at].value.integer != 0
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 1, "checkpoint_boundary")
+        if field_at >= 0 {
+            data.checkpoint_boundary = value.fields[field_at].value.integer != 0
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 2, "finish")
+        if field_at >= 0 {
+            data.finish = value.fields[field_at].value.integer != 0
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 3, "completion_bell")
+        if field_at >= 0 {
+            data.completion_bell = value.fields[field_at].value.integer != 0
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 4, "interval_bell")
+        if field_at >= 0 {
+            data.interval_bell = value.fields[field_at].value.integer != 0
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 5, "fade_music")
+        if field_at >= 0 {
+            data.fade_music = value.fields[field_at].value.integer != 0
+        }
+    }
+    return data
+}
+
 PracticeMessageCodec :: struct {
-    fields: [15]HostField
+    fields: [18]HostField
     breathing: BreathSessionCodec
     salutation: SunSalutationPracticeStateCodec
     patterns: PatternsCodec
+    meditation: MeditationPracticeStateCodec
+    meditation_clock: MeditationClockCodec
+    meditation_events: MeditationSessionEventsCodec
 }
 
 EncodePracticeMessage :: (data: PracticeMessage, codec: *PracticeMessageCodec) -> HostValue {
@@ -1731,7 +1974,7 @@ EncodePracticeMessage :: (data: PracticeMessage, codec: *PracticeMessageCodec) -
     value.kind = cast(s32)HostRecord
     value.type_name = HostTextData("practice_types.PracticeMessage")
     value.fields = *codec.fields[0]
-    value.field_count = 15
+    value.field_count = 18
     codec.fields[0].name = HostTextData("abi")
     codec.fields[0].value = HostScalar("s32", cast(s64)data.abi)
     codec.fields[1].name = HostTextData("action")
@@ -1742,28 +1985,34 @@ EncodePracticeMessage :: (data: PracticeMessage, codec: *PracticeMessageCodec) -
     codec.fields[3].value = EncodeSunSalutationPracticeState(data.salutation, *codec.salutation)
     codec.fields[4].name = HostTextData("patterns")
     codec.fields[4].value = EncodePatterns(data.patterns, *codec.patterns)
-    codec.fields[5].name = HostTextData("remaining_seconds")
-    codec.fields[5].value = HostScalar("s32", cast(s64)data.remaining_seconds)
-    codec.fields[6].name = HostTextData("remainder_ms")
-    codec.fields[6].value = HostScalar("s32", cast(s64)data.remainder_ms)
-    codec.fields[7].name = HostTextData("elapsed_ms")
-    codec.fields[7].value = HostScalar("s32", cast(s64)data.elapsed_ms)
-    codec.fields[8].name = HostTextData("elapsed_seconds")
-    codec.fields[8].value = HostScalar("s32", cast(s64)data.elapsed_seconds)
-    codec.fields[9].name = HostTextData("elapsed")
-    codec.fields[9].value.kind = cast(s32)HostReal
-    codec.fields[9].value.type_name = HostTextData("float64")
-    codec.fields[9].value.real = cast(float64)data.elapsed
-    codec.fields[10].name = HostTextData("paused")
-    codec.fields[10].value = HostScalar("bool", ifx data.paused then 1 else 0)
-    codec.fields[11].name = HostTextData("completed")
-    codec.fields[11].value = HostScalar("bool", ifx data.completed then 1 else 0)
-    codec.fields[12].name = HostTextData("cue")
-    codec.fields[12].value = HostScalar("s32", cast(s64)data.cue)
-    codec.fields[13].name = HostTextData("succeeded")
-    codec.fields[13].value = HostScalar("bool", ifx data.succeeded then 1 else 0)
-    codec.fields[14].name = HostTextData("screen")
-    codec.fields[14].value = HostScalar("s32", cast(s64)data.screen)
+    codec.fields[5].name = HostTextData("meditation")
+    codec.fields[5].value = EncodeMeditationPracticeState(data.meditation, *codec.meditation)
+    codec.fields[6].name = HostTextData("meditation_clock")
+    codec.fields[6].value = EncodeMeditationClock(data.meditation_clock, *codec.meditation_clock)
+    codec.fields[7].name = HostTextData("meditation_events")
+    codec.fields[7].value = EncodeMeditationSessionEvents(data.meditation_events, *codec.meditation_events)
+    codec.fields[8].name = HostTextData("remaining_seconds")
+    codec.fields[8].value = HostScalar("s32", cast(s64)data.remaining_seconds)
+    codec.fields[9].name = HostTextData("remainder_ms")
+    codec.fields[9].value = HostScalar("s32", cast(s64)data.remainder_ms)
+    codec.fields[10].name = HostTextData("elapsed_ms")
+    codec.fields[10].value = HostScalar("s32", cast(s64)data.elapsed_ms)
+    codec.fields[11].name = HostTextData("elapsed_seconds")
+    codec.fields[11].value = HostScalar("s32", cast(s64)data.elapsed_seconds)
+    codec.fields[12].name = HostTextData("elapsed")
+    codec.fields[12].value.kind = cast(s32)HostReal
+    codec.fields[12].value.type_name = HostTextData("float64")
+    codec.fields[12].value.real = cast(float64)data.elapsed
+    codec.fields[13].name = HostTextData("paused")
+    codec.fields[13].value = HostScalar("bool", ifx data.paused then 1 else 0)
+    codec.fields[14].name = HostTextData("completed")
+    codec.fields[14].value = HostScalar("bool", ifx data.completed then 1 else 0)
+    codec.fields[15].name = HostTextData("cue")
+    codec.fields[15].value = HostScalar("s32", cast(s64)data.cue)
+    codec.fields[16].name = HostTextData("succeeded")
+    codec.fields[16].value = HostScalar("bool", ifx data.succeeded then 1 else 0)
+    codec.fields[17].name = HostTextData("screen")
+    codec.fields[17].value = HostScalar("s32", cast(s64)data.screen)
     return value
 }
 
@@ -1800,61 +2049,79 @@ DecodePracticeMessage :: (value: HostValue) -> PracticeMessage {
         }
     }
     {
-        field_at := HostFieldAt(value, 5, "remaining_seconds")
+        field_at := HostFieldAt(value, 5, "meditation")
+        if field_at >= 0 {
+            data.meditation = DecodeMeditationPracticeState(value.fields[field_at].value)
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 6, "meditation_clock")
+        if field_at >= 0 {
+            data.meditation_clock = DecodeMeditationClock(value.fields[field_at].value)
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 7, "meditation_events")
+        if field_at >= 0 {
+            data.meditation_events = DecodeMeditationSessionEvents(value.fields[field_at].value)
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 8, "remaining_seconds")
         if field_at >= 0 {
             data.remaining_seconds = cast(s32)value.fields[field_at].value.integer
         }
     }
     {
-        field_at := HostFieldAt(value, 6, "remainder_ms")
+        field_at := HostFieldAt(value, 9, "remainder_ms")
         if field_at >= 0 {
             data.remainder_ms = cast(s32)value.fields[field_at].value.integer
         }
     }
     {
-        field_at := HostFieldAt(value, 7, "elapsed_ms")
+        field_at := HostFieldAt(value, 10, "elapsed_ms")
         if field_at >= 0 {
             data.elapsed_ms = cast(s32)value.fields[field_at].value.integer
         }
     }
     {
-        field_at := HostFieldAt(value, 8, "elapsed_seconds")
+        field_at := HostFieldAt(value, 11, "elapsed_seconds")
         if field_at >= 0 {
             data.elapsed_seconds = cast(s32)value.fields[field_at].value.integer
         }
     }
     {
-        field_at := HostFieldAt(value, 9, "elapsed")
+        field_at := HostFieldAt(value, 12, "elapsed")
         if field_at >= 0 {
             data.elapsed = cast(float64)value.fields[field_at].value.real
         }
     }
     {
-        field_at := HostFieldAt(value, 10, "paused")
+        field_at := HostFieldAt(value, 13, "paused")
         if field_at >= 0 {
             data.paused = value.fields[field_at].value.integer != 0
         }
     }
     {
-        field_at := HostFieldAt(value, 11, "completed")
+        field_at := HostFieldAt(value, 14, "completed")
         if field_at >= 0 {
             data.completed = value.fields[field_at].value.integer != 0
         }
     }
     {
-        field_at := HostFieldAt(value, 12, "cue")
+        field_at := HostFieldAt(value, 15, "cue")
         if field_at >= 0 {
             data.cue = cast(s32)value.fields[field_at].value.integer
         }
     }
     {
-        field_at := HostFieldAt(value, 13, "succeeded")
+        field_at := HostFieldAt(value, 16, "succeeded")
         if field_at >= 0 {
             data.succeeded = value.fields[field_at].value.integer != 0
         }
     }
     {
-        field_at := HostFieldAt(value, 14, "screen")
+        field_at := HostFieldAt(value, 17, "screen")
         if field_at >= 0 {
             data.screen = cast(s32)value.fields[field_at].value.integer
         }
@@ -3479,6 +3746,204 @@ ValidPatterns :: (value: HostValue) -> bool {
     return true
 }
 
+ValidMeditationPracticeState :: (value: HostValue) -> bool {
+    if !HostRecordValid(*value, "practice_state.MeditationPracticeState") {
+        return false
+    }
+    {
+        field_at := HostFieldAt(value, 0, "duration_seconds")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 1, "remaining_seconds")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 2, "overtime_seconds")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 3, "frame_ticks")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 4, "complete_waiting")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 5, "duration_mode")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 6, "custom_minutes")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 7, "show_extend_controls")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 8, "overtime_enabled")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 9, "interval_bell_minutes")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 10, "music_track")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 11, "music_practice_mask")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 12, "music_practice_tracks")
+        if field_at >= 0 {
+            if !HostArrayValid(value.fields[field_at].value, "[7]s32", 7) {
+                return false
+            }
+            {
+                i: s32 = 0
+                while i < 7 {
+                    if !HostScalarValid(value.fields[field_at].value.elements[i], "s32", cast(s32)HostInteger) {
+                        return false
+                    }
+                    i += 1
+                }
+            }
+        }
+    }
+    return true
+}
+
+ValidMeditationClock :: (value: HostValue) -> bool {
+    if !HostRecordValid(*value, "meditation_session_state.MeditationClock") {
+        return false
+    }
+    {
+        field_at := HostFieldAt(value, 0, "remainder_ms")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 1, "bell_index")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    return true
+}
+
+ValidMeditationSessionEvents :: (value: HostValue) -> bool {
+    if !HostRecordValid(*value, "meditation_session_state.MeditationSessionEvents") {
+        return false
+    }
+    {
+        field_at := HostFieldAt(value, 0, "checkpoint")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 1, "checkpoint_boundary")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 2, "finish")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 3, "completion_bell")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 4, "interval_bell")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 5, "fade_music")
+        if field_at >= 0 {
+            if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
+                return false
+            }
+        }
+    }
+    return true
+}
+
 ValidPracticeMessage :: (value: HostValue) -> bool {
     if !HostRecordValid(*value, "practice_types.PracticeMessage") {
         return false
@@ -3524,7 +3989,31 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 5, "remaining_seconds")
+        field_at := HostFieldAt(value, 5, "meditation")
+        if field_at >= 0 {
+            if !ValidMeditationPracticeState(value.fields[field_at].value) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 6, "meditation_clock")
+        if field_at >= 0 {
+            if !ValidMeditationClock(value.fields[field_at].value) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 7, "meditation_events")
+        if field_at >= 0 {
+            if !ValidMeditationSessionEvents(value.fields[field_at].value) {
+                return false
+            }
+        }
+    }
+    {
+        field_at := HostFieldAt(value, 8, "remaining_seconds")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
                 return false
@@ -3532,7 +4021,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 6, "remainder_ms")
+        field_at := HostFieldAt(value, 9, "remainder_ms")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
                 return false
@@ -3540,7 +4029,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 7, "elapsed_ms")
+        field_at := HostFieldAt(value, 10, "elapsed_ms")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
                 return false
@@ -3548,7 +4037,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 8, "elapsed_seconds")
+        field_at := HostFieldAt(value, 11, "elapsed_seconds")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
                 return false
@@ -3556,7 +4045,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 9, "elapsed")
+        field_at := HostFieldAt(value, 12, "elapsed")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "float64", cast(s32)HostReal) {
                 return false
@@ -3564,7 +4053,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 10, "paused")
+        field_at := HostFieldAt(value, 13, "paused")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
                 return false
@@ -3572,7 +4061,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 11, "completed")
+        field_at := HostFieldAt(value, 14, "completed")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
                 return false
@@ -3580,7 +4069,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 12, "cue")
+        field_at := HostFieldAt(value, 15, "cue")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
                 return false
@@ -3588,7 +4077,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 13, "succeeded")
+        field_at := HostFieldAt(value, 16, "succeeded")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "bool", cast(s32)HostInteger) {
                 return false
@@ -3596,7 +4085,7 @@ ValidPracticeMessage :: (value: HostValue) -> bool {
         }
     }
     {
-        field_at := HostFieldAt(value, 14, "screen")
+        field_at := HostFieldAt(value, 17, "screen")
         if field_at >= 0 {
             if !HostScalarValid(value.fields[field_at].value, "s32", cast(s32)HostInteger) {
                 return false

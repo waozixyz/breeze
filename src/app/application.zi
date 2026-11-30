@@ -119,7 +119,7 @@ app_destroy :: (vapp: *void) {
     }
     CloseBreakWindows()
     ClosePracticeWindow(app)
-    FileDownloadRelease(*app.meditation.music_download)
+    FileDownloadRelease(*app.meditation_audio.music_download)
     unused app_diary_save()
     PackageCancel()
     save_settings(app)

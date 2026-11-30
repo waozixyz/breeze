@@ -1,8 +1,9 @@
+import { SessionResult } from "practices/practice_state";
 import { SessionResultsScreenNewLines } from "session_results_screen";
 // Authored UI composition; native application state remains in session_results_screen.zi.
 import * as NativeLayout from "kryon/layout";
 import { practice_label } from "app_notifications";
-import { InnerBreeze, SessionResult } from "app_types";
+import { InnerBreeze } from "app_types";
 import { CssClass } from "css/Css";
 import { StyleTokenColor } from "kryon/drawing_props";
 import { Rectangle } from "kryon/geometry";

@@ -167,10 +167,10 @@ practice_settings_music :: (app: *InnerBreeze, practice: s32, frame: *PracticeSe
     if track == AUDIO_MUSIC_NONE {
         return
     }
-    download := *app.meditation.music_download
+    download := *app.meditation_audio.music_download
     frame.music_installed = meditation_music_track_installed(app, track) != 0
     frame.music_built_in = track < AUDIO_BUILTIN_MUSIC_COUNT
-    frame.music_playing = app.meditation.music_playing != 0
+    frame.music_playing = app.meditation_audio.music_playing != 0
     frame.music_show_status = !frame.music_installed || download.status != FileDownloadStatus.Idle
     frame.music_downloading = download.status == FileDownloadStatus.Downloading
     if frame.music_downloading {
@@ -181,8 +181,8 @@ practice_settings_music :: (app: *InnerBreeze, practice: s32, frame: *PracticeSe
         frame.music_total = cast(s64)download.total_bytes
     } else {
         frame.music_status = FrameTextHold(*app.ui.frame_text,
-            AppTextFromCString(*app.meditation.music_status[0],
-            size_of(type_of(app.meditation.music_status))))
+            AppTextFromCString(*app.meditation_audio.music_status[0],
+            size_of(type_of(app.meditation_audio.music_status))))
     }
 }
 
@@ -481,7 +481,7 @@ PracticeSessionAudioDraw :: (app: *InnerBreeze, practice: s32, scroll: *s32) -> 
     }
     // Start an installed choice immediately, including a download that just finished.
     if frame.action == PRACTICE_SETTINGS_MUSIC ||
-    (frame.music_installed && app.meditation.music_playing == 0) {
+    (frame.music_installed && app.meditation_audio.music_playing == 0) {
         meditation_music_start_practice(app, practice)
     }
     return false

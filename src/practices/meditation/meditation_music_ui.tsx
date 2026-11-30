@@ -47,7 +47,7 @@ export function meditation_music_draw_download_progressView(
     y: s32,
     w: s32
 ): void {
-    let download: NativeRef<FileDownload> = nativeRef(app.meditation.music_download);
+    let download: NativeRef<FileDownload> = nativeRef(app.meditation_audio.music_download);
     let bar_h = AppScale(10n);
     let fill_w: s32 = s32(0n);
     let bg = StyleTokenColor("canvas");
@@ -55,7 +55,7 @@ export function meditation_music_draw_download_progressView(
     if (!NativePresent(app) || w <= 0n) {
         return;
     }
-    download = nativeRef(app.meditation.music_download);
+    download = nativeRef(app.meditation_audio.music_download);
     if (download.status !== FileDownloadStatus.Downloading) {
         return;
     }
@@ -258,7 +258,7 @@ export function meditation_music_draw_practice_settingsView(
     installed = meditation_music_track_installed(app, selected_track);
     let built_in = selected_track < AUDIO_BUILTIN_MUSIC_COUNT;
     if (installed !== 0n) {
-        if (app.meditation.music_playing !== 0n) {
+        if (app.meditation_audio.music_playing !== 0n) {
             test_label = LocaleText("meditation_music_stop_test_button");
         } else {
             test_label = LocaleText("meditation_music_test_button");
@@ -323,13 +323,13 @@ export function meditation_music_draw_practice_settingsView(
     }
     if (
         show_status !== 0n &&
-        (installed === 0n || app.meditation.music_download.status !== FileDownloadStatus.Idle)
+        (installed === 0n || app.meditation_audio.music_download.status !== FileDownloadStatus.Idle)
     ) {
-        if (app.meditation.music_download.status === FileDownloadStatus.Downloading) {
+        if (app.meditation_audio.music_download.status === FileDownloadStatus.Downloading) {
             meditation_music_format_download_status(
                 nativeRef(nativeAt(download_status, 0n)),
                 s32(download_status.count),
-                nativeRef(app.meditation.music_download)
+                nativeRef(app.meditation_audio.music_download)
             );
             <Text
                 session={CurrentApp().ui.session}
@@ -361,8 +361,8 @@ export function meditation_music_draw_practice_settingsView(
                         height: 0n
                     },
                     text: AppTextFromCString(
-                        nativeRef(nativeAt(app.meditation.music_status, 0n)),
-                        s32(app.meditation.music_status.count)
+                        nativeRef(nativeAt(app.meditation_audio.music_status, 0n)),
+                        s32(app.meditation_audio.music_status.count)
                     ),
                     wrap: Wrap.TextWrapNone
                 }}

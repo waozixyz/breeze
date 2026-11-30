@@ -169,8 +169,8 @@ set_status :: (app: *InnerBreeze, message: string) {
     if app == null {
         return
     }
-    copy_text_checked(*app.meditation.music_status[0],
-        size_of(type_of(app.meditation.music_status)),
+    copy_text_checked(*app.meditation_audio.music_status[0],
+        size_of(type_of(app.meditation_audio.music_status)),
         message)
 }
 
@@ -250,7 +250,7 @@ archive_path :: (app: *InnerBreeze, out: *u8, out_size: s64) {
     if out == null || out_size <= 0 ||
     !CopyCString("breathing-meditation-audio-v1.zip", name[:]) ||
     storage_join_path(out, cast(u64)out_size,
-        *app.meditation.music_cache_dir[0], *name[0]) == 0 {
+        *app.meditation_audio.music_cache_dir[0], *name[0]) == 0 {
         set_status(app, LocaleText("meditation_music_cache_path_too_long"))
     }
 }
@@ -270,7 +270,7 @@ track_path :: (app: *InnerBreeze, track: s32, out: *u8, out_size: s64) {
     }
     if storage_join_path(*cache_audio_dir[0],
         cast(u64)cache_audio_dir.count,
-        *app.meditation.music_cache_dir[0], *audio_name[0]) != 0 &&
+        *app.meditation_audio.music_cache_dir[0], *audio_name[0]) != 0 &&
     storage_join_path(out, cast(u64)out_size,
         *cache_audio_dir[0], *name[0]) != 0 &&
     audio_file_looks_valid(AppTextFromCString(out, cast(s32)out_size)) != 0 {
@@ -288,15 +288,15 @@ track_path :: (app: *InnerBreeze, track: s32, out: *u8, out_size: s64) {
 extract_audio_archive :: (app: *InnerBreeze, archive_file_path: string) -> s32 {
     if app == null { return 0 }
     cache_directory := AppTextFromCString(
-        *app.meditation.music_cache_dir[0],
-        size_of(type_of(app.meditation.music_cache_dir)))
+        *app.meditation_audio.music_cache_dir[0],
+        size_of(type_of(app.meditation_audio.music_cache_dir)))
     extracted := InstallMeditationAudioArchive(archive_file_path, cache_directory)
     if extracted != MEDITATION_MUSIC_TRACK_COUNT {
         set_status(app, LocaleText("meditation_music_archive_invalid"))
         return 0
     }
-    FormatLocaleCount(*app.meditation.music_status[0],
-        size_of(type_of(app.meditation.music_status)),
+    FormatLocaleCount(*app.meditation_audio.music_status[0],
+        size_of(type_of(app.meditation_audio.music_status)),
         "meditation_music_installed_count", extracted)
     return 1
 }
@@ -346,17 +346,17 @@ meditation_music_init :: (app: *InnerBreeze) {
 
     runtime_assets_buffer: [20]u8
     unused AppCopyText("runtime-assets", runtime_assets_buffer[:])
-    if storage_join_path(*app.meditation.music_cache_dir[0],
-        cast(u64)size_of(type_of(app.meditation.music_cache_dir)),
+    if storage_join_path(*app.meditation_audio.music_cache_dir[0],
+        cast(u64)size_of(type_of(app.meditation_audio.music_cache_dir)),
         data_root_host_buffer(), *runtime_assets_buffer[0]) == 0 ||
-    storage_ensure_dir(AppTextFromCString(*app.meditation.music_cache_dir[0],
-        size_of(type_of(app.meditation.music_cache_dir)))) == 0 {
-        app.meditation.music_cache_dir[0] = cast(u8)0
+    storage_ensure_dir(AppTextFromCString(*app.meditation_audio.music_cache_dir[0],
+        size_of(type_of(app.meditation_audio.music_cache_dir)))) == 0 {
+        app.meditation_audio.music_cache_dir[0] = cast(u8)0
     }
 
     app_audio_music_sanitize_selection(app)
 
-    if app.meditation.music_status[0] == #char "\0" {
+    if app.meditation_audio.music_status[0] == #char "\0" {
         if meditation_music_available(app) != 0 {
             set_status(app, LocaleText("meditation_music_installed"))
         } else {
@@ -370,15 +370,15 @@ meditation_music_unload :: (app: *InnerBreeze) {
     if app == null {
         return
     }
-    if app.meditation.music_loaded != 0 {
-        audio_stop_music(app.meditation.music)
-        audio_unload_music(app.meditation.music)
-        app.meditation.music_loaded = 0
+    if app.meditation_audio.music_loaded != 0 {
+        audio_stop_music(app.meditation_audio.music)
+        audio_unload_music(app.meditation_audio.music)
+        app.meditation_audio.music_loaded = 0
     }
-    app.meditation.music_playing = 0
-    app.meditation.music_test_playing = 0
-    app.meditation.music_fade_out_ticks = 0
-    app.meditation.music_fade_out_total_ticks = 0
+    app.meditation_audio.music_playing = 0
+    app.meditation_audio.music_test_playing = 0
+    app.meditation_audio.music_fade_out_ticks = 0
+    app.meditation_audio.music_fade_out_total_ticks = 0
 }
 
 #program_export
@@ -386,27 +386,27 @@ meditation_music_stop :: (app: *InnerBreeze) {
     if app == null {
         return
     }
-    if app.meditation.music_loaded != 0 {
-        audio_stop_music(app.meditation.music)
+    if app.meditation_audio.music_loaded != 0 {
+        audio_stop_music(app.meditation_audio.music)
     }
-    app.meditation.music_playing = 0
-    app.meditation.music_test_playing = 0
-    app.meditation.music_fade_out_ticks = 0
-    app.meditation.music_fade_out_total_ticks = 0
+    app.meditation_audio.music_playing = 0
+    app.meditation_audio.music_test_playing = 0
+    app.meditation_audio.music_fade_out_ticks = 0
+    app.meditation_audio.music_fade_out_total_ticks = 0
 }
 
 meditation_music_fade_out :: (app: *InnerBreeze) {
     fade_ticks: s32 = 180
 
-    if app == null || app.meditation.music_loaded == 0  || app.meditation.music_playing == 0 {
+    if app == null || app.meditation_audio.music_loaded == 0  || app.meditation_audio.music_playing == 0 {
         return
     }
-    if app.meditation.music_fade_out_ticks > 0 {
+    if app.meditation_audio.music_fade_out_ticks > 0 {
         return
     }
 
-    app.meditation.music_fade_out_ticks = fade_ticks
-    app.meditation.music_fade_out_total_ticks = fade_ticks
+    app.meditation_audio.music_fade_out_ticks = fade_ticks
+    app.meditation_audio.music_fade_out_total_ticks = fade_ticks
 }
 
 load_track :: (app: *InnerBreeze, track: s32) -> s32 {
@@ -434,20 +434,20 @@ load_track :: (app: *InnerBreeze, track: s32) -> s32 {
         return 0
     }
 
-    app.meditation.music = audio_load_music(AppTextFromCString(*path[0], FS_PATH_MAX))
-    if !audio_music_valid(app.meditation.music) {
+    app.meditation_audio.music = audio_load_music(AppTextFromCString(*path[0], FS_PATH_MAX))
+    if !audio_music_valid(app.meditation_audio.music) {
         log_music(LOG_ERROR, "AUDIO: Could not load meditation track: ",
             AppTextFromCString(*path[0], size_of(type_of(path))))
         set_status(app, LocaleText("meditation_music_track_load_failed"))
-        app.meditation.music_loaded = 0
+        app.meditation_audio.music_loaded = 0
         return 0
     }
 
-    app.meditation.music_loaded = 1
+    app.meditation_audio.music_loaded = 1
     app.meditation.music_track = track
-    app.meditation.music_fade_out_ticks = 0
-    app.meditation.music_fade_out_total_ticks = 0
-    audio_set_music_volume(app.meditation.music, cast(float32)app.music_volume / 100.0f)
+    app.meditation_audio.music_fade_out_ticks = 0
+    app.meditation_audio.music_fade_out_total_ticks = 0
+    audio_set_music_volume(app.meditation_audio.music, cast(float32)app.music_volume / 100.0f)
     log_music(LOG_INFO, "AUDIO: Loaded meditation track: ",
         AppTextFromCString(*path[0], size_of(type_of(path))))
     return 1
@@ -459,7 +459,7 @@ test_track :: (app: *InnerBreeze) {
     if app == null {
         return
     }
-    if app.meditation.music_playing != 0 {
+    if app.meditation_audio.music_playing != 0 {
         meditation_music_unload(app)
         set_status(app, LocaleText("meditation_music_test_stopped"))
         return
@@ -473,9 +473,9 @@ test_track :: (app: *InnerBreeze) {
         return
     }
 
-    audio_play_music(app.meditation.music)
-    app.meditation.music_playing = 1
-    app.meditation.music_test_playing = 1
+    audio_play_music(app.meditation_audio.music)
+    app.meditation_audio.music_playing = 1
+    app.meditation_audio.music_test_playing = 1
     set_status(app, LocaleText("meditation_music_test_playing"))
 }
 
@@ -508,9 +508,9 @@ meditation_music_start_practice :: (app: *InnerBreeze, practice: s32) {
     if load_track(app, track) == 0 {
         return
     }
-    audio_play_music(app.meditation.music)
-    app.meditation.music_playing = 1
-    app.meditation.music_test_playing = 0
+    audio_play_music(app.meditation_audio.music)
+    app.meditation_audio.music_playing = 1
+    app.meditation_audio.music_test_playing = 0
 }
 
 #program_export
@@ -520,49 +520,49 @@ meditation_music_update :: (app: *InnerBreeze) {
     if app == null {
         return
     }
-    downloading := app.meditation.music_download.status == FileDownloadStatus.Downloading
-    FileDownloadPoll(*app.meditation.music_download)
+    downloading := app.meditation_audio.music_download.status == FileDownloadStatus.Downloading
+    FileDownloadPoll(*app.meditation_audio.music_download)
     #if #defined(PLATFORM_WEB) {
-        if downloading && app.meditation.music_download.status != FileDownloadStatus.Downloading {
+        if downloading && app.meditation_audio.music_download.status != FileDownloadStatus.Downloading {
             schedule_web_storage_sync(120, 0)
         }
     }
 
-    if app.meditation.music_download.status == FileDownloadStatus.Ready  && app.meditation.music_archive_extracted == 0 {
+    if app.meditation_audio.music_download.status == FileDownloadStatus.Ready  && app.meditation_audio.music_archive_extracted == 0 {
         archive_path(app, *archive_file_path[0], size_of(type_of(archive_file_path)))
-        app.meditation.music_archive_extracted = 1
+        app.meditation_audio.music_archive_extracted = 1
         if extract_audio_archive(app, AppTextFromCString(*archive_file_path[0], size_of(type_of(archive_file_path)))) == 0 {
-            AppCopyText(AppTextFromCString(*app.meditation.music_download.error[0], 256), app.meditation.music_status[:])
-            app.meditation.music_download.status = FileDownloadStatus.Error
+            AppCopyText(AppTextFromCString(*app.meditation_audio.music_download.error[0], 256), app.meditation_audio.music_status[:])
+            app.meditation_audio.music_download.status = FileDownloadStatus.Error
         }
-    } else if app.meditation.music_download.status == FileDownloadStatus.Error {
-        if is_network_download_error(*app.meditation.music_download) != 0 {
+    } else if app.meditation_audio.music_download.status == FileDownloadStatus.Error {
+        if is_network_download_error(*app.meditation_audio.music_download) != 0 {
             set_status(app, LocaleText("meditation_music_network_error_title"))
-            if app.meditation.music_network_error_notified == 0 && app.modal.active == 0 {
+            if app.meditation_audio.music_network_error_notified == 0 && app.modal.active == 0 {
                 log_music(LOG_INFO,
                     "AUDIO: Showing network error dialog with Cancel and Retry", "")
                 app_open_modal(app, cast(ModalType)ModalMeditationNetworkError)
-                app.meditation.music_network_error_notified = 1
+                app.meditation_audio.music_network_error_notified = 1
             }
-        } else if app.meditation.music_download.error[0] != #char "\0" {
+        } else if app.meditation_audio.music_download.error[0] != #char "\0" {
             set_status(app, LocaleText("meditation_music_download_failed"))
         }
     }
 
-    if app.meditation.music_loaded != 0 {
+    if app.meditation_audio.music_loaded != 0 {
         volume := cast(float32)app.music_volume / 100.0f
 
-        if app.meditation.music_fade_out_ticks > 0  && app.meditation.music_fade_out_total_ticks > 0 {
-            volume *= cast(float32)app.meditation.music_fade_out_ticks /
-            cast(float32)app.meditation.music_fade_out_total_ticks
-            app.meditation.music_fade_out_ticks -= 1
-            if app.meditation.music_fade_out_ticks <= 0 {
+        if app.meditation_audio.music_fade_out_ticks > 0  && app.meditation_audio.music_fade_out_total_ticks > 0 {
+            volume *= cast(float32)app.meditation_audio.music_fade_out_ticks /
+            cast(float32)app.meditation_audio.music_fade_out_total_ticks
+            app.meditation_audio.music_fade_out_ticks -= 1
+            if app.meditation_audio.music_fade_out_ticks <= 0 {
                 meditation_music_stop(app)
                 return
             }
         }
-        audio_set_music_volume(app.meditation.music, volume)
-        audio_update_music(app.meditation.music)
+        audio_set_music_volume(app.meditation_audio.music, volume)
+        audio_update_music(app.meditation_audio.music)
     }
 }
 
@@ -578,10 +578,10 @@ meditation_music_start_download :: (app: *InnerBreeze) {
     audio_url = "https://innerbreeze.org/web-assets/dl/inbe-meditation-audio-v1.zip"
 
     archive_path(app, *archive_file_path[0], size_of(type_of(archive_file_path)))
-    app.meditation.music_archive_extracted = 0
-    app.meditation.music_network_error_notified = 0
+    app.meditation_audio.music_archive_extracted = 0
+    app.meditation_audio.music_network_error_notified = 0
     set_status(app, LocaleText("meditation_music_downloading"))
-    unused FileDownloadStart(*app.meditation.music_download,
+    unused FileDownloadStart(*app.meditation_audio.music_download,
         audio_url,
         AppTextFromCString(*archive_file_path[0], size_of(type_of(archive_file_path))))
 }
@@ -616,8 +616,8 @@ meditation_music_measure_practice_settings :: (app: *InnerBreeze,
         h += AppScale(60)
     }
 
-    if show_status != 0  && (installed == 0  || app.meditation.music_download.status != FileDownloadStatus.Idle) {
-        if app.meditation.music_download.status == FileDownloadStatus.Downloading {
+    if show_status != 0  && (installed == 0  || app.meditation_audio.music_download.status != FileDownloadStatus.Idle) {
+        if app.meditation_audio.music_download.status == FileDownloadStatus.Downloading {
             h += AppScale(50)
         } else {
             h += AppScale(34)

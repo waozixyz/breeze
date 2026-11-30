@@ -10,8 +10,11 @@ record_names = {}
 for file in [
     *sorted((root / "src/apps").glob("*_types.zi")),
     root / "apps/diary/src/native/diary_types.zi",
+    root / "apps/habits/src/host/habits_types.zi",
     root / "build/packages/practices/app/src/native/types.zi",
     root / "build/packages/practices/app/src/host/practice_types.zi",
+    root / "build/packages/practices/app/src/native/practice_state.zi",
+    root / "build/packages/practices/app/src/native/meditation/meditation_session_state.zi",
     root / "build/packages/practices/app/src/native/patterns/patterns_types.zi",
     root / "build/packages/practices/app/src/native/sun_salutation/sun_salutation_rules.zi",
     root / "build/packages/kryon/src/ui/drawing_props.zi",
@@ -22,7 +25,10 @@ for file in [
         fields = re.findall(r"^\s*(\w+)\s*:\s*([^\n;]+)", body, re.M)
         schema[name] = [(n, re.sub(r"\s+", "", t.split("//")[0])) for n, t in fields]
         record_names[name] = f"{file.stem}.{name}"
-constants = {"CountSize": 4, "MaxRounds": 12}
+exercise_types = root / "build/packages/practices/app/src/native/exercise_types.zi"
+exercise_count = re.search(r"^EXERCISE_COUNT\s*::\s*(\d+)\s*$", exercise_types.read_text(), re.M)
+assert exercise_count, "Practices must declare its exercise count"
+constants = {"CountSize": 4, "MaxRounds": 12, "EXERCISE_COUNT": int(exercise_count[1])}
 roots = [
     "LumiMessage",
     "InbeMessage",
@@ -54,7 +60,7 @@ lines = [
     "// Generated from protocol records by scripts/generate-module-codecs.py.",
     "// No native application pointers cross the portable module boundary.",
     *[
-        f'#import, file "../../apps/diary/src/native/{name}_types.zi";' if name == "diary" else f'#import "practices/{name}_types"' if name == "practice" else f'#import, file "{name}_types.zi";'
+        f'#import, file "../../apps/diary/src/native/{name}_types.zi";' if name == "diary" else f'#import "practices/{name}_types"' if name == "practice" else f'#import "{name}_types"' if name == "habits" else f'#import, file "{name}_types.zi";'
         for name in ["module", "lists", "habits", "practice", "inbe", "diary", "lumi", "leaderboard"]
     ],
     '#import "bundle_host"',
@@ -62,6 +68,8 @@ lines = [
     '#import "hosted_values"',
     '#import "drawing_props"',
     '#import "practices/types"',
+    '#import "practices/practice_state"',
+    '#import "practices/meditation_session_state"',
     '#import "practices/patterns_types"',
     '#import "practices/sun_salutation_rules"',
     "",

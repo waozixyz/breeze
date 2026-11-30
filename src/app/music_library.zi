@@ -488,11 +488,11 @@ app_audio_music_path :: (app: *InnerBreeze,
         if audio_local_assets_host() && AudioBuiltinCandidate("unpackaged_assets/audio/", name, output) {
             return true
         }
-        if app != null && app.meditation.music_cache_dir[0] != 0 {
+        if app != null && app.meditation_audio.music_cache_dir[0] != 0 {
             prefix := AudioPathStart()
             if AudioPathAppend(*prefix,
                 audio_cstring_pointer_host(
-                    *app.meditation.music_cache_dir[0], FS_PATH_MAX))  && AudioPathAppend(*prefix, "/audio/")  && AudioBuiltinCandidate(AudioCStringView(prefix.bytes[:]),
+                    *app.meditation_audio.music_cache_dir[0], FS_PATH_MAX))  && AudioPathAppend(*prefix, "/audio/")  && AudioBuiltinCandidate(AudioCStringView(prefix.bytes[:]),
                     name, output) {
                 return true
             }

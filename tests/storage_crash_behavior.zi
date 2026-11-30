@@ -1,3 +1,5 @@
+#import "practices/practice_recovery_codec"
+#import "practices/practice_state"
 #import, file "../apps/practice/src/native/recovery.zi";
 // Crash behaviour of storage. A writer process saves through the real
 // storage code until tests/storage_crash_zi_test.sh kills it with SIGKILL

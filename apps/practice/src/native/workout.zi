@@ -1,3 +1,5 @@
+#import "practices/practice_state"
+#import "practices/workout_recovery"
 #import "practices/practice_routes"
 #import "vec"
 #import "workout_ui"
@@ -200,78 +202,6 @@ WorkoutEnter :: (app: *InnerBreeze) {
     app_switch_screen(app, ScreenWorkout)
 }
 
-WorkoutRecovery :: struct {
-    routine: s32
-    character: s32
-    elapsed_ms: s32
-    voiced_ms: s32
-    duration_ms: s32
-    plan: WorkoutPlan
-    sequence: WorkoutSequence
-    coverage: WorkoutCoverage
-}
-
-WorkoutRecoveryStep :: (state: *WorkoutRecovery) -> WorkoutStep {
-    return WorkoutTimelineStep(state.routine, *state.sequence, state.elapsed_ms)
-}
-
-// A checkpoint holds the routine, character, clock and spoken cue, then the
-// covered preparation and work of each step. Checkpoints written before
-// grouped routines always held twelve steps.
-WORKOUT_RECOVERY_HEADER :: 4
-
-WorkoutRecoveryDecode :: (draft: *PracticeRecoveryDraft, state: *WorkoutRecovery) -> bool {
-    if draft.activity != EXERCISE_WORKOUT || draft.resume.count < WORKOUT_RECOVERY_HEADER {
-        return false
-    }
-    values := draft.resume.values[:]
-    state.* = WorkoutRecovery.{.routine = values[0], .character = values[1],
-        .elapsed_ms = values[2], .voiced_ms = values[3] - 1}
-    if state.routine > WORKOUT_ROUTINE_CUSTOM || state.character > 1 || state.voiced_ms > state.elapsed_ms {
-        return false
-    }
-    count := WorkoutRoutineCount(state.routine)
-    if state.routine == WORKOUT_ROUTINE_CUSTOM {
-        if !WorkoutPlanDecode(TextFromBytes(draft.resume.definition[:draft.resume.definition_length]), *state.plan) ||
-        !WorkoutPlanExpand(*state.plan, *state.sequence) {
-            return false
-        }
-        count = state.sequence.count
-        state.duration_ms = cast(s32)WorkoutSequenceStart(*state.sequence, count)
-    } else {
-        if draft.resume.definition_length != 0 {
-            return false
-        }
-        state.duration_ms = WorkoutTotalMilliseconds(state.routine)
-    }
-    slots := (draft.resume.count - WORKOUT_RECOVERY_HEADER) / 2
-    if draft.resume.count != WORKOUT_RECOVERY_HEADER + slots * 2 ||
-    (slots != count && !(slots == WORKOUT_EXERCISE_COUNT && count <= WORKOUT_EXERCISE_COUNT)) {
-        return false
-    }
-    for index: cast(s32)0..slots - 1 {
-        ready := values[WORKOUT_RECOVERY_HEADER + index]
-        work := values[WORKOUT_RECOVERY_HEADER + slots + index]
-        ready_limit: s32 = 0
-        work_limit: s32 = 0
-        if index < count {
-            ready_limit = WorkoutLeadMilliseconds(state.routine)
-            work_limit = WorkoutWorkMilliseconds(state.routine)
-            if state.routine == WORKOUT_ROUTINE_CUSTOM {
-                ready_limit = WorkoutSequenceBridge(*state.sequence, index)
-                work_limit = state.sequence.blocks[index].seconds * 1000
-            }
-        }
-        if ready > ready_limit || work > work_limit {
-            return false
-        }
-        state.coverage.ready[index] = ready
-        state.coverage.work[index] = work
-        state.coverage.played_ms += ready + work
-    }
-    return state.elapsed_ms <= state.duration_ms && state.coverage.played_ms / 1000 == draft.rounds[0]
-}
-
 WorkoutCheckpoint :: (force: bool) {
     values: [WORKOUT_RECOVERY_HEADER + WORKOUT_TIMELINE_LIMIT * 2]s32
     values[0] = workout_routine
@@ -327,12 +257,7 @@ WorkoutCurrentStep :: () -> WorkoutStep {
     return WorkoutTimelineStep(workout_routine, *workout_custom, workout_elapsed_ms)
 }
 
-WorkoutTimelineStep :: (routine: s32, sequence: *WorkoutSequence, milliseconds: s64) -> WorkoutStep {
-    if routine == WORKOUT_ROUTINE_CUSTOM {
-        return WorkoutSequenceStep(sequence, milliseconds)
-    }
-    return WorkoutStepAt(routine, milliseconds)
-}
+
 
 WorkoutActiveCount :: () -> s32 {
     return ifx workout_routine == WORKOUT_ROUTINE_CUSTOM then workout_custom.count else WorkoutRoutineCount(workout_routine)

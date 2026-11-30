@@ -582,13 +582,13 @@ export function draw_music_download(
         meditation_music_start_download(app);
     }
     nativeDeref(y) = nativeDeref(y) + settings_audio_button_row_height();
-    if (installed === 0n || app.meditation.music_download.status !== FileDownloadStatus.Idle) {
-        if (app.meditation.music_download.status === FileDownloadStatus.Downloading) {
+    if (installed === 0n || app.meditation_audio.music_download.status !== FileDownloadStatus.Idle) {
+        if (app.meditation_audio.music_download.status === FileDownloadStatus.Downloading) {
             let download_status = SettingsAudioNewDownloadStatus();
             meditation_music_format_download_status(
                 nativeRef(nativeAt(download_status, 0n)),
                 s32(download_status.count),
-                nativeRef(app.meditation.music_download)
+                nativeRef(app.meditation_audio.music_download)
             );
             <Text
                 session={CurrentApp().ui.session}
@@ -606,7 +606,7 @@ export function draw_music_download(
             nativeDeref(y) = nativeDeref(y) + AppScale(28n);
             meditation_music_draw_download_progress(app, x, nativeDeref(y), w);
             nativeDeref(y) = nativeDeref(y) + AppScale(22n);
-        } else if (app.meditation.music_download.status === FileDownloadStatus.Error) {
+        } else if (app.meditation_audio.music_download.status === FileDownloadStatus.Error) {
             <Text
                 session={CurrentApp().ui.session}
                 props={{
@@ -617,8 +617,8 @@ export function draw_music_download(
                         height: float32(AppScale(28n))
                     },
                     text: AppTextFromCString(
-                        nativeRef(nativeAt(app.meditation.music_status, 0n)),
-                        s32(app.meditation.music_status.count)
+                        nativeRef(nativeAt(app.meditation_audio.music_status, 0n)),
+                        s32(app.meditation_audio.music_status.count)
                     ),
                     wrap: Wrap.TextWrapNone
                 }}

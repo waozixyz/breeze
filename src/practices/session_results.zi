@@ -1,3 +1,4 @@
+#import "practices/practice_state"
 #import "practices/practice_routes"
 #import "practices/types"
 c :: #system_library "c";
@@ -37,21 +38,6 @@ SessionResultHabitOffer :: (app: *InnerBreeze, activity: s32) -> s32 {
     return PRACTICE_HABIT_OFFER_ASK
 }
 
-SessionResultCopyText :: (destination: []u8, source: *u8) {
-    if destination.count == 0 {
-        return
-    }
-    index: s32 = 0
-    limit: s32 = cast(s32)destination.count - 1
-    if source != null {
-        while index < limit && source[index] != 0 {
-            destination[index] = source[index]
-            index += 1
-        }
-    }
-    destination[index] = 0
-}
-
 #program_export
 app_prepare_session_results :: (app: *InnerBreeze, activity: s32,
     primary_value: s32, secondary_value: s32, detail: *u8,
@@ -59,26 +45,9 @@ app_prepare_session_results :: (app: *InnerBreeze, activity: s32,
     if app == null {
         return
     }
-    result: SessionResult
-    result.active = 1
-    result.activity = practice_clamp_id(activity)
-    result.primary_value = primary_value
-    result.secondary_value = secondary_value
-    SessionResultCopyText(result.detail[:], detail)
-    if round_values != null && round_count > 0 {
-        if round_count > MaxRounds {
-            round_count = MaxRounds
-        }
-        result.round_count = round_count
-        index: s32 = 0
-        while index < round_count {
-            result.round_values[index] = round_values[index]
-            index += 1
-        }
-    }
-    if saved_path != null && saved_path[0] != 0 {
-        result.saved = 1
-        SessionResultCopyText(result.path[:], saved_path)
+    result := SessionResultPrepare(activity, primary_value, secondary_value,
+        detail, round_values, round_count, saved_path)
+    if result.saved != 0 {
         result.habit_offer = SessionResultHabitOffer(app, result.activity)
     }
     app.session_result = result

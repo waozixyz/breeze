@@ -1,3 +1,6 @@
+#import "practices/patterns_recovery"
+#import "practices/workout_recovery"
+#import "practices/practice_state"
 #import "practice_host_origin"
 #import "practices/practice_routes"
 #import "widgets_ui"

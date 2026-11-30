@@ -93,7 +93,7 @@ add_custom_target(app_build_laws
     COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}" "${SRC_DIR}/app/sync_recovery_policy_laws.zi"
     COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}" "${SRC_DIR}/storage/habit_merge_laws.zi"
     COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}" "${SRC_DIR}/storage/sync_restore_laws.zi"
-    COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}" "${SRC_DIR}/app/modal_rules_laws.zi"
+    COMMAND "${ZIRAN_BIN}" check --project --locked --offline --root "${SRC_DIR}" "${SRC_DIR}/app/modal_rules_laws.zi"
     COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}" "${SRC_DIR}/storage/storage_layout_laws.zi"
     COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}" --module-path "${KRYON_DIR}/src/ui" --module-path "${ZIRAN_DIR}/std" "${SRC_DIR}/guide_laws.zi"
     DEPENDS "${ZI2C_BIN}"
@@ -205,7 +205,7 @@ execute_process(COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}"
 execute_process(COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}"
     "${SRC_DIR}/storage/sync_restore_laws.zi"
     WORKING_DIRECTORY "${REPO_ROOT}" COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}"
+execute_process(COMMAND "${ZIRAN_BIN}" check --project --locked --offline --root "${SRC_DIR}"
     "${SRC_DIR}/app/modal_rules_laws.zi"
     WORKING_DIRECTORY "${REPO_ROOT}" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${ZIRAN_BIN}" check --root "${SRC_DIR}"

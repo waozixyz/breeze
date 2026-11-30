@@ -523,7 +523,7 @@ settings_audio_download_height :: (app: *InnerBreeze) -> s32 {
     if app == null {
         return height
     }
-    status := app.meditation.music_download.status
+    status := app.meditation_audio.music_download.status
     if meditation_music_available(app) == 0 || status != FileDownloadStatus.Idle {
         if status == FileDownloadStatus.Downloading {
             height += AppScale(28) + AppScale(22)

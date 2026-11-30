@@ -1,3 +1,5 @@
+#import "practices/practice_state"
+#import "practices/meditation_session_state"
 #import "practices/types"
 #import "keys"
 #import "drawing_props"
@@ -239,21 +241,8 @@ AppReminder :: struct {
     last_day: s32
 }
 
-MeditationPracticeState :: struct {
-    duration_seconds: s32
-    remaining_seconds: s32
-    overtime_seconds: s32
-    frame_ticks: s32
-    complete_waiting: s32
-    duration_mode: s32
-    custom_minutes: s32
-    show_extend_controls: s32
-    overtime_enabled: s32
-    interval_bell_minutes: s32
-    // 0 = off; bell every N minutes
-    music_track: s32
-    music_practice_mask: s32
-    music_practice_tracks: [EXERCISE_COUNT] s32
+// Native audio handles and downloads stay with the embedding host.
+MeditationPlaybackState :: struct {
     music_loaded: s32
     music_playing: s32
     music_test_playing: s32
@@ -405,22 +394,6 @@ HabitShopState :: struct {
     buying: HabitReward
 }
 
-SessionResult :: struct {
-    active: s32
-    activity: s32
-    primary_value: s32
-    secondary_value: s32
-    saved: s32
-    write_failed: s32
-    mood: s32
-    round_count: s32
-    round_values: [MaxRounds] s32
-    detail: [96] u8
-    path: [FS_PATH_MAX] u8
-    // PRACTICE_HABIT_OFFER_*: the practice's first session offers its habit.
-    habit_offer: s32
-}
-
 AppUiState :: struct {
     session: Session
     route_router: RouterState
@@ -503,6 +476,8 @@ InnerBreeze :: struct {
     camera: Camera
     graphics_reload_requested: s32
     meditation: MeditationPracticeState
+    meditation_clock: MeditationClock
+    meditation_audio: MeditationPlaybackState
     sun_salutation: SunSalutationPracticeState
     tai_chi: TaiChiPracticeState
     workout_routine: s32

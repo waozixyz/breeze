@@ -1,3 +1,5 @@
+#import "practices/practice_state"
+#import "practices/meditation_session_state"
 #import "practice_host_origin"
 #import "practices/practice_routes"
 #import "vec"
@@ -65,8 +67,6 @@ using Text.Wrap;
 using ButtonTone;
 using ButtonEmphasis;
 
-background_remainder_ms: s32 = 0;
-
 duration_presets: [5]s32 = .[
 5 * 60,
 15 * 60,
@@ -80,17 +80,8 @@ meditation_start_seconds :: (app: *InnerBreeze, seconds: s32) {
         return
     }
 
-    if seconds < 60 {
-        seconds = 60
-    }
-
-    app.meditation.duration_seconds = seconds
-    app.meditation.remaining_seconds = seconds
-    app.meditation.overtime_seconds = 0
-    app.meditation.frame_ticks = 0
-    app.meditation.complete_waiting = 0
-    background_remainder_ms = 0
-    last_bell_index = 0
+    MeditationStartSession(*app.meditation, seconds)
+    app.meditation_clock = MeditationClock.{}
     MeditationEnter(app)
     app_play_bell_cue(app, 1.0f)
     PracticeDraftBegin(EXERCISE_MEDITATION)
@@ -110,57 +101,10 @@ MeditationEnter :: (app: *InnerBreeze) {
     practice_background_start(app, EXERCISE_MEDITATION)
 }
 
-MeditationRecovery :: struct {
-    duration: s32
-    remaining: s32
-    frames: s32
-    background_ms: s32
-    bell_minutes: s32
-    bell_index: s32
-    complete_waiting: s32
-    overtime_seconds: s32
-    overtime_enabled: s32
-}
-
-MeditationRecoveryDecode :: (draft: *PracticeRecoveryDraft, state: *MeditationRecovery) -> bool {
-    if draft.activity != EXERCISE_MEDITATION ||
-    (draft.resume.count != 7 && draft.resume.count != 9) ||
-    draft.resume.definition_length != 0 {
-        return false
-    }
-    v := draft.resume.values[:]
-    overtime_seconds: s32 = 0
-    overtime_enabled: s32 = 0
-    if draft.resume.count == 9 {
-        overtime_seconds = v[7]
-        overtime_enabled = v[8]
-    }
-    if v[0] < 60 || v[1] < 0 || v[1] > v[0] || v[2] < 0 || v[2] >= 60 ||
-    v[3] < 0 || v[3] >= 1000 || v[4] < 0 || v[4] > 30 || v[5] < 0 ||
-    v[6] < 0 || v[6] > 1 || overtime_seconds < 0 ||
-    overtime_enabled < 0 || overtime_enabled > 1 ||
-    (v[1] == 0) != (v[6] != 0) ||
-    (overtime_seconds > 0 && (v[6] == 0 || overtime_enabled == 0)) {
-        return false
-    }
-    elapsed := v[0] - v[1] + overtime_seconds
-    if elapsed != draft.rounds[0] ||
-    (v[4] == 0 && v[5] != 0) ||
-    (v[4] > 0 && v[5] > MeditationIntervalBellIndex(elapsed, v[4])) {
-        return false
-    }
-    state.* = MeditationRecovery.{v[0], v[1], v[2], v[3], v[4], v[5], v[6],
-        overtime_seconds, overtime_enabled}
-    return true
-}
-
 MeditationCheckpoint :: (app: *InnerBreeze, force: bool) {
-    state := app.meditation
-    overtime_flag: s32 = ifx state.overtime_enabled != 0 then 1 else 0
-    values: [9]s32 = .[state.duration_seconds, state.remaining_seconds, state.frame_ticks,
-    background_remainder_ms, state.interval_bell_minutes, last_bell_index,
-    state.complete_waiting, state.overtime_seconds, overtime_flag]
-    PracticeDraftProgress(EXERCISE_MEDITATION, elapsed_seconds(app), state.complete_waiting, values[:], force)
+    values := MeditationCheckpointValues(app.meditation, app.meditation_clock)
+    PracticeDraftProgress(EXERCISE_MEDITATION, MeditationElapsedSeconds(*app.meditation),
+        app.meditation.complete_waiting, values[:], force)
 }
 
 MeditationContinue :: (app: *InnerBreeze, draft: *PracticeRecoveryDraft) -> bool {
@@ -168,64 +112,14 @@ MeditationContinue :: (app: *InnerBreeze, draft: *PracticeRecoveryDraft) -> bool
     if !MeditationRecoveryDecode(draft, *state) {
         return false
     }
-    app.meditation.duration_seconds = state.duration
-    app.meditation.remaining_seconds = state.remaining
-    app.meditation.overtime_seconds = state.overtime_seconds
-    app.meditation.overtime_enabled = state.overtime_enabled
-    app.meditation.frame_ticks = state.frames
-    app.meditation.interval_bell_minutes = state.bell_minutes
-    app.meditation.complete_waiting = state.complete_waiting
-    background_remainder_ms = state.background_ms
-    last_bell_index = state.bell_index
+    MeditationResumeSession(*app.meditation, *app.meditation_clock, state)
     PracticeDraftResume(draft)
     MeditationEnter(app)
     return true
 }
 
-// Interval bell: ring once for every completed interval while the session
-// runs (foreground tick and background advance both funnel through here).
-last_bell_index: s32 = 0;
-
-sync_bell_index_to_elapsed :: (app: *InnerBreeze, elapsed: s32) {
-    index := MeditationIntervalBellIndex(elapsed, app.meditation.interval_bell_minutes)
-    if index > last_bell_index {
-        last_bell_index = index
-    }
-}
-
-maybe_interval_bell :: (app: *InnerBreeze) {
-    if app.meditation.interval_bell_minutes <= 0 {
-        return
-    }
-    if app.meditation.complete_waiting != 0 && app.meditation.overtime_enabled == 0 {
-        return
-    }
-    index := MeditationIntervalBellIndex(elapsed_seconds(app), app.meditation.interval_bell_minutes)
-    if index > last_bell_index {
-        last_bell_index = index
-        app_play_bell_cue(app, 0.85f)
-    }
-}
-
 meditation_configured_duration_seconds :: (app: *InnerBreeze) -> s32 {
-    mode: s32
-
-    if app == null {
-        return duration_presets[1]
-    }
-
-    mode = app.meditation.duration_mode
-    if mode >= 0 && mode < 5 {
-        return duration_presets[mode]
-    }
-    minutes := app.meditation.custom_minutes
-    if minutes < 1 {
-        minutes = 1
-    }
-    if minutes > 240 {
-        minutes = 240
-    }
-    return minutes * 60
+    return MeditationConfiguredDuration(ifx app != null then *app.meditation else null)
 }
 
 #program_export
@@ -258,12 +152,8 @@ finish :: (app: *InnerBreeze) {
         app_play_bell_cue(app, 1.0f)
     }
 
-    app.meditation.duration_seconds = 0
-    app.meditation.remaining_seconds = 0
-    app.meditation.overtime_seconds = 0
-    app.meditation.frame_ticks = 0
-    app.meditation.complete_waiting = 0
-    background_remainder_ms = 0
+    MeditationResetSession(*app.meditation)
+    app.meditation_clock = MeditationClock.{}
     app.session_paused = 0
     app.volume_popup_active = 0
     app.music_volume_popup_active = 0
@@ -274,103 +164,48 @@ finish :: (app: *InnerBreeze) {
     app_switch_screen(app, ScreenResults)
 }
 
-timer_complete :: (app: *InnerBreeze) {
-    if app == null {
+// Apply platform effects after the package advances its own session state.
+MeditationApplyEvents :: (app: *InnerBreeze, events: MeditationSessionEvents) {
+    if events.finish {
+        finish(app)
         return
     }
-
-    if app.meditation.overtime_enabled != 0 || app.meditation.show_extend_controls != 0 {
-        app.meditation.remaining_seconds = 0
-        app.meditation.frame_ticks = 0
-        if app.meditation.complete_waiting == 0 {
-            app.meditation.complete_waiting = 1
-            sync_bell_index_to_elapsed(app, app.meditation.duration_seconds)
-            if app.meditation.overtime_enabled == 0 {
-                meditation_music_fade_out(app)
-            }
-            app_play_bell_cue(app, 1.0f)
-        }
-        return
+    if events.fade_music {
+        meditation_music_fade_out(app)
     }
-
-    finish(app)
+    if events.completion_bell {
+        app_play_bell_cue(app, 1.0f)
+    }
+    if events.interval_bell {
+        app_play_bell_cue(app, 0.85f)
+    }
+    if events.checkpoint {
+        MeditationCheckpoint(app, events.checkpoint_boundary)
+    }
 }
 
 meditation_advance_elapsed :: (app: *InnerBreeze, elapsed_ms: s32) {
     if app == null || elapsed_ms <= 0 {
         return
     }
-    if app_session_screen(app) != ScreenMeditation || app.session_paused != 0 {
-        background_remainder_ms = 0
-        return
-    }
-    if app.meditation.complete_waiting != 0 && app.meditation.overtime_enabled == 0 {
-        background_remainder_ms = 0
-        return
-    }
-
-    prev_remaining := app.meditation.remaining_seconds
-    was_complete := app.meditation.complete_waiting != 0
-    message := PracticeStepFor(app, PRACTICE_MEDITATION_STEP)
-    message.remaining_seconds = ifx was_complete then 0 else prev_remaining
-    message.remainder_ms = background_remainder_ms
+    inactive := app_session_screen(app) != ScreenMeditation || app.session_paused != 0
+    message := PracticeStepFor(app, PRACTICE_MEDITATION_SESSION_STEP)
+    message.meditation = app.meditation
+    message.meditation_clock = app.meditation_clock
     message.elapsed_ms = elapsed_ms
+    message.paused = inactive
     step := PracticeRun(message)
     if !step.succeeded {
         app.request_quit = 1
         return
     }
-    background_remainder_ms = step.remainder_ms
-    if step.elapsed_seconds <= 0 {
-        MeditationCheckpoint(app, false)
-        return
-    }
-
-    app.meditation.frame_ticks = 0
-    overtime_delta := MeditationOvertimeDelta(prev_remaining, step.elapsed_seconds,
-        was_complete, app.meditation.overtime_enabled != 0)
-    if was_complete {
-        if overtime_delta > 0 {
-            app.meditation.overtime_seconds += overtime_delta
-            maybe_interval_bell(app)
-        }
-        MeditationCheckpoint(app, false)
-        return
-    }
-
-    app.meditation.remaining_seconds = step.remaining_seconds
-    if !step.completed {
-        maybe_interval_bell(app)
-        MeditationCheckpoint(app, false)
-        return
-    }
-
-    timer_complete(app)
-    if overtime_delta > 0 && app_session_screen(app) == ScreenMeditation {
-        app.meditation.overtime_seconds += overtime_delta
-        maybe_interval_bell(app)
-    }
-    MeditationCheckpoint(app, true)
+    app.meditation = step.meditation
+    app.meditation_clock = step.meditation_clock
+    MeditationApplyEvents(app, step.meditation_events)
 }
 
 elapsed_seconds :: (app: *InnerBreeze) -> s32 {
-    elapsed: s32
-
-    if app == null {
-        return 0
-    }
-
-    elapsed = app.meditation.duration_seconds - app.meditation.remaining_seconds
-    if elapsed < 0 {
-        elapsed = 0
-    }
-    if elapsed > app.meditation.duration_seconds {
-        elapsed = app.meditation.duration_seconds
-    }
-    if app.meditation.overtime_seconds > 0 {
-        elapsed += app.meditation.overtime_seconds
-    }
-    return elapsed
+    return MeditationElapsedSeconds(ifx app != null then *app.meditation else null)
 }
 
 save_elapsed :: (app: *InnerBreeze) -> s32 {
@@ -399,12 +234,8 @@ exit_to_start :: (app: *InnerBreeze) {
     }
 
     meditation_music_stop(app)
-    app.meditation.duration_seconds = 0
-    app.meditation.remaining_seconds = 0
-    app.meditation.overtime_seconds = 0
-    app.meditation.frame_ticks = 0
-    app.meditation.complete_waiting = 0
-    background_remainder_ms = 0
+    MeditationResetSession(*app.meditation)
+    app.meditation_clock = MeditationClock.{}
     app.session_paused = 0
     app.volume_popup_active = 0
     app.music_volume_popup_active = 0
@@ -528,19 +359,13 @@ extend_session :: (app: *InnerBreeze, seconds: s32) {
     }
 
     was_complete = app.meditation.complete_waiting
-    app.meditation.duration_seconds += app.meditation.overtime_seconds + seconds
-    app.meditation.remaining_seconds += seconds
-    app.meditation.overtime_seconds = 0
-    app.meditation.complete_waiting = 0
-    app.meditation.frame_ticks = 0
-    background_remainder_ms = 0
-    if was_complete != 0 && app.meditation.music_playing == 0 {
+    MeditationExtendSession(*app.meditation, seconds)
+    app.meditation_clock.remainder_ms = 0
+    if was_complete != 0 && app.meditation_audio.music_playing == 0 {
         meditation_music_start_session(app)
     }
     MeditationCheckpoint(app, true)
 }
-
-
 
 // A meditation waiting at its end to be extended has finished its time;
 // the floating window shows that with the time so far. When overtime counting
@@ -666,28 +491,14 @@ meditation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) {
         return
     }
 
-    was_complete := app.meditation.complete_waiting != 0
     if app.backgrounded == 0 && app.session_paused == 0 {
         app.meditation.frame_ticks += 1
         if app.meditation.frame_ticks >= 60 {
-            app.meditation.frame_ticks = 0
-            if app.meditation.complete_waiting != 0 {
-                app.meditation.overtime_seconds += 1
-                maybe_interval_bell(app)
-            } else if app.meditation.remaining_seconds > 0 {
-                app.meditation.remaining_seconds -= 1
-                if app.meditation.remaining_seconds > 0 {
-                    maybe_interval_bell(app)
-                } else {
-                    timer_complete(app)
-                }
-            } else {
-                timer_complete(app)
-            }
+            meditation_advance_elapsed(app, 1000)
+            return
         }
     }
-    just_completed := !was_complete && app.meditation.complete_waiting != 0
-    MeditationCheckpoint(app, just_completed)
+    MeditationCheckpoint(app, false)
 }
 
 meditation_draw_setup_modal :: (app: *InnerBreeze)  {

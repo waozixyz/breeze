@@ -1,3 +1,4 @@
+#import "practices/practice_state"
 #import, file "../../apps/practice/src/native/recovery.zi";
 
 // The account controller installs this check in a connected application.
