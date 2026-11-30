@@ -7,7 +7,7 @@
 #load "shop_frames.zi";
 #load "statistics_frames.zi";
 #load "change_text.zi";
-#import, file "../shared/text.zi";
+#import, file "../shared/habit_text.zi";
 #import "habits_types";
 #import "habit_answer_stats";
 #import "habit_changes";

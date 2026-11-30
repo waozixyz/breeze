@@ -5,7 +5,7 @@
 #import "habit_questions";
 #import "habit_schedule";
 #import "habit_coins";
-#import, file "../shared/text.zi";
+#import, file "../shared/habit_text.zi";
 
 HABIT_CHANGE_CREATED :: 1
 HABIT_CHANGE_NAME :: 2

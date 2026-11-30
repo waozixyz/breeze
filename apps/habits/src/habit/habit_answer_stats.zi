@@ -3,7 +3,7 @@
 #import "habit_model_types";
 #import "habit_questions";
 #import "habit_changes";
-#import, file "../shared/text.zi";
+#import, file "../shared/habit_text.zi";
 
 HABIT_ANSWER_STATS_DAYS :: 30
 HABIT_ANSWER_RECENT :: 3

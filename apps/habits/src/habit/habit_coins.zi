@@ -4,7 +4,7 @@
 #import "habit_model_types";
 #import "habit_icons";
 #import "reward_icons";
-#import, file "../shared/text.zi";
+#import, file "../shared/habit_text.zi";
 
 HABIT_COIN_HALVES_MAX :: 19998
 
