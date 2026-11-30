@@ -8,7 +8,9 @@ EditState :: #import, file "editor/state.zi";
 Statistics :: #import, file "statistics/screen.tsx";
 Shop :: #import, file "shop/screen.tsx";
 ShopStatistics :: #import, file "shop/statistics_screen.tsx";
+Guide :: #import, file "guide/screen.tsx";
 Modal :: #import "kryon/modal";
+Context :: #import "kryon/app_context";
 #import "kryon/control_props";
 #import "kryon/session";
 #import "kryon/geometry";
@@ -27,20 +29,34 @@ SetLocale :: (code: string) {
 }
 
 HasUnsaved :: () -> bool {
-    return Frames.page == Frames.PAGE_EDIT && Frames.editor_dirty
+    return Frames.HasUnsaved()
 }
 
 Save :: () -> bool {
     return !HasUnsaved() || Frames.SaveEditor()
 }
 
+RequestLeave :: () -> bool {
+    return Frames.RequestLeave()
+}
+
+TakeLeaveResult :: () -> s32 {
+    return Frames.TakeLeaveResult()
+}
+
 Back :: () -> bool {
-    if Frames.link_notice {
+    if Frames.guide_visible {
+        Frames.DismissGuide()
+    } else if Frames.link_notice {
         Frames.link_notice = false
     } else if Frames.write_status != .Ok {
         Frames.write_status = .Ok
     } else if Frames.dialog != Frames.DIALOG_NONE {
-        Frames.dialog = Frames.DIALOG_NONE
+        if Frames.leave_requested {
+            Frames.EditConfirmation(-1)
+        } else {
+            Frames.dialog = Frames.DIALOG_NONE
+        }
     } else if Frames.page == Frames.PAGE_EDIT && Frames.editor.picking_practices {
         Frames.editor.picking_practices = false
     } else if HasUnsaved() {
@@ -58,6 +74,27 @@ Back :: () -> bool {
     return true
 }
 
+KeyboardFocused :: () -> bool {
+    if Frames.status != .Ok || Frames.link_notice || Frames.write_status != .Ok {
+        return false
+    }
+    if Frames.dialog == Frames.DIALOG_ENTRY {
+        return Frames.entry.focus >= 0
+    }
+    if Frames.dialog != Frames.DIALOG_NONE {
+        return false
+    }
+    if Frames.page == Frames.PAGE_EDIT {
+        return !Frames.editor.picking_practices &&
+            (Frames.editor.description_focused || Frames.EditorFieldFocused())
+    }
+    if Frames.page == Frames.PAGE_DAY {
+        return Frames.day.editing
+    }
+    return Frames.page == Frames.PAGE_SHOP &&
+        (Frames.shop.name_focused || Frames.shop.price_focused || Frames.shop.borrow_focused)
+}
+
 Notice :: (current: Session, title: string, message: string) -> bool {
     actions := Modal.ActionModalAction.[.{.label = Frames.Locale("close_button"),
         .tone = ButtonTone.ButtonToneNeutral, .emphasis = ButtonEmphasis.ButtonEmphasisSoft}]
@@ -67,7 +104,11 @@ Notice :: (current: Session, title: string, message: string) -> bool {
 
 Draw :: (current: Session, area: Rectangle, dark: bool) {
     Frames.BeginFrame(current, area, dark)
+    #if #defined(KRYON_HOSTED_UI) {
+        defer { Context.AppKeyboard(KeyboardFocused()) }
+    }
     if Frames.status != .Ok {
+        Frames.guide_visible = false
         unused Notice(current, Frames.Locale("habit_records_unavailable"), "habits.v1.records.read")
         return
     }
@@ -75,6 +116,7 @@ Draw :: (current: Session, area: Rectangle, dark: bool) {
     Frames.dialog == Frames.DIALOG_ENTRY || Frames.page == Frames.PAGE_EDIT && !Frames.editor.is_new) {
         Frames.ListOverview()
     }
+    Frames.PrepareGuide()
     message: HabitsMessage
     overlay := Frames.dialog
     if Frames.page == Frames.PAGE_EDIT {
@@ -90,6 +132,9 @@ Draw :: (current: Session, area: Rectangle, dark: bool) {
         unused ShopStatistics.HabitsShopStatisticsView(message)
     } else {
         unused List.HabitsListView(message)
+    }
+    if Frames.guide_visible {
+        Guide.DrawGuide()
     }
     if overlay == Frames.dialog {
         if overlay == Frames.DIALOG_COUNT {

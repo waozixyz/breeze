@@ -1,6 +1,7 @@
 // Package view data shared by the standalone and embedded entry points.
 #load "record_state.zi";
 #load "list_frames.zi";
+#load "guide_frames.zi";
 #load "day_frames.zi";
 #load "editor_frames.zi";
 #load "shop_frames.zi";

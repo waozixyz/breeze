@@ -1,0 +1,135 @@
+Input :: #import "kryon/input_protocol";
+
+HABITS_GUIDE_STEPS :: 7
+
+guide_step: s32;
+guide_visible: bool;
+guide_preview: bool;
+guide_empty: bool;
+guide_restart: bool;
+guide_dismissed: bool;
+
+PreviewGuide :: (step: s32, empty: bool) {
+    ListOverview()
+    guide_step = ifx step < 0 then 0 else ifx step >= HABITS_GUIDE_STEPS then HABITS_GUIDE_STEPS - 1 else step
+    guide_preview = true
+    guide_empty = empty
+    guide_restart = false
+    guide_dismissed = false
+}
+
+RestartGuide :: () {
+    ListOverview()
+    guide_step = 0
+    guide_preview = false
+    guide_empty = false
+    guide_restart = true
+    guide_dismissed = false
+}
+
+PrepareGuide :: () {
+    guide_visible = false
+    if status != .Ok || write_status != .Ok || page != PAGE_LIST || dialog != DIALOG_NONE ||
+    link_notice || guide_empty || guide_dismissed {
+        return
+    }
+    if !guide_preview && !guide_restart {
+        if Setting("habits_guide_seen") == "1" {
+            return
+        }
+        if host.account != null {
+            account: Records.HabitsAccount
+            if host.account(host.context, *account) == .Ok && account.id.count != 0 {
+                return
+            }
+        }
+    }
+    for index: cast(s32)0..habit_count - 1 {
+        if !habits[index].deactivated {
+            guide_visible = true
+            list.screen_mode = HABITS_SCREEN_OVERVIEW
+            list.view_mode = HABIT_VIEW_WEEKLY
+            choice := ifx guide_step >= 3 then index else -1
+            if choice != selected {
+                Select(choice)
+                list.reveal_selected = choice >= 0
+            }
+            break
+        }
+    }
+}
+
+DismissGuide :: () {
+    if !guide_preview && !SetSetting("habits_guide_seen", "1") {
+        return
+    }
+    guide_dismissed = true
+    guide_visible = false
+    guide_step = 0
+    guide_restart = false
+}
+
+AdvanceGuide :: () {
+    if guide_step + 1 == HABITS_GUIDE_STEPS {
+        DismissGuide()
+    } else {
+        guide_step += 1
+    }
+}
+
+PreviousGuide :: () {
+    if guide_step > 0 {
+        guide_step -= 1
+    }
+}
+
+GuideKey :: () -> s32 {
+    #if #defined(KRYON_HOSTED_UI) {
+        key := Context.AppKey()
+    } else {
+        key := Keys.KeyboardTake(session)
+    }
+    if key == Input.KeyEscape {
+        return 1
+    }
+    if key == Input.KeyLeft {
+        return 2
+    }
+    if key == Input.KeyRight || key == Input.KeyEnter {
+        return 3
+    }
+    return 0
+}
+
+GuideFrame :: struct {
+    session: Session
+    viewport: Rectangle
+    anchor: Rectangle
+    text: string
+    progress: string
+    next: string
+    step: s32
+    font: s32
+    small_font: s32
+    foreground: Color
+    surface: Color
+    border: Color
+    scrim: Color
+}
+
+ReadGuide :: () -> GuideFrame {
+    anchors := Rectangle.[list.anchor_progress, list.anchor_coins, list.anchor_table,
+        list.anchor_history, list.anchor_statistics, list.anchor_edit, list.anchor_day]
+    keys := string.["habits_guide_overview_progress", "habits_guide_coins", "habits_guide_overview_grid",
+        "habits_guide_meditation_views", "habits_guide_meditation_statistics",
+        "habits_guide_meditation_edit", "habits_guide_meditation_session_data"]
+    arguments := FormatArg.[.{.number = guide_step + 1}, .{.number = HABITS_GUIDE_STEPS}]
+    progress: [96]u8
+    unused FormatTemplate(Locale("tutorial_step_progress"), arguments[:], progress[:])
+    return .{.session = session, .viewport = bounds, .anchor = anchors[guide_step],
+        .text = Locale(keys[guide_step]), .progress = Hold(BufferText(progress[:])),
+        .next = Locale(ifx guide_step + 1 == HABITS_GUIDE_STEPS then "practice_start_button" else "next_button"),
+        .step = guide_step, .font = font, .small_font = small_font, .foreground = text_color,
+        .surface = surface_color, .border = border_color,
+        .scrim = StyleTokenColorOr("scrim", Color.{0, 0, 0, 153})}
+}

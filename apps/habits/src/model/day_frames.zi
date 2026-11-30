@@ -560,7 +560,7 @@ WriteEntry :: (observed: HabitsEntryFrame) {
     entry.scroll_x = observed.scroll_x
     entry.scroll = observed.scroll
     if observed.clipboard_write {
-        unused Clipboard.SystemClipboardSet(observed.clipboard_text)
+        WriteClipboard(observed.clipboard_text)
     }
     action := observed.action
     if action == HABITS_ENTRY_NONE {

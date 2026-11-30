@@ -19,6 +19,26 @@ editor_questions: [HABIT_QUESTION_MAX]EditorQuestion;
 frame_questions: [HABIT_QUESTION_MAX]EditorQuestion;
 editor_dirty: bool;
 
+HasUnsaved :: () -> bool {
+    return page == PAGE_EDIT && editor_dirty
+}
+
+RequestLeave :: () -> bool {
+    if !HasUnsaved() {
+        return true
+    }
+    leave_requested = true
+    leave_result = 0
+    dialog = DIALOG_UNSAVED
+    return false
+}
+
+TakeLeaveResult :: () -> s32 {
+    result := leave_result
+    leave_result = 0
+    return result
+}
+
 BeginEdit :: (index: s32) {
     Activate(index, 0)
     page = PAGE_EDIT
@@ -113,11 +133,15 @@ ReadEdit :: () -> HabitsEditFrame {
     if can_input && editor.description_focused {
         frame.area_input = AreaInput(true)
     } else if can_input {
-        frame.input = FieldInput(editor.name_focused || editor.formula_focused || editor.coin_focused ||
-            editor.counter_focused || editor.question_focused != 0 || editor.goal_focused != 0)
+        frame.input = FieldInput(EditorFieldFocused())
     }
     frame.action = HABITS_EDIT_NONE
     return frame
+}
+
+EditorFieldFocused :: () -> bool {
+    return editor.name_focused || editor.formula_focused || editor.coin_focused ||
+        editor.counter_focused || editor.question_focused != 0 || editor.goal_focused != 0
 }
 
 ReadEditQuestion :: (index: s32) -> HabitsEditQuestion {
@@ -302,13 +326,23 @@ EditConfirmation :: (action: s32) {
         return
     }
     deleting := dialog == DIALOG_DELETE
+    requested := leave_requested
     dialog = DIALOG_NONE
+    leave_requested = false
+    if requested {
+        leave_result = -1
+    }
     if deleting && action == 2 && active >= 0 {
         DeleteHabit(active)
     } else if !deleting && action == 2 {
-        unused SaveEditor()
+        if SaveEditor() && requested {
+            leave_result = 1
+        }
     } else if !deleting && action == 3 {
         ListOverview()
+        if requested {
+            leave_result = 1
+        }
     }
 }
 
@@ -340,7 +374,7 @@ WriteEdit :: (observed: HabitsEditFrame) {
     unused StoreText(observed.span_high_hours, editor_numbers[4][:])
     unused StoreText(observed.span_high_minutes, editor_numbers[5][:])
     if observed.clipboard_write {
-        unused Clipboard.SystemClipboardSet(observed.clipboard_text)
+        WriteClipboard(observed.clipboard_text)
     }
     action := observed.action
     observed.name = ""

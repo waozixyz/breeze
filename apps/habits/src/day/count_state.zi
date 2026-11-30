@@ -1,4 +1,4 @@
-ViewData :: #import, file "../shared/view_data.zi";
+ViewData :: #import, file "../model/frames.zi";
 #import, file "../shared/surface.zi";
 // Count dialog state.
 #import "kryon/session"

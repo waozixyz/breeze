@@ -3102,7 +3102,7 @@ catalog_7: [32]Translation = .[
     ]},
 ];
 
-catalog_8: [18]Translation = .[
+catalog_8: [21]Translation = .[
     Translation.{.key = "reward_icon_coffee", .text = string.[
         "Coffee / caffeine",
         "Café / cafeína",
@@ -3318,6 +3318,42 @@ catalog_8: [18]Translation = .[
         "習慣の記録は利用できません",
         "습관 기록을 사용할 수 없습니다",
         "习惯记录不可用",
+    ]},
+    Translation.{.key = "next_button", .text = string.[
+        "Next",
+        "Más",
+        "Další",
+        "Weiter",
+        "Suivant",
+        "Mais",
+        "Далее",
+        "次へ",
+        "다음",
+        "下一步",
+    ]},
+    Translation.{.key = "practice_start_button", .text = string.[
+        "Start Practice",
+        "Iniciar práctica",
+        "Spustit cvičení",
+        "Praxis starten",
+        "Démarrer la pratique",
+        "Iniciar prática",
+        "Начать практику",
+        "プラクティスを開始",
+        "연습 시작",
+        "开始练习",
+    ]},
+    Translation.{.key = "tutorial_step_progress", .text = string.[
+        "Step %d of %d",
+        "Paso %d de %d",
+        "Krok %d ze %d",
+        "Schritt %d von %d",
+        "Étape %d sur %d",
+        "Etapa %d de %d",
+        "Шаг %d из %d",
+        "ステップ %d / %d",
+        "%d / %d단계",
+        "步骤 %d / %d",
     ]},
 ];
 

@@ -1,4 +1,4 @@
-import * as ViewData from "../shared/view_data.zi";
+import * as ViewData from "../model/frames.zi";
 import * as Cards from "../shared/cards.tsx";
 import * as Shared from "../shared/surface.zi";
 // A habit's statistics: its streaks and its last 30 days, a span habit's

@@ -1,4 +1,4 @@
-import * as ViewData from "../shared/view_data.zi";
+import * as ViewData from "../model/frames.zi";
 import * as Shared from "../shared/surface.zi";
 // A separate, read-only view of the persisted shop purchase history.
 import * as NativeLayout from "kryon/layout";

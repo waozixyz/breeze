@@ -1,6 +1,5 @@
 Records :: #import, file "../host/habits_records.zi";
 Catalog :: #import, file "../locale/catalog.zi";
-Clock :: #import "std/date_time";
 GuestClock :: #import "std/guest_clock";
 #import "std/vec";
 #import "std/text_buffer";
@@ -8,9 +7,12 @@ GuestClock :: #import "std/guest_clock";
 Dates :: #import "std/date_parse";
 Number :: #import "std/number_text";
 Theme :: #import "kryon/theme";
-Keys :: #import "kryon/tree_input";
-KeyInput :: #import "kryon/key_input";
-Clipboard :: #import "kryon/system_clipboard";
+Context :: #import "kryon/app_context";
+#if !#defined(KRYON_HOSTED_UI) {
+    Keys :: #import "kryon/tree_input";
+    KeyInput :: #import "kryon/key_input";
+    Clipboard :: #import "kryon/system_clipboard";
+}
 TextField :: #import "kryon/text_field";
 TextArea :: #import "kryon/text_area";
 #import "habits_ui_types";
@@ -64,6 +66,8 @@ mutation_count: s64;
 
 page: s32;
 dialog: s32;
+leave_requested: bool;
+leave_result: s32;
 habits: [HABIT_MAX]*Records.HabitsHabitRecord;
 models: [HABIT_MAX]Habit;
 habit_count: s32;
@@ -403,38 +407,56 @@ FieldInput :: (focused: bool) -> TextField.Input {
     if !focused {
         return .{}
     }
-    text := KeyInput.TypedTextTake(session, input_text[:])
-    input := KeyInput.TextFieldInputFor(Keys.KeyboardTake(session),
-        Keys.KeyboardModifiers(session), text)
-    if input.paste {
-        input.paste_text = Clipboard.SystemClipboardText(clipboard_text[:])
+    #if #defined(KRYON_HOSTED_UI) {
+        return Context.AppFieldInput()
+    } else {
+        text := KeyInput.TypedTextTake(session, input_text[:])
+        input := KeyInput.TextFieldInputFor(Keys.KeyboardTake(session),
+            Keys.KeyboardModifiers(session), text)
+        if input.paste {
+            input.paste_text = Clipboard.SystemClipboardText(clipboard_text[:])
+        }
+        return input
     }
-    return input
 }
 
 AreaInput :: (focused: bool) -> TextArea.Input {
     if !focused {
         return .{}
     }
-    text := KeyInput.TypedTextTake(session, input_text[:])
-    input := KeyInput.TextAreaInputFor(Keys.KeyboardTake(session),
-        Keys.KeyboardModifiers(session), text)
-    if input.paste {
-        input.paste_text = Clipboard.SystemClipboardText(clipboard_text[:])
+    #if #defined(KRYON_HOSTED_UI) {
+        return Context.AppAreaInput()
+    } else {
+        text := KeyInput.TypedTextTake(session, input_text[:])
+        input := KeyInput.TextAreaInputFor(Keys.KeyboardTake(session),
+            Keys.KeyboardModifiers(session), text)
+        if input.paste {
+            input.paste_text = Clipboard.SystemClipboardText(clipboard_text[:])
+        }
+        return input
     }
-    return input
+}
+
+WriteClipboard :: (text: string) {
+    #if #defined(KRYON_HOSTED_UI) {
+        unused Context.ClipboardCopy(text, 0)
+    } else {
+        unused Clipboard.SystemClipboardSet(text)
+    }
+}
+
+UpdateClock :: () {
+    now = cast(s64)Context.AppNow()
+    zone_offset = cast(s64)Context.AppLocalOffset()
+    today = LocalDate(now)
+    minute = MinuteAt(now)
 }
 
 BeginFrame :: (current: Session, area: Rectangle, dark: bool) {
     session = current
     bounds = area
     view_text.used = 0
-    now = Clock.UnixNow()
-    local := Clock.LocalNow()
-    today = local.year * 10000 + local.month * 100 + local.day
-    minute = local.hour * 60 + local.minute
-    zone_offset = Dates.DaysFromCivil(local.year, local.month, local.day) * 86400 +
-        cast(s64)(minute * 60 + local.second) - now
+    UpdateClock()
     theme := Theme.CurrentTheme()
     font = cast(s32)theme.metrics.text_body
     small_font = cast(s32)theme.metrics.text_sm

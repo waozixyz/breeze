@@ -12,11 +12,11 @@ ReadList :: () -> HabitsListFrame {
     list.highlight_color = coin_color
     list.today = today
     list.now = MonotonicSeconds()
-    list.habit_count = habit_count
+    list.habit_count = ifx guide_empty then 0 else habit_count
     list.habit_limit = HABIT_MAX
     list.halves = Balance()
     list.selected = selected
-    list.modal_active = dialog != DIALOG_NONE
+    list.modal_active = dialog != DIALOG_NONE || guide_visible
     #if #defined(ANDROID_BUILD) || #defined(PLATFORM_WEB) {
         list.touch = true
     }
@@ -166,6 +166,9 @@ WriteList :: (observed: HabitsListFrame) {
     resized := list.name_resizing && !observed.name_resizing &&
         observed.name_width >= 72 && observed.name_width <= 320
     list = observed
+    if guide_visible {
+        return
+    }
     index := observed.action_habit
     valid := index >= 0 && index < habit_count
     action := observed.action

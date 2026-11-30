@@ -1,0 +1,76 @@
+Frames :: #import, file "../model/frames.zi";
+Text :: #import "kryon/text";
+#import "kryon/geometry";
+#import "kryon/text_measure";
+
+Layout :: struct {
+    panel: Rectangle
+    focus: Rectangle
+    bands: [4]Rectangle
+    paragraph: Rectangle
+    progress: Rectangle
+    close: Rectangle
+    previous: Rectangle
+    next: Rectangle
+    font: s32
+}
+
+Min :: (a: float32, b: float32) -> float32 {
+    return ifx a < b then a else b
+}
+
+Max :: (a: float32, b: float32) -> float32 {
+    return ifx a > b then a else b
+}
+
+LayoutFor :: (frame: Frames.GuideFrame) -> Layout {
+    viewport := frame.viewport
+    right := viewport.x + viewport.width
+    bottom := viewport.y + viewport.height
+    left := Max(viewport.x, frame.anchor.x - 8.0)
+    top := Max(viewport.y, frame.anchor.y - 8.0)
+    focus_right := Min(right, frame.anchor.x + frame.anchor.width + 8.0)
+    focus_bottom := Min(bottom, frame.anchor.y + frame.anchor.height + 8.0)
+    focus := Rectangle.{left, top, focus_right - left, focus_bottom - top}
+    width := Min(320.0, viewport.width - 24.0)
+    max_height := viewport.height - 24.0
+    if width < 176.0 || max_height < 132.0 || focus.width <= 0.0 || focus.height <= 0.0 {
+        return .{}
+    }
+    text := Text.Props.{.bounds = .{0.0, 0.0, width - 32.0, 0.0},
+        .size = frame.font, .wrap = .TextWrapAuto, .text = frame.text}
+    paragraph_height := cast(float32)TextHeight(frame.session, text)
+    while paragraph_height + 128.0 > max_height && text.size > frame.small_font {
+        text.size -= 1
+        paragraph_height = cast(float32)TextHeight(frame.session, text)
+    }
+    height := Min(max_height, paragraph_height + 128.0)
+    x := Max(viewport.x + 12.0, Min(right - width - 12.0, left))
+    y := focus_bottom + 12.0
+    if y + height > bottom - 12.0 {
+        y = top - height - 12.0
+    }
+    if y < viewport.y + 12.0 {
+        beside := focus_right + 12.0
+        if beside + width <= right - 12.0 {
+            x = beside
+            y = Min(top, bottom - height - 12.0)
+        } else {
+            x = Max(viewport.x + 12.0, left - width - 12.0)
+            y = Min(focus_bottom + 12.0, bottom - height - 12.0)
+        }
+    }
+    y = Max(viewport.y + 12.0, y)
+    controls := y + height - 60.0
+    return .{.panel = .{x, y, width, height}, .focus = focus,
+        .bands = Rectangle.[.{viewport.x, viewport.y, viewport.width, top - viewport.y},
+            .{viewport.x, top, left - viewport.x, focus.height},
+            .{focus_right, top, right - focus_right, focus.height},
+            .{viewport.x, focus_bottom, viewport.width, bottom - focus_bottom}],
+        .paragraph = .{x + 16.0, y + 60.0, width - 32.0, height - 128.0},
+        .progress = .{x + 16.0, y + 8.0, width - 80.0, 44.0},
+        .close = .{x + width - 60.0, y + 8.0, 44.0, 44.0},
+        .previous = .{x + 16.0, controls, (width - 44.0) / 2.0, 44.0},
+        .next = .{x + (width + 12.0) / 2.0, controls, (width - 44.0) / 2.0, 44.0},
+        .font = text.size}
+}

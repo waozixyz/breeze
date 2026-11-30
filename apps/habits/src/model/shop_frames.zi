@@ -367,7 +367,7 @@ WriteShop :: (observed: HabitsShopFrame) {
     shop.icon = observed.icon
     shop.icon_open = observed.icon_open
     if observed.clipboard_write {
-        unused Clipboard.SystemClipboardSet(observed.clipboard_text)
+        WriteClipboard(observed.clipboard_text)
     }
     action := observed.action
     if borrow != shop.borrow_limit {
