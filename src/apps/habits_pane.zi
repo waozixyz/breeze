@@ -1,0 +1,133 @@
+// Compose the Habits child within Breeze's content area. The shell owns
+// navigation and input sampling while the child owns habit pages and dialogs.
+Protocol :: #import "kryon/app_protocol";
+Input :: #import "kryon/key_input";
+Keys :: #import "kryon/tree_input";
+TextField :: #import "kryon/text_field";
+TextArea :: #import "kryon/text_area";
+#import "kryon/geometry"
+#import "kryon/tree"
+#import "kryon/widget_kind"
+#import "kryon/widget_host"
+#import "kryon/text_input_platform"
+Clock :: #import, file "../platform/host_clock.zi";
+#import, file "../app/app_types.zi";
+#import, file "../app/route_types.zi";
+#import, file "../app/app_nav_state.zi";
+#import, file "../app/app_toast.zi";
+#import, file "../app/text_buffers.zi";
+#import "habits_pane_ui";
+#import, file "../app/locale.zi";
+#import, file "../app/metrics.zi";
+#import, file "../core/types.zi";
+#import, file "../platform/text_input_host.zi";
+#import, file "../screens/diary_screen.zi";
+#import, file "asset_paths.zi";
+#import, file "module_host.zi";
+#import, file "module_types.zi";
+Bridge :: #import, file "habits_portable_host.zi";
+Icons :: #import, file "habit_icon_choice.zi";
+Storage :: #import, file "../storage/habit_model.zi";
+#import, file "../app/app_persistence.zi";
+
+c :: #system_library "c";
+app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c;
+
+using WidgetKind;
+using AppNavRoute;
+
+#scope_file
+leave_route: s32 = APP_NAV_ROUTE_NONE;
+
+HabitsAssetAllowed :: (path: string) -> bool {
+    return path.count == 0 || PackageResourceValid(path, MODULE_HABITS)
+}
+
+RunFrame :: (app: *InnerBreeze, bounds: Rectangle) -> bool {
+    session := app.ui.session
+    scope := TreeSubmitCurrent(session, cast(u64)0x696e626568616269, WidgetKindGroup, bounds)
+    if scope < 0 || !TreePushScope(session, scope) {
+        return false
+    }
+    TreeSetChildClip(session, scope, bounds)
+    defer { unused TreePopScope(session) }
+
+    field: TextField.Input
+    area: TextArea.Input
+    typed: [512]u8
+    if HabitsAppKeyboard() {
+        text := Input.TypedTextTake(session, typed[:])
+        key := Keys.KeyboardTake(session)
+        modifiers := Keys.KeyboardModifiers(session)
+        field = Input.TextFieldInputFor(key, modifiers, text)
+        area = Input.TextAreaInputFor(key, modifiers, text)
+        if field.paste || area.paste {
+            clipboard := TextInputClipboardText()
+            field.paste_text = clipboard
+            area.paste_text = clipboard
+        }
+    }
+    area.now_seconds = Clock.HostSeconds()
+    WidgetHostBegin(session, HabitsAssetAllowed)
+    defer { WidgetHostEnd() }
+    ready := HabitsAppFrame(session, bounds, app.dark_mode != 0, MetricsScale(), AppFontSize(), field, area)
+    if ready && HabitsAppKeyboard() {
+        TextInputNoteFocused(session)
+    }
+    return ready
+}
+
+#scope_export
+
+HabitsPaneRequestLeave :: (app: *InnerBreeze, route: s32) -> bool {
+    if app.breathing.screen != ScreenHabits || route == APP_NAV_ROUTE_HABITS {
+        return false
+    }
+    if HabitsAppAction(Protocol.APP_COMMAND, "leave") != "pending" {
+        return false
+    }
+    leave_route = route
+    return true
+}
+
+HabitsPaneBack :: () -> bool {
+    return HabitsAppAction(Protocol.APP_BACK) == "handled"
+}
+
+HabitsPaneDraw :: (app: *InnerBreeze) {
+    session := app.ui.session
+    bounds := RectangleIntersection(TreeCurrentParentBounds(session), Rectangle.{0.0, 0.0,
+        cast(float32)app.ui.view_width, cast(float32)(app.ui.view_height - app_content_bottom_reserved(app))})
+    if bounds.width <= 0.0 || bounds.height <= 0.0 {
+        return
+    }
+    app_flush_habits_after_frame(app)
+    if Icons.HabitIconChoicePoll(*app.habits) {
+        Storage.habits_save(*app.habits)
+        unused app_auto_sync(app)
+    }
+    unused Icons.HabitIconChoiceStart(*app.habits)
+    ready := RunFrame(app, bounds)
+    day := Bridge.HabitsServiceFinish()
+    if !ready {
+        HabitsUnavailable(session, bounds, FrameTextHold(*app.ui.frame_text, LocaleText("habits_app_unavailable")))
+        return
+    }
+    if day > 0 && !app_diary_open_day(app, day) {
+        AppToast(LocaleText("diary_read_error"))
+    }
+    leave: bool
+    decided: bool
+    {
+        reply := HabitsAppReply()
+        leave = reply == "leave"
+        decided = leave || reply == "stay"
+    }
+    if decided {
+        route := leave_route
+        leave_route = APP_NAV_ROUTE_NONE
+        if leave && route != APP_NAV_ROUTE_NONE {
+            app_apply_nav_route(app, route)
+        }
+    }
+}

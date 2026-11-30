@@ -1,0 +1,182 @@
+// The Habits bundle owns its state and UI. This adapter grants only data
+// services over Breeze's records and the generic Kryon frame capabilities.
+Records :: #import "habits/habits_records";
+Endpoints :: #import "habits/habits_endpoints";
+Services :: #import, file "habits_service_dispatch.zi";
+ServiceData :: #import, file "habits_service_host.zi";
+Storage :: #import, file "habits_storage_provider.zi";
+Locale :: #import, file "../app/locale.zi";
+Outbox :: #import, file "../storage/sync_outbox.zi";
+SyncState :: #import, file "../storage/sync_state.zi";
+Legacy :: #import, file "../storage/storage_habits.zi";
+#import "std/bundle_host"
+#import "std/byte_text_linux"
+#import "std/vec"
+#import "kryon/app_context_host"
+#import "kryon/hosted_values"
+#import "kryon/bundle_time"
+#import "kryon/widget_host"
+#import "plot/band_chart_host"
+#import, file "../platform/host_clock.zi";
+#import, file "../platform/text_input_host.zi";
+#import, file "../app/app_types.zi";
+
+using HostValueKind;
+
+#scope_file
+
+bridge_native :: #system_library "c";
+RequestSync :: (app: *InnerBreeze) -> s32 #foreign bridge_native "app_auto_sync";
+SyncLoading :: () -> s32 #foreign bridge_native "app_sync_loading";
+
+app: *InnerBreeze;
+links: ServiceData.HabitsLinkProvider;
+storage: Storage.HabitsStorageContext;
+ServiceResponse :: struct {
+    body: Vec(u8)
+}
+responses: Vec(ServiceResponse);
+refresh_habits: bool;
+
+CommitRecords :: (context: *void, change: Records.HabitsCommit, output: *string) -> Records.HabitsStatus {
+    status := Storage.HabitsStorageCommit(context, change, output)
+    if status == .Ok && (change.records.habits.count > 0 || change.records.days.count > 0 ||
+    change.records.entries.count > 0) {
+        refresh_habits = true
+    }
+    return status
+}
+
+EndpointSet :: () -> Records.HabitsHost {
+    records := Storage.HabitsStorageStore(*storage)
+    records.commit = CommitRecords
+    return .{.context = cast(*void)(*links),
+        .records = records,
+        .links = .{.context = cast(*void)(*links), .read = ServiceData.HabitsReadLinks,
+            .edit = ServiceData.HabitsEditLink, .open = ServiceData.HabitsOpenLink},
+        .account = ServiceData.HabitsReadAccount, .entity = ServiceData.HabitsPublishEntity,
+        .sync = Sync}
+}
+
+Sync :: (context: *void, operation: s32, output: *Records.HabitsSyncState) -> Records.HabitsStatus {
+    unused context
+    output.* = .{}
+    if app == null || SyncState.storage_sync_enabled() == 0 {
+        return .Unavailable
+    }
+    if operation != Records.HABITS_SYNC_REQUEST && operation != Records.HABITS_SYNC_STATUS {
+        return .Invalid
+    }
+    revision: string
+    status := Storage.HabitsStorageCurrentRevision(*storage, *revision)
+    if status != .Ok {
+        return status
+    }
+    if operation == Records.HABITS_SYNC_REQUEST && RequestSync(app) == 0 {
+        return .Failed
+    }
+    output.* = .{.pending = operation == Records.HABITS_SYNC_REQUEST ||
+        SyncLoading() != 0 || Outbox.storage_has_pending_sync_outbox() != 0, .revision = revision}
+    return .Ok
+}
+
+TextResult :: (text: string) -> HostValue {
+    return .{.kind = cast(s32)HostString, .type_name = HostTextData("string"),
+        .data = HostTextData(text), .length = cast(usize)text.count}
+}
+
+#scope_export
+
+HabitsServiceSetApp :: (current: *InnerBreeze) {
+    app = current
+}
+
+HabitsServiceFinish :: () -> s32 {
+    for index: cast(s64)0..responses.count - 1 {
+        VecFree(responses[index].body)
+    }
+    VecFree(responses)
+    if refresh_habits && app != null {
+        // Lumi and the completion tracker still read this native cache.
+        unused Legacy.storage_habits_load(cast(*void)(*app.habits))
+    }
+    refresh_habits = false
+    return ServiceData.HabitsTakeDiaryDay(*links)
+}
+
+HabitsServiceAllowed :: (context: *void, name: string) -> bool {
+    unused context
+    return name == "AppLocaleHost" || name == "AppNowHost" || name == "ClipboardCopyHost" ||
+        name == "AppLocalOffsetHost" || Endpoints.HabitsEndpointName(name)
+}
+
+HabitsServiceCall :: (context: *void, module: *u8, function: *u8,
+    arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
+    unused context
+    unused module
+    name := TextFromCString(function)
+    if name == "AppLocaleHost" && count == 1 {
+        result.* = TextResult(ifx AppArgumentText(arguments[0]) == "language" then Locale.LocaleActiveCode() else "")
+        return 1
+    }
+    if name == "AppNowHost" && count == 0 {
+        result.* = .{.kind = cast(s32)HostReal, .type_name = HostTextData("float64"),
+            .real = cast(float64)BundleUnixMilliseconds() / 1000.0}
+        return 1
+    }
+    if name == "AppLocalOffsetHost" && count == 0 {
+        result.* = HostScalar("s32", cast(s64)BundleLocalOffset())
+        return 1
+    }
+    if name == "ClipboardCopyHost" && count == 2 &&
+        HostScalarValid(arguments[0], "string", cast(s32)HostString) &&
+        HostScalarValid(arguments[1], "s32", cast(s32)HostInteger) {
+        copied := arguments[1].integer == 0 && TextInputWriteClipboard(AppArgumentText(arguments[0]))
+        result.* = HostScalar("bool", ifx copied then 1 else 0)
+        return 1
+    }
+    if name != "AppServiceHost" || count != 2 ||
+        !HostScalarValid(arguments[0], "string", cast(s32)HostString) ||
+        !HostScalarValid(arguments[1], "string", cast(s32)HostString) {
+        return 0
+    }
+    if !VecResize(responses, responses.count + 1) {
+        return 0
+    }
+    output := *responses[responses.count - 1]
+    if !Services.HabitsServe(EndpointSet(), AppArgumentText(arguments[0]), AppArgumentText(arguments[1]), *output.body) ||
+        output.body.count == 0 { return 0 }
+    result.* = TextResult(TextView(VecSlice(output.body, 0, output.body.count)))
+    return 1
+}
+
+HabitsWidgetCall :: (context: *void, module: *u8, function: *u8,
+    arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
+    owner := TextFromCString(module)
+    name := TextFromCString(function)
+    if BandChartHostSupports(owner, name) && app != null {
+        return BandChartHostCall(app.ui.session, module, function, arguments, count, result)
+    }
+    return WidgetHostCall(context, module, function, arguments, count, result)
+}
+
+HabitsClockProvides :: (module: string, name: string) -> bool {
+    return (module == "std_guest_clock" || module == "guest_clock") &&
+        (name == "WallMillisecondsHost" || name == "MonotonicNanosecondsHost")
+}
+
+HabitsClockCall :: (context: *void, module: *u8, function: *u8,
+    arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
+    unused context
+    unused arguments
+    name := TextFromCString(function)
+    if count != 0 || !HabitsClockProvides(TextFromCString(module), name) {
+        return 0
+    }
+    value := cast(s64)(HostSeconds() * 1000000000.0)
+    if name == "WallMillisecondsHost" {
+        value = BundleUnixMilliseconds()
+    }
+    result.* = HostScalar("s64", value)
+    return 1
+}

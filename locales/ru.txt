@@ -1,3 +1,7 @@
+[results_habits_unavailable]
+Не удалось проверить связанные привычки. Сеанс сохранён.
+---
+
 [results_write_failed]
 Не удалось сохранить изменения. Повторите попытку.
 ---
@@ -514,9 +518,6 @@ OK
 [double_tap_to_breathe_hint]
 Коснитесь экрана дважды, чтобы вдохнуть
 ---
-[no_sessions]
-Нет сессий
----
 [cue_volume_label]
 Громкость сигналов
 ---
@@ -808,15 +809,6 @@ OK
 [sync_clear_remote_data_cancelled]
 Очистка удалённых данных отменена
 ---
-[habit_new_title]
-Новая привычка
----
-[habit_focus_week]
-Неделя
----
-[habit_focus_calendar]
-Календарь
----
 [habit_month_1]
 Январь %d
 ---
@@ -853,41 +845,14 @@ OK
 [habit_month_12]
 Декабрь %d
 ---
-[habit_statistics_title]
-Статистика
----
-[habit_edit_title]
-Изменить привычку
----
 [habit_name_label]
 Название
 ---
 [habit_description_label]
 Описание (необязательно)
 ---
-[habit_delete_title]
-Удалить привычку?
----
-[habit_delete_message]
-Удалить эту привычку? Это действие нельзя отменить.
----
-[habit_delete_button]
-Удалить привычку
----
-[habits_inactive_section]
-Неактивные привычки (%d)
----
-[habits_deactivated_hint]
-Перетащите привычку сюда, чтобы отключить её, или вверх в список привычек, чтобы снова включить её.
----
-[habit_load_more_button]
-Загрузить еще
----
 [habit_empty_title]
 Привычки не созданы
----
-[habit_create_button]
-Создать привычку
 ---
 [habit_stats_no_rounds_week]
 За последнюю неделю раундов нет
@@ -900,33 +865,6 @@ OK
 ---
 [habit_stats_last_30_days]
 Последние 30 дней
----
-[habit_stats_wim_hof_hold_rounds]
-Раунды задержки дыхания Вима Хофа
----
-[habit_stats_weekday_pattern]
-Шаблон по дням недели
----
-[habit_stats_practice_time]
-Время практики
----
-[habit_stats_mood_title]
-Настроение после практики
----
-[habit_stats_mood_average]
-Среднее настроение
----
-[habit_stats_mood_checkins]
-Отметки
----
-[habit_stats_best_hold]
-Лучшая задержка
----
-[habit_stats_total_hold]
-Общая задержка
----
-[habit_stats_best_streak]
-Лучшая серия
 ---
 
 [theme_picker_title]
@@ -1007,18 +945,6 @@ OK
 [practice_guide_manual_config]
 Хочешь узнать, как устроена практика? «Как делать» объяснит всё шаг за шагом, а «Настроить» поможет подстроить её под себя.
 ---
-[habits_done_count_label]
-%d / %d привычек выполнено
----
-[habit_new_button]
-+ Новая привычка
----
-[habit_mixed_practice_label]
-Смешанная практика
----
-[habit_default_name_format]
-Привычка %d
----
 [habit_default_meditation_name]
 Медитация
 ---
@@ -1036,9 +962,6 @@ OK
 ---
 [habits_guide_overview_grid]
 Каждый кружок — это день. Нажми на него, чтобы отметить день, посчитать, ответить на вопросы или начать и закончить отрезок. Нажми на привычку, чтобы узнать больше, или перетащи её, чтобы изменить порядок или убрать в неактивные.
----
-[habits_today]
-Сегодня
 ---
 [habits_guide_meditation_views]
 Здесь открывается история привычки — по неделям или в календаре, чтобы оглянуться назад и заполнить любой день.
@@ -1099,12 +1022,6 @@ OK
 ---
 [meditation_music_downloading]
 Загрузка аудио...
----
-[statistics_now_label]
-Сейчас
----
-[statistics_day_offset_label]
-%d д
 ---
 [habit_session_total_count]
 Всего %d
@@ -1216,9 +1133,6 @@ Wim Hof - старт через %d с
 ---
 [session_round_label]
 РАУНД %d
----
-[round_number_label]
-Раунд %d
 ---
 [notification_starting_seconds]
 Старт: %dс
@@ -1835,29 +1749,8 @@ Health Connect открыт
 [habit_color_label]
 Цвет
 ---
-[habit_icon_label]
-Значок
----
-[habit_details_title]
-Подробности
----
-[habit_tracking_title]
-Учёт
----
-[habit_tracking_hint]
-Связанные практики и счётчики
----
 [habit_every_day]
 Каждый день
----
-[habit_name_required]
-Введите название привычки.
----
-[habit_name_duplicate]
-Это название уже используется.
----
-[habit_schedule_custom]
-Особый
 ---
 [habit_counter_mode]
 Режим счётчика
@@ -1867,18 +1760,6 @@ Health Connect открыт
 ---
 [habit_link_practices]
 Связать с
----
-[habit_questions_label]
-Спрашивать при выполнении
----
-[habit_question_placeholder]
-Вопрос, например: Когда я начал есть?
----
-[habit_question_add]
-Добавить вопрос
----
-[habit_answer_as]
-Ответ в виде
 ---
 [habit_answer_text]
 Текст
@@ -1897,24 +1778,6 @@ Health Connect открыт
 ---
 [habit_answer_no]
 Нет
----
-[habit_stats_answers_title]
-Ответы за 30 дней
----
-[habit_stats_average]
-Среднее
----
-[habit_stats_total]
-Всего
----
-[habit_stats_time_range]
-Самое раннее - позднее
----
-[habit_stats_answered]
-Отвечено
----
-[habit_goal_label]
-Хорошо, когда
 ---
 [habit_goal_any]
 Любое
@@ -1937,35 +1800,8 @@ Health Connect открыт
 [habit_goal_and]
 и
 ---
-[habit_span_mode]
-Измерять от начала до конца
----
-[habit_span_start]
-Начало
----
-[habit_span_end]
-Конец
----
-[habit_span_running]
-идёт
----
-[habit_span_end_now]
-Закончить сейчас
----
-[habit_entry_add]
-Добавить запись
----
 [habit_day_entries]
 Записи
----
-[habit_stats_spans_title]
-Отрезки за 30 дней
----
-[habit_stats_longest]
-Самый долгий
----
-[habit_stats_on_target]
-В цели
 ---
 [habit_goal_above_average]
 Выше моего среднего
@@ -1987,15 +1823,6 @@ Health Connect открыт
 ---
 [habit_span_goal_shorter]
 Короче моего среднего
----
-[habit_stats_point_on_target]
-в цели: %s
----
-[habit_stats_point_off_target]
-вне цели: %s
----
-[habit_changes_title]
-Изменения
 ---
 [habit_change_created]
 Создана
@@ -2060,126 +1887,12 @@ Health Connect открыт
 [habit_tracking_span]
 От начала до конца
 ---
-[habit_unit_hours]
-ч
----
-[habit_unit_minutes]
-мин
----
-[habit_stats_started]
-Начало в среднем
----
-[habit_stats_ended]
-Конец в среднем
----
-[habit_link_practices_hint]
-Выберите, что отмечает эту привычку: завершённая практика или день, когда вы пишете в Дневник.
----
 
 [habit_link_diary]
 Запись в Дневнике
 ---
-[habit_routine_title]
-Расписание и напоминание
----
-[habit_every_week]
-Каждую неделю
----
-[habit_every_month]
-Каждый месяц
----
-[habit_every_year]
-Каждый год
----
 [habit_every_n_days]
 Каждые %d дн.
----
-[habit_every_n_weeks]
-Каждые %d нед.
----
-[habit_every_n_months]
-Каждые %d мес.
----
-[habit_every_n_years]
-Каждые %d г.
----
-[habit_month_name_1]
-Январь
----
-[habit_month_name_2]
-Февраль
----
-[habit_month_name_3]
-Март
----
-[habit_month_name_4]
-Апрель
----
-[habit_month_name_5]
-Май
----
-[habit_month_name_6]
-Июнь
----
-[habit_month_name_7]
-Июль
----
-[habit_month_name_8]
-Август
----
-[habit_month_name_9]
-Сентябрь
----
-[habit_month_name_10]
-Октябрь
----
-[habit_month_name_11]
-Ноябрь
----
-[habit_month_name_12]
-Декабрь
----
-[habit_repeat_formula]
-Формула
----
-[habit_repeat_none]
-Без фиксированных дней
----
-[habit_month_by_day]
-По числам
----
-[habit_month_by_weekday]
-По дню недели
----
-[habit_month_last_day]
-Последний день месяца
----
-[habit_week_of_month_label]
-Неделя месяца
----
-[habit_week_first]
-Первая
----
-[habit_week_second]
-Вторая
----
-[habit_week_third]
-Третья
----
-[habit_week_fourth]
-Четвёртая
----
-[habit_week_fifth]
-Пятая
----
-[habit_week_last]
-Последняя
----
-[habit_formula_hint]
-Привычка запланирована на дни, когда формула истинна. Используйте days, weeks, months, years (с момента настройки расписания), weekday (пн 1 — вс 7), day, month, year, yearday, daysleft (осталось в месяце) и nth (какой по счёту этот день недели в месяце), с + - * / %, = != < > <= >=, and, or, not. Пример: days % 3 = 0
----
-[habit_formula_invalid]
-Эту формулу не удаётся прочитать.
 ---
 [tab_elist]
 Списки
@@ -5792,17 +5505,6 @@ Google Play принял оплату, но Dew пока не удалось з�
 декабрь
 ---
 
-[habit_unsaved_title]
-Несохранённые изменения
----
-
-[habit_unsaved_message]
-Сохранить изменения этой привычки перед выходом?
----
-
-[habit_keep_editing]
-Продолжить редактирование
----
 
 [guide_narration_label]
 Голос подсказок
@@ -7257,10 +6959,6 @@ Inner Breeze обновлён до версии %s.
 Расслабление с голосовым сопровождением и визуализацией парения.
 ---
 
-[habit_difficulty_label]
-Сложность
----
-
 [habit_difficulty_easy]
 Лёгкая
 ---
@@ -7277,97 +6975,16 @@ Inner Breeze обновлён до версии %s.
 Очень трудная
 ---
 
-[habit_difficulty_earns_easy]
-Приносит ½ монеты за каждый день, когда ты её выполняешь.
----
-
-[habit_difficulty_earns_medium]
-Приносит 1 монету за каждый день, когда ты её выполняешь.
----
-
-[habit_difficulty_earns_hard]
-Приносит 2 монеты за каждый день, когда ты её выполняешь.
----
-
-[habit_difficulty_earns_very_hard]
-Приносит 3 монеты за каждый день, когда ты её выполняешь.
----
-
 [habit_change_difficulty]
 Сложность: %s » %s
----
-
-[habits_shop_button]
-Магазин
----
-
-[habit_shop_title]
-Магазин
----
-
-[habit_shop_subtitle]
-Порадуй себя монетами, которые приносят твои привычки
----
-
-[habit_shop_balance_label]
-можно потратить
----
-
-[habit_shop_daily_title]
-Ежедневная награда
----
-
-[habit_shop_daily_claim]
-Забрать +%s
----
-
-[habit_shop_daily_claimed]
-Сегодня уже забрано. Возвращайтесь завтра.
----
-
-[habit_shop_borrow_label]
-Занимать до
 ---
 
 [habit_shop_rewards_title]
 Твои награды
 ---
 
-[habit_shop_empty]
-Наград пока нет. Добавь то, что тебе нравится, и назначь цену.
----
 
-[habit_shop_add_title]
-Добавить награду
----
 
-[habit_shop_edit_title]
-Изменить награду
----
-
-[habit_shop_name_placeholder]
-То, что тебе нравится
----
-
-[habit_shop_price_label]
-Цена
----
-
-[habit_shop_add_button]
-Добавить
----
-
-[habit_shop_buy_button]
-Купить
----
-
-[habit_shop_buy_title]
-Купить эту награду?
----
-
-[habit_shop_buy_left]
-Останется монет: %s
----
 
 [habits_guide_coins]
 Каждая выполненная привычка приносит тебе монеты, а более трудные приносят больше. Нажми на магазин и потрать их на награды, которые выберешь сам!
@@ -7609,18 +7226,6 @@ Inner Breeze обновлён до версии %s.
 
 [launcher_edit_apps]
 Изменить приложения
----
-
-[habit_custom_coins]
-Свои монеты
----
-
-[habit_coins_per_occurrence]
-Монеты за каждый раз
----
-
-[habit_coins_signed_hint]
-Отрицательные значения вычитают монеты; 0 не даёт монет.
 ---
 
 [habit_change_coins]
@@ -8030,53 +7635,6 @@ Inner Breeze обновлён до версии %s.
 Имя пользователя
 ---
 
-[reward_icon_soda]
-Газировка
----
-
-[reward_icon_coffee]
-Кофе / кофеин
----
-
-[reward_icon_bubble_tea]
-Чай с шариками
----
-
-[reward_icon_chocolate]
-Плитка шоколада
----
-
-[reward_icon_candle]
-Свеча для спа
----
-
-[habit_shop_stats_title]
-Статистика покупок
----
-
-[habit_shop_stats_empty]
-Купите награду, чтобы начать историю покупок.
----
-
-[habit_shop_stats_purchases]
-Покупки
----
-
-[habit_shop_stats_spent]
-Потрачено монет
----
-
-[habit_shop_stats_week]
-Последние 7 дней
----
-
-[habit_shop_stats_month]
-Последние 30 дней
----
-
-[habit_shop_stats_last]
-Последняя покупка: %s
----
 
 [astral_choose_lesson]
 Выбрать урок
@@ -8086,9 +7644,6 @@ Inner Breeze обновлён до версии %s.
 Не удалось загрузить эту практику. Скачайте её заново и повторите попытку.
 ---
 
-[reward_icon_energy_drink]
-Энергетический напиток
----
 
 [media_compression_title]
 Хранилище изображений
@@ -8202,12 +7757,6 @@ AVIF сохранён. Очистка на сервере продолжится
 ---
 [restore_last_good_failed]
 Не удалось восстановить исправную копию. Ваши текущие файлы сохранены.
----
-[habit_stats_all_habits]
-Все привычки
----
-[habit_stats_daily_completions]
-Выполнения по дням
 ---
 [profile_completed_habits]
 Выполненные привычки
@@ -8381,10 +7930,6 @@ AVIF сохранён. Очистка на сервере продолжится
 Программа включает не более 30 упражнений с учётом повторов.
 ---
 
-[habit_stats_metric_trends]
-Измерения за последние 30 дней
----
-
 [tai_chi_course_intro]
 Попробуйте первые три урока бесплатно. Откройте остальные, когда будете готовы.
 
@@ -8425,3 +7970,6 @@ AVIF сохранён. Очистка на сервере продолжится
 [crash_report_failed]
 Не удалось сохранить отчёт об ошибке.
 ---
+
+[habits_app_unavailable]
+Не удалось открыть «Привычки».

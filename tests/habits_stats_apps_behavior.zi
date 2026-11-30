@@ -1,222 +1,25 @@
-// A habit's statistics are Habits' own: the bundled package draws them from
-// the figures the host counted, reads each chart, hold and change through
-// the host, and draws its answer charts with plot's band chart, which the
-// host answers.
-#import "session"
-#import "geometry"
+// The packaged app counts saved days, draws answer charts and toggles trends.
+#import, file "habits_list_apps_behavior.zi";
+Records :: #import "habits/habits_records";
+Layout :: #import "kryon/layout";
+#import "kryon/session"
+#import "kryon/geometry"
+#import "kryon/paint_queue"
 #import "kryon/tree"
-#import "tree_input"
-#import "widget_kind"
-#import "kryon/Frame"
-#import "paint_queue"
-#import "bundle_host"
-#import "byte_text_linux"
-#import "hosted_values"
-#import "widget_host"
-#import "drawing_props"
-#import "plot/band_chart_host"
-#import, file "../src/apps/module_host.zi";
-#import, file "../apps/habits/src/host/habits_types.zi";
-#import, file "../apps/habits/src/host/habits_ui_types.zi";
-#import, file "../src/apps/app_codec.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../src/app/app_types.zi";
+#import "kryon/drawing_props"
+#import "kryon/widget_kind"
+#import "kryon/bundle_time"
+Dates :: #import "std/date_parse";
+HabitTypes :: #import "habits/habit_model_types";
+Changes :: #import "habits/habit_changes";
 
-using HostValueKind;
 using PaintKind;
 using WidgetKind;
 
-stats_test_frame: HabitsStatsFrame;
-stats_test_codec: WidgetHabitsStatsFrameCodec;
-stats_test_chart_codec: WidgetHabitsStatsChartCodec;
-stats_test_point_codec: WidgetHabitsStatsPointCodec;
-stats_test_recent_codec: WidgetHabitsStatsRecentCodec;
-stats_test_hold_codec: WidgetHabitsStatsHoldCodec;
-stats_test_change_codec: WidgetHabitsStatsChangeCodec;
-stats_test_reads: s32;
-stats_test_written: s32;
-stats_test_charts: s32;
-stats_test_points: s32;
-stats_test_trends: s32;
-stats_test_holds: s32;
-stats_test_changes: s32;
-stats_test_band_charts: s32;
-stats_test_refused: bool;
-stats_test_trend_shown: [2]bool;
-
-// A distinct saved colour per trend row, so the combined graph's paints
-// are checkable: -1 is the collection, -2 the first habit and so on.
-StatsTestChartColor :: (chart: s32) -> Color {
-    return Color.{.r = cast(u8)(60 - chart * 40), .g = 190, .b = 120, .a = 255}
-}
-
-StatsTestAssets :: (path: string) -> bool {
-    return path.count == 0
-}
-
-StatsTestCall :: (context: *void, module: *u8, function: *u8,
-    arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if BandChartHostSupports(TextFromCString(module), TextFromCString(function)) {
-        answered := BandChartHostCall(stats_test_frame.session, module, function, arguments,
-            count, result)
-        if answered == 1 {
-            stats_test_band_charts += 1
-        } else {
-            stats_test_refused = true
-        }
-        return answered
-    }
-    if !HabitsHostOrigin(TextFromCString(module), "habit_stats_view") {
-        return WidgetHostCall(context, module, function, arguments, count, result)
-    }
-    name := TextFromCString(function)
-    if name == "ReadHabitsStatsHost" && count == 0 {
-        stats_test_reads += 1
-        result.* = WidgetEncodeHabitsStatsFrame(stats_test_frame, *stats_test_codec)
-        return 1
-    }
-    if name == "WriteHabitsStatsHost" && count == 1 && WidgetValidHabitsStatsFrame(arguments[0]) {
-        stats_test_written += 1
-        observed := WidgetDecodeHabitsStatsFrame(arguments[0], *stats_test_codec)
-        stats_test_frame.scroll = observed.scroll
-        stats_test_frame.hold_days = observed.hold_days
-        stats_test_frame.action = observed.action
-        if observed.action >= HABITS_STATS_TOGGLE_TREND &&
-        observed.action < HABITS_STATS_TOGGLE_TREND + stats_test_frame.trend_count {
-            index := observed.action - HABITS_STATS_TOGGLE_TREND
-            stats_test_trend_shown[index] = !stats_test_trend_shown[index]
-        }
-        return 1
-    }
-    if name == "ReadHabitsStatsChartHost" && count == 1 {
-        chart := cast(s32)arguments[0].integer
-        if chart < 0 {
-            stats_test_trends += 1
-            empty := stats_test_frame.overview && stats_test_frame.habit_count == 0
-            value := HabitsStatsChart.{.title = "Daily completions", .shown = true,
-                .point_count = 30, .highest = ifx empty then 0 else 2,
-                .sum = ifx empty then 0 else 15, .answered = ifx empty then 0 else 30,
-                .color = StatsTestChartColor(chart)}
-            if chart <= -2 {
-                value.shown = stats_test_trend_shown[-2 - chart]
-                value.answer_type = HABIT_ANSWER_NUMBER
-                value.highest = ifx stats_test_frame.habit_count == 1 then 0 else 290
-                if chart == -3 {
-                    value.lowest = 200
-                    value.highest = 3100
-                }
-            }
-            result.* = WidgetEncodeHabitsStatsChart(value, *stats_test_chart_codec)
-            return 1
-        }
-        if chart < 0 || chart > stats_test_frame.question_count { return 0 }
-        stats_test_charts += 1
-        value := HabitsStatsChart.{.title = "Plates", .answer_type = HABIT_ANSWER_NUMBER,
-            .shown = true, .point_count = 3, .lowest = 1, .highest = 3, .sum = 6,
-            .average = 200, .days = 3, .answered = 3, .judged = 3, .good = 2}
-        result.* = WidgetEncodeHabitsStatsChart(value, *stats_test_chart_codec)
-        return 1
-    }
-    if name == "ReadHabitsStatsPointHost" && count == 2 {
-        chart := cast(s32)arguments[0].integer
-        index := cast(s32)arguments[1].integer
-        if chart < 0 && index >= 0 && index < 30 {
-            stats_test_points += 1
-            empty := stats_test_frame.overview && stats_test_frame.habit_count == 0
-            value: s32 = ifx empty then 0 else index % 2
-            if chart <= -2 {
-                value = 0
-                if stats_test_frame.habit_count > 1 {
-                    value = ifx chart == -2 then index * 10 else 200 + index * 100
-                }
-            }
-            result.* = WidgetEncodeHabitsStatsPoint(HabitsStatsPoint.{
-                    .slot = index, .value = value, .good = 1,
-                    .label = "20261020 · 1"}, *stats_test_point_codec)
-            return 1
-        }
-        if index < 0 || index >= 3 { return 0 }
-        stats_test_points += 1
-        point := HabitsStatsPoint.{.slot = 20 + index * 3, .value = index + 1,
-            .good = ifx index == 0 then 0 else 1, .label = "2026-10-20 · 2"}
-        result.* = WidgetEncodeHabitsStatsPoint(point, *stats_test_point_codec)
-        return 1
-    }
-    if name == "ReadHabitsStatsRecentHost" && count == 2 {
-        result.* = WidgetEncodeHabitsStatsRecent(HabitsStatsRecent.{}, *stats_test_recent_codec)
-        return 1
-    }
-    if name == "ReadHabitsStatsHoldHost" && count == 1 {
-        index := cast(s32)arguments[0].integer
-        if index < 0 || index >= stats_test_frame.hold_count { return 0 }
-        stats_test_holds += 1
-        hold := HabitsStatsHold.{.days_ago = index, .time = 8 * 3600, .round = 0,
-            .seconds = 60 + index * 5}
-        result.* = WidgetEncodeHabitsStatsHold(hold, *stats_test_hold_codec)
-        return 1
-    }
-    if name == "ReadHabitsStatsChangeHost" && count == 1 {
-        index := cast(s32)arguments[0].integer
-        if index < 0 || index >= stats_test_frame.change_count { return 0 }
-        stats_test_changes += 1
-        change := HabitsStatsChange.{.when = "2026-10-17 12:00", .line = "Created"}
-        result.* = WidgetEncodeHabitsStatsChange(change, *stats_test_change_codec)
-        return 1
-    }
-    if name == "HabitsLocaleHost" && count == 1 {
-        text := "%d"
-        result.* = HostValue.{.kind = cast(s32)HostString, .type_name = HostTextData("string"),
-            .data = HostTextData(text), .length = cast(usize)text.count}
-        return 1
-    }
-    return 0
-}
-
-// Draws a habit's statistics, tall enough to show every section; returns 0
-// when the package drew them through the host.
-CheckHabitStats :: () -> s32 {
-    session := SessionOpen()
-    bounds := Rectangle.{0.0, 0.0, 400.0, 2400.0}
-    BeginFrame(session, cast(u64)1, bounds)
-    stats_test_frame = HabitsStatsFrame.{.session = session, .scale = 1.0,
-        .view_width = 400, .view_height = 2400, .font = 16, .small_font = 14,
-        .text_color = Color.{.r = 230, .g = 230, .b = 240, .a = 255},
-        .canvas_color = Color.{.r = 20, .g = 20, .b = 30, .a = 255},
-        .card_fill = Color.{.r = 30, .g = 30, .b = 40, .a = 255},
-        .name = "Meditation", .color = Color.{.r = 120, .g = 190, .b = 230, .a = 255},
-        .current_streak = 4, .best_streak = 9, .last_30_done = 20, .last_30_due = 30, .sunday = 3,
-        .monday = 5, .linked = true, .best_time = "20m", .total_time = "4h",
-        .mood_total = 7, .mood_average = 3.85, .mood_3 = 2, .mood_4 = 3, .mood_5 = 2,
-        .hold_count = 4, .hold_days = 7, .span_start_average = -1,
-        .span_end_average = -1, .question_count = 1, .change_count = 2}
-    WidgetHostBegin(session, StatsTestAssets)
-    AppsUiBegin(StatsTestCall, null)
-    drawn := HabitsRun(HabitsMessage.{.action = HABITS_STATS_VIEW}).succeeded
-    AppsUiEnd()
-    WidgetHostEnd()
-    painted := PendingPaintCount(session)
-    unused EndFrame(session)
-    unused SessionClose(session)
-    if !drawn { return 1 }
-    if stats_test_reads != 1 || stats_test_written != 1 { return 2 }
-    if painted == 0 { return 3 }
-    if stats_test_frame.action != HABITS_STATS_NONE || stats_test_frame.hold_days != 7 { return 4 }
-    // The question's chart and its points, each hold and each change.
-    if stats_test_charts == 0 || stats_test_points < 33 || stats_test_trends == 0 { return 5 }
-    if stats_test_holds < 4 || stats_test_changes < 2 { return 6 }
-    // The answer chart came from plot, through the host.
-    if stats_test_band_charts != 1 || stats_test_refused { return 7 }
-    overview := CheckHabitStatsOverview(2)
-    if overview != 0 { return 10 + overview }
-    single := CheckHabitStatsOverview(1)
-    if single != 0 { return 30 + single }
-    empty := CheckHabitStatsOverview(0)
-    if empty != 0 { return 20 + empty }
-    return 0
-}
-
 StatsLineGeometry :: struct {
     bounds: Rectangle
-    start_y: float32
+    start: Vector2
 }
 
 // Get the first painted line in a habit's saved color.
@@ -226,96 +29,109 @@ HabitTrendLine :: (session: Session, color: Color) -> StatsLineGeometry {
         command := PendingPaintAt(session, index)
         if command.kind == cast(s32)PaintKindShapeLine && command.color.r == color.r && command.color.g == color.g &&
         command.color.b == color.b && command.color.a == color.a {
-            return StatsLineGeometry.{.bounds = command.bounds, .start_y = command.bounds.y + command.origin.y}
+            return StatsLineGeometry.{.bounds = command.bounds,
+                .start = .{command.bounds.x + command.origin.x, command.bounds.y + command.origin.y}}
         }
     }
     return StatsLineGeometry.{}
 }
 
-StatsWidget :: (session: Session, key: u64) -> s32 {
-    for index: cast(s32)0..TreeCount(session) - 1 {
-        if TreeNodeAt(session, index).key == key {
-            return index
-        }
-    }
-    return -1
+StatsTestLocalDate :: (unix_seconds: s64) -> s32 {
+    civil := Dates.CivilFromUnix(unix_seconds + cast(s64)BundleLocalOffset())
+    return civil.year * 10000 + civil.month * 100 + civil.day
 }
 
-// The overview paints each habit's line on the same plot in its saved color.
-CheckHabitStatsOverview :: (habit_count: s32) -> s32 {
+CheckHabitStats :: (app: *InnerBreeze) -> s32 {
+    now := BundleUnixMilliseconds() / 1000
+    first_color := Color.{140, 190, 120, 255}
+    second_color := Color.{180, 190, 120, 255}
+    questions := Records.HabitsQuestionRecord.[.{.id = 7, .answer_type = HabitTypes.HABIT_ANSWER_NUMBER,
+        .text = "Minutes reading?", .goal = .{.kind = HabitTypes.HABIT_GOAL_AT_LEAST, .low = 10}}]
+    answers := Records.HabitsAnswerRecord.[.{.id = 7, .answer_type = HabitTypes.HABIT_ANSWER_NUMBER,
+        .question = "Minutes reading?", .value = "15"}]
+    rows := Records.HabitsHabitRecord.[
+        .{.id = "test-stats-reading", .name = "Test reading", .sort_order = -5, .color_r = 140, .color_g = 190, .color_b = 120,
+            .counter_enabled = true, .counter_target = 1, .reminder_hour = -1, .questions = questions[:], .updated_at = now},
+        .{.id = "test-stats-running", .name = "Test running", .sort_order = -4, .color_r = 180, .color_g = 190, .color_b = 120,
+            .counter_target = 1, .reminder_hour = -1, .updated_at = now}]
+    days := Records.HabitsDayRecord.[
+        .{.habit_id = "test-stats-reading", .local_date = StatsTestLocalDate(now - 86400), .completed = true, .count = 1, .updated_at = now},
+        .{.habit_id = "test-stats-running", .local_date = StatsTestLocalDate(now - 29 * 86400), .completed = true, .count = 1,
+            .updated_at = now, .completion_minute = 1081}]
+    entries := Records.HabitsEntryRecord.[.{.id = "test-stats-answer", .habit_id = "test-stats-reading",
+        .local_date = days[0].local_date, .started_at = now - 86400, .ended_at = now - 86400,
+        .start_minute = 601, .answers = answers[:], .updated_at = now}]
+    changes := Records.HabitsChangeRecord.[.{.id = "test-stats-created", .habit_id = "test-stats-reading",
+        .kind = Changes.HABIT_CHANGE_CREATED, .changed_at = now - 30 * 86400, .updated_at = now}]
+    if !HabitTestSeed("stats-fixture", .{.habits = rows[:], .days = days[:], .entries = entries[:], .changes = changes[:]}) {
+        return 1
+    }
+    saved: Records.HabitsRecords
+    if !HabitTestSnapshot(*saved) {
+        return 10
+    }
+    completion_minute: s32
+    start_minute: s32
+    for day: saved.days {
+        if day.habit_id == "test-stats-running" {
+            completion_minute = day.completion_minute
+        }
+    }
+    for entry: saved.entries {
+        if entry.id == "test-stats-answer" {
+            start_minute = entry.start_minute
+        }
+    }
+    if completion_minute != 1081 || start_minute != 601 {
+        return 11
+    }
     session := SessionOpen()
     defer { unused SessionClose(session) }
     bounds := Rectangle.{0.0, 0.0, 1100.0, 2400.0}
-    BeginFrame(session, cast(u64)1, bounds)
-    stats_test_frame = HabitsStatsFrame.{.session = session, .scale = 1.0,
-        .view_width = 1100, .view_height = 2400, .font = 16, .small_font = 14,
-        .text_color = Color.{.r = 230, .g = 230, .b = 240, .a = 255},
-        .canvas_color = Color.{.r = 20, .g = 20, .b = 30, .a = 255},
-        .card_fill = Color.{.r = 30, .g = 30, .b = 40, .a = 255},
-        .color = Color.{.r = 120, .g = 190, .b = 230, .a = 255},
-        .overview = true, .habit_count = habit_count, .trend_count = habit_count, .name = "All habits",
-        .last_30_done = 15, .last_30_due = habit_count * 30}
-    stats_test_trend_shown[0] = true
-    stats_test_trend_shown[1] = true
-    stats_test_reads = 0
-    stats_test_written = 0
-    stats_test_charts = 0
-    stats_test_trends = 0
-    stats_test_points = 0
-    stats_test_holds = 0
-    stats_test_changes = 0
-    stats_test_band_charts = 0
-    stats_test_refused = false
-    WidgetHostBegin(session, StatsTestAssets)
-    AppsUiBegin(StatsTestCall, null)
-    drawn := HabitsRun(HabitsMessage.{.action = HABITS_STATS_VIEW}).succeeded
-    AppsUiEnd()
-    WidgetHostEnd()
-    painted := PendingPaintCount(session)
-    first_line := HabitTrendLine(session, StatsTestChartColor(-2))
-    second_line := HabitTrendLine(session, StatsTestChartColor(-3))
-    unused EndFrame(session)
-    if !drawn || painted == 0 { return 1 }
-    if stats_test_reads != 1 || stats_test_written != 1 { return 2 }
-    series_count := ifx habit_count > 0 then habit_count else 1
-    if stats_test_points != series_count * 30 + (ifx habit_count > 0 then 2 else 0) { return 3 }
-    if stats_test_trends != series_count { return 4 }
-    if stats_test_charts != 0 || stats_test_holds != 0 ||
-    stats_test_changes != 0 || stats_test_band_charts != 0 || stats_test_refused { return 5 }
-    if (first_line.bounds.width > 0.0) != (habit_count > 0) { return 6 }
-    if (second_line.bounds.width > 0.0) != (habit_count > 1) { return 7 }
-    if habit_count <= 0 {
-        return 0
+    if HabitTestCommand(app, "web:open") != "1" || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestClick(app, session, bounds, 4200) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestClick(app, session, bounds, 5600001) || !HabitTestFrame(app, session, bounds) {
+        return 2
     }
+    if !HabitTestPainted(session, "Test reading") || !HabitTestPainted(session, "Minutes reading?") ||
+        HabitTestWidget(session, Layout.KeyHash("statistics/answer-chart") + 1) < 0 ||
+        HabitTestWidget(session, Layout.KeyHash("habits/statistics/hourly")) < 0 {
+        return 3
+    }
+    if HabitTestCommand(app, "web:open") != "1" || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestClick(app, session, bounds, 4121) || !HabitTestFrame(app, session, bounds) {
+        return 4
+    }
+    plot := HabitTestWidget(session, 6100000)
     legend_key: u64 = 6101000
-    legend := StatsWidget(session, legend_key)
-    plot := TreeNodeAt(session, StatsWidget(session, 6100000)).bounds
-    if plot.width < 900.0 || legend < 0 { return 8 }
+    legend := HabitTestWidget(session, legend_key)
+    if plot < 0 || legend < 0 ||
+        HabitTestWidget(session, Layout.KeyHash("habits/statistics/hourly")) < 0 {
+        return 5
+    }
+    plot_bounds := TreeNodeAt(session, plot).bounds
     checkbox := TreeNodeAt(session, legend)
-    if checkbox.kind != cast(s32)WidgetKindCheckbox || !checkbox.selected { return 9 }
-    baseline := plot.y + plot.height - 8.0
-    if first_line.start_y != baseline { return 10 }
-    if habit_count > 1 && (second_line.start_y >= baseline ||
-        first_line.bounds.x != second_line.bounds.x) { return 11 }
-    // Keep the screen identity so the next frame can consume the activation.
-    for step: cast(s32)2..3 {
-        if !TreeActivateAt(session, legend) { return 12 }
-        BeginFrame(session, cast(u64)1, bounds)
-        WidgetHostBegin(session, StatsTestAssets)
-        AppsUiBegin(StatsTestCall, null)
-        drawn = HabitsRun(HabitsMessage.{.action = HABITS_STATS_VIEW}).succeeded
-        AppsUiEnd()
-        WidgetHostEnd()
-        line := HabitTrendLine(session, StatsTestChartColor(-2))
-        other_line := HabitTrendLine(session, StatsTestChartColor(-3))
-        unused EndFrame(session)
-        legend = StatsWidget(session, legend_key)
-        if !drawn || legend < 0 { return 13 }
-        expected := step == 3
-        if stats_test_frame.action != HABITS_STATS_TOGGLE_TREND ||
-            TreeNodeAt(session, legend).selected != expected ||
-            (line.bounds.width > 0.0) != expected { return 14 }
-        if (other_line.bounds.width > 0.0) != (habit_count > 1) { return 15 }
+    if plot_bounds.width < 900.0 || checkbox.kind != cast(s32)WidgetKindCheckbox || !checkbox.selected {
+        return 6
+    }
+    first := HabitTrendLine(session, first_color)
+    second := HabitTrendLine(session, second_color)
+    baseline := plot_bounds.y + plot_bounds.height - 8.0
+    if first.bounds.width <= 0.0 || second.bounds.width <= 0.0 || first.start.y != baseline ||
+        second.start.y >= baseline || first.start.x != second.start.x {
+        return 7
+    }
+    for step: cast(s32)0..1 {
+        if !HabitTestClick(app, session, bounds, legend_key) || !HabitTestFrame(app, session, bounds) {
+            return 8
+        }
+        legend = HabitTestWidget(session, legend_key)
+        expected := step == 1
+        if legend < 0 || TreeNodeAt(session, legend).selected != expected ||
+            (HabitTrendLine(session, first_color).bounds.width > 0.0) != expected ||
+            HabitTrendLine(session, second_color).bounds.width <= 0.0 {
+            return 9
+        }
     }
     return 0
 }

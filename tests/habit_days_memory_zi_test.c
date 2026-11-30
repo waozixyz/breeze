@@ -1,4 +1,4 @@
-#include "habit_types.h"
+#include "habit_model_types.h"
 #include "habit_days.h"
 
 #include <assert.h>

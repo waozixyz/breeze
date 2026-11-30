@@ -2,8 +2,8 @@
 // arrive from the loaded bundles; the host retains one database and identity.
 #import, file "module_host.zi";
 ModuleHost :: #import, file "module_host.zi";
+Habits :: #import, file "habits_portable_host.zi";
 #import, file "lists_types.zi";
-#import "habits_types";
 #import "practices/practice_types"
 #import, file "../app/app_types.zi";
 #import, file "../app/text_buffers.zi";
@@ -12,12 +12,6 @@ ModuleHost :: #import, file "module_host.zi";
 #import "habit_links";
 #import, file "diary_store.zi";
 #import, file "../../apps/diary/src/native/diary_achievements.zi";
-#import, file "../storage/temporary_data.zi";
-#import "vec"
-#import "habit_types";
-#import "habit_questions";
-#import "habit_schedule";
-#import "habit_coins";
 
 #scope_file
 shared_app: *InnerBreeze;
@@ -48,11 +42,6 @@ PersistLists :: (mutation: ListsMutation) -> ListsMutationResult {
     return result
 }
 
-NameExists :: (name: string, excluding: s32) -> bool {
-    return shared_app != null && habits_name_exists(*shared_app.habits,
-        name, excluding) != 0
-}
-
 // A day with a Diary entry checks every habit linked to Diary.
 DiaryDayWrittenForHabits :: (day: s32) {
     if shared_app != null {
@@ -60,132 +49,15 @@ DiaryDayWrittenForHabits :: (day: s32) {
     }
 }
 
-// A habit newly linked to Diary has every earlier day with an entry checked.
-HabitBackfillDiary :: (habits: *Habits, index: s32) {
-    days := DiaryWrittenDays()
-    defer {
-        VecFree(days)
-    }
-    changed := false
-    for day: cast(s64)0..days.count - 1 {
-        if habit_mark_day_done(habits, index, days[day]) {
-            changed = true
-        }
-    }
-    if changed {
-        habits_save(habits)
-    }
-}
-
-SaveHabit :: (message: HabitsMessage) -> bool {
-    if shared_app == null {
-        return false
-    }
-    index := message.index
-    linked_diary := false
-    if !message.is_new && index >= 0 && index < shared_app.habits.count {
-        linked_diary = habit_matches_link(*shared_app.habits.items[index], HABIT_LINK_DIARY)
-    }
-    if message.is_new {
-        index = habits_add_custom(*shared_app.habits, message.name,
-            message.color, message.sync_mode, message.sync_activity)
-    }
-    if index < 0 || index >= shared_app.habits.count {
-        return false
-    }
-    habit := *shared_app.habits.items[index]
-    if !AppCopyText(message.name, habit.name[:]) ||
-    !AppCopyText(message.description, habit.description[:]) {
-        return false
-    }
-    habit.color = message.color
-    habit.sync_mode = message.sync_mode
-    habit.sync_activity = message.sync_activity
-    habit.counter_enabled = message.counter_enabled
-    habit.counter_target = message.counter_target
-    previous_weekdays := habit.weekdays
-    habit.weekdays = message.weekdays
-    habit.reminder_hour = message.reminder_hour
-    // The icon, difficulty, schedule, questions and span stay with the
-    // host's editor, so a Habits package from before them saves them too. A changed schedule plans
-    // the days from today on; earlier days keep theirs.
-    if shared_app.habit_edit.active != 0 &&
-    (message.is_new || shared_app.habit_edit.index == index) {
-        habit.icon = shared_app.habit_edit.icon
-        habit.difficulty = shared_app.habit_edit.difficulty
-        habit.custom_coins = shared_app.habit_edit.custom_coins
-        habit.coin_halves = HabitCoinHalvesClamp(shared_app.habit_edit.coin_halves)
-        habit.questions = shared_app.habit_edit.questions
-        habit.question_count = shared_app.habit_edit.question_count
-        habit.span = shared_app.habit_edit.span
-        habit.span_goal = HabitGoal.{}
-        if habit.span != 0 {
-            habit.span_goal = shared_app.habit_edit.span_goal
-            // Between keeps its shorter length first.
-            if habit.span_goal.kind == HABIT_GOAL_BETWEEN &&
-            habit.span_goal.low > habit.span_goal.high {
-                longer := habit.span_goal.low
-                habit.span_goal.low = habit.span_goal.high
-                habit.span_goal.high = longer
-            }
-        }
-        if habit.span != 0 {
-            habit.counter_enabled = 0
-            // A span's start and end questions are judged by its length,
-            // not as times of their own.
-            question: s32 = 0
-            while question < habit.question_count {
-                if HabitSpanQuestionRole(habit.questions[:], habit.question_count,
-                    true, question) != 0 {
-                    habit.questions[question].goal = HabitGoal.{}
-                }
-                question += 1
-            }
-        }
-        habit.weekdays = previous_weekdays
-        unused HabitScheduleSet(habit, shared_app.habit_edit.schedule,
-            habits_today_index(), message.is_new)
-    }
-    habits_save(*shared_app.habits)
-    if !linked_diary && habit_matches_link(habit, HABIT_LINK_DIARY) && !DataTemporary() {
-        HabitBackfillDiary(*shared_app.habits, index)
-    }
-    return true
-}
-
 #scope_export
 #program_export
 AppsStart :: (app: *InnerBreeze) -> bool {
     shared_app = app
-    ModuleHost.AppsBindPersistence(PersistLists, NameExists, SaveHabit)
+    ModuleHost.AppsBindPersistence(PersistLists)
     DiaryBindDayWritten(DiaryDayWrittenForHabits)
-    return AppsOpen()
-}
-
-#program_export
-HabitsMessageFor :: (app: *InnerBreeze, action: s32) -> HabitsMessage {
-    message: HabitsMessage
-    message.action = action
-    message.count = app.habits.count
-    message.selected = app.habits.selected
-    message.screen_mode = app.habits.screen_mode
-    message.view_mode = app.habits.view_mode
-    message.tab = app.habits.tab
-    return message
-}
-
-#program_export
-HabitsAcceptView :: (app: *InnerBreeze, message: HabitsMessage) {
-    if !message.succeeded {
-        return
-    }
-    app.habits.selected = message.selected
-    app.habits.screen_mode = message.screen_mode
-    app.habits.view_mode = message.view_mode
-    app.habits.tab = message.tab
-    if message.reset_scroll {
-        app.habits.scroll = 0
-    }
+    ready := AppsOpen()
+    if ready { Habits.HabitsServiceSetApp(app) }
+    return ready
 }
 
 #program_export

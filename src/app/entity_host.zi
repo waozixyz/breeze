@@ -49,8 +49,8 @@ Shared :: #import "entity/native_files";
 #import "std/format"
 #import, file "../screens/dew_worth.zi";
 #import "habit_model";
-#import "habit_calendar";
-#import "habit_icons";
+#import "habits/habit_calendar";
+#import "habits/habit_icons";
 #import "habit_types";
 #import "habit_linked_rules";
 #import, file "../storage/sync_node_storage.zi";

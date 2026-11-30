@@ -1,3 +1,7 @@
+[results_habits_unavailable]
+연결된 습관을 확인할 수 없습니다. 세션은 저장되었습니다.
+---
+
 [results_write_failed]
 변경 사항을 저장하지 못했습니다. 다시 시도해 주세요.
 ---
@@ -511,9 +515,6 @@ PIP 모드
 [double_tap_to_breathe_hint]
 화면을 두 번 탭해 호흡
 ---
-[no_sessions]
-세션 없음
----
 [cue_volume_label]
 안내음 음량
 ---
@@ -808,15 +809,6 @@ https:// 또는 localhost:8080 같은 루프백을 사용하세요
 [sync_clear_remote_data_cancelled]
 원격 데이터 지우기가 취소되었습니다
 ---
-[habit_new_title]
-새 습관
----
-[habit_focus_week]
-주간
----
-[habit_focus_calendar]
-달력
----
 [habit_month_1]
 %d년 1월
 ---
@@ -853,41 +845,14 @@ https:// 또는 localhost:8080 같은 루프백을 사용하세요
 [habit_month_12]
 %d년 12월
 ---
-[habit_statistics_title]
-통계
----
-[habit_edit_title]
-습관 편집
----
 [habit_name_label]
 이름
 ---
 [habit_description_label]
 설명 (선택 사항)
 ---
-[habit_delete_title]
-습관을 삭제할까요?
----
-[habit_delete_message]
-이 습관을 삭제할까요? 이 작업은 되돌릴 수 없습니다.
----
-[habit_delete_button]
-습관 삭제
----
-[habits_inactive_section]
-비활성 습관 (%d)
----
-[habits_deactivated_hint]
-습관을 여기로 드래그하면 비활성화되고, 위쪽 습관 목록으로 드래그하면 다시 활성화됩니다.
----
-[habit_load_more_button]
-더 불러오기
----
 [habit_empty_title]
 생성된 습관 없음
----
-[habit_create_button]
-습관 만들기
 ---
 [habit_stats_no_rounds_week]
 지난주 라운드 없음
@@ -900,33 +865,6 @@ https:// 또는 localhost:8080 같은 루프백을 사용하세요
 ---
 [habit_stats_last_30_days]
 지난 30일
----
-[habit_stats_wim_hof_hold_rounds]
-윔 호프 숨 참기 라운드
----
-[habit_stats_weekday_pattern]
-요일 패턴
----
-[habit_stats_practice_time]
-연습 시간
----
-[habit_stats_mood_title]
-연습 후 기분
----
-[habit_stats_mood_average]
-평균 기분
----
-[habit_stats_mood_checkins]
-체크인
----
-[habit_stats_best_hold]
-최고 숨 참기
----
-[habit_stats_total_hold]
-총 숨 참기
----
-[habit_stats_best_streak]
-최고 연속 기록
 ---
 
 [theme_picker_title]
@@ -1007,18 +945,6 @@ https:// 또는 localhost:8080 같은 루프백을 사용하세요
 [practice_guide_manual_config]
 연습이 어떻게 진행되는지 궁금하세요? 사용 방법에서 단계별로 설명해 드리고, 맞춤 설정에서 나에게 맞게 바꿀 수 있어요.
 ---
-[habits_done_count_label]
-%d / %d개 습관 완료
----
-[habit_new_button]
-+ 새 습관
----
-[habit_mixed_practice_label]
-혼합 연습
----
-[habit_default_name_format]
-습관 %d
----
 [habit_default_meditation_name]
 명상
 ---
@@ -1036,9 +962,6 @@ https:// 또는 localhost:8080 같은 루프백을 사용하세요
 ---
 [habits_guide_overview_grid]
 동그라미 하나가 하루예요. 탭해서 그날을 완료로 표시하거나, 횟수를 세거나, 질문에 답하거나, 기간을 시작하고 끝낼 수 있어요. 습관을 탭하면 더 많은 내용이 보이고, 끌어서 순서를 바꾸거나 비활성 습관으로 옮길 수 있어요.
----
-[habits_today]
-오늘
 ---
 [habits_guide_meditation_views]
 여기서 습관의 기록을 주별이나 달력으로 볼 수 있어요. 지난날을 돌아보고 어느 날이든 채울 수 있어요.
@@ -1099,12 +1022,6 @@ https:// 또는 localhost:8080 같은 루프백을 사용하세요
 ---
 [meditation_music_downloading]
 오디오 다운로드 중...
----
-[statistics_now_label]
-지금
----
-[statistics_day_offset_label]
-%d일
 ---
 [habit_session_total_count]
 총 %d
@@ -1215,9 +1132,6 @@ Wim Hof - %d초 후 시작
 %d 라운드  %ds
 ---
 [session_round_label]
-%d 라운드
----
-[round_number_label]
 %d 라운드
 ---
 [notification_starting_seconds]
@@ -1835,29 +1749,8 @@ Inner Breeze 알림이 작동합니다.
 [habit_color_label]
 색상
 ---
-[habit_icon_label]
-아이콘
----
-[habit_details_title]
-세부 정보
----
-[habit_tracking_title]
-기록 설정
----
-[habit_tracking_hint]
-연결된 연습 및 횟수
----
 [habit_every_day]
 매일
----
-[habit_name_required]
-습관 이름을 입력하세요.
----
-[habit_name_duplicate]
-이미 사용 중인 이름입니다.
----
-[habit_schedule_custom]
-맞춤
 ---
 [habit_counter_mode]
 카운터 모드
@@ -1867,18 +1760,6 @@ Inner Breeze 알림이 작동합니다.
 ---
 [habit_link_practices]
 연결 대상
----
-[habit_questions_label]
-완료할 때 질문
----
-[habit_question_placeholder]
-질문 (예: 언제 먹기 시작했나요?)
----
-[habit_question_add]
-질문 추가
----
-[habit_answer_as]
-답변 형식
 ---
 [habit_answer_text]
 텍스트
@@ -1897,24 +1778,6 @@ Inner Breeze 알림이 작동합니다.
 ---
 [habit_answer_no]
 아니요
----
-[habit_stats_answers_title]
-답변 (최근 30일)
----
-[habit_stats_average]
-평균
----
-[habit_stats_total]
-합계
----
-[habit_stats_time_range]
-가장 이른 - 가장 늦은
----
-[habit_stats_answered]
-답변한 날
----
-[habit_goal_label]
-좋은 기준
 ---
 [habit_goal_any]
 상관없음
@@ -1937,35 +1800,8 @@ Inner Breeze 알림이 작동합니다.
 [habit_goal_and]
 ~
 ---
-[habit_span_mode]
-시작부터 끝까지 측정
----
-[habit_span_start]
-시작
----
-[habit_span_end]
-끝
----
-[habit_span_running]
-진행 중
----
-[habit_span_end_now]
-지금 끝내기
----
-[habit_entry_add]
-기록 추가
----
 [habit_day_entries]
 기록
----
-[habit_stats_spans_title]
-기간 (최근 30일)
----
-[habit_stats_longest]
-최장
----
-[habit_stats_on_target]
-목표 달성
 ---
 [habit_goal_above_average]
 내 평균보다 높음
@@ -1987,15 +1823,6 @@ Inner Breeze 알림이 작동합니다.
 ---
 [habit_span_goal_shorter]
 내 평균보다 짧음
----
-[habit_stats_point_on_target]
-목표 달성: %s
----
-[habit_stats_point_off_target]
-목표 미달: %s
----
-[habit_changes_title]
-변경 기록
 ---
 [habit_change_created]
 만듦
@@ -2060,126 +1887,12 @@ Inner Breeze 알림이 작동합니다.
 [habit_tracking_span]
 시작부터 끝까지
 ---
-[habit_unit_hours]
-시간
----
-[habit_unit_minutes]
-분
----
-[habit_stats_started]
-평균 시작
----
-[habit_stats_ended]
-평균 종료
----
-[habit_link_practices_hint]
-이 습관을 체크할 항목을 고르세요: 완료한 연습 또는 일기를 쓴 날.
----
 
 [habit_link_diary]
 일기 작성
 ---
-[habit_routine_title]
-일정 및 알림
----
-[habit_every_week]
-매주
----
-[habit_every_month]
-매월
----
-[habit_every_year]
-매년
----
 [habit_every_n_days]
 %d일마다
----
-[habit_every_n_weeks]
-%d주마다
----
-[habit_every_n_months]
-%d개월마다
----
-[habit_every_n_years]
-%d년마다
----
-[habit_month_name_1]
-1월
----
-[habit_month_name_2]
-2월
----
-[habit_month_name_3]
-3월
----
-[habit_month_name_4]
-4월
----
-[habit_month_name_5]
-5월
----
-[habit_month_name_6]
-6월
----
-[habit_month_name_7]
-7월
----
-[habit_month_name_8]
-8월
----
-[habit_month_name_9]
-9월
----
-[habit_month_name_10]
-10월
----
-[habit_month_name_11]
-11월
----
-[habit_month_name_12]
-12월
----
-[habit_repeat_formula]
-수식
----
-[habit_repeat_none]
-정해진 날 없음
----
-[habit_month_by_day]
-날짜로
----
-[habit_month_by_weekday]
-요일로
----
-[habit_month_last_day]
-매월 마지막 날
----
-[habit_week_of_month_label]
-몇째 주
----
-[habit_week_first]
-첫째
----
-[habit_week_second]
-둘째
----
-[habit_week_third]
-셋째
----
-[habit_week_fourth]
-넷째
----
-[habit_week_fifth]
-다섯째
----
-[habit_week_last]
-마지막
----
-[habit_formula_hint]
-수식이 참인 날에 습관이 계획됩니다. days, weeks, months, years(일정을 설정한 날부터), weekday(월 1~일 7), day, month, year, yearday, daysleft(이번 달 남은 날), nth(그 요일이 이번 달 몇 번째인지)와 + - * / %, = != < > <= >=, and, or, not을 사용하세요. 예: days % 3 = 0
----
-[habit_formula_invalid]
-이 수식을 읽을 수 없습니다.
 ---
 [tab_elist]
 목록
@@ -5793,17 +5506,6 @@ Dew가 부족합니다. 프로필에서 Dew를 추가하세요.
 12월
 ---
 
-[habit_unsaved_title]
-저장하지 않은 변경 사항
----
-
-[habit_unsaved_message]
-나가기 전에 이 습관의 변경 사항을 저장할까요?
----
-
-[habit_keep_editing]
-계속 편집
----
 
 [guide_narration_label]
 가이드 음성
@@ -7258,10 +6960,6 @@ Inner Breeze가 %s 버전으로 업데이트되었어요.
 안내에 따라 이완하며 떠오르는 느낌을 상상하세요.
 ---
 
-[habit_difficulty_label]
-난이도
----
-
 [habit_difficulty_easy]
 쉬움
 ---
@@ -7278,97 +6976,16 @@ Inner Breeze가 %s 버전으로 업데이트되었어요.
 매우 어려움
 ---
 
-[habit_difficulty_earns_easy]
-해낸 날마다 코인 ½개를 받아요.
----
-
-[habit_difficulty_earns_medium]
-해낸 날마다 코인 1개를 받아요.
----
-
-[habit_difficulty_earns_hard]
-해낸 날마다 코인 2개를 받아요.
----
-
-[habit_difficulty_earns_very_hard]
-해낸 날마다 코인 3개를 받아요.
----
-
 [habit_change_difficulty]
 난이도: %s » %s
----
-
-[habits_shop_button]
-상점
----
-
-[habit_shop_title]
-상점
----
-
-[habit_shop_subtitle]
-습관으로 모은 코인으로 나에게 보상을
----
-
-[habit_shop_balance_label]
-쓸 수 있는 코인
----
-
-[habit_shop_daily_title]
-일일 보상
----
-
-[habit_shop_daily_claim]
-+%s 받기
----
-
-[habit_shop_daily_claimed]
-오늘 받았어요. 내일 또 오세요.
----
-
-[habit_shop_borrow_label]
-최대 빌리기
 ---
 
 [habit_shop_rewards_title]
 나의 보상
 ---
 
-[habit_shop_empty]
-아직 보상이 없어요. 즐기는 것을 추가하고 가격을 정해 보세요.
----
 
-[habit_shop_add_title]
-보상 추가
----
 
-[habit_shop_edit_title]
-보상 변경
----
-
-[habit_shop_name_placeholder]
-즐기는 것
----
-
-[habit_shop_price_label]
-가격
----
-
-[habit_shop_add_button]
-추가
----
-
-[habit_shop_buy_button]
-사기
----
-
-[habit_shop_buy_title]
-이 보상을 살까요?
----
-
-[habit_shop_buy_left]
-구매 후 남는 코인: %s
----
 
 [habits_guide_coins]
 습관을 해낼 때마다 코인을 받고, 어려운 습관일수록 더 많이 받아요. 상점을 눌러 직접 고른 보상에 써 보세요!
@@ -7610,18 +7227,6 @@ Lumi, 일기 등 Inner Breeze 안의 앱을 waozi.xyz에서 자동으로 업데�
 
 [launcher_edit_apps]
 앱 편집
----
-
-[habit_custom_coins]
-코인 직접 설정
----
-
-[habit_coins_per_occurrence]
-발생 1회당 코인
----
-
-[habit_coins_signed_hint]
-음수는 코인을 차감하며, 0은 코인을 주지 않습니다.
 ---
 
 [habit_change_coins]
@@ -8031,53 +7636,6 @@ Monero로 Dew 충전
 사용자 이름
 ---
 
-[reward_icon_soda]
-탄산음료
----
-
-[reward_icon_coffee]
-커피 / 카페인
----
-
-[reward_icon_bubble_tea]
-버블티
----
-
-[reward_icon_chocolate]
-초콜릿 바
----
-
-[reward_icon_candle]
-스파 캔들
----
-
-[habit_shop_stats_title]
-구매 통계
----
-
-[habit_shop_stats_empty]
-보상을 구매하면 구매 기록이 표시됩니다.
----
-
-[habit_shop_stats_purchases]
-구매 횟수
----
-
-[habit_shop_stats_spent]
-사용한 코인
----
-
-[habit_shop_stats_week]
-최근 7일
----
-
-[habit_shop_stats_month]
-최근 30일
----
-
-[habit_shop_stats_last]
-마지막 구매: %s
----
 
 [astral_choose_lesson]
 레슨 선택
@@ -8087,9 +7645,6 @@ Monero로 Dew 충전
 이 수련을 불러오지 못했습니다. 다시 다운로드한 후 시도해 주세요.
 ---
 
-[reward_icon_energy_drink]
-에너지 음료
----
 
 [media_compression_title]
 이미지 저장 공간
@@ -8203,12 +7758,6 @@ AVIF를 저장했습니다. 동기화 검증 후 원격 정리를 진행합니�
 ---
 [restore_last_good_failed]
 유효한 사본을 복원할 수 없었습니다. 현재 파일은 보존되어 있습니다.
----
-[habit_stats_all_habits]
-모든 습관
----
-[habit_stats_daily_completions]
-일별 완료 수
 ---
 [profile_completed_habits]
 완료한 습관
@@ -8382,10 +7931,6 @@ AVIF를 저장했습니다. 동기화 검증 후 원격 정리를 진행합니�
 루틴은 반복을 포함해 최대 30개 운동까지입니다.
 ---
 
-[habit_stats_metric_trends]
-최근 30일 측정값
----
-
 [tai_chi_course_intro]
 처음 세 강습을 무료로 체험하세요. 준비가 되면 나머지를 잠금 해제할 수 있어요.
 
@@ -8426,3 +7971,6 @@ AVIF를 저장했습니다. 동기화 검증 후 원격 정리를 진행합니�
 [crash_report_failed]
 오류 보고서를 저장하지 못했습니다.
 ---
+
+[habits_app_unavailable]
+습관을 열 수 없습니다.

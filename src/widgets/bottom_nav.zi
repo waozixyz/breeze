@@ -20,7 +20,7 @@ Text :: #import "kryon/text";
 #import, file "../app/return_bar.zi";
 #import, file "../app/launcher_policy.zi";
 #import, file "../app/app_properties.zi";
-#import "habit_icons";
+#import "habits/habit_icons";
 #import, file "../apps/module_host.zi";
 #import, file "../apps/node_apps.zi";
 #import, file "../app/locale.zi";

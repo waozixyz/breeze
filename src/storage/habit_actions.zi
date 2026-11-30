@@ -1,0 +1,100 @@
+#import "habit_model";
+#import "habit_sessions";
+#import "habit_linked_rules";
+#import "habit_types";
+#import "habits/habit_calendar";
+#import "habits/habit_schedule";
+#import "habits/habit_questions";
+#import "date_time"
+#import "app_types";
+#import "text_buffers";
+#import "storage_habits";
+
+c :: #system_library "c";
+app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c;
+
+// An explicit completion reaches today's target and preserves linked counts.
+habit_complete_day :: (app: *InnerBreeze, index: s32, day: s32) -> bool {
+    if app == null || index < 0 || index >= app.habits.count || day <= 0 {
+        return false
+    }
+    habit := *app.habits.items[index]
+    count := HabitEffectiveDayCount(habit, day, habit_cached_linked_entries(app, index, day))
+    target := ifx habit_counting_enabled(habit) != 0 then habit_counter_target(habit) else 1
+    if target == 0 && count > 0 {
+        return false
+    }
+    if count < target {
+        count = target
+    }
+    if storage_habit_day_save(AppTextFromCString(*habit.id[0], HABIT_ID_SIZE), day, 1, count) == 0 {
+        return false
+    }
+    habit_set_day_count(*app.habits, index, day, count)
+    unused app_auto_sync(app)
+    return habit_completed_day(habit, day) != 0
+}
+
+// Gives a habit its questions, then saves and syncs it.
+habit_set_questions :: (app: *InnerBreeze, index: s32,
+    questions: []HabitQuestion, count: s32) -> bool {
+    if app == null || index < 0 || index >= app.habits.count ||
+    count < 0 || count > HABIT_QUESTION_MAX {
+        return false
+    }
+    habit := *app.habits.items[index]
+    habit.question_count = 0
+    while habit.question_count < count {
+        habit.questions[habit.question_count] = questions[habit.question_count]
+        habit.question_count += 1
+    }
+    habits_save(*app.habits)
+    unused app_auto_sync(app)
+    return true
+}
+
+// Makes a habit mark its days, count them up to target, or measure spans
+// from start to end, judged by span_goal; it counts or measures spans, not
+// both.
+habit_set_tracking :: (app: *InnerBreeze, index: s32, counting: bool,
+    target: s32, span: bool, span_goal: HabitGoal) -> bool {
+    if app == null || index < 0 || index >= app.habits.count ||
+    target < 0 || target > HABIT_COUNTER_TARGET_MAX || (counting && span) ||
+    span_goal.kind == HABIT_GOAL_YES || span_goal.kind == HABIT_GOAL_NO ||
+    span_goal.low < 0 || span_goal.high < 0 ||
+    (span_goal.kind == HABIT_GOAL_BETWEEN && span_goal.low > span_goal.high) {
+        return false
+    }
+    habit := *app.habits.items[index]
+    habit.counter_enabled = ifx counting then 1 else 0
+    habit.counter_target = target
+    habit.span = ifx span then 1 else 0
+    habit.span_goal = HabitGoal.{}
+    if span {
+        habit.span_goal = span_goal
+    }
+    habits_save(*app.habits)
+    storage_habit_running_span(habit)
+    unused app_auto_sync(app)
+    return true
+}
+
+// Gives a habit a schedule from today on and its notification hour, or -1
+// for none, then saves and syncs it. Earlier days keep their schedules.
+habit_set_schedule :: (app: *InnerBreeze, index: s32, rule: HabitSchedule,
+    reminder_hour: s32) -> bool {
+    if app == null || index < 0 || index >= app.habits.count ||
+    reminder_hour < -1 || reminder_hour > 23 {
+        return false
+    }
+    habit := *app.habits.items[index]
+    if rule.repeat == HABIT_REPEAT_FORMULA &&
+    !HabitFormulaValid(HabitScheduleFormulaText(*rule)) {
+        return false
+    }
+    unused HabitScheduleSet(habit, rule, habits_today_index(), false)
+    habit.reminder_hour = reminder_hour
+    habits_save(*app.habits)
+    unused app_auto_sync(app)
+    return true
+}

@@ -24,7 +24,6 @@
 #import, file "../storage/data.zi";
 #import, file "audio.zi";
 #import, file "app_launcher_state.zi";
-#import "habits_screen";
 #import, file "../screens/elist_screen.zi";
 #import, file "app_sync.zi";
 #import, file "entity_management.zi";
@@ -52,7 +51,6 @@
 #import, file "app_style.zi";
 #import, file "../screens/manual_screen.zi";
 #import, file "../practices/practice_registry.zi";
-#import "habit_session_screen";
 #import, file "device_preferences.zi";
 #import, file "dpi_state.zi";
 #import "geometry"

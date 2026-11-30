@@ -1,8 +1,8 @@
 // App policy for local reminder dates; Kryon owns durable OS delivery.
 #import "habit_types";
-#import "habit_calendar";
-#import "habit_schedule";
-#import "habit_days";
+#import "habits/habit_calendar";
+#import "habits/habit_schedule";
+#import "habits/habit_days";
 #import "date_parse"
 
 NotificationHabitDateLimit :: 3660

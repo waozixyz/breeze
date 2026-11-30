@@ -35,11 +35,11 @@
 #import, file "../app/account_activity.zi";
 #import "habit_actions";
 #import "habit_model";
-#import "habit_schedule";
+#import "habits/habit_schedule";
 #import "habit_types";
-#import "habit_questions";
-#import "habit_answer_stats";
-#import "habit_calendar";
+#import "habits/habit_questions";
+#import "habits/habit_answer_stats";
+#import "habits/habit_calendar";
 #import, file "lumi_habit_tools.zi";
 #import "date_time"
 #import "std/text"

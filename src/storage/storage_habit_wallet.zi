@@ -3,7 +3,7 @@
 // (private.inbe.v1.habit-rewards and private.inbe.v1.habit-coins) with
 // deletions, so every device of the account shows the same shop and coins.
 #import "habit_types";
-#import "habit_coins";
+#import "habits/habit_coins";
 #import, file "../app/text_buffers.zi";
 #import, file "state.zi";
 #import, file "sqlite.zi";

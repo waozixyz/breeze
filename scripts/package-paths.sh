@@ -34,6 +34,10 @@ practices = Path(sys.argv[2]) / "practices"
 for directory in module_roots(practices / "ziran.toml"):
     print("--module-path")
     print("practices=" + str(practices / directory))
+habits = Path(sys.argv[2]) / "habits"
+for directory in module_roots(habits / "ziran.toml"):
+    print("--module-path")
+    print("habits=" + str(habits / directory))
 kryon = Path(sys.argv[2]) / "kryon"
 for directory in module_roots(kryon / "ziran.toml"):
     print("--module-path")

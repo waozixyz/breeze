@@ -1,6 +1,6 @@
 #import, file "../src/apps/lumi_chart.zi";
 #import, file "../src/apps/lumi_types.zi";
-#import, file "../apps/habits/src/habit/habit_date.zi";
+#import, file "../build/packages/habits/src/habit/habit_date.zi";
 
 #scope_export
 Answer :: () -> s32 {

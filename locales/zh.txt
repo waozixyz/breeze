@@ -1,3 +1,7 @@
+[results_habits_unavailable]
+无法检查关联的习惯。你的练习已保存。
+---
+
 [results_write_failed]
 无法保存更改，请立即同步。
 ---
@@ -484,9 +488,6 @@ Wim Hof 呼吸
 [double_tap_to_breathe_hint]
 双击屏幕开始呼吸
 ---
-[no_sessions]
-没有会话
----
 [cue_volume_label]
 提示音量
 ---
@@ -808,15 +809,6 @@ Wim Hof 呼吸
 [sync_clear_remote_data_cancelled]
 已取消清除远程数据
 ---
-[habit_new_title]
-新习惯
----
-[habit_focus_week]
-本周
----
-[habit_focus_calendar]
-日历
----
 [habit_month_1]
 %d年1月
 ---
@@ -853,41 +845,14 @@ Wim Hof 呼吸
 [habit_month_12]
 %d年12月
 ---
-[habit_statistics_title]
-统计
----
-[habit_edit_title]
-编辑习惯
----
 [habit_name_label]
 名称
 ---
 [habit_description_label]
 描述（选填）
 ---
-[habit_delete_title]
-删除习惯？
----
-[habit_delete_message]
-删除此习惯？此操作无法撤销。
----
-[habit_delete_button]
-删除习惯
----
-[habits_inactive_section]
-已停用的习惯 (%d)
----
-[habits_deactivated_hint]
-将习惯拖到这里即可停用，向上拖入习惯列表即可重新启用。
----
-[habit_load_more_button]
-加载更多
----
 [habit_empty_title]
 尚未创建习惯
----
-[habit_create_button]
-创建习惯
 ---
 [habit_stats_no_rounds_week]
 过去一周没有轮次
@@ -900,33 +865,6 @@ Wim Hof 呼吸
 ---
 [habit_stats_last_30_days]
 过去30天
----
-[habit_stats_wim_hof_hold_rounds]
-Wim Hof 屏息轮次
----
-[habit_stats_weekday_pattern]
-星期模式
----
-[habit_stats_practice_time]
-练习时间
----
-[habit_stats_mood_title]
-练习后的心情
----
-[habit_stats_mood_average]
-平均心情
----
-[habit_stats_mood_checkins]
-打卡
----
-[habit_stats_best_hold]
-最佳屏息
----
-[habit_stats_total_hold]
-屏息总时长
----
-[habit_stats_best_streak]
-最佳连续记录
 ---
 
 [theme_picker_title]
@@ -1007,18 +945,6 @@ Wim Hof 屏息轮次
 [practice_guide_manual_config]
 想知道练习怎么做吗？使用方法会一步步讲解，自定义能让练习更适合你。
 ---
-[habits_done_count_label]
-%d / %d 个习惯已完成
----
-[habit_new_button]
-+ 新习惯
----
-[habit_mixed_practice_label]
-混合练习
----
-[habit_default_name_format]
-习惯 %d
----
 [habit_default_meditation_name]
 冥想
 ---
@@ -1036,9 +962,6 @@ Wim Hof 屏息轮次
 ---
 [habits_guide_overview_grid]
 每个圆圈代表一天。点按它可以完成当天、计数、回答问题，或开始和结束一个时段。点按习惯可以查看更多，拖动它可以调整顺序，或移到已停用的习惯。
----
-[habits_today]
-今天
 ---
 [habits_guide_meditation_views]
 这里会打开习惯的历史记录，可以按周查看，也可以用日历查看，方便你回顾并补记任何一天。
@@ -1099,12 +1022,6 @@ Wim Hof 呼吸
 ---
 [meditation_music_downloading]
 正在下载音频...
----
-[statistics_now_label]
-现在
----
-[statistics_day_offset_label]
-%d天
 ---
 [habit_session_total_count]
 总计 %d
@@ -1215,9 +1132,6 @@ Wim Hof - %d 秒后开始
 第%d轮  %ds
 ---
 [session_round_label]
-第%d轮
----
-[round_number_label]
 第%d轮
 ---
 [notification_starting_seconds]
@@ -1835,29 +1749,8 @@ Inner Breeze 的通知正常工作。
 [habit_color_label]
 颜色
 ---
-[habit_icon_label]
-图标
----
-[habit_details_title]
-详情
----
-[habit_tracking_title]
-记录选项
----
-[habit_tracking_hint]
-关联练习与次数
----
 [habit_every_day]
 每天
----
-[habit_name_required]
-请输入习惯名称。
----
-[habit_name_duplicate]
-此名称已被使用。
----
-[habit_schedule_custom]
-自定义
 ---
 [habit_counter_mode]
 计数模式
@@ -1867,18 +1760,6 @@ Inner Breeze 的通知正常工作。
 ---
 [habit_link_practices]
 关联到
----
-[habit_questions_label]
-完成时提问
----
-[habit_question_placeholder]
-问题，例如：我几点开始吃饭？
----
-[habit_question_add]
-添加问题
----
-[habit_answer_as]
-回答方式
 ---
 [habit_answer_text]
 文本
@@ -1897,24 +1778,6 @@ Inner Breeze 的通知正常工作。
 ---
 [habit_answer_no]
 否
----
-[habit_stats_answers_title]
-回答（最近30天）
----
-[habit_stats_average]
-平均
----
-[habit_stats_total]
-总计
----
-[habit_stats_time_range]
-最早 - 最晚
----
-[habit_stats_answered]
-已回答
----
-[habit_goal_label]
-达标条件
 ---
 [habit_goal_any]
 不限
@@ -1937,35 +1800,8 @@ Inner Breeze 的通知正常工作。
 [habit_goal_and]
 到
 ---
-[habit_span_mode]
-从开始到结束计时
----
-[habit_span_start]
-开始
----
-[habit_span_end]
-结束
----
-[habit_span_running]
-进行中
----
-[habit_span_end_now]
-立即结束
----
-[habit_entry_add]
-添加记录
----
 [habit_day_entries]
 记录
----
-[habit_stats_spans_title]
-时段（最近30天）
----
-[habit_stats_longest]
-最长
----
-[habit_stats_on_target]
-达标
 ---
 [habit_goal_above_average]
 高于我的平均
@@ -1987,15 +1823,6 @@ Inner Breeze 的通知正常工作。
 ---
 [habit_span_goal_shorter]
 短于我的平均
----
-[habit_stats_point_on_target]
-达标：%s
----
-[habit_stats_point_off_target]
-未达标：%s
----
-[habit_changes_title]
-更改记录
 ---
 [habit_change_created]
 已创建
@@ -2060,126 +1887,12 @@ Inner Breeze 的通知正常工作。
 [habit_tracking_span]
 从开始到结束
 ---
-[habit_unit_hours]
-小时
----
-[habit_unit_minutes]
-分钟
----
-[habit_stats_started]
-平均开始
----
-[habit_stats_ended]
-平均结束
----
-[habit_link_practices_hint]
-选择完成此习惯的方式：完成一次练习，或在日记中写下当天的内容。
----
 
 [habit_link_diary]
 日记记录
 ---
-[habit_routine_title]
-计划与提醒
----
-[habit_every_week]
-每周
----
-[habit_every_month]
-每月
----
-[habit_every_year]
-每年
----
 [habit_every_n_days]
 每 %d 天
----
-[habit_every_n_weeks]
-每 %d 周
----
-[habit_every_n_months]
-每 %d 个月
----
-[habit_every_n_years]
-每 %d 年
----
-[habit_month_name_1]
-1月
----
-[habit_month_name_2]
-2月
----
-[habit_month_name_3]
-3月
----
-[habit_month_name_4]
-4月
----
-[habit_month_name_5]
-5月
----
-[habit_month_name_6]
-6月
----
-[habit_month_name_7]
-7月
----
-[habit_month_name_8]
-8月
----
-[habit_month_name_9]
-9月
----
-[habit_month_name_10]
-10月
----
-[habit_month_name_11]
-11月
----
-[habit_month_name_12]
-12月
----
-[habit_repeat_formula]
-公式
----
-[habit_repeat_none]
-不固定日期
----
-[habit_month_by_day]
-按日期
----
-[habit_month_by_weekday]
-按星期
----
-[habit_month_last_day]
-每月最后一天
----
-[habit_week_of_month_label]
-每月第几周
----
-[habit_week_first]
-第一
----
-[habit_week_second]
-第二
----
-[habit_week_third]
-第三
----
-[habit_week_fourth]
-第四
----
-[habit_week_fifth]
-第五
----
-[habit_week_last]
-最后
----
-[habit_formula_hint]
-公式为真的日子会安排该习惯。可使用 days、weeks、months、years（自设定日程起）、weekday（周一 1 至周日 7）、day、month、year、yearday、daysleft（本月剩余天数）和 nth（该星期几是本月第几个），以及 + - * / %、= != < > <= >=、and、or、not。示例：days % 3 = 0
----
-[habit_formula_invalid]
-无法读取此公式。
 ---
 [tab_elist]
 清单
@@ -5798,17 +5511,6 @@ Dew不足，请在个人资料中添加Dew。
 12月
 ---
 
-[habit_unsaved_title]
-未保存的更改
----
-
-[habit_unsaved_message]
-离开前要保存对此习惯的更改吗？
----
-
-[habit_keep_editing]
-继续编辑
----
 
 [guide_narration_label]
 引导语音
@@ -7263,10 +6965,6 @@ Inner Breeze 已更新至 %s 版本。
 跟随引导放松，想象轻盈漂浮。
 ---
 
-[habit_difficulty_label]
-难度
----
-
 [habit_difficulty_easy]
 简单
 ---
@@ -7283,97 +6981,16 @@ Inner Breeze 已更新至 %s 版本。
 非常困难
 ---
 
-[habit_difficulty_earns_easy]
-每完成一天可获得 ½ 枚金币。
----
-
-[habit_difficulty_earns_medium]
-每完成一天可获得 1 枚金币。
----
-
-[habit_difficulty_earns_hard]
-每完成一天可获得 2 枚金币。
----
-
-[habit_difficulty_earns_very_hard]
-每完成一天可获得 3 枚金币。
----
-
 [habit_change_difficulty]
 难度：%s » %s
----
-
-[habits_shop_button]
-商店
----
-
-[habit_shop_title]
-商店
----
-
-[habit_shop_subtitle]
-用习惯赚来的金币犒劳自己
----
-
-[habit_shop_balance_label]
-可用金币
----
-
-[habit_shop_daily_title]
-每日奖励
----
-
-[habit_shop_daily_claim]
-领取 +%s
----
-
-[habit_shop_daily_claimed]
-今天已领取，明天再来。
----
-
-[habit_shop_borrow_label]
-最多借用
 ---
 
 [habit_shop_rewards_title]
 你的奖励
 ---
 
-[habit_shop_empty]
-还没有奖励。添加你喜欢的东西，并给它定个价。
----
 
-[habit_shop_add_title]
-添加奖励
----
 
-[habit_shop_edit_title]
-修改奖励
----
-
-[habit_shop_name_placeholder]
-你喜欢的东西
----
-
-[habit_shop_price_label]
-价格
----
-
-[habit_shop_add_button]
-添加
----
-
-[habit_shop_buy_button]
-购买
----
-
-[habit_shop_buy_title]
-购买这个奖励？
----
-
-[habit_shop_buy_left]
-购买后剩余金币：%s
----
 
 [habits_guide_coins]
 每完成一个习惯都能获得金币，越难的习惯获得越多。点一下商店，把金币花在你自己挑的奖励上吧！
@@ -7615,18 +7232,6 @@ Inner Breeze 已更新至 %s 版本。
 
 [launcher_edit_apps]
 编辑应用
----
-
-[habit_custom_coins]
-自定义金币
----
-
-[habit_coins_per_occurrence]
-每次发生的金币
----
-
-[habit_coins_signed_hint]
-负数扣除金币；0 不增减金币。
 ---
 
 [habit_change_coins]
@@ -8036,53 +7641,6 @@ Dew不足。请充值后返回确认购买。
 用户名
 ---
 
-[reward_icon_soda]
-汽水
----
-
-[reward_icon_coffee]
-咖啡 / 咖啡因
----
-
-[reward_icon_bubble_tea]
-珍珠奶茶
----
-
-[reward_icon_chocolate]
-巧克力棒
----
-
-[reward_icon_candle]
-水疗蜡烛
----
-
-[habit_shop_stats_title]
-购买统计
----
-
-[habit_shop_stats_empty]
-购买奖励后即可查看购买记录。
----
-
-[habit_shop_stats_purchases]
-购买次数
----
-
-[habit_shop_stats_spent]
-花费金币
----
-
-[habit_shop_stats_week]
-最近7天
----
-
-[habit_shop_stats_month]
-最近30天
----
-
-[habit_shop_stats_last]
-上次购买：%s
----
 
 [astral_choose_lesson]
 选择课程
@@ -8092,9 +7650,6 @@ Dew不足。请充值后返回确认购买。
 无法加载此练习。请重新下载后再试一次。
 ---
 
-[reward_icon_energy_drink]
-能量饮料
----
 
 [media_compression_title]
 图片存储
@@ -8208,12 +7763,6 @@ AVIF已保存。同步验证后将继续清理远程原始数据。
 ---
 [restore_last_good_failed]
 无法恢复有效副本。您当前的文件已保留。
----
-[habit_stats_all_habits]
-所有习惯
----
-[habit_stats_daily_completions]
-每日完成次数
 ---
 [profile_completed_habits]
 已完成的习惯
@@ -8387,10 +7936,6 @@ AVIF已保存。同步验证后将继续清理远程原始数据。
 一个训练最多 30 个动作（含重复）。
 ---
 
-[habit_stats_metric_trends]
-最近30天的测量值
----
-
 [tai_chi_course_intro]
 免费体验前三课，准备好后可解锁其余课程。
 
@@ -8431,3 +7976,6 @@ AVIF已保存。同步验证后将继续清理远程原始数据。
 [crash_report_failed]
 无法保存错误报告。
 ---
+
+[habits_app_unavailable]
+无法打开习惯。

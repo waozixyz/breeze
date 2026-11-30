@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST_DIR = ROOT / "build/habits-table-ui-test"
 TEST_DIR.mkdir(parents=True, exist_ok=True)
 ORDER = "Meditation|Yoga|Sit ups|Push ups|Cold Shower|Jumping Rope"
-# Rows and their day circles have no labels; their ids are fixed by
-# apps/habits/src/native/habits_screen.zi (row 4200 + index, circle 5200000 + ...).
+# The list scroll area, rows and day circles have stable widget keys.
+TABLE_SCROLL_KEY = 14017455569116929929  # KeyHash("inbe/habits/overview")
 ROW_KEYS = range(4200, 4300)
 DAY_KEYS = range(5200000, 5300000)
 driver = UiDriver(TEST_DIR / "driver")
@@ -168,30 +168,34 @@ with contextlib.ExitStack() as stack:
         with Image.open(path) as image:
             return image.convert("RGB").copy()
 
-    def scrollbar_shown(image, top, bottom):
-        """Whether the table's scrollbar shows beside the rows between two
-        heights: at the panel's right edge, its thumb is lighter than the
-        table beside it."""
-        def distance(first, second):
-            return sum(abs(a - b) for a, b in zip(first, second))
-        lines = 0
-        shown = 0
-        for y in range(int(top), int(bottom), 4):
-            page = image.getpixel((image.width - 3, y))
-            edge = image.width - 3
-            while edge > 12 and distance(image.getpixel((edge, y)), page) <= 12:
-                edge -= 1
-            lines += 1
-            if distance(image.getpixel((edge - 5, y)), image.getpixel((edge - 12, y))) > 60:
-                shown += 1
-        return lines > 0 and shown * 5 >= lines * 4
+    def table_scroll(tree):
+        return next(node for node in tree if node["kind"] == "scroll"
+                    and node["key"] == TABLE_SCROLL_KEY and node["visible"])
 
-    def header_pixel_y():
+    def scrollbar_shown(image):
+        """Look for the thumb against its track at the table's right edge."""
         tree = driver.tree()
         screen = tree[0]
-        today = [node for node in tree if node["label"] == "Today" and node["visible"]][0]
-        scale = screen_pixels[0] / screen["width"]
-        return (today["y"] - screen["y"] + today["height"] / 2) * scale
+        table = table_scroll(tree)
+        scale_x = image.width / screen["width"]
+        scale_y = image.height / screen["height"]
+        right = table["x"] + table["width"] - screen["x"]
+        top = table["y"] - screen["y"]
+        height = table["height"]
+        # Kryon's 10-unit scrollbar has a 2-unit inset on either side of the thumb.
+        thumb_x = int((right - 5) * scale_x)
+        track_x = int((right - 1) * scale_x)
+        lines = 0
+        shown = 0
+        first_y = int((top + height / 4) * scale_y)
+        last_y = int((top + 3 * height / 4) * scale_y)
+        for y in range(first_y, last_y, 4):
+            thumb = image.getpixel((thumb_x, y))
+            track = image.getpixel((track_x, y))
+            lines += 1
+            if sum(abs(a - b) for a, b in zip(thumb, track)) > 60:
+                shown += 1
+        return lines > 0 and shown * 5 >= lines * 4
 
     def details_open():
         return bool(driver.find(contains="streak", visible=True))
@@ -201,8 +205,6 @@ with contextlib.ExitStack() as stack:
 
     def inactive_header():
         return driver.wait(contains="Inactive habits", role="button")
-
-    screen_pixels = [411, 760]
 
     def seeded_order():
         """The habits' order once the scene has created and seeded its tables."""
@@ -223,13 +225,11 @@ with contextlib.ExitStack() as stack:
     # scroll, the scrollbar shows from the start. In a window this short, each
     # of them alone makes the table scroll.
     def steady_columns(width, height, name):
-        screen_pixels[:] = [width, height]
         resize(width, height)
         closed = header()
         if len(closed) < 4:
             raise Failure(f"FAIL the {name} table shows only {len(closed)} days ({TEST_DIR})")
-        header_y = header_pixel_y()
-        if not scrollbar_shown(capture(name + "-closed"), header_y + 30, header_y + 200):
+        if not scrollbar_shown(capture(name + "-closed")):
             raise Failure(f"FAIL the {name} table shows no scrollbar before anything opens "
                           f"({TEST_DIR}/{name}-closed.png)")
         # Yoga's row is the second below the day names; its icon, at the
@@ -257,12 +257,9 @@ with contextlib.ExitStack() as stack:
     steady_columns(390, 660, "phone")
     steady_columns(1024, 660, "desktop")
     # A table that fits with everything open shows no scrollbar.
-    screen_pixels[:] = [411, 1000]
     resize(411, 1000)
-    header_y = header_pixel_y()
-    if scrollbar_shown(capture("tall"), header_y + 30, header_y + 200):
+    if scrollbar_shown(capture("tall")):
         raise Failure(f"FAIL a table with room for everything shows a scrollbar ({TEST_DIR}/tall.png)")
-    screen_pixels[:] = [411, 760]
     resize(411, 760)
     print("PASS steady columns: opening a habit or the inactive habits keeps the day columns at a phone's and a desktop's width")
 
@@ -377,12 +374,11 @@ with contextlib.ExitStack() as stack:
              lambda: f"a dragged row takes the place it was dropped on: {order()}")
     # In a shorter window, a row held at the bottom edge of the table scrolls it
     # down to the last habit, which is out of sight at first.
-    screen_pixels[:] = [411, 520]
-    resize(411, 520)
+    resize(411, 460)
     if driver.find(label="Jumping Rope", visible=True):
         raise Failure("FAIL Jumping Rope is already in sight, so nothing needs to scroll")
     yoga, yoga_name = row_named("Yoga")
-    table = [node for node in driver.tree() if node["kind"] == "scroll" and node["visible"]][0]
+    table = table_scroll(driver.tree())
     x, y = UiDriver.center(yoga_name)
     edge = table["y"] + table["height"] - 10
     driver.pointer(x, y)

@@ -1292,13 +1292,22 @@ async function openHabitsOverview(client) {
 }
 
 async function habitsClickTarget(client) {
-  const target = await pageJson(client, `(() => JSON.stringify((() => {
+  const target = await pageJson(client, `(async () => JSON.stringify(await (async () => {
+    ${wasmHookEvalHelper()}
     const canvas = Module.canvas || document.querySelector('canvas');
     if (!canvas)
       return { ok: false, reason: 'missing canvas' };
+    const deadline = Date.now() + 3000;
+    let rawX;
+    let rawY;
+    do {
+      rawX = await callWasmHook('app_web_test_habits_click_x');
+      rawY = await callWasmHook('app_web_test_habits_click_y');
+      if (rawX >= 0 && rawY >= 0)
+        break;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    } while (Date.now() < deadline);
     const rect = canvas.getBoundingClientRect();
-    const rawX = Module._app_web_test_habits_click_x();
-    const rawY = Module._app_web_test_habits_click_y();
     const basisW = canvas.width || rect.width || 1;
     const basisH = canvas.height || rect.height || 1;
     const x = rect.left + rawX * rect.width / basisW;
@@ -1314,7 +1323,7 @@ async function habitsClickTarget(client) {
       rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height },
       canvas: { width: canvas.width, height: canvas.height }
     };
-  })()))()`);
+  })()))()`, true);
   if (!target?.ok)
     throw new Error(`${target?.reason || 'failed to compute habits click target'}; state=${JSON.stringify(target)}`);
   return target;

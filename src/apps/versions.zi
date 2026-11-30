@@ -22,6 +22,6 @@ PackageHostAPIOldestFor :: (index: s32) -> s32 {
     if index < 0 || index >= 7 {
         return 50
     }
-    oldest: [7]s32 = .[52, 50, 50, 52, 50, 50, 50]
+    oldest: [7]s32 = .[53, 50, 53, 52, 50, 50, 50]
     return oldest[index]
 }

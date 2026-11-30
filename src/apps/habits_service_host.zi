@@ -1,0 +1,490 @@
+// Breeze's Practice and Diary records are exposed to Habits as finished
+// occurrences. Habits decides how to apply them to each linked habit.
+Records :: #import "habits/habits_records";
+Practice :: #import "practices/exercise_types";
+Breath :: #import "practices/types";
+Sql :: #import, file "../storage/sqlite.zi";
+Db :: #import, file "../storage/db.zi";
+State :: #import, file "../storage/state.zi";
+Achievements :: #import, file "../storage/achievements.zi";
+Sessions :: #import, file "../storage/storage_sessions.zi";
+Details :: #import, file "../storage/storage_session_details.zi";
+Session :: #import, file "../app/session_details.zi";
+Calendar :: #import "std/date_parse";
+Buffers :: #import, file "../app/text_buffers.zi";
+Diary :: #import, file "../../apps/diary/src/native/diary_achievements.zi";
+DiaryRecords :: #import, file "diary_records.zi";
+Package :: #import, file "package_files.zi";
+#import "std/vec"
+
+DIARY_LINK_MASK :: 16777216
+
+StoredLink :: struct {
+    id: [64]u8
+    rounds: [Breath.MaxRounds]s32
+    count: s32
+    mood: s32
+    details: Session.SessionDetails
+    activity: s32
+    day: s32
+    started_at: s64
+    updated_at: s64
+}
+
+HabitsLinkProvider :: struct {
+    sessions: Vec(StoredLink)
+    occurrences: Vec(Records.HabitsLinkDay)
+    targets: [Practice.EXERCISE_COUNT + 1]Records.HabitsLinkTarget
+    token: [64]u8
+    revision: string
+    clock: s64
+    data_version: s64
+    sequence: s64
+    account_id: [128]u8
+    account_name: [256]u8
+    diary_day: s32
+    database: *void
+    owner: [64]u8
+}
+
+#scope_file
+
+// Indexed by the stable Practice activity IDs stored in session rows.
+PRACTICE_KEYS :: string.["exercise_wim_hof", "exercise_meditation",
+    "exercise_sun_salutation", "exercise_patterns", "exercise_tai_chi",
+    "exercise_astral_projection", "exercise_workout"]
+
+BuildTargets :: (state: *HabitsLinkProvider) {
+    for index: cast(s32)0..Practice.EXERCISE_COUNT - 1 {
+        activity := Practice.practice_ordered_id(index)
+        key := PRACTICE_KEYS[activity]
+        state.targets[index] = .{.source = Records.HABITS_LINK_PRACTICE, .id = key,
+            .activity = activity, .mask = Practice.habit_activity_mask_for(activity), .name_key = key}
+    }
+    state.targets[Practice.EXERCISE_COUNT] = .{.source = Records.HABITS_LINK_DIARY,
+        .id = "inbe.diary", .mask = DIARY_LINK_MASK, .name_key = "habit_link_diary"}
+}
+
+Prepare :: (db: *void, query: string, statement: **void) -> bool {
+    return Sql.SqlitePrepareText(db, query, -1, statement, null) == Sql.SQLITE_OK
+}
+
+ReadRounds :: (statement: *void, id: string, row: *StoredLink) -> bool {
+    if Db.bind_text(statement, 1, id) == 0 {
+        return false
+    }
+    step := Sql.SqliteStep(statement)
+    while step == Sql.SQLITE_ROW {
+        seconds := Sql.SqliteColumnInt64(statement, 0)
+        if row.count >= Breath.MaxRounds || seconds <= 0 || seconds > 2147483647 {
+            return false
+        }
+        row.rounds[row.count] = cast(s32)seconds
+        row.count += 1
+        step = Sql.SqliteStep(statement)
+    }
+    return step == Sql.SQLITE_DONE && Sql.SqliteReset(statement) == Sql.SQLITE_OK
+}
+
+ReadDetails :: (statement: *void, id: string, owner: string, row: *StoredLink) -> bool {
+    if Db.bind_text(statement, 1, id) == 0 || Db.bind_text(statement, 2, owner) == 0 ||
+    Sql.SqliteStep(statement) != Sql.SQLITE_ROW {
+        return false
+    }
+    value: Session.SessionDetails
+    value.version = Sql.SqliteColumnInt(statement, 0)
+    value.duration_seconds = Sql.SqliteColumnInt(statement, 1)
+    value.repetitions = Sql.SqliteColumnInt(statement, 2)
+    value.start_seconds = Sql.SqliteColumnInt(statement, 3)
+    value.end_seconds = Sql.SqliteColumnInt(statement, 4)
+    value.cycles = Sql.SqliteColumnInt(statement, 5)
+    // Older sessions have no measured details. Keep the session and its
+    // rounds in that case.
+    if value.version == Session.SessionDetailsVersion {
+        if !Details.SessionDetailsValid(*value) ||
+        !Buffers.AppCopyText(Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, 6), 4096), value.item[:]) ||
+        !Buffers.AppCopyText(Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, 7), 4096), value.title[:]) {
+            return false
+        }
+        row.details = value
+    }
+    return Sql.SqliteStep(statement) == Sql.SQLITE_DONE && Sql.SqliteReset(statement) == Sql.SQLITE_OK
+}
+
+ReadSessions :: (state: *HabitsLinkProvider, db: *void, owner: string) -> bool {
+    query := "SELECT id,activity,local_date,started_at,updated_at,mood_after FROM sessions WHERE user_id=?1 AND deleted_at=0 ORDER BY started_at DESC,id"
+    statement: *void
+    if !Prepare(db, query, *statement) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    rounds: *void
+    if !Prepare(db, "SELECT seconds FROM session_rounds WHERE session_id=?1 ORDER BY round_index", *rounds) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(rounds) }
+    details: *void
+    if !Prepare(db, Details.SessionDetailsReadSQL, *details) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(details) }
+    if Db.bind_text(statement, 1, owner) == 0 {
+        return false
+    }
+    VecClear(state.sessions)
+    result := Sql.SqliteStep(statement)
+    while result == Sql.SQLITE_ROW {
+        row: StoredLink
+        id := Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, 0), 64)
+        if id == "" || !Buffers.AppCopyText(id, row.id[:]) {
+            return false
+        }
+        row.activity = Sql.SqliteColumnInt(statement, 1)
+        row.day = Sql.SqliteColumnInt(statement, 2)
+        row.started_at = Sql.SqliteColumnInt64(statement, 3)
+        row.updated_at = Sql.SqliteColumnInt64(statement, 4)
+        row.mood = Sql.SqliteColumnInt(statement, 5)
+        if !ReadRounds(rounds, id, *row) || !ReadDetails(details, id, owner, *row) {
+            return false
+        }
+        if row.count > 0 && !VecPush(state.sessions, row) {
+            return false
+        }
+        result = Sql.SqliteStep(statement)
+    }
+    return result == Sql.SQLITE_DONE
+}
+
+ReadDiaryDays :: (db: *void, owner: string, output: *Vec(s32)) -> bool {
+    query := "SELECT substr(key,17) FROM settings WHERE user_id=?1 AND key GLOB 'cell.diary.file.????-??-??.json' ORDER BY key"
+    statement: *void
+    if !Prepare(db, query, *statement) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Db.bind_text(statement, 1, owner) == 0 {
+        return false
+    }
+    step := Sql.SqliteStep(statement)
+    while step == Sql.SQLITE_ROW {
+        name := Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, 0), 96)
+        document := DiaryRecords.DiaryRecordRead(name)
+        entry := Diary.DiaryEntryOf(name, document)
+        Package.PackageFree(document)
+        if entry.qualified && !VecPush(output.*, entry.day) {
+            return false
+        }
+        step = Sql.SqliteStep(statement)
+    }
+    return step == Sql.SQLITE_DONE
+}
+
+BuildOccurrences :: (state: *HabitsLinkProvider, days: []s32) -> bool {
+    if !VecResize(state.occurrences, state.sessions.count + days.count) {
+        return false
+    }
+    for index: 0..state.sessions.count - 1 {
+        row := *state.sessions[index]
+        detail := *row.details
+        state.occurrences[index] = .{.source = Records.HABITS_LINK_PRACTICE,
+            .id = Buffers.AppTextFromCString(*row.id[0], 64), .activity = row.activity,
+            .local_date = row.day, .started_at = row.started_at, .updated_at = row.updated_at,
+            .rounds = row.rounds[0:row.count],
+            .mood = ifx row.mood >= 1 && row.mood <= 5 then row.mood else 0,
+            .details = .{.version = detail.version, .duration_seconds = detail.duration_seconds,
+                .repetitions = detail.repetitions, .start_seconds = detail.start_seconds,
+                .end_seconds = detail.end_seconds, .cycles = detail.cycles,
+                .item = Buffers.AppTextFromCString(*detail.item[0], 96),
+                .title = Buffers.AppTextFromCString(*detail.title[0], 160)}}
+    }
+    for index: 0..days.count - 1 {
+        state.occurrences[state.sessions.count + index] = .{.source = Records.HABITS_LINK_DIARY,
+            .id = "inbe.diary", .local_date = days[index]}
+    }
+    return true
+}
+
+Owner :: () -> string {
+    return Buffers.AppTextFromCString(State.storage_user_id_buffer(), 64)
+}
+
+// Reading the pragma refreshes the pager's view of other connections'
+// commits before the local storage change counter is sampled.
+DataVersion :: (db: *void) -> s64 {
+    statement: *void
+    if !Prepare(db, "PRAGMA data_version", *statement) {
+        return -1
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Sql.SqliteStep(statement) != Sql.SQLITE_ROW {
+        return -1
+    }
+    return Sql.SqliteColumnInt64(statement, 0)
+}
+
+SetLinkRevision :: (state: *HabitsLinkProvider, clock: s64, version: s64, owner: string) -> bool {
+    if !Buffers.AppFormatS64(clock, state.token[:]) {
+        return false
+    }
+    split := Buffers.AppTextFromCString(*state.token[0], 64).count
+    state.token[split] = #char ":"
+    if !Buffers.AppFormatS64(version, state.token[split + 1:]) {
+        return false
+    }
+    split = Buffers.AppTextFromCString(*state.token[0], 64).count
+    state.token[split] = #char ":"
+    if !Buffers.AppFormatS64(state.sequence + 1, state.token[split + 1:]) || !Buffers.AppCopyText(owner, state.owner[:]) {
+        return false
+    }
+    state.sequence += 1
+    state.revision = Buffers.AppTextFromCString(*state.token[0], 64)
+    return true
+}
+
+#scope_export
+
+HabitsHasPracticeLink :: (activity: s32, linked: *bool) -> Records.HabitsStatus {
+    if linked == null {
+        return .Invalid
+    }
+    linked.* = false
+    mask := Practice.habit_activity_mask_for(activity)
+    if mask == 0 {
+        return .Invalid
+    }
+    db := State.storage_db_handle()
+    if db == null {
+        return .Unavailable
+    }
+    mutex := Db.StorageRevisionMutex(db)
+    Db.StorageRevisionLock(mutex)
+    defer { Db.StorageRevisionUnlock(mutex) }
+    owner := Owner()
+    if owner == "" || Db.StorageRevisionAutocommit(db) == 0 {
+        return .Unavailable
+    }
+    statement: *void
+    if !Prepare(db, "SELECT 1 FROM habits WHERE user_id=?2 AND deleted_at=0 AND sync_mode=1 AND (sync_activity & ?1)!=0 LIMIT 1", *statement) {
+        return .Failed
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Sql.SqliteBindInt(statement, 1, mask) != Sql.SQLITE_OK || Db.bind_text(statement, 2, owner) == 0 {
+        return .Failed
+    }
+    step := Sql.SqliteStep(statement)
+    if step == Sql.SQLITE_ROW {
+        linked.* = true
+        return .Ok
+    }
+    if step == Sql.SQLITE_DONE {
+        return .Ok
+    }
+    return .Failed
+}
+
+HabitsReadLinks :: (context: *void, output: *Records.HabitsLinks) -> Records.HabitsStatus {
+    if context == null || output == null {
+        return .Invalid
+    }
+    output.* = .{}
+    state := cast(*HabitsLinkProvider)context
+    db := State.storage_db_handle()
+    if db == null {
+        return .Unavailable
+    }
+    mutex := Db.StorageRevisionMutex(db)
+    Db.StorageRevisionLock(mutex)
+    defer { Db.StorageRevisionUnlock(mutex) }
+    owner := Owner()
+    if owner == "" || Db.StorageRevisionAutocommit(db) == 0 {
+        return .Unavailable
+    }
+    version := DataVersion(db)
+    if version < 0 {
+        return .Failed
+    }
+    clock := Db.storage_data_revision()
+    if state.clock != clock || state.data_version != version || state.database != db ||
+    Buffers.AppTextFromCString(*state.owner[0], 64) != owner {
+        state.clock = -1
+        days: Vec(s32)
+        defer { VecFree(days) }
+        if !ReadSessions(state, db, owner) || !ReadDiaryDays(db, owner, *days) {
+            return .Failed
+        }
+        if !BuildOccurrences(state, VecSlice(days, 0, days.count)) {
+            return .Failed
+        }
+        next_version := DataVersion(db)
+        if next_version < 0 {
+            return .Failed
+        }
+        if next_version != version || Db.storage_data_revision() != clock {
+            return .Conflict
+        }
+        if !SetLinkRevision(state, clock, version, owner) {
+            return .Failed
+        }
+        BuildTargets(state)
+        state.database = db
+        state.clock = clock
+        state.data_version = version
+    }
+    output.revision = state.revision
+    output.targets = state.targets[:]
+    if state.occurrences.count > 0 {
+        first := *state.occurrences[0]
+        output.days = first[0:state.occurrences.count]
+    }
+    return .Ok
+}
+
+HabitsEditLink :: (context: *void, change: Records.HabitsLinkEdit, revision: *string) -> Records.HabitsStatus {
+    if context == null || revision == null {
+        return .Invalid
+    }
+    revision.* = ""
+    db := State.storage_db_handle()
+    if db == null {
+        return .Unavailable
+    }
+    mutex := Db.StorageRevisionMutex(db)
+    Db.StorageRevisionLock(mutex)
+    defer { Db.StorageRevisionUnlock(mutex) }
+    links: Records.HabitsLinks
+    status := HabitsReadLinks(context, *links)
+    if status != .Ok {
+        return status
+    }
+    if links.revision != change.base {
+        return .Conflict
+    }
+    found := false
+    for row: links.days {
+        if row.source == Records.HABITS_LINK_PRACTICE && row.id == change.session_id {
+            found = true
+            break
+        }
+    }
+    if !found {
+        return .Missing
+    }
+    if change.deleted {
+        if Sessions.storage_delete_session(change.session_id) == 0 {
+            return .Failed
+        }
+    } else {
+        if change.rounds.count == 0 || change.rounds.count > Breath.MaxRounds {
+            return .Invalid
+        }
+        times: [Breath.MaxRounds]s32
+        for index: 0..change.rounds.count - 1 {
+            if change.rounds[index] <= 0 {
+                return .Invalid
+            }
+            times[index] = change.rounds[index]
+        }
+        if Sessions.storage_replace_session(change.session_id, *times[0], cast(s32)change.rounds.count) == 0 {
+            return .Failed
+        }
+    }
+    status = HabitsReadLinks(context, *links)
+    if status == .Ok {
+        revision.* = links.revision
+    }
+    return status
+}
+
+HabitsReadAccount :: (context: *void, output: *Records.HabitsAccount) -> Records.HabitsStatus {
+    if context == null || output == null {
+        return .Invalid
+    }
+    output.* = .{}
+    db := State.storage_db_handle()
+    if db == null {
+        return .Unavailable
+    }
+    mutex := Db.StorageRevisionMutex(db)
+    Db.StorageRevisionLock(mutex)
+    defer { Db.StorageRevisionUnlock(mutex) }
+    owner := Owner()
+    if owner == "" || Db.StorageRevisionAutocommit(db) == 0 {
+        return .Unavailable
+    }
+    query := #string SQL
+SELECT value, COALESCE((SELECT value FROM settings WHERE user_id=?1 AND key='sync_account_alias'), '')
+FROM settings WHERE user_id=?1 AND key='sync_public_id' AND value<>''
+SQL
+    statement: *void
+    if !Prepare(db, query, *statement) {
+        return .Failed
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Db.bind_text(statement, 1, owner) == 0 {
+        return .Failed
+    }
+    step := Sql.SqliteStep(statement)
+    if step == Sql.SQLITE_DONE {
+        return .Missing
+    }
+    if step != Sql.SQLITE_ROW {
+        return .Failed
+    }
+    state := cast(*HabitsLinkProvider)context
+    if !Buffers.AppCopyText(Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, 0), 128), state.account_id[:]) ||
+    !Buffers.AppCopyText(Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, 1), 256), state.account_name[:]) {
+        return .Failed
+    }
+    output.* = .{.id = Buffers.AppTextFromCString(*state.account_id[0], 128),
+        .name = Buffers.AppTextFromCString(*state.account_name[0], 256)}
+    return .Ok
+}
+
+HabitsOpenLink :: (context: *void, link: Records.HabitsLinkOpen) -> Records.HabitsStatus {
+    if context == null {
+        return .Invalid
+    }
+    state := cast(*HabitsLinkProvider)context
+    if link.source != Records.HABITS_LINK_DIARY {
+        return .Unavailable
+    }
+    day := link.local_date
+    if link.id != "inbe.diary" || !Calendar.DateValid(day / 10000, (day / 100) % 100, day % 100) {
+        return .Invalid
+    }
+    state.diary_day = day
+    return .Ok
+}
+
+HabitsTakeDiaryDay :: (state: *HabitsLinkProvider) -> s32 {
+    day := state.diary_day
+    state.diary_day = 0
+    return day
+}
+
+HabitsPublishEntity :: (context: *void, events: []Records.HabitsEntityEvent) -> Records.HabitsStatus {
+    unused context
+    if State.storage_db_handle() == null {
+        return .Unavailable
+    }
+    for event: events {
+        if event.id == "" || event.halves < 0 || event.halves > 86400000 ||
+            (event.kind != Records.HABITS_ENTITY_COINS && event.kind != Records.HABITS_ENTITY_REWARD) {
+            return .Invalid
+        }
+        day := event.local_date
+        if day != 0 && !Calendar.DateValid(day / 10000, (day / 100) % 100, day % 100) {
+            return .Invalid
+        }
+    }
+    for event: events {
+        reward := event.kind == Records.HABITS_ENTITY_REWARD
+        metric := ifx reward then "habit.reward" else "habit.coins"
+        subject := ifx reward then event.reward_id else event.habit_id
+        amount := ifx reward then cast(s64)1 else event.halves
+        if !Achievements.AchievementRecord(metric, event.id, event.local_date, amount, subject = subject) {
+            return .Failed
+        }
+    }
+    return .Ok
+}

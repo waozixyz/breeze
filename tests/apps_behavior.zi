@@ -89,7 +89,6 @@ CheckNodePackagePreparation :: (bytes: string) {
 #import, file "../src/apps/shared_state.zi";
 #import, file "../src/apps/lists_types.zi";
 #import, file "../src/apps/lists_visibility.zi";
-#import, file "../apps/habits/src/host/habits_types.zi";
 #import "practices/practice_types"
 #import, file "../src/apps/inbe_types.zi";
 #import, file "../apps/diary/src/native/diary_types.zi";
@@ -113,7 +112,6 @@ Dates :: #import, file "../apps/diary/src/native/diary_date.zi";
 #import, file "../src/storage/sync_state.zi";
 #import, file "../src/storage/storage_settings.zi";
 #import, file "../src/storage/storage_elist.zi";
-#import, file "../src/storage/storage_habits.zi";
 #import, file "../src/storage/storage_sessions.zi";
 #import, file "../src/storage/state.zi";
 #import, file "../src/storage/legacy_session_files.zi";
@@ -121,9 +119,6 @@ Dates :: #import, file "../apps/diary/src/native/diary_date.zi";
 #import, file "../src/storage/storage_thread_buffers.zi";
 #import, file "../src/app/host_services.zi";
 #import, file "../src/screens/elist_types.zi";
-#import, file "../apps/habits/src/habit/habit_model.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
-#import, file "../apps/habits/src/habit/habit_memory.zi";
 #import, file "../src/app/text_buffers.zi";
 #import, file "../src/app/app_size.zi";
 #import "byte_text_linux"
@@ -151,20 +146,9 @@ item_id: [37]u8;
 long_item_title: [ELIST_TITLE_SIZE]u8;
 long_item_comment: [ELIST_COMMENT_SIZE]u8;
 user_id: [128]u8;
-migrated_habit_id: [HABIT_ID_SIZE]u8;
-edited_habit_id: [HABIT_ID_SIZE]u8;
+migrated_habit_id: [64]u8;
+edited_habit_id: [64]u8;
 failures: s32;
-
-FindHabit :: (name: string) -> s32 {
-    index: s32 = 0
-    while index < app.habits.count {
-        if AppTextFromCString(*app.habits.items[index].name[0], HABIT_NAME_SIZE) == name {
-            return index
-        }
-        index += 1
-    }
-    return -1
-}
 
 Expect :: (ok: bool, code: s32) {
     if !ok {
@@ -262,8 +246,7 @@ CheckRootConfiguration :: () {
                     .screen = ScreenEList}).succeeded, 67)
         }
         if (mask & APP_HABITS) == 0 {
-            Expect(HabitsRun(HabitsMessage.{.action = HABITS_ROUTE,
-                    .screen = ScreenHabits}).succeeded, 68)
+            Expect(HabitTestCommand(*app, "web:open") == "1", 68)
         }
         if (mask & APP_PRACTICE) == 0 {
             Expect(PracticeRun(PracticeMessage.{.action = PRACTICE_ROUTE,
@@ -850,45 +833,6 @@ CheckPackagedLocales :: () {
     Expect(LocaleUse("en"), 218)
 }
 
-// A feature owns the text in its response until its next call. Keep the
-// request's owned text and carry its returned scalar state between cases.
-RunHabitRequest :: (message: HabitsMessage) -> HabitsMessage {
-    response := HabitsRun(message)
-    message.abi = response.abi
-    message.action = response.action
-    message.index = response.index
-    message.count = response.count
-    message.selected = response.selected
-    message.screen_mode = response.screen_mode
-    message.view_mode = response.view_mode
-    message.tab = response.tab
-    message.day_index = response.day_index
-    message.weekdays = response.weekdays
-    message.counter_enabled = response.counter_enabled
-    message.counter_target = response.counter_target
-    message.linked_count = response.linked_count
-    message.sync_activity = response.sync_activity
-    message.sync_mode = response.sync_mode
-    message.reminder_hour = response.reminder_hour
-    message.modal_active = response.modal_active
-    message.scheduled = response.scheduled
-    message.completed = response.completed
-    message.decrement = response.decrement
-    message.is_new = response.is_new
-    message.active = response.active
-    message.color = response.color
-    message.succeeded = response.succeeded
-    message.reset_scroll = response.reset_scroll
-    message.cancel_edit = response.cancel_edit
-    message.name_error = response.name_error
-    message.day_action = response.day_action
-    message.block_click = response.block_click
-    message.screen = response.screen
-    message.question_count = response.question_count
-    message.span = response.span
-    return message
-}
-
 #program_export
 CheckModules :: () -> s32 {
     lists := ModuleTestText("lists")
@@ -936,16 +880,12 @@ CheckModules :: () -> s32 {
     CheckNodeReloadRevisions(Expect)
     AppCopyText(AppTextFromCString(storage_user_id_buffer(), 128), user_id[:])
     CheckDiary()
-    habits_init_with_defaults(*app.habits, 0)
     Expect(ModuleTestCount("SELECT COUNT(*) FROM sessions WHERE id='old-session'") == 1, 8)
     Expect(ModuleTestCount("SELECT COUNT(*) FROM settings WHERE key='language' AND value='es'") == 1, 9)
     // The existing upgrade rewrites non-UUID IDs together with their day rows.
     Expect(ModuleTestCount("SELECT COUNT(*) FROM habits h JOIN habit_days d ON d.habit_id=h.id WHERE h.name='Old habit' AND h.user_id='module-user' AND length(h.id)=36 AND h.id<>'old-habit' AND d.local_date=20260925 AND d.completed=1 AND d.count=1") == 1, 10)
-    old_index := FindHabit("Old habit")
-    Expect(old_index >= 0, 44)
-    if old_index >= 0 {
-        AppCopyText(AppTextFromCString(*app.habits.items[old_index].id[0], HABIT_ID_SIZE), migrated_habit_id[:])
-    }
+    old_habit := HabitTestRecord("Old habit")
+    Expect(old_habit.id.count == 36 && AppCopyText(old_habit.id, migrated_habit_id[:]), 44)
 
     {
         created := ListsRun(ListsMessage.{.action = LISTS_COMMIT,
@@ -1036,103 +976,9 @@ CheckModules :: () -> s32 {
         Expect(selected.selected_list == 1 && selected.reset_input && selected.reset_scroll && selected.show_completed == 0, 17)
     }
 
-    habit := HabitsMessageFor(*app, HABITS_COMMIT)
-    habit.active = true
-    habit.is_new = true
-    habit.name = " \t "
-    habit = RunHabitRequest(habit)
-    Expect(habit.name_error == 1 && !habit.cancel_edit, 18)
-    // Reuse the rejected response, including its old validation error.
-    habit.name = "Reading"
-    habit.description = "Shared habit"
-    habit.weekdays = 127
-    habit.counter_enabled = 1
-    habit.counter_target = 3
-    habit.reminder_hour = 9
-    habit = RunHabitRequest(habit)
-    Expect(habit.succeeded && habit.name_error == 0 && habit.cancel_edit, 19)
-    habit.action = HABITS_COMMIT
-    habit.count = app.habits.count
-    habit.name = "Reading"
-    habit = RunHabitRequest(habit)
-    Expect(habit.name_error == 2, 20)
-    habit.name = "Writing"
-    habit = RunHabitRequest(habit)
-    Expect(habit.succeeded && habit.name_error == 0 && habit.cancel_edit, 21)
-    reading_index := FindHabit("Reading")
-    Expect(reading_index >= 0, 45)
-    if reading_index >= 0 {
-        AppCopyText(AppTextFromCString(*app.habits.items[reading_index].id[0], HABIT_ID_SIZE), edited_habit_id[:])
-        habit = HabitsMessageFor(*app, HABITS_COMMIT)
-        habit.active = true
-        habit.index = reading_index
-        habit.name = "Reading"
-        habit.description = "Edited through Habits bundle"
-        habit.counter_enabled = 1
-        habit.counter_target = 7
-        habit.weekdays = 31
-        habit = RunHabitRequest(habit)
-        Expect(habit.succeeded && habit.cancel_edit, 46)
-        Expect(ModuleTestCount("SELECT COUNT(*) FROM habits WHERE name='Reading' AND description='Edited through Habits bundle' AND counter_enabled=1 AND counter_target=7 AND weekdays=31") == 1, 47)
-    }
-    habit.action = HABITS_DAY_ACTION
-    habit.index = 0
-    habit.count = app.habits.count
-    habit.scheduled = true
-    habit.counter_enabled = 0
-    habit.linked_count = 1
-    habit.question_count = 2
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_LINKED && habit.block_click, 22)
-    habit.linked_count = 0
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_QUESTIONS && habit.block_click, 48)
-    habit.span = true
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_SPAN && habit.block_click, 50)
-    habit.span = false
-    habit.question_count = 0
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_TOGGLE, 49)
-    habit.sync_activity = 16777216
-    habit.day_index = 20240229
-    habit.completed = true
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_DIARY && habit.block_click &&
-        habit.day_index == 20240229, 470)
-    habit.completed = false
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_DIARY && habit.block_click, 471)
-    // A diary link takes priority over counts, linked practice sessions,
-    // questions and spans, including the secondary count-down gesture.
-    habit.counter_enabled = 1
-    habit.linked_count = 1
-    habit.question_count = 2
-    habit.span = true
-    habit.decrement = true
-    habit.sync_activity = 16777217
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_DIARY && habit.block_click, 472)
-    habit.modal_active = true
-    habit.day_action = HABITS_DAY_NONE
-    habit.block_click = false
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_NONE && !habit.block_click, 473)
-    habit.modal_active = false
-    habit.sync_activity = 0
-    habit.linked_count = 0
-    habit.question_count = 0
-    habit.span = false
-    habit.decrement = false
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_COUNT, 474)
-    habit.decrement = true
-    habit = RunHabitRequest(habit)
-    Expect(habit.day_action == HABITS_DAY_DECREMENT, 475)
-    habit.action = HABITS_HISTORY
-    habit.selected = 0
-    habit = RunHabitRequest(habit)
-    Expect(habit.screen_mode == HABITS_SCREEN_HISTORY && habit.view_mode == HABIT_VIEW_CALENDAR, 23)
+    editor_result := CheckHabitEditor(*app, edited_habit_id[:])
+    Expect(editor_result == 0, 600 + editor_result)
+    Expect(ModuleTestCount("SELECT COUNT(*) FROM habits WHERE name='Reading' AND description='Edited through Habits bundle' AND counter_enabled=1 AND counter_target=7") == 1, 47)
 
     step := PracticeMessage.{.action = PRACTICE_MEDITATION_STEP,
         .remaining_seconds = 2, .elapsed_ms = 1500}
@@ -1170,25 +1016,21 @@ CheckModules :: () -> s32 {
     rounds: [1]s32 = .[42]
     Expect(storage_save_session(*rounds[0], 1, null, 0) != 0, 30)
     Expect(ModuleTestCount("SELECT COUNT(*) FROM elist_items i JOIN elist_lists l ON l.id=i.list_id WHERE i.user_id=l.user_id AND i.title='Passport' AND i.comment='Keep relationship' AND i.done=1") == 1, 31)
-    habits_free(*app.habits)
     storage_close()
     AppsClose()
     Expect(AppsOpenPackage(ModuleTestText("inbe")), 32)
     Expect(storage_init("module-data") != 0, 33)
     Expect(AppTextFromCString(storage_user_id_buffer(), 128) == AppTextFromCString(*user_id[0], 128), 34)
     unused storage_elist_load(cast(*void)*app.elist)
-    habits_init_with_defaults(*app.habits, 0)
-    Expect(app.elist.item_count == 2 && app.elist.items[0].done == 1 && app.habits.count >= 3, 35)
+    Expect(app.elist.item_count == 2 && app.elist.items[0].done == 1, 35)
     Expect(ModuleTestCount("SELECT COUNT(*) FROM sessions") == 2, 36)
     Expect(ModuleTestCount("SELECT COUNT(DISTINCT entity_type) FROM sync_outbox WHERE entity_type IN ('elist_list','elist_item','habit','session')") == 4, 37)
     Expect(ModuleTestCount("SELECT COUNT(*) FROM habits h JOIN habit_days d ON d.habit_id=h.id WHERE h.name='Old habit' AND h.user_id='module-user' AND length(h.id)=36 AND d.local_date=20260925 AND d.completed=1 AND d.count=1") == 1, 43)
-    old_index = FindHabit("Old habit")
-    reading_index = FindHabit("Reading")
-    Expect(old_index >= 0 && reading_index >= 0, 48)
-    if old_index >= 0 && reading_index >= 0 {
-        Expect(AppTextFromCString(*app.habits.items[old_index].id[0], HABIT_ID_SIZE) == AppTextFromCString(*migrated_habit_id[0], HABIT_ID_SIZE), 49)
-        Expect(AppTextFromCString(*app.habits.items[reading_index].id[0], HABIT_ID_SIZE) == AppTextFromCString(*edited_habit_id[0], HABIT_ID_SIZE) && app.habits.items[reading_index].counter_target == 7, 50)
-    }
+    old_habit_after := HabitTestRecord("Old habit")
+    reading_after := HabitTestRecord("Reading")
+    Expect(old_habit_after.id.count == 36 && reading_after.id.count > 0, 48)
+    Expect(old_habit_after.id == AppTextFromCString(*migrated_habit_id[0], 64), 49)
+    Expect(reading_after.id == AppTextFromCString(*edited_habit_id[0], 64) && reading_after.counter_target == 7, 50)
     // A valid bundle with a mismatched host schema must fail before saving.
     Expect(AppsOpenBytes(ModuleTestText("wrong-record"), habits, practice), 38)
     edit = ListsMessage.{.action = LISTS_COMMIT, .editing_item = -2, .title = "Unsafe"}
@@ -1206,11 +1048,11 @@ CheckModules :: () -> s32 {
     Expect(packaged_home_result == 0, 1340 + packaged_home_result)
     lumi_result := CheckLumiConversation()
     Expect(lumi_result == 0, lumi_result)
-    shop_result := CheckHabitShop()
+    shop_result := CheckHabitShop(*app)
     Expect(shop_result == 0, 240 + shop_result)
-    list_result := CheckHabitList()
+    list_result := CheckHabitList(*app)
     Expect(list_result == 0, 300 + list_result)
-    stats_result := CheckHabitStats()
+    stats_result := CheckHabitStats(*app)
     Expect(stats_result == 0, 320 + stats_result)
     manual_result := CheckPracticeManual()
     Expect(manual_result == 0, 360 + manual_result)
@@ -1220,7 +1062,6 @@ CheckModules :: () -> s32 {
     Expect(results_result == 0, 400 + results_result)
     sessions_result := CheckPracticeSessions()
     Expect(sessions_result == 0, 500 + sessions_result)
-    habits_free(*app.habits)
     storage_close()
     AppsClose()
     ModuleTestUseCache(true)

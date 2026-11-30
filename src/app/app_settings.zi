@@ -270,7 +270,6 @@ save_settings :: (app: *InnerBreeze) {
         ifx app.hold_reminder_seconds == 60 then 1 else 0)
     save_setting_int("tutorial_seen", ifx app.tutorial_seen != 0 then 1 else 0)
     save_setting_int("tutorial_step", app.tutorial_step)
-    save_setting_int("habits_guide_seen", ifx app.habits_guide_seen != 0 then 1 else 0)
     save_setting_int("launcher_guide_seen", app.launcher_guide_seen)
     save_setting_int("launcher_grid_view", ifx app.launcher_grid_view then 1 else 0)
     save_setting_int("lumi_guides_seen", app.lumi_guides_seen)

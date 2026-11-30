@@ -35,6 +35,7 @@ rm -f "$output"/*.zx "$output"/*.zib
 rm -rf build/bundled-apps build/entity
 mkdir -p build/bundled-apps
 entity_dir="$root/build/packages/entity"
+habits_dir="$root/build/packages/habits"
 mkdir -p build/entity
 bundle --root . --define KRYON_HOSTED_UI \
     --entry entity__entity_ui:main -o build/entity/entity.zx "$entity_dir/src/entity_ui.tsx"
@@ -46,18 +47,18 @@ for feature in lists habits practices diary lumi leaderboard; do
     entry="$source:Main"
     source_file="apps/$source/src/native/$source.zi"
     if [ "$feature" = habits ]; then
-        source_file=apps/habits/src/main.zi
-        entry=main:main
+        source_file="$habits_dir/src/embedded.zi"
+        entry=habits__embedded:main
     fi
     if [ "$feature" = practices ]; then
         source_file=apps/practice/src/main.zi
         entry=main:main
     fi
-    locale_args=
-    if [ "$feature" = diary ]; then locale_args="--asset-dir locales=build/package-assets/diary/locales"; fi
-    if [ "$feature" = habits ]; then locale_args="--asset-dir assets/habits/rewards=apps/habits/assets/habits/rewards"; fi
+    extra_assets=
+    if [ "$feature" = diary ]; then extra_assets="--asset-dir locales=build/package-assets/diary/locales"; fi
+    if [ "$feature" = habits ]; then extra_assets="--asset-dir assets/habits/rewards=build/packages/habits/assets/habits/rewards"; fi
     # shellcheck disable=SC2086
-    bundle --root . $locale_args \
+    bundle --root . $extra_assets \
         --define KRYON_HOSTED_UI \
         --asset-dir "assets=build/package-assets/$feature/assets" \
         --entry "$entry" -o "$output/$feature.zx" \

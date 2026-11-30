@@ -31,10 +31,10 @@
 #import, file "../src/storage/sync_state.zi";
 #import, file "../src/storage/meta.zi";
 #import, file "../src/storage/storage_habits.zi";
-#import, file "../apps/habits/src/habit/habit_model.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
-#import, file "../apps/habits/src/habit/habit_memory.zi";
-#import, file "../apps/habits/src/native/habit_achievements.zi";
+#import, file "../src/storage/habit_model.zi";
+#import, file "../src/storage/habit_types.zi";
+#import, file "../src/storage/habit_memory.zi";
+#import, file "../src/storage/habit_achievements.zi";
 #import, file "../src/app/achievement_host.zi";
 #import, file "../src/app/assets.zi";
 
@@ -110,7 +110,7 @@ catalogs_check :: () {
     // Photos is built in its own repository; its fixture is the catalog the
     // node's Photos package carries, which this host must still accept.
     paths: [9]string = .["apps/inbe/achievements.json", "apps/lists/achievements.json",
-        "apps/habits/achievements.json", "apps/practice/achievements.json",
+        "build/packages/habits/achievements.json", "apps/practice/achievements.json",
         "apps/diary/achievements.json", "apps/lumi/achievements.json",
         "apps/leaderboard/achievements.json", "tests/fixtures/photos-achievements.json",
         "apps/radio/achievements.json"]

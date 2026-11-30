@@ -1,0 +1,86 @@
+// Decode a Habits service request, invoke the host's typed data endpoint,
+// and encode its reply. The host retains the returned buffer for the frame.
+Records :: #import "habits/habits_records";
+Wire :: #import "habits/habits_endpoints";
+#import "std/vec"
+
+HabitsServiceGranted :: (host: Records.HabitsHost, name: string) -> bool {
+    if name == {
+        case Wire.HABITS_RECORDS_READ_SERVICE; return host.records.read != null
+        case Wire.HABITS_RECORDS_COMMIT_SERVICE; return host.records.commit != null
+        case Wire.HABITS_ACCOUNT_SERVICE; return host.account != null
+        case Wire.HABITS_ENTITY_SERVICE; return host.entity != null
+        case Wire.HABITS_LINKS_READ_SERVICE; return host.links.read != null
+        case Wire.HABITS_LINKS_EDIT_SERVICE; return host.links.edit != null
+        case Wire.HABITS_LINKS_OPEN_SERVICE; return host.links.open != null
+        case Wire.HABITS_SYNC_SERVICE; return host.sync != null
+    }
+    return false
+}
+
+HabitsServe :: (host: Records.HabitsHost, name: string, request: string, output: *Vec(u8)) -> bool {
+    if !HabitsServiceGranted(host, name) {
+        return Wire.HabitsEncodeStatus(.Unavailable, output)
+    }
+    if name == Wire.HABITS_RECORDS_READ_SERVICE || name == Wire.HABITS_ACCOUNT_SERVICE ||
+        name == Wire.HABITS_LINKS_READ_SERVICE {
+        if request != Wire.HABITS_READ_REQUEST {
+            return Wire.HabitsEncodeStatus(.Invalid, output)
+        }
+        if name == {
+            case Wire.HABITS_RECORDS_READ_SERVICE;
+                records: Records.HabitsRecords
+                status := host.records.read(host.records.context, *records)
+                return Wire.HabitsEncodeRecordsReply(status, records, output)
+            case Wire.HABITS_ACCOUNT_SERVICE;
+                account: Records.HabitsAccount
+                status := host.account(host.context, *account)
+                return Wire.HabitsEncodeAccountReply(status, account, output)
+            case Wire.HABITS_LINKS_READ_SERVICE;
+                links: Records.HabitsLinks
+                status := host.links.read(host.links.context, *links)
+                return Wire.HabitsEncodeLinksReply(status, links, output)
+        }
+    }
+
+    storage: Wire.HabitsWireStorage
+    defer { Wire.HabitsResetWireStorage(*storage) }
+    receipt: Wire.HabitsCommitReceipt
+    if name == {
+        case Wire.HABITS_RECORDS_COMMIT_SERVICE;
+            change: Records.HabitsCommit
+            if !Wire.HabitsDecodeCommit(request, *storage, *change) {
+                return Wire.HabitsEncodeStatus(.Invalid, output)
+            }
+            status := host.records.commit(host.records.context, change, *receipt.revision)
+            return Wire.HabitsEncodeCommitReceiptReply(status, receipt, output)
+        case Wire.HABITS_ENTITY_SERVICE;
+            events: Wire.HabitsEntityEvents
+            if !Wire.HabitsDecodeEntityEvents(request, *storage, *events) {
+                return Wire.HabitsEncodeStatus(.Invalid, output)
+            }
+            return Wire.HabitsEncodeStatus(host.entity(host.context, events.events), output)
+        case Wire.HABITS_LINKS_EDIT_SERVICE;
+            change: Records.HabitsLinkEdit
+            if !Wire.HabitsDecodeLinkEdit(request, *storage, *change) {
+                return Wire.HabitsEncodeStatus(.Invalid, output)
+            }
+            status := host.links.edit(host.links.context, change, *receipt.revision)
+            return Wire.HabitsEncodeCommitReceiptReply(status, receipt, output)
+        case Wire.HABITS_LINKS_OPEN_SERVICE;
+            link: Records.HabitsLinkOpen
+            if !Wire.HabitsDecodeLinkOpen(request, *storage, *link) {
+                return Wire.HabitsEncodeStatus(.Invalid, output)
+            }
+            return Wire.HabitsEncodeStatus(host.links.open(host.links.context, link), output)
+        case Wire.HABITS_SYNC_SERVICE;
+            action: Wire.HabitsSyncRequest
+            if !Wire.HabitsDecodeSyncRequest(request, *storage, *action) {
+                return Wire.HabitsEncodeStatus(.Invalid, output)
+            }
+            sync: Records.HabitsSyncState
+            status := host.sync(host.context, action.operation, *sync)
+            return Wire.HabitsEncodeSyncStateReply(status, sync, output)
+    }
+    return Wire.HabitsEncodeStatus(.Unavailable, output)
+}

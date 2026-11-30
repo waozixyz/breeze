@@ -2,10 +2,10 @@
 // statistics: a goal as the editor's option names it, with its bounds, and
 // each change as one line.
 #import "habit_types";
-#import "habit_questions";
-#import "habit_answer_stats";
-#import "habit_changes";
-#import "habit_coins";
+#import "habits/habit_questions";
+#import "habits/habit_answer_stats";
+#import "habits/habit_changes";
+#import "habits/habit_coins";
 #import, file "../app/locale.zi";
 #import, file "../app/text_buffers.zi";
 #import "vec"

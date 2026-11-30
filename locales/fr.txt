@@ -1,3 +1,7 @@
+[results_habits_unavailable]
+Impossible de vérifier les habitudes associées. Votre séance est enregistrée.
+---
+
 [results_write_failed]
 Impossible d’enregistrer les modifications. Réessayez.
 ---
@@ -484,9 +488,6 @@ Double toucher pour respirer
 [double_tap_to_breathe_hint]
 Touchez deux fois l'écran pour respirer
 ---
-[no_sessions]
-Aucune session
----
 [cue_volume_label]
 Volume des repères
 ---
@@ -844,15 +845,6 @@ Données distantes effacées
 [sync_clear_remote_data_cancelled]
 Effacement des données distantes annulé
 ---
-[habit_new_title]
-Nouvelle habitude
----
-[habit_focus_week]
-Semaine
----
-[habit_focus_calendar]
-Calendrier
----
 [habit_month_1]
 Janvier %d
 ---
@@ -889,41 +881,14 @@ Novembre %d
 [habit_month_12]
 Décembre %d
 ---
-[habit_statistics_title]
-Statistiques
----
-[habit_edit_title]
-Modifier l'habitude
----
 [habit_name_label]
 Nom
 ---
 [habit_description_label]
 Description (facultative)
 ---
-[habit_delete_title]
-Supprimer l'habitude ?
----
-[habit_delete_message]
-Supprimer cette habitude ? Cette action est irréversible.
----
-[habit_delete_button]
-Supprimer l'habitude
----
-[habits_inactive_section]
-Habitudes inactives (%d)
----
-[habits_deactivated_hint]
-Faites glisser une habitude ici pour la désactiver, ou vers vos habitudes pour la réactiver.
----
-[habit_load_more_button]
-Charger plus
----
 [habit_empty_title]
 Aucune habitude créée
----
-[habit_create_button]
-Créer une habitude
 ---
 [habit_stats_no_rounds_week]
 Aucune série la semaine dernière
@@ -936,33 +901,6 @@ Série actuelle
 ---
 [habit_stats_last_30_days]
 30 derniers jours
----
-[habit_stats_wim_hof_hold_rounds]
-Séries de rétention Wim Hof
----
-[habit_stats_weekday_pattern]
-Rythme par jour
----
-[habit_stats_practice_time]
-Temps de pratique
----
-[habit_stats_mood_title]
-Humeur après la pratique
----
-[habit_stats_mood_average]
-Humeur moyenne
----
-[habit_stats_mood_checkins]
-Bilans
----
-[habit_stats_best_hold]
-Meilleure rétention
----
-[habit_stats_total_hold]
-Rétention totale
----
-[habit_stats_best_streak]
-Meilleure série
 ---
 
 [theme_picker_title]
@@ -1007,18 +945,6 @@ Quand tu le sens, touche ici pour commencer. Installe-toi confortablement et lai
 [practice_guide_manual_config]
 Envie de savoir comment se passe une pratique ? Mode d’emploi te l’explique étape par étape, et Personnaliser te permet de l’adapter à toi.
 ---
-[habits_done_count_label]
-%d / %d habitudes faites
----
-[habit_new_button]
-+ Nouvelle habitude
----
-[habit_mixed_practice_label]
-Pratique mixte
----
-[habit_default_name_format]
-Habitude %d
----
 [habit_default_meditation_name]
 Méditation
 ---
@@ -1036,9 +962,6 @@ Ici, je compte tes habitudes du jour et combien tu en as déjà faites. Regarde 
 ---
 [habits_guide_overview_grid]
 Chaque cercle est un jour. Touche-le pour cocher la journée, compter, répondre à des questions ou démarrer et terminer une durée. Touche une habitude pour en voir plus, ou fais-la glisser pour la réordonner ou la mettre dans Habitudes inactives.
----
-[habits_today]
-Aujourd’hui
 ---
 [habits_guide_meditation_views]
 Ici s’ouvre l’historique de l’habitude, semaine par semaine ou en calendrier, pour regarder en arrière et compléter n’importe quel jour.
@@ -1099,12 +1022,6 @@ Bougez avec le souffle à chaque posture
 ---
 [meditation_music_downloading]
 Téléchargement audio...
----
-[statistics_now_label]
-Maintenant
----
-[statistics_day_offset_label]
-%d j
 ---
 [habit_session_total_count]
 Total %d
@@ -1216,9 +1133,6 @@ Cycle %d  %ds
 ---
 [session_round_label]
 CYCLE %d
----
-[round_number_label]
-Cycle %d
 ---
 [notification_starting_seconds]
 Demarrage : %ds
@@ -1835,29 +1749,8 @@ Prêt
 [habit_color_label]
 Couleur
 ---
-[habit_icon_label]
-Icône
----
-[habit_details_title]
-Détails
----
-[habit_tracking_title]
-Suivi
----
-[habit_tracking_hint]
-Pratiques liées et compteurs
----
 [habit_every_day]
 Tous les jours
----
-[habit_name_required]
-Saisissez un nom.
----
-[habit_name_duplicate]
-Ce nom est déjà utilisé.
----
-[habit_schedule_custom]
-Personnalisé
 ---
 [habit_counter_mode]
 Mode compteur
@@ -1867,18 +1760,6 @@ Objectif quotidien
 ---
 [habit_link_practices]
 Lier à
----
-[habit_questions_label]
-Demander une fois fait
----
-[habit_question_placeholder]
-Une question, p. ex. Quand ai-je commencé à manger ?
----
-[habit_question_add]
-Ajouter une question
----
-[habit_answer_as]
-Répondre par
 ---
 [habit_answer_text]
 Texte
@@ -1897,24 +1778,6 @@ Oui
 ---
 [habit_answer_no]
 Non
----
-[habit_stats_answers_title]
-Réponses, 30 derniers jours
----
-[habit_stats_average]
-Moyenne
----
-[habit_stats_total]
-Somme
----
-[habit_stats_time_range]
-Plus tôt - plus tard
----
-[habit_stats_answered]
-Répondu
----
-[habit_goal_label]
-Bien quand
 ---
 [habit_goal_any]
 Peu importe
@@ -1937,35 +1800,8 @@ Avant
 [habit_goal_and]
 et
 ---
-[habit_span_mode]
-Mesurer du début à la fin
----
-[habit_span_start]
-Début
----
-[habit_span_end]
-Fin
----
-[habit_span_running]
-en cours
----
-[habit_span_end_now]
-Terminer maintenant
----
-[habit_entry_add]
-Ajouter une entrée
----
 [habit_day_entries]
 Entrées
----
-[habit_stats_spans_title]
-Durées, 30 derniers jours
----
-[habit_stats_longest]
-Plus longue
----
-[habit_stats_on_target]
-Dans l'objectif
 ---
 [habit_goal_above_average]
 Au-dessus de ma moyenne
@@ -1987,15 +1823,6 @@ Plus long que ma moyenne
 ---
 [habit_span_goal_shorter]
 Plus court que ma moyenne
----
-[habit_stats_point_on_target]
-dans l'objectif : %s
----
-[habit_stats_point_off_target]
-hors objectif : %s
----
-[habit_changes_title]
-Modifications
 ---
 [habit_change_created]
 Créée
@@ -2060,126 +1887,12 @@ Compter jusqu'à %d
 [habit_tracking_span]
 Du début à la fin
 ---
-[habit_unit_hours]
-h
----
-[habit_unit_minutes]
-min
----
-[habit_stats_started]
-Commencé
----
-[habit_stats_ended]
-Terminé
----
-[habit_link_practices_hint]
-Choisissez ce qui coche cette habitude : une pratique terminée, ou un jour où vous écrivez dans le Journal.
----
 
 [habit_link_diary]
 Entrée du Journal
 ---
-[habit_routine_title]
-Planning et rappel
----
-[habit_every_week]
-Chaque semaine
----
-[habit_every_month]
-Chaque mois
----
-[habit_every_year]
-Chaque année
----
 [habit_every_n_days]
 Tous les %d jours
----
-[habit_every_n_weeks]
-Toutes les %d semaines
----
-[habit_every_n_months]
-Tous les %d mois
----
-[habit_every_n_years]
-Tous les %d ans
----
-[habit_month_name_1]
-Janvier
----
-[habit_month_name_2]
-Février
----
-[habit_month_name_3]
-Mars
----
-[habit_month_name_4]
-Avril
----
-[habit_month_name_5]
-Mai
----
-[habit_month_name_6]
-Juin
----
-[habit_month_name_7]
-Juillet
----
-[habit_month_name_8]
-Août
----
-[habit_month_name_9]
-Septembre
----
-[habit_month_name_10]
-Octobre
----
-[habit_month_name_11]
-Novembre
----
-[habit_month_name_12]
-Décembre
----
-[habit_repeat_formula]
-Formule
----
-[habit_repeat_none]
-Aucun jour fixe
----
-[habit_month_by_day]
-Par jours
----
-[habit_month_by_weekday]
-Par jour de la semaine
----
-[habit_month_last_day]
-Dernier jour du mois
----
-[habit_week_of_month_label]
-Semaine du mois
----
-[habit_week_first]
-Première
----
-[habit_week_second]
-Deuxième
----
-[habit_week_third]
-Troisième
----
-[habit_week_fourth]
-Quatrième
----
-[habit_week_fifth]
-Cinquième
----
-[habit_week_last]
-Dernière
----
-[habit_formula_hint]
-L'habitude est prévue les jours où la formule est vraie. Utilisez days, weeks, months, years (depuis la mise en place du planning), weekday (lun 1 à dim 7), day, month, year, yearday, daysleft (restants dans le mois) et nth (rang de ce jour de la semaine dans le mois), avec + - * / %, = != < > <= >=, and, or, not. Exemple : days % 3 = 0
----
-[habit_formula_invalid]
-Cette formule ne peut pas être lue.
 ---
 [tab_elist]
 Listes
@@ -5786,17 +5499,6 @@ novembre
 décembre
 ---
 
-[habit_unsaved_title]
-Modifications non enregistrées
----
-
-[habit_unsaved_message]
-Enregistrer les modifications de cette habitude avant de quitter ?
----
-
-[habit_keep_editing]
-Continuer à modifier
----
 
 [guide_narration_label]
 Voix des guides
@@ -7251,10 +6953,6 @@ Projection astrale
 Relaxation guidée et visualisation de flottement.
 ---
 
-[habit_difficulty_label]
-Difficulté
----
-
 [habit_difficulty_easy]
 Facile
 ---
@@ -7271,97 +6969,16 @@ Difficile
 Très difficile
 ---
 
-[habit_difficulty_earns_easy]
-Rapporte ½ pièce chaque jour où tu la fais.
----
-
-[habit_difficulty_earns_medium]
-Rapporte 1 pièce chaque jour où tu la fais.
----
-
-[habit_difficulty_earns_hard]
-Rapporte 2 pièces chaque jour où tu la fais.
----
-
-[habit_difficulty_earns_very_hard]
-Rapporte 3 pièces chaque jour où tu la fais.
----
-
 [habit_change_difficulty]
 Difficulté : %s » %s
----
-
-[habits_shop_button]
-Boutique
----
-
-[habit_shop_title]
-Boutique
----
-
-[habit_shop_subtitle]
-Fais-toi plaisir avec les pièces que tes habitudes rapportent
----
-
-[habit_shop_balance_label]
-pièces à dépenser
----
-
-[habit_shop_daily_title]
-Récompense du jour
----
-
-[habit_shop_daily_claim]
-Récupérer +%s
----
-
-[habit_shop_daily_claimed]
-Récupéré aujourd’hui. Revenez demain.
----
-
-[habit_shop_borrow_label]
-Emprunter jusqu’à
 ---
 
 [habit_shop_rewards_title]
 Tes récompenses
 ---
 
-[habit_shop_empty]
-Pas encore de récompenses. Ajoute quelque chose qui te fait plaisir et donne-lui un prix.
----
 
-[habit_shop_add_title]
-Ajouter une récompense
----
 
-[habit_shop_edit_title]
-Modifier la récompense
----
-
-[habit_shop_name_placeholder]
-Quelque chose qui te fait plaisir
----
-
-[habit_shop_price_label]
-Prix
----
-
-[habit_shop_add_button]
-Ajouter
----
-
-[habit_shop_buy_button]
-Acheter
----
-
-[habit_shop_buy_title]
-Acheter cette récompense ?
----
-
-[habit_shop_buy_left]
-Pièces restantes ensuite : %s
----
 
 [habits_guide_coins]
 Chaque habitude accomplie te rapporte des pièces, et les plus difficiles en rapportent davantage. Touche la boutique pour les dépenser en récompenses que tu choisis toi-même !
@@ -7603,18 +7220,6 @@ Ne pas autoriser
 
 [launcher_edit_apps]
 Modifier les apps
----
-
-[habit_custom_coins]
-Pièces personnalisées
----
-
-[habit_coins_per_occurrence]
-Pièces par occurrence
----
-
-[habit_coins_signed_hint]
-Les valeurs négatives retirent des pièces ; 0 n’en donne aucune.
 ---
 
 [habit_change_coins]
@@ -8024,53 +7629,6 @@ Pour vous reconnecter, il vous faut votre fichier de sauvegarde et votre mot de 
 Nom d'utilisateur
 ---
 
-[reward_icon_soda]
-Boisson gazeuse
----
-
-[reward_icon_coffee]
-Café / caféine
----
-
-[reward_icon_bubble_tea]
-Thé aux perles
----
-
-[reward_icon_chocolate]
-Tablette de chocolat
----
-
-[reward_icon_candle]
-Bougie de spa
----
-
-[habit_shop_stats_title]
-Statistiques des achats
----
-
-[habit_shop_stats_empty]
-Achetez une récompense pour commencer votre historique d’achats.
----
-
-[habit_shop_stats_purchases]
-Achats
----
-
-[habit_shop_stats_spent]
-Pièces dépensées
----
-
-[habit_shop_stats_week]
-7 derniers jours
----
-
-[habit_shop_stats_month]
-30 derniers jours
----
-
-[habit_shop_stats_last]
-Dernier achat : %s
----
 
 [astral_choose_lesson]
 Choisir une leçon
@@ -8080,9 +7638,6 @@ Choisir une leçon
 Impossible de charger cet exercice. Télécharge-le à nouveau et réessaie.
 ---
 
-[reward_icon_energy_drink]
-Boisson énergisante
----
 
 [media_compression_title]
 Stockage des images
@@ -8196,12 +7751,6 @@ La dernière copie valide a été restaurée.
 ---
 [restore_last_good_failed]
 Aucune copie valide n’a pu être restaurée. Vos fichiers actuels ont été conservés.
----
-[habit_stats_all_habits]
-Toutes les habitudes
----
-[habit_stats_daily_completions]
-Habitudes réalisées par jour
 ---
 [profile_completed_habits]
 Habitudes réalisées
@@ -8375,10 +7924,6 @@ Ajoutez des blocs pour créer votre routine.
 Une routine joue au plus 30 exercices, répétitions comprises.
 ---
 
-[habit_stats_metric_trends]
-Mesures des 30 derniers jours
----
-
 [tai_chi_course_intro]
 Essaie les trois premières leçons gratuitement. Débloque la suite quand tu le souhaites.
 
@@ -8419,3 +7964,6 @@ Rapport d’erreur enregistré sur cet appareil. Il sera envoyé lorsque les ret
 [crash_report_failed]
 Impossible d’enregistrer le rapport d’erreur.
 ---
+
+[habits_app_unavailable]
+Impossible d’ouvrir les habitudes.

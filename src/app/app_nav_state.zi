@@ -28,6 +28,7 @@ Layout :: #import "kryon/layout";
 #import, file "navigation_routes.zi";
 #import, file "../apps/inbe_types.zi";
 #import, file "../apps/module_host.zi";
+#import, file "../apps/habits_pane.zi";
 #import, file "../apps/catalog.zi";
 #import, file "../apps/package_manager.zi";
 #import, file "settings_store.zi";
@@ -93,7 +94,6 @@ app_nav_node_app_ready :: (app: *InnerBreeze, slot: s32) -> bool {
 
 app_leave_practice_config :: (app: *InnerBreeze) #foreign c;
 save_settings :: (app: *InnerBreeze) #foreign c;
-habit_edit_request_leave :: (app: *InnerBreeze, route: s32) -> bool #foreign c;
 app_take_app_order :: (app: *InnerBreeze, order: string) -> bool #foreign c;
 sync_account_load :: (account: *AccountKeys) -> s32 #foreign c;
 storage_get_setting_text :: (key: string) -> string #foreign c;
@@ -228,47 +228,18 @@ app_reconcile_bottom_nav_selection :: (app: *InnerBreeze) {
     }
 }
 
-app_leave_habit_child_route :: (app: *InnerBreeze) {
-    if app == null {
-        return
-    }
-    if app.habit_edit.active != 0 || app.breathing.screen == ScreenHabitEdit {
-        app.habit_edit = HabitEditState.{
-            .index = -1,
-            .color = Color.{.r = 99, .g = 196, .b = 165, .a = 255},
-            .sync_mode = HABIT_SYNC_NONE
-        }
-    }
-    if app.habit_session_edit.active != 0  || app.breathing.screen == ScreenHabitSessionEdit {
-        app.habit_session_edit = HabitSessionEditState.{.round = -1 }
-    }
-    app.habit_detail_index = -1
-    app.habit_detail_day = 0
-    app.habit_detail_session_path[0] = 0
-    app.habit_counter_press_day = 0
-    app.habit_counter_press_index = -1
-    app.habit_counter_press_frames = 0
-    app.habit_counter_press_long_done = 0
-    app.habits.screen_mode = HABITS_SCREEN_OVERVIEW
-    app.habits.selected = -1
-    app.habits.tab = HABIT_TAB_WEEKLY
-    app.habits.view_mode = HABIT_VIEW_WEEKLY
-    app.habits.scroll = 0
-}
-
 #program_export
 app_open_main_tab :: (app: *InnerBreeze, main_tab: s32, persist: s32) {
     if app == null {
         return
     }
-    if habit_edit_request_leave(app, app_main_tab_route(main_tab)) {
+    if HabitsPaneRequestLeave(app, app_main_tab_route(main_tab)) {
         return
     }
 
     if app.practice_tab == PRACTICE_TAB_CONFIG {
         app_leave_practice_config(app)
     }
-    app_leave_habit_child_route(app)
     if main_tab == APP_MAIN_TAB_NONE {
         route := app_current_route(app)
         app.main_tab = APP_MAIN_TAB_NONE
@@ -305,13 +276,12 @@ app_open_profile_tab :: (app: *InnerBreeze, tab: s32) {
     } else if tab == PROFILE_TAB_DATA {
         destination = APP_NAV_ROUTE_DATA
     }
-    if habit_edit_request_leave(app, destination) {
+    if HabitsPaneRequestLeave(app, destination) {
         return
     }
     if app.practice_tab == PRACTICE_TAB_CONFIG {
         app_leave_practice_config(app)
     }
-    app_leave_habit_child_route(app)
     app.profile_return_to_settings = cast(s32)(app.breathing.screen == ScreenSettings)
     app.profile_view = PROFILE_VIEW_MAIN
     app.profile_scroll = 0
@@ -336,7 +306,7 @@ app_apply_nav_route :: (app: *InnerBreeze, route: s32) {
     if slot >= 0 && !app_nav_node_app_ready(app, slot) {
         return
     }
-    if habit_edit_request_leave(app, route) {
+    if HabitsPaneRequestLeave(app, route) {
         return
     }
     if !EntityHostSave(app) { return }
@@ -548,13 +518,12 @@ app_open_settings :: (app: *InnerBreeze) {
     if app == null {
         return
     }
-    if habit_edit_request_leave(app, APP_NAV_ROUTE_SETTINGS) {
+    if HabitsPaneRequestLeave(app, APP_NAV_ROUTE_SETTINGS) {
         return
     }
     if app.practice_tab == PRACTICE_TAB_CONFIG {
         app_leave_practice_config(app)
     }
-    app_leave_habit_child_route(app)
     app.settings_scroll = 0
     settings_screen_clear_status()
     route = app_current_route(app)

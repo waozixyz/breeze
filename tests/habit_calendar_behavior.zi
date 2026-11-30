@@ -1,7 +1,7 @@
-#import, file "../apps/habits/src/habit/habit_types.zi";
-#import, file "../apps/habits/src/habit/habit_calendar.zi";
-#import, file "../apps/habits/src/habit/habit_days.zi";
-#import, file "../apps/habits/src/habit/habit_schedule.zi";
+#import, file "../src/storage/habit_types.zi";
+#import "habits/habit_calendar";
+#import "habits/habit_days";
+#import "habits/habit_schedule";
 
 #program_export
 CalendarAnswer :: () -> s32 {

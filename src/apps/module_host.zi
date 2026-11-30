@@ -9,7 +9,7 @@
 #import, file "module_types.zi";
 #import "apps/node_types"
 #import, file "lists_types.zi";
-#import "habits_types";
+#import, file "../core/types.zi";
 #import "practices/practice_types"
 #import, file "inbe_types.zi";
 #import, file "value_codec.zi";
@@ -20,6 +20,8 @@
 #import "bundle_preload"
 #import "kryon/app_context_host"
 Portable :: #import "kryon/app_protocol";
+HabitsBridge :: #import, file "habits_portable_host.zi";
+HabitsTextField :: #import "kryon/text_field";
 #import "geometry"
 #import "session"
 TextArea :: #import "kryon/text_area";
@@ -52,6 +54,7 @@ using HostValueKind;
 ModuleSlot :: struct {
     app: HostedApp
     portable: AppContext
+    habits_bindings: [6]HostBinding
     generic: bool
     document_status: s32
     bundle_bytes: s64
@@ -98,10 +101,8 @@ inbe_codec: InbeMessageCodec;
 enabled_apps: s32 = APP_ALL;
 package_required: bool;
 lists_message: ListsMessage;
-habits_message: HabitsMessage;
 practice_message: PracticeMessage;
 lists_codec: ListsMessageCodec;
-habits_codec: HabitsMessageCodec;
 practice_codec: PracticeMessageCodec;
 mutation_codec: ListsMutationResultCodec;
 created_id: [37]u8;
@@ -112,8 +113,6 @@ lists_completing: [37]u8;
 lists_title: [ELIST_TITLE_SIZE]u8;
 lists_comment: [ELIST_COMMENT_SIZE]u8;
 lists_request_body: [262144]u8;
-habit_name: [HABIT_NAME_SIZE]u8;
-habit_description: [HABIT_DESCRIPTION_SIZE]u8;
 identifying: bool;
 // The bundled apps' programs, by slot, still being read and checked on their
 // own threads while the first frames draw: waiting for all of them kept a
@@ -136,20 +135,13 @@ diary_route_allowed: bool;
 // Persistence effects are bound by the shared application, not the modules.
 #scope_export
 ListsPersist :: #type (mutation: ListsMutation) -> ListsMutationResult;
-HabitNameExists :: #type (name: string, excluding: s32) -> bool;
-HabitSave :: #type (message: HabitsMessage) -> bool;
 #scope_file
 list_persist: ListsPersist;
-habit_exists: HabitNameExists;
-habit_save: HabitSave;
 
 #scope_export
 #program_export
-AppsBindPersistence :: (lists: ListsPersist, exists: HabitNameExists,
-    save: HabitSave) {
+AppsBindPersistence :: (lists: ListsPersist) {
     list_persist = lists
-    habit_exists = exists
-    habit_save = save
 }
 
 ModuleHostCall :: (context: *void, module: *u8, function: *u8,
@@ -306,7 +298,7 @@ ModuleHostCall :: (context: *void, module: *u8, function: *u8,
                 response := ListsRun(ListsMessage.{.action = LISTS_ROUTE, .screen = screen})
                 allowed = response.succeeded && response.visible
             } else if feature == APP_HABITS {
-                allowed = HabitsRun(HabitsMessage.{.action = HABITS_ROUTE, .screen = screen}).succeeded
+                allowed = screen == ScreenHabits && AppsSlotPresent(1)
             } else if feature == APP_PRACTICE {
                 allowed = PracticeRun(PracticeMessage.{.action = PRACTICE_ROUTE, .screen = screen}).succeeded
             }
@@ -355,44 +347,6 @@ ModuleHostCall :: (context: *void, module: *u8, function: *u8,
             }
             mutation_result.created_id = AppTextFromCString(*created_id[0], 37)
             result.* = EncodeListsMutationResult(mutation_result, *mutation_codec)
-            return 1
-        }
-    } else if slot.kind == MODULE_HABITS {
-        if name == "ReadHabitsHost" && count == 0 {
-            message := ifx identifying then HabitsMessage.{.abi = MODULE_ABI} else habits_message
-            if !identifying { message = HabitsOwnedMessage(message) }
-            result.* = EncodeHabitsMessage(message, *habits_codec)
-            return 1
-        }
-        if name == "WriteHabitsHost" && count == 1 && !identifying {
-            if !ValidHabitsMessage(arguments[0]) {
-                return 0
-            }
-            message := DecodeHabitsMessage(arguments[0])
-            if !HabitsStoreMessage(message) { return 0 }
-            slot.received = true
-            return 1
-        }
-        if name == "HabitNameExistsHost" && count == 2 && !identifying && habit_exists != null {
-            if !HostScalarValid(arguments[0], "string", cast(s32)HostString) ||
-            !HostScalarValid(arguments[1], "s32", cast(s32)HostInteger) {
-                return 0
-            }
-            exists: bool
-            {
-                text := TextFromBytes(BytesFromPointer(arguments[0].data,
-                    cast(u64)arguments[0].length))
-                exists = habit_exists(text, cast(s32)arguments[1].integer)
-            }
-            result.* = HostScalar("bool", ifx exists then 1 else 0)
-            return 1
-        }
-        if name == "SaveHabitHost" && count == 1 && !identifying && habit_save != null {
-            if !ValidHabitsMessage(arguments[0]) {
-                return 0
-            }
-            result.* = HostScalar("bool", ifx habit_save(
-                DecodeHabitsMessage(arguments[0])) then 1 else 0)
             return 1
         }
     } else if slot.kind == MODULE_PRACTICE {
@@ -449,10 +403,6 @@ ModuleCapabilityAllowed :: (kind: s32, name: string) -> bool {
         return name == "ReadListsHost" || name == "WriteListsHost" ||
         name == "PersistListsHost"
     }
-    if kind == MODULE_HABITS {
-        return name == "ReadHabitsHost" || name == "WriteHabitsHost" ||
-        name == "HabitNameExistsHost" || name == "SaveHabitHost"
-    }
     return kind == MODULE_PRACTICE &&
     (name == "ReadPracticeHost" || name == "WritePracticeHost" ||
         name == "SunSalutationStoredFrame")
@@ -476,6 +426,7 @@ AppsReady :: () -> bool {
 
 #program_export
 AppsClose :: () {
+    HabitsBridge.HabitsServiceSetApp(null)
     // Their bytes belong to the root that closes here.
     for slot: cast(s32)0..PackageCount - 1 {
         BundlePreloadDiscard(FeaturePreload(slot))
@@ -574,14 +525,14 @@ ModuleOpen :: (slot: *ModuleSlot, bytes: string, kind: s32, preload: s32 = -1) -
 ModuleAllows :: (context: *void, module_name: string, name: string) -> bool {
     slot := cast(*ModuleSlot)context
     kind := slot.kind
-    owner := ifx kind == MODULE_LISTS then "lists" else ifx kind == MODULE_HABITS then "habits" else ifx kind == MODULE_PRACTICE then "practice" else ifx kind == MODULE_DIARY then "diary" else ifx kind == MODULE_LUMI then "lumi" else ifx kind == MODULE_LEADERBOARD then "leaderboard" else "inbe"
-    matches_owner := ifx kind == MODULE_HABITS then HabitsHostOrigin(module_name, owner) else ifx kind == MODULE_PRACTICE then PracticeHostOrigin(module_name, owner) else module_name == owner
+    owner := ifx kind == MODULE_LISTS then "lists" else ifx kind == MODULE_PRACTICE then "practice" else ifx kind == MODULE_DIARY then "diary" else ifx kind == MODULE_LUMI then "lumi" else ifx kind == MODULE_LEADERBOARD then "leaderboard" else "inbe"
+    matches_owner := ifx kind == MODULE_PRACTICE then PracticeHostOrigin(module_name, owner) else module_name == owner
     allowed := matches_owner && ModuleCapabilityAllowed(kind, name)
     // Any app may ask for smooth frames while it animates.
     allowed = allowed || name == "SmoothFramesHost"
     if matches_owner {
-        read_name := ifx kind == MODULE_LISTS then "ReadListsHost" else ifx kind == MODULE_HABITS then "ReadHabitsHost" else ifx kind == MODULE_PRACTICE then "ReadPracticeHost" else ifx kind == MODULE_DIARY then "ReadDiaryHost" else ifx kind == MODULE_LUMI then "ReadLumiHost" else ifx kind == MODULE_LEADERBOARD then "ReadLeaderboardHost" else "ReadInbeHost"
-        write_name := ifx kind == MODULE_LISTS then "WriteListsHost" else ifx kind == MODULE_HABITS then "WriteHabitsHost" else ifx kind == MODULE_PRACTICE then "WritePracticeHost" else ifx kind == MODULE_DIARY then "WriteDiaryHost" else ifx kind == MODULE_LUMI then "WriteLumiHost" else ifx kind == MODULE_LEADERBOARD then "WriteLeaderboardHost" else "WriteInbeHost"
+        read_name := ifx kind == MODULE_LISTS then "ReadListsHost" else ifx kind == MODULE_PRACTICE then "ReadPracticeHost" else ifx kind == MODULE_DIARY then "ReadDiaryHost" else ifx kind == MODULE_LUMI then "ReadLumiHost" else ifx kind == MODULE_LEADERBOARD then "ReadLeaderboardHost" else "ReadInbeHost"
+        write_name := ifx kind == MODULE_LISTS then "WriteListsHost" else ifx kind == MODULE_PRACTICE then "WritePracticeHost" else ifx kind == MODULE_DIARY then "WriteDiaryHost" else ifx kind == MODULE_LUMI then "WriteLumiHost" else ifx kind == MODULE_LEADERBOARD then "WriteLeaderboardHost" else "WriteInbeHost"
         slot.has_read = slot.has_read || name == read_name
         slot.has_write = slot.has_write || name == write_name
     }
@@ -591,41 +542,6 @@ ModuleAllows :: (context: *void, module_name: string, name: string) -> bool {
             (name == "ReadListsUiHost" || name == "WriteListsUiHost" ||
             name == "ReadListsRowHost" || name == "ListsLocaleHost" ||
             name == "ReadListsSharingRowHost" || name == "PrepareListsCommandHost"))
-    }
-    if kind == MODULE_HABITS {
-        allowed = allowed || WidgetHostSupports(module_name, name) ||
-        (HabitsHostOrigin(module_name, "habits_view") &&
-            (name == "ReadHabitsUiHost" || name == "WriteHabitsUiHost" ||
-            name == "HabitsLocaleHost")) ||
-        (module_name == "shop_stats_view" &&
-            (name == "ReadHabitsShopHost" || name == "WriteHabitsShopHost" ||
-            name == "ReadHabitRewardHost")) ||
-        (HabitsHostOrigin(module_name, "shop_view") &&
-            (name == "ReadHabitsShopHost" || name == "WriteHabitsShopHost" ||
-            name == "ReadHabitRewardHost" || name == "SaveHabitRewardHost" ||
-            name == "DeleteHabitRewardHost" || name == "BuyHabitRewardHost" ||
-            name == "ReadHabitActivityHost" || name == "HabitsLocaleHost")) ||
-        (HabitsHostOrigin(module_name, "habit_list_view") &&
-            (name == "ReadHabitsListHost" || name == "WriteHabitsListHost" ||
-            name == "ReadHabitsListRowHost" || name == "ReadHabitsListDayHost" ||
-            name == "HabitsLocaleHost")) ||
-        (HabitsHostOrigin(module_name, "habit_day_view") &&
-            (name == "ReadHabitsDayHost" || name == "WriteHabitsDayHost" ||
-            name == "ReadHabitsDayEntryHost" || name == "ReadHabitsDaySessionHost" ||
-            name == "ReadHabitsDayRoundHost" || name == "ReadHabitsEntryHost" ||
-            name == "WriteHabitsEntryHost" || name == "ReadHabitsAnswerHost" ||
-            name == "WriteHabitsAnswerHost" || name == "HabitsLocaleHost")) ||
-        (HabitsHostOrigin(module_name, "habit_edit_view") &&
-            (name == "ReadHabitsEditHost" || name == "WriteHabitsEditHost" ||
-            name == "ReadHabitsEditQuestionHost" || name == "WriteHabitsEditQuestionHost" ||
-            name == "ReadHabitsEditPracticeHost" || name == "HabitsLocaleHost")) ||
-        (HabitsHostOrigin(module_name, "habit_stats_view") &&
-            (name == "ReadHabitsStatsHost" || name == "WriteHabitsStatsHost" ||
-            name == "ReadHabitsStatsChartHost" || name == "ReadHabitsStatsPointHost" ||
-            name == "ReadHabitsStatsRecentHost" || name == "ReadHabitsStatsHoldHost" ||
-            name == "ReadHabitsStatsChangeHost" || name == "HabitsLocaleHost")) ||
-        // Statistics draw their answer charts with plot's band chart.
-        BandChartHostSupports(module_name, name)
     }
     if kind == MODULE_PRACTICE {
         allowed = allowed || WidgetHostSupports(module_name, name) ||
@@ -697,7 +613,114 @@ ModuleProtocolComplete :: (slot: *ModuleSlot) -> bool {
     return false
 }
 
+HabitsExtraBinding :: (module: *u8, name: *u8) -> HostBinding {
+    owner := TextFromCString(module)
+    function := TextFromCString(name)
+    if BandChartHostSupports(owner, function) {
+        return .{.module = module, .function = name, .call = HabitsBridge.HabitsWidgetCall}
+    }
+    if HabitsBridge.HabitsClockProvides(owner, function) {
+        return .{.module = module, .function = name, .call = HabitsBridge.HabitsClockCall}
+    }
+    return .{}
+}
+
+HabitsModuleStart :: (slot: *ModuleSlot) -> bool {
+    slot.generic = true
+    slot.portable = AppContext.{}
+    slot.portable.borrowed = *slot.app
+    slot.portable.expected_id = "inbe.habits"
+    slot.portable.services = HabitsBridge.HabitsServiceCall
+    slot.portable.widgets = HabitsBridge.HabitsWidgetCall
+    slot.portable.allows = HabitsBridge.HabitsServiceAllowed
+    count: s64 = 0
+    for index: cast(u64)0..BundleCapabilities(slot.app.bundle) - 1 {
+        module := BundleCapabilityModuleName(slot.app.bundle, index)
+        name := BundleCapabilityFunctionName(slot.app.bundle, index)
+        binding := HabitsExtraBinding(module, name)
+        if binding.call != null {
+            if count >= slot.habits_bindings.count {
+                return false
+            }
+            slot.habits_bindings[count] = binding
+            count += 1
+        }
+    }
+    slot.portable.bindings = slot.habits_bindings[:count]
+    return HostedAppStart(*slot.app, AppContextAllows, AppContextCall, cast(*void)(*slot.portable)) &&
+        AppContextIdentify(cast(*void)(*slot.portable))
+}
+
+HabitsModule :: () -> *AppContext {
+    AppsFeatureWait(1)
+    slot := *slots[1]
+    if !slot.generic || slot.app.instance == null ||
+        (slot.app.failed && !ModuleRestart(slot)) {
+        return null
+    }
+    return *slot.portable
+}
+
+#program_export
+HabitsAppAction :: (mode: s32, command: string = "") -> string {
+    app := HabitsModule()
+    if app == null {
+        return ""
+    }
+    app.command = command
+    keyboard := app.keyboard
+    defer {
+        app.command = ""
+        app.keyboard = keyboard
+        unused HabitsBridge.HabitsServiceFinish()
+    }
+    if !AppContextRun(app, mode) {
+        return ""
+    }
+    return HabitsAppReply()
+}
+
+#program_export
+HabitsAppFrame :: (session: Session, bounds: Rectangle, dark: bool, scale: float32,
+    font: s32, input: HabitsTextField.Input, area: TextArea.Input) -> bool {
+    app := HabitsModule()
+    if app == null {
+        return false
+    }
+    app.session = session
+    app.bounds = bounds
+    app.dark = dark
+    app.scale = scale
+    app.font = font
+    return AppContextSetInput(app, input) && AppContextSetAreaInput(app, area) &&
+        AppContextRun(app, Portable.APP_FRAME)
+}
+
+habits_reply_bytes: [256]u8;
+
+#program_export
+HabitsAppReply :: () -> string {
+    reply := slots[1].portable.reply
+    if !AppCopyText(reply, habits_reply_bytes[:]) { return "reply-too-large" }
+    return TextView(habits_reply_bytes[:reply.count])
+}
+
+#program_export
+HabitsAppKeyboard :: () -> bool {
+    return slots[1].portable.keyboard
+}
+
+HabitsAppOpening :: () -> bool {
+    if AppsFeatureOpenNow(1) {
+        return false
+    }
+    return FeaturePreload(1) >= 0
+}
+
 ModuleInstantiate :: (slot: *ModuleSlot) -> bool {
+    if slot.kind == MODULE_HABITS {
+        return HabitsModuleStart(slot)
+    }
     slot.generic = false
     if slot.kind == MODULE_DIARY {
         for index: cast(s64)0..cast(s64)BundleCapabilities(slot.app.bundle) - 1 {
@@ -755,7 +778,6 @@ AppsOpenBytes :: (lists: string, habits: string, practice: string) -> bool {
     AppsClose()
     AssetBindProvider(AppsAsset)
     lists_message = ListsMessage.{.abi = MODULE_ABI}
-    habits_message = HabitsMessage.{.abi = MODULE_ABI}
     practice_message = PracticeMessage.{.abi = MODULE_ABI}
     diary_message = DiaryMessage.{.abi = MODULE_ABI}
     identifying = true
@@ -1004,7 +1026,6 @@ AppsOpenPackage :: (bytes: string) -> bool {
     AppsClose()
     AssetBindProvider(AppsAsset)
     lists_message = ListsMessage.{.abi = MODULE_ABI}
-    habits_message = HabitsMessage.{.abi = MODULE_ABI}
     practice_message = PracticeMessage.{.abi = MODULE_ABI}
     inbe_message = InbeMessage.{.abi = MODULE_ABI}
     identifying = true
@@ -1097,7 +1118,6 @@ AppsSetEnabled :: (mask: s32) -> bool {
         return false
     }
     lists_message = ListsMessage.{.abi = MODULE_ABI}
-    habits_message = HabitsMessage.{.abi = MODULE_ABI}
     practice_message = PracticeMessage.{.abi = MODULE_ABI}
     diary_message = DiaryMessage.{.abi = MODULE_ABI}
     leaderboard_message = LeaderboardMessage.{.abi = MODULE_ABI}
@@ -1574,61 +1594,6 @@ ListsOwnedMessage :: (message: ListsMessage) -> ListsMessage {
     return owned
 }
 
-#scope_file
-HabitsScalarMessage :: (message: HabitsMessage) -> HabitsMessage {
-    return HabitsMessage.{
-        .abi = message.abi,
-        .action = message.action,
-        .index = message.index,
-        .count = message.count,
-        .selected = message.selected,
-        .screen_mode = message.screen_mode,
-        .view_mode = message.view_mode,
-        .tab = message.tab,
-        .day_index = message.day_index,
-        .weekdays = message.weekdays,
-        .counter_enabled = message.counter_enabled,
-        .counter_target = message.counter_target,
-        .linked_count = message.linked_count,
-        .sync_activity = message.sync_activity,
-        .sync_mode = message.sync_mode,
-        .reminder_hour = message.reminder_hour,
-        .modal_active = message.modal_active,
-        .scheduled = message.scheduled,
-        .completed = message.completed,
-        .decrement = message.decrement,
-        .is_new = message.is_new,
-        .active = message.active,
-        .color = message.color,
-        .succeeded = message.succeeded,
-        .reset_scroll = message.reset_scroll,
-        .cancel_edit = message.cancel_edit,
-        .name_error = message.name_error,
-        .day_action = message.day_action,
-        .block_click = message.block_click,
-        .screen = message.screen,
-        .question_count = message.question_count,
-        .span = message.span,
-    }
-}
-
-HabitsStoreMessage :: (message: HabitsMessage) -> bool {
-    if !AppCopyText(message.name, habit_name[:]) ||
-    !AppCopyText(message.description, habit_description[:]) {
-        return false
-    }
-    habits_message = HabitsScalarMessage(message)
-    return true
-}
-
-#scope_export
-HabitsOwnedMessage :: (message: HabitsMessage) -> HabitsMessage {
-    owned := HabitsScalarMessage(message)
-    owned.name = AppTextFromCString(*habit_name[0], HABIT_NAME_SIZE)
-    owned.description = AppTextFromCString(*habit_description[0], HABIT_DESCRIPTION_SIZE)
-    return owned
-}
-
 #program_export
 ListsRun :: (message: ListsMessage) -> ListsMessage {
     message.abi = MODULE_ABI
@@ -1657,19 +1622,6 @@ ListsUiRun :: (message: ListsMessage) -> ListsMessage {
 }
 
 #program_export
-HabitsRun :: (message: HabitsMessage) -> HabitsMessage {
-    message.abi = MODULE_ABI
-    message.succeeded = false
-    AppsFeatureWait(1)
-    if !HabitsStoreMessage(message) { return HabitsScalarMessage(message) }
-    if !ModuleRun(*slots[1]) {
-        unused HabitsStoreMessage(message)
-        return HabitsOwnedMessage(HabitsScalarMessage(message))
-    }
-    return HabitsOwnedMessage(habits_message)
-}
-
-#program_export
 PracticeRun :: (message: PracticeMessage) -> PracticeMessage {
     message.abi = MODULE_ABI
     message.succeeded = false
@@ -1685,9 +1637,8 @@ PracticeRun :: (message: PracticeMessage) -> PracticeMessage {
 #program_export
 AppsRoute :: (screen: s32) -> bool {
     lists := ListsRun(ListsMessage.{.action = LISTS_ROUTE, .screen = screen})
-    habits := HabitsRun(HabitsMessage.{.action = HABITS_ROUTE, .screen = screen})
     practice := PracticeRun(PracticeMessage.{.action = PRACTICE_ROUTE, .screen = screen})
-    return (lists.succeeded && lists.visible) || habits.succeeded || practice.succeeded
+    return (lists.succeeded && lists.visible) || (screen == ScreenHabits && AppsSlotPresent(1)) || practice.succeeded
 }
 
 #program_export

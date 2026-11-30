@@ -352,6 +352,7 @@ AppScreenSlot :: (app: *InnerBreeze) -> s32 {
 // indicator in its place, so the first frames never wait for the program.
 AppScreenOpening :: (app: *InnerBreeze) -> bool {
     slot := AppScreenSlot(app)
+    if slot == 1 { return HabitsAppOpening() }
     return slot >= 0 && !AppsFeatureOpenNow(slot)
 }
 

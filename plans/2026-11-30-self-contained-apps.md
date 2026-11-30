@@ -10,32 +10,35 @@ related to builds."
 
 ## Habits runs standalone
 
-- Habits owns its records (habits, entries, sessions, coins, shop, settings)
-  and stores them through `std/guest_files`, which every ZX runner provides.
-  It has a normal entry, so Ziran Run in VS Code runs it like any project.
-- Breeze stops serving Habits its data. Habits declares endpoints that a
-  host may provide; Breeze provides them, a standalone run does not:
-  - data/sync: Breeze syncs Habits' records with the account;
+- Habits owns its records (habits, entries, coins, shop, settings) and stores
+  them through Kryon document storage in a standalone run.
+  It has a normal Kryon `App.Run` entry.
+- Habits declares the endpoints Breeze grants when embedding it:
+  - records and sync: Breeze saves existing habit records and syncs them with the account;
   - account: who is signed in;
   - Entity: coin and reward events;
   - links: Practices and Diary report a finished day for a linked habit.
-- Habits code never imports Breeze modules. Breeze imports only the
-  endpoint contract from `apps/habits/src/host/`.
-- Building Habits is one bundle of `apps/habits`; it runs no Practices,
-  narration or Entity steps.
+- In standalone Habits the top-right profile button opens Entity setup. The
+  embedded app uses the supplied Entity endpoint and Breeze's profile controls.
+- Habits code lives in `waozixyz/habits`. The nested-app boundary uses its
+  `src/host/` service contract. Breeze shares pure schedule, calendar, coin,
+  icon and answer rules from the locked Habits package for storage and sync.
+- The app bundle contains Habits. The standalone profile adds only its Entity
+  dependency through Kryon.
 
-Today Breeze computes every Habits screen (38 of its 39 calls are list,
-day, entry, editor, statistics and shop frames built from Breeze's database
-and app state). Stages:
+The original host interface used 39 calls for the Habits screens. The
+migration stages are listed below.
 
-1. Contract: `apps/habits/src/host/` declares the endpoints: records
+1. Contract: Habits `src/host/` declares the endpoints: records
    (habits, entries, rewards, wallet), account, Entity events, links
    (practice and diary days), sync. Nothing else crosses.
 2. Habits builds its own frames from records: the frame builders move from
    Breeze (`native/`, `habit/`, `src/apps/module_host.zi`) into the package,
    free of Breeze's app state, locale and storage modules.
-3. Standalone: a Kryon `App.Run` entry and a record store on Kryon document
-   storage; Ziran Run starts Habits on its own.
+3. Standalone: a Kryon `App.Run` entry, a record store on Kryon document
+   storage, and a native launcher with Entity. Ziran Run remains open. The
+   stock extension sends Kryon projects to a sandboxed iframe that denies
+   access to IndexedDB and has no native-window action for projects.
 4. Breeze embeds Habits as a nested app and grants the endpoints over its
    existing database and sync (user data stays where it is); the old
    39-call interface is removed and `host_api` raised.

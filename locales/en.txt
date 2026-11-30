@@ -1,3 +1,7 @@
+[results_habits_unavailable]
+Couldn't check linked habits. Your session is saved.
+---
+
 [results_write_failed]
 Could not save changes. Please try again.
 ---
@@ -538,9 +542,6 @@ Double tap to breathe
 [double_tap_to_breathe_hint]
 Double tap screen to breathe
 ---
-[no_sessions]
-No sessions
----
 [cue_volume_label]
 Cue volume
 ---
@@ -1063,15 +1064,6 @@ Remote data cleared
 [sync_clear_remote_data_cancelled]
 Remote data clear cancelled
 ---
-[habit_new_title]
-New Habit
----
-[habit_focus_week]
-Week
----
-[habit_focus_calendar]
-Calendar
----
 [habit_month_1]
 January %d
 ---
@@ -1108,41 +1100,14 @@ November %d
 [habit_month_12]
 December %d
 ---
-[habit_statistics_title]
-Statistics
----
-[habit_edit_title]
-Edit Habit
----
 [habit_name_label]
 Name
 ---
 [habit_description_label]
 Description (optional)
 ---
-[habit_delete_title]
-Delete habit?
----
-[habit_delete_message]
-Delete this habit? This cannot be undone.
----
-[habit_delete_button]
-Delete Habit
----
-[habits_inactive_section]
-Inactive habits (%d)
----
-[habits_deactivated_hint]
-Drag a habit here to make it inactive, or up into your habits to make it active again.
----
-[habit_load_more_button]
-Load more
----
 [habit_empty_title]
 No habits created
----
-[habit_create_button]
-Create habit
 ---
 [habit_stats_no_rounds_week]
 No rounds in the last week
@@ -1155,33 +1120,6 @@ Current streak
 ---
 [habit_stats_last_30_days]
 Last 30 days
----
-[habit_stats_wim_hof_hold_rounds]
-Wim Hof hold rounds
----
-[habit_stats_weekday_pattern]
-Weekday pattern
----
-[habit_stats_practice_time]
-Practice time
----
-[habit_stats_mood_title]
-Mood after practice
----
-[habit_stats_mood_average]
-Average mood
----
-[habit_stats_mood_checkins]
-Check-ins
----
-[habit_stats_best_hold]
-Best hold
----
-[habit_stats_total_hold]
-Total hold
----
-[habit_stats_best_streak]
-Best streak
 ---
 [theme_picker_title]
 Choose Theme
@@ -1207,18 +1145,6 @@ When you're ready, tap here to begin. Get comfortable and simply follow along.
 [practice_guide_manual_config]
 Curious how a practice works? How to explains it step by step, and Customize lets you shape it to suit you.
 ---
-[habits_done_count_label]
-%d / %d habits done
----
-[habit_new_button]
-+ New Habit
----
-[habit_mixed_practice_label]
-Mixed practice
----
-[habit_default_name_format]
-Habit %d
----
 [habit_default_meditation_name]
 Meditation
 ---
@@ -1236,9 +1162,6 @@ Here I keep count of today's habits and how many you've done. Watch the bar fill
 ---
 [habits_guide_overview_grid]
 Each circle is a day. Tap it to check the day off, or to count, answer questions, or start and end a span. Tap a habit for more, or drag it to reorder it or move it to Inactive.
----
-[habits_today]
-Today
 ---
 [habits_guide_meditation_views]
 This opens the habit's history, week by week or as a calendar, so you can look back and fill in any day.
@@ -1359,12 +1282,6 @@ Move with breath through each pose
 [meditation_music_downloading]
 Downloading audio...
 ---
-[statistics_now_label]
-Now
----
-[statistics_day_offset_label]
-%dd
----
 [habit_session_total_count]
 Total count %d
 ---
@@ -1475,9 +1392,6 @@ Round %d  %ds
 ---
 [session_round_label]
 ROUND %d
----
-[round_number_label]
-Round %d
 ---
 [notification_starting_seconds]
 Starting: %ds
@@ -1849,29 +1763,8 @@ Ready
 [habit_color_label]
 Color
 ---
-[habit_icon_label]
-Icon
----
-[habit_details_title]
-Details
----
-[habit_tracking_title]
-Tracking options
----
-[habit_tracking_hint]
-Linked practices and counts
----
 [habit_every_day]
 Every day
----
-[habit_name_required]
-Enter a habit name.
----
-[habit_name_duplicate]
-This name is already in use.
----
-[habit_schedule_custom]
-Custom
 ---
 [habit_counter_mode]
 Counter mode
@@ -1881,18 +1774,6 @@ Daily target
 ---
 [habit_link_practices]
 Link to
----
-[habit_questions_label]
-Ask when done
----
-[habit_question_placeholder]
-A question, e.g. When did I start eating?
----
-[habit_question_add]
-Add question
----
-[habit_answer_as]
-Answer as
 ---
 [habit_answer_text]
 Text
@@ -1911,24 +1792,6 @@ Yes
 ---
 [habit_answer_no]
 No
----
-[habit_stats_answers_title]
-Answers, last 30 days
----
-[habit_stats_average]
-Average
----
-[habit_stats_total]
-Total
----
-[habit_stats_time_range]
-Earliest - latest
----
-[habit_stats_answered]
-Answered
----
-[habit_goal_label]
-Good when
 ---
 [habit_goal_any]
 Any
@@ -1951,35 +1814,8 @@ Before
 [habit_goal_and]
 and
 ---
-[habit_span_mode]
-Measure start to end
----
-[habit_span_start]
-Start
----
-[habit_span_end]
-End
----
-[habit_span_running]
-running
----
-[habit_span_end_now]
-End now
----
-[habit_entry_add]
-Add entry
----
 [habit_day_entries]
 Entries
----
-[habit_stats_spans_title]
-Spans, last 30 days
----
-[habit_stats_longest]
-Longest
----
-[habit_stats_on_target]
-On target
 ---
 [habit_goal_above_average]
 Above my average
@@ -2001,15 +1837,6 @@ Longer than my average
 ---
 [habit_span_goal_shorter]
 Shorter than my average
----
-[habit_stats_point_on_target]
-on target: %s
----
-[habit_stats_point_off_target]
-off target: %s
----
-[habit_changes_title]
-Changes
 ---
 [habit_change_created]
 Created
@@ -2074,126 +1901,12 @@ Count to %d
 [habit_tracking_span]
 Start to end
 ---
-[habit_unit_hours]
-h
----
-[habit_unit_minutes]
-m
----
-[habit_stats_started]
-Started
----
-[habit_stats_ended]
-Ended
----
-[habit_link_practices_hint]
-Choose what checks off this habit: a finished practice, or a day you write in Diary.
----
 
 [habit_link_diary]
 Diary entry
 ---
-[habit_routine_title]
-Schedule & reminder
----
-[habit_every_week]
-Every week
----
-[habit_every_month]
-Every month
----
-[habit_every_year]
-Every year
----
 [habit_every_n_days]
 Every %d days
----
-[habit_every_n_weeks]
-Every %d weeks
----
-[habit_every_n_months]
-Every %d months
----
-[habit_every_n_years]
-Every %d years
----
-[habit_month_name_1]
-January
----
-[habit_month_name_2]
-February
----
-[habit_month_name_3]
-March
----
-[habit_month_name_4]
-April
----
-[habit_month_name_5]
-May
----
-[habit_month_name_6]
-June
----
-[habit_month_name_7]
-July
----
-[habit_month_name_8]
-August
----
-[habit_month_name_9]
-September
----
-[habit_month_name_10]
-October
----
-[habit_month_name_11]
-November
----
-[habit_month_name_12]
-December
----
-[habit_repeat_formula]
-Formula
----
-[habit_repeat_none]
-No set days
----
-[habit_month_by_day]
-On days
----
-[habit_month_by_weekday]
-On a weekday
----
-[habit_month_last_day]
-Last day of the month
----
-[habit_week_of_month_label]
-Week of the month
----
-[habit_week_first]
-First
----
-[habit_week_second]
-Second
----
-[habit_week_third]
-Third
----
-[habit_week_fourth]
-Fourth
----
-[habit_week_fifth]
-Fifth
----
-[habit_week_last]
-Last
----
-[habit_formula_hint]
-The habit is planned on days where the formula is true. Use days, weeks, months, years (since the schedule was set), weekday (Mon 1 to Sun 7), day, month, year, yearday, daysleft (left in the month) and nth (which such weekday in the month), with + - * / %, = != < > <= >=, and, or, not. Example: days % 3 = 0
----
-[habit_formula_invalid]
-This formula can't be read.
 ---
 [tab_elist]
 Lists
@@ -5822,17 +5535,6 @@ November
 December
 ---
 
-[habit_unsaved_title]
-Unsaved changes
----
-
-[habit_unsaved_message]
-Save your changes to this habit before leaving?
----
-
-[habit_keep_editing]
-Keep editing
----
 
 [guide_narration_label]
 Guide voice
@@ -7287,10 +6989,6 @@ Astral Projection
 Guided relaxation and a floating visualization.
 ---
 
-[habit_difficulty_label]
-Difficulty
----
-
 [habit_difficulty_easy]
 Easy
 ---
@@ -7307,97 +7005,16 @@ Hard
 Very hard
 ---
 
-[habit_difficulty_earns_easy]
-Earns ½ coin each day you do it.
----
-
-[habit_difficulty_earns_medium]
-Earns 1 coin each day you do it.
----
-
-[habit_difficulty_earns_hard]
-Earns 2 coins each day you do it.
----
-
-[habit_difficulty_earns_very_hard]
-Earns 3 coins each day you do it.
----
-
 [habit_change_difficulty]
 Difficulty: %s » %s
----
-
-[habits_shop_button]
-Shop
----
-
-[habit_shop_title]
-Shop
----
-
-[habit_shop_subtitle]
-Treat yourself with the coins your habits earn
----
-
-[habit_shop_balance_label]
-coins to spend
----
-
-[habit_shop_daily_title]
-Daily reward
----
-
-[habit_shop_daily_claim]
-Claim +%s
----
-
-[habit_shop_daily_claimed]
-Claimed today. Come back tomorrow.
----
-
-[habit_shop_borrow_label]
-Borrow up to
 ---
 
 [habit_shop_rewards_title]
 Your rewards
 ---
 
-[habit_shop_empty]
-No rewards yet. Add something you enjoy and give it a price.
----
 
-[habit_shop_add_title]
-Add a reward
----
 
-[habit_shop_edit_title]
-Change reward
----
-
-[habit_shop_name_placeholder]
-Something you enjoy
----
-
-[habit_shop_price_label]
-Price
----
-
-[habit_shop_add_button]
-Add
----
-
-[habit_shop_buy_button]
-Buy
----
-
-[habit_shop_buy_title]
-Buy this reward?
----
-
-[habit_shop_buy_left]
-Coins left afterwards: %s
----
 
 [habits_guide_coins]
 Every habit you complete earns you coins, and harder ones earn more. Tap the shop to spend them on rewards you pick yourself!
@@ -7639,18 +7256,6 @@ Don't allow
 
 [launcher_edit_apps]
 Edit apps
----
-
-[habit_custom_coins]
-Custom coins
----
-
-[habit_coins_per_occurrence]
-Coins per occurrence
----
-
-[habit_coins_signed_hint]
-Negative values deduct coins; 0 gives none.
 ---
 
 [habit_change_coins]
@@ -8060,53 +7665,6 @@ To sign in again you need your backup file and password, or another signed-in de
 Username
 ---
 
-[reward_icon_soda]
-Soda
----
-
-[reward_icon_coffee]
-Coffee / caffeine
----
-
-[reward_icon_bubble_tea]
-Bubble tea
----
-
-[reward_icon_chocolate]
-Chocolate bar
----
-
-[reward_icon_candle]
-Spa candle
----
-
-[habit_shop_stats_title]
-Purchase statistics
----
-
-[habit_shop_stats_empty]
-Buy a reward to start your purchase history.
----
-
-[habit_shop_stats_purchases]
-Purchases
----
-
-[habit_shop_stats_spent]
-Coins spent
----
-
-[habit_shop_stats_week]
-Last 7 days
----
-
-[habit_shop_stats_month]
-Last 30 days
----
-
-[habit_shop_stats_last]
-Last bought: %s
----
 
 [astral_choose_lesson]
 Choose Lesson
@@ -8116,9 +7674,6 @@ Choose Lesson
 This practice could not be loaded. Download the practice again and try once more.
 ---
 
-[reward_icon_energy_drink]
-Energy drink
----
 
 [media_compression_title]
 Image storage
@@ -8232,12 +7787,6 @@ The last good copy was restored.
 ---
 [restore_last_good_failed]
 No valid copy could be restored. Your current files have been kept.
----
-[habit_stats_all_habits]
-All habits
----
-[habit_stats_daily_completions]
-Daily completions
 ---
 [profile_completed_habits]
 Completed habits
@@ -8411,10 +7960,6 @@ Add blocks to build your routine.
 A routine plays at most 30 exercises, repeats included.
 ---
 
-[habit_stats_metric_trends]
-Measurements, last 30 days
----
-
 [tai_chi_course_intro]
 Try the first three lessons free. Unlock the rest whenever you’re ready.
 
@@ -8455,3 +8000,6 @@ Error report saved on this device. It will send when online feedback is availabl
 [crash_report_failed]
 Could not save the error report.
 ---
+
+[habits_app_unavailable]
+Habits could not open.

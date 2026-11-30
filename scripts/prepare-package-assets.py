@@ -155,7 +155,10 @@ if not options.node_only:
 
 # Each app owns its bounded achievement catalog and translations, including
 # optional node apps. Source presence never determines device visibility.
-for catalog in sorted((ROOT / 'apps').glob('*/achievements.json')):
+catalogs = sorted((ROOT / 'apps').glob('*/achievements.json'))
+if not options.node_only:
+    catalogs.append(ROOT / 'build/packages/habits/achievements.json')
+for catalog in catalogs:
     source_name = catalog.parent.name
     owner = 'practices' if source_name == 'practice' else source_name
     if options.node_only and owner not in NODE_APPS:

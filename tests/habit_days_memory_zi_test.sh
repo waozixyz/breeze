@@ -6,8 +6,11 @@ bin=${1:-"$root/build/packages/ziran/build/bin"}
 work=$root/build/habit-days-memory-zi-test
 mkdir -p "$work/c"
 
-"$bin/ziran" build --target=c --project --offline ${PACKAGE_FLAGS:-} --no-main --root "$root" \
-    -o "$work/c" "$root/apps/habits/src/habit/habit_days.zi"
+(
+    cd "$root/build/packages/habits"
+    "$bin/ziran" build --target=c --project --locked --offline --no-main --root src/habit \
+        -o "$work/c" src/habit/habit_days.zi
+)
 
 "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
     -Wno-unused-function -Wno-unused-variable \

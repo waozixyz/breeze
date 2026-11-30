@@ -68,8 +68,8 @@ storage_insert_habit_day_count :: (habit_id: string, local_date: s32, count: s32
 storage_update_habit_day_count :: (habit_id: string, local_date: s32, completed: s32, count: s32, session_count: s32, updated_at: s64) -> s32 {
     stmt: *void = null
     rc: s32
-    sql_mz3: [119] u8
-    AppCopyText("UPDATE habit_days SET completed=?3,count=?4,session_count=?5,updated_at=?6 WHERE habit_id=?1 AND local_date=?2", sql_mz3[:])
+    sql_mz3: [192] u8
+    AppCopyText("UPDATE habit_days SET completed=?3,count=?4,session_count=?5,completion_minute=CASE WHEN ?3=0 THEN 0 ELSE completion_minute END,updated_at=?6 WHERE habit_id=?1 AND local_date=?2", sql_mz3[:])
     if SqlitePrepare(storage_db_handle(), *sql_mz3[0], -1, *stmt, null) != SQLITE_OK {
         return 0
     }

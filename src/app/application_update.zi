@@ -11,6 +11,7 @@
 #import "session_window_view_ui"
 #import "return_bar_ui"
 #import, file "../platform/host_input.zi";
+#import, file "../platform/text_input_host.zi";
 #import, file "../platform/host_clock.zi";
 #import, file "achievement_runtime.zi";
 #import, file "entity_management.zi";
@@ -38,8 +39,7 @@
 #import, file "account_activity.zi";
 #import, file "account_activity_view.zi";
 #import "tree_input"
-#import "edit";
-#import "habits_screen";
+#import, file "../apps/habits_pane.zi";
 #import, file "../screens/elist_screen.zi";
 #import, file "app_sync.zi";
 #import, file "../apps/lists_network.zi";
@@ -77,7 +77,6 @@
 #import, file "../screens/practice_screen.zi";
 #import, file "../practices/practice_registry.zi";
 #import, file "../screens/session_results_screen.zi";
-#import "habit_session_screen";
 #import, file "metrics.zi";
 #import, file "current_app.zi";
 #import "kryon/control_props"
@@ -122,7 +121,6 @@ updateapp :: (app: *InnerBreeze) {
     i: s32
     frame_route: AppRoute
     first_run_guide_active: s32 = 0
-    habits_guide_active: s32 = 0
     screen_guide_active: s32 = SCREEN_GUIDE_NONE
     practice_fullscreen_modal: bool = false
     global_modal_drawn: bool = false
@@ -206,9 +204,7 @@ updateapp :: (app: *InnerBreeze) {
         app.practice_coming_soon_ticks -= 1
     }
     practice_screen_prepare_first_run_guide(app)
-    habits_screen_prepare_first_run_guide(app)
     first_run_guide_active = practice_screen_first_run_guide_active(app)
-    habits_guide_active = habits_screen_first_run_guide_active(app)
     screen_guide_active = ScreenGuideActive(app)
     app_clear_invalid_screen_local_modal(app)
     // These modals cover the practice page, which must then not draw the
@@ -230,7 +226,8 @@ updateapp :: (app: *InnerBreeze) {
     app_draw_return_bar(app)
     // Kryon gives the top overlay first refusal of Escape, before page
     // navigation or the idle-home quit shortcut can see that same press.
-    escape_requested := HostKeyPressed(APP_KEY_ESCAPE) && !TreeEscapeCaptured(app.ui.session)
+    escape_requested := !TreeEscapeCaptured(app.ui.session) && (HostKeyPressed(APP_KEY_ESCAPE) ||
+    (app.breathing.screen == ScreenHabits && TextInputKeyPressed(TextInputKeyEscape)))
     back_requested := HostKeyPressed(APP_KEY_BACK) ||
     ((app.launcher_open || app_is_workout_customize(app) || app.breathing.screen == ScreenNodeApp || (app.modal.active != 0 &&
         (app.modal.type == cast(ModalType)ModalStoragePlans ||
@@ -249,13 +246,10 @@ updateapp :: (app: *InnerBreeze) {
             }
         } else if app.close_prompt_open != 0 {
             app.close_prompt_open = 0
-        } else if first_run_guide_active != 0 || habits_guide_active != 0 ||
+        } else if first_run_guide_active != 0 ||
         screen_guide_active != SCREEN_GUIDE_NONE {
             if first_run_guide_active != 0 {
                 practice_screen_dismiss_first_run_guide(app)
-            }
-            if habits_guide_active != 0 {
-                habits_screen_dismiss_first_run_guide(app)
             }
             if screen_guide_active != SCREEN_GUIDE_NONE {
                 ScreenGuideDismiss(app)
@@ -267,6 +261,9 @@ updateapp :: (app: *InnerBreeze) {
         } else {
             handle_back_button(app)
         }
+    } else if escape_requested && app.breathing.screen == ScreenHabits &&
+    app.modal.active == 0 && app.close_prompt_open == 0 && screen_guide_active == SCREEN_GUIDE_NONE {
+        unused HabitsPaneBack()
     }
     #if !#defined(ANDROID_BUILD) && !#defined(PLATFORM_WEB) {
         // Ctrl+Q quits from any screen; Esc quits only from idle home.
@@ -275,8 +272,7 @@ updateapp :: (app: *InnerBreeze) {
         } else if !back_requested && escape_requested &&
         app.breathing.screen == ScreenStart &&
         app.practice_tab == PRACTICE_TAB_PLAY &&
-        app.modal.active == 0 && first_run_guide_active == 0 &&
-        habits_guide_active == 0 {
+        app.modal.active == 0 && first_run_guide_active == 0 {
             app_request_desktop_quit(app)
         }
     }
@@ -305,7 +301,7 @@ updateapp :: (app: *InnerBreeze) {
         app_selection_screen_draw(app)
         handled_screen = true
     } else if app.breathing.screen == ScreenHabits {
-        draw_habits_screen(app)
+        HabitsPaneDraw(app)
         handled_screen = true
     } else if app.breathing.screen == ScreenLumi {
         lumi_screen_draw(app)
@@ -322,12 +318,6 @@ updateapp :: (app: *InnerBreeze) {
         handled_screen = true
     } else if app.breathing.screen == ScreenEList {
         draw_elist_screen(app)
-        handled_screen = true
-    } else if app.breathing.screen == ScreenHabitEdit {
-        habit_edit_draw(app)
-        handled_screen = true
-    } else if app.breathing.screen == ScreenHabitSessionEdit {
-        habit_session_draw_edit_screen(app)
         handled_screen = true
     } else if app.breathing.screen == ScreenBreak {
         break_overlay_draw(app)
@@ -426,7 +416,6 @@ updateapp :: (app: *InnerBreeze) {
     ActivityDrawIndicator(app)
     app_draw_mini_expand_button(app)
     practice_screen_draw_first_run_guide(app)
-    habits_screen_draw_first_run_guide(app)
     ScreenGuideDraw(app)
     if !global_modal_drawn {
         draw_global_modal(app)

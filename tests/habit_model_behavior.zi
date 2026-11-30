@@ -8,13 +8,13 @@
 #import, file "../src/storage/db.zi";
 #import, file "../src/storage/storage_core.zi";
 #import, file "../src/storage/storage_habits.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
-#import, file "../apps/habits/src/habit/habit_memory.zi";
-#import, file "../apps/habits/src/habit/habit_calendar.zi";
-#import, file "../apps/habits/src/habit/habit_days.zi";
-#import, file "../apps/habits/src/habit/habit_model.zi";
-#import, file "../apps/habits/src/native/habit_icon_choice.zi";
-#import, file "../apps/habits/src/habit/habit_icons.zi";
+#import, file "../src/storage/habit_types.zi";
+#import, file "../src/storage/habit_memory.zi";
+#import "habits/habit_calendar";
+#import "habits/habit_days";
+#import, file "../src/storage/habit_model.zi";
+#import, file "../src/apps/habit_icon_choice.zi";
+#import "habits/habit_icons";
 
 using ExerciseType;
 

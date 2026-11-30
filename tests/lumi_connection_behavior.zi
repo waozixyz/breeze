@@ -11,10 +11,10 @@
 #import, file "../src/apps/feedback_store.zi";
 #import, file "../src/apps/lumi_store.zi";
 #import, file "../src/apps/diary_spelling.zi";
-#import, file "../apps/habits/src/native/habit_icon_choice.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
-#import, file "../apps/habits/src/habit/habit_model.zi";
-#import, file "../apps/habits/src/habit/habit_icons.zi";
+#import, file "../src/apps/habit_icon_choice.zi";
+#import, file "../src/storage/habit_types.zi";
+#import, file "../src/storage/habit_model.zi";
+#import "habits/habit_icons";
 #import, file "../src/core/types.zi";
 #import "drawing_props"
 #import "notification"

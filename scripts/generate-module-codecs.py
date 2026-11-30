@@ -10,7 +10,6 @@ record_names = {}
 for file in [
     *sorted((root / "src/apps").glob("*_types.zi")),
     root / "apps/diary/src/native/diary_types.zi",
-    root / "apps/habits/src/host/habits_types.zi",
     root / "build/packages/practices/app/src/native/types.zi",
     root / "build/packages/practices/app/src/host/practice_types.zi",
     root / "build/packages/practices/app/src/native/practice_state.zi",
@@ -37,7 +36,6 @@ roots = [
     "ListsMessage",
     "ListsMutation",
     "ListsMutationResult",
-    "HabitsMessage",
     "PracticeMessage",
     "LeaderboardMessage",
 ]
@@ -60,8 +58,8 @@ lines = [
     "// Generated from protocol records by scripts/generate-module-codecs.py.",
     "// No native application pointers cross the portable module boundary.",
     *[
-        f'#import, file "../../apps/diary/src/native/{name}_types.zi";' if name == "diary" else f'#import "practices/{name}_types"' if name == "practice" else f'#import "{name}_types"' if name == "habits" else f'#import, file "{name}_types.zi";'
-        for name in ["module", "lists", "habits", "practice", "inbe", "diary", "lumi", "leaderboard"]
+        f'#import, file "../../apps/diary/src/native/{name}_types.zi";' if name == "diary" else f'#import "practices/{name}_types"' if name == "practice" else f'#import, file "{name}_types.zi";'
+        for name in ["module", "lists", "practice", "inbe", "diary", "lumi", "leaderboard"]
     ],
     '#import "bundle_host"',
     '#import "byte_text_linux"',

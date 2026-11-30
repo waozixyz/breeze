@@ -21,11 +21,9 @@
 #import, file "app_nav_state.zi";
 #import, file "profile_image_picker.zi";
 #import, file "entity_management.zi";
-#import "habit_sessions";
 #import, file "return_bar.zi";
 #import, file "../apps/node_apps.zi";
-#import "edit";
-#import "habits_screen";
+#import, file "../apps/habits_pane.zi";
 #import, file "../screens/settings/settings_status.zi";
 #import, file "app_route_state.zi";
 #import, file "app_modal_state.zi";
@@ -74,6 +72,9 @@ handle_back_button :: (app: *InnerBreeze) {
         WorkoutConfigBack(app)
         return
     }
+    if app.breathing.screen == ScreenHabits && HabitsPaneBack() {
+        return
+    }
     if app_return_bar_takes_back(app) {
         app_return_to_apps(app)
         return
@@ -101,28 +102,11 @@ handle_back_button :: (app: *InnerBreeze) {
         app_leave_practice_config(app)
         app_switch_screen(app, ScreenStart)
     } else if screen == ScreenHabits {
-        if app.habits.screen_mode == HABITS_SCREEN_HISTORY  || app.habits.screen_mode == HABITS_SCREEN_STATISTICS ||
-        app.habits.screen_mode == HABITS_SCREEN_SHOP {
-            app.habits.screen_mode = HABITS_SCREEN_OVERVIEW
-            app.habits.selected = -1
-            app.habits.tab = HABIT_TAB_WEEKLY
-            app.habits.view_mode = HABIT_VIEW_WEEKLY
-            app.habits.scroll = 0
-            save_settings(app)
-        } else if app.habits.tab == HABIT_TAB_EDIT && app.habit_edit.active != 0 {
-            habit_edit_back(app)
-        } else {
-            app_switch_screen(app, ScreenStart)
-        }
+        app_switch_screen(app, ScreenStart)
     } else if screen == ScreenEList {
         app_switch_screen(app, app_screen_for_main_tab(APP_MAIN_TAB_PRACTICE))
     } else if screen == ScreenNodeApp {
         app_return_to_apps(app)
-    } else if screen == ScreenHabitEdit {
-        habit_edit_back(app)
-    } else if screen == ScreenHabitSessionEdit {
-        habit_session_cancel_edit(app)
-        app_switch_screen(app, ScreenHabits)
     } else if screen == ScreenManual {
         manual_screen_close_tutorial(app, 0)
     } else if screen == ScreenResults {

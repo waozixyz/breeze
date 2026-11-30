@@ -1,21 +1,17 @@
 # Inner Breeze app packages
 
-Each authored app keeps a program entry in `apps/<app>/src/main.zi`.
-Habits builds that entry into its hosted `.zx`: `main.zi` dispatches frames
-and exports `HabitsMain`. All Habits code lives in `apps/habits/src`:
-`host/` declares the Breeze capabilities and their records, `habit/` holds
-the habit model shared with Breeze's storage and sync, `native/` is Breeze's
-side of Habits (its host screens, capability service and achievement
-backfills), and `model/` owns day-action rules. TSX views sit beside feature
-state and layout in `list/`, `editor/`, `day/`, `statistics/` and `shop/`.
-These directories are module roots, so code imports Habits modules by name
-(`#import "habit_types"`). Other apps use `src/ui/` for TSX and `src/native/`
-for native modules. Package metadata,
-achievement catalogs, locales and changelogs stay at the app root.
+Habits is a standalone [Kryon app](https://github.com/waozixyz/habits) pinned
+in `ziran.lock`. It builds its views, applies user actions and saves standalone
+records in Kryon document storage. Breeze opens `embedded.zi` as a nested app
+and grants the records, account, Entity, link and sync services declared in
+the Habits `src/host/`. The Breeze provider uses the existing account database
+and outbox. Missing services have an explicit unavailable status.
+The nested Habits package and its Inbe wrapper require host API 53.
 
-The reorganized Habits bundle requires host API 51 for its consolidated
-capability module. The host still accepts capability origins from API 50
-Habits bundles.
+The Habits model and views import no Breeze modules. Breeze shares pure rules
+from the pinned `habits` package for schedules, calendars, coins, icons and answers
+in its storage, sync and other existing features. The nested app exchanges
+records and service requests. Each app owns its UI state.
 
 Inner Breeze has a root package and six apps, including Lumi and Leaderboard.
 The interface calls these Apps and presents them in one sidebar settings list.
@@ -48,10 +44,10 @@ standard Kryon components inside their ZX bundles. Raylib, Android and canvas bi
 same typed render effects to their normal widgets. File dialogs, persistence,
 account sync and native input stay in the wrapper. Habits draws all of its
 screens in its package: the habit list and each habit's week and calendar
-(`apps/habits/src/list/screen.tsx`), a day's screen and the entry dialog
-(`day/screen.tsx`), the editor with its practice picker (`editor/screen.tsx`),
-statistics (`statistics/screen.tsx`), the count dialog (`day/count_dialog.tsx`)
-and the editor's save, discard and delete confirmations (`editor/dialogs.tsx`).
+(`src/list/list_screen.tsx` in Habits), a day's screen and the entry dialog
+(`src/day/day_screen.tsx`), the editor with its practice picker (`src/editor/editor_screen.tsx`),
+statistics (`src/statistics/statistics_screen.tsx`), the count dialog (`src/day/count_dialog.tsx`)
+and the editor's save, discard and delete confirmations (`src/editor/dialogs.tsx`).
 Practices draws its home in its package
 (`build/packages/practices/app/src/ui/practice_home_view_ui.tsx`): the host gives the chosen
 practice's banner, title, tabs and what its card offers (Start, or Install,
@@ -114,46 +110,14 @@ The compiler inputs are staged under `build/practice-figure/`.
 Both avatars are bundled with the Practices app. The package owns each figure's bounds,
 labels and surrounding controls; changing native pose/rendering capabilities
 still needs a wrapper release. Practices 1.5.0 requires host interface 31.
-The list's frame (`HabitsListFrame`) carries the page's bounds, the theme
-and the state the host keeps: the open habit, scrolling, the name column's
-width, a dragged row. The package reads each habit with
-`ReadHabitsListRowHost` and each of its days with `ReadHabitsListDayHost`
-(planned, done, counted, a span running), lays out and draws the table,
-and returns what the person asked for: open a habit, tap a day, move a
-habit or make it inactive, open its history, statistics or editor, the
-shop or a new habit (host interface 30). The host applies each through the
-same habit rules as before. A day's screen reads the day's entries
-(`ReadHabitsDayEntryHost`), its linked sessions ordered by practice
-(`ReadHabitsDaySessionHost`) and a breathing session's rounds
-(`ReadHabitsDayRoundHost`); the package keeps the round being typed, with
-the number pad or the keyboard, and asks the host to add, change or delete
-an entry, end a span, delete a session or a round, save a round's seconds
-or step the count. The entry dialog reads each answer with
-`ReadHabitsAnswerHost` and gives back a changed one with
-`WriteHabitsAnswerHost`, which keeps only values its question's type
-allows; Done, Skip, Delete and Cancel go through the host's entry rules.
-The editor reads the habit being edited (`ReadHabitsEditHost`), each of its
-questions and each practice or app it may link, keeps what is typed and gives the
-draft back; the host validates and saves it with the same habit rules as
-before. The eight writing icons added in host interface 38 keep stable numbers
-77–84; Habits packages offering these choices require that host so the editor
-preserves them when saving. A link is one bit of the habit's `sync_activity`
-(`apps/habits/src/habit/habit_links.zi`): a practice checks the day of a saved session,
-and Diary checks a day with a real entry (`DiaryStoreSave` reports it, and
-linking a habit brings its earlier entry days along). Another app links by
-adding its bit and label there and reporting its days through
-`habits_mark_link_day`. A new profile starts with Meditation alone; with
-Habits installed, any other practice's first saved session, when no habit
-links it, offers one on its results (host interface 37). The statistics read the figures the host counted over the habit's
-last year (`ReadHabitsStatsHost`): streaks, weekdays, linked time, moods,
-Wim Hof rounds and span times, then each answer chart, its points, each
-hold and each change. Their answer charts are plot's band chart, which the
-host draws for the package (`BandChartHostSupports` and `BandChartHostCall`
-from `plot/band_chart_host`).
-The habit shop is Habits' own page as well (`apps/habits/src/shop/screen.tsx`): the
-package draws the coins, the rewards and the form and asks the wrapper to
-save, delete or buy a reward; the wrapper checks each request against what
-is stored, so a reward is bought only at its stored price with enough coins.
+Habits reads habits, days, entries, settings, rewards and wallet rows from the
+records service. Its model builds the list, editor, statistics and shop from
+those records. A write uses a revision and mutation ID, so the store can reject
+a stale edit and recognize retries. Hosted links expose saved practice sessions
+and Diary entry days, including dates before a habit was linked. Breeze keeps
+the existing `sync_activity` bits and icon numbers for stored records.
+After a successful write, Habits publishes eligible coin or reward changes to
+Entity and requests sync when those services are available.
 
 ## Shared app interface
 
@@ -290,9 +254,8 @@ never ends a span. A span habit's first and second time questions ask its start
 and end, so they are not asked twice. Spans are good by their length, whenever
 they start: shorter or longer than the average, at least, at most or between
 lengths in hours and minutes, or any. The entry dialog's Skip marks the day done
-without answers. Without questions or spans a tap marks the day as
-before. With them the Habits package answers a day tap with
-`HABITS_DAY_QUESTIONS` or `HABITS_DAY_SPAN`: an open day takes a new entry in
+without answers. Without questions or spans a tap marks the day done.
+With questions or spans an open day takes a new entry in
 the entry dialog (its time, or a span's start and end, then the questions), and
 a day with entries opens the day's screen, which also shows its practice
 sessions, to add, change or delete entries or end a running span. A day with an
@@ -1031,10 +994,10 @@ metadata does not restore a second Diary engine. Native and Android use
 their ordinary photo pickers; Android's keeps the picked file's own bytes,
 as for Photos.
 
-From the Breeze repository root, `make build-habits` builds the standalone
-Habits bundle. On Linux x86-64, `make run-habits` launches Habits with Entity’s
-profile provider. Open the profile button at the top right to set up Entity.
-Breeze supplies its existing Entity connection to the embedded app.
+In the Habits repository, `make build-bundle` builds the standalone ZX. On
+Linux x86-64, `make run-desktop-entity` opens Habits with Entity’s profile
+provider. Open the profile button at the top right to set up Entity. Breeze
+supplies its existing Entity connection to the embedded app.
 
 The desktop wrapper accepts `--bundle /path/to/inbe.zx`, or an individual
 Lumi, Habits, Practices, Lists or Diary ZX. A feature bundle opens its own app using
@@ -1049,17 +1012,9 @@ Mini mode remains a temporary Practices session. It preserves the full
 profile's selection and its existing history behavior. Desktop focus loss
 continues to be distinct from mobile lifecycle and explicit pause.
 
-These bundles currently need Inbe's capabilities and are not complete
-standalone UI applications in the generic Kryon player. The app picker, Lists
-and Diary compose standard widgets through the same raylib and canvas host.
-Their layouts and all packaged graphics, fonts, styles and translations can
-update without a wrapper release. Habits draws its count dialog the same
-way, through `ReadHabitsUiHost`, `WriteHabitsUiHost` and `HabitsLocaleHost`
-(host interface 14, so Habits 1.1.0 needs Inner Breeze 2.1.35): the host
-supplies the day's count, target, linked sessions and the theme's text
-colour, and applies the step, the opened day or the closing the dialog asks
-for. Every other Habits screen follows since Habits 1.3.0 (host interface
-30), and Practice's home since Practices 1.4.0. Practices 1.5.0 moves the
+The app picker, Lists and Diary compose standard widgets through the same
+raylib and canvas host. Their layouts and packaged graphics, fonts, styles
+and translations can update without a wrapper release. Practices 1.5.0 moves the
 remaining session layouts, manuals, Customize pages and Tai Chi course
 chooser into its bundle (host interface 31). Session effects and the detailed
 figure painters remain native; changes to those host capabilities require a

@@ -10,15 +10,15 @@ c :: #system_library "c";
 #import, file "../app/text_buffers.zi";
 #import "practices/practice_types"
 #import, file "../apps/inbe_types.zi";
-#import "habit_types";
+HabitsData :: #import "habits_service_host";
+#import "app_toast"
+#import "locale"
 #import, file "../storage/temporary_data.zi";
 
 // The storage implementation is a separate Ziran translation unit.
 data_discard_session :: (path: string) -> s32 #foreign c;
 storage_activity_session_count :: (activity: s32) -> s32 #foreign c;
 AppsInstalledMask :: () -> s32 #foreign c;
-
-using HabitSyncMode;
 
 // A practice's first saved session offers a habit for it when Habits is
 // installed, unless a habit is already linked to it. Saying no is never
@@ -28,12 +28,14 @@ SessionResultHabitOffer :: (app: *InnerBreeze, activity: s32) -> s32 {
     storage_activity_session_count(activity) != 1 {
         return PRACTICE_HABIT_OFFER_NONE
     }
-    mask := habit_activity_mask_for(activity)
-    for index: cast(s32)0..app.habits.count - 1 {
-        habit := *app.habits.items[index]
-        if habit.sync_mode == HABIT_SYNC_ACTIVITIES && (habit.sync_activity & mask) != 0 {
-            return PRACTICE_HABIT_OFFER_NONE
-        }
+    linked: bool
+    status := HabitsData.HabitsHasPracticeLink(activity, *linked)
+    if status != .Ok {
+        AppToast(LocaleText("results_habits_unavailable"))
+        return PRACTICE_HABIT_OFFER_NONE
+    }
+    if linked {
+        return PRACTICE_HABIT_OFFER_NONE
     }
     return PRACTICE_HABIT_OFFER_ASK
 }

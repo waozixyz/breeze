@@ -69,7 +69,7 @@ TextArea :: #import "kryon/text_area";
 #import "text_align"
 #import "habit_types";
 #import "habit_model";
-#import "habit_calendar";
+#import "habits/habit_calendar";
 #import "habit_sessions";
 #import "habit_linked_rules";
 #import, file "../practices/practice_actions.zi";

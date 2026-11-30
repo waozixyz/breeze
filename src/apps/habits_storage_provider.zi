@@ -1,0 +1,434 @@
+// The service projects the existing Habits tables and writes the rows and
+// their sync outbox requests in the same transaction.
+Records :: #import "habits/habits_records";
+Wire :: #import "habits/habits_endpoints";
+Model :: #import "habits/habit_model_types";
+Schedule :: #import "habits/habit_schedule";
+Db :: #import, file "../storage/db.zi";
+State :: #import, file "../storage/state.zi";
+Sql :: #import, file "../storage/sqlite.zi";
+Queries :: #import, file "../storage/habits_record_sql.zi";
+Core :: #import, file "../storage/storage_core.zi";
+Settings :: #import, file "../storage/storage_settings.zi";
+Buffers :: #import, file "../app/text_buffers.zi";
+#import "std/byte_text_linux"
+#import "std/json_document"
+#import "std/text_buffer"
+#import "std/vec"
+
+HabitsStorageContext :: struct {
+    storage: Wire.HabitsWireStorage
+    snapshot: Records.HabitsRecords
+    generation: s64
+    data_version: s64
+    owner: [64]u8
+    receipt: [65]u8
+}
+
+HabitsStorageStore :: (context: *HabitsStorageContext) -> Records.HabitsRecordStore {
+    return .{.context = cast(*void)context, .read = HabitsStorageRead, .commit = HabitsStorageCommit}
+}
+
+HabitsStorageCurrentRevision :: (context: *HabitsStorageContext, output: *string) -> Records.HabitsStatus {
+    if output == null {
+        return .Invalid
+    }
+    output.* = ""
+    snapshot: Records.HabitsRecords
+    status := HabitsStorageRead(cast(*void)context, *snapshot)
+    if status == .Ok {
+        output.* = snapshot.revision
+    }
+    return status
+}
+
+HabitsStorageRead :: (context: *void, output: *Records.HabitsRecords) -> Records.HabitsStatus {
+    if context == null || output == null {
+        return .Invalid
+    }
+    output.* = .{}
+    db := State.storage_db_handle()
+    if db == null {
+        return .Unavailable
+    }
+    mutex := Db.StorageRevisionMutex(db)
+    Db.StorageRevisionLock(mutex)
+    defer { Db.StorageRevisionUnlock(mutex) }
+    owner := Owner()
+    if owner == "" || Db.StorageRevisionAutocommit(db) == 0 {
+        return .Unavailable
+    }
+    data_version := ExternalDataVersion(db)
+    if data_version < 0 {
+        return .Failed
+    }
+    generation := Db.storage_data_revision()
+    store := cast(*HabitsStorageContext)context
+    if store.generation != generation || store.data_version != data_version ||
+    Buffers.AppTextFromCString(*store.owner[0], cast(s32)store.owner.count) != owner {
+        store.generation = -1
+        store.snapshot = .{}
+        digest: [65]u8
+        if !ReadSnapshot(db, owner, *digest, store) || !Buffers.AppCopyText(owner, store.owner[:]) {
+            return .Failed
+        }
+        store.generation = generation
+        store.data_version = data_version
+    }
+    output.revision = store.snapshot.revision
+    output.initialized = store.snapshot.initialized
+    output.habits = store.snapshot.habits
+    output.days = store.snapshot.days
+    output.entries = store.snapshot.entries
+    output.changes = store.snapshot.changes
+    output.rewards = store.snapshot.rewards
+    output.wallet = store.snapshot.wallet
+    output.settings = store.snapshot.settings
+    return .Ok
+}
+
+HabitsStorageCommit :: (context: *void, change: Records.HabitsCommit, output: *string) -> Records.HabitsStatus {
+    if context == null || output == null {
+        return .Invalid
+    }
+    output.* = ""
+    db := State.storage_db_handle()
+    if db == null {
+        return .Unavailable
+    }
+    encoded: Vec(u8)
+    defer { VecFree(encoded) }
+    if !Wire.HabitsEncodeCommit(change, *encoded) || !ValidChoiceTypes(change.records) {
+        return .Invalid
+    }
+    request: [65]u8
+    Digest(TextView(VecSlice(encoded, 0, encoded.count)), *request)
+    payload: Vec(u8)
+    defer { VecFree(payload) }
+    if !EncodeSchedules(TextView(VecSlice(encoded, 0, encoded.count)), change.records.habits, *payload) {
+        return .Invalid
+    }
+    mutex := Db.StorageRevisionMutex(db)
+    Db.StorageRevisionLock(mutex)
+    defer { Db.StorageRevisionUnlock(mutex) }
+    owner := Owner()
+    if owner == "" || Db.StorageRevisionAutocommit(db) == 0 {
+        return .Unavailable
+    }
+    if Db.exec_sql("BEGIN IMMEDIATE") == 0 {
+        return .Failed
+    }
+    committed := false
+    defer {
+        if !committed {
+            unused Db.exec_sql("ROLLBACK")
+        }
+    }
+    if Db.exec_sql(Queries.HabitsReceiptTable) == 0 {
+        return .Failed
+    }
+    receipt: [65]u8
+    status := ReadReceipt(db, owner, change.id, TextUntilNul(request[:]), *receipt)
+    if status == .Missing {
+        status = ApplyCommit(db, owner, change, TextUntilNul(request[:]), TextView(VecSlice(payload, 0, payload.count)), *receipt)
+    }
+    if status != .Ok {
+        return status
+    }
+    if Db.exec_sql("COMMIT") == 0 {
+        return .Failed
+    }
+    committed = true
+    if change.records.settings.count > 0 {
+        Settings.SettingsCacheClear()
+    }
+    Core.storage_schedule_persist()
+    store := cast(*HabitsStorageContext)context
+    store.receipt = receipt
+    output.* = Buffers.AppTextFromCString(*store.receipt[0], 65)
+    return .Ok
+}
+
+#scope_file
+
+ANSWER_NAMES :: "[\"\",\"text\",\"number\",\"time\",\"yes_no\"]"
+GOAL_NAMES :: "[\"\",\"at_least\",\"at_most\",\"between\",\"yes\",\"no\",\"above_average\",\"below_average\"]"
+sqlite3_lib :: #system_library "sqlite3";
+Changes :: (db: *void) -> s64 #foreign sqlite3_lib "sqlite3_changes64";
+
+Owner :: () -> string {
+    return Buffers.AppTextFromCString(State.storage_user_id_buffer(), 64)
+}
+
+Digest :: (text: string, digest: *[65]u8) {
+    descriptor := cast(*TextDescriptor)(*text)
+    Core.storage_sha256_hex(descriptor.data, text.count, *digest.*[0])
+}
+
+Prepare :: (db: *void, query: string, statement: **void) -> bool {
+    return Sql.SqlitePrepareText(db, query, -1, statement, null) == Sql.SQLITE_OK
+}
+
+// The pragma opens a read transaction, so it observes a second connection's
+// commit even before this connection has read any of the changed pages.
+ExternalDataVersion :: (db: *void) -> s64 {
+    statement: *void
+    if !Prepare(db, "PRAGMA data_version", *statement) {
+        return -1
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Sql.SqliteStep(statement) != Sql.SQLITE_ROW {
+        return -1
+    }
+    return Sql.SqliteColumnInt64(statement, 0)
+}
+
+Column :: (statement: *void, index: s32) -> string {
+    return Buffers.AppTextFromCString(Sql.SqliteColumnText(statement, index), 2147483647)
+}
+
+ReadSnapshot :: (db: *void, owner: string, digest: *[65]u8, store: *HabitsStorageContext) -> bool {
+    statement: *void
+    if !Prepare(db, Queries.HabitsRecordsSelect, *statement) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Db.bind_text(statement, 1, owner) == 0 || Db.bind_text(statement, 2, ANSWER_NAMES) == 0 ||
+    Db.bind_text(statement, 3, GOAL_NAMES) == 0 || Sql.SqliteStep(statement) != Sql.SQLITE_ROW {
+        return false
+    }
+    text := Column(statement, 0)
+    if text == "" {
+        return false
+    }
+    Digest(text, digest)
+    if store == null {
+        return true
+    }
+    document: JsonDocument
+    defer { ClearDocument(*document) }
+    if !JsonRead(*document, text) || !DecodeSchedules(*document) ||
+    !JsonRemove(*document, document.root, "account") ||
+    !JsonSet(*document, document.root, "revision", JsonNewString(*document, TextUntilNul(digest.*[:]))) {
+        return false
+    }
+    encoded: Vec(u8)
+    defer { VecFree(encoded) }
+    return JsonWriteInto(*encoded, *document, document.root, JsonCompactStyle(false), 16) &&
+        Wire.HabitsDecodeRecords(TextView(VecSlice(encoded, 0, encoded.count)), *store.storage, *store.snapshot)
+}
+
+ClearDocument :: (document: *JsonDocument) {
+    JsonReset(document)
+    VecFree(document.nodes)
+}
+
+DecodeSchedules :: (document: *JsonDocument) -> bool {
+    habits := JsonMember(document, document.root, "habits")
+    row := JsonFirst(document, habits)
+    text: Text
+    defer { VecFree(text.bytes) }
+    habit: Model.Habit
+    while row >= 0 {
+        if !JsonStringInto(document, JsonMember(document, row, "schedule_text"), *text.bytes) {
+            return false
+        }
+        Schedule.HabitScheduleRead(*habit, TextView(text))
+        schedules := JsonNewArray(document)
+        for index: cast(s32)0..habit.schedule_count - 1 {
+            node := JsonNewObject(document)
+            rule := *habit.schedules[index]
+            if !SetSchedule(document, node, rule) || !JsonAppend(document, schedules, node) {
+                return false
+            }
+        }
+        if !JsonSet(document, row, "schedules", schedules) || !JsonRemove(document, row, "schedule_text") {
+            return false
+        }
+        row = JsonNext(document, row)
+    }
+    return true
+}
+
+SetSchedule :: (document: *JsonDocument, node: s32, rule: *Model.HabitSchedule) -> bool {
+    return JsonSet(document, node, "from", JsonNewInteger(document, rule.from)) &&
+        JsonSet(document, node, "repeat", JsonNewInteger(document, rule.repeat)) &&
+        JsonSet(document, node, "every", JsonNewInteger(document, rule.every)) &&
+        JsonSet(document, node, "start", JsonNewInteger(document, rule.start)) &&
+        JsonSet(document, node, "weekdays", JsonNewInteger(document, rule.weekdays)) &&
+        JsonSet(document, node, "month_days", JsonNewInteger(document, rule.month_days)) &&
+        JsonSet(document, node, "last_day", JsonNewInteger(document, rule.last_day)) &&
+        JsonSet(document, node, "week_of_month", JsonNewInteger(document, rule.week_of_month)) &&
+        JsonSet(document, node, "formula", JsonNewStringCopy(document, Schedule.HabitScheduleFormulaText(rule)))
+}
+
+EncodeSchedules :: (text: string, habits: []Records.HabitsHabitRecord, output: *Vec(u8)) -> bool {
+    document: JsonDocument
+    defer { ClearDocument(*document) }
+    if !JsonRead(*document, text) {
+        return false
+    }
+    records := JsonMember(*document, document.root, "records")
+    row := JsonFirst(*document, JsonMember(*document, records, "habits"))
+    habit: Model.Habit
+    buffer: [4096]u8
+    for index: 0..habits.count - 1 {
+        rules := habits[index].schedules
+        if row < 0 || rules.count > Model.HABIT_SCHEDULE_MAX {
+            return false
+        }
+        habit.schedule_count = cast(s32)rules.count
+        for slot: 0..rules.count - 1 {
+            rule := rules[slot]
+            if rule.repeat < Model.HABIT_REPEAT_DAILY || rule.repeat > Model.HABIT_REPEAT_NONE ||
+            (slot > 0 && rules[slot - 1].from >= rule.from) ||
+            (rule.repeat == Model.HABIT_REPEAT_FORMULA && !Schedule.HabitFormulaValid(rule.formula)) {
+                return false
+            }
+            target := *habit.schedules[slot]
+            target.* = .{.from = rule.from, .repeat = rule.repeat, .every = rule.every, .start = rule.start,
+                .weekdays = rule.weekdays, .month_days = rule.month_days, .last_day = rule.last_day,
+                .week_of_month = rule.week_of_month}
+            if !Schedule.HabitScheduleSetFormula(target, rule.formula) {
+                return false
+            }
+        }
+        saved := Schedule.HabitScheduleWrite(*habit, buffer[:])
+        if rules.count > 0 && saved == "" {
+            return false
+        }
+        if !JsonSet(*document, row, "schedule_text", JsonNewStringCopy(*document, saved)) {
+            return false
+        }
+        row = JsonNext(*document, row)
+    }
+    return JsonWriteInto(output, *document, document.root, JsonCompactStyle(false), 16)
+}
+
+ValidChoiceTypes :: (records: Records.HabitsRecords) -> bool {
+    for habit: records.habits {
+        for question: habit.questions {
+            if question.answer_type < 1 || question.answer_type > 4 || question.goal.kind < 0 || question.goal.kind > 7 {
+                return false
+            }
+        }
+    }
+    for entry: records.entries {
+        for answer: entry.answers {
+            if answer.answer_type < 1 || answer.answer_type > 4 {
+                return false
+            }
+        }
+    }
+    return true
+}
+
+ReadReceipt :: (db: *void, owner: string, id: string, request: string,
+    revision: *[65]u8) -> Records.HabitsStatus {
+    statement: *void
+    if !Prepare(db, Queries.HabitsReceiptSelect, *statement) {
+        return .Failed
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Db.bind_text(statement, 1, owner) == 0 || Db.bind_text(statement, 2, id) == 0 {
+        return .Failed
+    }
+    result := Sql.SqliteStep(statement)
+    if result == Sql.SQLITE_DONE {
+        return .Missing
+    }
+    if result != Sql.SQLITE_ROW {
+        return .Failed
+    }
+    if Column(statement, 0) != request {
+        return .Invalid
+    }
+    saved := Column(statement, 1)
+    if saved.count != 64 || !Buffers.AppCopyText(saved, revision.*[:]) {
+        return .Failed
+    }
+    return .Ok
+}
+
+SaveReceipt :: (db: *void, owner: string, id: string, request: string, revision: string) -> bool {
+    statement: *void
+    if !Prepare(db, Queries.HabitsReceiptInsert, *statement) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    return Db.bind_text(statement, 1, owner) != 0 && Db.bind_text(statement, 2, id) != 0 &&
+        Db.bind_text(statement, 3, request) != 0 && Db.bind_text(statement, 4, revision) != 0 &&
+        Sql.SqliteStep(statement) == Sql.SQLITE_DONE
+}
+
+Patch :: struct {
+    sql: string
+    rows: s64
+    dictionaries: s32
+}
+
+ApplyCommit :: (db: *void, owner: string, change: Records.HabitsCommit,
+    request: string, payload: string, revision: *[65]u8) -> Records.HabitsStatus {
+    if !ReadSnapshot(db, owner, revision, null) {
+        return .Failed
+    }
+    if TextUntilNul(revision.*[:]) != change.base {
+        return .Conflict
+    }
+    rows := change.records
+    patches := Patch.[
+        .{.sql = Queries.HabitsUpsertHabits, .rows = rows.habits.count, .dictionaries = 2},
+        .{.sql = Queries.HabitsUpsertDays, .rows = rows.days.count},
+        .{.sql = Queries.HabitsUpsertEntries, .rows = rows.entries.count, .dictionaries = 1},
+        .{.sql = Queries.HabitsUpsertChanges, .rows = rows.changes.count},
+        .{.sql = Queries.HabitsUpsertRewards, .rows = rows.rewards.count},
+        .{.sql = Queries.HabitsUpsertWallet, .rows = rows.wallet.count},
+        .{.sql = Queries.HabitsUpsertSettings, .rows = rows.settings.count},
+    ]
+    now := Db.now_seconds()
+    for patch: patches {
+        if patch.rows > 0 {
+            status := ApplyPatch(db, owner, payload, now, patch)
+            if status != .Ok {
+                return status
+            }
+        }
+    }
+    if rows.initialized && Db.exec_sql("INSERT INTO meta(key,value) VALUES('habits_initialized','true') ON CONFLICT(key) DO UPDATE SET value=excluded.value") == 0 {
+        return .Failed
+    }
+    if !QueueChanges(db, payload, now) || !ReadSnapshot(db, owner, revision, null) ||
+    !SaveReceipt(db, owner, change.id, request, TextUntilNul(revision.*[:])) {
+        return .Failed
+    }
+    return .Ok
+}
+
+ApplyPatch :: (db: *void, owner: string, payload: string, now: s64, patch: Patch) -> Records.HabitsStatus {
+    statement: *void
+    if !Prepare(db, patch.sql, *statement) {
+        return .Failed
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    if Db.bind_text(statement, 1, payload) == 0 || Db.bind_text(statement, 2, owner) == 0 ||
+    Sql.SqliteBindInt64(statement, 3, now) != Sql.SQLITE_OK ||
+    (patch.dictionaries >= 1 && Db.bind_text(statement, 4, ANSWER_NAMES) == 0) ||
+    (patch.dictionaries == 2 && Db.bind_text(statement, 5, GOAL_NAMES) == 0) ||
+    Sql.SqliteStep(statement) != Sql.SQLITE_DONE {
+        return .Failed
+    }
+    if Changes(db) != patch.rows {
+        return .Invalid
+    }
+    return .Ok
+}
+
+QueueChanges :: (db: *void, payload: string, now: s64) -> bool {
+    statement: *void
+    if !Prepare(db, Queries.HabitsQueueChanges, *statement) {
+        return false
+    }
+    defer { Sql.SqliteFinalize(statement) }
+    return Db.bind_text(statement, 1, payload) != 0 &&
+        Sql.SqliteBindInt64(statement, 2, now) == Sql.SQLITE_OK && Sql.SqliteStep(statement) == Sql.SQLITE_DONE
+}

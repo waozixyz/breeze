@@ -123,6 +123,8 @@ file(GLOB_RECURSE APP_LIBRARY_ZIRAN_SOURCES CONFIGURE_DEPENDS
     "${REPO_ROOT}/build/packages/css/src/*.zi" "${REPO_ROOT}/build/packages/oqs/src/*.zi" "${REPO_ROOT}/build/packages/game2d/src/*.zi"
     "${REPO_ROOT}/build/packages/qrcode/src/*.zi"
     "${REPO_ROOT}/build/packages/entity/src/*.zi"
+    "${REPO_ROOT}/build/packages/habits/src/*.zi"
+    "${REPO_ROOT}/build/packages/plot/src/*.zi"
     "${REPO_ROOT}/build/packages/practices/figure/*.zi"
     "${REPO_ROOT}/build/packages/practices/app/src/*.zi"
     "${REPO_ROOT}/build/packages/practices/app/src/*.tsx"
@@ -136,6 +138,7 @@ file(GLOB_RECURSE APP_LIBRARY_ZIRAN_SOURCES CONFIGURE_DEPENDS
 file(GLOB_RECURSE APP_MODULE_UI_SOURCES CONFIGURE_DEPENDS
     "${REPO_ROOT}/apps/*.zi" "${REPO_ROOT}/apps/*.ts" "${REPO_ROOT}/apps/*.tsx")
 list(APPEND APP_LIBRARY_ZIRAN_SOURCES ${APP_MODULE_UI_SOURCES})
+set(APP_ZIRAN_PACKAGE_FILES "${REPO_ROOT}/ziran.toml" "${REPO_ROOT}/ziran.lock")
 # The NativeActivity owns the render target. An unattached Pixmap must have
 # empty bounds while Android is between drawable frames.
 set(APP_ZIRAN_DEFINES --define ANDROID_BUILD --define KRYON_ANDROID_HOST --define KRYON_PIXMAP_EXTERNAL_BUFFER)
@@ -222,7 +225,7 @@ set(APP_GENERATE_ZIRAN_COMMAND "${HOST_PYTHON}"
     ${APP_ZIRAN_DEFINES})
 set(APP_ZIRAN_STAMP "${CMAKE_BINARY_DIR}/ziran/generated.stamp")
 set(APP_ZIRAN_INPUTS_FILE "${CMAKE_BINARY_DIR}/ziran/generation-inputs.txt")
-set(APP_ZIRAN_INPUTS "${APP_GENERATE_ZIRAN_COMMAND};${APP_ZIRAN_SOURCES};${APP_LIBRARY_ZIRAN_SOURCES}")
+set(APP_ZIRAN_INPUTS "${APP_GENERATE_ZIRAN_COMMAND};${APP_ZIRAN_SOURCES};${APP_LIBRARY_ZIRAN_SOURCES};${APP_ZIRAN_PACKAGE_FILES}")
 set(APP_ZIRAN_GENERATE TRUE)
 if(EXISTS "${APP_ZIRAN_MANIFEST}" AND EXISTS "${APP_ZIRAN_STAMP}" AND
         EXISTS "${APP_ZIRAN_INPUTS_FILE}")
@@ -230,7 +233,7 @@ if(EXISTS "${APP_ZIRAN_MANIFEST}" AND EXISTS "${APP_ZIRAN_STAMP}" AND
     if(APP_ZIRAN_OLD_INPUTS STREQUAL APP_ZIRAN_INPUTS)
         set(APP_ZIRAN_GENERATE FALSE)
         include("${APP_ZIRAN_MANIFEST}")
-        foreach(input ${APP_ZIRAN_SOURCES} ${APP_LIBRARY_ZIRAN_SOURCES}
+        foreach(input ${APP_ZIRAN_SOURCES} ${APP_LIBRARY_ZIRAN_SOURCES} ${APP_ZIRAN_PACKAGE_FILES}
                 "${ZIRAN_BIN}" "${REPO_ROOT}/scripts/generate-android-sources.py")
             if("${input}" IS_NEWER_THAN "${APP_ZIRAN_STAMP}")
                 set(APP_ZIRAN_GENERATE TRUE)
@@ -255,14 +258,14 @@ add_custom_command(
     BYPRODUCTS ${APP_ZIRAN_GENERATED_SOURCES} ${APP_ZIRAN_GENERATED_HEADERS}
     COMMAND ${APP_GENERATE_ZIRAN_COMMAND}
     COMMAND ${CMAKE_COMMAND} -E touch "${APP_ZIRAN_STAMP}"
-    DEPENDS ${APP_ZIRAN_SOURCES} ${APP_LIBRARY_ZIRAN_SOURCES} "${ZIRAN_BIN}"
+    DEPENDS ${APP_ZIRAN_SOURCES} ${APP_LIBRARY_ZIRAN_SOURCES} ${APP_ZIRAN_PACKAGE_FILES} "${ZIRAN_BIN}"
         "${REPO_ROOT}/scripts/generate-android-sources.py"
         "${REPO_ROOT}/scripts/stage-practice-figure.py"
         "${REPO_ROOT}/scripts/run-ziran.sh"
     WORKING_DIRECTORY "${REPO_ROOT}" VERBATIM)
 add_custom_target(app_ziran_generated DEPENDS "${APP_ZIRAN_STAMP}")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    ${APP_ZIRAN_SOURCES} ${APP_LIBRARY_ZIRAN_SOURCES}
+    ${APP_ZIRAN_SOURCES} ${APP_LIBRARY_ZIRAN_SOURCES} ${APP_ZIRAN_PACKAGE_FILES}
     "${REPO_ROOT}/scripts/generate-android-sources.py")
 set_source_files_properties(${APP_ZIRAN_GENERATED_SOURCES}
     ${APP_ZIRAN_GENERATED_HEADERS} PROPERTIES GENERATED TRUE)

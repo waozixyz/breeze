@@ -7,11 +7,12 @@
 #import "geometry"
 #import "guide"
 Layout :: #import "kryon/layout";
+Portable :: #import "kryon/app_protocol";
 #import "session"
 #import "kryon/tree"
 #import "widget_kind"
 #import, file "../core/types.zi";
-#import "habit_types";
+#import, file "../apps/module_host.zi";
 #import, file "app_types.zi";
 #import, file "locale.zi";
 #import, file "metrics.zi";
@@ -68,12 +69,10 @@ ScreenGuideFor :: (app: *InnerBreeze) -> s32 {
     app.profile_tab == PROFILE_TAB_OVERVIEW {
         return SCREEN_GUIDE_PROFILE
     }
-    if screen == ScreenHabits &&
-    app.habits.screen_mode == HABITS_SCREEN_STATISTICS {
-        return SCREEN_GUIDE_STATISTICS
-    }
-    if screen == ScreenHabits && app.habits.screen_mode == HABITS_SCREEN_SHOP {
-        return SCREEN_GUIDE_SHOP
+    if screen == ScreenHabits && !HabitsAppOpening() {
+        page := HabitsAppAction(Portable.APP_COMMAND, "help:page")
+        if page == "statistics" { return SCREEN_GUIDE_STATISTICS }
+        if page == "shop" { return SCREEN_GUIDE_SHOP }
     }
     return SCREEN_GUIDE_NONE
 }
@@ -88,6 +87,10 @@ ScreenGuideSeen :: (app: *InnerBreeze, guide: s32) -> bool {
 ScreenGuideWanted :: (app: *InnerBreeze) -> s32 {
     if app == null || AppMiniMode() || app.modal.active != 0 ||
     app.launcher_open {
+        return SCREEN_GUIDE_NONE
+    }
+    if app.breathing.screen == ScreenHabits &&
+    ScreenGuideSeen(app, SCREEN_GUIDE_STATISTICS) && ScreenGuideSeen(app, SCREEN_GUIDE_SHOP) {
         return SCREEN_GUIDE_NONE
     }
     guide := ScreenGuideFor(app)

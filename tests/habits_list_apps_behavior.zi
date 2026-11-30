@@ -1,138 +1,273 @@
-// The habit list and a habit's page are Habits' own: the bundled package
-// draws them from the frame the host gives it and reads each habit and day
-// through the host, within the calls the host allows Habits. The host never
-// composes the list.
-#import "session"
-#import "geometry"
+// Exercise the packaged Habits app through Breeze's AppContext and record store.
+Protocol :: #import "kryon/app_protocol";
+Layout :: #import "kryon/layout";
+Field :: #import "kryon/text_field";
+Area :: #import "kryon/text_area";
+Records :: #import "habits/habits_records";
+Storage :: #import, file "../src/apps/habits_storage_provider.zi";
+Bridge :: #import, file "../src/apps/habits_portable_host.zi";
+Assets :: #import, file "../src/apps/asset_paths.zi";
+Modules :: #import, file "../src/apps/module_types.zi";
+#import "kryon/session"
+#import "kryon/geometry"
 #import "kryon/tree"
+#import "kryon/tree_input"
 #import "kryon/Frame"
-#import "paint_queue"
-#import "bundle_host"
-#import "byte_text_linux"
-#import "hosted_values"
-#import "widget_host"
-#import "drawing_props"
+
+using FrameStatus;
+#import "kryon/paint_queue"
+#import "kryon/widget_host"
 #import, file "../src/apps/module_host.zi";
-#import, file "../apps/habits/src/host/habits_types.zi";
-#import, file "../apps/habits/src/host/habits_ui_types.zi";
-#import, file "../src/apps/app_codec.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
+#import, file "../src/app/app_types.zi";
+#import, file "../src/app/text_buffers.zi";
+#import, file "android_text_input_host.zi";
 
-using HostValueKind;
-
-list_test_frame: HabitsListFrame;
-list_test_codec: WidgetHabitsListFrameCodec;
-list_test_row_codec: WidgetHabitsListRowCodec;
-list_test_day_codec: WidgetHabitsListDayCodec;
-list_test_reads: s32;
-list_test_written: bool;
-list_test_rows_seen: u32;
-list_test_days: s32;
-list_test_bad_day: bool;
-
-ListTestAssets :: (path: string) -> bool {
-    return path.count == 0
+// The fixture uses an isolated profile and never starts background sync.
+#program_export
+app_auto_sync :: (app: *InnerBreeze) -> s32 {
+    unused app
+    return 0
 }
 
-ListTestCall :: (context: *void, module: *u8, function: *u8,
-    arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if !HabitsHostOrigin(TextFromCString(module), "habit_list_view") {
-        return WidgetHostCall(context, module, function, arguments, count, result)
-    }
-    name := TextFromCString(function)
-    if name == "ReadHabitsListHost" && count == 0 {
-        list_test_reads += 1
-        result.* = WidgetEncodeHabitsListFrame(list_test_frame, *list_test_codec)
-        return 1
-    }
-    if name == "WriteHabitsListHost" && count == 1 && WidgetValidHabitsListFrame(arguments[0]) {
-        list_test_written = true
-        list_test_frame = WidgetDecodeHabitsListFrame(arguments[0], *list_test_codec)
-        return 1
-    }
-    if name == "ReadHabitsListRowHost" && count == 1 {
-        index := cast(s32)arguments[0].integer
-        if index < 0 || index >= list_test_frame.habit_count { return 0 }
-        list_test_rows_seen |= cast(u32)1 << cast(u32)index
-        row := HabitsListRow.{.name = ifx index == 0 then "Meditation" else "Push ups",
-            .color = Color.{.r = 120, .g = 190, .b = 230, .a = 255}, .icon = ifx index == 0 then 1 else 0,
-            .deactivated = index == 2, .counting = index == 1, .target = 3,
-            .streak = 4, .week_done = 2, .week_planned = 5}
-        result.* = WidgetEncodeHabitsListRow(row, *list_test_row_codec)
-        return 1
-    }
-    if name == "ReadHabitsListDayHost" && count == 2 {
-        index := cast(s32)arguments[0].integer
-        day := cast(s32)arguments[1].integer
-        if index < 0 || index >= list_test_frame.habit_count { return 0 }
-        // Days are dates up to today.
-        if day > list_test_frame.today || day < 20260101 {
-            list_test_bad_day = true
+#program_export
+app_sync_loading :: () -> s32 {
+    return 0
+}
+
+habits_fixture_storage: Storage.HabitsStorageContext;
+
+HabitTestSnapshot :: (output: *Records.HabitsRecords) -> bool {
+    return Storage.HabitsStorageRead(cast(*void)(*habits_fixture_storage), output) == .Ok
+}
+
+HabitTestSeed :: (id: string, patch: Records.HabitsRecords) -> bool {
+    snapshot: Records.HabitsRecords
+    revision: string
+    patch.initialized = true
+    return HabitTestSnapshot(*snapshot) && Storage.HabitsStorageCommit(
+        cast(*void)(*habits_fixture_storage), .{.id = id, .base = snapshot.revision, .records = patch}, *revision) == .Ok
+}
+
+HabitTestRecord :: (name: string) -> Records.HabitsHabitRecord {
+    snapshot: Records.HabitsRecords
+    if HabitTestSnapshot(*snapshot) {
+        for row: snapshot.habits {
+            if row.name == name && row.deleted_at == 0 {
+                return row
+            }
         }
-        list_test_days += 1
-        state := HabitsListDay.{.day = day, .planned = true, .complete = day % 2 == 0,
-            .count = ifx index == 1 then 2 else 0}
-        result.* = WidgetEncodeHabitsListDay(state, *list_test_day_codec)
-        return 1
     }
-    if name == "HabitsLocaleHost" && count == 1 {
-        text := "%d / %d habits"
-        result.* = HostValue.{.kind = cast(s32)HostString, .type_name = HostTextData("string"),
-            .data = HostTextData(text), .length = cast(usize)text.count}
-        return 1
-    }
-    return 0
+    return .{}
 }
 
-ListTestDraw :: (frame: HabitsListFrame, frame_id: u64) -> s32 {
-    session := SessionOpen()
-    bounds := Rectangle.{0.0, 0.0, 400.0, 760.0}
-    BeginFrame(session, frame_id, bounds)
-    frame.session = session
-    list_test_frame = frame
-    list_test_reads = 0
-    list_test_written = false
-    list_test_rows_seen = 0
-    list_test_days = 0
-    WidgetHostBegin(session, ListTestAssets)
-    AppsUiBegin(ListTestCall, null)
-    drawn := HabitsRun(HabitsMessage.{.action = HABITS_LIST_VIEW}).succeeded
-    AppsUiEnd()
+HabitTestAssets :: (path: string) -> bool {
+    return path == "" || Assets.PackageResourceValid(path, Modules.MODULE_HABITS)
+}
+
+HabitTestFrame :: (app: *InnerBreeze, session: Session, bounds: Rectangle, field: Field.Input = .{},
+    area: Area.Input = .{}) -> bool {
+    app.ui.session = session
+    Bridge.HabitsServiceSetApp(app)
+    BeginFrame(session, cast(u64)1, bounds)
+    WidgetHostBegin(session, HabitTestAssets)
+    ready := HabitsAppFrame(session, bounds, true, 1.0, 16, field, area)
     WidgetHostEnd()
-    painted := PendingPaintCount(session)
-    unused EndFrame(session)
-    unused SessionClose(session)
-    if !drawn { return 1 }
-    if list_test_reads != 1 || !list_test_written { return 2 }
-    if painted == 0 { return 3 }
+    status := CommitFrame(session)
+    unused Bridge.HabitsServiceFinish()
+    return ready && status == cast(FrameStatus)FrameOk && PendingPaintCount(session) > 0
+}
+
+HabitTestCommand :: (app: *InnerBreeze, command: string) -> string {
+    Bridge.HabitsServiceSetApp(app)
+    return HabitsAppAction(Protocol.APP_COMMAND, command)
+}
+
+HabitTestWidget :: (session: Session, key: u64) -> s32 {
+    for index: cast(s32)0..TreeCount(session) - 1 {
+        if TreeNodeAt(session, index).key == key {
+            return index
+        }
+    }
+    return -1
+}
+
+HabitTestClick :: (app: *InnerBreeze, session: Session, bounds: Rectangle, key: u64) -> bool {
+    return TreeActivateAt(session, HabitTestWidget(session, key)) && HabitTestFrame(app, session, bounds)
+}
+
+HabitTestFocus :: (app: *InnerBreeze, session: Session, bounds: Rectangle, key: u64) -> bool {
+    // The guest reads typed input after the field reports its focus.
+    return TreeFocusAt(session, HabitTestWidget(session, key)) && HabitTestFrame(app, session, bounds)
+}
+
+HabitTestPainted :: (session: Session, value: string) -> bool {
+    for index: cast(s32)0..PendingPaintCount(session) - 1 {
+        if PendingPaintAt(session, index).value == value {
+            return true
+        }
+    }
+    return false
+}
+
+CheckHabitList :: (app: *InnerBreeze) -> s32 {
+    rows := Records.HabitsHabitRecord.[
+        .{.id = "test-list-simple", .name = "Test stretch", .color_r = 90, .color_g = 140, .color_b = 190,
+            .sort_order = -3, .counter_target = 1, .reminder_hour = -1},
+        .{.id = "test-list-counter", .name = "Test walks", .color_r = 155, .color_g = 145, .color_b = 120,
+            .sort_order = -2, .counter_enabled = true, .counter_target = 3, .reminder_hour = -1},
+        .{.id = "test-list-inactive", .name = "Test archived", .sort_order = -1,
+            .deactivated = true, .counter_target = 1, .reminder_hour = -1}]
+    settings := Records.HabitsSettingRecord.[.{.key = "habits_guide_seen", .value = "1"}]
+    if !HabitTestSeed("list-fixture", .{.habits = rows[:], .settings = settings[:]}) {
+        return 1
+    }
+    session := SessionOpen()
+    defer { unused SessionClose(session) }
+    bounds := Rectangle.{0.0, 0.0, 640.0, 850.0}
+    if HabitTestCommand(app, "web:open") != "1" || !HabitTestFrame(app, session, bounds) {
+        return 2
+    }
+    if !HabitTestPainted(session, "Test stretch") || !HabitTestPainted(session, "Test walks") ||
+        HabitTestPainted(session, "Test archived") {
+        return 3
+    }
+    if HabitTestCommand(app, "web:first-day-x") == "" || HabitTestCommand(app, "web:first-day-y") == "" {
+        return 4
+    }
+    if !HabitTestClick(app, session, bounds, 4110) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestPainted(session, "Test archived") {
+        return 9
+    }
+    if !HabitTestClick(app, session, bounds, 5200000) {
+        return 10
+    }
+    snapshot: Records.HabitsRecords
+    if !HabitTestSnapshot(*snapshot) {
+        return 11
+    }
+    completed := false
+    for day: snapshot.days {
+        if day.habit_id == "test-list-simple" && day.completed && day.count == 1 {
+            completed = true
+        }
+    }
+    if !completed {
+        return 12
+    }
+    if !HabitTestClick(app, session, bounds, 5200016) || !HabitTestFrame(app, session, bounds) ||
+        HabitTestWidget(session, Layout.KeyHash("habits/count-dialog")) < 0 {
+        return 13
+    }
+    day := HabitTestWidget(session, 5200000)
+    if day >= 0 && !TreeNodeAt(session, day).disabled {
+        return 14
+    }
+    if !HabitTestClick(app, session, bounds, 5720001) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestSnapshot(*snapshot) {
+        return 15
+    }
+    incremented := false
+    for day: snapshot.days {
+        if day.habit_id == "test-list-counter" && day.completed && day.count == 1 {
+            incremented = true
+        }
+    }
+    if !incremented || !HabitTestClick(app, session, bounds, 5720000) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestClick(app, session, bounds, 5720003) || !HabitTestFrame(app, session, bounds) {
+        return 18
+    }
+    if !HabitTestSnapshot(*snapshot) {
+        return 16
+    }
+    counted := false
+    for day: snapshot.days {
+        if day.habit_id == "test-list-counter" && !day.completed && day.count == 0 {
+            counted = true
+        }
+    }
+    if !counted {
+        return 17
+    }
+    if !HabitTestClick(app, session, bounds, 4201) || !HabitTestFrame(app, session, bounds) {
+        return 5
+    }
+    if HabitTestWidget(session, 5600003) < 0 || HabitTestWidget(session, 5600004) < 0 ||
+        HabitTestWidget(session, 5600005) < 0 {
+        return 6
+    }
+    if !HabitTestClick(app, session, bounds, 5600003) || !HabitTestFrame(app, session, bounds) {
+        return 7
+    }
+    if !HabitTestPainted(session, "Test walks") || HabitTestWidget(session, 4600) < 0 ||
+        HabitTestWidget(session, 4601) < 0 {
+        return 8
+    }
     return 0
 }
 
-// Draws the list with an open habit and the inactive habits shown, then the
-// habit's calendar; returns 0 when the package drew both through the host.
-CheckHabitList :: () -> s32 {
-    frame := HabitsListFrame.{.scale = 1.0,
-        .bounds = Rectangle.{16.0, 20.0, 368.0, 700.0}, .font = 16, .small_font = 14,
-        .text_color = Color.{.r = 230, .g = 230, .b = 240, .a = 255},
-        .surface_color = Color.{.r = 30, .g = 30, .b = 40, .a = 255},
-        .accent_color = Color.{.r = 150, .g = 120, .b = 230, .a = 255},
-        .today = 20261024, .habit_count = 3, .habit_limit = HABIT_MAX, .halves = 3,
-        .screen_mode = HABITS_SCREEN_OVERVIEW, .view_mode = HABIT_VIEW_WEEKLY,
-        .selected = 0, .show_deactivated = true, .reveal_selected = true,
-        .weekly_days = HABIT_WEEKLY_INITIAL_DAYS}
-    overview := ListTestDraw(frame, cast(u64)1)
-    if overview != 0 { return overview }
-    // Every habit was read, and the two active ones' days, within the week.
-    if list_test_rows_seen != cast(u32)7 || list_test_days < 2 * 4 || list_test_bad_day { return 4 }
-    if list_test_frame.action != HABITS_LIST_NONE || list_test_frame.reveal_selected { return 5 }
-    // The open habit's history, statistics and editor are guide anchors.
-    if list_test_frame.anchor_history.width <= 0.0 || list_test_frame.first_day.width <= 0.0 { return 6 }
-    frame.screen_mode = HABITS_SCREEN_HISTORY
-    frame.view_mode = HABIT_VIEW_CALENDAR
-    frame.selected = 1
-    page := ListTestDraw(frame, cast(u64)2)
-    if page != 0 { return 6 + page }
-    // A counting habit's calendar asks each day of the month up to today.
-    if list_test_days < 24 || list_test_bad_day { return 10 }
+CheckHabitEditor :: (app: *InnerBreeze, saved_id: []u8) -> s32 {
+    settings := Records.HabitsSettingRecord.[.{.key = "habits_guide_seen", .value = "1"}]
+    if !HabitTestSeed("editor-fixture", .{.settings = settings[:]}) {
+        return 1
+    }
+    session := SessionOpen()
+    defer { unused SessionClose(session) }
+    bounds := Rectangle.{0.0, 0.0, 640.0, 2400.0}
+    name := Layout.KeyHash("habit/edit/name")
+    description := Layout.KeyHash("habit/edit/description")
+    if HabitTestCommand(app, "web:open") != "1" || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestClick(app, session, bounds, 4100) || !HabitTestFrame(app, session, bounds) {
+        return 2
+    }
+    if !HabitTestClick(app, session, bounds, 7651) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestPainted(session, "Enter a habit name.") {
+        return 3
+    }
+    if !HabitTestFocus(app, session, bounds, name) ||
+        !HabitTestFrame(app, session, bounds, .{.text = "Reading"}) ||
+        !HabitTestClick(app, session, bounds, 7651) || !HabitTestFrame(app, session, bounds) {
+        return 4
+    }
+    reading := HabitTestRecord("Reading")
+    if reading.id == "" || !AppCopyText(reading.id, saved_id) {
+        return 5
+    }
+    if !HabitTestClick(app, session, bounds, 4100) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestFocus(app, session, bounds, name) ||
+        !HabitTestFrame(app, session, bounds, .{.text = "Reading"}) ||
+        !HabitTestClick(app, session, bounds, 7651) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestPainted(session, "This name is already in use.") {
+        return 6
+    }
+    if !HabitTestFocus(app, session, bounds, name) ||
+        !HabitTestFrame(app, session, bounds, .{.select_all = true}) ||
+        !HabitTestFrame(app, session, bounds, .{.text = "Writing"}) ||
+        !HabitTestClick(app, session, bounds, 7651) || !HabitTestFrame(app, session, bounds) ||
+        HabitTestRecord("Writing").id == "" {
+        return 7
+    }
+    index := reading.sort_order
+    if !HabitTestClick(app, session, bounds, cast(u64)(4200 + index)) || !HabitTestFrame(app, session, bounds) ||
+        !HabitTestClick(app, session, bounds, cast(u64)(5600002 + index * 3)) ||
+        !HabitTestFrame(app, session, bounds) {
+        return 8
+    }
+    if !HabitTestFocus(app, session, bounds, description) ||
+        !HabitTestFrame(app, session, bounds, .{}, .{.text = "Edited through Habits bundle"}) ||
+        !HabitTestClick(app, session, bounds, 7610) || !HabitTestFrame(app, session, bounds) {
+        return 9
+    }
+    counter := Layout.KeyHash("habit/edit/counter")
+    if !HabitTestFocus(app, session, bounds, counter) ||
+        !HabitTestFrame(app, session, bounds, .{.select_all = true}) ||
+        !HabitTestFrame(app, session, bounds, .{.text = "7"}) ||
+        !HabitTestClick(app, session, bounds, 7651) || !HabitTestFrame(app, session, bounds) {
+        return 10
+    }
+    result := HabitTestRecord("Reading")
+    if result.id != AppTextFromCString(*saved_id[0], cast(s32)saved_id.count) ||
+        result.description != "Edited through Habits bundle" || !result.counter_enabled || result.counter_target != 7 {
+        return 11
+    }
     return 0
 }

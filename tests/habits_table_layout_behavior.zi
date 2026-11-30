@@ -1,4 +1,4 @@
-#import, file "../apps/habits/src/list/layout.zi";
+#import, file "../build/packages/habits/src/list/layout.zi";
 
 Answer :: () -> s32 {
     // A phone keeps the days at their smallest; the name column gets the rest.

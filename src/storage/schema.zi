@@ -169,6 +169,9 @@ migrate_schema :: () -> s32 {
     if !SchemaHasColumn("habit_days", "session_count")  && !SchemaExec(SchemaDaySessionCount) {
         return SchemaUpgradeFailed()
     }
+    if !SchemaHasColumn("habit_days", "completion_minute") && !SchemaExec(SchemaDayCompletionMinute) {
+        return SchemaUpgradeFailed()
+    }
     if !SchemaHasColumn("habits", "weekdays")  && !SchemaExec(SchemaHabitWeekdays) {
         return SchemaUpgradeFailed()
     }
@@ -230,6 +233,9 @@ migrate_schema :: () -> s32 {
         return SchemaUpgradeFailed()
     }
     if !SchemaExec(SchemaHabitEntries) {
+        return SchemaUpgradeFailed()
+    }
+    if !SchemaHasColumn("habit_entries", "start_minute") && !SchemaExec(SchemaEntryStartMinute) {
         return SchemaUpgradeFailed()
     }
     if !SchemaExec(SchemaHabitChanges) {

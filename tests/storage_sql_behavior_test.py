@@ -71,10 +71,12 @@ db.executescript(
     CREATE TABLE habit_entries(
         id TEXT PRIMARY KEY, user_id TEXT, habit_id TEXT, local_date INTEGER,
         started_at INTEGER, ended_at INTEGER, answers TEXT,
+        start_minute INTEGER NOT NULL DEFAULT 0,
         deleted_at INTEGER, updated_at INTEGER);
     CREATE TABLE habit_days(
         habit_id TEXT, local_date INTEGER, completed INTEGER,
         count INTEGER, session_count INTEGER, updated_at INTEGER,
+        completion_minute INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY(habit_id, local_date));
     CREATE TABLE habit_changes(
         id TEXT PRIMARY KEY, user_id TEXT NOT NULL, habit_id TEXT NOT NULL,
@@ -203,6 +205,33 @@ assert db.execute(
 assert db.execute(
     "SELECT entity_id FROM sync_outbox WHERE entity_type='habit'"
 ).fetchone() == ("new-habit",)
+
+# Sync preserves a measured local minute when an older peer edits the same
+# recorded activity. Date-only rows and moved entries have no measured hour.
+day = {"habit_id": "new-habit", "local_date": 20260925, "completed": 1, "count": 3}
+entry = {"id": "recorded-time", "habit_id": "new-habit", "local_date": 20260925,
+         "started_at": 1790346600, "ended_at": 1790346900}
+for date, day_patch, entry_patch, expected_day, expected_start in (
+    ("2034-10-01", {"completion_minute": 1}, {"start_minute": 1440}, 1, 1440),
+    ("2034-10-02", {"count": 4}, {"answers": "done"}, 1, 1440),
+    ("2034-10-03", {"completion_minute": 0}, {"started_at": 1790346700}, 0, 0),
+    ("2034-10-04", {"completion_minute": 81}, {"start_minute": 1450}, 81, 0),
+    ("2034-10-05", {"completed": 0}, {"start_minute": 551}, 0, 551),
+    ("2034-10-06", {}, {"start_minute": 0}, 0, 0),
+):
+    timestamp = date + "T12:00:00Z"
+    incoming = json.dumps({"changes": {
+        "habit_days": [dict(day, updated_at=timestamp) | day_patch],
+        "habit_entries": [dict(entry, updated_at=timestamp) | entry_patch],
+    }})
+    db.execute(sql["SyncHabitDaysSQL"], (incoming,))
+    db.execute(sql["SyncHabitEntriesSQL"], (incoming, "user"))
+    assert db.execute(
+        "SELECT completion_minute FROM habit_days WHERE habit_id='new-habit' AND local_date=20260925"
+    ).fetchone() == (expected_day,), incoming
+    assert db.execute(
+        "SELECT start_minute FROM habit_entries WHERE id='recorded-time'"
+    ).fetchone() == (expected_start,), incoming
 
 # The server does not store whether a habit is deactivated yet, so a remote
 # change without the field keeps the device's own choice.

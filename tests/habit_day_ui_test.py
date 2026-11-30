@@ -26,7 +26,7 @@ BINARY = sys.argv[1]
 ROOT = Path(__file__).resolve().parents[1]
 TEST_DIR = ROOT / "build/habit-day-ui-test"
 TEST_DIR.mkdir(parents=True, exist_ok=True)
-# The buttons' keys, fixed by apps/habits/src/day/screen.tsx.
+# The button keys are defined in the Habits package's day screen.
 DELETE_ENTRY, SAVE_ENTRY, DONE, SKIP = 5730001, 5730002, 5730003, 5730004
 EDIT_FIRST, DELETE_FIRST, END_SPAN, ADD_ENTRY = 5740000, 5740001, 5739990, 5739991
 ROUND_EDIT = 5760000
@@ -142,7 +142,7 @@ with scene("habit_questions_dialog") as (driver, database):
     wait_for(driver, lambda: entries(database, "First meal") == before + 1, "Enter saved the entry")
     answers = sql(database, "SELECT answers FROM habit_entries WHERE deleted_at=0 AND "
                             "habit_id=(SELECT id FROM habits WHERE name='First meal') "
-                            "ORDER BY updated_at DESC LIMIT 1")
+                            "ORDER BY updated_at DESC, rowid DESC LIMIT 1")
     for value in ('"3"', "Oatmeal with berries", '"yes"'):
         if value not in answers:
             raise Failure(f"FAIL the saved answers lack {value}: {answers} ({TEST_DIR})")

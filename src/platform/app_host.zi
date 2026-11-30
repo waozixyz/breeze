@@ -645,6 +645,9 @@ CaptureScreenshot :: (app: *InnerBreeze) -> s32 {
         AppsFinishOpening()
         before := app_current_route(app)
         setup_screenshot_scene(app, request)
+        if !request.valid {
+            return -1
+        }
         app_observe_direct_route_change(app, before)
         app_route_transition_cancel(app)
         warmup_frames := screenshot_warmup_frames(request)

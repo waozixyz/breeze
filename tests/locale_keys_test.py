@@ -69,9 +69,15 @@ def tai_chi_course_keys():
 
 
 DYNAMIC_KEYS += tai_chi_course_keys()
+# Narration still reads the guide text from Breeze's translations.
+narration = root / "design/lumi-guide/narration.json"
+DYNAMIC_KEYS += json.loads(narration.read_text(encoding="utf-8"))["keys"]
+
 # Achievement titles and descriptions are declarative app-owned locale keys.
-for catalog in sorted((root / "apps").glob("*/achievements.json")):
-    for achievement in json.loads(catalog.read_text())["achievements"]:
+catalogs = sorted((root / "apps").glob("*/achievements.json"))
+catalogs.append(root / "build/packages/habits/achievements.json")
+for catalog in catalogs:
+    for achievement in json.loads(catalog.read_text(encoding="utf-8"))["achievements"]:
         DYNAMIC_KEYS += [achievement["title_key"], achievement["description_key"],
                          "achievement_group_" + achievement["group"]]
 

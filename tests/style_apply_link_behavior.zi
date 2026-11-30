@@ -8,7 +8,6 @@
 #import, file "../src/app/text_buffers.zi";
 #import, file "../src/apps/package_files.zi";
 #import, file "../src/core/types.zi";
-#import, file "../apps/habits/src/native/coin_color.zi";
 #import "vec"
 #import "control_props"
 #import "drawing_props"
@@ -49,30 +48,20 @@ StartupStyleCheck :: () -> s32 {
         if !seen { distinct += 1 }
     }
     if distinct < ThemeCount { return 299 }
-    // A host older than the highlight sends none: coins take the text color.
-    text := StyleTokenColor("text")
-    if !SameColor(HabitsCoinColor(Color.{}, text), text) { return 298 }
     return 42
 }
-
-// Coins and other important numbers were one warm gold in every theme.
-OLD_COIN_GOLD :: Color.{226, 168, 48, 255}
 
 SameColor :: (a: Color, b: Color) -> bool {
     return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a
 }
 
-// After a theme is installed, coins and other important numbers take its
-// highlight, the theme's circle color, and text on it takes that color's
-// own ink.
+// The installed highlight takes the theme's circle color and its matching ink.
 HighlightFollows :: (theme: s32, dark: bool) -> bool {
     circle := ColorFromPacked(ThemeCatalogLoad(theme, dark).circle)
     highlight := StyleTokenColor("highlight")
     ink := StyleTokenColor("highlight-ink")
-    coin := HabitsCoinColor(highlight, StyleTokenColor("text"))
     return SameColor(highlight, circle) &&
-        SameColor(ink, ColorFromPacked(OnColor(ThemeCatalogLoad(theme, dark).circle))) &&
-        SameColor(coin, highlight) && !SameColor(coin, OLD_COIN_GOLD)
+        SameColor(ink, ColorFromPacked(OnColor(ThemeCatalogLoad(theme, dark).circle)))
 }
 
 CustomButtonRadius :: () -> float32 {

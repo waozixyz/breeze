@@ -79,6 +79,9 @@ apply_route :: (app: *InnerBreeze, route: AppRoute) {
 
 #program_export
 app_switch_route :: (app: *InnerBreeze, route: AppRoute) {
+    if route.screen == ScreenHabitEdit || route.screen == ScreenHabitSessionEdit {
+        route.screen = ScreenHabits
+    }
     if app == null || RoutesEqual(app_current_route(app), route) { return }
     if app.breathing.screen == ScreenDiary && !app_diary_save() {
         return

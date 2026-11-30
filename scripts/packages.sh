@@ -138,6 +138,7 @@ packages = [
     ("mingcute", "mingcute"),
     ("entity", "entity"),
     ("apps", "apps"),
+    ("habits", "habits"),
     ("crypto", "crypto"),
     ("mesh-client", "mesh_client"),
     ("practices", "practices"),

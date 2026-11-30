@@ -29,24 +29,6 @@ ANDROID_KEY_ALIAS ?= breathing-key
 
 BUILD_DIR := build
 
-HABITS_DIR := apps/habits
-HABITS_BUNDLE := $(BUILD_DIR)/habits/habits.zx
-HABITS_ZIRAN ?= ziran
-HABITS_SOURCES := $(shell rg --files $(HABITS_DIR)/src $(HABITS_DIR)/assets)
-
-.PHONY: build-habits run-habits
-build-habits: $(HABITS_BUNDLE)
-
-$(HABITS_BUNDLE): $(HABITS_DIR)/Makefile $(HABITS_DIR)/ziran.toml $(HABITS_DIR)/ziran.lock $(HABITS_SOURCES)
-	$(MAKE) -C $(HABITS_DIR) build-bundle ZIRAN=$(HABITS_ZIRAN) \
-		PACKAGE_FLAGS="$(or $(PACKAGE_FLAGS),--locked)" BUNDLE="$(abspath $@)"
-
-run-habits:
-	$(MAKE) -C $(HABITS_DIR) run-desktop-entity ZIRAN=$(HABITS_ZIRAN) PACKAGE_FLAGS="$(or $(PACKAGE_FLAGS),--locked)"
-
-# Habits-only builds do not need Breeze's package and platform configuration.
-ifneq ($(filter-out build-habits run-habits,$(or $(MAKECMDGOALS),all)),)
-
 # Dependencies and the Ziran toolchain are pinned in ziran.lock and linked
 # under build/packages/<name>. Make refreshes the links before reading the rest
 # of this file whenever the manifest, lock or local overrides change. PACKAGE_FLAGS=--locked
@@ -58,7 +40,7 @@ PACKAGE_OVERRIDES := $(wildcard ziran.local.toml)
 $(PACKAGES_MK): ziran.toml ziran.lock $(PACKAGE_OVERRIDES) scripts/packages.sh
 	sh scripts/packages.sh $(PACKAGE_FLAGS)
 	printf 'PACKAGES_READY := 1\nPACKAGES_RESOLUTION := %s|%s\n' '$(strip $(PACKAGE_FLAGS))' '$(PACKAGE_OVERRIDES)' > $@
-ifneq ($(filter-out clean distclean build-habits run-habits,$(or $(MAKECMDGOALS),all)),)
+ifneq ($(filter-out clean distclean,$(or $(MAKECMDGOALS),all)),)
 include $(PACKAGES_MK)
 # The same directory holds local and locked links. Reselect when the caller
 # switches mode or removes an override file, even if the lock is unchanged.
@@ -476,8 +458,9 @@ INBE_BUNDLE := $(BUILD_DIR)/inbe.zx
 INBE_FULL_BUNDLE := $(BUILD_DIR)/inbe-full.zx
 APP_SOURCES := $(shell find apps src/apps -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort) src/core/types.zi $(shell find -L $(PRACTICE_MEDIA)/app/src -type f \( -name '*.zi' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)
 APP_RESOURCES := $(shell rg --files assets/habits assets/lists assets/diary assets/lumi assets/mcp assets/navigation assets/apps/icons 2>/dev/null)
+HABITS_DIR := $(BUILD_DIR)/packages/habits
+APP_RESOURCES += $(wildcard $(HABITS_DIR)/assets/habits/rewards/* $(HABITS_DIR)/achievements.json $(HABITS_DIR)/achievement-locales/*.json)
 APP_RESOURCES += $(shell find -L $(PRACTICE_MEDIA)/prepared -type f 2>/dev/null) scripts/prepared_practice_content.py scripts/practice_media.py
-APP_RESOURCES += $(wildcard apps/habits/assets/habits/rewards/*)
 APP_RESOURCES += $(wildcard apps/*/achievements.json) $(wildcard apps/*/achievement-locales/*.json)
 APP_RESOURCES += $(wildcard assets/*/sidebar.shape)
 
@@ -485,7 +468,6 @@ APPS_BUNDLE ?= build/apps-ui/apps.zx
 EMBEDDED_ASSET_FILES := apps/publishers.json $(INBE_BUNDLE) assets/app/icon.webp assets/habits/sidebar.shape assets/practices/sidebar.shape assets/lists/sidebar.shape assets/diary/sidebar.shape assets/leaderboard/sidebar.shape assets/lumi/sidebar.shape
 KRY_GEN_DIR := $(BUILD_DIR)/kryon/generated
 # Dependencies are imported as PACKAGE/Module through their linked packages.
-ZI_PACKAGE_PATHS := $(shell sh scripts/package-paths.sh)
 # Web-only TSX is reached through its conditional native dispatcher.
 PRACTICE_APP_SOURCES := $(shell find -L $(PRACTICE_MEDIA)/app/src -type f \( -name '*.zi' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)
 ZI_SRCS := $(filter-out src/screens/telegram_stars_view_ui.tsx,$(shell find src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)) $(wildcard apps/practice/src/native/astral_projection*.zi apps/practice/src/ui/astral_projection*.ts apps/practice/src/ui/astral_projection*.tsx) $(wildcard apps/practice/src/native/workout*.zi apps/practice/src/ui/workout*.ts apps/practice/src/ui/workout*.tsx) $(wildcard apps/practice/src/native/sun_salutation*.zi apps/practice/src/ui/sun_salutation*.ts apps/practice/src/ui/sun_salutation*.tsx)
@@ -494,7 +476,7 @@ GAME2D_MODULES := $(wildcard $(GAME2D_DIR)/src/*/*.zi)
 MESH_CLIENT_DIR ?= build/packages/mesh-client
 MESH_CLIENT_MODULES := $(wildcard $(MESH_CLIENT_DIR)/*.zi)
 ZIRAN_STD_MODULES := $(wildcard $(ZIRAN_DIR)/std/*.zi)
-HABITS_HOST_SOURCES := $(shell find apps/habits/src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort)
+HABITS_SOURCES := $(shell find -L $(HABITS_DIR)/src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)
 KRYON_ZI_MODULES := $(shell find $(KRYON_DIR)/src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort)
 KRY_GEN_SRCS := $(addprefix $(KRY_GEN_DIR)/,$(addsuffix .c,$(basename $(ZI_SRCS))))
 KRY_GEN_SRCS += $(addprefix $(KRY_GEN_DIR)/,account.c auth.c authorization.c authorization_owner.c delegated.c async_delegated.c envelope.c byte_text_linux.c \
@@ -885,8 +867,7 @@ $(CLICK_BIN): $(CLICK_BUNDLE_RUNTIME)
 # Build fragments affect the artifacts even when Makefile itself is unchanged.
 BUILD_MAKEFILES := $(filter-out mk/tests-%.mk,$(MAKEFILE_LIST)) mk/native-objects.mk
 $(TARGET) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(WIN64_TARGET) $(WEB_JS_TARGET) $(WEB_TARGET) $(WEB_CANVAS_TARGET) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) $(APP_BUNDLES): $(BUILD_MAKEFILES)
-
-$(ZI_CHECK_STAMP) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(CLICK_GEN_STAMP): $(HABITS_HOST_SOURCES)
+$(ZI_CHECK_STAMP) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(CLICK_GEN_STAMP): $(HABITS_SOURCES)
 
 # UI prerequisites are expanded only after all artifact paths are defined.
 include mk/tests-lumi.mk
@@ -901,5 +882,3 @@ include mk/tests-apps.mk
 include mk/tests-ui.mk
 include mk/tests-benchmark.mk
 include mk/tests-suite.mk
-
-endif

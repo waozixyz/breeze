@@ -20,7 +20,7 @@
 #import, file "../app/text_buffers.zi";
 #import "habit_actions";
 #import "habit_model";
-#import "habit_schedule";
+#import "habits/habit_schedule";
 #import "habit_types";
 #import, file "../screens/lumi_screen.zi";
 

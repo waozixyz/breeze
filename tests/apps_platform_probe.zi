@@ -3,15 +3,21 @@
 #import, file "../src/apps/module_host.zi";
 #import, file "../src/apps/inbe_types.zi";
 #import, file "../src/apps/lists_types.zi";
-#import, file "../apps/habits/src/host/habits_types.zi";
+Protocol :: #import "kryon/app_protocol";
 #import "practices/practice_types"
 #import, file "../src/core/types.zi";
-#import, file "../apps/habits/src/habit/habit_types.zi";
 #import, file "../src/app/locale.zi";
 #import, file "apps_locale_behavior.zi";
+#import, file "habits_list_apps_behavior.zi";
 c :: #system_library "c";
 ProbeRoot :: () -> string #foreign c;
 ProbeFullRoot :: () -> string #foreign c;
+
+// This command-only probe never advances the host's frame clock.
+#program_export
+app_monotonic_seconds :: () -> float64 {
+    return 1.0
+}
 
 #program_export
 CheckPlatformModules :: () -> s32 {
@@ -66,9 +72,8 @@ CheckPlatformModules :: () -> s32 {
     if !lists.succeeded || lists.selected_list != 1 || !lists.reset_input {
         return 5
     }
-    habits := HabitsRun(HabitsMessage.{.action = HABITS_HISTORY,
-            .selected = 0, .count = 1})
-    if !habits.succeeded || habits.screen_mode != HABITS_SCREEN_HISTORY {
+    if HabitsAppAction(Protocol.APP_COMMAND, "web:open") != "1" ||
+        HabitsAppAction(Protocol.APP_COMMAND, "web:can-suspend") != "1" {
         return 6
     }
     practice := PracticeRun(PracticeMessage.{.action = PRACTICE_MEDITATION_STEP,

@@ -1,3 +1,7 @@
+[results_habits_unavailable]
+Propojené návyky se nepodařilo ověřit. Vaše relace je uložená.
+---
+
 [results_write_failed]
 Změny se nepodařilo uložit. Zkuste to znovu.
 ---
@@ -484,9 +488,6 @@ Dvojí klepnutí pro nádech
 [double_tap_to_breathe_hint]
 Dvakrát klepněte na obrazovku pro nádech
 ---
-[no_sessions]
-Žádná sezení
----
 [cue_volume_label]
 Hlasitost pokynů
 ---
@@ -808,15 +809,6 @@ Vzdálená data vymazána
 [sync_clear_remote_data_cancelled]
 Mazání vzdálených dat zrušeno
 ---
-[habit_new_title]
-Nový návyk
----
-[habit_focus_week]
-Týden
----
-[habit_focus_calendar]
-Kalendář
----
 [habit_month_1]
 Leden %d
 ---
@@ -853,41 +845,14 @@ Listopad %d
 [habit_month_12]
 Prosinec %d
 ---
-[habit_statistics_title]
-Statistiky
----
-[habit_edit_title]
-Upravit návyk
----
 [habit_name_label]
 Název
 ---
 [habit_description_label]
 Popis (volitelný)
 ---
-[habit_delete_title]
-Smazat návyk?
----
-[habit_delete_message]
-Smazat tento návyk? Tuto akci nelze vrátit zpět.
----
-[habit_delete_button]
-Smazat návyk
----
-[habits_inactive_section]
-Neaktivní návyky (%d)
----
-[habits_deactivated_hint]
-Přetáhněte sem návyk, aby byl neaktivní, nebo nahoru mezi své návyky, aby byl znovu aktivní.
----
-[habit_load_more_button]
-Načíst další
----
 [habit_empty_title]
 Nejsou vytvořeny žádné návyky
----
-[habit_create_button]
-Vytvořit návyk
 ---
 [habit_stats_no_rounds_week]
 Za poslední týden nejsou žádná kola
@@ -900,33 +865,6 @@ Aktuální série
 ---
 [habit_stats_last_30_days]
 Posledních 30 dní
----
-[habit_stats_wim_hof_hold_rounds]
-Kola zádrže dechu Wim Hof
----
-[habit_stats_weekday_pattern]
-Vzorec podle dnů v týdnu
----
-[habit_stats_practice_time]
-Čas cvičení
----
-[habit_stats_mood_title]
-Nálada po cvičení
----
-[habit_stats_mood_average]
-Průměrná nálada
----
-[habit_stats_mood_checkins]
-Záznamy
----
-[habit_stats_best_hold]
-Nejlepší zádrž
----
-[habit_stats_total_hold]
-Celková zádrž
----
-[habit_stats_best_streak]
-Nejlepší série
 ---
 
 [theme_picker_title]
@@ -1007,18 +945,6 @@ Až budeš chtít, klepni sem a začni. Udělej si pohodlí a prostě se nech v�
 [practice_guide_manual_config]
 Zajímá tě, jak cvičení probíhá? Jak na to ho vysvětlí krok za krokem a Přizpůsobit ti ho upraví podle tebe.
 ---
-[habits_done_count_label]
-%d / %d návyků hotovo
----
-[habit_new_button]
-+ Nový návyk
----
-[habit_mixed_practice_label]
-Smíšené cvičení
----
-[habit_default_name_format]
-Návyk %d
----
 [habit_default_meditation_name]
 Meditace
 ---
@@ -1036,9 +962,6 @@ Tady počítám tvé dnešní návyky a kolik z nich už máš splněných. Sled
 ---
 [habits_guide_overview_grid]
 Každý kroužek je jeden den. Klepnutím den odškrtneš, započítáš, odpovíš na otázky nebo spustíš a ukončíš úsek. Klepni na návyk pro víc, nebo ho přetáhni a změň pořadí či ho přesuň do neaktivních.
----
-[habits_today]
-Dnes
 ---
 [habits_guide_meditation_views]
 Tady se otevře historie návyku, po týdnech nebo jako kalendář, ať se můžeš ohlédnout zpět a doplnit kterýkoli den.
@@ -1099,12 +1022,6 @@ Pohybujte se s dechem v každé pozici
 ---
 [meditation_music_downloading]
 Stahování zvuku...
----
-[statistics_now_label]
-Teď
----
-[statistics_day_offset_label]
-%d d
 ---
 [habit_session_total_count]
 Celkem %d
@@ -1216,9 +1133,6 @@ Kolo %d  %ds
 ---
 [session_round_label]
 KOLO %d
----
-[round_number_label]
-Kolo %d
 ---
 [notification_starting_seconds]
 Start: %ds
@@ -1835,29 +1749,8 @@ Připraveno
 [habit_color_label]
 Barva
 ---
-[habit_icon_label]
-Ikona
----
-[habit_details_title]
-Podrobnosti
----
-[habit_tracking_title]
-Možnosti sledování
----
-[habit_tracking_hint]
-Propojená cvičení a počítání
----
 [habit_every_day]
 Každý den
----
-[habit_name_required]
-Zadejte název návyku.
----
-[habit_name_duplicate]
-Tento název se již používá.
----
-[habit_schedule_custom]
-Vlastní
 ---
 [habit_counter_mode]
 Režim počítadla
@@ -1867,18 +1760,6 @@ Denní cíl
 ---
 [habit_link_practices]
 Propojit s
----
-[habit_questions_label]
-Zeptat se po splnění
----
-[habit_question_placeholder]
-Otázka, např. Kdy jsem začal jíst?
----
-[habit_question_add]
-Přidat otázku
----
-[habit_answer_as]
-Odpověď jako
 ---
 [habit_answer_text]
 Text
@@ -1897,24 +1778,6 @@ Ano
 ---
 [habit_answer_no]
 Ne
----
-[habit_stats_answers_title]
-Odpovědi za posledních 30 dní
----
-[habit_stats_average]
-Průměr
----
-[habit_stats_total]
-Celkem
----
-[habit_stats_time_range]
-Nejdříve - nejpozději
----
-[habit_stats_answered]
-Zodpovězeno
----
-[habit_goal_label]
-Dobré, když
 ---
 [habit_goal_any]
 Cokoli
@@ -1937,35 +1800,8 @@ Před
 [habit_goal_and]
 a
 ---
-[habit_span_mode]
-Měřit od začátku do konce
----
-[habit_span_start]
-Začátek
----
-[habit_span_end]
-Konec
----
-[habit_span_running]
-běží
----
-[habit_span_end_now]
-Ukončit teď
----
-[habit_entry_add]
-Přidat záznam
----
 [habit_day_entries]
 Záznamy
----
-[habit_stats_spans_title]
-Úseky za posledních 30 dní
----
-[habit_stats_longest]
-Nejdelší
----
-[habit_stats_on_target]
-V cíli
 ---
 [habit_goal_above_average]
 Nad mým průměrem
@@ -1987,15 +1823,6 @@ Delší než můj průměr
 ---
 [habit_span_goal_shorter]
 Kratší než můj průměr
----
-[habit_stats_point_on_target]
-v cíli: %s
----
-[habit_stats_point_off_target]
-mimo cíl: %s
----
-[habit_changes_title]
-Změny
 ---
 [habit_change_created]
 Vytvořeno
@@ -2060,126 +1887,12 @@ Počítat do %d
 [habit_tracking_span]
 Od začátku do konce
 ---
-[habit_unit_hours]
-h
----
-[habit_unit_minutes]
-min
----
-[habit_stats_started]
-Začátek průměrně
----
-[habit_stats_ended]
-Konec průměrně
----
-[habit_link_practices_hint]
-Vyberte, co tento návyk splní: dokončené cvičení nebo den, kdy píšete do deníku.
----
 
 [habit_link_diary]
 Zápis do deníku
 ---
-[habit_routine_title]
-Rozvrh a připomenutí
----
-[habit_every_week]
-Každý týden
----
-[habit_every_month]
-Každý měsíc
----
-[habit_every_year]
-Každý rok
----
 [habit_every_n_days]
 Každých %d dní
----
-[habit_every_n_weeks]
-Každých %d týd.
----
-[habit_every_n_months]
-Každých %d měs.
----
-[habit_every_n_years]
-Každých %d let
----
-[habit_month_name_1]
-Leden
----
-[habit_month_name_2]
-Únor
----
-[habit_month_name_3]
-Březen
----
-[habit_month_name_4]
-Duben
----
-[habit_month_name_5]
-Květen
----
-[habit_month_name_6]
-Červen
----
-[habit_month_name_7]
-Červenec
----
-[habit_month_name_8]
-Srpen
----
-[habit_month_name_9]
-Září
----
-[habit_month_name_10]
-Říjen
----
-[habit_month_name_11]
-Listopad
----
-[habit_month_name_12]
-Prosinec
----
-[habit_repeat_formula]
-Vzorec
----
-[habit_repeat_none]
-Bez pevných dnů
----
-[habit_month_by_day]
-Podle dnů
----
-[habit_month_by_weekday]
-Podle dne v týdnu
----
-[habit_month_last_day]
-Poslední den v měsíci
----
-[habit_week_of_month_label]
-Týden v měsíci
----
-[habit_week_first]
-První
----
-[habit_week_second]
-Druhý
----
-[habit_week_third]
-Třetí
----
-[habit_week_fourth]
-Čtvrtý
----
-[habit_week_fifth]
-Pátý
----
-[habit_week_last]
-Poslední
----
-[habit_formula_hint]
-Návyk je naplánován na dny, kdy je vzorec pravdivý. Použijte days, weeks, months, years (od nastavení plánu), weekday (po 1 až ne 7), day, month, year, yearday, daysleft (zbývá v měsíci) a nth (kolikátý takový den v týdnu v měsíci) s + - * / %, = != < > <= >=, and, or, not. Příklad: days % 3 = 0
----
-[habit_formula_invalid]
-Tento vzorec nelze přečíst.
 ---
 [tab_elist]
 Seznamy
@@ -5804,17 +5517,6 @@ listopad
 prosinec
 ---
 
-[habit_unsaved_title]
-Neuložené změny
----
-
-[habit_unsaved_message]
-Chcete před odchodem uložit změny tohoto návyku?
----
-
-[habit_keep_editing]
-Pokračovat v úpravách
----
 
 [guide_narration_label]
 Hlas průvodců
@@ -7269,10 +6971,6 @@ Astrální projekce
 Vedená relaxace a představa vznášení.
 ---
 
-[habit_difficulty_label]
-Obtížnost
----
-
 [habit_difficulty_easy]
 Snadný
 ---
@@ -7289,97 +6987,16 @@ Těžký
 Velmi těžký
 ---
 
-[habit_difficulty_earns_easy]
-Za každý den, kdy ho splníš, získáš ½ mince.
----
-
-[habit_difficulty_earns_medium]
-Za každý den, kdy ho splníš, získáš 1 minci.
----
-
-[habit_difficulty_earns_hard]
-Za každý den, kdy ho splníš, získáš 2 mince.
----
-
-[habit_difficulty_earns_very_hard]
-Za každý den, kdy ho splníš, získáš 3 mince.
----
-
 [habit_change_difficulty]
 Obtížnost: %s » %s
----
-
-[habits_shop_button]
-Obchod
----
-
-[habit_shop_title]
-Obchod
----
-
-[habit_shop_subtitle]
-Odměň se mincemi, které ti vydělají návyky
----
-
-[habit_shop_balance_label]
-k utracení
----
-
-[habit_shop_daily_title]
-Denní odměna
----
-
-[habit_shop_daily_claim]
-Vyzvednout +%s
----
-
-[habit_shop_daily_claimed]
-Dnes vyzvednuto. Vraťte se zítra.
----
-
-[habit_shop_borrow_label]
-Půjčit si až
 ---
 
 [habit_shop_rewards_title]
 Tvoje odměny
 ---
 
-[habit_shop_empty]
-Zatím žádné odměny. Přidej něco, co tě těší, a urči tomu cenu.
----
 
-[habit_shop_add_title]
-Přidat odměnu
----
 
-[habit_shop_edit_title]
-Změnit odměnu
----
-
-[habit_shop_name_placeholder]
-Něco, co tě těší
----
-
-[habit_shop_price_label]
-Cena
----
-
-[habit_shop_add_button]
-Přidat
----
-
-[habit_shop_buy_button]
-Koupit
----
-
-[habit_shop_buy_title]
-Koupit tuto odměnu?
----
-
-[habit_shop_buy_left]
-Zbylé mince: %s
----
 
 [habits_guide_coins]
 Každý splněný návyk ti vydělá mince a těžší návyky vydělají víc. Ťukni na obchod a utrať je za odměny, které si sám vybereš!
@@ -7621,18 +7238,6 @@ Nepovolit
 
 [launcher_edit_apps]
 Upravit aplikace
----
-
-[habit_custom_coins]
-Vlastní mince
----
-
-[habit_coins_per_occurrence]
-Mince za výskyt
----
-
-[habit_coins_signed_hint]
-Záporné hodnoty odečítají mince; 0 nedává žádné.
 ---
 
 [habit_change_coins]
@@ -8042,53 +7647,6 @@ K opětovnému přihlášení potřebujete soubor zálohy a heslo, nebo jiné p�
 Uživatelské jméno
 ---
 
-[reward_icon_soda]
-Limonáda
----
-
-[reward_icon_coffee]
-Káva / kofein
----
-
-[reward_icon_bubble_tea]
-Čaj s perlami
----
-
-[reward_icon_chocolate]
-Tabulka čokolády
----
-
-[reward_icon_candle]
-Lázeňská svíčka
----
-
-[habit_shop_stats_title]
-Statistiky nákupů
----
-
-[habit_shop_stats_empty]
-Historii nákupů začnete koupí odměny.
----
-
-[habit_shop_stats_purchases]
-Nákupy
----
-
-[habit_shop_stats_spent]
-Utracené mince
----
-
-[habit_shop_stats_week]
-Posledních 7 dní
----
-
-[habit_shop_stats_month]
-Posledních 30 dní
----
-
-[habit_shop_stats_last]
-Poslední nákup: %s
----
 
 [astral_choose_lesson]
 Vybrat lekci
@@ -8098,9 +7656,6 @@ Vybrat lekci
 Toto cvičení se nepodařilo načíst. Stáhni si ho znovu a opakuj pokus.
 ---
 
-[reward_icon_energy_drink]
-Energetický nápoj
----
 
 [media_compression_title]
 Úložiště obrázků
@@ -8214,12 +7769,6 @@ Poslední nepoškozená kopie byla obnovena.
 ---
 [restore_last_good_failed]
 Nepodařilo se obnovit žádnou platnou kopii. Vaše současné soubory byly zachovány.
----
-[habit_stats_all_habits]
-Všechny návyky
----
-[habit_stats_daily_completions]
-Denní splnění
 ---
 [profile_completed_habits]
 Splněné návyky
@@ -8393,10 +7942,6 @@ Přidejte bloky a sestavte si sestavu.
 Sestava přehraje nejvýše 30 cviků včetně opakování.
 ---
 
-[habit_stats_metric_trends]
-Naměřené hodnoty za posledních 30 dní
----
-
 [tai_chi_course_intro]
 Vyzkoušejte první tři lekce zdarma. Zbytek si můžete odemknout, až budete chtít.
 
@@ -8437,3 +7982,6 @@ Hlášení o chybě bylo uloženo v tomto zařízení. Odešle se, jakmile bude 
 [crash_report_failed]
 Hlášení o chybě se nepodařilo uložit.
 ---
+
+[habits_app_unavailable]
+Návyky se nepodařilo otevřít.

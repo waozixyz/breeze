@@ -1,11 +1,11 @@
 #import "habit_types";
-#import "habit_calendar";
+#import "habits/habit_calendar";
 #import, file "app_types.zi";
 #import, file "notification_reminder_rules.zi";
 #import, file "notification_reminders.zi";
 #import, file "locale.zi";
 #import, file "text_buffers.zi";
-#import "habit_days";
+#import "habits/habit_days";
 #import "date_time"
 #import, file "../social/friend_requests.zi";
 #import, file "../platform/environment.zi";

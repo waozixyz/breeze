@@ -5,13 +5,13 @@ c :: #system_library "c";
 
 #import "habit_types";
 #import "habit_memory";
-#import "habit_days";
-#import "habit_calendar";
-#import "habit_schedule";
-#import "habit_questions";
-#import "habit_answer_stats";
-#import "habit_changes";
-#import "habit_coins";
+#import "habits/habit_days";
+#import "habits/habit_calendar";
+#import "habits/habit_schedule";
+#import "habits/habit_questions";
+#import "habits/habit_answer_stats";
+#import "habits/habit_changes";
+#import "habits/habit_coins";
 #import, file "storage_habit_wallet.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "state.zi";
@@ -1040,8 +1040,8 @@ storage_habits_save :: (habits_ptr: *void) {
     sql_hbp2: [64] u8
     AppCopyText("INSERT OR IGNORE INTO sync_seen_habits(id) VALUES(?1)", sql_hbp2[:])
     SqlitePrepare(storage_db_handle(), *sql_hbp2[0], -1, *seen_stmt, null)
-    sql_hbq3: [352] u8
-    AppCopyText("INSERT INTO habit_days(habit_id,local_date,completed,count,updated_at) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(habit_id,local_date) DO UPDATE SET completed=excluded.completed,count=excluded.count,updated_at=CASE WHEN habit_days.completed<>excluded.completed OR habit_days.count<>excluded.count THEN excluded.updated_at ELSE habit_days.updated_at END", sql_hbq3[:])
+    sql_hbq3: [460] u8
+    AppCopyText("INSERT INTO habit_days(habit_id,local_date,completed,count,updated_at) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(habit_id,local_date) DO UPDATE SET completed=excluded.completed,count=excluded.count,completion_minute=CASE WHEN excluded.completed=0 THEN 0 ELSE habit_days.completion_minute END,updated_at=CASE WHEN habit_days.completed<>excluded.completed OR habit_days.count<>excluded.count THEN excluded.updated_at ELSE habit_days.updated_at END", sql_hbq3[:])
     SqlitePrepare(storage_db_handle(), *sql_hbq3[0], -1, *day_stmt, null)
     {
         i: s32 = 0
@@ -1202,8 +1202,8 @@ storage_habits_save :: (habits_ptr: *void) {
                     SqliteFinalize(stmt)
                     stmt = null
                 }
-                sql_hbq6: [139] u8
-                AppCopyText("UPDATE habit_days SET completed=0,count=0,session_count=0,updated_at=?2 WHERE habit_id=?1 AND (completed!=0 OR count>0 OR session_count>0)", sql_hbq6[:])
+                sql_hbq6: [160] u8
+                AppCopyText("UPDATE habit_days SET completed=0,count=0,session_count=0,completion_minute=0,updated_at=?2 WHERE habit_id=?1 AND (completed!=0 OR count>0 OR session_count>0)", sql_hbq6[:])
                 if SqlitePrepare(storage_db_handle(), *sql_hbq6[0], -1, *stmt, null) == SQLITE_OK {
                     bind_text(stmt, 1, AppTextFromCString(*deleted_ids[i][0], STORAGE_ID_SIZE))
                     SqliteBindInt64(stmt, 2, changed_at)
@@ -1255,8 +1255,8 @@ storage_habit_day_save :: (habit_id: string, local_date: s32, completed: s32, co
     }
     changed_at = storage_next_change_time()
     storage_mark_habits_initialized()
-    sql_hb2: [369] u8
-    AppCopyText("INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES(?1,?2,?3,?4,0,?5) ON CONFLICT(habit_id,local_date) DO UPDATE SET completed=excluded.completed,count=excluded.count,updated_at=CASE WHEN habit_days.completed<>excluded.completed OR habit_days.count<>excluded.count THEN excluded.updated_at ELSE habit_days.updated_at END", sql_hb2[:])
+    sql_hb2: [480] u8
+    AppCopyText("INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,updated_at) VALUES(?1,?2,?3,?4,0,?5) ON CONFLICT(habit_id,local_date) DO UPDATE SET completed=excluded.completed,count=excluded.count,completion_minute=CASE WHEN excluded.completed=0 THEN 0 ELSE habit_days.completion_minute END,updated_at=CASE WHEN habit_days.completed<>excluded.completed OR habit_days.count<>excluded.count THEN excluded.updated_at ELSE habit_days.updated_at END", sql_hb2[:])
     if SqlitePrepare(storage_db_handle(), *sql_hb2[0], -1, *stmt, null) != SQLITE_OK {
         return 0
     }

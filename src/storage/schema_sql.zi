@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS habit_days( habit_id TEXT NOT NULL,
  completed INTEGER NOT NULL,
  count INTEGER NOT NULL DEFAULT 0,
  session_count INTEGER NOT NULL DEFAULT 0,
+ completion_minute INTEGER NOT NULL DEFAULT 0,
  updated_at INTEGER NOT NULL,
  PRIMARY KEY(habit_id,
 local_date));
@@ -211,6 +212,8 @@ SQL
 SchemaDaySessionCount :: #string SQL
 ALTER TABLE habit_days ADD COLUMN session_count INTEGER NOT NULL DEFAULT 0
 SQL
+
+SchemaDayCompletionMinute :: "ALTER TABLE habit_days ADD COLUMN completion_minute INTEGER NOT NULL DEFAULT 0"
 
 SchemaHabitWeekdays :: #string SQL
 ALTER TABLE habits ADD COLUMN weekdays INTEGER NOT NULL DEFAULT 0
@@ -375,11 +378,14 @@ CREATE TABLE IF NOT EXISTS habit_entries( id TEXT PRIMARY KEY,
  local_date INTEGER NOT NULL,
  started_at INTEGER NOT NULL,
  ended_at INTEGER NOT NULL DEFAULT 0,
+ start_minute INTEGER NOT NULL DEFAULT 0,
  answers TEXT NOT NULL DEFAULT '',
  deleted_at INTEGER NOT NULL DEFAULT 0,
  updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS habit_entries_day ON habit_entries(habit_id,local_date);
 SQL
+
+SchemaEntryStartMinute :: "ALTER TABLE habit_entries ADD COLUMN start_minute INTEGER NOT NULL DEFAULT 0"
 
 // A build before entries kept a day's answers on the day; each becomes an
 // entry of that day.

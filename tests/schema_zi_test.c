@@ -171,6 +171,7 @@ static void upgrade_1_8_9(const char *fixture)
         assert(scalar("SELECT COUNT(*) FROM habits WHERE custom_coins=0 AND coin_halves=0") == 1);
         assert(scalar("SELECT count FROM habit_days") == 7);
         assert(scalar("SELECT session_count FROM habit_days") == 2);
+        assert(scalar("SELECT completion_minute FROM habit_days") == 0);
         assert(scalar("SELECT COUNT(*) FROM sessions WHERE id='session' AND "
                       "updated_at=128 AND mood_before=0 AND mood_after=0 "
                       "AND rounds_hash=12345") == 1);
@@ -239,6 +240,16 @@ int main(int argc, char **argv)
     assert(migrate_schema());
     assert(scalar("SELECT COUNT(*) FROM habit_rewards WHERE id='reward' AND "
                   "name='Movie night' AND price=5 AND icon=0 AND updated_at=140") == 1);
+    /* Existing timed entries keep their timestamps and start with an unknown
+     * local minute, even when the timestamps alone look like usable samples. */
+    assert(exec_sql((uint8_t *)
+        "ALTER TABLE habit_entries DROP COLUMN start_minute;"
+        "INSERT INTO habit_entries(id,user_id,habit_id,local_date,started_at,ended_at,updated_at) "
+        "VALUES('old-entry','upgrade-user','habit',20261001,1790850000,1790850600,1790850600);"));
+    assert(migrate_schema());
+    assert(migrate_schema());
+    assert(scalar("SELECT COUNT(*) FROM habit_entries WHERE id='old-entry' AND "
+                  "started_at=1790850000 AND ended_at=1790850600 AND start_minute=0") == 1);
     close_database();
 
     open_memory_database();
