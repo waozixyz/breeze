@@ -46,6 +46,8 @@ snapshot: Records.HabitsRecords;
 links: Records.HabitsLinks;
 status: Records.HabitsStatus;
 write_status: Records.HabitsStatus;
+// Entity delivery is independent of the record commit that earned the event.
+entity_status: Records.HabitsStatus;
 language: s32;
 
 session: Session;
@@ -92,14 +94,16 @@ link_notice: bool;
 link_status: Records.HabitsStatus;
 
 SetEndpoints :: (store: Records.HabitsRecordStore, link: Records.HabitsLinkStore) {
+    host = .{}
     record_store = store
     link_store = link
     write_status = .Ok
+    entity_status = .Unavailable
 }
 
 SetHost :: (value: Records.HabitsHost) {
-    host = value
     SetEndpoints(value.records, value.links)
+    host = value
 }
 
 SetLocale :: (code: string) {
@@ -375,7 +379,7 @@ WriteRecordId :: (prefix: string, buffer: []u8) -> string {
     return StoreText(TextView(text), buffer)
 }
 
-Commit :: (patch: Records.HabitsRecords) -> bool {
+Commit :: (patch: Records.HabitsRecords, event: Records.HabitsEntityEvent = .{}) -> bool {
     write_status = .Unavailable
     if status != .Ok || record_store.commit == null {
         return false
@@ -387,20 +391,22 @@ Commit :: (patch: Records.HabitsRecords) -> bool {
         Records.HabitsCommit.{.base = snapshot.revision, .id = WriteRecordId("write", identity[:]),
             .records = patch},
         *revision)
-    if write_status == .Ok {
-        snapshot.revision = revision
-        if host.sync != null {
-            state: Records.HabitsSyncState
-            unused host.sync(host.context, Records.HABITS_SYNC_REQUEST, *state)
-        }
-        return true
+    if write_status != .Ok {
+        return false
     }
-    return false
-}
-
-CommitDay :: (row: Records.HabitsDayRecord) -> bool {
-    values := Records.HabitsDayRecord.[row]
-    return Commit(Records.HabitsRecords.{.days = values[:]})
+    snapshot.revision = revision
+    if event.id != "" {
+        entity_status = .Unavailable
+        if host.entity != null {
+            events := Records.HabitsEntityEvent.[event]
+            entity_status = host.entity(host.context, events[:])
+        }
+    }
+    if host.sync != null {
+        state: Records.HabitsSyncState
+        unused host.sync(host.context, Records.HABITS_SYNC_REQUEST, *state)
+    }
+    return true
 }
 
 FieldInput :: (focused: bool) -> TextField.Input {

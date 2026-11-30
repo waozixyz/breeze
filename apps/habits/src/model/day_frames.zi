@@ -80,6 +80,25 @@ LoadDay :: () {
     }
 }
 
+CommitDay :: (row: Records.HabitsDayRecord, patch: Records.HabitsRecords = .{}) -> bool {
+    days := Records.HabitsDayRecord.[row]
+    patch.days = days[:]
+    habit := habits[active]
+    previous := Earned(habit, Day(active, row.local_date))
+    earned := Earned(habit, row)
+    if earned == previous || (earned <= 0 && previous <= 0) {
+        return Commit(patch)
+    }
+    // The receiver updates one coin fact per habit and day, including undo.
+    identity: Vec(u8)
+    BuilderPrint(*identity, "habit-day:%:%", row.habit_id, row.local_date)
+    defer { VecFree(identity) }
+    return Commit(patch, Records.HabitsEntityEvent.{
+        .id = TextView(VecSlice(identity, 0, identity.count)), .kind = Records.HABITS_ENTITY_COINS,
+        .habit_id = row.habit_id, .halves = ifx earned > 0 then earned else cast(s64)0,
+        .local_date = row.local_date, .at = row.updated_at})
+}
+
 StepCount :: (step: s32) -> bool {
     row := Day(active, active_day)
     floor := CountFloor(active, active_day)
@@ -556,8 +575,7 @@ CommitEntry :: (value: Records.HabitsEntryRecord, step: s32) -> bool {
         row.completed = has_done
     }
     entries := Records.HabitsEntryRecord.[value]
-    days := Records.HabitsDayRecord.[row]
-    return Commit(Records.HabitsRecords.{.entries = entries[:], .days = days[:]})
+    return CommitDay(row, Records.HabitsRecords.{.entries = entries[:]})
 }
 
 WriteEntry :: (observed: HabitsEntryFrame) {

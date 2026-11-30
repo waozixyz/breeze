@@ -330,6 +330,28 @@ DeleteHabitReward :: (id: string) -> bool {
     return Commit(Records.HabitsRecords.{.rewards = rows[:]})
 }
 
+CommitWalletAward :: (row: Records.HabitsWalletRecord, kind: s32) -> bool {
+    rows := Records.HabitsWalletRecord.[row]
+    return Commit(Records.HabitsRecords.{.wallet = rows[:]}, Records.HabitsEntityEvent.{
+        .id = row.id, .kind = kind, .reward_id = row.reward_id,
+        .halves = row.coins * 2, .local_date = row.local_date, .at = row.at})
+}
+
+ClaimDailyCoins :: () {
+    if shop.daily_claimed || DailyClaimed(today) {
+        return
+    }
+    builder: Vec(u8)
+    BuilderPrint(*builder, "daily:%", today)
+    defer { VecFree(builder) }
+    row := Records.HabitsWalletRecord.{.id = TextView(VecSlice(builder, 0, builder.count)),
+        .name = Locale("habit_shop_daily_title"), .kind = Records.HABITS_WALLET_DAILY,
+        .coins = cast(s64)HabitDailyRewardCoins(DailyReward()), .at = now, .local_date = today, .updated_at = now}
+    if CommitWalletAward(row, Records.HABITS_ENTITY_COINS) {
+        shop.daily_claimed = true
+    }
+}
+
 BuyHabitReward :: (reward: HabitsShopReward) -> bool {
     stored := FindReward(reward.id)
     if dialog != DIALOG_BUY || stored == null || stored.deleted_at != 0 ||
@@ -337,10 +359,14 @@ BuyHabitReward :: (reward: HabitsShopReward) -> bool {
         return false
     }
     identity: [64]u8
-    rows := Records.HabitsWalletRecord.[.{.id = WriteRecordId("purchase", identity[:]), .reward_id = stored.id,
+    row := Records.HabitsWalletRecord.{.id = WriteRecordId("purchase", identity[:]), .reward_id = stored.id,
         .name = stored.name, .kind = Records.HABITS_WALLET_SPENT, .coins = cast(s64)stored.price,
-        .at = now, .local_date = today, .updated_at = now}]
-    return Commit(Records.HabitsRecords.{.wallet = rows[:]})
+        .at = now, .local_date = today, .updated_at = now}
+    if !CommitWalletAward(row, Records.HABITS_ENTITY_REWARD) {
+        return false
+    }
+    dialog = DIALOG_NONE
+    return true
 }
 
 WriteShop :: (observed: HabitsShopFrame) {
@@ -390,12 +416,7 @@ WriteShop :: (observed: HabitsShopFrame) {
         dialog = DIALOG_BUY
     } else if action == HABITS_SHOP_CLOSE {
         dialog = DIALOG_NONE
-    } else if action == HABITS_SHOP_DAILY_CLAIM && !shop.daily_claimed {
-        builder: Vec(u8)
-        BuilderPrint(*builder, "daily:%", today)
-        rows := Records.HabitsWalletRecord.[.{.id = HoldBuilt(builder),
-            .name = Locale("habit_shop_daily_title"), .kind = Records.HABITS_WALLET_DAILY,
-            .coins = cast(s64)HabitDailyRewardCoins(shop.daily_day), .at = now, .local_date = today, .updated_at = now}]
-        unused Commit(Records.HabitsRecords.{.wallet = rows[:]})
+    } else if action == HABITS_SHOP_DAILY_CLAIM {
+        ClaimDailyCoins()
     }
 }
