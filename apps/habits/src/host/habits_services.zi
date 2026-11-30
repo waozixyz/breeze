@@ -1,0 +1,134 @@
+// Guest bindings for a Habits app granted the data services by a Kryon host.
+#import, file "habits_records.zi";
+#import, file "habits_endpoints.zi";
+App :: #import "kryon/app_context";
+
+HabitsServiceClient :: struct {
+    records: HabitsWireStorage
+    links: HabitsWireStorage
+    account: HabitsWireStorage
+    receipt: HabitsWireStorage
+    sync: HabitsWireStorage
+}
+
+#scope_file
+
+ReadRecords :: (context: *void, output: *HabitsRecords) -> HabitsStatus {
+    output.* = .{}
+    if !App.AppSupports(HABITS_RECORDS_READ_SERVICE) {
+        return .Unavailable
+    }
+    client := cast(*HabitsServiceClient)context
+    return HabitsDecodeRecordsReply(App.AppService(HABITS_RECORDS_READ_SERVICE,
+        HABITS_READ_REQUEST), *client.records, output)
+}
+
+CommitRecords :: (context: *void, change: HabitsCommit, output: *string) -> HabitsStatus {
+    output.* = ""
+    if !App.AppSupports(HABITS_RECORDS_COMMIT_SERVICE) {
+        return .Unavailable
+    }
+    request: Vec(u8)
+    if !HabitsEncodeCommit(change, *request) {
+        return .Invalid
+    }
+    client := cast(*HabitsServiceClient)context
+    receipt: HabitsCommitReceipt
+    status := HabitsDecodeCommitReceiptReply(App.AppService(HABITS_RECORDS_COMMIT_SERVICE,
+        TextView(VecSlice(request, 0, request.count))), *client.receipt, *receipt)
+    output.* = receipt.revision
+    return status
+}
+
+ReadLinks :: (context: *void, output: *HabitsLinks) -> HabitsStatus {
+    output.* = .{}
+    if !App.AppSupports(HABITS_LINKS_READ_SERVICE) {
+        return .Unavailable
+    }
+    client := cast(*HabitsServiceClient)context
+    return HabitsDecodeLinksReply(App.AppService(HABITS_LINKS_READ_SERVICE,
+        HABITS_READ_REQUEST), *client.links, output)
+}
+
+EditLinks :: (context: *void, change: HabitsLinkEdit, output: *string) -> HabitsStatus {
+    output.* = ""
+    if !App.AppSupports(HABITS_LINKS_EDIT_SERVICE) {
+        return .Unavailable
+    }
+    request: Vec(u8)
+    if !HabitsEncodeLinkEdit(change, *request) {
+        return .Invalid
+    }
+    client := cast(*HabitsServiceClient)context
+    receipt: HabitsCommitReceipt
+    status := HabitsDecodeCommitReceiptReply(App.AppService(HABITS_LINKS_EDIT_SERVICE,
+        TextView(VecSlice(request, 0, request.count))), *client.receipt, *receipt)
+    output.* = receipt.revision
+    return status
+}
+
+OpenLink :: (context: *void, link: HabitsLinkOpen) -> HabitsStatus {
+    if !App.AppSupports(HABITS_LINKS_OPEN_SERVICE) {
+        return .Unavailable
+    }
+    unused context
+    request: Vec(u8)
+    if !HabitsEncodeLinkOpen(link, *request) {
+        return .Invalid
+    }
+    return HabitsDecodeStatus(App.AppService(HABITS_LINKS_OPEN_SERVICE,
+        TextView(VecSlice(request, 0, request.count))))
+}
+
+ReadAccount :: (context: *void, output: *HabitsAccount) -> HabitsStatus {
+    output.* = .{}
+    if !App.AppSupports(HABITS_ACCOUNT_SERVICE) {
+        return .Unavailable
+    }
+    client := cast(*HabitsServiceClient)context
+    return HabitsDecodeAccountReply(App.AppService(HABITS_ACCOUNT_SERVICE,
+        HABITS_READ_REQUEST), *client.account, output)
+}
+
+PublishEntity :: (context: *void, events: []HabitsEntityEvent) -> HabitsStatus {
+    if !App.AppSupports(HABITS_ENTITY_SERVICE) {
+        return .Unavailable
+    }
+    unused context
+    request: Vec(u8)
+    if !HabitsEncodeEntityEvents(.{.events = events}, *request) {
+        return .Invalid
+    }
+    return HabitsDecodeStatus(App.AppService(HABITS_ENTITY_SERVICE,
+        TextView(VecSlice(request, 0, request.count))))
+}
+
+Sync :: (context: *void, operation: s32, output: *HabitsSyncState) -> HabitsStatus {
+    output.* = .{}
+    if !App.AppSupports(HABITS_SYNC_SERVICE) {
+        return .Unavailable
+    }
+    request: Vec(u8)
+    if !HabitsEncodeSyncRequest(.{.operation = operation}, *request) {
+        return .Invalid
+    }
+    client := cast(*HabitsServiceClient)context
+    return HabitsDecodeSyncStateReply(App.AppService(HABITS_SYNC_SERVICE,
+        TextView(VecSlice(request, 0, request.count))), *client.sync, output)
+}
+
+#scope_export
+
+// Discovery is separate from calling the store. A granted service can fail
+// at runtime and returns that status to the caller.
+HabitsHostRecordsAvailable :: () -> bool {
+    return App.AppSupports(HABITS_RECORDS_READ_SERVICE) && App.AppSupports(HABITS_RECORDS_COMMIT_SERVICE)
+}
+
+HabitsConnectServices :: (client: *HabitsServiceClient) -> HabitsHost {
+    context := cast(*void)client
+    return .{.context = context,
+        .records = .{.context = context, .read = ReadRecords, .commit = CommitRecords},
+        .links = .{.context = context, .read = ReadLinks, .edit = EditLinks, .open = OpenLink},
+        .account = ReadAccount, .entity = PublishEntity, .sync = Sync}
+}

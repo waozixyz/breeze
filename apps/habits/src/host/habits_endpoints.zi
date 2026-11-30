@@ -1,0 +1,850 @@
+// Versioned JSON for Kryon AppService(name, request). Read requests are {}.
+// Ok replies carry typed data; failure replies only carry a status. The same
+// records codec is usable by a standalone document store.
+#import, file "habits_records.zi";
+#import "std/json_document"
+
+HABITS_RECORDS_READ_SERVICE :: "habits.v1.records.read"
+HABITS_RECORDS_COMMIT_SERVICE :: "habits.v1.records.commit"
+HABITS_ACCOUNT_SERVICE :: "habits.v1.account.read"
+HABITS_ENTITY_SERVICE :: "habits.v1.entity.events"
+HABITS_LINKS_READ_SERVICE :: "habits.v1.links.read"
+HABITS_LINKS_EDIT_SERVICE :: "habits.v1.links.edit"
+HABITS_LINKS_OPEN_SERVICE :: "habits.v1.links.open"
+HABITS_SYNC_SERVICE :: "habits.v1.sync"
+HABITS_READ_REQUEST :: "{}"
+
+HabitsEntityEvents :: struct {
+    events: []HabitsEntityEvent
+}
+
+HabitsSyncRequest :: struct {
+    operation: s32
+}
+
+HabitsCommitReceipt :: struct {
+    revision: string
+}
+
+HabitsEndpointName :: (name: string) -> bool {
+    return name == HABITS_RECORDS_READ_SERVICE || name == HABITS_RECORDS_COMMIT_SERVICE ||
+    name == HABITS_ACCOUNT_SERVICE || name == HABITS_ENTITY_SERVICE ||
+    name == HABITS_LINKS_READ_SERVICE || name == HABITS_LINKS_EDIT_SERVICE ||
+    name == HABITS_LINKS_OPEN_SERVICE ||
+    name == HABITS_SYNC_SERVICE
+}
+
+// Decoded views refer to this storage. They remain valid until it is reset,
+// reused for another decode, or dropped. Input text must live through the
+// decode and be independent of this storage.
+HabitsWireGroup :: struct($Element: Type) {
+    rows: Vec(Element)
+}
+
+HabitsWirePool :: struct($Element: Type) {
+    groups: Vec(HabitsWireGroup(Element))
+}
+
+HabitsWireStorage :: struct {
+    strings: Vec(Text)
+    schedules: HabitsWirePool(HabitsScheduleRecord)
+    questions: HabitsWirePool(HabitsQuestionRecord)
+    answers: HabitsWirePool(HabitsAnswerRecord)
+    habits: HabitsWirePool(HabitsHabitRecord)
+    days: HabitsWirePool(HabitsDayRecord)
+    entries: HabitsWirePool(HabitsEntryRecord)
+    changes: HabitsWirePool(HabitsChangeRecord)
+    rewards: HabitsWirePool(HabitsRewardRecord)
+    wallet: HabitsWirePool(HabitsWalletRecord)
+    settings: HabitsWirePool(HabitsSettingRecord)
+    events: HabitsWirePool(HabitsEntityEvent)
+    targets: HabitsWirePool(HabitsLinkTarget)
+    links: HabitsWirePool(HabitsLinkDay)
+    rounds: HabitsWirePool(s32)
+}
+
+HabitsResetWireStorage :: (storage: *HabitsWireStorage) {
+    VecFree(storage.strings)
+    VecFree(storage.schedules.groups)
+    VecFree(storage.questions.groups)
+    VecFree(storage.answers.groups)
+    VecFree(storage.habits.groups)
+    VecFree(storage.days.groups)
+    VecFree(storage.entries.groups)
+    VecFree(storage.changes.groups)
+    VecFree(storage.rewards.groups)
+    VecFree(storage.wallet.groups)
+    VecFree(storage.settings.groups)
+    VecFree(storage.events.groups)
+    VecFree(storage.targets.groups)
+    VecFree(storage.links.groups)
+    VecFree(storage.rounds.groups)
+}
+
+#scope_file
+
+Wire :: struct {
+    document: JsonDocument
+    storage: *HabitsWireStorage
+    writing: bool
+    valid: bool
+    text: string
+    strings: []Text
+}
+
+WireVisit :: #type (wire: *Wire, node: s32, value: *void) -> void;
+
+WireSet :: (wire: *Wire, parent: s32, key: string, child: s32) {
+    if key == "" {
+        wire.valid = JsonAppend(*wire.document, parent, child)
+    } else {
+        wire.valid = JsonSet(*wire.document, parent, key, child)
+    }
+}
+
+WireContainer :: (wire: *Wire, parent: s32, key: string, kind: JsonKind) -> s32 {
+    if !wire.valid {
+        return -1
+    }
+    node := parent
+    if key != "" {
+        if wire.writing {
+            node = ifx kind == .Array then JsonNewArray(*wire.document) else JsonNewObject(*wire.document)
+            WireSet(wire, parent, key, node)
+        } else {
+            node = JsonMember(*wire.document, parent, key)
+        }
+    }
+    wire.valid = wire.valid && JsonKindOf(*wire.document, node) == kind
+    return node
+}
+
+WireString :: (wire: *Wire, parent: s32, key: string, value: string) -> string {
+    if !wire.valid {
+        return ""
+    }
+    if wire.writing {
+        WireSet(wire, parent, key, JsonNewString(*wire.document, value))
+        return value
+    }
+    node := JsonMember(*wire.document, parent, key)
+    if JsonIs(*wire.document, node, "") {
+        return ""
+    }
+    if JsonKindOf(*wire.document, node) != .String {
+        wire.valid = false
+        return ""
+    }
+    kept := *wire.strings[node]
+    wire.text = TextView(kept)
+    return wire.text
+}
+
+WireInteger :: (wire: *Wire, parent: s32, key: string, value: *s64) {
+    if !wire.valid {
+        return
+    }
+    if wire.writing {
+        WireSet(wire, parent, key, JsonNewInteger(*wire.document, value.*))
+        return
+    }
+    node := ifx key == "" then parent else JsonMember(*wire.document, parent, key)
+    number, ok := JsonInteger(*wire.document, node)
+    wire.valid = ok
+    if ok {
+        value.* = number
+    }
+}
+
+WireSmallInteger :: (wire: *Wire, parent: s32, key: string, value: *s32) {
+    number := cast(s64)value.*
+    WireInteger(wire, parent, key, *number)
+    wire.valid = wire.valid && number >= -2147483648 && number <= 2147483647
+    if wire.valid {
+        value.* = cast(s32)number
+    }
+}
+
+WireBool :: (wire: *Wire, parent: s32, key: string, value: *bool) {
+    if !wire.valid {
+        return
+    }
+    if wire.writing {
+        WireSet(wire, parent, key, JsonNewBool(*wire.document, value.*))
+        return
+    }
+    flag, ok := JsonBool(*wire.document, JsonMember(*wire.document, parent, key))
+    wire.valid = ok
+    if ok {
+        value.* = flag
+    }
+}
+
+WireRows :: (wire: *Wire, parent: s32, key: string, values: []$T,
+    pool: *$Pool, visit: WireVisit) -> []T {
+    empty: []T
+    array := WireContainer(wire, parent, key, .Array)
+    if !wire.valid {
+        return empty
+    }
+    if wire.writing {
+        for index: 0..values.count - 1 {
+            row := JsonNewObject(*wire.document)
+            WireSet(wire, array, "", row)
+            if !wire.valid {
+                return empty
+            }
+            visit(wire, row, cast(*void)*values[index])
+            if !wire.valid {
+                return empty
+            }
+        }
+        return values
+    }
+    count := cast(s64)JsonCount(*wire.document, array)
+    if count == 0 {
+        return empty
+    }
+    group: HabitsWireGroup(T)
+    wire.valid = VecResize(group.rows, count)
+    if !wire.valid {
+        return empty
+    }
+    node := JsonFirst(*wire.document, array)
+    for index: 0..count - 1 {
+        if WireContainer(wire, node, "", .Object) < 0 || !wire.valid {
+            return empty
+        }
+        visit(wire, node, cast(*void)*group.rows[index])
+        if !wire.valid {
+            return empty
+        }
+        node = JsonNext(*wire.document, node)
+    }
+    slot := pool.groups.count
+    wire.valid = VecPush(pool.groups, group)
+    if !wire.valid {
+        return empty
+    }
+    kept := *pool.groups[slot]
+    return VecSlice(kept.rows, 0, count)
+}
+
+WireRounds :: (wire: *Wire, parent: s32, rounds: []s32) -> []s32 {
+    empty: []s32
+    array := WireContainer(wire, parent, "rounds", .Array)
+    if !wire.valid {
+        return empty
+    }
+    if wire.writing {
+        for index: 0..rounds.count - 1 {
+            WireSmallInteger(wire, array, "", *rounds[index])
+        }
+        return rounds
+    }
+    count := cast(s64)JsonCount(*wire.document, array)
+    if count == 0 {
+        return empty
+    }
+    group: HabitsWireGroup(s32)
+    wire.valid = VecResize(group.rows, count)
+    if !wire.valid {
+        return empty
+    }
+    node := JsonFirst(*wire.document, array)
+    for index: 0..count - 1 {
+        WireSmallInteger(wire, node, "", *group.rows[index])
+        if !wire.valid {
+            return empty
+        }
+        node = JsonNext(*wire.document, node)
+    }
+    slot := wire.storage.rounds.groups.count
+    wire.valid = VecPush(wire.storage.rounds.groups, group)
+    if !wire.valid {
+        return empty
+    }
+    kept := *wire.storage.rounds.groups[slot]
+    return VecSlice(kept.rows, 0, count)
+}
+
+WireGoalRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsGoalRecord)value
+    WireSmallInteger(wire, node, "kind", *row.kind)
+    WireSmallInteger(wire, node, "low", *row.low)
+    WireSmallInteger(wire, node, "high", *row.high)
+}
+
+WireScheduleRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsScheduleRecord)value
+    WireSmallInteger(wire, node, "from", *row.from)
+    WireSmallInteger(wire, node, "repeat", *row.repeat)
+    WireSmallInteger(wire, node, "every", *row.every)
+    WireSmallInteger(wire, node, "start", *row.start)
+    WireSmallInteger(wire, node, "weekdays", *row.weekdays)
+    WireSmallInteger(wire, node, "month_days", *row.month_days)
+    WireSmallInteger(wire, node, "last_day", *row.last_day)
+    WireSmallInteger(wire, node, "week_of_month", *row.week_of_month)
+    row.formula = WireString(wire, node, "formula", row.formula)
+}
+
+WireQuestionRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsQuestionRecord)value
+    WireInteger(wire, node, "id", *row.id)
+    WireSmallInteger(wire, node, "answer_type", *row.answer_type)
+    row.text = WireString(wire, node, "text", row.text)
+    goal := WireContainer(wire, node, "goal", .Object)
+    WireGoalRecord(wire, goal, cast(*void)*row.goal)
+}
+
+WireAnswerRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsAnswerRecord)value
+    WireInteger(wire, node, "id", *row.id)
+    WireSmallInteger(wire, node, "answer_type", *row.answer_type)
+    row.question = WireString(wire, node, "question", row.question)
+    row.value = WireString(wire, node, "value", row.value)
+}
+
+WireHabitRecordSchedules :: (wire: *Wire, node: s32, row: *HabitsHabitRecord) {
+    row.schedules = WireRows(wire, node, "schedules", row.schedules, *wire.storage.schedules, WireScheduleRecord)
+}
+
+WireHabitRecordQuestions :: (wire: *Wire, node: s32, row: *HabitsHabitRecord) {
+    row.questions = WireRows(wire, node, "questions", row.questions, *wire.storage.questions, WireQuestionRecord)
+}
+
+WireHabitRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsHabitRecord)value
+    WireHabitRecordSchedules(wire, node, row)
+    WireHabitRecordQuestions(wire, node, row)
+    row.id = WireString(wire, node, "id", row.id)
+    row.name = WireString(wire, node, "name", row.name)
+    row.description = WireString(wire, node, "description", row.description)
+    WireSmallInteger(wire, node, "color_r", *row.color_r)
+    WireSmallInteger(wire, node, "color_g", *row.color_g)
+    WireSmallInteger(wire, node, "color_b", *row.color_b)
+    WireSmallInteger(wire, node, "sort_order", *row.sort_order)
+    WireSmallInteger(wire, node, "sync_mode", *row.sync_mode)
+    WireSmallInteger(wire, node, "sync_activity", *row.sync_activity)
+    WireBool(wire, node, "counter_enabled", *row.counter_enabled)
+    WireSmallInteger(wire, node, "counter_target", *row.counter_target)
+    WireSmallInteger(wire, node, "weekdays", *row.weekdays)
+    WireSmallInteger(wire, node, "reminder_hour", *row.reminder_hour)
+    WireBool(wire, node, "deactivated", *row.deactivated)
+    WireSmallInteger(wire, node, "icon", *row.icon)
+    WireSmallInteger(wire, node, "difficulty", *row.difficulty)
+    WireBool(wire, node, "custom_coins", *row.custom_coins)
+    WireSmallInteger(wire, node, "coin_halves", *row.coin_halves)
+    WireSmallInteger(wire, node, "coins_from", *row.coins_from)
+    WireBool(wire, node, "span", *row.span)
+    span_goal := WireContainer(wire, node, "span_goal", .Object)
+    WireGoalRecord(wire, span_goal, cast(*void)*row.span_goal)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    WireInteger(wire, node, "deleted_at", *row.deleted_at)
+    wire.valid = wire.valid && row.id != ""
+}
+
+WireDayRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsDayRecord)value
+    row.habit_id = WireString(wire, node, "habit_id", row.habit_id)
+    WireSmallInteger(wire, node, "local_date", *row.local_date)
+    WireBool(wire, node, "completed", *row.completed)
+    WireSmallInteger(wire, node, "count", *row.count)
+    WireSmallInteger(wire, node, "session_count", *row.session_count)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    wire.valid = wire.valid && row.habit_id != ""
+    wire.valid = wire.valid && row.local_date > 0
+}
+
+WireEntryRecordAnswers :: (wire: *Wire, node: s32, row: *HabitsEntryRecord) {
+    row.answers = WireRows(wire, node, "answers", row.answers, *wire.storage.answers, WireAnswerRecord)
+}
+
+WireEntryRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsEntryRecord)value
+    WireEntryRecordAnswers(wire, node, row)
+    row.id = WireString(wire, node, "id", row.id)
+    row.habit_id = WireString(wire, node, "habit_id", row.habit_id)
+    WireSmallInteger(wire, node, "local_date", *row.local_date)
+    WireInteger(wire, node, "started_at", *row.started_at)
+    WireInteger(wire, node, "ended_at", *row.ended_at)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    WireInteger(wire, node, "deleted_at", *row.deleted_at)
+    wire.valid = wire.valid && row.id != ""
+    wire.valid = wire.valid && row.habit_id != ""
+    wire.valid = wire.valid && row.local_date > 0
+}
+
+WireChangeRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsChangeRecord)value
+    row.id = WireString(wire, node, "id", row.id)
+    row.habit_id = WireString(wire, node, "habit_id", row.habit_id)
+    WireInteger(wire, node, "changed_at", *row.changed_at)
+    WireSmallInteger(wire, node, "kind", *row.kind)
+    WireInteger(wire, node, "question", *row.question)
+    row.question_text = WireString(wire, node, "question_text", row.question_text)
+    row.old_value = WireString(wire, node, "old_value", row.old_value)
+    row.new_value = WireString(wire, node, "new_value", row.new_value)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    WireInteger(wire, node, "deleted_at", *row.deleted_at)
+    wire.valid = wire.valid && row.id != ""
+    wire.valid = wire.valid && row.habit_id != ""
+}
+
+WireRewardRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsRewardRecord)value
+    row.id = WireString(wire, node, "id", row.id)
+    row.name = WireString(wire, node, "name", row.name)
+    WireSmallInteger(wire, node, "price", *row.price)
+    WireSmallInteger(wire, node, "icon", *row.icon)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    WireInteger(wire, node, "deleted_at", *row.deleted_at)
+    wire.valid = wire.valid && row.id != ""
+}
+
+WireWalletRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsWalletRecord)value
+    row.id = WireString(wire, node, "id", row.id)
+    WireSmallInteger(wire, node, "kind", *row.kind)
+    row.reward_id = WireString(wire, node, "reward_id", row.reward_id)
+    row.name = WireString(wire, node, "name", row.name)
+    WireInteger(wire, node, "coins", *row.coins)
+    WireInteger(wire, node, "at", *row.at)
+    WireSmallInteger(wire, node, "local_date", *row.local_date)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    WireInteger(wire, node, "deleted_at", *row.deleted_at)
+    wire.valid = wire.valid && row.id != ""
+}
+
+WireSettingRecord :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsSettingRecord)value
+    row.key = WireString(wire, node, "key", row.key)
+    row.value = WireString(wire, node, "value", row.value)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    wire.valid = wire.valid && row.key != ""
+}
+
+WireRecords :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsRecords)value
+    WireRecordRows(wire, node, cast(*void)row)
+    row.revision = WireString(wire, node, "revision", row.revision)
+    wire.valid = wire.valid && row.revision != ""
+}
+
+WireRecordRowsHabits :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.habits = WireRows(wire, node, "habits", row.habits, *wire.storage.habits, WireHabitRecord)
+}
+
+WireRecordRowsDays :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.days = WireRows(wire, node, "days", row.days, *wire.storage.days, WireDayRecord)
+}
+
+WireRecordRowsEntries :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.entries = WireRows(wire, node, "entries", row.entries, *wire.storage.entries, WireEntryRecord)
+}
+
+WireRecordRowsChanges :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.changes = WireRows(wire, node, "changes", row.changes, *wire.storage.changes, WireChangeRecord)
+}
+
+WireRecordRowsRewards :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.rewards = WireRows(wire, node, "rewards", row.rewards, *wire.storage.rewards, WireRewardRecord)
+}
+
+WireRecordRowsWallet :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.wallet = WireRows(wire, node, "wallet", row.wallet, *wire.storage.wallet, WireWalletRecord)
+}
+
+WireRecordRowsSettings :: (wire: *Wire, node: s32, row: *HabitsRecords) {
+    row.settings = WireRows(wire, node, "settings", row.settings, *wire.storage.settings, WireSettingRecord)
+}
+
+WireRecordRows :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsRecords)value
+    WireBool(wire, node, "initialized", *row.initialized)
+    WireRecordRowsHabits(wire, node, row)
+    WireRecordRowsDays(wire, node, row)
+    WireRecordRowsEntries(wire, node, row)
+    WireRecordRowsChanges(wire, node, row)
+    WireRecordRowsRewards(wire, node, row)
+    WireRecordRowsWallet(wire, node, row)
+    WireRecordRowsSettings(wire, node, row)
+}
+
+WireCommit :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsCommit)value
+    records := WireContainer(wire, node, "records", .Object)
+    WireRecordRows(wire, records, cast(*void)*row.records)
+    row.base = WireString(wire, node, "base", row.base)
+    row.id = WireString(wire, node, "id", row.id)
+    wire.valid = wire.valid && row.base != "" && row.id != ""
+}
+
+WireAccount :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsAccount)value
+    row.id = WireString(wire, node, "id", row.id)
+    row.name = WireString(wire, node, "name", row.name)
+    wire.valid = wire.valid && row.id != ""
+}
+
+WireEntityEvent :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsEntityEvent)value
+    row.id = WireString(wire, node, "id", row.id)
+    WireSmallInteger(wire, node, "kind", *row.kind)
+    row.habit_id = WireString(wire, node, "habit_id", row.habit_id)
+    row.reward_id = WireString(wire, node, "reward_id", row.reward_id)
+    WireInteger(wire, node, "halves", *row.halves)
+    WireSmallInteger(wire, node, "local_date", *row.local_date)
+    WireInteger(wire, node, "at", *row.at)
+    wire.valid = wire.valid && row.id != ""
+}
+
+WireEntityEventsEvents :: (wire: *Wire, node: s32, row: *HabitsEntityEvents) {
+    row.events = WireRows(wire, node, "events", row.events, *wire.storage.events, WireEntityEvent)
+}
+
+WireEntityEvents :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsEntityEvents)value
+    WireEntityEventsEvents(wire, node, row)
+}
+
+WireLinkTarget :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsLinkTarget)value
+    WireSmallInteger(wire, node, "source", *row.source)
+    row.id = WireString(wire, node, "id", row.id)
+    WireSmallInteger(wire, node, "activity", *row.activity)
+    WireSmallInteger(wire, node, "mask", *row.mask)
+    row.name = WireString(wire, node, "name", row.name)
+    row.name_key = WireString(wire, node, "name_key", row.name_key)
+    WireSmallInteger(wire, node, "icon", *row.icon)
+    wire.valid = wire.valid && row.id != ""
+}
+
+WireLinkDetails :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsLinkDetails)value
+    WireSmallInteger(wire, node, "version", *row.version)
+    WireSmallInteger(wire, node, "duration_seconds", *row.duration_seconds)
+    WireSmallInteger(wire, node, "repetitions", *row.repetitions)
+    WireSmallInteger(wire, node, "start_seconds", *row.start_seconds)
+    WireSmallInteger(wire, node, "end_seconds", *row.end_seconds)
+    WireSmallInteger(wire, node, "cycles", *row.cycles)
+    row.item = WireString(wire, node, "item", row.item)
+    row.title = WireString(wire, node, "title", row.title)
+}
+
+WireLinkDayRounds :: (wire: *Wire, node: s32, row: *HabitsLinkDay) {
+    row.rounds = WireRounds(wire, node, row.rounds)
+}
+
+WireLinkDay :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsLinkDay)value
+    WireSmallInteger(wire, node, "source", *row.source)
+    row.id = WireString(wire, node, "id", row.id)
+    WireSmallInteger(wire, node, "activity", *row.activity)
+    WireSmallInteger(wire, node, "local_date", *row.local_date)
+    WireInteger(wire, node, "started_at", *row.started_at)
+    WireInteger(wire, node, "updated_at", *row.updated_at)
+    details := WireContainer(wire, node, "details", .Object)
+    WireLinkDetails(wire, details, cast(*void)*row.details)
+    WireLinkDayRounds(wire, node, row)
+    wire.valid = wire.valid && row.id != ""
+    wire.valid = wire.valid && row.local_date > 0
+}
+
+WireLinksTargets :: (wire: *Wire, node: s32, row: *HabitsLinks) {
+    row.targets = WireRows(wire, node, "targets", row.targets, *wire.storage.targets, WireLinkTarget)
+}
+
+WireLinksDays :: (wire: *Wire, node: s32, row: *HabitsLinks) {
+    row.days = WireRows(wire, node, "days", row.days, *wire.storage.links, WireLinkDay)
+}
+
+WireLinks :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsLinks)value
+    WireLinksTargets(wire, node, row)
+    WireLinksDays(wire, node, row)
+    row.revision = WireString(wire, node, "revision", row.revision)
+    wire.valid = wire.valid && row.revision != ""
+}
+
+WireLinkEditRounds :: (wire: *Wire, node: s32, row: *HabitsLinkEdit) {
+    row.rounds = WireRounds(wire, node, row.rounds)
+}
+
+WireLinkEdit :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsLinkEdit)value
+    row.base = WireString(wire, node, "base", row.base)
+    row.id = WireString(wire, node, "id", row.id)
+    row.session_id = WireString(wire, node, "session_id", row.session_id)
+    WireBool(wire, node, "deleted", *row.deleted)
+    WireLinkEditRounds(wire, node, row)
+    wire.valid = wire.valid && row.base != "" && row.id != ""
+    wire.valid = wire.valid && row.session_id != ""
+}
+
+WireLinkOpen :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsLinkOpen)value
+    WireSmallInteger(wire, node, "source", *row.source)
+    row.id = WireString(wire, node, "id", row.id)
+    WireSmallInteger(wire, node, "local_date", *row.local_date)
+    wire.valid = wire.valid && row.local_date > 0 &&
+    (row.source == HABITS_LINK_DIARY || (row.source == HABITS_LINK_PRACTICE && row.id != ""))
+}
+
+WireSyncRequest :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsSyncRequest)value
+    WireSmallInteger(wire, node, "operation", *row.operation)
+    wire.valid = wire.valid && (row.operation == HABITS_SYNC_STATUS || row.operation == HABITS_SYNC_REQUEST)
+}
+
+WireSyncState :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsSyncState)value
+    WireBool(wire, node, "pending", *row.pending)
+    row.revision = WireString(wire, node, "revision", row.revision)
+    wire.valid = wire.valid && row.revision != ""
+}
+
+WireCommitReceipt :: (wire: *Wire, node: s32, value: *void) {
+    row := cast(*HabitsCommitReceipt)value
+    row.revision = WireString(wire, node, "revision", row.revision)
+    wire.valid = wire.valid && row.revision != ""
+}
+
+StatusText :: (status: HabitsStatus) -> string {
+    if status == .Ok {
+        return "ok"
+    }
+    if status == .Missing {
+        return "missing"
+    }
+    if status == .Unavailable {
+        return "unavailable"
+    }
+    if status == .Conflict {
+        return "conflict"
+    }
+    if status == .Invalid {
+        return "invalid"
+    }
+    return "failed"
+}
+
+ReadStatus :: (wire: *Wire) -> HabitsStatus {
+    if !wire.valid {
+        return .Failed
+    }
+    node := JsonMember(*wire.document, wire.document.root, "status")
+    if JsonIs(*wire.document, node, "ok") {
+        return .Ok
+    }
+    if JsonIs(*wire.document, node, "missing") {
+        return .Missing
+    }
+    if JsonIs(*wire.document, node, "unavailable") {
+        return .Unavailable
+    }
+    if JsonIs(*wire.document, node, "conflict") {
+        return .Conflict
+    }
+    if JsonIs(*wire.document, node, "invalid") {
+        return .Invalid
+    }
+    return .Failed
+}
+
+ReadDocument :: (wire: *Wire, text: string) {
+    wire.valid = JsonRead(*wire.document, text) &&
+    JsonKindOf(*wire.document, wire.document.root) == .Object
+}
+
+ReadStrings :: (wire: *Wire, strings: *HabitsWireStorage) {
+    count := wire.document.nodes.count
+    wire.valid = VecResize(strings.strings, count)
+    if !wire.valid {
+        return
+    }
+    for index: 0..count - 1 {
+        node := cast(s32)index
+        if JsonKindOf(*wire.document, node) == .String &&
+        !JsonStringInto(*wire.document, node, *strings.strings[index].bytes) {
+            wire.valid = false
+            return
+        }
+    }
+    wire.strings = VecSlice(strings.strings, 0, count)
+}
+
+WriteDocument :: (wire: *Wire, root: s32, output: *Vec(u8)) -> bool {
+    VecClear(output.*)
+    if wire.valid && JsonWriteInto(output, *wire.document, root, JsonCompactStyle(false), 16) {
+        return true
+    }
+    VecClear(output.*)
+    return false
+}
+
+Encode :: (value: $T, output: *Vec(u8), visit: WireVisit,
+    reply: bool = false) -> bool {
+    storage: HabitsWireStorage
+    wire := Wire.{.storage = *storage, .writing = true, .valid = true}
+    root := JsonNewObject(*wire.document)
+    wire.valid = root >= 0
+    node := root
+    if reply {
+        label := StatusText(.Ok)
+        unused WireString(*wire, root, "status", label)
+        node = WireContainer(*wire, root, "data", .Object)
+    }
+    if wire.valid {
+        row := value
+        visit(*wire, node, cast(*void)*row)
+    }
+    return WriteDocument(*wire, root, output)
+}
+
+Decode :: (text: string, storage: *HabitsWireStorage, output: *$T,
+    visit: WireVisit, reply: bool = false) -> HabitsStatus {
+    output.* = .{}
+    HabitsResetWireStorage(storage)
+    wire := Wire.{.storage = storage}
+    ReadDocument(*wire, text)
+    node := wire.document.root
+    if reply {
+        status := ReadStatus(*wire)
+        if status != .Ok {
+            return status
+        }
+        node = WireContainer(*wire, node, "data", .Object)
+    }
+    if wire.valid {
+        ReadStrings(*wire, storage)
+    }
+    if wire.valid {
+        visit(*wire, node, cast(*void)output)
+    }
+    if wire.valid {
+        return .Ok
+    }
+    HabitsResetWireStorage(storage)
+    output.* = .{}
+    return ifx reply then HabitsStatus.Failed else HabitsStatus.Invalid
+}
+
+#scope_export
+
+HabitsEncodeStatus :: (status: HabitsStatus, output: *Vec(u8)) -> bool {
+    wire := Wire.{.writing = true, .valid = true}
+    root := JsonNewObject(*wire.document)
+    label := StatusText(status)
+    unused WireString(*wire, root, "status", label)
+    return WriteDocument(*wire, root, output)
+}
+
+HabitsDecodeStatus :: (text: string) -> HabitsStatus {
+    wire: Wire
+    ReadDocument(*wire, text)
+    return ReadStatus(*wire)
+}
+
+HabitsEncodeRecords :: (value: HabitsRecords, output: *Vec(u8)) -> bool {
+    return Encode(value, output, WireRecords)
+}
+
+HabitsDecodeRecords :: (text: string, storage: *HabitsWireStorage, output: *HabitsRecords) -> bool {
+    return Decode(text, storage, output, WireRecords) == .Ok
+}
+
+HabitsEncodeCommit :: (value: HabitsCommit, output: *Vec(u8)) -> bool {
+    return Encode(value, output, WireCommit)
+}
+
+HabitsDecodeCommit :: (text: string, storage: *HabitsWireStorage, output: *HabitsCommit) -> bool {
+    return Decode(text, storage, output, WireCommit) == .Ok
+}
+
+HabitsEncodeEntityEvents :: (value: HabitsEntityEvents, output: *Vec(u8)) -> bool {
+    return Encode(value, output, WireEntityEvents)
+}
+
+HabitsDecodeEntityEvents :: (text: string, storage: *HabitsWireStorage, output: *HabitsEntityEvents) -> bool {
+    return Decode(text, storage, output, WireEntityEvents) == .Ok
+}
+
+HabitsEncodeLinkEdit :: (value: HabitsLinkEdit, output: *Vec(u8)) -> bool {
+    return Encode(value, output, WireLinkEdit)
+}
+
+HabitsDecodeLinkEdit :: (text: string, storage: *HabitsWireStorage, output: *HabitsLinkEdit) -> bool {
+    return Decode(text, storage, output, WireLinkEdit) == .Ok
+}
+
+HabitsEncodeSyncRequest :: (value: HabitsSyncRequest, output: *Vec(u8)) -> bool {
+    return Encode(value, output, WireSyncRequest)
+}
+
+HabitsDecodeSyncRequest :: (text: string, storage: *HabitsWireStorage, output: *HabitsSyncRequest) -> bool {
+    return Decode(text, storage, output, WireSyncRequest) == .Ok
+}
+
+HabitsEncodeRecordsReply :: (status: HabitsStatus, value: HabitsRecords, output: *Vec(u8)) -> bool {
+    if status != .Ok {
+        return HabitsEncodeStatus(status, output)
+    }
+    return Encode(value, output, WireRecords, true)
+}
+
+HabitsDecodeRecordsReply :: (text: string, storage: *HabitsWireStorage, output: *HabitsRecords) -> HabitsStatus {
+    return Decode(text, storage, output, WireRecords, true)
+}
+
+HabitsEncodeAccountReply :: (status: HabitsStatus, value: HabitsAccount, output: *Vec(u8)) -> bool {
+    if status != .Ok {
+        return HabitsEncodeStatus(status, output)
+    }
+    return Encode(value, output, WireAccount, true)
+}
+
+HabitsDecodeAccountReply :: (text: string, storage: *HabitsWireStorage, output: *HabitsAccount) -> HabitsStatus {
+    return Decode(text, storage, output, WireAccount, true)
+}
+
+HabitsEncodeLinksReply :: (status: HabitsStatus, value: HabitsLinks, output: *Vec(u8)) -> bool {
+    if status != .Ok {
+        return HabitsEncodeStatus(status, output)
+    }
+    return Encode(value, output, WireLinks, true)
+}
+
+HabitsDecodeLinksReply :: (text: string, storage: *HabitsWireStorage, output: *HabitsLinks) -> HabitsStatus {
+    return Decode(text, storage, output, WireLinks, true)
+}
+
+HabitsEncodeSyncStateReply :: (status: HabitsStatus, value: HabitsSyncState, output: *Vec(u8)) -> bool {
+    if status != .Ok {
+        return HabitsEncodeStatus(status, output)
+    }
+    return Encode(value, output, WireSyncState, true)
+}
+
+HabitsDecodeSyncStateReply :: (text: string, storage: *HabitsWireStorage, output: *HabitsSyncState) -> HabitsStatus {
+    return Decode(text, storage, output, WireSyncState, true)
+}
+
+HabitsEncodeCommitReceiptReply :: (status: HabitsStatus, value: HabitsCommitReceipt, output: *Vec(u8)) -> bool {
+    if status != .Ok {
+        return HabitsEncodeStatus(status, output)
+    }
+    return Encode(value, output, WireCommitReceipt, true)
+}
+
+HabitsDecodeCommitReceiptReply :: (text: string, storage: *HabitsWireStorage, output: *HabitsCommitReceipt) -> HabitsStatus {
+    return Decode(text, storage, output, WireCommitReceipt, true)
+}
+
+HabitsEncodeLinkOpen :: (value: HabitsLinkOpen, output: *Vec(u8)) -> bool {
+    return Encode(value, output, WireLinkOpen)
+}
+
+HabitsDecodeLinkOpen :: (text: string, storage: *HabitsWireStorage, output: *HabitsLinkOpen) -> bool {
+    return Decode(text, storage, output, WireLinkOpen) == .Ok
+}

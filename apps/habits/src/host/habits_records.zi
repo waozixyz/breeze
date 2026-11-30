@@ -1,0 +1,297 @@
+// Habits' data boundary. Dates are local YYYYMMDD values. Timestamps are
+// Unix seconds. Zero deleted_at denotes a live record.
+
+// Missing indicates absent data. Unavailable indicates an ungranted or
+// absent capability. Failed covers a provider failure or an unusable reply.
+HabitsStatus :: enum s32 {
+    Failed :: 0
+    Ok
+    Missing
+    Unavailable
+    Conflict
+    Invalid
+}
+
+HabitsGoalRecord :: struct {
+    kind: s32
+    low: s32
+    high: s32
+}
+
+HabitsScheduleRecord :: struct {
+    from: s32
+    repeat: s32
+    every: s32
+    start: s32
+    weekdays: s32
+    month_days: s32
+    last_day: s32
+    week_of_month: s32
+    formula: string
+}
+
+HabitsQuestionRecord :: struct {
+    id: s64
+    answer_type: s32
+    text: string
+    goal: HabitsGoalRecord
+}
+
+HabitsAnswerRecord :: struct {
+    id: s64
+    answer_type: s32
+    question: string
+    value: string
+}
+
+HabitsHabitRecord :: struct {
+    id: string
+    name: string
+    description: string
+    color_r: s32
+    color_g: s32
+    color_b: s32
+    sort_order: s32
+    sync_mode: s32
+    sync_activity: s32
+    counter_enabled: bool
+    counter_target: s32
+    weekdays: s32
+    reminder_hour: s32
+    deactivated: bool
+    icon: s32
+    difficulty: s32
+    custom_coins: bool
+    coin_halves: s32
+    coins_from: s32
+    schedules: []HabitsScheduleRecord
+    questions: []HabitsQuestionRecord
+    span: bool
+    span_goal: HabitsGoalRecord
+    updated_at: s64
+    deleted_at: s64
+}
+
+HabitsDayRecord :: struct {
+    habit_id: string
+    local_date: s32
+    // Keep these three values independent. Existing stores may have
+    // materialized linked activity in count and completed as well.
+    completed: bool
+    count: s32
+    session_count: s32
+    updated_at: s64
+}
+
+HabitsEntryRecord :: struct {
+    id: string
+    habit_id: string
+    local_date: s32
+    started_at: s64
+    // A running timed entry has ended_at equal to zero.
+    ended_at: s64
+    answers: []HabitsAnswerRecord
+    updated_at: s64
+    deleted_at: s64
+}
+
+HabitsChangeRecord :: struct {
+    id: string
+    habit_id: string
+    changed_at: s64
+    kind: s32
+    question: s64
+    question_text: string
+    old_value: string
+    new_value: string
+    updated_at: s64
+    deleted_at: s64
+}
+
+HabitsRewardRecord :: struct {
+    id: string
+    name: string
+    price: s32
+    icon: s32
+    updated_at: s64
+    deleted_at: s64
+}
+
+HABITS_WALLET_SPENT :: 1
+HABITS_WALLET_KEPT :: 2
+HABITS_WALLET_DAILY :: 3
+
+HabitsWalletRecord :: struct {
+    id: string
+    kind: s32
+    reward_id: string
+    name: string
+    // Wallet records keep whole coins. Habits derives earned half coins
+    // from dated days and the history of coin rates.
+    coins: s64
+    at: s64
+    local_date: s32
+    updated_at: s64
+    deleted_at: s64
+}
+
+HabitsSettingRecord :: struct {
+    key: string
+    value: string
+    updated_at: s64
+}
+
+// One coherent snapshot. Empty collections are valid data, including when
+// initialized is false. The provider owns the views until its next operation
+// on that output storage. Copy any records that must live longer.
+HabitsRecords :: struct {
+    // Opaque nonempty token scoped to the account or local store.
+    revision: string
+    initialized: bool
+    habits: []HabitsHabitRecord
+    days: []HabitsDayRecord
+    entries: []HabitsEntryRecord
+    changes: []HabitsChangeRecord
+    rewards: []HabitsRewardRecord
+    wallet: []HabitsWalletRecord
+    settings: []HabitsSettingRecord
+}
+
+HabitsCommit :: struct {
+    base: string
+    // Reuse this ID only when retrying the identical write in the same store.
+    id: string
+    // Full rows to upsert. Omitted rows are untouched. Use tombstones for
+    // supported deletions and an explicit zero day when clearing completion.
+    // The base supplies the revision. initialized=true marks initialization;
+    // false leaves it as it was. The provider owns storage revision metadata.
+    records: HabitsRecords
+}
+
+HabitsRecordsRead :: #type (context: *void, output: *HabitsRecords) -> HabitsStatus;
+HabitsRecordsCommit :: #type (context: *void, change: HabitsCommit,
+    output: *string) -> HabitsStatus;
+
+// The provider compares base and commits all rows and their sync outbox
+// entries in one transaction. Duplicate IDs with the same request return
+// the original success, even after the revision advances. A stale base is
+// Conflict. An error leaves all rows and outbox entries untouched.
+HabitsRecordStore :: struct {
+    context: *void
+    read: HabitsRecordsRead
+    commit: HabitsRecordsCommit
+}
+
+// The public identity of the signed-in account. Missing means signed out.
+HabitsAccount :: struct {
+    id: string
+    name: string
+}
+
+HABITS_ENTITY_COINS :: 1
+HABITS_ENTITY_REWARD :: 2
+
+HabitsEntityEvent :: struct {
+    // Stable ID for a recorded coin or reward event. The receiver
+    // deduplicates before acknowledging it.
+    id: string
+    kind: s32
+    habit_id: string
+    reward_id: string
+    halves: s64
+    local_date: s32
+    at: s64
+}
+
+HABITS_LINK_PRACTICE :: 1
+HABITS_LINK_DIARY :: 2
+
+HabitsLinkTarget :: struct {
+    source: s32
+    id: string
+    activity: s32
+    mask: s32
+    name: string
+    name_key: string
+    icon: s32
+}
+
+HabitsLinkDetails :: struct {
+    version: s32
+    duration_seconds: s32
+    repetitions: s32
+    start_seconds: s32
+    end_seconds: s32
+    cycles: s32
+    item: string
+    title: string
+}
+
+// A finished occurrence from Practice or Diary. A Practice ID addresses
+// the session for round edits. A Diary day can have no session details.
+HabitsLinkDay :: struct {
+    source: s32
+    id: string
+    activity: s32
+    local_date: s32
+    started_at: s64
+    updated_at: s64
+    rounds: []s32
+    details: HabitsLinkDetails
+}
+
+HabitsLinks :: struct {
+    revision: string
+    targets: []HabitsLinkTarget
+    days: []HabitsLinkDay
+}
+
+HabitsLinkEdit :: struct {
+    base: string
+    id: string
+    session_id: string
+    // Replace the rounds in this Practice session, or delete the session.
+    rounds: []s32
+    deleted: bool
+}
+
+HabitsLinkOpen :: struct {
+    source: s32
+    id: string
+    local_date: s32
+}
+
+HabitsLinksOpen :: #type (context: *void, link: HabitsLinkOpen) -> HabitsStatus;
+HabitsLinksRead :: #type (context: *void, output: *HabitsLinks) -> HabitsStatus;
+HabitsLinksEdit :: #type (context: *void, change: HabitsLinkEdit,
+    output: *string) -> HabitsStatus;
+
+HabitsLinkStore :: struct {
+    context: *void
+    read: HabitsLinksRead
+    edit: HabitsLinksEdit
+    open: HabitsLinksOpen
+}
+
+HABITS_SYNC_STATUS :: 0
+HABITS_SYNC_REQUEST :: 1
+
+HabitsSyncState :: struct {
+    // True when work is queued or in flight, including a just-accepted request.
+    pending: bool
+    // Current records revision; refresh records when it changes.
+    revision: string
+}
+
+HabitsAccountRead :: #type (context: *void, output: *HabitsAccount) -> HabitsStatus;
+HabitsEntityPublish :: #type (context: *void, events: []HabitsEntityEvent) -> HabitsStatus;
+HabitsSync :: #type (context: *void, operation: s32, output: *HabitsSyncState) -> HabitsStatus;
+
+HabitsHost :: struct {
+    records: HabitsRecordStore
+    links: HabitsLinkStore
+    context: *void
+    account: HabitsAccountRead
+    entity: HabitsEntityPublish
+    sync: HabitsSync
+}
