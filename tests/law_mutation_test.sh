@@ -5,6 +5,7 @@ set -eu
 
 ziran=${1:?pass the ziran command}
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+package_paths=$(sh "$root/scripts/package-paths.sh" "$root/build/packages")
 work=$(mktemp -d)
 cleanup() {
     result=$?
@@ -42,9 +43,12 @@ fresh() {
 
 # Guide laws read Kryon's geometry and styles.
 check_guide() {
+    # The copied fixtures retain named imports from the selected package graph.
+    # shellcheck disable=SC2086
     "$ziran" check --root "$work/src" \
         --module-path "$root/build/packages/kryon/src/ui" \
         --module-path "$root/build/packages/ziran/std" \
+        $package_paths \
         "$work/src/guide_laws.zi" > "$work/out.json" 2> "$work/out.err"
 }
 
@@ -71,7 +75,8 @@ mutate_guide() {
 }
 
 check() {
-    "$ziran" check --root "$work/src" "$work/src/$1" > "$work/out.json" \
+    # shellcheck disable=SC2086
+    "$ziran" check --root "$work/src" $package_paths "$work/src/$1" > "$work/out.json" \
         2> "$work/out.err"
 }
 

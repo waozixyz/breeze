@@ -31,7 +31,7 @@ version-test:
 
 .PHONY: proof-test
 # Deliberately broken implementations must be rejected by the laws.
-proof-test: $(ZI2C_BIN)
+proof-test: $(PACKAGES_MK) $(ZI2C_BIN) scripts/package-paths.sh
 	sh tests/law_mutation_test.sh $(ZIRAN_BIN)
 
 secret-check:
