@@ -48,6 +48,18 @@ LauncherShortcutSupported :: () -> bool {
     return true
 }
 
+#if !#defined(_WIN32) && !#defined(ANDROID_BUILD) && !#defined(PLATFORM_WEB) {
+    RunningExecutable :: (output: []u8) -> string {
+        if output.count < 2 { return "" }
+        path: [16]u8
+        unused CopyCString("/proc/self/exe", path[:])
+        length := ExecutableLink(*path[0], *output[0], cast(usize)(output.count - 1))
+        if length <= 0 || cast(s64)length >= output.count - 1 { return "" }
+        output[length] = 0
+        return TextUntilNul(output)
+    }
+}
+
 LauncherExecutable :: (output: []u8) -> string {
     #if #defined(_WIN32) {
         return WindowsLauncherExecutable(output)
@@ -58,13 +70,7 @@ LauncherExecutable :: (output: []u8) -> string {
             if CopyCString(appimage, output) { return TextUntilNul(output) }
             return ""
         }
-        path: [32]u8
-        unused CopyCString("/proc/self/exe", path[:])
-        length := ExecutableLink(*path[0], *output[0], cast(usize)(output.count - 1))
-        if length > 0 && cast(s64)length < output.count - 1 {
-            output[length] = 0
-            return TextUntilNul(output)
-        }
+        return RunningExecutable(output)
     }
     return ""
 }

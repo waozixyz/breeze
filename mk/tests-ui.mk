@@ -114,7 +114,7 @@ native-image-decode-test: $(TARGET)
 		$(ZIRAN_BUILD_DIR)/libziran.a $(KRYON_NATIVE_BACKEND_LIBS) \
 		$(LIBOQS_A) $(KRYON_NATIVE_BACKEND_LDLIBS) $(RUNTIME_ASSET_LDLIBS) \
 		$(NATIVE_SYSTEM_LDLIBS) $(LDFLAGS)
-	build/native-image-decode-test/test assets/app/icon.webp assets/app/back-home.avif assets/apps/icons/*.png \
+	build/native-image-decode-test/test assets/app/icon.webp tests/fixtures/package-image.avif assets/apps/icons/*.png \
 		build/package-assets/practices/assets/practices/*/banner-*.webp
 
 ## End-to-end desktop window-mode tests on a private Xvfb display: window

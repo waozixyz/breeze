@@ -8,27 +8,25 @@
     #import "c_string"
     #import "byte_text_linux"
     #import, file "asset_files.zi";
+    #import, file "launcher_shortcut.zi";
     #import, file "main_platform.zi";
-    Avif :: #import "avif_decode";
     Cairo :: #import "Cairo";
-    Program :: #import "program_title";
-    Libraries :: #import "image_libraries_linux";
     dl :: #system_library "dl";
+    OpenPackagedLibrary :: (path: *u8, flags: s32) -> *void #foreign dl "dlopen";
     ClosePackagedLibrary :: (library: *void) -> s32 #foreign dl "dlclose";
+    RTLD_NOW :: 2;
+    PACKAGED_AVIF_FIXTURE :: "tests/fixtures/package-image.avif";
 
     CheckPackagedAvif :: () -> s32 {
-        executable: [4096]u8
-        program := Program.ProgramPath(executable[:])
-        directory_end := Program.ProgramNameStart(program)
         library_path: [4096]u8
-        end := Program.ProgramAppend(library_path[:], 0, program[:directory_end])
-        end = Program.ProgramAppend(library_path[:], end, Libraries.AVIF_PARENT_LIBRARY)
-        if directory_end == 0 || end < 0 {
+        executable := RunningExecutable(library_path[:])
+        directory_end := executable.count
+        while directory_end > 0 && executable[directory_end - 1] != 47 { directory_end -= 1 }
+        if directory_end == 0 || !CopyCString("../lib/libkryonavif.so", library_path[directory_end:]) {
             print("Packaged AVIF check could not resolve the executable's library directory\n")
             return 1
         }
-        library_path[end] = 0
-        library := Libraries.OpenLibrary(*library_path[0])
+        library := OpenPackagedLibrary(*library_path[0], RTLD_NOW)
         if library == null {
             print("Packaged AVIF check could not load %\n", TextFromCString(*library_path[0]))
             return 1
@@ -41,16 +39,18 @@
             print("Packaged AVIF check could not select libkryonavif.so\n")
             return 1
         }
-        width, height, channels: s32
+        width: s32
+        height: s32
+        channels: s32
         upright: bool
-        data := ReadEmbeddedAsset("assets/app/back-home.avif")
-        if !Avif.AvifSignature(data) {
-            print("Packaged AVIF check could not read embedded assets/app/back-home.avif\n")
+        data := ReadEmbeddedAsset(PACKAGED_AVIF_FIXTURE)
+        if data.count < 12 || data[4:12] != "ftypavif" {
+            print("Packaged AVIF check could not read embedded %\n", PACKAGED_AVIF_FIXTURE)
             return 1
         }
         pixels := Cairo.ImagePreviewDecode(data, "avif", *width, *height, *channels, *upright)
         if pixels == null {
-            print("Packaged AVIF check could not decode assets/app/back-home.avif\n")
+            print("Packaged AVIF check could not decode %\n", PACKAGED_AVIF_FIXTURE)
             return 1
         }
         defer { Cairo.ImagePreviewRelease(pixels) }
@@ -58,7 +58,7 @@
             print("Packaged AVIF check expected 128x128 RGBA, got %x% with % channels\n", width, height, channels)
             return 1
         }
-        print("Decoded packaged assets/app/back-home.avif (128x128 RGBA) with %\n", TextFromCString(*library_path[0]))
+        print("Decoded packaged % (128x128 RGBA) with %\n", PACKAGED_AVIF_FIXTURE, TextFromCString(*library_path[0]))
         return 0
     }
 }
