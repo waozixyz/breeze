@@ -1,5 +1,8 @@
 {
-    "ziran.runTasks": {
-        "apps/habits/**": "Habits: Build and Run"
-    }
+    "ziran.previewTargets": [
+        "c",
+        "go",
+        "wasm",
+        "native"
+    ]
 }
