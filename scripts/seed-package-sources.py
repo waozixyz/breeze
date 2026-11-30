@@ -18,12 +18,13 @@ used.
 """
 
 from pathlib import Path
-import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+
+from locked_source_id import source_id
 
 root = Path(__file__).resolve().parent.parent
 
@@ -37,11 +38,6 @@ def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
 def cache_dir() -> Path:
     base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
     return Path(base) / "ziran" / "sources"
-
-
-def source_id(url: str, commit: str) -> str:
-    # Matches PkgSourceId in Ziran's package tool.
-    return "p" + hashlib.sha256(f"{url}\n{commit}".encode()).hexdigest()[:16]
 
 
 def key(name: str) -> str:

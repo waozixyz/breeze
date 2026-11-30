@@ -374,7 +374,8 @@ podman-check:
 
 SDK_PACKAGE_SOURCES ?=
 SDK_PACKAGE_SOURCE_MOUNT = $(if $(SDK_PACKAGE_SOURCES),-v "$(abspath $(SDK_PACKAGE_SOURCES)):/run/inbe-source-cache:ro" -e INBE_REQUIRE_SOURCE_CACHE=1)
-SDK_BUILD_INPUTS := packaging/linux/build-sdk-app.sh packaging/linux/prepare-sdk-packages.py scripts/install-build-node.sh
+SDK_BUILD_INPUTS := packaging/linux/build-sdk-app.sh packaging/linux/prepare-sdk-packages.py \
+	scripts/install-build-node.sh scripts/locked_source_id.py
 
 $(SNAP_TARGET): Makefile mk/packaging.mk packaging/snap/snap/snapcraft.yaml $(SDK_BUILD_INPUTS) | $(SNAP_BUILD_DIR) $(SNAP_DIST_DIR) podman-check
 	rm -f $(SNAP_DIST_DIR)/*.snap

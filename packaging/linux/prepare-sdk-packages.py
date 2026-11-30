@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Construct SDK checkouts from the read-only, locked Git source cache."""
 
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,14 +9,17 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from locked_source_id import source_id
+
 
 def checkout(entry, source_cache, sdk_cache):
     url = entry["url"]
     commit = entry["commit"]
-    source_id = "p" + hashlib.sha256(f"{url}\n{commit}".encode()).hexdigest()[:16]
-    metadata = source_cache / source_id / ".git"
+    cache_id = source_id(url, commit)
+    metadata = source_cache / cache_id / ".git"
     objects = metadata / "objects"
-    target = sdk_cache / source_id
+    target = sdk_cache / cache_id
     if not objects.is_dir():
         raise SystemExit(f"SDK source cache is missing {url} at {commit}")
     if target.is_dir():
@@ -32,7 +34,7 @@ def checkout(entry, source_cache, sdk_cache):
     # Only borrow immutable objects. Git settings, the index, the worktree and
     # all build outputs belong to the SDK. Keep the checkout in this build's
     # cache, where the read-only object mount stays available.
-    with tempfile.TemporaryDirectory(prefix=f"{source_id}-", dir=sdk_cache) as scratch:
+    with tempfile.TemporaryDirectory(prefix=f"{cache_id}-", dir=sdk_cache) as scratch:
         staging = Path(scratch) / "checkout"
         subprocess.run(["git", "init", "--quiet", staging], check=True)
         git = ["git", "-C", staging]
