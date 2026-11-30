@@ -320,7 +320,9 @@ candidate_git=
 if [ -n "${RELEASE_READY_CANDIDATE:-}" ]; then
     candidate_volume=$RELEASE_READY_CANDIDATE:/run/breeze-candidate:ro
     # Podman mounts this private tmpfs as root in the container namespace.
-    candidate_git=/src/.git:mode=1777
+    # notmpcopyup keeps it empty: by default Podman copies the checkout's
+    # own .git into it, and the candidate needs a fresh Git directory.
+    candidate_git=/src/.git:mode=1777,notmpcopyup
 fi
 # shellcheck disable=SC2086
 run_release_container \
