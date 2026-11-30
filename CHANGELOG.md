@@ -2,10 +2,9 @@
 
 ## [Unreleased]
 
-- Build on Ziran 52aa4063 and Kryon 5a08a314 with ZX revision 30, so published practice packs match local builds again.
-- Habits: wider All Habits statistics with toggleable chart lines, coins for every count, and right-click to subtract one.
-- See idle time fill toward your next rest reset; the break reminder opens in a compact window, and every app has its own icon.
-- Smoother circles and steadier package loading, sync, Android timers and builds.
+- Practices owns its pages and rules, with stable prepared downloads and narration.
+- Habits runs on its own or in Breeze, with chart toggles, coins for every count and right-click to subtract one.
+- Core: steadier builds, animation, loading, sync and timers, plus idle-time progress, compact rest reminders and separate app icons.
 
 ## [2.1.64] - 2026-11-28
 
