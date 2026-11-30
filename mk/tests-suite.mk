@@ -176,6 +176,7 @@ test: android-push-delivery-test
 test: telegram-svg-test
 
 test: crash-report-test android-crash-reporter-test
+test: module-codec-check
 
 # Backend conformance for the experimental Go target.
 GO_CONFORMANCE_TESTS := app-zoom-test bottom-nav-policy-test break-rules-test \

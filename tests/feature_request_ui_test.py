@@ -1,4 +1,4 @@
-"""Exercise all three host-bridge paths on a private, non-OpenGL SDL window."""
+"""Exercise all three host-bridge paths without a current GL context on private Xvfb."""
 import os
 from pathlib import Path
 import subprocess
@@ -18,7 +18,8 @@ with subprocess.Popen([str(binary)]) as process:
         deadline = time.monotonic() + 15
         window = ''
         while time.monotonic() < deadline:
-            assert process.poll() is None, 'Bridge fixture exited before publishing state'
+            assert process.poll() is None, (
+                f'Bridge fixture exited with code {process.returncode} before publishing state')
             found = subprocess.run(['xdotool', 'search', '--onlyvisible', '--pid', str(process.pid)],
                                    capture_output=True, text=True, timeout=5)
             if found.returncode == 0:
@@ -27,18 +28,19 @@ with subprocess.Popen([str(binary)]) as process:
                     break
             time.sleep(.05)
         else:
-            raise AssertionError('Cairo host did not publish its ready state')
+            raise AssertionError('SDL host did not publish its ready state')
         command('xprop', '-id', window, '-f', '_HARMONY_APP_ACTION', '8s',
                 '-set', '_HARMONY_APP_ACTION', 'bridge-ping')
         command('xprop', '-id', window, '-f', '_HARMONY_APP_FEATURE', '32c',
                 '-set', '_HARMONY_APP_FEATURE', '16')
         while time.monotonic() < deadline:
-            assert process.poll() is None, 'Bridge fixture exited before consuming requests'
+            assert process.poll() is None, (
+                f'Bridge fixture exited with code {process.returncode} before consuming requests')
             if 'bridge-done' in command('xprop', '-id', window, '_HARMONY_APP_STATE'):
                 break
             time.sleep(.02)
         else:
-            raise AssertionError('Cairo host did not consume its action and feature requests')
+            raise AssertionError('SDL host did not consume its action and feature requests')
         command('xprop', '-id', window, '-f', '_HARMONY_APP_ACTION', '8s',
                 '-set', '_HARMONY_APP_ACTION', 'bridge-close')
         assert process.wait(timeout=5) == 0
@@ -50,4 +52,4 @@ with subprocess.Popen([str(binary)]) as process:
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait(timeout=5)
-print('Cairo desktop bridge: state, action and feature request passed')
+print('SDL desktop bridge without a current GL context: state, action and feature request passed')

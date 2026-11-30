@@ -32,17 +32,17 @@ desktop-frame-pacing-policy-test:
 	@bash tests/desktop_frame_pacing_policy_test.sh
 
 .PHONY: route-host-test
-route-host-test: $(ZI2C_BIN)
+route-host-test: $(ZI2C_BIN) scripts/package-paths.sh
 	@mkdir -p $(BUILD_DIR)/route-host-test/generated
 	@$(ZI2C_BIN) --no-main --root src \
 		--module-path $(KRYON_DIR)/src/ui \
-		--module-path $(ZIRAN_DIR)/std \
+		--module-path $(ZIRAN_DIR)/std $$(sh scripts/package-paths.sh) \
 		-o $(BUILD_DIR)/route-host-test/generated src/app/route_catalog.zi
 	@$(ZI2C_BIN) --no-main --root src \
-		--module-path $(ZIRAN_DIR)/std \
+		--module-path $(ZIRAN_DIR)/std $$(sh scripts/package-paths.sh) \
 		-o $(BUILD_DIR)/route-host-test/generated src/app/route_log.zi
 	@$(ZI2C_BIN) --no-main --root src --define PLATFORM_WEB \
-		--module-path $(ZIRAN_DIR)/std \
+		--module-path $(ZIRAN_DIR)/std $$(sh scripts/package-paths.sh) \
 		-o $(BUILD_DIR)/route-host-test/generated src/app/route_host.zi
 	@$(CC) -std=c11 -ffunction-sections -fdata-sections \
 		-Wl,--gc-sections -I$(ZIRAN_DIR)/include \

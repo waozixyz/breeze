@@ -919,6 +919,12 @@ jobs:
         timeout-minutes: 20
         run: python3 .github/scripts/install-android-sdk.py
 
+      - name: Install the exact F-Droid assembler
+        run: |
+          python3 .github/scripts/install-android-nasm.py \
+            --prefix "$RUNNER_TEMP/android-nasm-2.16.03"
+          echo "$RUNNER_TEMP/android-nasm-2.16.03/usr/bin" >> "$GITHUB_PATH"
+
       - name: Cache Android apt packages
         uses: actions/cache@v4
         with:
@@ -948,9 +954,9 @@ jobs:
           path: |
             droid/app/.cxx
             droid/app/build/intermediates/cxx
-          key: android-native-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('droid/app/src/main/cpp/CMakeLists.txt', 'droid/app/build.gradle', 'droid/build.gradle', 'src/**/*.zi', 'src/**/*.c', 'src/**/*.h', 'ziran.lock') }}
+          key: android-native-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-android-nasm.py') }}-${{ hashFiles('droid/app/src/main/cpp/CMakeLists.txt', 'droid/app/build.gradle', 'droid/build.gradle', 'src/**/*.zi', 'src/**/*.c', 'src/**/*.h', 'ziran.lock') }}
           restore-keys: |
-            android-native-v2-${{ runner.os }}-${{ runner.arch }}-
+            android-native-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-android-nasm.py') }}-
 
       - name: Prepare Android signing key
         env:

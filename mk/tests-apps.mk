@@ -4,6 +4,10 @@
 app-codec-check:
 	python3 scripts/generate-app-codec.py --check
 
+.PHONY: module-codec-check
+module-codec-check:
+	python3 scripts/generate-module-codecs.py --check
+
 .PHONY: apps-controller-zi-test
 apps-controller-zi-test: $(ZIRAN_BIN) $(ZIRAN_BUILD_DIR)/libziran.a $(APPS_BUNDLE)
 	sh tests/apps_controller_zi_test.sh $(abspath $(ZIRAN_BIN)) $(abspath $(ZIRAN_BUILD_DIR)/libziran.a) $(abspath $(APPS_BUNDLE))

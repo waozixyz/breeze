@@ -18,6 +18,6 @@ mkdir -p "$output"
 env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
     -u SESSION_MANAGER -u GDK_DISPLAY -u KRYON_TEST_DRIVER \
     HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 \
-    SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software \
+    SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=opengl LIBGL_ALWAYS_SOFTWARE=1 \
     xvfb-run -a -n 300 -s '-noreset -screen 0 800x600x24 -nolisten tcp' \
     python3 "$root/tests/feature_request_ui_test.py" "$output/test"

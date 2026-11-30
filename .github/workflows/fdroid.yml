@@ -26,7 +26,7 @@ jobs:
   build:
     name: F-Droid security and clean build
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     container:
       # Official F-Droid buildserver, pinned for repeatable verification.
       image: registry.gitlab.com/fdroid/fdroidserver@sha256:1ea8bef1820bff06c2974e31b4fc4c79c364cd24231b86e71fa4b926797e0dac
@@ -61,6 +61,9 @@ jobs:
         run: |
           python3 build/xyz.waozi.inbe/.github/scripts/install-android-sdk.py \
             --sdk-root /opt/android-sdk --sdkmanager "$(command -v sdkmanager)"
+
+      - name: Verify the official F-Droid assembler
+        run: python3 build/xyz.waozi.inbe/.github/scripts/install-android-nasm.py --check
 
       - name: Build and scan with F-Droid without cached package sources
         run: python3 build/xyz.waozi.inbe/scripts/check-fdroid.py

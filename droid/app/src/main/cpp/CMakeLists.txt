@@ -36,6 +36,20 @@ set(SQLITE_AMALGAMATION_C "${SQLITE_BUILD_DIR}/sqlite3.c")
 set(SQLITE_AMALGAMATION_H "${SQLITE_BUILD_DIR}/sqlite3.h")
 include("${KRYON_DIR}/cmake/KryonAndroid.cmake")
 kryon_android_reproducible_paths("${REPO_ROOT}")
+# dav1d is built by Meson, which receives CMAKE_C_FLAGS rather than this
+# directory's compile options. Preserve debug information and build IDs while
+# mapping both its physical package path and Meson's relative source paths.
+file(REAL_PATH "${DAV1D_DIR}" APP_DAV1D_REAL_DIR)
+file(RELATIVE_PATH APP_DAV1D_RELATIVE_DIR "${CMAKE_BINARY_DIR}/dav1d" "${APP_DAV1D_REAL_DIR}")
+foreach(APP_DAV1D_REPRODUCIBLE_FLAG
+        "-fdebug-compilation-dir=."
+        "-ffile-prefix-map=${REPO_ROOT}=."
+        "-ffile-prefix-map=${ANDROID_NDK}=./ndk"
+        "-ffile-prefix-map=${CMAKE_BINARY_DIR}=./build/android"
+        "-ffile-prefix-map=${APP_DAV1D_REAL_DIR}=./build/packages/dav1d"
+        "-ffile-prefix-map=${APP_DAV1D_RELATIVE_DIR}=./build/packages/dav1d")
+    string(APPEND CMAKE_C_FLAGS " \"${APP_DAV1D_REPRODUCIBLE_FLAG}\"")
+endforeach()
 # Size-optimize static dependencies in release builds. Kryon compiles its
 # host for speed, after this option, because it draws every frame.
 add_compile_options("$<$<NOT:$<CONFIG:Debug>>:-Oz>")

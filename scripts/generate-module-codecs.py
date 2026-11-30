@@ -1,31 +1,77 @@
 #!/usr/bin/env python3
-"""Emit typed Ziran value codecs for the app protocol, with schema-sized storage."""
+"""Emit typed Ziran value codecs, or check them against the locked schemas."""
 
+import argparse
+import json
 from pathlib import Path
 import re
+import subprocess
 
 root = Path(__file__).resolve().parent.parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check", action="store_true", help="verify the generated file without rewriting it")
+args = parser.parse_args()
+
+exercise_path = "app/src/native/exercise_types.zi"
+package_schemas = {
+    "practices": [
+        "app/src/native/types.zi",
+        "app/src/host/practice_types.zi",
+        "app/src/native/practice_state.zi",
+        "app/src/native/meditation/meditation_session_state.zi",
+        "app/src/native/patterns/patterns_types.zi",
+        "app/src/native/sun_salutation/sun_salutation_rules.zi",
+    ],
+    "kryon": ["src/ui/drawing_props.zi"],
+}
+
+
+def read_locked_schemas():
+    lock = json.loads((root / "ziran.lock").read_text())
+    packages = {package["id"]: package for package in lock["packages"]}
+    texts = {}
+    for name, schemas in package_schemas.items():
+        commit = packages[lock["root"]["dependencies"][name]]["commit"]
+        checkout = root / "build/packages" / name
+        if not (checkout / ".git").exists():
+            raise FileNotFoundError(f"Missing Git checkout for {name} at {checkout}")
+        paths = [*schemas, exercise_path] if name == "practices" else schemas
+        for path in paths:
+            texts[checkout / path] = subprocess.check_output(
+                ["git", "--no-replace-objects", "-C", checkout, "cat-file", "blob", f"{commit}:{path}"],
+                encoding="utf-8",
+            )
+    return texts
+
+
+try:
+    locked_schemas = read_locked_schemas() if args.check else {}
+except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as error:
+    parser.exit(1, f"Could not read the locked module codec schemas: {error}\n"
+                   "Run sh scripts/packages.sh --locked to prepare the package links.\n")
+
+
+def read_schema(file):
+    if file in locked_schemas:
+        return locked_schemas[file]
+    return file.read_text()
+
+
 schema = {}
 record_names = {}
 for file in [
     *sorted((root / "src/apps").glob("*_types.zi")),
     root / "apps/diary/src/native/diary_types.zi",
-    root / "build/packages/practices/app/src/native/types.zi",
-    root / "build/packages/practices/app/src/host/practice_types.zi",
-    root / "build/packages/practices/app/src/native/practice_state.zi",
-    root / "build/packages/practices/app/src/native/meditation/meditation_session_state.zi",
-    root / "build/packages/practices/app/src/native/patterns/patterns_types.zi",
-    root / "build/packages/practices/app/src/native/sun_salutation/sun_salutation_rules.zi",
-    root / "build/packages/kryon/src/ui/drawing_props.zi",
+    *(root / "build/packages" / name / path for name, paths in package_schemas.items() for path in paths),
 ]:
     for name, body in re.findall(
-        r"(\w+)\s*::\s*struct\s*\{([^{}]*)\}", file.read_text()
+        r"(\w+)\s*::\s*struct\s*\{([^{}]*)\}", read_schema(file)
     ):
         fields = re.findall(r"^\s*(\w+)\s*:\s*([^\n;]+)", body, re.M)
         schema[name] = [(n, re.sub(r"\s+", "", t.split("//")[0])) for n, t in fields]
         record_names[name] = f"{file.stem}.{name}"
-exercise_types = root / "build/packages/practices/app/src/native/exercise_types.zi"
-exercise_count = re.search(r"^EXERCISE_COUNT\s*::\s*(\d+)\s*$", exercise_types.read_text(), re.M)
+exercise_types = root / "build/packages/practices" / exercise_path
+exercise_count = re.search(r"^EXERCISE_COUNT\s*::\s*(\d+)\s*$", read_schema(exercise_types), re.M)
 assert exercise_count, "Practices must declare its exercise count"
 constants = {"CountSize": 4, "MaxRounds": 12, "EXERCISE_COUNT": int(exercise_count[1])}
 roots = [
@@ -288,4 +334,10 @@ for t in needed:
     lines += ["    return true", "}", ""]
 source = "\n".join(lines)
 source = re.sub(r'("[^"\n]+"|data\.\w+|type_name)\.data', r"HostTextData(\1)", source)
-(root / "src/apps/value_codec.zi").write_text(source)
+output = root / "src/apps/value_codec.zi"
+if args.check:
+    if not output.is_file() or output.read_bytes() != source.encode("utf-8"):
+        parser.exit(1, "src/apps/value_codec.zi is stale. Fetch the locked packages and run "
+                       "python3 scripts/generate-module-codecs.py.\n")
+else:
+    output.write_text(source)

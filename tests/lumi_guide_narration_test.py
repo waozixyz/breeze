@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Lumi says every guide line in every language, as the line reads now.
 
-Every key the guides name with GuideOverlayStepFor is a narrated line in
-design/lumi-guide/narration.json and the other way round, and each line has
-a clip generated from its current text in every locale. After changing a
+Every key the guide overlays and the locked Habits guide name is a narrated
+line in design/lumi-guide/narration.json and the other way round, and each line
+has a clip generated from its current text in every locale. After changing a
 guide line, run scripts/generate-lumi-guide-narration.py to speak it again.
 The app reads each Ogg Opus or Vorbis clip's length from its headers to pace the typing;
 tests/ogg_length_behavior.zi checks that reader with the given ziran.
@@ -21,14 +21,27 @@ ziran = sys.argv[1] if len(sys.argv) > 1 else str(root / "build/packages/ziran/b
 config = json.loads((root / "design/lumi-guide/narration.json").read_text(encoding="utf-8"))
 narrated = set(config["keys"])
 named = set()
+guide_key = re.compile(r'"([a-z0-9]+(?:_[a-z0-9]+)*_guide_[a-z0-9_]+)"')
 for source in [*(root / "src").rglob("*"), *(root / "apps").rglob("*")]:
     if source.suffix not in {".zi", ".ts", ".tsx"}:
         continue
     text = source.read_text(encoding="utf-8")
     if "GuideOverlayStepFor(" not in text:
         continue
-    named |= set(re.findall(r'"([a-z0-9]+(?:_[a-z0-9]+)*_guide_[a-z0-9_]+)"', text))
+    named.update(guide_key.findall(text))
 failures = []
+lock = json.loads((root / "ziran.lock").read_text(encoding="utf-8"))
+if "habits" in lock["root"]["dependencies"]:
+    habits_guide = root / "build/packages/habits/src/model/guide_frames.zi"
+    if habits_guide.is_file():
+        text = habits_guide.read_text(encoding="utf-8")
+        keys = re.search(r"\bkeys\s*:=\s*string\.\[([^\]]*)\]", text)
+        if keys:
+            named.update(guide_key.findall(keys[1]))
+        else:
+            failures.append("could not read the locked Habits guide's line keys")
+    else:
+        failures.append(f"missing locked Habits guide source at {habits_guide.relative_to(root)}")
 for key in sorted(named - narrated):
     failures.append(f"guide line {key} has no voice; add it to design/lumi-guide/narration.json")
 for key in sorted(narrated - named):

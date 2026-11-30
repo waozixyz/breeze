@@ -3,7 +3,7 @@
 FEATURE_X11 :: #defined(NATIVE_WINDOW_HAVE_SDL) && !#defined(_WIN32) && !#defined(PLATFORM_WEB) && !#defined(ANDROID_BUILD)
 #if FEATURE_X11 {
     #import "c_string"
-    // Cairo's SDL window has no current OpenGL context.
+    // Bridge lookups use the host window regardless of the current graphics context.
     Desktop :: #import "desktop_runtime";
     sdl :: #system_library "SDL2";
     libc :: #system_library "c";

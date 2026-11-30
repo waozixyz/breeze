@@ -81,6 +81,11 @@ lumi-narration-test: $(ZI2C_BIN)
 	@env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
 		sh tests/lumi_narration_test.sh $(ZIRAN_BUILD_DIR)/bin
 
+.PHONY: lumi-guide-narration-test
+test: lumi-guide-narration-test
+lumi-guide-narration-test: $(ZIRAN_BIN)
+	python3 tests/lumi_guide_narration_test.py "$(ZIRAN_BIN)"
+
 .PHONY: lumi-telegram-input-test
 lumi-telegram-input-test: $(ZIRAN_BIN) $(LIBOQS_A) $(SQLITE_SRC) $(SQLITE_AMALGAMATION_H) $(AUDIO_OPUS_A) $(AUDIO_MP3_A) $(AUDIO_VORBIS_LIBS) | build-laws
 	@AUDIO_CODECS_BUILD_DIR="$(abspath $(AUDIO_CODECS_BUILD_DIR))" sh tests/lumi_telegram_input_zi_test.sh $(ZIRAN_BIN) $(LIBOQS_A)
