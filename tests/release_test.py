@@ -427,7 +427,10 @@ class ReleaseArtifactReuseTest(unittest.TestCase):
             self.assertIn("!contains(needs.*.result, '" + state + "')", release_job)
         for download in self.workflow.split("uses: actions/download-artifact@")[1:]:
             settings = download.split("\n      - name:", 1)[0]
-            self.assertIn("run-id: ${{ inputs.reuse_run || github.run_id }}", settings)
+            if '\n          name: android-direct-fdroid\n' in settings or '\n          name: android-play\n' in settings:
+                self.assertIn("run-id: ${{ github.run_id }}", settings)
+            else:
+                self.assertIn("run-id: ${{ inputs.reuse_run || github.run_id }}", settings)
             self.assertIn("github-token: ${{ github.token }}", settings)
 
 

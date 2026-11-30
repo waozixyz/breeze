@@ -97,9 +97,9 @@ android-copy-debug-apks: | $(ANDROID_BUILD_DIR)
 		exit 1; \
 	fi
 
-android-copy-release-apks: | $(ANDROID_BUILD_DIR)
+android-copy-direct-release-apks: | $(ANDROID_BUILD_DIR)
 	@found=0; \
-	for apk in droid/app/build/outputs/apk/release/*.apk droid/app/build/outputs/apk/gplay/*.apk; do \
+	for apk in droid/app/build/outputs/apk/release/*.apk; do \
 		if [ -f "$$apk" ]; then \
 			python3 scripts/check-package-size.py "$$apk" || exit $$?; \
 			cp "$$apk" "$(ANDROID_BUILD_DIR)/$$(basename "$$apk")"; \
@@ -126,13 +126,33 @@ android-copy-release-apks: | $(ANDROID_BUILD_DIR)
 				cp "$$apk" "$(ANDROID_BUILD_DIR)/$(APP_NAME)-$(APP_VERSION)-$$abi.apk"; \
 			fi; \
 		done; \
+	done
+
+android-copy-gplay-apks: | $(ANDROID_BUILD_DIR)
+	@found=0; \
+	for apk in droid/app/build/outputs/apk/gplay/*.apk; do \
+		if [ -f "$$apk" ]; then \
+			python3 scripts/check-package-size.py "$$apk" || exit $$?; \
+			cp "$$apk" "$(ANDROID_BUILD_DIR)/$$(basename "$$apk")"; \
+			found=1; \
+		fi; \
 	done; \
+	if [ "$$found" -eq 0 ]; then \
+		echo "No gplay release APKs were produced"; \
+		exit 1; \
+	fi; \
+	if [ -z "$(APP_VERSION)" ]; then \
+		echo "Could not read APP_VERSION_STRING from $(VERSION_FILE)"; \
+		exit 1; \
+	fi; \
 	gplay_universal="$$(find droid/app/build/outputs/apk -path '*/gplay/*' -name "app-universal-gplay*.apk" | head -n 1)"; \
 	if [ -z "$$gplay_universal" ] || [ ! -f "$$gplay_universal" ]; then \
 		echo "No gplay universal release APK was produced"; \
 		exit 1; \
 	fi; \
 	cp "$$gplay_universal" "$(ANDROID_BUILD_DIR)/$(APP_NAME)-$(APP_VERSION)-gplay.apk"
+
+android-copy-release-apks: android-copy-direct-release-apks android-copy-gplay-apks | $(ANDROID_BUILD_DIR)
 
 # F-Droid rebuilds this universal APK with -PfDroidBuild and copies its
 # signature, so run after a signed assembleRelease -PfDroidBuild=true.

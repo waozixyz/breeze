@@ -891,8 +891,95 @@ jobs:
     if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
     name: Build Android
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs:
+      - secret-scan
+      - android-build
+
+    steps:
+      - name: Download Android direct and F-Droid artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: android-direct-fdroid
+          path: build/release/android-direct
+
+      - name: Download Android Play artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: android-play
+          path: build/release/android-play
+
+      - name: Verify the merged Android release files
+        env:
+          ANDROID_VERSION: ${{ needs.android-build.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_VERSION" ]; then
+            echo "The Android build matrix did not report its version"
+            exit 1
+          fi
+          mkdir -p build/release/android
+          for part in build/release/android-direct build/release/android-play; do
+            for file in "$part"/*; do
+              [ -f "$file" ] || continue
+              name=$(basename "$file")
+              if [ -e "build/release/android/$name" ]; then
+                echo "Duplicate Android release file across matrix artifacts: $name"
+                exit 1
+              fi
+              mv "$file" "build/release/android/$name"
+            done
+          done
+          cd build/release/android
+          expected=(
+            "inbe-$ANDROID_VERSION.apk"
+            "inbe-$ANDROID_VERSION-arm64-v8a.apk"
+            "inbe-$ANDROID_VERSION-armeabi-v7a.apk"
+            "inbe-$ANDROID_VERSION-x86.apk"
+            "inbe-$ANDROID_VERSION-x86_64.apk"
+            "inbe-$ANDROID_VERSION-gplay.apk"
+            "inbe-$ANDROID_VERSION-fdroid.apk"
+            "inbe-$ANDROID_VERSION-gplay.aab"
+          )
+          for name in "${expected[@]}"; do
+            if [ ! -f "$name" ]; then
+              echo "Missing merged Android release file: $name"
+              exit 1
+            fi
+          done
+          count=$(find . -maxdepth 1 -type f | wc -l)
+          if [ "$count" -ne "${#expected[@]}" ]; then
+            echo "Expected ${#expected[@]} Android release files, found $count"
+            exit 1
+          fi
+
+      - name: Upload Android Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: build/release/android/*
+          if-no-files-found: error
+
+  android-build:
+    if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
+    name: Build Android ${{ matrix.label }}
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     needs: secret-scan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: direct-fdroid
+            label: direct and F-Droid
+          - variant: play
+            label: Play
+    outputs:
+      version: ${{ steps.collect.outputs.version }}
     env:
       APT_CACHE_DIR: /tmp/apt-cache
 
@@ -973,9 +1060,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/breeze-android-ccache
-          key: android-signed-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.android-ccache.outputs.version }}-${{ hashFiles('.github/android-sdk-packages.txt', '.github/scripts/install-android-sdk.py', '.github/scripts/install-android-nasm.py', 'ziran.lock') }}-${{ inputs.revision || github.sha }}
+          key: android-signed-ccache-v1-${{ matrix.variant }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.android-ccache.outputs.version }}-${{ hashFiles('.github/android-sdk-packages.txt', '.github/scripts/install-android-sdk.py', '.github/scripts/install-android-nasm.py', 'ziran.lock') }}-${{ inputs.revision || github.sha }}
           restore-keys: |
-            android-signed-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.android-ccache.outputs.version }}-${{ hashFiles('.github/android-sdk-packages.txt', '.github/scripts/install-android-sdk.py', '.github/scripts/install-android-nasm.py', 'ziran.lock') }}-
+            android-signed-ccache-v1-${{ matrix.variant }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.android-ccache.outputs.version }}-${{ hashFiles('.github/android-sdk-packages.txt', '.github/scripts/install-android-sdk.py', '.github/scripts/install-android-nasm.py', 'ziran.lock') }}-
 
       - name: Prepare Android signing key
         env:
@@ -986,6 +1073,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > ~/.android/inbe-release.keystore
 
       - name: Prepare Firebase config
+        if: matrix.variant == 'play'
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: ./scripts/write-google-services-json.sh
@@ -993,7 +1081,34 @@ jobs:
       - name: Copy Android Assets
         run: ./scripts/copy-android-assets.sh
 
-      - name: Build Android APK and AAB
+      - name: Build Android direct and F-Droid APKs
+        if: matrix.variant == 'direct-fdroid'
+        env:
+          CCACHE_DIR: ${{ runner.temp }}/breeze-android-ccache
+          CCACHE_CONFIGPATH: ${{ runner.temp }}/breeze-android-ccache.conf
+          CCACHE_TEMPDIR: ${{ runner.temp }}/breeze-android-ccache-tmp
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          chmod +x droid/gradlew
+          ./droid/gradlew -p droid assembleRelease \
+            -Pkeystore.path="$HOME/.android/inbe-release.keystore" \
+            -Pkeystore.alias="$KEY_ALIAS" \
+            -Pkeystore.password="$KEYSTORE_PASSWORD" \
+            --stacktrace
+          make android-copy-direct-release-apks
+          # F-Droid rebuilds the universal APK with -PfDroidBuild and copies
+          # this APK's signature onto it, so the two must match byte for byte.
+          ./droid/gradlew -p droid assembleRelease -PfDroidBuild=true \
+            -Pkeystore.path="$HOME/.android/inbe-release.keystore" \
+            -Pkeystore.alias="$KEY_ALIAS" \
+            -Pkeystore.password="$KEYSTORE_PASSWORD" \
+            --stacktrace
+          make android-copy-fdroid-apk
+
+      - name: Build Android Play APK and AAB
+        if: matrix.variant == 'play'
         env:
           CCACHE_DIR: ${{ runner.temp }}/breeze-android-ccache
           CCACHE_CONFIGPATH: ${{ runner.temp }}/breeze-android-ccache.conf
@@ -1006,12 +1121,9 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x droid/gradlew
-          ./droid/gradlew -p droid assembleRelease \
-            -Pkeystore.path="$HOME/.android/inbe-release.keystore" \
-            -Pkeystore.alias="$KEY_ALIAS" \
-            -Pkeystore.password="$KEYSTORE_PASSWORD" \
-            --stacktrace
           # Only the Google Play edition's own Gradle run reads its Google plugin.
+          # A bundle task disables APK splits, so assembleGplay keeps its own
+          # invocation first and produces the universal Play APK.
           ./droid/gradlew -p droid assembleGplay \
             -Pwaozi.drivePickerKey="$WAOZI_DRIVE_PICKER_KEY" \
             -Pwaozi.driveProjectNumber="$WAOZI_DRIVE_PROJECT_NUMBER" \
@@ -1028,18 +1140,11 @@ jobs:
             -Pkeystore.alias="$KEY_ALIAS" \
             -Pkeystore.password="$KEYSTORE_PASSWORD" \
             --stacktrace
-          make android-copy-release-apks
+          make android-copy-gplay-apks
           make android-copy-bundle
-          # F-Droid rebuilds the universal APK with -PfDroidBuild and copies
-          # this APK's signature onto it, so the two must match byte for byte.
-          ./droid/gradlew -p droid assembleRelease -PfDroidBuild=true \
-            -Pkeystore.path="$HOME/.android/inbe-release.keystore" \
-            -Pkeystore.alias="$KEY_ALIAS" \
-            -Pkeystore.password="$KEYSTORE_PASSWORD" \
-            --stacktrace
-          make android-copy-fdroid-apk
 
       - name: Preserve Android Native Crash Symbols
+        if: matrix.variant == 'direct-fdroid'
         uses: actions/upload-artifact@v4
         with:
           name: android-native-symbols
@@ -1047,7 +1152,10 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Collect Android Release Files
+      - name: Collect Android release files
+        id: collect
+        env:
+          VARIANT: ${{ matrix.variant }}
         run: |
           set -euo pipefail
           mkdir -p build/release/android
@@ -1056,46 +1164,57 @@ jobs:
             echo "Could not read APP_VERSION_STRING"
             exit 1
           fi
-          for apk in "build/android/inbe-$VERSION.apk" "build/android/inbe-$VERSION-gplay.apk" \
-            "build/android/inbe-$VERSION-fdroid.apk"; do
-            if [ ! -f "$apk" ]; then
-              echo "Missing universal APK: $apk"
-              exit 1
-            fi
-            cp "$apk" build/release/android/
-          done
-          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            apk="build/android/inbe-$VERSION-$abi.apk"
-            test -f "$apk"
-            cp "$apk" build/release/android/
-          done
-          cp "build/android/inbe-$VERSION-gplay.aab" build/release/android/
+          if [ "$VARIANT" = play ]; then
+            for file in "build/android/inbe-$VERSION-gplay.apk" "build/android/inbe-$VERSION-gplay.aab"; do
+              if [ ! -f "$file" ]; then
+                echo "Missing Google Play release file: $file"
+                exit 1
+              fi
+              cp "$file" build/release/android/
+            done
+          else
+            for file in "build/android/inbe-$VERSION.apk" "build/android/inbe-$VERSION-fdroid.apk"; do
+              if [ ! -f "$file" ]; then
+                echo "Missing universal APK: $file"
+                exit 1
+              fi
+              cp "$file" build/release/android/
+            done
+            for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+              apk="build/android/inbe-$VERSION-$abi.apk"
+              test -f "$apk"
+              cp "$apk" build/release/android/
+            done
+          fi
+          printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
 
       # Only the Google Play edition may hold a Google library, in its build
       # files as in its APK. The universal and both x86 APK names end in a digit.
       - name: Keep Google libraries out of the normal and F-Droid APKs
+        if: matrix.variant == 'direct-fdroid'
         uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
         with:
           packages: >-
             build/release/android/inbe-*[0-9].apk
             build/release/android/inbe-*-arm*.apk
             build/release/android/inbe-*-fdroid.apk
-      # The Google check must still recognise Play Billing, or its passes on
-      # the other editions prove nothing.
+
+      # The Google check must still recognise Play Billing, or its pass on
+      # the other editions proves nothing.
       - name: Find Play Billing in the Google Play APK
+        if: matrix.variant == 'play'
         uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
         with:
           packages: build/release/android/inbe-*-gplay.apk
           source: ''
           expect-google: 'true'
 
-      - name: Upload Android Artifacts
+      - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: release-android
+          name: android-${{ matrix.variant }}
           path: build/release/android/*
           if-no-files-found: error
-
   release:
     if: >-
       always() && !cancelled() && needs.secret-scan.result == 'success' &&
