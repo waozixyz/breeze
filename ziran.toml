@@ -113,7 +113,7 @@ ref = "73d707f30ba4296080635c26acdb82db1c05c710"
 
 [dependencies.habits]
 git = "https://git.waozi.xyz/waozi/habits.git"
-ref = "8943d683bba80b330b5f37dd9c260948e3912ae6"
+ref = "60d1dd290ecc3c009a5d81c71aa54ebf966043b8"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
