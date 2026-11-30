@@ -22,6 +22,9 @@ compile_fixture() (
         --module-path "$root/build/packages/ziran/std" "$@"
 )
 
+# The compiler only writes current modules, so remove files under old names
+# before compiling and linking every generated file in the fixture.
+rm -rf "$work/ir" "$work/source/c" "$work/saved/c" "$work/store/c"
 mkdir -p "$work/ir"
 compile_fixture zi2zir "$root/tests" "$root/src" "$package_paths" -o "$work/ir" "$source"
 
