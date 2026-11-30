@@ -1,4 +1,4 @@
-import * as ViewData from "../model/frames.zi";
+import * as ViewData from "../shared/view_data.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Shared from "../shared/surface.zi";
 // A habit's day and the dialog that writes its entries. The day's screen

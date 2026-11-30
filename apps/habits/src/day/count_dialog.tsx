@@ -1,4 +1,4 @@
-import * as ViewData from "../model/frames.zi";
+import * as ViewData from "../shared/view_data.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Shared from "../shared/surface.zi";
 // The count dialog shows the day's count and opens the day's details.

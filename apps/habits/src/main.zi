@@ -97,27 +97,27 @@ HabitsApply :: (message: HabitsMessage) -> HabitsMessage {
     message.succeeded = true
     if message.action == {
         case HABITS_COUNT_DIALOG;
-            return CountDialog.HabitsCountView(message)
+            CountDialog.HabitsCountView()
         case HABITS_UNSAVED_DIALOG;
             return EditorState.DrawDialogFrame(message)
         case HABITS_DELETE_DIALOG;
             return EditorState.DrawDialogFrame(message)
         case HABITS_SHOP_STATS_VIEW;
-            return ShopStatistics.HabitsShopStatisticsView(message)
+            ShopStatistics.HabitsShopStatisticsView()
         case HABITS_SHOP_VIEW;
-            return Shop.HabitsShopView(message)
+            Shop.HabitsShopView(false)
         case HABITS_SHOP_BUY_DIALOG;
-            return Shop.HabitsShopView(message)
+            Shop.HabitsShopView(true)
         case HABITS_LIST_VIEW;
-            return HabitList.HabitsListView(message)
+            HabitList.HabitsListView()
         case HABITS_DAY_VIEW;
-            return HabitDay.HabitsDayView(message)
+            HabitDay.HabitsDayView()
         case HABITS_ENTRY_VIEW;
-            return HabitDay.HabitsEntryView(message)
+            HabitDay.HabitsEntryView()
         case HABITS_EDIT_VIEW;
-            return HabitEdit.HabitsEditView(message)
+            HabitEdit.HabitsEditView()
         case HABITS_STATS_VIEW;
-            return HabitStatistics.HabitsStatsView(message)
+            HabitStatistics.HabitsStatsView()
         case HABITS_ROUTE;
             message.succeeded = message.screen == ScreenHabits ||
                 message.screen == ScreenHabitEdit || message.screen == ScreenHabitSessionEdit
@@ -129,6 +129,7 @@ HabitsApply :: (message: HabitsMessage) -> HabitsMessage {
         case;
             return Navigate(message)
     }
+    return message
 }
 
 #program_export "HabitsMain"
