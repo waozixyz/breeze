@@ -126,8 +126,7 @@ ref = "27a6d2fdda22ba4866fe8d6eee7a4eb808fc525c"
 # uses the app's Kryon instance, shared with its other native modules.
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "d5e0da76ff784ea11d7db992c6753755da329867"
-source = true
+ref = "cdf65545daa7d647a054f1553d1b92a0f7155043"
 
 [dependencies.arcade]
 git = "https://git.waozi.xyz/waozi/arcade.git"
