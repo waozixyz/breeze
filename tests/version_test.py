@@ -106,7 +106,11 @@ class VersionTest(unittest.TestCase):
         (self.root / "build/packages").mkdir(parents=True, exist_ok=True)
         # The package links below are already in place; the manifest and a
         # newer packages.mk keep Make from fetching them again.
-        for name in ("ziran.toml", "ziran.lock", "scripts/packages.sh"):
+        package_inputs = (
+            "ziran.toml", "ziran.lock", "scripts/packages.sh",
+            "scripts/seed-package-sources.py", "scripts/locked_source_id.py",
+        )
+        for name in package_inputs:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / name, self.root / name)
         (self.root / "build/packages.mk").write_text(
