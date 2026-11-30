@@ -44,6 +44,21 @@ tool_commit=$(toolchain_field commit)
 bootstrap="$root/build/ziran-bootstrap"
 ziran=${ZIRAN:-"$bootstrap/build/bin/ziran"}
 
+# Cold pack generation can outlast the Git proxy's request timeout. Retry
+# the same fetch while leaving pin and checkout validation to the caller.
+retry_fetch() {
+    attempt=1
+    until "$@"; do
+        status=$?
+        if [ "$attempt" -eq 3 ] || [ "$status" -eq 126 ] || [ "$status" -eq 127 ]; then
+            return "$status"
+        fi
+        echo "packages: fetch failed (attempt $attempt/3), retrying" >&2
+        sleep 20
+        attempt=$((attempt + 1))
+    done
+}
+
 python3 scripts/seed-package-sources.py
 tool_cache="${XDG_CACHE_HOME:-$HOME/.cache}/ziran/sources/$(python3 -c 'import hashlib, sys; print("p" + hashlib.sha256(f"{sys.argv[1]}\n{sys.argv[2]}".encode()).hexdigest()[:16])' "$tool_url" "$tool_commit")"
 
@@ -64,8 +79,12 @@ elif [ -z "${ZIRAN:-}" ]; then
         else
             mkdir -p "$bootstrap"
             git -C "$bootstrap" init -q
-            git -C "$bootstrap" fetch -q --depth 1 "$tool_url" "$tool_commit"
+            retry_fetch git -C "$bootstrap" fetch -q --depth 1 "$tool_url" "$tool_commit"
             git -C "$bootstrap" checkout -q --detach FETCH_HEAD
+            if [ "$(git -C "$bootstrap" rev-parse HEAD)" != "$tool_commit" ]; then
+                echo "packages: Ziran checkout does not match $tool_commit" >&2
+                exit 1
+            fi
         fi
     fi
     if [ ! -x "$ziran" ]; then
@@ -74,8 +93,12 @@ elif [ -z "${ZIRAN:-}" ]; then
     fi
 fi
 
-# shellcheck disable=SC2086
-"$ziran" fetch $flags
+case " $flags " in
+    # shellcheck disable=SC2086
+    *" --offline "*) "$ziran" fetch $flags ;;
+    # shellcheck disable=SC2086
+    *) retry_fetch "$ziran" fetch $flags ;;
+esac
 
 links="$root/build/packages"
 staging="$links.tmp"
