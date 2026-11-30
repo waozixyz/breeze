@@ -12,6 +12,7 @@ import * as Habits from "habits_types";
 import * as NativeButton from "kryon/button";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Rectangle } from "kryon/geometry";
+import { IconType } from "kryon/icon";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
@@ -802,19 +803,21 @@ function ActivityHeader(x: s32, y: s32, width: s32): s32 {
                 2n,
         width - Model.Scale(52n)
     );
+    let stats_bounds = Shared.Bounds(
+        x + width - Model.Scale(44n),
+        y,
+        Model.Scale(44n),
+        Model.Scale(44n)
+    );
+    let stats_label = Model.Locale("habit_shop_stats_title");
     if (
         Button({
             session: shop_state.session,
             props: {
                 id: 8430n,
-                bounds: Shared.Bounds(
-                    x + width - Model.Scale(44n),
-                    y,
-                    Model.Scale(44n),
-                    Model.Scale(44n)
-                ),
-                label: Model.Locale("habit_shop_stats_title"),
-                icon_shape: "S1.8rr:M4 3V20H21M7 15L11 10L15 13L20 6",
+                bounds: stats_bounds,
+                label: stats_label,
+                icon_type: s32(IconType.IconStat),
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft,

@@ -28,6 +28,24 @@
       "url": "https://github.com/AOMediaCodec/libavif.git"
     },
     {
+      "commit": "e65d27722a43e9ed88da1987f3ad5675503c8cad",
+      "dependencies": {},
+      "id": "src_github_com_LoupVaillant_Monocypher_e65d27722a43",
+      "name": "monocypher",
+      "ref": "e65d27722a43e9ed88da1987f3ad5675503c8cad",
+      "source": true,
+      "url": "https://github.com/LoupVaillant/Monocypher.git"
+    },
+    {
+      "commit": "19b299005fbe2d895f4ad525cfdae62a2220c3ea",
+      "dependencies": {},
+      "id": "src_github_com_curl_curl_19b299005fbe",
+      "name": "curl",
+      "ref": "19b299005fbe2d895f4ad525cfdae62a2220c3ea",
+      "source": true,
+      "url": "https://github.com/curl/curl.git"
+    },
+    {
       "commit": "829a65d769d935c4852f8159e964312c0957260a",
       "dependencies": {},
       "id": "src_github_com_libsdl_org_SDL_829a65d769d9",
@@ -44,6 +62,24 @@
       "ref": "c96f5e3de9c4488f4e6c97f59f5245f22fda22f7",
       "source": true,
       "url": "https://github.com/libsndfile/libsamplerate.git"
+    },
+    {
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "dependencies": {},
+      "id": "src_github_com_madler_zlib_51b7f2abdade",
+      "name": "zlib",
+      "ref": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "source": true,
+      "url": "https://github.com/madler/zlib.git"
+    },
+    {
+      "commit": "3ad27a398f00c7066585aca4c5d2f210991f119b",
+      "dependencies": {},
+      "id": "src_github_com_open_quantum_safe_liboqs_3ad27a398f00",
+      "name": "liboqs",
+      "ref": "main",
+      "source": true,
+      "url": "https://github.com/open-quantum-safe/liboqs.git"
     },
     {
       "commit": "54706fc6bc0cdecab7e9593974a4039cc038fca7",
@@ -91,6 +127,15 @@
       "url": "https://git.waozi.xyz/kryonlabs/plot.git"
     },
     {
+      "commit": "ecc0055c98f0277ea6e873d0621d6e15c4368f59",
+      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "curl": "src_github_com_curl_curl_19b299005fbe", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mesh_client": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7", "monocypher": "src_github_com_LoupVaillant_Monocypher_e65d27722a43", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236", "qrcode": "waozi_xyz_ziranlang_qrcode_2944b2e668e7", "zlib": "src_github_com_madler_zlib_51b7f2abdade"},
+      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "curl": "19b299005fbe2d895f4ad525cfdae62a2220c3ea", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mesh_client": "90bc9108e4f73d39c4af25f3e8ec681d06a56163", "monocypher": "e65d27722a43e9ed88da1987f3ad5675503c8cad", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3", "qrcode": "2944b2e668e735438d8ce24e47a39be3f5c36af5", "zlib": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"},
+      "id": "waozi_xyz_waozi_entity_ecc0055c98f0",
+      "name": "Entity",
+      "ref": "ecc0055c98f0277ea6e873d0621d6e15c4368f59",
+      "url": "https://git.waozi.xyz/waozi/entity.git"
+    },
+    {
       "commit": "b5c6b56b71172c4361ae01e3afdd2118bdac0975",
       "dependencies": {"libopus": "src_github_com_xiph_opus_ddbe48383984", "libsamplerate": "src_github_com_libsndfile_libsamplerate_c96f5e3de9c4"},
       "dependency_refs": {"libopus": "ddbe48383984d56acd9e1ab6a090c54ca6b735a6", "libsamplerate": "c96f5e3de9c4488f4e6c97f59f5245f22fda22f7"},
@@ -134,6 +179,32 @@
       "url": "https://git.waozi.xyz/ziranlang/image-codec.git"
     },
     {
+      "commit": "90bc9108e4f73d39c4af25f3e8ec681d06a56163",
+      "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "oqs": "waozi_xyz_ziranlang_oqs_22d2ddbdc236"},
+      "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "oqs": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"},
+      "id": "waozi_xyz_ziranlang_mesh_client_90bc9108e4f7",
+      "name": "mesh_client",
+      "ref": "90bc9108e4f73d39c4af25f3e8ec681d06a56163",
+      "url": "https://git.waozi.xyz/ziranlang/mesh-client.git"
+    },
+    {
+      "commit": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3",
+      "dependencies": {"liboqs": "src_github_com_open_quantum_safe_liboqs_3ad27a398f00"},
+      "dependency_refs": {"liboqs": "main"},
+      "id": "waozi_xyz_ziranlang_oqs_22d2ddbdc236",
+      "name": "Oqs",
+      "ref": "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3",
+      "url": "https://git.waozi.xyz/ziranlang/oqs.git"
+    },
+    {
+      "commit": "2944b2e668e735438d8ce24e47a39be3f5c36af5",
+      "dependencies": {},
+      "id": "waozi_xyz_ziranlang_qrcode_2944b2e668e7",
+      "name": "qrcode",
+      "ref": "2944b2e668e735438d8ce24e47a39be3f5c36af5",
+      "url": "https://git.waozi.xyz/ziranlang/qrcode.git"
+    },
+    {
       "commit": "4b9a61d32460d481624fe0f83996a7de50327dfe",
       "dependencies": {"image_codec": "waozi_xyz_ziranlang_image_codec_3017f0d1cc56", "libwebp": "src_github_com_webmproject_libwebp_1844042d1ca7"},
       "dependency_refs": {"image_codec": "3017f0d1cc56975aa29c600a1f55a62e1193cf7b", "libwebp": "1844042d1ca751e62e61df7617dba19c98588339"},
@@ -144,8 +215,8 @@
     }
   ],
   "root": {
-    "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "plot": "waozi_xyz_kryonlabs_plot_def6a08cae24"},
-    "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mingcute": "9cc6872f75447c3a24c16764f9829d0f58751cb0", "plot": "def6a08cae24ce3f736b9bb140da7b10049fa60e"},
+    "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "entity": "waozi_xyz_waozi_entity_ecc0055c98f0", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "plot": "waozi_xyz_kryonlabs_plot_def6a08cae24"},
+    "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "entity": "ecc0055c98f0277ea6e873d0621d6e15c4368f59", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mingcute": "9cc6872f75447c3a24c16764f9829d0f58751cb0", "plot": "def6a08cae24ce3f736b9bb140da7b10049fa60e"},
     "name": "Habits"
   },
   "toolchain": {

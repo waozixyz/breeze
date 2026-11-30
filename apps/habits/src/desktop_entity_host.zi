@@ -1,0 +1,376 @@
+Assets :: #import "kryon/app_asset_path";
+Bundle :: #import "kryon/bundle_app";
+BundleNames :: #import "kryon/bundle_names";
+Resources :: #import "kryon/bundle_resources";
+CairoAssets :: #import "kryon/cairo_assets";
+Context :: #import "kryon/app_context_host";
+Desktop :: #import "kryon/desktop_runtime";
+FrameTheme :: #import "kryon/frame_theme";
+Palette :: #import "kryon/system_palette";
+SystemTheme :: #import "kryon/SystemTheme";
+SystemThemeHost :: #import "kryon/SystemThemeHostLinux";
+Widgets :: #import "kryon/widget_host";
+Entity :: #import "entity/native_host";
+EntityFiles :: #import "entity/native_files";
+EntityModel :: #import "entity/model";
+EntityRecords :: #import "entity/entity_records";
+Guest :: #import "std/guest_host";
+Catalog :: #import, file "locale/catalog.zi";
+Nav :: #import, file "standalone_entity/nav.tsx";
+Plot :: #import "plot/band_chart_host";
+#import "kryon/Cairo";
+#import "kryon/Frame";
+#import "kryon/frame_snapshot";
+#import "kryon/geometry";
+#import "kryon/hosted_values";
+#import "kryon/key_input";
+#import "kryon/scroll_device";
+#import "kryon/session";
+#import "kryon/tree";
+#import "kryon/tree_input";
+#import "std/bundle_host";
+#import "std/byte_text_linux";
+#import "std/c_string";
+#import "std/file";
+#import "std/timer_linux";
+#import "std/vec";
+#import "std/text_buffer";
+
+#scope_file
+
+profile_visible: bool;
+system_palette: Palette.SystemPalette;
+next_theme_read: s64;
+habits_bundle: *void;
+profile_asset_paths: Vec(string);
+
+ReadHabitsAsset :: (path: string) -> string {
+    return Resources.BundleReadAsset(habits_bundle, path)
+}
+
+ProfileAssetAllowed :: (path: string) -> bool {
+    return Entity.EntityHostPictureAsset(path) || Bundle.BundleAppAssetAllowed(path)
+}
+
+ResolveProfileAsset :: (path: string) -> string {
+    if !Entity.EntityHostPictureAsset(path) {
+        return Bundle.BundleAppAssetResolve(path)
+    }
+    file := Entity.EntityHostPicturePath(path)
+    if !VecPush(profile_asset_paths, file) {
+        EntityModel.EntityFree(file)
+        return ""
+    }
+    return file
+}
+
+ProfileWidgets :: (context: *void, module: *u8, function: *u8, arguments: *HostValue,
+    count: s32, result: *HostValue) -> s32 {
+    if BundleNames.ModuleName(TextFromCString(module), "button") &&
+    TextFromCString(function) == "ButtonHostedHost" {
+        host := cast(*Bundle.BundleApp)context
+        scope := Widgets.WidgetHostEnter(host.app.session, ProfileAssetAllowed, ResolveProfileAsset)
+        defer { Widgets.WidgetHostLeave(scope) }
+        return Bundle.BundleAppWidgets(context, module, function, arguments, count, result)
+    }
+    return Bundle.BundleAppWidgets(context, module, function, arguments, count, result)
+}
+
+RefreshSystemTheme :: (now: s64) {
+    if now < next_theme_read {
+        return
+    }
+    next_theme_read = now + 500
+    system_palette = SystemThemeHost.SystemPaletteRead()
+    unused SystemTheme.SystemPaletteUpdate(system_palette)
+}
+
+// Kryon's regular app player uses this data root for the same app identity.
+HabitsDataRoot :: (output: []u8) -> string {
+    root := EntityFiles.NativeEnvironment("KRYON_APP_DATA")
+    if root != "" {
+        if !CopyCString(root, output) {
+            return ""
+        }
+        return TextUntilNul(output)
+    }
+    data := EntityFiles.NativeEnvironment("XDG_DATA_HOME")
+    if data != "" {
+        return EntityFiles.NativeJoin(output, data, "kryon/apps")
+    }
+    home := EntityFiles.NativeEnvironment("HOME")
+    if home == "" {
+        return ""
+    }
+    return EntityFiles.NativeJoin(output, home, ".local/share/kryon/apps")
+}
+
+GuestCall :: (context: *void, module: *u8, function: *u8, arguments: *HostValue,
+    count: s32, result: *HostValue) -> s32 {
+    return Guest.Call(cast(*Guest.State)context, TextFromCString(module),
+        TextFromCString(function), arguments, count, result)
+}
+
+BandChartCall :: (context: *void, module: *u8, function: *u8, arguments: *HostValue,
+    count: s32, result: *HostValue) -> s32 {
+    host := cast(*Bundle.BundleApp)context
+    return Plot.BandChartHostCall(host.app.session, module, function, arguments, count, result)
+}
+
+SystemThemeCall :: (context: *void, module: *u8, function: *u8, arguments: *HostValue,
+    count: s32, result: *HostValue) -> s32 {
+    unused context
+    unused module
+    unused function
+    if count != 1 || !HostScalarValid(arguments[0], "s32", cast(s32)HostValueKind.HostInteger) {
+        return 0
+    }
+    role := arguments[0].integer
+    if role < 0 || role > 9 {
+        return 0
+    }
+    color := Palette.SystemPaletteHostColor(system_palette, cast(s32)role)
+    result.* = HostScalar("u32", cast(s64)color)
+    return 1
+}
+
+BindGuest :: (bundle: *void, guest: *Guest.State, host: *Bundle.BundleApp,
+    bindings: *Vec(HostBinding)) -> bool {
+    for index: 0..cast(s64)BundleCapabilities(bundle) - 1 {
+        module := BundleCapabilityModuleName(bundle, cast(u64)index)
+        function := BundleCapabilityFunctionName(bundle, cast(u64)index)
+        owner := TextFromCString(module)
+        name := TextFromCString(function)
+        binding := HostBinding.{.module = module, .function = function}
+        if Guest.Provides(owner, name) {
+            binding.call = GuestCall
+            binding.context = cast(*void)guest
+        } else if BundleNames.ModuleName(owner, "system_palette_host") && name == "SystemThemeColorHost" {
+            binding.call = SystemThemeCall
+        } else if Plot.BandChartHostSupports(owner, name) {
+            binding.call = BandChartCall
+            binding.context = cast(*void)host
+        }
+        if binding.call != null && !VecPush(bindings.*, binding) {
+            return false
+        }
+    }
+    return true
+}
+
+Allows :: (context: *void, name: string) -> bool {
+    return name == "entity.profile" || name == "entity.records" || Bundle.BundleAppAllows(context, name)
+}
+
+ProfileAnswer :: (request: string) -> string {
+    if request == "open" {
+        if !Entity.EntityHostProfileRequest("open") {
+            return "failed"
+        }
+        profile_visible = true
+        return "queued"
+    }
+    if request != "picture" {
+        return ""
+    }
+    identity := Entity.EntityHostPublicIdentity()
+    if identity.owner[0] == 0 {
+        return ""
+    }
+    return Entity.EntityHostPictureAnswer()
+}
+
+Services :: (context: *void, module: *u8, function: *u8, arguments: *HostValue,
+    count: s32, result: *HostValue) -> s32 {
+    if TextFromCString(function) == "AppServiceHost" && count == 2 {
+        service := Context.AppArgumentText(arguments[0])
+        request := Context.AppArgumentText(arguments[1])
+        if service == "entity.profile" {
+            result.* = Entity.EntityHostText(ProfileAnswer(request))
+            return 1
+        }
+        if service == "entity.records" {
+            result.* = Entity.EntityHostText(EntityRecords.EntityRecordsAnswer(request))
+            return 1
+        }
+    }
+    return Bundle.BundleAppServices(context, module, function, arguments, count, result)
+}
+
+ReadBundle :: (path: string) -> string {
+    file := OpenRead(path)
+    if !file.valid {
+        return ""
+    }
+    defer { unused CloseFile(file) }
+    count := FileSize(file)
+    if count < 1 || count > 16777216 {
+        return ""
+    }
+    bytes: Vec(u8)
+    if !VecResize(bytes, count) {
+        return ""
+    }
+    if ReadAt(file, VecSlice(bytes, 0, count), 0) != count {
+        VecFree(bytes)
+        return ""
+    }
+    return BuilderFinish(bytes)
+}
+
+DrawProfile :: (session: Session, label: string, dark: bool) -> bool {
+    area := Desktop.DesktopViewport()
+    pointer := Desktop.PollPointer()
+    wheel := Desktop.DesktopWheelMove()
+    key, modifiers := Desktop.DesktopInputTake(session)
+    typed: [1024]u8
+    input := TextFieldInputFor(key, modifiers, TypedTextTake(session, typed[:]))
+    TreePointerUpdate(session, pointer)
+    TreeSecondaryPointerUpdate(session, Desktop.PollSecondaryPointer())
+    PointerWheelSend(session, pointer.x, pointer.y, wheel)
+    BeginScrollFrame(session, Vector2.{pointer.x, pointer.y}, pointer.pressed, pointer.down,
+        pointer.released, wheel, cast(float64)MonotonicMilliseconds() / 1000.0)
+    if BeginFrame(session, cast(u64)1, area) != FrameStatus.FrameOk {
+        return false
+    }
+    back := Nav.BackToHabits(session, area, label)
+    if back || input.escape {
+        if !Entity.EntityHostBack() && Entity.EntityHostSave() {
+            profile_visible = false
+        }
+        key = 0
+        input.escape = false
+    }
+    body := area
+    body.y += 52.0
+    body.height -= 52.0
+    if body.height > 0.0 && !Entity.EntityHostFrame(session, body, key, modifiers, input, dark) {
+        TreeCancel(session)
+        return false
+    }
+    return EndFrame(session) == FrameStatus.FrameOk
+}
+
+DrawWindow :: (host: *Bundle.BundleApp, profile: Session, label: string) -> bool {
+    defer {
+        for path: profile_asset_paths {
+            EntityModel.EntityFree(path)
+        }
+        unused VecResize(profile_asset_paths, 0)
+    }
+    now := MonotonicMilliseconds()
+    RefreshSystemTheme(now)
+    host.app.dark = system_palette.dark
+    session := ifx profile_visible then profile else host.app.session
+    Desktop.BeginDesktopFrame()
+    SetRasterBackgroundColor(FrameTheme.FrameThemeBackground())
+    unused Desktop.DesktopFrameInputBegin(session)
+    defer { FrameInputEnd(session) }
+    if profile_visible {
+        if !DrawProfile(profile, label, host.app.dark) {
+            return false
+        }
+    } else {
+        key, modifiers := Desktop.DesktopInputTake(session)
+        typed: [1024]u8
+        if !Bundle.BundleAppFrame(host, Desktop.DesktopViewport(), Desktop.PollPointer(),
+            Desktop.PollSecondaryPointer(), key, modifiers, Desktop.DesktopWheelMove(),
+            TypedTextTake(session, typed[:]), cast(float64)now / 1000.0) {
+            return false
+        }
+    }
+    unused Desktop.DesktopCursor(session)
+    Entity.EntityHostPump()
+    return Desktop.EndDesktopFrame()
+}
+
+#scope_export
+
+#program_export
+main :: () -> s32 {
+    language := EntityFiles.NativeEnvironment("LANG")
+    locale := ifx language.count >= 2 then language[:2] else "en"
+    language_index := Catalog.Language(locale)
+    entity_asset: [4096]u8
+    entity_bytes := ReadBundle(Assets.ResolveAppAsset("entity.zx", entity_asset[:]))
+    defer { EntityModel.EntityFree(entity_bytes) }
+    if entity_bytes.count == 0 {
+        print("% (entity.zx)\n", Catalog.Text(language_index, "habit_entity_unavailable"))
+        return 1
+    }
+    entity_root: [4096]u8
+    if !Entity.EntityHostOpen(entity_bytes,
+        EntityFiles.NativeRoot(entity_root[:]), "habits", true) {
+        print("% %\n", Catalog.Text(language_index, "habit_entity_open_failed"), Entity.EntityHostProblem())
+        Entity.EntityHostDispose()
+        return 1
+    }
+    defer { Entity.EntityHostDispose() }
+    habits_asset: [4096]u8
+    path := Assets.ResolveAppAsset("habits.zx", habits_asset[:])
+    path_storage: [4096]u8
+    if !CopyCString(path, path_storage[:]) {
+        return 1
+    }
+    bundle := OpenBundle(*path_storage[0])
+    if bundle == null {
+        print("% (habits.zx)\n", Catalog.Text(language_index, "habit_start_failed"))
+        return 1
+    }
+    argv: [1]*u8
+    argv[0] = *path_storage[0]
+    guest := Guest.State.{.bundle = bundle, .argc = 1, .argv = *argv[0]}
+    host: Bundle.BundleApp
+    bindings: Vec(HostBinding)
+    defer {
+        VecFree(guest.answer)
+        VecFree(bindings)
+    }
+    if !BindGuest(bundle, *guest, *host, *bindings) {
+        CloseBundle(bundle)
+        return 1
+    }
+    data_root: [4096]u8
+    if !Bundle.BundleAppOpenBundle(*host, bundle, HabitsDataRoot(data_root[:]), null, locale, bindings[:]) {
+        print("% %\n", Catalog.Text(language_index, "habit_start_failed"), host.error)
+        return 1
+    }
+    defer {
+        Bundle.BundleAppClose(*host)
+        Desktop.CloseDesktop()
+    }
+    host.app.allows = Allows
+    host.app.services = Services
+    host.app.widgets = ProfileWidgets
+    if !Desktop.OpenDesktopTitled(1000, 760, "Habits") {
+        return 1
+    }
+    habits_bundle = bundle
+    CairoAssets.RasterUseAssets(ReadHabitsAsset)
+    defer {
+        CairoAssets.RasterAssetsClose()
+        VecFree(profile_asset_paths)
+    }
+    if !Desktop.WindowInterceptCloseHost(true) {
+        return 1
+    }
+    profile := SessionOpen()
+    if !SessionValid(profile) {
+        return 1
+    }
+    defer { unused CloseSession(profile) }
+    label := Catalog.Text(language_index, "back_button")
+    good := true
+    while good && Desktop.PollDesktop() {
+        good = DrawWindow(*host, profile, label)
+        if Desktop.WindowTakeCloseRequestHost() {
+            break
+        }
+        if good {
+            Desktop.PauseDesktop()
+        }
+    }
+    saved_habits := Bundle.BundleAppSave(*host) && host.app.reply == "saved"
+    saved_entity := Entity.EntityHostSave()
+    return ifx good && saved_habits && saved_entity then 0 else 1
+}

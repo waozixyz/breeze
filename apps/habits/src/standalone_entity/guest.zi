@@ -1,0 +1,30 @@
+Context :: #import "kryon/app_context";
+Protocol :: #import "kryon/app_protocol";
+Palette :: #import "kryon/system_palette";
+System :: #import "kryon/system_palette_host";
+Standalone :: #import, file "../standalone.zi";
+Habits :: #import, file "../draw.zi";
+
+started: bool;
+
+#program_export "HabitsMain"
+main :: () -> s32 {
+    mode := Context.AppMode()
+    if mode == Protocol.APP_IDENTIFY {
+        return Standalone.Identify()
+    }
+    if mode == Protocol.APP_FRAME {
+        Palette.SystemPaletteUpdateDefault(System.SystemPaletteRead())
+        Standalone.DrawHosted(!started)
+        started = true
+    } else if mode == Protocol.APP_SAVE {
+        if !started || Habits.Save() {
+            Context.AppReply("saved")
+        } else {
+            Context.AppReply("failed")
+        }
+    } else if mode == Protocol.APP_BACK {
+        Context.AppReply(ifx started && Habits.Back() then "handled" else "unhandled")
+    }
+    return 0
+}

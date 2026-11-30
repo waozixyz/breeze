@@ -29,6 +29,24 @@ ANDROID_KEY_ALIAS ?= breathing-key
 
 BUILD_DIR := build
 
+HABITS_DIR := apps/habits
+HABITS_BUNDLE := $(BUILD_DIR)/habits/habits.zx
+HABITS_ZIRAN ?= ziran
+HABITS_SOURCES := $(shell rg --files $(HABITS_DIR)/src $(HABITS_DIR)/assets)
+
+.PHONY: build-habits run-habits
+build-habits: $(HABITS_BUNDLE)
+
+$(HABITS_BUNDLE): $(HABITS_DIR)/Makefile $(HABITS_DIR)/ziran.toml $(HABITS_DIR)/ziran.lock $(HABITS_SOURCES)
+	$(MAKE) -C $(HABITS_DIR) build-bundle ZIRAN=$(HABITS_ZIRAN) \
+		PACKAGE_FLAGS="$(or $(PACKAGE_FLAGS),--locked)" BUNDLE="$(abspath $@)"
+
+run-habits:
+	$(MAKE) -C $(HABITS_DIR) run-desktop-entity ZIRAN=$(HABITS_ZIRAN) PACKAGE_FLAGS="$(or $(PACKAGE_FLAGS),--locked)"
+
+# Habits-only builds do not need Breeze's package and platform configuration.
+ifneq ($(filter-out build-habits run-habits,$(or $(MAKECMDGOALS),all)),)
+
 # Dependencies and the Ziran toolchain are pinned in ziran.lock and linked
 # under build/packages/<name>. Make refreshes the links before reading the rest
 # of this file whenever the manifest, lock or local overrides change. PACKAGE_FLAGS=--locked
@@ -751,22 +769,6 @@ run: $(TARGET)
 	@root="$${XDG_DATA_HOME:-$$HOME/.local/share}/inbe-debug"; \
 	APP_DATA_ROOT="$$root" ./$(TARGET)
 
-HABITS_DIR := apps/habits
-HABITS_BUNDLE := $(BUILD_DIR)/habits/habits.zx
-HABITS_ZIRAN ?= ziran
-HABITS_SOURCES := $(shell rg --files $(HABITS_DIR)/src $(HABITS_DIR)/assets)
-
-.PHONY: build-habits run-habits
-build-habits: $(HABITS_BUNDLE)
-
-$(HABITS_BUNDLE): $(HABITS_DIR)/ziran.toml $(HABITS_DIR)/ziran.lock $(HABITS_SOURCES)
-	mkdir -p $(dir $@)
-	cd $(HABITS_DIR) && $(HABITS_ZIRAN) bundle --project --offline $(PACKAGE_FLAGS) \
-		--root src --entry main:main --asset-dir assets=assets -o $(abspath $@) src/main.zi
-
-run-habits: $(HABITS_BUNDLE)
-	cd $(HABITS_DIR) && $(HABITS_ZIRAN) run --backend native $(abspath $(HABITS_BUNDLE))
-
 run-fresh: $(TARGET)
 	@root=$$(mktemp -d /tmp/$(APP_NAME)-fresh.XXXXXX); \
 	echo "APP_DATA_ROOT=$$root"; \
@@ -899,3 +901,5 @@ include mk/tests-apps.mk
 include mk/tests-ui.mk
 include mk/tests-benchmark.mk
 include mk/tests-suite.mk
+
+endif

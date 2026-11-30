@@ -2,6 +2,7 @@ import * as Shared from "./surface.zi";
 import { Rectangle } from "kryon/geometry";
 import { Color } from "kryon/drawing_props";
 import { ButtonEmphasis } from "kryon/control_props";
+import { IconType } from "kryon/icon";
 import * as NativeText from "kryon/text";
 import { TextAlign } from "kryon/text_align";
 import { Box } from "kryon/tsx/box";
@@ -134,20 +135,21 @@ export function PageHeader(
     if (back_width > width / 3n) {
         back_width = width / 3n;
     }
+    let back_bounds = Shared.Bounds(
+        x,
+        y + Shared.SurfaceScale(surface, 2n),
+        back_width,
+        Shared.SurfaceScale(surface, 42n)
+    );
     if (
         Button({
             session: surface.session,
             props: {
                 id: id,
-                bounds: Shared.Bounds(
-                    x,
-                    y + Shared.SurfaceScale(surface, 2n),
-                    back_width,
-                    Shared.SurfaceScale(surface, 42n)
-                ),
+                bounds: back_bounds,
                 label: back,
                 emphasis: ButtonEmphasis.ButtonEmphasisOutline,
-                icon_shape: "S1.8rr:M15 5L8 12L15 19",
+                icon_type: s32(IconType.IconLeft),
                 fit_content: true,
                 disabled: surface.modal_active
             }

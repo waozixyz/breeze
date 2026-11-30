@@ -1,0 +1,6 @@
+Image :: #import "kryon/image";
+
+visible: bool;
+picture: Image.Props;
+open_requested: bool;
+open_problem: string;

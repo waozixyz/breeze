@@ -9,6 +9,7 @@ Statistics :: #import, file "statistics/screen.tsx";
 Shop :: #import, file "shop/screen.tsx";
 ShopStatistics :: #import, file "shop/statistics_screen.tsx";
 Guide :: #import, file "guide/screen.tsx";
+Profile :: #import, file "profile/state.zi";
 Modal :: #import "kryon/modal";
 Context :: #import "kryon/app_context";
 #import "kryon/control_props";
@@ -50,6 +51,8 @@ Back :: () -> bool {
         Frames.link_notice = false
     } else if Frames.write_status != .Ok {
         Frames.write_status = .Ok
+    } else if Profile.open_problem != "" {
+        Profile.open_problem = ""
     } else if Frames.dialog != Frames.DIALOG_NONE {
         if Frames.leave_requested {
             Frames.EditConfirmation(-1)
@@ -165,5 +168,7 @@ Draw :: (current: Session, area: Rectangle, dark: bool) {
         }
     } else if Frames.write_status != .Ok && Notice(current, Frames.Locale("results_write_failed"), "") {
         Frames.write_status = .Ok
+    } else if Profile.open_problem != "" && Notice(current, Frames.Locale(Profile.open_problem), "") {
+        Profile.open_problem = ""
     }
 }

@@ -16,7 +16,7 @@ import * as NativeButton from "kryon/button";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { DarkenColor } from "kryon/drawing_props";
 import { Rectangle } from "kryon/geometry";
-import * as NativeImage from "kryon/image";
+import { IconType } from "kryon/icon";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
@@ -36,15 +36,16 @@ function EntryActionProps(
     key: u64,
     id: s32,
     bounds: Rectangle,
-    image: NativeImage.Props,
+    label: string,
+    icon: IconType,
     disabled: boolean
 ): NativeButton.Props {
     return {
         key: key,
         id: id,
         bounds: bounds,
-        label: image.alt_text,
-        image: image,
+        label: label,
+        icon_type: s32(icon),
         icon_only: true,
         tone: ButtonTone.ButtonToneNeutral,
         emphasis: ButtonEmphasis.ButtonEmphasisSoft,
@@ -211,7 +212,8 @@ function DayEntries(x: s32, width: s32, y: s32, draw: boolean): s32 {
                             icon_width,
                             icon_width
                         ),
-                        Model.EditImage(),
+                        Model.Locale("habit_edit_title"),
+                        IconType.IconEdit,
                         day_state.modal_active
                     )
                 })
@@ -230,7 +232,8 @@ function DayEntries(x: s32, width: s32, y: s32, draw: boolean): s32 {
                             icon_width,
                             icon_width
                         ),
-                        Model.DeleteImage(),
+                        Model.Locale("delete_button"),
+                        IconType.IconTrash,
                         day_state.modal_active
                     )
                 })
@@ -492,7 +495,8 @@ function PracticeCard(
                             icon_width,
                             icon_width
                         ),
-                        Model.DeleteImage(),
+                        Model.Locale("delete_button"),
+                        IconType.IconTrash,
                         day_state.modal_active
                     )
                 })
@@ -609,7 +613,8 @@ function PracticeCard(
                                 icon_width,
                                 icon_width
                             ),
-                            Model.EditImage(),
+                            Model.Locale("habit_edit_title"),
+                            IconType.IconEdit,
                             day_state.modal_active
                         )
                     })
@@ -635,7 +640,8 @@ function PracticeCard(
                                 icon_width,
                                 icon_width
                             ),
-                            Model.DeleteImage(),
+                            Model.Locale("delete_button"),
+                            IconType.IconTrash,
                             day_state.modal_active
                         )
                     })
@@ -919,20 +925,21 @@ function DayScreen(): void {
         close_y = 0n;
     }
     let close_label = Model.Locale("close_button");
+    let close_bounds = Shared.Bounds(
+        day_state.view_width - button_total - Model.Scale(8n),
+        close_y,
+        button_total,
+        button_total
+    );
     if (
         !day_state.modal_active &&
         Button({
             session: Model.CurrentSession(),
             props: {
                 id: 9101n,
-                bounds: Shared.Bounds(
-                    day_state.view_width - button_total - Model.Scale(8n),
-                    close_y,
-                    button_total,
-                    button_total
-                ),
+                bounds: close_bounds,
                 label: close_label,
-                image: Model.UiImage(close_label, 448.0, 384.0),
+                icon_type: s32(IconType.IconX),
                 icon_only: true,
                 circle: true,
                 tone: ButtonTone.ButtonToneNeutral,

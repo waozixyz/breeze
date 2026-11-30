@@ -1,0 +1,142 @@
+// The standalone shell can use Entity services when its Kryon provider has them.
+Records :: #import, file "host/habits_records.zi";
+Wire :: #import, file "host/habits_endpoints.zi";
+Context :: #import "kryon/app_context";
+Image :: #import "kryon/image";
+EntityModel :: #import "entity/model";
+EntityPicture :: #import "entity/picture_image";
+EntityPictures :: #import "entity/picture_sets";
+Hash :: #import "crypto/sha256";
+Json :: #import "std/json_scan";
+Number :: #import "std/number_text";
+#import "std/vec";
+#import "std/text_buffer";
+#import "kryon/geometry";
+
+#scope_file
+
+PROFILE_SERVICE :: "entity.profile"
+RECORDS_SERVICE :: "entity.records"
+RECORD_KIND :: "habit-events"
+RECORD_SCHEMA :: "habits.entity-event.v1"
+account_id: [65]u8;
+
+ReplyIs :: (reply: string, field: string, expected: string) -> bool {
+    if reply.count < 2 || reply.count > 4096 || Json.ValueEnd(reply, 0, 0) != reply.count {
+        return false
+    }
+    decoded: [65]u8
+    length := Json.ReadStringText(reply, Json.FieldAt(reply, 0, field), decoded[:])
+    return length >= 0 && TextView(decoded[:length]) == expected
+}
+
+ReadAccount :: (context: *void, output: *Records.HabitsAccount) -> Records.HabitsStatus {
+    unused context
+    output.* = .{}
+    if !Context.AppSupports(RECORDS_SERVICE) {
+        return .Unavailable
+    }
+    reply := Context.AppService(RECORDS_SERVICE, "{\"operation\":\"status\"}")
+    if ReplyIs(reply, "status", "unavailable") {
+        return .Unavailable
+    }
+    if !ReplyIs(reply, "status", "done") {
+        return .Failed
+    }
+    length := Json.ReadStringText(reply, Json.FieldAt(reply, 0, "account"), account_id[:])
+    if length < 0 {
+        return .Failed
+    }
+    if length == 0 {
+        return .Missing
+    }
+    output.id = TextView(account_id[:length])
+    return .Ok
+}
+
+PutEvent :: (event: Records.HabitsEntityEvent) -> Records.HabitsStatus {
+    identity: Vec(u8)
+    defer { VecFree(identity) }
+    BuilderPrint(*identity, "%:%", event.kind, event.id)
+    hash := Hash.Sha256Of(TextView(VecSlice(identity, 0, identity.count)))
+    id: [32]u8
+    for index: 0..15 {
+        id[index * 2] = Hash.HexCharacter(hash[index] >> cast(u8)4)
+        id[index * 2 + 1] = Hash.HexCharacter(hash[index] & cast(u8)15)
+    }
+    record_id := TextView(id[:])
+    events := Records.HabitsEntityEvent.[event]
+    encoded: Vec(u8)
+    request: Vec(u8)
+    defer {
+        VecFree(encoded)
+        VecFree(request)
+    }
+    if !Wire.HabitsEncodeEntityEvents(.{.events = events[:]}, *encoded) {
+        return .Invalid
+    }
+    BuilderPrint(*request, "{\"operation\":\"put\",\"kind\":\"%\",\"schema\":\"%\",\"id\":\"%\",\"document\":%}",
+        RECORD_KIND, RECORD_SCHEMA, record_id, TextView(VecSlice(encoded, 0, encoded.count)))
+    reply := Context.AppService(RECORDS_SERVICE, TextView(VecSlice(request, 0, request.count)))
+    if ReplyIs(reply, "status", "done") && ReplyIs(reply, "id", record_id) {
+        return .Ok
+    }
+    if ReplyIs(reply, "status", "unavailable") {
+        return .Unavailable
+    }
+    return .Failed
+}
+
+Publish :: (context: *void, events: []Records.HabitsEntityEvent) -> Records.HabitsStatus {
+    unused context
+    if !Context.AppSupports(RECORDS_SERVICE) {
+        return .Unavailable
+    }
+    for event: events {
+        if event.id == "" || event.halves < 0 ||
+        (event.kind != Records.HABITS_ENTITY_COINS && event.kind != Records.HABITS_ENTITY_REWARD) {
+            return .Invalid
+        }
+    }
+    for event: events {
+        result := PutEvent(event)
+        if result != .Ok {
+            return result
+        }
+    }
+    return .Ok
+}
+
+#scope_export
+
+Host :: (records: Records.HabitsRecordStore) -> Records.HabitsHost {
+    return .{.records = records, .account = ReadAccount, .entity = Publish}
+}
+
+ProfileAvailable :: () -> bool {
+    return Context.AppSupports(PROFILE_SERVICE)
+}
+
+OpenProfile :: () -> bool {
+    return ProfileAvailable() && Context.AppService(PROFILE_SERVICE, "open") == "queued"
+}
+
+ProfilePicture :: (label: string) -> Image.Props {
+    if !ProfileAvailable() {
+        return .{}
+    }
+    bounds := Rectangle.{0, 0, 24, 24}
+    picture := Context.AppService(PROFILE_SERVICE, "picture")
+    icon, length := Number.IntegerPrefix(picture)
+    if length > 0 && length == picture.count && icon >= 0 && icon <= 129 &&
+    (EntityModel.EntityPictureFromPublicIcon(cast(s32)icon) >= 0 ||
+    EntityModel.EntityAbstractFromPublicIcon(cast(s32)icon) >= 0) {
+        return EntityPicture.EntityIconImage(cast(s32)icon, bounds, label)
+    }
+    index: s32
+    if EntityPictures.PfpSetImageFind(picture, *index) >= 0 {
+        return .{.asset_path = EntityPictures.PfpSetImageAt(index), .bounds = bounds,
+            .alt_text = label, .fit = Image.ImageFit.ImageFitContain, .radius = 12}
+    }
+    return .{}
+}

@@ -1,0 +1,50 @@
+App :: #import "kryon/app";
+Context :: #import "kryon/app_context";
+Protocol :: #import "kryon/app_protocol";
+Theme :: #import "kryon/theme";
+Habits :: #import, file "draw.zi";
+Storage :: #import, file "document_store.zi";
+Entity :: #import, file "standalone_entity.zi";
+Frames :: #import, file "model/frames.zi";
+Profile :: #import, file "profile/state.zi";
+
+APP_ID :: "inbe.habits";
+store: Storage.HabitsDocumentStore;
+
+Identify :: () -> s32 {
+    Context.AppIdentity(APP_ID)
+    Context.AppDescribe("Habits", "S1.8rr:M4 5H20V20H4ZM4 9H20M8 13L10 15L15 11")
+    return Protocol.APP_PROTOCOL
+}
+
+DrawHosted :: (first: bool) {
+    session := Context.AppSession()
+    Draw(.{.slot = session.slot, .epoch = session.epoch, .viewport = Context.AppBounds(), .first = first})
+}
+
+// The AppContext guest receives its identity and services from its host.
+Draw :: (frame: App.Frame) {
+    if frame.first {
+        Habits.SetHost(Entity.Host(Storage.DocumentRecords(*store)))
+        Profile.visible = true
+        Profile.open_problem = ""
+    }
+    Habits.SetLocale(Context.AppLocale("language"))
+    Profile.picture = Entity.ProfilePicture(Frames.Locale("habit_entity_profile"))
+    Profile.open_requested = false
+    Habits.Draw(.{.slot = frame.slot, .epoch = frame.epoch}, frame.viewport, Theme.CurrentTheme().dark)
+    if Profile.open_requested {
+        if !Entity.ProfileAvailable() {
+            Profile.open_problem = "habit_entity_unavailable"
+        } else if !Entity.OpenProfile() {
+            Profile.open_problem = "habit_entity_open_failed"
+        }
+    }
+}
+
+DrawWindow :: (frame: App.Frame) {
+    if frame.first {
+        Context.AppIdentity(APP_ID)
+    }
+    Draw(frame)
+}

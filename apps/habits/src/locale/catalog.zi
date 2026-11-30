@@ -3102,7 +3102,7 @@ catalog_7: [32]Translation = .[
     ]},
 ];
 
-catalog_8: [21]Translation = .[
+catalog_8: [25]Translation = .[
     Translation.{.key = "reward_icon_coffee", .text = string.[
         "Coffee / caffeine",
         "Café / cafeína",
@@ -3354,6 +3354,54 @@ catalog_8: [21]Translation = .[
         "ステップ %d / %d",
         "%d / %d단계",
         "步骤 %d / %d",
+    ]},
+    Translation.{.key = "habit_entity_profile", .text = string.[
+        "Entity profile",
+        "Perfil de Entity",
+        "Profil Entity",
+        "Entity-Profil",
+        "Profil Entity",
+        "Perfil do Entity",
+        "Профиль Entity",
+        "Entity プロフィール",
+        "Entity 프로필",
+        "Entity 个人资料",
+    ]},
+    Translation.{.key = "habit_entity_unavailable", .text = string.[
+        "Entity is unavailable.",
+        "Entity no está disponible.",
+        "Entity není k dispozici.",
+        "Entity ist nicht verfügbar.",
+        "Entity est indisponible.",
+        "O Entity está indisponível.",
+        "Entity недоступен.",
+        "Entity は利用できません。",
+        "Entity를 사용할 수 없습니다.",
+        "Entity 当前不可用。",
+    ]},
+    Translation.{.key = "habit_entity_open_failed", .text = string.[
+        "Could not open the Entity profile.",
+        "No se pudo abrir el perfil de Entity.",
+        "Profil Entity se nepodařilo otevřít.",
+        "Das Entity-Profil konnte nicht geöffnet werden.",
+        "Impossible d’ouvrir le profil Entity.",
+        "Não foi possível abrir o perfil do Entity.",
+        "Не удалось открыть профиль Entity.",
+        "Entity プロフィールを開けませんでした。",
+        "Entity 프로필을 열 수 없습니다.",
+        "无法打开 Entity 个人资料。",
+    ]},
+    Translation.{.key = "habit_start_failed", .text = string.[
+        "Could not start Habits.",
+        "No se pudo iniciar Hábitos.",
+        "Návyky se nepodařilo spustit.",
+        "Gewohnheiten konnte nicht gestartet werden.",
+        "Impossible de démarrer Habitudes.",
+        "Não foi possível iniciar Hábitos.",
+        "Не удалось запустить «Привычки».",
+        "習慣を起動できませんでした。",
+        "습관을 시작할 수 없습니다.",
+        "无法启动习惯。",
     ]},
 ];
 

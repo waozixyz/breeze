@@ -1,7 +1,8 @@
 [package]
 name = "Habits"
-entry = "src/main.zi"
+entry = "src/app.tsx"
 module_roots = ["src", "src/habit", "src/host"]
+tool = "kryon"
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
@@ -10,6 +11,10 @@ ref = "83bf12be824fda6ddf2afd86026698427775740d"
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
 ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
+
+[dependencies.entity]
+git = "https://git.waozi.xyz/waozi/entity.git"
+ref = "ecc0055c98f0277ea6e873d0621d6e15c4368f59"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
@@ -22,3 +27,20 @@ ref = "9cc6872f75447c3a24c16764f9829d0f58751cb0"
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
 ref = "def6a08cae24ce3f736b9bb140da7b10049fa60e"
+
+[tool.kryon]
+default_profile = "desktop"
+
+[tool.kryon.profiles.desktop]
+backend = "desktop"
+codegen = "zx"
+assets = "assets"
+
+[tool.kryon.profiles.desktop_entity]
+backend = "desktop"
+codegen = "c99"
+host = "src/desktop_entity_host.zi"
+native_artifacts = "entity:native-crypto kryon:renderer-desktop"
+native_platform = "linux-x86_64-gnu"
+assets = "build/desktop-entity-assets"
+assets_include = "habits.zx entity.zx icons/ui.webp"

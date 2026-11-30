@@ -1,12 +1,13 @@
 import * as Shared from "../shared/surface.zi";
 import * as Model from "./state.zi";
+import * as Profile from "../profile/state.zi";
 import { HABITS_LIST_ADD, HABITS_LIST_ALL_STATISTICS, HABITS_LIST_SHOP } from "habits_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
+import { IconType } from "kryon/icon";
 import * as NativeText from "kryon/text";
 import { Button } from "kryon/tsx/button";
 import { SvgIcon } from "kryon/tsx/svg_icon";
 import { Text } from "kryon/tsx/text";
-import * as NativeStatisticsIcon from "mingcute/mingcute_regular_chart_line";
 import * as NativeShopIcon from "mingcute/mingcute_regular_shop";
 import { Fill, CoinAmount } from "./visuals.tsx";
 
@@ -20,13 +21,37 @@ export function DrawHabitsSummary(x: s32, y: s32, width: s32): s32 {
     if (add_width < Model.Scale(120n)) {
         add_width = Model.Scale(120n);
     }
-    if (add_width > (width * 2n) / 3n) {
-        add_width = (width * 2n) / 3n;
+    let actions_right = x + width;
+    const profile_size = Model.Scale(44n);
+    if (Profile.visible && width > profile_size + gap) {
+        const label = Model.Locale("habit_entity_profile");
+        if (Button({
+            session: list_state.session,
+            props: {
+                id: 83200n,
+                key: u64(83200n),
+                bounds: Shared.Bounds(actions_right - profile_size, y, profile_size, profile_size),
+                label: label,
+                icon_only: true,
+                circle: true,
+                emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+                icon_type: s32(IconType.IconProfile),
+                image: Profile.picture,
+                disabled: list_state.modal_active || Profile.open_problem !== ""
+            }
+        })) {
+            Profile.open_requested = true;
+        }
+        actions_right -= profile_size + gap;
+    }
+    const actions_width = actions_right - x;
+    if (add_width > (actions_width * 2n) / 3n) {
+        add_width = (actions_width * 2n) / 3n;
     }
     let heading = Model.Locale("tab_habits");
     let heading_strong = Model.NewHeadingStrong();
     nativeSet(heading_strong, 0n, { start: 0n, end: s32(heading.count) });
-    let heading_width = width - add_width - gap;
+    let heading_width = actions_width - add_width - gap;
     <Text
         session={list_state.session}
         props={{
@@ -42,7 +67,7 @@ export function DrawHabitsSummary(x: s32, y: s32, width: s32): s32 {
             session: list_state.session,
             props: {
                 id: 4100n,
-                bounds: Shared.Bounds(x + width - add_width, y, add_width, button_height),
+                bounds: Shared.Bounds(actions_right - add_width, y, add_width, button_height),
                 label: add_label,
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled,
@@ -121,6 +146,7 @@ export function DrawHabitsSummary(x: s32, y: s32, width: s32): s32 {
                 bounds: Shared.Bounds(statistics_x, action_y, action_size, action_size),
                 label: Model.Locale("habit_statistics_title"),
                 icon_only: true,
+                icon_type: s32(IconType.IconStat),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost,
                 disabled: list_state.modal_active
@@ -140,19 +166,6 @@ export function DrawHabitsSummary(x: s32, y: s32, width: s32): s32 {
         props={{
             bounds: Shared.Bounds(shop_icon_x, action_y + icon_inset, icon_size, icon_size),
             shape: NativeShopIcon.Shape,
-            color: list_state.text_color
-        }}
-    />;
-    <SvgIcon
-        session={list_state.session}
-        props={{
-            bounds: Shared.Bounds(
-                statistics_x + icon_inset,
-                action_y + icon_inset,
-                icon_size,
-                icon_size
-            ),
-            shape: NativeStatisticsIcon.Shape,
             color: list_state.text_color
         }}
     />;

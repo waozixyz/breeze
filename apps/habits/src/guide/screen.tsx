@@ -4,9 +4,8 @@ import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
 import { Text } from "kryon/tsx/text";
 import { DismissibleOverlay } from "kryon/tsx/overlay";
-import { ArrowDirection } from "kryon/button";
+import { ButtonEmphasis, ButtonTone, IconPlacement } from "kryon/control_props";
 import { IconType } from "kryon/icon";
-import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Wrap } from "kryon/text_props";
 import { TextAlign } from "kryon/text_align";
 import { TreePushScope, End } from "kryon/tree";
@@ -83,8 +82,9 @@ export function DrawGuide(): void {
         id: 83111n,
         bounds: layout.previous,
         label: Frames.Locale("back_button"),
-        arrow: true,
-        direction: ArrowDirection.ArrowLeft,
+        icon_type: s32(IconType.IconLeft),
+        icon_placement: IconPlacement.IconPlacementLeading,
+        fit_content: true,
         tone: ButtonTone.ButtonToneNeutral,
         emphasis: ButtonEmphasis.ButtonEmphasisSoft
     } });
@@ -92,8 +92,11 @@ export function DrawGuide(): void {
         id: 83112n,
         bounds: layout.next,
         label: frame.next,
-        arrow: frame.step + 1n < Frames.HABITS_GUIDE_STEPS,
-        direction: ArrowDirection.ArrowRight,
+        icon_type: frame.step + 1n < Frames.HABITS_GUIDE_STEPS
+            ? s32(IconType.IconRight)
+            : s32(IconType.IconNone),
+        icon_placement: IconPlacement.IconPlacementTrailing,
+        fit_content: true,
         tone: ButtonTone.ButtonToneAccent,
         emphasis: ButtonEmphasis.ButtonEmphasisFilled
     } });
