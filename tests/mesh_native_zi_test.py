@@ -26,7 +26,7 @@ def GeneratedSource(generated, name):
     path = generated / name
     if path.exists():
         return path
-    prefixed = sorted(path.parent.glob("p" + "[0-9a-f]" * 16 + "_" + path.name))
+    prefixed = sorted(path.parent.glob("*__" + path.name))
     return prefixed[0] if len(prefixed) == 1 else path
 
 
@@ -77,8 +77,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/v1/friends":
             assert self.headers.get("Authorization") == "Bearer token-from-server"
-            assert self.headers.get("X-Daochi-User") == USER_ID
-            assert self.headers.get("X-Daochi-Client") == "client-1"
+            assert self.headers.get("X-Mesh-User") == USER_ID
+            assert self.headers.get("X-Mesh-Client") == "client-1"
             type(self).friends_requests += 1
             if type(self).friends_requests == 1:
                 self.respond(401, b"{}")
@@ -102,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, b"{}")
             return
         if self.path == "/api/v1/sync":
-            envelope = json.loads(self.headers["X-Daochi-Tx"])
+            envelope = json.loads(self.headers["X-Mesh-Tx"])
             assert self.headers.get("Authorization") == "Bearer token-from-server"
             assert envelope["protocol_version"] == 6
             assert envelope["app_id"] == "inbe"
@@ -119,12 +119,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             data = json.loads(body)
-            signature = bytes.fromhex(self.headers.get("X-Daochi-Signature", ""))
+            signature = bytes.fromhex(self.headers.get("X-Mesh-Signature", ""))
         except ValueError:
             data = {}
             signature = b""
         valid = (self.path == "/api/v1/sync/login" and
-                 self.headers.get("X-Daochi-User") == USER_ID and
+                 self.headers.get("X-Mesh-User") == USER_ID and
                  self.headers.get("Content-Type") == "application/json" and
                  data.get("user_id_hash") == USER_ID and
                  data.get("public_key") == "pub" and

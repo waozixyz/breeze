@@ -14,9 +14,9 @@ int32_t OQS_SIG_ml_dsa_44_sign(uint8_t *signature, size_t *signature_length,
                                const uint8_t *message, size_t message_length,
                                const uint8_t *private_key)
 {
-    const char login[] = "daochi-sync-v1\nPOST\n/api/v1/sync/login\n";
-    const char registration[] = "daochi-device-registration-v1\n";
-    const char transaction[] = "daochi-tx-v1\n6\n";
+    const char login[] = "mesh-sync-v1\nPOST\n/api/v1/sync/login\n";
+    const char registration[] = "mesh-device-registration-v1\n";
+    const char transaction[] = "mesh-tx-v1\n6\n";
     if (message_length >= sizeof login - 1 &&
         memcmp(message, login, sizeof login - 1) == 0) {
         const size_t head = sizeof login - 1;
@@ -114,11 +114,12 @@ void sqlite3_mutex_leave(void *mutex)
     (void)mutex;
 }
 
-static bool sign_device(void *context, String message, Slice output)
+static bool sign_device(void *context, void *signing_context, String message, Slice output)
 {
     assert(context == (void *)0x1);
+    assert(signing_context == (void *)0x1);
     assert(message.length > 200 && output.length >= 129);
-    assert(memcmp(message.data, "daochi-tx-v1\n6\n", 15) == 0);
+    assert(memcmp(message.data, "mesh-tx-v1\n6\n", 13) == 0);
     memset(output.data, 'd', 128);
     ((char *)output.data)[128] = 0;
     return true;
@@ -159,7 +160,7 @@ int main(int argc, char **argv)
         .key_id = StringView(device_id, 64),
         .public_key_hex = StringView(device_id, 64),
         .signing_context = (void *)0x1,
-        .signer = sign_device,
+        .signer = {.context = (void *)0x1, .call = sign_device},
     };
     result = SyncAccountPayload(base, &account, StringLiteral("client-1"),
         &session, device, 1001, StringLiteral("{\"protocol_version\":6}"),
