@@ -240,8 +240,7 @@ main(int argc, char **argv)
     char *bytes = malloc((size_t)size);
     assert(bytes != NULL && fread(bytes, 1, (size_t)size, file) == (size_t)size);
     fclose(file);
-    AppsBindPersistence((ListsPersist){.call = persist_fixture_mutation},
-                          (HabitNameExists){0}, (HabitSave){0});
+    AppsBindPersistence((ListsPersist){.call = persist_fixture_mutation});
     assert(AppsOpenPackage(StringView(bytes, (size_t)size)));
 
     static EListState state = {0};
