@@ -11,6 +11,7 @@
 #import, file "../src/apps/package_release.zi";
 #import, file "../src/apps/package_files.zi";
 #import, file "../src/apps/package_history.zi";
+#import, file "../src/storage/storage_settings.zi";
 #import, file "../src/app/assets.zi";
 #import, file "../src/apps/catalog.zi";
 #import, file "node_app_icons_behavior.zi";
@@ -20,6 +21,8 @@
 #import "std/file_linux"
 #import "apps/tree"
 #import "apps/host"
+#import "apps/catalog"
+#import "apps/protocol"
 #import "apps/preparation"
 #import, file "../src/apps/node_child_packages.zi";
 
