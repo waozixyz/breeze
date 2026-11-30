@@ -6,47 +6,15 @@ on:
     types: [completed]
     branches: [master]
 
-permissions:
-  actions: read
+permissions: {}
 
 jobs:
   refresh-gitea-after-release:
-    name: Refresh Gitea Pages after a published release
+    name: Refresh Gitea Pages after a successful release
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      # A successful Release run may have verified only. Refresh the site
-      # solely when this exact run published a GitHub release.
-      - name: Require a release published by this run
-        id: publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_RUN_ID: ${{ github.event.workflow_run.id }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          import subprocess
-
-          repository = os.environ['GITHUB_REPOSITORY']
-          run_id = os.environ['RELEASE_RUN_ID']
-          jobs = json.loads(subprocess.check_output(
-              ['gh', 'api', f'repos/{repository}/actions/runs/{run_id}/jobs?per_page=100'],
-              text=True))['jobs']
-          published = any(
-              job.get('name') == 'Release' and
-              any(step.get('name') == 'Create GitHub Release' and step.get('conclusion') == 'success'
-                  for step in job.get('steps', []))
-              for job in jobs)
-          if not published:
-              print('This Release run verified only or republished nothing; no Gitea Pages refresh.')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('published=' + str(published).lower() + '\n')
-          PY
-
       - name: Dispatch the current Gitea master workflow
-        if: steps.publication.outputs.published == 'true'
         env:
           BREEZE_PAGES_DISPATCH_TOKEN: ${{ secrets.BREEZE_PAGES_DISPATCH_TOKEN }}
         run: |
