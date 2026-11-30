@@ -38,6 +38,11 @@ host_auto_sync :: (app: *InnerBreeze) -> s32 {
     unused app
     return 1
 }
+// This fixture requests sync without starting a background worker.
+#program_export "app_sync_loading"
+host_sync_loading :: () -> s32 {
+    return 0
+}
 #program_export "save_settings"
 host_save_settings :: (app: *InnerBreeze) {
     unused app

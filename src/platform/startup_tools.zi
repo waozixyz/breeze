@@ -4,8 +4,72 @@
 #import, file "host_window.zi";
 #import, file "../app/app_types.zi";
 
+#if OS == .LINUX && #defined(DESKTOP_HOST) && !#defined(ANDROID_BUILD) {
+    #import "c_string"
+    #import "byte_text_linux"
+    #import, file "asset_files.zi";
+    #import, file "main_platform.zi";
+    Avif :: #import "avif_decode";
+    Cairo :: #import "Cairo";
+    Program :: #import "program_title";
+    Libraries :: #import "image_libraries_linux";
+    dl :: #system_library "dl";
+    ClosePackagedLibrary :: (library: *void) -> s32 #foreign dl "dlclose";
+
+    CheckPackagedAvif :: () -> s32 {
+        executable: [4096]u8
+        program := Program.ProgramPath(executable[:])
+        directory_end := Program.ProgramNameStart(program)
+        library_path: [4096]u8
+        end := Program.ProgramAppend(library_path[:], 0, program[:directory_end])
+        end = Program.ProgramAppend(library_path[:], end, Libraries.AVIF_PARENT_LIBRARY)
+        if directory_end == 0 || end < 0 {
+            print("Packaged AVIF check could not resolve the executable's library directory\n")
+            return 1
+        }
+        library_path[end] = 0
+        library := Libraries.OpenLibrary(*library_path[0])
+        if library == null {
+            print("Packaged AVIF check could not load %\n", TextFromCString(*library_path[0]))
+            return 1
+        }
+        defer { unused ClosePackagedLibrary(library) }
+        // Bind Kryon's normal decoder to the same library that the package supplied.
+        name: [32]u8
+        unused CopyCString("KRYON_AVIF_LIBRARY", name[:])
+        if SetEnvironmentBytes(*name[0], *library_path[0], 1) != 0 {
+            print("Packaged AVIF check could not select libkryonavif.so\n")
+            return 1
+        }
+        width, height, channels: s32
+        upright: bool
+        data := ReadEmbeddedAsset("assets/app/back-home.avif")
+        if !Avif.AvifSignature(data) {
+            print("Packaged AVIF check could not read embedded assets/app/back-home.avif\n")
+            return 1
+        }
+        pixels := Cairo.ImagePreviewDecode(data, "avif", *width, *height, *channels, *upright)
+        if pixels == null {
+            print("Packaged AVIF check could not decode assets/app/back-home.avif\n")
+            return 1
+        }
+        defer { Cairo.ImagePreviewRelease(pixels) }
+        if width != 128 || height != 128 || channels != 4 {
+            print("Packaged AVIF check expected 128x128 RGBA, got %x% with % channels\n", width, height, channels)
+            return 1
+        }
+        print("Decoded packaged assets/app/back-home.avif (128x128 RGBA) with %\n", TextFromCString(*library_path[0]))
+        return 0
+    }
+}
+
 // A negative result means no tool accepted the command line.
 TryRunStartupTool :: (app: *InnerBreeze, argc: s32, argv: **u8) -> s32 {
+    #if OS == .LINUX && #defined(DESKTOP_HOST) && !#defined(ANDROID_BUILD) {
+        if argc == 2 && argv != null && argv[1] != null && TextFromCString(argv[1]) == "--check-packaged-avif" {
+            return CheckPackagedAvif()
+        }
+    }
     mode := PracticeProbeMode(argc, argv)
     if mode == 0 {
         return -1

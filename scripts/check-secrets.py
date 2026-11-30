@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 
@@ -134,13 +135,16 @@ def is_skipped_path(path: str) -> bool:
     return normalized.startswith(SKIP_PREFIXES) or normalized.endswith(SKIP_SUFFIXES)
 
 
+NON_CONTROL_BYTES = bytes(range(9, 14)) + bytes(range(32, 256))
+
+
 def is_binary(data: bytes) -> bool:
     if b"\0" in data:
         return True
     sample = data[:4096]
     if not sample:
         return False
-    control = sum(1 for byte in sample if byte < 9 or (13 < byte < 32))
+    control = len(sample.translate(None, NON_CONTROL_BYTES))
     return control / len(sample) > 0.08
 
 
@@ -242,23 +246,72 @@ def scan_working_tree() -> list[Finding]:
     return findings
 
 
+GIT_BATCH_ERROR = "check-secrets: git cat-file --batch failed"
+
+
+@contextmanager
+def git_batch(mode: str):
+    try:
+        with subprocess.Popen(
+            ["git", "cat-file", mode], cwd=ROOT,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        ) as process:
+            try:
+                yield process.stdin, process.stdout
+            except BaseException:
+                process.kill()
+                raise
+        if process.returncode != 0:
+            raise SystemExit(GIT_BATCH_ERROR)
+    except OSError as error:
+        raise SystemExit(GIT_BATCH_ERROR) from error
+
+
+def read_git_batch_header(reader, oid: bytes) -> tuple[bytes, int]:
+    stdin, stdout = reader
+    stdin.write(oid + b"\n")
+    stdin.flush()
+    header = stdout.readline(128)
+    fields = header.removesuffix(b"\n").split(b" ")
+    if len(fields) != 3 or not header.endswith(b"\n"):
+        raise SystemExit(GIT_BATCH_ERROR)
+    echoed_oid, kind, size = fields
+    if (echoed_oid != oid or kind not in (b"blob", b"tree", b"commit", b"tag")
+            or not size.isdigit()):
+        raise SystemExit(GIT_BATCH_ERROR)
+    length = int(size)
+    if length > sys.maxsize:
+        raise SystemExit(GIT_BATCH_ERROR)
+    return kind, length
+
+
 def scan_git_objects(rev_args: list[str], *, source: str) -> list[Finding]:
     data = git("rev-list", "--objects", *rev_args)
     findings: list[Finding] = []
     seen_objects: set[tuple[str, str]] = set()
-    for raw_line in data.splitlines():
-        parts = raw_line.split(maxsplit=1)
-        if len(parts) != 2:
-            continue
-        oid = parts[0].decode("ascii", "replace")
-        path = parts[1].decode("utf-8", "replace")
-        if (oid, path) in seen_objects or is_skipped_path(path):
-            continue
-        seen_objects.add((oid, path))
-        if git("cat-file", "-t", oid).strip() != b"blob":
-            continue
-        blob = git("cat-file", "blob", oid)
-        findings.extend(scan_text(blob, source=source, path=path, blob=oid))
+    with git_batch("--batch-check") as info, git_batch("--batch") as objects:
+        for raw_line in data.splitlines():
+            parts = raw_line.split(maxsplit=1)
+            if len(parts) != 2:
+                continue
+            oid = parts[0].decode("ascii", "replace")
+            path = parts[1].decode("utf-8", "replace")
+            if (oid, path) in seen_objects or is_skipped_path(path):
+                continue
+            seen_objects.add((oid, path))
+            if re.fullmatch(rb"[0-9a-f]+", parts[0]) is None:
+                raise SystemExit(GIT_BATCH_ERROR)
+            kind, checked_size = read_git_batch_header(info, parts[0])
+            if kind != b"blob":
+                continue
+            kind, size = read_git_batch_header(objects, parts[0])
+            if kind != b"blob" or size != checked_size:
+                raise SystemExit(GIT_BATCH_ERROR)
+            stdout = objects[1]
+            blob = stdout.read(size)
+            if len(blob) != size or stdout.read(1) != b"\n":
+                raise SystemExit(GIT_BATCH_ERROR)
+            findings.extend(scan_text(blob, source=source, path=path, blob=oid))
     return findings
 
 

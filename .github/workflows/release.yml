@@ -538,6 +538,7 @@ jobs:
           set -euo pipefail
           appimage="$(find build/release/linux -maxdepth 1 -type f -name '*.AppImage' | head -n 1)"
           chmod +x "$appimage"
+          env -u DISPLAY "$appimage" --check-packaged-avif
           Xvfb "$DISPLAY" -screen 0 800x600x24 >/tmp/inbe-xvfb.log 2>&1 &
           xvfb_pid=$!
           trap 'kill "$app_pid" "$xvfb_pid" >/dev/null 2>&1 || true' EXIT
@@ -627,6 +628,19 @@ jobs:
           test -n "$deb"
           dpkg-deb --info "$deb"
           dpkg-deb --contents "$deb" >/dev/null
+          package_root="$(mktemp -d "$RUNNER_TEMP/inbe-deb.XXXXXX")"
+          trap 'rm -rf "$package_root"' EXIT
+          dpkg-deb --extract "$deb" "$package_root"
+          "$package_root/usr/bin/breeze" --check-packaged-avif
+          # The smoke check must fail when only a library outside the package layout is available.
+          mv "$package_root/usr/lib/libkryonavif.so" "$package_root/libkryonavif.so"
+          probe_status=0
+          KRYON_AVIF_LIBRARY="$package_root/libkryonavif.so" \
+            LD_LIBRARY_PATH="$package_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            "$package_root/usr/bin/breeze" --check-packaged-avif >"$package_root/missing-avif.log" 2>&1 || probe_status=$?
+          cat "$package_root/missing-avif.log"
+          test "$probe_status" -eq 1
+          grep -Fq 'Packaged AVIF check could not load ' "$package_root/missing-avif.log"
 
       - name: Upload Linux Deb Artifact
         uses: actions/upload-artifact@v4
@@ -689,6 +703,10 @@ jobs:
           test -n "$rpm_package"
           rpm -qip "$rpm_package"
           rpm -qlp "$rpm_package" >/dev/null
+          package_root="$(mktemp -d "$RUNNER_TEMP/inbe-rpm.XXXXXX")"
+          trap 'rm -rf "$package_root"' EXIT
+          rpm2cpio "$rpm_package" | (cd "$package_root" && cpio --extract --make-directories --quiet)
+          "$package_root/usr/bin/breeze" --check-packaged-avif
 
       - name: Upload Linux RPM Artifact
         uses: actions/upload-artifact@v4
@@ -701,7 +719,7 @@ jobs:
     if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
     name: Build Linux Snap
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ matrix.arch == 'x86_64' && 120 || 60 }}
     needs: secret-scan
     strategy:
       fail-fast: false
@@ -742,12 +760,38 @@ jobs:
         run: .github/scripts/install-apt-packages.sh .github/apt/linux-packages.txt
 
       - name: Build Snap Package
+        id: build-snap
         run: |
           set -euo pipefail
-          make snap
+          if make snap SDK_PACKAGE_SOURCES="$HOME/.cache/ziran/sources" 2>&1 | tee "$RUNNER_TEMP/breeze-snap-build.log"; then
+            :
+          else
+            statuses=("${PIPESTATUS[@]}")
+            if (( statuses[0] != 0 )); then
+              exit "${statuses[0]}"
+            fi
+            exit "${statuses[1]}"
+          fi
           mkdir -p build/release/linux
           find build/dist/snap -maxdepth 1 -type f -name '*.snap' -exec cp {} build/release/linux/ \;
           test -n "$(find build/release/linux -maxdepth 1 -type f -name '*.snap' -print -quit)"
+
+      - name: Show Snap Build Failure
+        if: failure() && steps.build-snap.outcome == 'failure'
+        run: |
+          log="$RUNNER_TEMP/breeze-snap-build.log"
+          if [[ -f "$log" ]]; then
+            grep -nEi 'error:|no space left|out of memory|cannot allocate|killed|core dumped|failed with status|\*\*\* \[' "$log" | tail -n 40 || true
+            tail -n 120 "$log"
+          fi
+          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+
+      - name: Upload Snap Build Failure Log
+        if: failure() && steps.build-snap.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: snap-build-log-${{ matrix.arch }}
+          path: ${{ runner.temp }}/breeze-snap-build.log
 
       - name: Upload Linux Snap Artifact
         uses: actions/upload-artifact@v4
@@ -760,7 +804,7 @@ jobs:
     if: needs.secret-scan.outputs.reuse_artifacts != 'true' && needs.secret-scan.outputs.release_due == 'true'
     name: Build Linux Flatpak
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ matrix.arch == 'x86_64' && 120 || 60 }}
     needs: secret-scan
     strategy:
       fail-fast: false
@@ -801,12 +845,38 @@ jobs:
         run: .github/scripts/install-apt-packages.sh .github/apt/linux-packages.txt
 
       - name: Build Flatpak Bundle
+        id: build-flatpak
         run: |
           set -euo pipefail
-          make flatpak
+          if make flatpak SDK_PACKAGE_SOURCES="$HOME/.cache/ziran/sources" 2>&1 | tee "$RUNNER_TEMP/breeze-flatpak-build.log"; then
+            :
+          else
+            statuses=("${PIPESTATUS[@]}")
+            if (( statuses[0] != 0 )); then
+              exit "${statuses[0]}"
+            fi
+            exit "${statuses[1]}"
+          fi
           mkdir -p build/release/linux
           find build/dist/flatpak -maxdepth 1 -type f -name '*.flatpak' -exec cp {} build/release/linux/ \;
           test -n "$(find build/release/linux -maxdepth 1 -type f -name '*.flatpak' -print -quit)"
+
+      - name: Show Flatpak Build Failure
+        if: failure() && steps.build-flatpak.outcome == 'failure'
+        run: |
+          log="$RUNNER_TEMP/breeze-flatpak-build.log"
+          if [[ -f "$log" ]]; then
+            grep -nEi 'error:|no space left|out of memory|cannot allocate|killed|core dumped|failed with status|\*\*\* \[' "$log" | tail -n 40 || true
+            tail -n 120 "$log"
+          fi
+          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+
+      - name: Upload Flatpak Build Failure Log
+        if: failure() && steps.build-flatpak.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-build-log-${{ matrix.arch }}
+          path: ${{ runner.temp }}/breeze-flatpak-build.log
 
       - name: Upload Linux Flatpak Artifact
         uses: actions/upload-artifact@v4

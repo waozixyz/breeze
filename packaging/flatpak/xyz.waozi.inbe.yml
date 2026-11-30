@@ -16,9 +16,11 @@ modules:
     buildsystem: simple
     build-commands:
       - sh scripts/install-build-fonttools.sh /run/build/inbe/fonttools-build
-      - make vendor-prebuilds-native
-      - make native
+      - sh scripts/install-build-node.sh /run/build/inbe/node-build
+      - sh packaging/linux/build-sdk-app.sh
       - install -D -m755 "$(find build/bin/linux -maxdepth 1 -type f -name 'breeze-linux-*' | head -n 1)" /app/bin/breeze
+      - install -D -m755 build/bin/linux/libkryonavif.so /app/lib/libkryonavif.so
+      - /app/bin/breeze --check-packaged-avif
       - install -D -m644 packaging/linux/appimage/inbe.desktop /app/share/applications/xyz.waozi.inbe.desktop
       - sed -i 's/^Icon=.*/Icon=xyz.waozi.inbe/' /app/share/applications/xyz.waozi.inbe.desktop
       - install -D -m644 packaging/linux/appimage/inbe.png /app/share/icons/hicolor/512x512/apps/xyz.waozi.inbe.png
@@ -28,11 +30,15 @@ modules:
     build-options:
       build-args:
         - --share=network
+        - --filesystem=/run/inbe-source-cache:ro
+      secret-env:
+        - INBE_REQUIRE_SOURCE_CACHE
       # Each build command runs in a fresh sandbox; keep the fetched
       # packages in the build directory so the links stay valid.
       env:
         XDG_CACHE_HOME: /run/build/inbe/.cache
         PYTHONPATH: /run/build/inbe/fonttools-build
+      prepend-path: /run/build/inbe/node-build/bin
     sources:
       - type: dir
         path: ../..
@@ -40,3 +46,5 @@ modules:
           - build
           - vendor-builds
           - .flatpak-builder
+          - .git
+          - .cache

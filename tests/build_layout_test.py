@@ -87,12 +87,44 @@ elif args[0] != 'cat-file':
     raise SystemExit('unexpected git: ' + repr(args))
 ''')
         self.executable("podman", '''#!/usr/bin/env python3
-import hashlib, json, os, pathlib, sys, time
+import fcntl, fnmatch, hashlib, json, os, pathlib, sys, time
 args = sys.argv[1:]
+inventory_path = pathlib.Path('image-inventory.json')
+inventory = json.loads(inventory_path.read_text()) if inventory_path.exists() else []
 if args[:2] == ['image', 'exists']:
     sys.exit(int(os.environ.get('FIXTURE_IMAGE_STATUS', '0')))
+if args[:2] == ['image', 'list']:
+    assert args[2] == args[4] == '--filter' and args[3].startswith('reference='), args
+    pattern = args[3].split('=', 1)[1]
+    assert fnmatch.fnmatchcase('localhost/inbe-ci:012345abcdef-bun', pattern), args
+    assert not fnmatch.fnmatchcase('localhost/other:012345abcdef-bun', pattern), args
+    assert args[5] in ('label=org.innerbreeze.profile=apps-test', 'label=org.innerbreeze.profile=full'), args
+    assert args[6:] == ['--format', 'json'], args
+    if inventory:
+        with open('image-lists.txt', 'a') as stream:
+            stream.write(args[5] + '\\n')
+        assert pathlib.Path('runs.jsonl').exists()
+        assert os.environ['FIXTURE_STATUS'] == '0', 'inspected images after a failed gate'
+        stamp = pathlib.Path('build/release-ready/stamp.json')
+        if os.environ.get('FIXTURE_EXPECT_STAMP'):
+            assert json.loads(stamp.read_text())['passed']
+        else:
+            assert not stamp.exists()
+        with open('build/release-ready/cache.lock') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                raise AssertionError('image retirement ran without the cache lease')
+    print(json.dumps(inventory))
+    sys.exit(0)
 if args[:2] == ['image', 'inspect']:
-    assert args[2] == '--format', args
+    if args[2] != '--format':
+        entry = next(image for image in inventory if args[2] in image['Names'])
+        print(json.dumps([dict(entry, RepoTags=entry['Names'],
+                               Id='sha256:' + entry.get('RetaggedId', entry['Id']))]))
+        sys.exit(0)
     if args[3] == '{{.Id}}':
         print(hashlib.sha256(args[4].encode()).hexdigest())
     else:
@@ -102,6 +134,12 @@ if args[:2] == ['image', 'inspect']:
         else:
             print(hashlib.sha256(b'fixed image inputs\\n').hexdigest() + ':' + 'b' * 64)
     sys.exit(0)
+if args[:2] == ['image', 'rm']:
+    assert len(args) == 4 and args[2] == '--no-prune', args
+    entry = next(image for image in inventory if args[3] in image['Names'])
+    with open('image-removals.txt', 'a') as stream:
+        stream.write(args[3] + '\\n')
+    sys.exit(2 if entry.get('InUse') else 0)
 if args[0] in ('create', 'start', 'commit', 'rm'):
     with open('image-builds.jsonl', 'a') as stream:
         stream.write(json.dumps(args) + '\\n')
@@ -209,6 +247,7 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
                       hashlib.sha256(b"fixture image context").hexdigest(), changes)
         self.assertIn("LABEL org.innerbreeze.recipe-sha256=" +
                       hashlib.sha256(b"fixed image inputs\n").hexdigest(), changes)
+        self.assertIn("LABEL org.innerbreeze.profile=apps-test", changes)
         self.assertIn("ENV EM_NODE_JS=/usr/local/bin/bun", changes)
         self.assertIn("ENV EMSDK_NODE=/usr/local/bin/bun", changes)
         self.assertIn("ENV EM_CONFIG=/opt/emsdk/.emscripten", changes)
@@ -264,6 +303,57 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
         self.assertNotEqual(apps_before["image"], full_before["image"])
         self.assertNotEqual(full_before["image"], full_after["image"])
         self.assertEqual(apps_before["image"], apps_after["image"])
+
+    def test_success_retires_only_superseded_images_in_the_active_profile(self):
+        self.assertEqual(self.run_build(targets=("apps-test",)).returncode, 0)
+        self.assertEqual(self.run_build(targets=()).returncode, 0)
+        apps, full = self.records()
+
+        def ref(number):
+            return f"localhost/inbe-ci:{number:012x}-bun"
+
+        def image(name, created, profile="apps-test", **overrides):
+            return {
+                "Names": [name], "Id": hashlib.sha256(name.encode()).hexdigest(), "Created": created,
+                "Labels": {"org.innerbreeze.profile": profile, "org.innerbreeze.recipe-sha256": "a" * 64,
+                           "org.innerbreeze.context-sha256": "b" * 64},
+                **overrides,
+            }
+
+        without_profile = image(ref(5), 150)
+        del without_profile["Labels"]["org.innerbreeze.profile"]
+        wrong_context = image(ref(6), 140)
+        wrong_context["Labels"]["org.innerbreeze.context-sha256"] = "bad"
+        (self.root / "image-inventory.json").write_text(json.dumps([
+            image(apps["image"], 1), image(full["image"], 1, "full"),
+            image(ref(1), 80), image(ref(2), 75, RetaggedId="c" * 64),
+            image(ref(3), 70, InUse=True), image(ref(4), 95),
+            without_profile, wrong_context,
+            image(ref(7), 120, Names=[ref(7), "localhost/user:keep"]),
+            image(ref(8), 130, Names=[]), image("localhost/other:012345abcdef-bun", 125),
+            image("localhost/inbe-ci:012345ABCDE0-bun", 115),
+            image(ref(9), 110, Id=hashlib.sha256(apps["image"].encode()).hexdigest()),
+            image(ref(10), 88, "full"), image(ref(11), 98, "full"),
+        ]))
+        lists = self.root / "image-lists.txt"
+        removals = self.root / "image-removals.txt"
+        failed = self.run_build(status=7, targets=("apps-test",))
+        self.assertEqual(failed.returncode, 7, failed.stderr)
+        failed = self.run_build(status=7, targets=())
+        self.assertEqual(failed.returncode, 7, failed.stderr)
+        self.assertFalse(lists.exists())
+        self.assertFalse(removals.exists())
+
+        passed = self.run_build(targets=("apps-test",))
+        self.assertEqual(passed.returncode, 0, passed.stderr)
+        self.assertIn(f"kept {ref(3)} (Podman exit 2)", passed.stderr)
+        self.assertEqual(removals.read_text().splitlines(), [ref(1), ref(3)])
+        self.environment["FIXTURE_EXPECT_STAMP"] = "1"
+        passed = self.run_build(targets=())
+        self.assertEqual(passed.returncode, 0, passed.stderr)
+        self.assertEqual(removals.read_text().splitlines(), [ref(1), ref(3), ref(10)])
+        self.assertEqual(lists.read_text().splitlines(), ["label=org.innerbreeze.profile=apps-test",
+                                                       "label=org.innerbreeze.profile=full"])
 
     def test_container_query_failure_does_not_claim_a_missing_image(self):
         self.environment["FIXTURE_IMAGE_STATUS"] = "125"

@@ -277,6 +277,7 @@ if [ "$provision_image" -eq 1 ]; then
         podman commit \
             --change "LABEL org.innerbreeze.context-sha256=$context_sha" \
             --change "LABEL org.innerbreeze.recipe-sha256=$recipe_sha" \
+            --change "LABEL org.innerbreeze.profile=$image_profile" \
             --change 'ENV EM_NODE_JS=/usr/local/bin/bun' \
             --change 'ENV EMSDK_NODE=/usr/local/bin/bun' \
             --change 'ENV EM_CONFIG=/opt/emsdk/.emscripten' \
@@ -347,9 +348,71 @@ run_release_container \
     -e RELEASE_READY_SNAPSHOT="$snapshot" \
     -w /src "$image" sh -c "$inside" release-ready "$@" || status=$?
 
-if [ "$status" -ne 0 ] || [ "$#" -gt 0 ]; then
+if [ "$status" -ne 0 ]; then
     exit "$status"
 fi
-printf '{\n  "passed": true,\n  "commit": "%s",\n  "content": "%s",\n  "started": "%s",\n  "finished": "%s"\n}\n' \
-    "$commit" "$content" "$started" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$output/stamp.json"
-echo "release-ready: recorded $output/stamp.json for $(git log -1 --format=%h "$commit")"
+if [ "$#" -eq 0 ]; then
+    printf '{\n  "passed": true,\n  "commit": "%s",\n  "content": "%s",\n  "started": "%s",\n  "finished": "%s"\n}\n' \
+        "$commit" "$content" "$started" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$output/stamp.json"
+    echo "release-ready: recorded $output/stamp.json for $(git log -1 --format=%h "$commit")"
+fi
+
+# The shared cache lock also serializes image retirement across gate runs.
+if ! python3 - "$image" "$image_id" "$image_profile" <<'PY_IMAGES'
+import json
+import re
+import subprocess
+import sys
+
+current_ref, current_id, profile = sys.argv[1:]
+current_id = current_id.removeprefix("sha256:")
+ref_pattern = r"localhost/inbe-ci:[0-9a-f]{12}-bun"
+sha_pattern = r"[0-9a-f]{64}"
+profile_label = "org.innerbreeze.profile"
+
+
+def owned(labels):
+    return (
+        labels.get(profile_label) == profile
+        and re.fullmatch(sha_pattern, labels.get("org.innerbreeze.recipe-sha256") or "")
+        and re.fullmatch(sha_pattern, labels.get("org.innerbreeze.context-sha256") or "")
+    )
+
+
+# Podman filters references with a glob. Check the generated tag format below.
+images = json.loads(subprocess.check_output([
+    "podman", "image", "list", "--filter", "reference=localhost/inbe-ci:*-bun",
+    "--filter", f"label={profile_label}={profile}", "--format", "json",
+]))
+previous = []
+for entry in images or []:
+    names = entry.get("Names") or entry.get("RepoTags") or []
+    if len(names) != 1 or not re.fullmatch(ref_pattern, names[0]):
+        continue
+    ref = names[0]
+    image_id = (entry.get("Id") or "").removeprefix("sha256:")
+    if ref == current_ref or image_id == current_id or not re.fullmatch(sha_pattern, image_id):
+        continue
+    if isinstance(entry.get("Created"), int) and owned(entry.get("Labels") or {}):
+        previous.append((entry["Created"], ref, image_id))
+
+for _, ref, image_id in sorted(previous, reverse=True)[1:]:
+    # Recheck the exact ref before removing it in case a tag changed since listing.
+    result = subprocess.run(["podman", "image", "inspect", ref], capture_output=True)
+    if result.returncode:
+        continue
+    inspected = json.loads(result.stdout)
+    if len(inspected) != 1:
+        continue
+    entry = inspected[0]
+    if (entry.get("RepoTags") != [ref]
+            or (entry.get("Id") or "").removeprefix("sha256:") != image_id
+            or not owned(entry.get("Labels") or {})):
+        continue
+    result = subprocess.run(["podman", "image", "rm", "--no-prune", ref])
+    if result.returncode:
+        print(f"release-ready: kept {ref} (Podman exit {result.returncode})", file=sys.stderr)
+PY_IMAGES
+then
+    echo 'release-ready: could not retire superseded CI images' >&2
+fi

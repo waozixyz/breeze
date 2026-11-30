@@ -25,6 +25,8 @@ CLICK_APP_INCLUDE = $(filter-out -iquote$(KRY_GEN_DIR)%,$(APP_INCLUDE)) \
 	$(foreach dir,$(sort $(dir $(ZI_SRCS))),-iquote$(CLICK_GEN_DIR)/$(dir))
 CLICK_CURL_BUILD_DIR := $(VENDOR_BUILD_DIR)/click/$(CLICK_ARCH)/curl
 CLICK_CURL_A := $(CLICK_CURL_BUILD_DIR)/lib/libcurl.a
+CLICK_AVIF_LIBRARY := $(CLICK_VENDOR_DIR)/kryon-avif/libkryonavif.so
+CLICK_AVIF_INPUT = $(if $(strip $(CLICK_BIN_SOURCE)),$(dir $(CLICK_BIN_SOURCE))libkryonavif.so,$(CLICK_AVIF_LIBRARY))
 
 # Focal's system curl predates WebSocket support. Build the locked curl for
 # the same target as the app rather than borrowing a newer distribution's ABI.
@@ -64,12 +66,12 @@ $(CLICK_WEBP_A): ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/web
 		-DWEBP_DIR="$(abspath build/packages/libwebp)" $(IMAGE_PACKAGE_DIRS)
 	$(CMAKE) --build $(dir $@) --target kryonwebp --parallel 2
 
-$(CLICK_AVIF_A) $(CLICK_AOM_A) &: ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt | $(ZIRAN_BIN)
+$(CLICK_AVIF_A) $(CLICK_AOM_A) $(CLICK_AVIF_LIBRARY) &: ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt mk/packaging.mk | $(ZIRAN_BIN)
 	$(CMAKE) -S $(KRYON_DIR)/cmake/avif -B $(CLICK_VENDOR_DIR)/kryon-avif $(CLICK_CMAKE_CROSS) \
 		-DAVIF_DIR="$(abspath build/packages/libavif)" -DAOM_DIR="$(abspath build/packages/libaom)" \
 		$(IMAGE_PACKAGE_DIRS)
-	$(CMAKE) --build $(CLICK_VENDOR_DIR)/kryon-avif --target avif_static aom --parallel 2
-	@test -f $(CLICK_AVIF_A) && test -f $(CLICK_AOM_A)
+	$(CMAKE) --build $(CLICK_VENDOR_DIR)/kryon-avif --target avif_static aom kryonavif --parallel 2
+	@test -f $(CLICK_AVIF_A) && test -f $(CLICK_AOM_A) && test -s $(CLICK_AVIF_LIBRARY)
 
 $(CLICK_OPUS_A) $(CLICK_MP3_A) $(CLICK_VORBIS_LIBS) &: ziran.lock $(AUDIO_PACKAGE_DIR)/native/AudioCodecs.cmake $(AUDIO_PACKAGE_DIR)/native/CMakeLists.txt $(ZIRAN_DIR)/std/native/AudioCodecs.cmake
 	$(CMAKE) -S $(AUDIO_PACKAGE_DIR)/native -B $(CLICK_AUDIO_DIR) $(CLICK_CMAKE_CROSS) \
@@ -126,7 +128,7 @@ $(CLICK_BIN): Makefile mk/packaging.mk $(APP_SRCS) $(CLICK_GEN_STAMP) $(SQLITE_S
 		patchelf --set-interpreter "$(CLICK_PATCHELF_INTERPRETER)" --set-rpath '$$ORIGIN/../lib' $@; \
 	fi
 
-$(CLICK_TARGET): Makefile $(CLICK_BIN_INPUT) $(CLICK_DIR)/$(APP_NAME).apparmor $(CLICK_DIR)/$(APP_NAME).desktop $(CLICK_DIR)/$(APP_NAME).metainfo.xml $(CLICK_RUNNER) $(LINUX_APPIMAGE_ICON) $(VERSION_FILE) | $(CLICK_BUILD_DIR) $(CLICK_DIST_DIR)
+$(CLICK_TARGET): Makefile mk/packaging.mk $(CLICK_BIN_INPUT) $(CLICK_AVIF_INPUT) $(CLICK_DIR)/$(APP_NAME).apparmor $(CLICK_DIR)/$(APP_NAME).desktop $(CLICK_DIR)/$(APP_NAME).metainfo.xml $(CLICK_RUNNER) $(LINUX_APPIMAGE_ICON) $(VERSION_FILE) | $(CLICK_BUILD_DIR) $(CLICK_DIST_DIR)
 	@command -v click >/dev/null || { \
 		echo "click is missing. Install click or put it on PATH."; \
 		exit 1; \
@@ -144,6 +146,7 @@ $(CLICK_TARGET): Makefile $(CLICK_BIN_INPUT) $(CLICK_DIR)/$(APP_NAME).apparmor $
 			cp -L "$$lib" $(CLICK_ROOT)/usr/lib/; \
 		fi; \
 	done
+	install -m755 "$(CLICK_AVIF_INPUT)" "$(CLICK_ROOT)/usr/lib/libkryonavif.so"
 	@if command -v patchelf >/dev/null; then \
 		for elf in $(CLICK_ROOT)/usr/lib/*.so*; do \
 			if [ -f "$$elf" ]; then patchelf --set-rpath '$$ORIGIN' "$$elf" >/dev/null 2>&1 || true; fi; \
@@ -182,7 +185,7 @@ $(CLICK_TARGET): Makefile $(CLICK_BIN_INPUT) $(CLICK_DIR)/$(APP_NAME).apparmor $
 	fi
 	test -f $@
 
-$(APPIMAGE_TARGET): $(TARGET) $(LINUX_APPIMAGE_APPRUN) $(LINUX_APPIMAGE_DESKTOP) $(LINUX_APPIMAGE_ICON) $(LINUX_APPIMAGE_APPDATA) | $(LINUX_DIST_DIR) $(LINUX_APPIMAGE_BUILD_DIR)
+$(APPIMAGE_TARGET): $(TARGET) $(NATIVE_AVIF_LIBRARY) $(LINUX_APPIMAGE_APPRUN) $(LINUX_APPIMAGE_DESKTOP) $(LINUX_APPIMAGE_ICON) $(LINUX_APPIMAGE_APPDATA) mk/packaging.mk | $(LINUX_DIST_DIR) $(LINUX_APPIMAGE_BUILD_DIR)
 	@test -n "$(strip $(APPIMAGE_INTERPRETER))" || { \
 		echo "No AppImage interpreter is configured for ARCH=$(ARCH)"; \
 		exit 1; \
@@ -204,6 +207,7 @@ $(APPIMAGE_TARGET): $(TARGET) $(LINUX_APPIMAGE_APPRUN) $(LINUX_APPIMAGE_DESKTOP)
 	rm -f $(LINUX_DIST_DIR)/*.AppImage
 	mkdir -p $(LINUX_APPDIR)/usr/bin $(LINUX_APPDIR)/usr/lib $(LINUX_APPDIR)/usr/share/applications $(LINUX_APPDIR)/usr/share/icons/hicolor/512x512/apps $(LINUX_APPDIR)/usr/share/metainfo $(LINUX_APPDIR)/usr/share/appdata
 	cp $(TARGET) $(LINUX_APPDIR)/usr/bin/$(APP_EXECUTABLE)
+	install -m755 "$(NATIVE_AVIF_LIBRARY)" "$(LINUX_APPDIR)/usr/lib/libkryonavif.so"
 	patchelf --set-interpreter $(APPIMAGE_INTERPRETER) $(LINUX_APPDIR)/usr/bin/$(APP_EXECUTABLE)
 	cp $(LINUX_APPIMAGE_APPRUN) $(LINUX_APPDIR)/AppRun
 	chmod +x $(LINUX_APPDIR)/AppRun
@@ -256,6 +260,10 @@ $(APPIMAGE_TARGET): $(TARGET) $(LINUX_APPIMAGE_APPRUN) $(LINUX_APPIMAGE_DESKTOP)
 		--output appimage
 	test -f $@
 
+# Prebuilt Linux binaries carry their matching AVIF bridge beside the executable.
+DEB_AVIF_INPUT = $(if $(strip $(DEB_BIN_SOURCE)),$(dir $(DEB_BIN_SOURCE))libkryonavif.so,$(if $(DEB_BIN_INPUT),$(NATIVE_AVIF_LIBRARY)))
+RPM_AVIF_INPUT = $(if $(strip $(RPM_BIN_SOURCE)),$(dir $(RPM_BIN_SOURCE))libkryonavif.so,$(if $(RPM_BIN_INPUT),$(NATIVE_AVIF_LIBRARY)))
+
 deb-check:
 	@command -v dpkg-deb >/dev/null 2>&1 || { \
 		echo "dpkg-deb is missing. On FreeBSD install it with: pkg install dpkg"; \
@@ -268,10 +276,11 @@ deb-check:
 		exit 1; \
 	fi
 
-$(DEB_TARGET): $(DEB_TARGET_PREREQS) deb-check | $(DEB_BUILD_DIR) $(DEB_DIST_DIR)
+$(DEB_TARGET): $(DEB_TARGET_PREREQS) $(DEB_BIN_INPUT) $(DEB_AVIF_INPUT) mk/packaging.mk deb-check | $(DEB_BUILD_DIR) $(DEB_DIST_DIR)
 	rm -rf $(DEB_ROOT)
 	mkdir -p $(DEB_ROOT)/DEBIAN $(DEB_ROOT)/usr/bin $(DEB_ROOT)/usr/share/applications $(DEB_ROOT)/usr/share/icons/hicolor/512x512/apps $(DEB_ROOT)/usr/share/metainfo
 	cp $(DEB_BIN_INPUT) $(DEB_ROOT)/usr/bin/$(APP_EXECUTABLE)
+	install -D -m755 "$(DEB_AVIF_INPUT)" "$(DEB_ROOT)/usr/lib/libkryonavif.so"
 	chmod 755 $(DEB_ROOT)/usr/bin/$(APP_EXECUTABLE)
 	sed -e 's/^Icon=.*/Icon=$(APP_ICON_NAME)/' \
 		$(LINUX_APPIMAGE_DESKTOP) > $(DEB_ROOT)/usr/share/applications/$(APP_DESKTOP_ID).desktop
@@ -309,7 +318,7 @@ rpm-check:
 		exit 1; \
 	fi
 
-$(RPM_TARGET): $(RPM_TARGET_PREREQS) rpm-check | $(RPM_BUILD_DIR) $(RPM_DIST_DIR)
+$(RPM_TARGET): $(RPM_TARGET_PREREQS) $(RPM_BIN_INPUT) $(RPM_AVIF_INPUT) mk/packaging.mk rpm-check | $(RPM_BUILD_DIR) $(RPM_DIST_DIR)
 	rm -rf $(RPM_TOPDIR)
 	mkdir -p $(RPM_TOPDIR)/BUILD $(RPM_TOPDIR)/BUILDROOT $(RPM_TOPDIR)/RPMS $(RPM_TOPDIR)/SOURCES $(RPM_TOPDIR)/SPECS $(RPM_TOPDIR)/SRPMS
 	{ \
@@ -332,6 +341,7 @@ $(RPM_TARGET): $(RPM_TARGET_PREREQS) rpm-check | $(RPM_BUILD_DIR) $(RPM_DIST_DIR
 		printf '%s\n' 'rm -rf %{buildroot}'; \
 		printf '%s\n' 'mkdir -p %{buildroot}/usr/bin %{buildroot}/usr/share/applications %{buildroot}/usr/share/icons/hicolor/512x512/apps %{buildroot}/usr/share/metainfo'; \
 		printf '%s\n' 'cp "$(abspath $(RPM_BIN_INPUT))" %{buildroot}/usr/bin/$(APP_EXECUTABLE)'; \
+		printf '%s\n' 'install -D -m755 "$(abspath $(RPM_AVIF_INPUT))" "%{buildroot}/usr/lib/libkryonavif.so"'; \
 		printf '%s\n' 'chmod 755 %{buildroot}/usr/bin/$(APP_EXECUTABLE)'; \
 		printf '%s\n' 'sed -e '\''s/^Icon=.*/Icon=$(APP_ICON_NAME)/'\'' "$(abspath $(LINUX_APPIMAGE_DESKTOP))" > %{buildroot}/usr/share/applications/$(APP_DESKTOP_ID).desktop'; \
 		printf '%s\n' 'cp "$(abspath $(LINUX_APPIMAGE_ICON))" %{buildroot}/usr/share/icons/hicolor/512x512/apps/$(APP_ICON_NAME).png'; \
@@ -339,6 +349,7 @@ $(RPM_TARGET): $(RPM_TARGET_PREREQS) rpm-check | $(RPM_BUILD_DIR) $(RPM_DIST_DIR
 		printf '%s\n' ''; \
 		printf '%s\n' '%files'; \
 		printf '%s\n' '/usr/bin/$(APP_EXECUTABLE)'; \
+		printf '%s\n' '/usr/lib/libkryonavif.so'; \
 		printf '%s\n' '/usr/share/applications/$(APP_DESKTOP_ID).desktop'; \
 		printf '%s\n' '/usr/share/icons/hicolor/512x512/apps/$(APP_ICON_NAME).png'; \
 		printf '%s\n' '/usr/share/metainfo/$(ANDROID_APP_ID).metainfo.xml'; \
@@ -359,28 +370,51 @@ podman-check:
 		exit 1; \
 	}
 
-$(SNAP_TARGET): Makefile packaging/snap/snap/snapcraft.yaml | $(SNAP_BUILD_DIR) $(SNAP_DIST_DIR) podman-check
+SDK_PACKAGE_SOURCES ?=
+SDK_PACKAGE_SOURCE_MOUNT = $(if $(SDK_PACKAGE_SOURCES),-v "$(abspath $(SDK_PACKAGE_SOURCES)):/run/inbe-source-cache:ro" -e INBE_REQUIRE_SOURCE_CACHE=1)
+SDK_BUILD_INPUTS := packaging/linux/build-sdk-app.sh packaging/linux/prepare-sdk-packages.py scripts/install-build-node.sh
+
+$(SNAP_TARGET): Makefile mk/packaging.mk packaging/snap/snap/snapcraft.yaml $(SDK_BUILD_INPUTS) | $(SNAP_BUILD_DIR) $(SNAP_DIST_DIR) podman-check
 	rm -f $(SNAP_DIST_DIR)/*.snap
 	$(PODMAN) run $(PODMAN_RUN_PLATFORM) $(PODMAN_RUN_NETWORK) --rm --privileged \
 		-v "$(SNAP_APT_CACHE_VOLUME):/var/cache/apt/archives" \
 		-v "$(SNAP_ROOT_CACHE_VOLUME):/root/.cache" \
+		$(SDK_PACKAGE_SOURCE_MOUNT) \
 		-v "$(abspath .):/work" \
 		-w /work \
 		--entrypoint "$(SNAP_ENTRYPOINT)" \
 		$(SNAP_IMAGE) \
-		-lc 'set -eu; printf "%s\n" "APT::Cache-Start \"100000000\";" > /etc/apt/apt.conf.d/99cache-start; apt-get update; rm -rf /tmp/inbe-snap; cp -a /work /tmp/inbe-snap; cd /tmp/inbe-snap; rm -rf build snap; mkdir snap; cp packaging/snap/snap/snapcraft.yaml snap/snapcraft.yaml; sed -i "s/^version:.*/version: '\''$(APP_VERSION)'\''/" snap/snapcraft.yaml; snapcraft pack --destructive-mode; cp *.snap /work/$(SNAP_DIST_DIR)/'
+		-lc 'set -eu; \
+			printf "%s\n" "APT::Cache-Start \"100000000\";" > /etc/apt/apt.conf.d/99cache-start; \
+			apt-get update; \
+			mkdir -p /tmp/inbe-snap; \
+			find /work -mindepth 1 -maxdepth 1 ! -name build ! -name vendor-builds \
+				! -name .git ! -name snap ! -name .flatpak-builder ! -name .cache \
+				-exec cp -a -t /tmp/inbe-snap -- {} +; \
+			cd /tmp/inbe-snap; \
+			mkdir snap; \
+			cp packaging/snap/snap/snapcraft.yaml snap/snapcraft.yaml; \
+			sed -i "s/^version:.*/version: '\''$(APP_VERSION)'\''/" snap/snapcraft.yaml; \
+			snapcraft pack --destructive-mode --verbose; \
+			cp *.snap /work/$(SNAP_DIST_DIR)/'
 	created=$$(find $(SNAP_DIST_DIR) -maxdepth 1 -type f -name '*.snap' | head -n 1); \
 	if [ -z "$$created" ]; then echo "snapcraft did not produce a snap"; exit 1; fi; \
 	mv "$$created" $(SNAP_TARGET)
 	test -f $@
 
-$(FLATPAK_TARGET): Makefile $(FLATPAK_MANIFEST) scripts/install-build-fonttools.sh | $(FLATPAK_BUILD_DIR) $(FLATPAK_DIST_DIR) podman-check
+# Build and verify the app in the GNOME SDK before bundling.
+$(FLATPAK_TARGET): Makefile mk/packaging.mk $(FLATPAK_MANIFEST) $(SDK_BUILD_INPUTS) scripts/install-build-fonttools.sh | $(FLATPAK_BUILD_DIR) $(FLATPAK_DIST_DIR) podman-check
 	rm -f $(FLATPAK_DIST_DIR)/*.flatpak
 	$(PODMAN) run $(PODMAN_RUN_PLATFORM) $(PODMAN_RUN_NETWORK) --rm --privileged \
+		$(SDK_PACKAGE_SOURCE_MOUNT) \
 		-v "$(abspath .):/work" \
 		-w /work \
 		$(FLATPAK_IMAGE) \
-		sh -lc 'set -eu; sh scripts/install-build-node.sh /tmp/inbe-build-node; export PATH=/tmp/inbe-build-node/bin:$$PATH; sh scripts/install-build-fonttools.sh /tmp/inbe-build-fonttools; export PYTHONPATH=/tmp/inbe-build-fonttools; rm -rf .flatpak-builder $(FLATPAK_BUILD_DIR)/repo $(FLATPAK_BUILD_DIR)/build-dir; flatpak-builder --disable-rofiles-fuse --force-clean --repo=$(FLATPAK_BUILD_DIR)/repo $(FLATPAK_BUILD_DIR)/build-dir $(FLATPAK_MANIFEST) || { rm -rf $(FLATPAK_BUILD_DIR)/repo $(FLATPAK_BUILD_DIR)/build-dir vendor-builds/linux build/bin/linux; make vendor-prebuilds-native; make native; flatpak build-init $(FLATPAK_BUILD_DIR)/build-dir $(APP_ID) org.gnome.Sdk org.gnome.Platform 46; install -D -m755 "$$(find build/bin/linux -maxdepth 1 -type f -name '\''$(APP_EXECUTABLE)-linux-*'\'' | head -n 1)" $(FLATPAK_BUILD_DIR)/build-dir/files/bin/$(APP_EXECUTABLE); install -D -m644 packaging/linux/appimage/inbe.desktop $(FLATPAK_BUILD_DIR)/build-dir/files/share/applications/$(APP_ID).desktop; sed -i '\''s/^Icon=.*/Icon=$(APP_ID)/'\'' $(FLATPAK_BUILD_DIR)/build-dir/files/share/applications/$(APP_ID).desktop; install -D -m644 packaging/linux/appimage/inbe.png $(FLATPAK_BUILD_DIR)/build-dir/files/share/icons/hicolor/512x512/apps/$(APP_ID).png; install -D -m644 packaging/linux/appimage/inbe.appdata.xml $(FLATPAK_BUILD_DIR)/build-dir/files/share/metainfo/$(APP_ID).metainfo.xml; flatpak build-finish --share=ipc --share=network --socket=fallback-x11 --socket=wayland --socket=pulseaudio --device=dri --filesystem=home $(FLATPAK_BUILD_DIR)/build-dir; flatpak build-export $(FLATPAK_BUILD_DIR)/repo $(FLATPAK_BUILD_DIR)/build-dir; }; flatpak build-bundle $(FLATPAK_BUILD_DIR)/repo $(FLATPAK_TARGET) $(APP_ID)'
+		sh -lc 'set -eu; \
+			rm -rf .flatpak-builder $(FLATPAK_BUILD_DIR)/repo $(FLATPAK_BUILD_DIR)/build-dir; \
+			flatpak-builder --disable-rofiles-fuse --force-clean --repo=$(FLATPAK_BUILD_DIR)/repo \
+				$(FLATPAK_BUILD_DIR)/build-dir $(FLATPAK_MANIFEST); \
+			flatpak build-bundle $(FLATPAK_BUILD_DIR)/repo $(FLATPAK_TARGET) $(APP_ID)'
 	test -f $@
 
 NEEDS_CLICK_ENV := $(filter click click-verify,$(MAKECMDGOALS))

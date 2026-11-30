@@ -1,5 +1,6 @@
 build-essential
 ca-certificates
+cpio
 curl
 dpkg
 libcurl4-openssl-dev

@@ -24,6 +24,8 @@ class AchievementCatalogs(unittest.TestCase):
         groups = set()
         for app, count in EXPECTED.items():
             directory = ROOT / "apps" / app
+            if app == "habits":
+                directory = ROOT / "build/packages/habits"
             catalog = json.loads((directory / "achievements.json").read_text())
             owner = "inbe" if app == "inbe" else "inbe." + ("practices" if app == "practice" else app)
             self.assertEqual(catalog["app"], owner)

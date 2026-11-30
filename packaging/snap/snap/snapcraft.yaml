@@ -96,17 +96,19 @@ parts:
     override-build: |
       sh scripts/install-build-node.sh /tmp/inbe-build-node
       export PATH="/tmp/inbe-build-node/bin:$PATH"
-      make vendor-prebuilds-native
-      make native
+      sh packaging/linux/build-sdk-app.sh
       binary="$(find build/bin/linux -maxdepth 1 -type f -name 'breeze-linux-*' | head -n 1)"
       if [ -z "$binary" ]; then
         echo "No Linux binary was produced"
         exit 1
       fi
       install -D -m755 "$binary" $SNAPCRAFT_PART_INSTALL/bin/breeze
+      install -D -m755 build/bin/linux/libkryonavif.so "$SNAPCRAFT_PART_INSTALL/lib/libkryonavif.so"
       strip $SNAPCRAFT_PART_INSTALL/bin/breeze
+      "$SNAPCRAFT_PART_INSTALL/bin/breeze" --check-packaged-avif
     prime:
       - bin/breeze
+      - lib/libkryonavif.so
 
   gui-assets:
     plugin: dump

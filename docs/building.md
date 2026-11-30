@@ -128,8 +128,10 @@ Ziran keeps sources by repository URL and exact commit under its `.cache/ziran/`
 so different locks reuse identical dependencies while retaining distinct
 commits. Gradle downloads also reuse this home. Runs hold an exclusive cache
 lease through container exit, including failed builds; different purposes wait
-for that lease. Incremental source-time records and compilation outputs stay
-per purpose. No script prunes existing output or caches, including
+for that lease. After a successful gate, it keeps the current CI image and the
+newest previous managed image for that gate's profile. Older unused images with
+matching provenance are retired. Incremental source-time records and compilation
+outputs stay per purpose. No script prunes existing output or caches, including
 `promo-video` and `package-releases`. Other old per-output homes are not migrated
 or deleted automatically. Normal builds and CI keep their existing cache and
 `build/dist/` paths. Phone signing reuses
