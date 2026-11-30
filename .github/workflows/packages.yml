@@ -32,6 +32,11 @@ on:
       - 'ziran.lock'
       - '.github/workflows/packages.yml'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish signed packages to the Mesh node (default is verification only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -105,7 +110,7 @@ jobs:
           python3 scripts/package-release.py --store build/package-releases \
             --key "$RUNNER_TEMP/inbe-publisher/publisher.pem" --key-id "$KEY_ID"
       - name: Sign and publish to Waozi's Mesh node
-        if: steps.publisher.outputs.configured == 'true'
+        if: steps.publisher.outputs.configured == 'true' && inputs.publish == true
         env:
           KEY_ID: ${{ vars.INBE_PACKAGE_KEY_ID }}
           TARGET: ${{ secrets.INBE_NODE_SSH_TARGET }}
@@ -120,7 +125,7 @@ jobs:
       # Each app the node offers publishes on its own when its ledger names a
       # newer release; the node keeps its newest three releases for rollback.
       - name: Publish new releases of the apps the node offers
-        if: steps.publisher.outputs.configured == 'true'
+        if: steps.publisher.outputs.configured == 'true' && inputs.publish == true
         env:
           KEY_ID: ${{ vars.INBE_PACKAGE_KEY_ID }}
           TARGET: ${{ secrets.INBE_NODE_SSH_TARGET }}
