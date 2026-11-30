@@ -1,5 +1,4 @@
-#import "module_types";
-#import "drawing_props"
+#import "kryon/drawing_props"
 // The API module is stable in Habits bundles built for host API 51.
 // Accept the per-feature owners used by existing API 50 packages as well.
 HabitsHostOrigin :: (origin: string, legacy: string) -> bool {

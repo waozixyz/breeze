@@ -1,6 +1,6 @@
-#import "session"
-#import "drawing_props"
-#import "geometry"
+#import "kryon/session"
+#import "kryon/drawing_props"
+#import "kryon/geometry"
 TextArea :: #import "kryon/text_area";
 TextField :: #import "kryon/text_field";
 
