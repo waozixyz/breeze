@@ -43,7 +43,7 @@ class PackageSources(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / 'fixture'
         (self.root / 'scripts').mkdir(parents=True)
-        for name in ('packages.sh', 'seed-package-sources.py'):
+        for name in ('packages.sh', 'seed-package-sources.py', 'locked_source_id.py'):
             shutil.copy2(ROOT / 'scripts' / name, self.root / 'scripts' / name)
         self.commit = '1' * 40
         (self.root / 'ziran.lock').write_text(json.dumps({

@@ -37,7 +37,8 @@ PACKAGE_FLAGS ?=
 export PACKAGE_FLAGS
 PACKAGES_MK := $(BUILD_DIR)/packages.mk
 PACKAGE_OVERRIDES := $(wildcard ziran.local.toml)
-$(PACKAGES_MK): ziran.toml ziran.lock $(PACKAGE_OVERRIDES) scripts/packages.sh
+$(PACKAGES_MK): ziran.toml ziran.lock $(PACKAGE_OVERRIDES) scripts/packages.sh \
+	scripts/seed-package-sources.py scripts/locked_source_id.py
 	sh scripts/packages.sh $(PACKAGE_FLAGS)
 	printf 'PACKAGES_READY := 1\nPACKAGES_RESOLUTION := %s|%s\n' '$(strip $(PACKAGE_FLAGS))' '$(PACKAGE_OVERRIDES)' > $@
 ifneq ($(filter-out clean distclean,$(or $(MAKECMDGOALS),all)),)
