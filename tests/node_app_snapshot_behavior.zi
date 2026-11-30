@@ -17,6 +17,7 @@ PhotoLegacy :: #import "apps/node_types";
 #import, file "../src/apps/node_app_runner.zi";
 #import, file "../src/apps/media_compression_request.zi";
 #import, file "../src/app/assets.zi";
+#import, file "../src/app/app_types.zi";
 
 #import "kryon/Frame"
 #import "kryon/input_protocol"
@@ -62,6 +63,23 @@ SnapshotYield :: () #foreign snapshot_c "IconsYield";
 SnapshotBlockParser :: (blocked: bool) #foreign snapshot_c "IconsBlockParser";
 SnapshotParserStarted :: () -> bool #foreign snapshot_c "IconsParserStarted";
 SnapshotOtherAccount :: (enabled: bool) #foreign snapshot_c "IconsOtherAccount";
+
+// The isolated snapshot profile has no background sync worker.
+#program_export "app_auto_sync"
+SnapshotAutoSync :: (app: *InnerBreeze) -> s32 {
+    unused app
+    return 0
+}
+
+#program_export "app_sync_loading"
+SnapshotSyncLoading :: () -> s32 {
+    return 0
+}
+
+#program_export "app_monotonic_seconds"
+SnapshotMonotonicSeconds :: () -> float64 {
+    return SnapshotNow()
+}
 
 // The native fixture has no browser filesystem to flush.
 #program_export "app_web_storage_flush"
