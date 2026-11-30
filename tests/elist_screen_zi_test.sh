@@ -3,7 +3,9 @@ set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 webp=${WEBP_A:-$root/vendor-builds/linux/x86_64/kryon-webp/libkryonwebp.a}
+sqlite=${SQLITE_SRC:-$root/vendor-builds/sqlite/sqlite3.c}
 test -f "$webp"
+test -f "$sqlite"
 bin=${1:-"$root/build/packages/ziran/build/bin"}
 work=$root/build/elist-screen-zi-test
 mkdir -p "$work/c"
@@ -42,7 +44,7 @@ done
         -e '/storage_elist\.c$' -e '/lists_network\.c$' \
         -e '/diary_store\.c$' -e '/node_apps\.c$' -e '/media_store\.c$' \
         -e '/metrics\.c$') \
-    "$root/vendor-builds/sqlite/sqlite3.c" \
+    "$sqlite" \
     "$bin/../libziran.a" \
     "$root/vendor-builds/linux/x86_64/audio-codecs/libziran_mp3.a" \
     "$root/vendor-builds/linux/x86_64/audio-codecs/libvorbisfile.a" \
