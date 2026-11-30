@@ -1,0 +1,399 @@
+Rules :: #import, file "rules.zi";
+
+editor_name: [HABIT_NAME_SIZE]u8;
+editor_description: [HABIT_DESCRIPTION_SIZE]u8;
+editor_formula: [HABIT_FORMULA_SIZE]u8;
+editor_numbers: [6][24]u8;
+EditorQuestion :: struct {
+    id: s64
+    answer_type: s32
+    goal_kind: s32
+    goal_low: s32
+    goal_high: s32
+    text: [HABIT_QUESTION_TEXT_SIZE]u8
+    low_text: [24]u8
+    high_text: [24]u8
+}
+
+editor_questions: [HABIT_QUESTION_MAX]EditorQuestion;
+frame_questions: [HABIT_QUESTION_MAX]EditorQuestion;
+editor_dirty: bool;
+
+BeginEdit :: (index: s32) {
+    Activate(index, 0)
+    page = PAGE_EDIT
+    editor_dirty = false
+    editor = HabitsEditFrame.{.is_new = index < 0, .color = Color.{99, 196, 165, 255},
+        .reminder_hour = -1, .counter_target = 1, .repeat = HABIT_REPEAT_DAILY, .every = 1}
+    editor_name[0] = 0
+    editor_description[0] = 0
+    editor_formula[0] = 0
+    for index: 0..editor_numbers.count - 1 {
+        editor_numbers[index][0] = 0
+    }
+    if index >= 0 {
+        row := habits[index]
+        unused StoreText(row.name, editor_name[:])
+        unused StoreText(row.description, editor_description[:])
+        editor.color = models[index].color
+        editor.icon = row.icon
+        editor.reminder_hour = row.reminder_hour
+        editor.difficulty = row.difficulty
+        editor.custom_coins = row.custom_coins
+        editor.coin_halves = row.coin_halves
+        editor.counter_enabled = row.counter_enabled
+        editor.counter_target = habit_counter_target(*models[index])
+        editor.span = row.span
+        editor.span_kind = row.span_goal.kind
+        editor.span_low = row.span_goal.low
+        editor.span_high = row.span_goal.high
+        editor.sync_activity = row.sync_activity
+        rule := HabitScheduleCurrent(*models[index])
+        editor.repeat = rule.repeat
+        editor.every = rule.every
+        editor.start = rule.start
+        editor.weekdays = rule.weekdays
+        editor.month_days = rule.month_days
+        editor.last_day = rule.last_day != 0
+        editor.week_of_month = rule.week_of_month
+        unused StoreText(HabitScheduleFormulaText(*rule), editor_formula[:])
+        for question: row.questions {
+            if editor.question_count == HABIT_QUESTION_MAX {
+                break
+            }
+            index := editor.question_count
+            low: [24]u8
+            high: [24]u8
+            unused AppFormatS32(question.goal.low, low[:])
+            unused AppFormatS32(question.goal.high, high[:])
+            unused WriteEditQuestion(index, HabitsEditQuestion.{.id = question.id,
+                .answer_type = question.answer_type, .text = question.text,
+                .goal_kind = question.goal.kind, .goal_low = question.goal.low,
+                .goal_high = question.goal.high, .low_text = BufferText(low[:]),
+                .high_text = BufferText(high[:])})
+            editor.question_count += 1
+        }
+    }
+    unused AppFormatS32(editor.counter_target, editor_numbers[0][:])
+    unused HabitCoinText(editor.coin_halves, editor_numbers[1][:])
+    unused AppFormatS32(editor.span_low / 60, editor_numbers[2][:])
+    unused AppFormatS32(editor.span_low % 60, editor_numbers[3][:])
+    unused AppFormatS32(editor.span_high / 60, editor_numbers[4][:])
+    unused AppFormatS32(editor.span_high % 60, editor_numbers[5][:])
+    editor_dirty = false
+}
+
+ReadEdit :: () -> HabitsEditFrame {
+    editor.session = session
+    editor.scale = 1.0
+    editor.view_width = cast(s32)bounds.width
+    editor.view_height = cast(s32)bounds.height
+    editor.font = font
+    editor.small_font = small_font
+    editor.text_color = text_color
+    editor.canvas_color = canvas_color
+    editor.card_fill = surface_color
+    editor.card_border = border_color
+    editor.highlight_color = coin_color
+    editor.today = today
+    editor.now = minute
+    editor.practice_count = cast(s32)links.targets.count
+    frame_questions = editor_questions
+    frame := editor
+    frame.name = BufferText(editor_name[:])
+    frame.description = BufferText(editor_description[:])
+    frame.formula = BufferText(editor_formula[:])
+    frame.counter_text = BufferText(editor_numbers[0][:])
+    frame.coin_text = BufferText(editor_numbers[1][:])
+    frame.span_low_hours = BufferText(editor_numbers[2][:])
+    frame.span_low_minutes = BufferText(editor_numbers[3][:])
+    frame.span_high_hours = BufferText(editor_numbers[4][:])
+    frame.span_high_minutes = BufferText(editor_numbers[5][:])
+    can_input := dialog == DIALOG_NONE && !editor.picking_practices
+    if can_input && editor.description_focused {
+        frame.area_input = AreaInput(true)
+    } else if can_input {
+        frame.input = FieldInput(editor.name_focused || editor.formula_focused || editor.coin_focused ||
+            editor.counter_focused || editor.question_focused != 0 || editor.goal_focused != 0)
+    }
+    frame.action = HABITS_EDIT_NONE
+    return frame
+}
+
+ReadEditQuestion :: (index: s32) -> HabitsEditQuestion {
+    if index < 0 || index >= editor.question_count {
+        return .{}
+    }
+    question := *frame_questions[index]
+    return .{.id = question.id, .answer_type = question.answer_type,
+        .goal_kind = question.goal_kind, .goal_low = question.goal_low, .goal_high = question.goal_high,
+        .text = BufferText(question.text[:]), .low_text = BufferText(question.low_text[:]),
+        .high_text = BufferText(question.high_text[:])}
+}
+
+WriteEditQuestion :: (index: s32, value: HabitsEditQuestion) -> bool {
+    if index < 0 || index >= HABIT_QUESTION_MAX || dialog != DIALOG_NONE {
+        return false
+    }
+    before := *editor_questions[index]
+    if BufferText(before.text[:]) != value.text || before.answer_type != value.answer_type ||
+    before.goal_kind != value.goal_kind || before.goal_low != value.goal_low ||
+    before.goal_high != value.goal_high {
+        editor_dirty = true
+    }
+    before.id = value.id
+    before.answer_type = value.answer_type
+    before.goal_kind = value.goal_kind
+    before.goal_low = value.goal_low
+    before.goal_high = value.goal_high
+    unused StoreText(value.text, before.text[:])
+    unused StoreText(value.low_text, before.low_text[:])
+    unused StoreText(value.high_text, before.high_text[:])
+    return true
+}
+
+LinkLabel :: (target: Records.HabitsLinkTarget) -> string {
+    if target.name_key.count != 0 {
+        text := Locale(target.name_key)
+        if text != target.name_key || target.name.count == 0 {
+            return text
+        }
+    }
+    return target.name
+}
+
+ReadEditPractice :: (index: s32) -> HabitsEditPractice {
+    if index < 0 || index >= links.targets.count {
+        return .{}
+    }
+    target := links.targets[index]
+    return HabitsEditPractice.{.mask = target.mask, .label = Hold(LinkLabel(target))}
+}
+
+SaveEditor :: () -> bool {
+    name := Rules.HabitTrimName(BufferText(editor_name[:]))
+    if name.count == 0 {
+        editor.name_error = 1
+        return false
+    }
+    for index: cast(s32)0..habit_count - 1 {
+        if index != active && EqualName(habits[index].name, name) {
+            editor.name_error = 2
+            return false
+        }
+    }
+    row: Records.HabitsHabitRecord
+    identity: [HABIT_ID_SIZE]u8
+    before: *Habit
+    after: Habit
+    if active >= 0 {
+        row = habits[active].*
+        before = *models[active]
+        after = before.*
+    } else {
+        row.id = WriteRecordId("habit", identity[:])
+        row.sort_order = habit_count
+        row.coins_from = today
+    }
+    row.name = name
+    row.description = BufferText(editor_description[:])
+    row.color_r = cast(s32)editor.color.r
+    row.color_g = cast(s32)editor.color.g
+    row.color_b = cast(s32)editor.color.b
+    row.icon = editor.icon
+    row.reminder_hour = editor.reminder_hour
+    row.difficulty = editor.difficulty
+    row.custom_coins = editor.custom_coins
+    row.coin_halves = editor.coin_halves
+    row.sync_activity = editor.sync_activity
+    row.sync_mode = ifx row.sync_activity != 0 then 1 else 0
+    row.counter_enabled = editor.counter_enabled
+    row.counter_target = editor.counter_target
+    row.span = editor.span
+    row.span_goal = Records.HabitsGoalRecord.{.kind = editor.span_kind,
+        .low = editor.span_low, .high = editor.span_high}
+    row.updated_at = now
+    rule := HabitSchedule.{.repeat = editor.repeat, .every = editor.every,
+        .start = editor.start, .weekdays = editor.weekdays, .month_days = editor.month_days,
+        .last_day = ifx editor.last_day then 1 else 0, .week_of_month = editor.week_of_month}
+    unused HabitScheduleSetFormula(*rule, BufferText(editor_formula[:]))
+    if rule.repeat == HABIT_REPEAT_FORMULA && !HabitFormulaValid(HabitScheduleFormulaText(*rule)) {
+        write_status = .Invalid
+        return false
+    }
+    previous_days: [1]HabitDay
+    for value: snapshot.days {
+        if value.habit_id == row.id && value.local_date < today &&
+        (value.completed || value.count > 0 || value.session_count > 0) {
+            previous_days[0] = .{.day_index = value.local_date, .count = value.count,
+                .completed = ifx value.completed then 1 else 0, .session_count = value.session_count}
+            after.days = *previous_days[0]
+            after.day_count = 1
+            break
+        }
+    }
+    unused HabitScheduleSet(*after, rule, today, editor.is_new)
+    row.weekdays = after.weekdays
+    schedules: [HABIT_SCHEDULE_MAX]Records.HabitsScheduleRecord
+    for index: cast(s32)0..after.schedule_count - 1 {
+        value := *after.schedules[index]
+        schedules[index] = .{.from = value.from, .repeat = value.repeat, .every = value.every,
+            .start = value.start, .weekdays = value.weekdays, .month_days = value.month_days,
+            .last_day = value.last_day, .week_of_month = value.week_of_month,
+            .formula = HabitScheduleFormulaText(value)}
+    }
+    row.schedules = schedules[:after.schedule_count]
+    questions: [HABIT_QUESTION_MAX]Records.HabitsQuestionRecord
+    count: s32 = 0
+    for index: cast(s32)0..editor.question_count - 1 {
+        value := *editor_questions[index]
+        wording := Rules.HabitTrimName(BufferText(value.text[:]))
+        if wording.count != 0 {
+            questions[count] = .{.id = value.id, .answer_type = value.answer_type,
+                .text = wording, .goal = .{.kind = value.goal_kind, .low = value.goal_low,
+                    .high = value.goal_high}}
+            count += 1
+        }
+    }
+    row.questions = questions[:count]
+    saved_model: Habit
+    Model(*row, *saved_model)
+    changes: [HABIT_CHANGE_MAX]HabitChange
+    change_count := HabitChangesBetween(before, *saved_model, changes[:])
+    patch: [HABIT_CHANGE_MAX]Records.HabitsChangeRecord
+    change_ids: [HABIT_CHANGE_MAX][64]u8
+    for index: cast(s32)0..change_count - 1 {
+        value := *changes[index]
+        patch[index] = .{.id = WriteRecordId("change", change_ids[index][:]), .habit_id = row.id,
+            .changed_at = now, .kind = value.kind, .question = value.question,
+            .question_text = BufferText(value.question_text[:]), .old_value = BufferText(value.before[:]),
+            .new_value = BufferText(value.after[:]), .updated_at = now}
+    }
+    habits_patch := Records.HabitsHabitRecord.[row]
+    if !Commit(Records.HabitsRecords.{.habits = habits_patch[:], .changes = patch[:change_count]}) {
+        return false
+    }
+    ListOverview()
+    return true
+}
+
+EqualName :: (a: string, b: string) -> bool {
+    if a.count != b.count {
+        return false
+    }
+    for index: 0..a.count - 1 {
+        left := a[index]
+        right := b[index]
+        if left >= #char "A" && left <= #char "Z" {
+            left += 32
+        }
+        if right >= #char "A" && right <= #char "Z" {
+            right += 32
+        }
+        if left != right {
+            return false
+        }
+    }
+    return true
+}
+
+EditConfirmation :: (action: s32) {
+    if action == 0 {
+        return
+    }
+    deleting := dialog == DIALOG_DELETE
+    dialog = DIALOG_NONE
+    if deleting && action == 2 && active >= 0 {
+        DeleteHabit(active)
+    } else if !deleting && action == 2 {
+        unused SaveEditor()
+    } else if !deleting && action == 3 {
+        ListOverview()
+    }
+}
+
+WriteEdit :: (observed: HabitsEditFrame) {
+    if dialog != DIALOG_NONE {
+        return
+    }
+    editor_dirty = editor_dirty || observed.name != BufferText(editor_name[:]) ||
+        observed.description != BufferText(editor_description[:]) ||
+        observed.formula != BufferText(editor_formula[:]) ||
+        observed.color.r != editor.color.r || observed.color.g != editor.color.g ||
+        observed.color.b != editor.color.b || observed.icon != editor.icon ||
+        observed.repeat != editor.repeat || observed.every != editor.every ||
+        observed.start != editor.start || observed.weekdays != editor.weekdays ||
+        observed.month_days != editor.month_days || observed.last_day != editor.last_day ||
+        observed.week_of_month != editor.week_of_month || observed.reminder_hour != editor.reminder_hour ||
+        observed.difficulty != editor.difficulty || observed.custom_coins != editor.custom_coins ||
+        observed.coin_halves != editor.coin_halves || observed.counter_enabled != editor.counter_enabled ||
+        observed.counter_target != editor.counter_target || observed.span != editor.span ||
+        observed.span_kind != editor.span_kind || observed.span_low != editor.span_low ||
+        observed.span_high != editor.span_high || observed.sync_activity != editor.sync_activity
+    unused StoreText(observed.name, editor_name[:])
+    unused StoreText(observed.description, editor_description[:])
+    unused StoreText(observed.formula, editor_formula[:])
+    unused StoreText(observed.counter_text, editor_numbers[0][:])
+    unused StoreText(observed.coin_text, editor_numbers[1][:])
+    unused StoreText(observed.span_low_hours, editor_numbers[2][:])
+    unused StoreText(observed.span_low_minutes, editor_numbers[3][:])
+    unused StoreText(observed.span_high_hours, editor_numbers[4][:])
+    unused StoreText(observed.span_high_minutes, editor_numbers[5][:])
+    if observed.clipboard_write {
+        unused Clipboard.SystemClipboardSet(observed.clipboard_text)
+    }
+    action := observed.action
+    observed.name = ""
+    observed.description = ""
+    observed.formula = ""
+    observed.counter_text = ""
+    observed.coin_text = ""
+    observed.span_low_hours = ""
+    observed.span_low_minutes = ""
+    observed.span_high_hours = ""
+    observed.span_high_minutes = ""
+    observed.clipboard_text = ""
+    observed.input = .{}
+    observed.area_input = .{}
+    editor = observed
+    if action == HABITS_EDIT_BACK {
+        if editor_dirty {
+            dialog = DIALOG_UNSAVED
+        } else {
+            ListOverview()
+        }
+    } else if action == HABITS_EDIT_SAVE {
+        unused SaveEditor()
+    } else if action == HABITS_EDIT_DELETE && !editor.is_new {
+        dialog = DIALOG_DELETE
+    } else if action == HABITS_EDIT_PRACTICES {
+        if link_status != .Ok {
+            link_notice = true
+        } else {
+            editor.picking_practices = true
+        }
+    } else if action == HABITS_EDIT_PRACTICES_DONE {
+        editor.picking_practices = false
+    } else if action == HABITS_EDIT_ADD_QUESTION && editor.question_count < HABIT_QUESTION_MAX {
+        index := editor.question_count
+        id := now * 1000 + mutation_count + cast(s64)index
+        for question: editor_questions[:index] {
+            if id <= question.id {
+                id = question.id + 1
+            }
+        }
+        unused WriteEditQuestion(index, HabitsEditQuestion.{.id = id, .answer_type = HABIT_ANSWER_TEXT})
+        editor.question_count += 1
+        editor.question_focused = editor.question_count
+        editor.question_cursor = 0
+    } else if action == HABITS_EDIT_REMOVE_QUESTION && editor.action_index >= 0 &&
+    editor.action_index < editor.question_count {
+        editor.question_count -= 1
+        for index: editor.action_index..editor.question_count - 1 {
+            editor_questions[index] = editor_questions[index + 1]
+        }
+        editor.question_focused = 0
+        editor.goal_focused = 0
+        editor_dirty = true
+    }
+}

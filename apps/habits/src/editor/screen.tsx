@@ -1,21 +1,19 @@
-import * as Api from "../host/api.zi";
+import * as ViewData from "../shared/view_data.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Shared from "../shared/surface.zi";
 // The habit editor: a habit's details (its name, description, colour and
 // icon), its routine (how it repeats, its days and when it reminds), and how
 // it is tracked (how hard it is and the coins a done day earns, counting or
 // measuring spans, linked practices, and the questions it asks when a day is
-// done). The host keeps the habit being edited; the editor changes it and
-// asks the host to save it, delete it, open the practice picker, or add or
-// remove a question.
+// done).
 import { HabitsCoinColor } from "../shared/coin_color.zi";
 import * as Coins from "habit_coins";
 import * as Model from "./state.zi";
 import { HABIT_ICON_LETTER, HabitIconShape } from "habit_icons";
-import { HABIT_LINK_DIARY, HabitLinkSelect } from "habit_links";
+import { HABIT_LINK_DIARY, HabitLinkSelect } from "../model/link_rules.zi";
 import { HabitGoalDefault, HabitSpanGoalDefault, HabitTimeTypedNumber } from "habit_questions";
 import { HabitScheduleDateOf, HabitScheduleMonthLength } from "habit_schedule";
-import * as Habit from "habit_types";
+import * as Habit from "habit_model_types";
 import * as Habits from "habits_types";
 import { HabitsEditQuestion } from "habits_ui_types";
 import * as NativeButton from "kryon/button";
@@ -1327,7 +1325,6 @@ function QuestionField(
 // "Answer as" its type under them, its goal, and a button that adds a
 // question.
 function Questions(x: s32, y: s32, width: s32): void {
-    const questions = Model.Questions();
     const edit_state = Model.CurrentEditor();
     Label(Model.Locale("habit_questions_label"), x, y + Model.Scale(12n), width, Model.Scale(28n));
     y += Model.Scale(48n);
@@ -1346,7 +1343,7 @@ function Questions(x: s32, y: s32, width: s32): void {
     let inner_x = x + pad;
     let inner_width = width - pad * 2n;
     for (let index = s32(0n); index < edit_state.question_count; index += s32(1)) {
-        let question = nativeAt(questions, index);
+        let question = ViewData.ReadEditQuestion(index);
         let before = question;
         let card_height = Model.QuestionCardHeight(index);
         <Box
@@ -1429,8 +1426,7 @@ function Questions(x: s32, y: s32, width: s32): void {
             question.low_text !== before.low_text ||
             question.high_text !== before.high_text
         ) {
-            Api.WriteHabitsEditQuestionHost(index, question);
-            nativeSet(questions, index, question);
+            ViewData.WriteEditQuestion(index, question);
         }
         y = card_bottom + Model.Scale(Model.EDIT_QUESTION_GAP);
     }
@@ -1535,7 +1531,7 @@ function Tracking(x: s32, y: s32, width: s32): void {
     }
     let linked: s32 = s32(0n);
     for (let index = s32(0n); index < edit_state.practice_count; index += s32(1)) {
-        if (Model.PracticeLinked(Api.ReadHabitsEditPracticeHost(index).mask)) {
+        if (Model.PracticeLinked(ViewData.ReadEditPractice(index).mask)) {
             linked += 1n;
         }
     }
@@ -1789,7 +1785,7 @@ function PracticePicker(): void {
                     Model.practice_scroll = choices.scroll_offset;
                     let y = s32(choices.content.y);
                     for (let index = s32(0n); index < edit_state.practice_count; index += s32(1)) {
-                        let practice = Api.ReadHabitsEditPracticeHost(index);
+                        let practice = ViewData.ReadEditPractice(index);
                         let checkbox = Checkbox({
                             session: edit_state.session,
                             props: {
@@ -1850,7 +1846,7 @@ function PracticePicker(): void {
 
 export function HabitsEditView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const edit_state = Model.CurrentEditor();
-    Model.SetEditor(Api.ReadHabitsEditHost());
+    Model.SetEditor(ViewData.ReadEdit());
     edit_state.action = Habits.HABITS_EDIT_NONE;
     edit_state.action_index = -1n;
     edit_state.clipboard_write = false;
@@ -1862,7 +1858,8 @@ export function HabitsEditView(message: Habits.HabitsMessage): Habits.HabitsMess
         Model.practice_scroll = 0n;
         Form();
     }
-    Api.WriteHabitsEditHost(nativeDeref(edit_state));
+    ViewData.WriteEdit(nativeDeref(edit_state));
+    Model.ClearEditorFrame();
     message.succeeded = true;
     return message;
 }

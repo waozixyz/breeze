@@ -1,0 +1,203 @@
+#import "std/byte_text_linux";
+Number :: #import "std/number_text";
+
+FrameText :: struct {
+    bytes: [262144]u8
+    used: s32
+}
+
+// Text queued by the views remains live through rendering. Appending uses a
+// fresh range, and BeginFrame resets the store after the preceding render.
+FrameTextHold :: (store: *FrameText, text: string) -> string {
+    if text.count == 0 || text.count >= store.bytes.count - store.used {
+        return ""
+    }
+    start := store.used
+    end := start + cast(s32)text.count
+    for index: 0..text.count - 1 {
+        store.bytes[start + index] = text[index]
+    }
+    store.bytes[end] = 0
+    store.used = end + 1
+    return AppTextFromCString(*store.bytes[start], end - start + 1)
+}
+
+AppTextFromCString :: (data: *u8, capacity: s32) -> string {
+    if data == null || capacity <= 0 {
+        return ""
+    }
+    length: s32 = 0
+    while length < capacity && data[length] != 0 {
+        length += 1
+    }
+    return TextFromBytes(BytesFromPointer(data, cast(u64)length))
+}
+
+AppCopyText :: (value: string, output: []u8) -> bool {
+    if value.count >= output.count {
+        return false
+    }
+    for index: 0..value.count - 1 {
+        if value[index] == 0 {
+            return false
+        }
+        output[index] = value[index]
+    }
+    output[value.count] = 0
+    return true
+}
+
+AppAppendText :: (value: string, output: []u8) -> bool {
+    length: s64 = 0
+    while length < output.count && output[length] != 0 {
+        length += 1
+    }
+    return AppCopyText(value, output[length:])
+}
+
+AppFormatS32 :: (value: s32, output: []u8) -> bool {
+    return AppFormatS64(cast(s64)value, output)
+}
+
+AppFormatS64 :: (value: s64, output: []u8) -> bool {
+    digits: [24]u8
+    return AppCopyText(Number.FormatInteger(value, digits[:]), output)
+}
+
+TextBufferAppendByte :: (output: []u8, cursor: *s32, byte: u8) -> bool {
+    if cursor.* < 0 || cursor.* + 1 >= output.count {
+        return false
+    }
+    output[cursor.*] = byte
+    cursor.* += 1
+    output[cursor.*] = 0
+    return true
+}
+
+TextBufferAppendNumber :: (output: []u8, cursor: *s32, value: s32) -> bool {
+    digits: [21]u8
+    text := Number.FormatInteger(cast(s64)value, digits[:])
+    if !AppCopyText(text, output[cursor.*:]) {
+        return false
+    }
+    cursor.* += cast(s32)text.count
+    return true
+}
+
+FormatArg :: struct {
+    text: string
+    number: s32
+    is_text: bool
+}
+
+// Fill a bounded buffer from ordered %s, %d, and %% placeholders.
+// This keeps locale-supplied word order without a C varargs call.
+FormatTemplate :: (template: string, args: []FormatArg,
+    output: []u8) -> bool {
+    if output.count == 0 {
+        return false
+    }
+    output[0] = cast(u8)0
+    cursor: s32 = 0
+    argument: s32 = 0
+    index: s32 = 0
+    while index < cast(s32)template.count {
+        byte := template[index]
+        if byte != cast(u8)37 {
+            if !TextBufferAppendByte(output, *cursor, byte) {
+                return false
+            }
+            index += 1
+            continue
+        }
+        if index + 1 >= cast(s32)template.count {
+            output[0] = cast(u8)0
+            return false
+        }
+        next := template[index + 1]
+        if next == cast(u8)37 {
+            if !TextBufferAppendByte(output, *cursor, cast(u8)37) {
+                return false
+            }
+            index += 2
+            continue
+        }
+        consumed: s32 = 2
+        if argument >= cast(s32)args.count ||
+        (next != cast(u8)100 && next != cast(u8)115) {
+            output[0] = cast(u8)0
+            return false
+        }
+        value := args[argument]
+        if next == cast(u8)115 {
+            if !value.is_text {
+                output[0] = cast(u8)0
+                return false
+            }
+            character: s32 = 0
+            while character < cast(s32)value.text.count {
+                if !TextBufferAppendByte(output, *cursor,
+                    value.text[character]) {
+                    return false
+                }
+                character += 1
+            }
+        } else {
+            if value.is_text {
+                output[0] = cast(u8)0
+                return false
+            }
+            if !TextBufferAppendNumber(output, *cursor, value.number) {
+                return false
+            }
+        }
+        argument += 1
+        index += consumed
+    }
+    if argument != cast(s32)args.count {
+        output[0] = cast(u8)0
+        return false
+    }
+    return true
+}
+
+TextBufferAppendPaddedNumber :: (output: []u8, cursor: *s32,
+    value: s32, minimum_width: s32) -> bool {
+    magnitude := cast(s64)value
+    negative := magnitude < 0
+    if negative {
+        magnitude = -magnitude
+    }
+    digits: [12]u8
+    digit_count: s32 = 0
+    if magnitude == 0 {
+        digits[0] = cast(u8)48
+        digit_count = 1
+    }
+    while magnitude > 0 {
+        digits[digit_count] = cast(u8)(48 + magnitude % 10)
+        digit_count += 1
+        magnitude /= 10
+    }
+    if negative && !TextBufferAppendByte(output, cursor, cast(u8)45) {
+        return false
+    }
+    padding := minimum_width - digit_count
+    if negative {
+        padding -= 1
+    }
+    while padding > 0 {
+        if !TextBufferAppendByte(output, cursor, cast(u8)48) {
+            return false
+        }
+        padding -= 1
+    }
+    while digit_count > 0 {
+        digit_count -= 1
+        if !TextBufferAppendByte(output, cursor,
+            digits[digit_count]) {
+            return false
+        }
+    }
+    return true
+}

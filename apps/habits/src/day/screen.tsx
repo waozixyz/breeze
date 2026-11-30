@@ -1,4 +1,4 @@
-import * as Api from "../host/api.zi";
+import * as ViewData from "../shared/view_data.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Shared from "../shared/surface.zi";
 // A habit's day and the dialog that writes its entries. The day's screen
@@ -7,11 +7,9 @@ import * as Shared from "../shared/surface.zi";
 // the day on a card for each practice: each session's time and what it did,
 // and a breathing session's rounds, each changed with the number pad or
 // deleted. A counting habit's count steps below them. The entry dialog asks
-// for an entry's time, or a span's start and end, and its questions. The
-// host keeps the habits, their entries and sessions and does what the page
-// asks once it is drawn.
+// for an entry's time, or a span's start and end, and its questions.
 import * as Model from "./state.zi";
-import * as Habit from "habit_types";
+import * as Habit from "habit_model_types";
 import * as Habits from "habits_types";
 import { HabitsAnswer, HabitsDayEntry, HabitsDayFrame, HabitsEntryFrame } from "habits_ui_types";
 import * as NativeButton from "kryon/button";
@@ -164,7 +162,7 @@ function DayEntries(x: s32, width: s32, y: s32, draw: boolean): s32 {
     }
     y += heading_height + Model.Scale(8n);
     for (let index = s32(0n); index < day_state.entry_count; index += s32(1)) {
-        let item = Api.ReadHabitsDayEntryHost(index);
+        let item = ViewData.ReadDayEntry(index);
         let card_height = EntryCardHeight(item, width);
         if (draw) {
             Card(Shared.Bounds(x, y, width, card_height));
@@ -311,7 +309,7 @@ function SessionRoundGraph(session_index: s32, rounds: s32, x: s32, y: s32, widt
     let bottom = y + Model.Scale(120n);
     let highest: s32 = s32(0n);
     for (let round = s32(0n); round < rounds; round += s32(1)) {
-        let value = Api.ReadHabitsDayRoundHost(session_index, round);
+        let value = ViewData.ReadDayRound(session_index, round);
         if (value > highest) {
             highest = value;
         }
@@ -348,7 +346,7 @@ function SessionRoundGraph(session_index: s32, rounds: s32, x: s32, y: s32, widt
     let previous_x = left;
     let previous_y = bottom;
     for (let round = s32(0n); round < rounds; round += s32(1)) {
-        let value = Api.ReadHabitsDayRoundHost(session_index, round);
+        let value = ViewData.ReadDayRound(session_index, round);
         let point_x = left + (right - left) / 2n;
         if (rounds > 1n) {
             point_x = left + ((right - left) * round) / (rounds - 1n);
@@ -425,7 +423,7 @@ function PracticeCard(
     let summary_height = Model.Scale(44n);
     let icon_width = Model.Scale(Model.DAY_ENTRY_BUTTON);
     let font = Model.look_font;
-    let title = Api.ReadHabitsDaySessionHost(first_session).title;
+    let title = ViewData.ReadDaySession(first_session).title;
     y += pad;
     if (draw) {
         let strong = Shared.Strong(title);
@@ -443,7 +441,7 @@ function PracticeCard(
     }
     y += Model.Scale(34n);
     for (let index = first_session; index <= last_session; index += s32(1)) {
-        let session = Api.ReadHabitsDaySessionHost(index);
+        let session = ViewData.ReadDaySession(index);
         let trash_x = x + width - icon_width;
         let summary_x = x + Model.Scale(100n);
         if (index > first_session) {
@@ -543,7 +541,7 @@ function PracticeCard(
                 if (!editing_round) {
                     value = Model.Filled(
                         Model.Locale("results_metric_seconds"),
-                        Api.ReadHabitsDayRoundHost(index, round)
+                        ViewData.ReadDayRound(index, round)
                     );
                 }
                 Divider(x, y, width);
@@ -620,7 +618,7 @@ function PracticeCard(
                     day_state.edit_session = index;
                     day_state.edit_round = round;
                     day_state.edit_text = Shared.Number(
-                        s64(Api.ReadHabitsDayRoundHost(index, round))
+                        s64(ViewData.ReadDayRound(index, round))
                     );
                     day_state.edit_cursor = s32(day_state.edit_text.count);
                 }
@@ -679,11 +677,11 @@ function DayContent(content_x: s32, content_width: s32, y: s32, draw: boolean): 
     // The host lists the sessions by practice; each practice has a card.
     let first: s32 = s32(0n);
     while (first < day_state.session_count) {
-        let activity = Api.ReadHabitsDaySessionHost(first).activity;
+        let activity = ViewData.ReadDaySession(first).activity;
         let last = first;
         while (
             last + 1n < day_state.session_count &&
-            Api.ReadHabitsDaySessionHost(last + 1n).activity === activity
+            ViewData.ReadDaySession(last + 1n).activity === activity
         ) {
             last += 1n;
         }
@@ -979,7 +977,7 @@ function DayScreen(): void {
 
 export function HabitsDayView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const day_state: NativeRef<HabitsDayFrame> = Model.CurrentDay();
-    Model.SetDay(Api.ReadHabitsDayHost());
+    Model.SetDay(ViewData.ReadDay());
     Model.SetSession(day_state.session);
     Model.look_scale = day_state.scale;
     Model.look_font = day_state.font;
@@ -996,7 +994,7 @@ export function HabitsDayView(message: Habits.HabitsMessage): Habits.HabitsMessa
         Model.CancelRound();
     }
     DayScreen();
-    Api.WriteHabitsDayHost(nativeDeref(day_state));
+    ViewData.WriteDay(nativeDeref(day_state));
     message.succeeded = true;
     return message;
 }
@@ -1148,7 +1146,7 @@ function AnswerFields(x: s32, y: s32, width: s32): void {
     if (entry_state.span) {
         let start_label = Model.Locale("habit_span_start");
         if (entry_state.start_answer >= 0n) {
-            start_label = Api.ReadHabitsAnswerHost(entry_state.start_answer).question;
+            start_label = ViewData.ReadAnswer(entry_state.start_answer).question;
         }
         entry_state.start = TimeField(0n, start_label, x, y, width, entry_state.start, false, "");
         y += Model.Scale(Model.DAY_ANSWER_ROW_HEIGHT);
@@ -1156,7 +1154,7 @@ function AnswerFields(x: s32, y: s32, width: s32): void {
         // here, by picking it or by Now.
         let end_label = Model.Locale("habit_span_end");
         if (entry_state.end_answer >= 0n) {
-            end_label = Api.ReadHabitsAnswerHost(entry_state.end_answer).question;
+            end_label = ViewData.ReadAnswer(entry_state.end_answer).question;
         }
         entry_state.end = TimeField(
             1n,
@@ -1198,7 +1196,7 @@ function AnswerFields(x: s32, y: s32, width: s32): void {
         if (index === entry_state.start_answer || index === entry_state.end_answer) {
             continue;
         }
-        let answer = Api.ReadHabitsAnswerHost(index);
+        let answer = ViewData.ReadAnswer(index);
         <Text
             session={Model.CurrentSession()}
             props={{
@@ -1234,7 +1232,7 @@ function AnswerFields(x: s32, y: s32, width: s32): void {
             );
         }
         if (changed) {
-            Api.WriteHabitsAnswerHost(index, answer);
+            ViewData.WriteAnswer(index, answer);
         }
         y += Model.Scale(Model.DAY_ANSWER_ROW_HEIGHT);
     }
@@ -1390,7 +1388,7 @@ function EntryDialog(): void {
 
 export function HabitsEntryView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const entry_state: NativeRef<HabitsEntryFrame> = Model.CurrentEntry();
-    Model.SetEntry(Api.ReadHabitsEntryHost());
+    Model.SetEntry(ViewData.ReadEntry());
     Model.SetSession(entry_state.session);
     Model.look_scale = entry_state.scale;
     Model.look_font = entry_state.font;
@@ -1400,7 +1398,7 @@ export function HabitsEntryView(message: Habits.HabitsMessage): Habits.HabitsMes
     entry_state.clipboard_write = false;
     entry_state.clipboard_text = "";
     EntryDialog();
-    Api.WriteHabitsEntryHost(nativeDeref(entry_state));
+    ViewData.WriteEntry(nativeDeref(entry_state));
     message.succeeded = true;
     return message;
 }

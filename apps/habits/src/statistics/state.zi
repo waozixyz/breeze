@@ -1,23 +1,23 @@
-Api :: #import, file "../host/api.zi";
+ViewData :: #import, file "../shared/view_data.zi";
 #import, file "../shared/surface.zi";
 // Habit statistics state.
-#import "session"
-#import "geometry"
-#import "vec"
-#import "pointer_input"
-#import "dpi"
+#import "kryon/session"
+#import "kryon/geometry"
+#import "std/vec"
+#import "kryon/pointer_input"
+#import "kryon/dpi"
 Text :: #import "kryon/text";
-#import "drawing_props"
-#import "semantic"
-#import "text_align"
-#import "text_measure"
-#import "control_props"
+#import "kryon/drawing_props"
+#import "kryon/semantic"
+#import "kryon/text_align"
+#import "kryon/text_measure"
+#import "kryon/control_props"
 #import "kryon/tree"
 #import "plot/band_chart"
 #import "plot/band_chart_props"
 #import "habits_ui_types";
 #import "habits_types";
-#import "habit_types";
+#import "habit_model_types";
 
 using Text.Wrap;
 stats: HabitsStatsFrame;
@@ -261,7 +261,7 @@ SpanHeight :: (width: s32) -> s32 {
 ShownAnswers :: () -> s32 {
     shown: s32 = 0
     for chart: cast(s32)1..stats.question_count {
-        if Api.ReadHabitsStatsChartHost(chart).shown {
+        if ViewData.ReadStatsChart(chart).shown {
             shown += 1
         }
     }
@@ -277,7 +277,7 @@ AnswersHeight :: (width: s32) -> s32 {
         height += SectionTitleHeight(Locale("habit_stats_answers_title"), width) + Scale(10)
     }
     for chart: cast(s32)1..stats.question_count {
-        answer := Api.ReadHabitsStatsChartHost(chart)
+        answer := ViewData.ReadStatsChart(chart)
         if answer.shown {
             height += AnswerHeight(answer, width)
         }
@@ -347,7 +347,7 @@ ChangeRowsHeight :: (width: s32) -> s32 {
     row_width := width - Scale(STATS_CARD_PADDING) * 2
     height: s32 = 0
     for index: cast(s32)0..stats.change_count - 1 {
-        height += ChangeRowHeight(Api.ReadHabitsStatsChangeHost(index).line, row_width)
+        height += ChangeRowHeight(ViewData.ReadStatsChange(index).line, row_width)
     }
     return height
 }
@@ -490,5 +490,5 @@ SurfaceStyle :: () -> Surface {
 }
 
 Locale :: (key: string) -> string {
-    return Api.HabitsLocaleHost(key)
+    return ViewData.Locale(key)
 }

@@ -1,4 +1,4 @@
-Api :: #import, file "../host/api.zi";
+ViewData :: #import, file "../shared/view_data.zi";
 Dialogs :: #import, file "dialogs.tsx";
 #import, file "../shared/surface.zi";
 // Habit editor state.
@@ -6,22 +6,22 @@ Dropdown :: #import "kryon/dropdown";
 Text :: #import "kryon/text";
 TextField :: #import "kryon/text_field";
 #import "kryon/system_clipboard"
-#import "session"
-#import "geometry"
-#import "vec"
-#import "dpi"
-#import "drawing_props"
-#import "semantic"
-#import "text_align"
-#import "text_measure"
-#import "control_props"
-#import "toggle_measure"
+#import "kryon/session"
+#import "kryon/geometry"
+#import "std/vec"
+#import "kryon/dpi"
+#import "kryon/drawing_props"
+#import "kryon/semantic"
+#import "kryon/text_align"
+#import "kryon/text_measure"
+#import "kryon/control_props"
+#import "kryon/toggle_measure"
 #import "kryon/tree"
 #import "habits_ui_types";
 #import "habits_types";
-#import "habit_types";
+#import "habit_model_types";
 #import "habit_icons";
-#import "habit_links";
+#import, file "../model/link_rules.zi";
 #import "habit_coins";
 #import, file "../shared/coin_color.zi";
 #import "habit_schedule";
@@ -29,9 +29,9 @@ TextField :: #import "kryon/text_field";
 
 using Text.Wrap;
 edit: HabitsEditFrame;
-// The questions as read this frame, and each one's place in a span: 1 for
-// the start, 2 for the end, 0 for any other.
-questions: [HABIT_QUESTION_MAX]HabitsEditQuestion;
+// Question measurements use the frame's answer type, goal and span role.
+question_types: [HABIT_QUESTION_MAX]s32;
+question_goals: [HABIT_QUESTION_MAX]s32;
 question_roles: [HABIT_QUESTION_MAX]s32;
 // The scrolling form's viewport and content, for scrolling a focused field
 // into view.
@@ -50,21 +50,21 @@ practice_scroll: s32;
 EDIT_SPAN_FIELD_CODE :: HABIT_QUESTION_MAX * 2
 
 DrawDialogFrame :: (message: HabitsMessage) -> HabitsMessage {
-    frame := Api.ReadHabitsUiHost()
+    frame := ViewData.ReadUi()
     deleting := message.action == HABITS_DELETE_DIALOG
     result := Dialogs.HabitEditorDialog(Dialogs.HabitEditorDialogProps.{
         .session = frame.session,
         .deleting = deleting,
-        .title = Api.HabitsLocaleHost(ifx deleting then "habit_delete_title" else "habit_unsaved_title"),
-        .message = Api.HabitsLocaleHost(ifx deleting then "habit_delete_message" else "habit_unsaved_message"),
-        .keep_editing = Api.HabitsLocaleHost("habit_keep_editing"),
-        .save = Api.HabitsLocaleHost("save_button"),
-        .discard = Api.HabitsLocaleHost("discard_button"),
-        .cancel = Api.HabitsLocaleHost("cancel_button"),
-        .delete_label = Api.HabitsLocaleHost("delete_button")
+        .title = ViewData.Locale(ifx deleting then "habit_delete_title" else "habit_unsaved_title"),
+        .message = ViewData.Locale(ifx deleting then "habit_delete_message" else "habit_unsaved_message"),
+        .keep_editing = ViewData.Locale("habit_keep_editing"),
+        .save = ViewData.Locale("save_button"),
+        .discard = ViewData.Locale("discard_button"),
+        .cancel = ViewData.Locale("cancel_button"),
+        .delete_label = ViewData.Locale("delete_button")
     })
     frame.action = result.action
-    Api.WriteHabitsUiHost(frame)
+    ViewData.WriteUi(frame)
     message.succeeded = true
     return message
 }
@@ -506,9 +506,11 @@ ReadQuestions :: () {
     edit.question_count = count
     seen: s32 = 0
     for index: cast(s32)0..count - 1 {
-        questions[index] = Api.ReadHabitsEditQuestionHost(index)
+        question := ViewData.ReadEditQuestion(index)
+        question_types[index] = question.answer_type
+        question_goals[index] = question.goal_kind
         question_roles[index] = 0
-        if edit.span && questions[index].answer_type == HABIT_ANSWER_TIME {
+        if edit.span && question.answer_type == HABIT_ANSWER_TIME {
             seen += 1
             if seen <= 2 {
                 question_roles[index] = seen
@@ -522,7 +524,7 @@ ReadQuestions :: () {
 // question has none.
 QuestionCardHeight :: (index: s32) -> s32 {
     height := Scale(EDIT_QUESTION_PADDING) * 2 + Scale(96)
-    goal := GoalHeight(questions[index].answer_type, questions[index].goal_kind)
+    goal := GoalHeight(question_types[index], question_goals[index])
     if question_roles[index] == 1 {
         goal = SpanGoalHeight()
     } else if question_roles[index] == 2 {
@@ -689,10 +691,10 @@ SetEditor :: (value: HabitsEditFrame) {
     edit = value
 }
 
-Questions :: () -> []HabitsEditQuestion {
-    return questions[:]
+ClearEditorFrame :: () {
+    edit = .{}
 }
 
 Locale :: (key: string) -> string {
-    return Api.HabitsLocaleHost(key)
+    return ViewData.Locale(key)
 }

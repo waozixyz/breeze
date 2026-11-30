@@ -1,9 +1,9 @@
 // What a habit's entries add up to over its last days: one question's
 // answers, or a span habit's lengths, starts and ends.
-#import "habit_types";
+#import "habit_model_types";
 #import "habit_questions";
 #import "habit_changes";
-#import "text_buffers";
+#import, file "../shared/text.zi";
 
 HABIT_ANSWER_STATS_DAYS :: 30
 HABIT_ANSWER_RECENT :: 3

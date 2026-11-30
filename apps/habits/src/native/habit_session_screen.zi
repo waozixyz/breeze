@@ -64,7 +64,7 @@ habit_session_same_path :: (left: *u8, right: *u8) -> bool {
 }
 
 delete_round :: (entry: *HabitLinkedEntry, round: s32) -> s32 {
-    rounds: [MaxRounds] s32
+    rounds: [HABIT_LINKED_ROUND_CAPACITY] s32
     out_count: s32 = 0
 
     if entry == null || round < 0 || round >= entry.round_count {
@@ -301,7 +301,7 @@ habit_session_commit_edit :: (app: *InnerBreeze, entry: *HabitLinkedEntry) -> s3
         parsed := habit_session_parse_seconds(AppTextFromCString(
             *app.habit_session_edit.text[0],
             size_of(type_of(app.habit_session_edit.text))))
-        rounds: [MaxRounds] s32
+        rounds: [HABIT_LINKED_ROUND_CAPACITY] s32
 
         if app.habit_session_edit.round < 0  || app.habit_session_edit.round >= entry.round_count {
             return 0

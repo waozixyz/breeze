@@ -1,0 +1,114 @@
+Records :: #import, file "host/habits_records.zi";
+Frames :: #import, file "model/frames.zi";
+List :: #import, file "list/screen.tsx";
+Day :: #import, file "day/screen.tsx";
+Count :: #import, file "day/count_dialog.tsx";
+Edit :: #import, file "editor/screen.tsx";
+EditState :: #import, file "editor/state.zi";
+Statistics :: #import, file "statistics/screen.tsx";
+Shop :: #import, file "shop/screen.tsx";
+ShopStatistics :: #import, file "shop/statistics_screen.tsx";
+Modal :: #import "kryon/modal";
+#import "kryon/control_props";
+#import "kryon/session";
+#import "kryon/geometry";
+#import "habits_types";
+
+SetEndpoints :: (store: Records.HabitsRecordStore, links: Records.HabitsLinkStore) {
+    Frames.SetEndpoints(store, links)
+}
+
+SetHost :: (host: Records.HabitsHost) {
+    Frames.SetHost(host)
+}
+
+SetLocale :: (code: string) {
+    Frames.SetLocale(code)
+}
+
+HasUnsaved :: () -> bool {
+    return Frames.page == Frames.PAGE_EDIT && Frames.editor_dirty
+}
+
+Save :: () -> bool {
+    return !HasUnsaved() || Frames.SaveEditor()
+}
+
+Back :: () -> bool {
+    if Frames.link_notice {
+        Frames.link_notice = false
+    } else if Frames.write_status != .Ok {
+        Frames.write_status = .Ok
+    } else if Frames.dialog != Frames.DIALOG_NONE {
+        Frames.dialog = Frames.DIALOG_NONE
+    } else if Frames.page == Frames.PAGE_EDIT && Frames.editor.picking_practices {
+        Frames.editor.picking_practices = false
+    } else if HasUnsaved() {
+        Frames.dialog = Frames.DIALOG_UNSAVED
+    } else if Frames.page == Frames.PAGE_SHOP_STATS {
+        Frames.shop.scroll = Frames.shop_scroll
+        Frames.page = Frames.PAGE_SHOP
+    } else if Frames.page == Frames.PAGE_DAY || Frames.page == Frames.PAGE_SHOP {
+        Frames.page = Frames.PAGE_LIST
+    } else if Frames.page != Frames.PAGE_LIST || Frames.selected >= 0 {
+        Frames.ListOverview()
+    } else {
+        return false
+    }
+    return true
+}
+
+Notice :: (current: Session, title: string, message: string) -> bool {
+    actions := Modal.ActionModalAction.[.{.label = Frames.Locale("close_button"),
+        .tone = ButtonTone.ButtonToneNeutral, .emphasis = ButtonEmphasis.ButtonEmphasisSoft}]
+    return Modal.ActionModal(current, Modal.ActionModalProps.{.title = title, .message = message},
+        actions[:]).action != 0
+}
+
+Draw :: (current: Session, area: Rectangle, dark: bool) {
+    Frames.BeginFrame(current, area, dark)
+    if Frames.status != .Ok {
+        unused Notice(current, Frames.Locale("habit_records_unavailable"), "habits.v1.records.read")
+        return
+    }
+    if Frames.active < 0 && (Frames.page == Frames.PAGE_DAY || Frames.dialog == Frames.DIALOG_COUNT ||
+    Frames.dialog == Frames.DIALOG_ENTRY || Frames.page == Frames.PAGE_EDIT && !Frames.editor.is_new) {
+        Frames.ListOverview()
+    }
+    message: HabitsMessage
+    overlay := Frames.dialog
+    if Frames.page == Frames.PAGE_EDIT {
+        unused Edit.HabitsEditView(message)
+    } else if Frames.page == Frames.PAGE_DAY {
+        unused Day.HabitsDayView(message)
+    } else if Frames.page == Frames.PAGE_STATS {
+        unused Statistics.HabitsStatsView(message)
+    } else if Frames.page == Frames.PAGE_SHOP {
+        message.action = HABITS_SHOP_VIEW
+        unused Shop.HabitsShopView(message)
+    } else if Frames.page == Frames.PAGE_SHOP_STATS {
+        unused ShopStatistics.HabitsShopStatisticsView(message)
+    } else {
+        unused List.HabitsListView(message)
+    }
+    if overlay == Frames.dialog {
+        if overlay == Frames.DIALOG_COUNT {
+            unused Count.HabitsCountView(message)
+        } else if overlay == Frames.DIALOG_ENTRY {
+            unused Day.HabitsEntryView(message)
+        } else if overlay == Frames.DIALOG_UNSAVED || overlay == Frames.DIALOG_DELETE {
+            message.action = ifx overlay == Frames.DIALOG_DELETE then HABITS_DELETE_DIALOG else HABITS_UNSAVED_DIALOG
+            unused EditState.DrawDialogFrame(message)
+        } else if overlay == Frames.DIALOG_BUY {
+            message.action = HABITS_SHOP_BUY_DIALOG
+            unused Shop.HabitsShopView(message)
+        }
+    }
+    if Frames.link_notice {
+        if Notice(current, Frames.Locale("habit_links_unavailable"), "habits.v1.links.read") {
+            Frames.link_notice = false
+        }
+    } else if Frames.write_status != .Ok && Notice(current, Frames.Locale("results_write_failed"), "") {
+        Frames.write_status = .Ok
+    }
+}

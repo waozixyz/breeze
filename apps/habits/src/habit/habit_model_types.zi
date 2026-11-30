@@ -1,4 +1,5 @@
 // Habit records and constants shared by the package and storage.
+#import "kryon/drawing_props";
 
 HABIT_MAX :: 32
 HABIT_ID_SIZE :: 40
@@ -242,3 +243,7 @@ Habit :: struct {
     day_count: s32
     day_capacity: s32
 }
+
+HABIT_LINKED_ENTRY_MAX :: 128
+
+HABIT_DAY_ENTRY_MAX :: 32

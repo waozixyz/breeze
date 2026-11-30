@@ -1,4 +1,4 @@
-Api :: #import, file "../host/api.zi";
+ViewData :: #import, file "../shared/view_data.zi";
 TextField :: #import "kryon/text_field";
 #import, file "../shared/surface.zi";
 // Habit day and entry editor state.
@@ -6,19 +6,19 @@ Dropdown :: #import "kryon/dropdown";
 Image :: #import "kryon/image";
 Text :: #import "kryon/text";
 #import "kryon/system_clipboard"
-#import "session"
-#import "geometry"
-#import "vec"
-#import "dpi"
-#import "drawing_props"
-#import "text_align"
-#import "text_measure"
-#import "control_props"
-#import "semantic"
+#import "kryon/session"
+#import "kryon/geometry"
+#import "std/vec"
+#import "kryon/dpi"
+#import "kryon/drawing_props"
+#import "kryon/text_align"
+#import "kryon/text_measure"
+#import "kryon/control_props"
+#import "kryon/semantic"
 #import "kryon/tree"
 #import "habits_ui_types";
 #import "habits_types";
-#import "habit_types";
+#import "habit_model_types";
 
 using Text.Wrap;
 day: HabitsDayFrame;
@@ -302,5 +302,5 @@ EntryClipboard :: (result: TextField.Result) {
 }
 
 Locale :: (key: string) -> string {
-    return Api.HabitsLocaleHost(key)
+    return ViewData.Locale(key)
 }

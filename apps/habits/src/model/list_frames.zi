@@ -1,0 +1,207 @@
+ReadList :: () -> HabitsListFrame {
+    list.session = session
+    list.bounds = bounds
+    list.scale = 1.0
+    list.font = font
+    list.small_font = small_font
+    list.text_color = text_color
+    list.surface_color = surface_color
+    list.accent_color = accent_color
+    list.card_fill = surface_color
+    list.card_border = border_color
+    list.highlight_color = coin_color
+    list.today = today
+    list.now = MonotonicSeconds()
+    list.habit_count = habit_count
+    list.habit_limit = HABIT_MAX
+    list.halves = Balance()
+    list.selected = selected
+    list.modal_active = dialog != DIALOG_NONE
+    #if #defined(ANDROID_BUILD) || #defined(PLATFORM_WEB) {
+        list.touch = true
+    }
+    if list.weekly_days == 0 {
+        list.weekly_days = HABIT_WEEKLY_INITIAL_DAYS
+        list.view_mode = HABIT_VIEW_WEEKLY
+        width := HabitAnswerNumber(Setting("habits_name_width"))
+        if width >= 72 && width <= 320 {
+            list.name_width = width
+        }
+    }
+    return list
+}
+
+ReadListRow :: (index: s32) -> HabitsListRow {
+    if index < 0 || index >= habit_count {
+        return .{}
+    }
+    habit := habits[index]
+    icon := habit.icon
+    if icon == 0 {
+        for target: links.targets {
+            if (target.mask & habit.sync_activity) != 0 && target.icon > 0 {
+                icon = target.icon
+                break
+            }
+        }
+    }
+    row := HabitsListRow.{.name = Hold(habit.name), .description = Hold(habit.description),
+        .color = models[index].color, .icon = icon, .deactivated = habit.deactivated,
+        .counting = habit.counter_enabled, .target = habit_counter_target(*models[index])}
+    if index == selected {
+        row.streak = Streak(index)
+        weekday := habit_weekday_bit(today)
+        for offset: cast(s32)0..weekday {
+            day_row := DayView(index, Ago(offset))
+            if day_row.planned {
+                row.week_planned += 1
+                if day_row.complete {
+                    row.week_done += 1
+                }
+            }
+        }
+    }
+    return row
+}
+
+ReadListDay :: (index: s32, date: s32) -> HabitsListDay {
+    return DayView(index, date)
+}
+
+Streak :: (index: s32) -> s32 {
+    count: s32 = 0
+    for offset: cast(s32)0..365 {
+        value := DayView(index, Ago(offset))
+        if value.planned {
+            if value.complete {
+                count += 1
+            } else if offset != 0 {
+                break
+            }
+        }
+    }
+    return count
+}
+
+ListOverview :: () {
+    page = PAGE_LIST
+    dialog = DIALOG_NONE
+    Select(-1)
+    list.scroll = 0
+    list.screen_mode = HABITS_SCREEN_OVERVIEW
+    list.view_mode = HABIT_VIEW_WEEKLY
+    list.reveal_selected = false
+}
+
+SetSetting :: (key: string, value: string) -> bool {
+    settings := Records.HabitsSettingRecord.[.{.key = key, .value = value, .updated_at = now}]
+    return Commit(Records.HabitsRecords.{.settings = settings[:]})
+}
+
+MoveHabit :: (index: s32, position: s32, action: s32) {
+    order: [HABIT_MAX]Records.HabitsHabitRecord
+    moved := habits[index].*
+    paused := moved.deactivated
+    target := index
+    if action == HABITS_LIST_DEACTIVATE {
+        if paused {
+            return
+        }
+        moved.deactivated = true
+    } else {
+        if paused != (action == HABITS_LIST_REACTIVATE) {
+            return
+        }
+        active_indices: [HABIT_MAX]s32
+        count: s32 = 0
+        for at: cast(s32)0..habit_count - 1 {
+            if !habits[at].deactivated {
+                active_indices[count] = at
+                count += 1
+            }
+        }
+        if paused {
+            moved.deactivated = false
+            if position >= 0 && position < count {
+                before := active_indices[position]
+                target = ifx index < before then before - 1 else before
+            } else if count > 0 {
+                after := active_indices[count - 1]
+                target = ifx index < after then after else after + 1
+            }
+        } else if count > 0 {
+            target = active_indices[ifx position >= 0 && position < count then position else count - 1]
+        }
+    }
+    if target == index && paused == moved.deactivated {
+        return
+    }
+    source: s32 = 0
+    for position: cast(s32)0..habit_count - 1 {
+        if position == target {
+            order[position] = moved
+        } else {
+            if source == index { source += 1 }
+            order[position] = habits[source].*
+            source += 1
+        }
+        order[position].sort_order = position
+        order[position].updated_at = now
+    }
+    patch := Records.HabitsRecords.{.habits = order[:habit_count]}
+    changes: [1]Records.HabitsChangeRecord
+    identity: [64]u8
+    if paused != moved.deactivated {
+        changes[0] = .{.id = WriteRecordId("change", identity[:]), .habit_id = moved.id,
+            .kind = ifx moved.deactivated then HABIT_CHANGE_PAUSED else HABIT_CHANGE_RESUMED,
+            .changed_at = now, .updated_at = now}
+        patch.changes = changes[:]
+    }
+    if Commit(patch) && moved.deactivated && selected == index {
+        ListOverview()
+    }
+}
+
+WriteList :: (observed: HabitsListFrame) {
+    resized := list.name_resizing && !observed.name_resizing &&
+        observed.name_width >= 72 && observed.name_width <= 320
+    list = observed
+    index := observed.action_habit
+    valid := index >= 0 && index < habit_count
+    action := observed.action
+    if resized {
+        unused SetSetting("habits_name_width", NumberText(observed.name_width))
+        return
+    }
+    if action == HABITS_LIST_ADD && habit_count < HABIT_MAX {
+        BeginEdit(-1)
+    } else if action == HABITS_LIST_SHOP {
+        BeginShop()
+    } else if action == HABITS_LIST_OPEN && valid {
+        Select(index)
+        list.reveal_selected = true
+    } else if action == HABITS_LIST_CLOSE {
+        Select(-1)
+    } else if action == HABITS_LIST_HISTORY && valid {
+        Select(index)
+        list.screen_mode = HABITS_SCREEN_HISTORY
+        list.view_mode = HABIT_VIEW_CALENDAR
+        list.scroll = 0
+    } else if action == HABITS_LIST_STATISTICS && valid {
+        Select(index)
+        BeginStats()
+    } else if action == HABITS_LIST_ALL_STATISTICS {
+        Select(-1)
+        BeginStats()
+    } else if action == HABITS_LIST_EDIT && valid {
+        BeginEdit(index)
+    } else if action == HABITS_LIST_DAY && valid && observed.action_day > 0 {
+        Activate(index, observed.action_day)
+        PressDay(observed.action_decrement)
+    } else if valid && (action == HABITS_LIST_MOVE || action == HABITS_LIST_DEACTIVATE ||
+        action == HABITS_LIST_REACTIVATE) {
+        MoveHabit(index, observed.action_target, action)
+    } else if action == HABITS_LIST_BACK {
+        ListOverview()
+    }
+}

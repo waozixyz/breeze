@@ -1,17 +1,16 @@
 #import "drawing_props"
 #import "geometry"
-#import "types";
 #import "session_details";
 
 HABIT_SESSION_EDIT_NONE :: 0
 HABIT_SESSION_EDIT_ROUND :: 1
 
 // Keep the type module used by existing host callers and generated C.
-#load "../model/types.zi";
+using Portable :: #import "habit_model_types";
 
 HABIT_PENDING_DAY_SAVE_MAX :: 128
-HABIT_LINKED_ENTRY_MAX :: 128
 HABIT_LINKED_PATH_SIZE :: 80
+HABIT_LINKED_ROUND_CAPACITY :: 12
 
 HabitDaySave :: struct {
     habit_id: [HABIT_ID_SIZE]u8
@@ -22,7 +21,6 @@ HabitDaySave :: struct {
 
 // One entry of a habit's day as its day screen lists it: when it started
 // and ended (0 while a span runs) and its answers in one line.
-HABIT_DAY_ENTRY_MAX :: 32
 HABIT_ENTRY_SUMMARY_SIZE :: 256
 
 HabitEntrySummary :: struct {
@@ -78,7 +76,7 @@ HabitLinkedEntry :: struct {
     minute: s32
     second: s32
     activity: s32
-    rounds: [MaxRounds]s32
+    rounds: [HABIT_LINKED_ROUND_CAPACITY]s32
     round_count: s32
     total_seconds: s32
     best_seconds: s32

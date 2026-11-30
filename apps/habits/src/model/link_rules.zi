@@ -1,0 +1,20 @@
+// Link mask allocations are part of the persisted Habits records.
+HABIT_LINK_WIM_HOF :: 1
+HABIT_LINK_SUN_SALUTATION :: 4
+// Meditation, Sun Salutation, Tai Chi, Astral Projection and Workout.
+HABIT_LINK_WITHOUT_ROUNDS :: 118
+HABIT_LINK_DEFAULT_PRACTICES :: 11
+HABIT_LINK_DIARY :: 16777216
+
+HabitLinkSelect :: (current: s32, mask: s32, checked: bool) -> s32 {
+    if !checked {
+        return current & ~mask
+    }
+    if mask == HABIT_LINK_DIARY {
+        return HABIT_LINK_DIARY
+    }
+    if (current & HABIT_LINK_DIARY) != 0 {
+        return HABIT_LINK_DIARY
+    }
+    return current | mask
+}

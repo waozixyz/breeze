@@ -1,4 +1,4 @@
-#import "habit_types";
+#import "habit_model_types";
 #import "habit_schedule";
 
 habit_counting_enabled :: (habit: *Habit) -> s32 {

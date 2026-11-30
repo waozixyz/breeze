@@ -1,10 +1,8 @@
-import * as Api from "../host/api.zi";
+import * as ViewData from "../shared/view_data.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Shared from "../shared/surface.zi";
-// Habits draws a counting habit's count dialog: the day's count with large
-// steps down and up. The host supplies the day's count and the theme, and
-// applies the step or opens the day the dialog asks for.
-import { color_with_alpha } from "color";
+// The count dialog shows the day's count and opens the day's details.
+import { color_with_alpha } from "../shared/coin_color.zi";
 import * as Model from "./count_state.zi";
 import * as Habits from "habits_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -116,7 +114,7 @@ function CountDialog(): void {
             height: content_h + Model.Scale(74n),
             scale: frame_state.scale,
             has_right_action: true,
-            right_label: Api.HabitsLocaleHost("close_button")
+            right_label: ViewData.Locale("close_button")
         },
         children: (dialog: NativeModal.ModalFrameResult): void => {
             let content = dialog.layout.content;
@@ -125,7 +123,7 @@ function CountDialog(): void {
             let width = s32(content.width);
             let day_text = Model.DayText(frame_state.day);
             if (frame_state.today) {
-                day_text = Api.HabitsLocaleHost("habits_today");
+                day_text = ViewData.Locale("habits_today");
             }
             CountLabel(Shared.Bounds(x, y, width, Model.Scale(24n)), day_text);
             y += Model.Scale(24n);
@@ -176,7 +174,7 @@ function CountDialog(): void {
                         props: {
                             id: 5720004n,
                             bounds: Shared.Bounds(x, y, width, button_h),
-                            label: Api.HabitsLocaleHost("habit_day_entries"),
+                            label: ViewData.Locale("habit_day_entries"),
                             tone: ButtonTone.ButtonToneNeutral,
                             emphasis: ButtonEmphasis.ButtonEmphasisOutline
                         }
@@ -188,7 +186,7 @@ function CountDialog(): void {
                 y += button_h + gap;
             }
             if (frame_state.linked_count > 0n) {
-                let template = Api.HabitsLocaleHost(
+                let template = ViewData.Locale(
                     frame_state.linked_count === 1n
                         ? "session_count_singular"
                         : "session_count_plural"
@@ -216,7 +214,7 @@ function CountDialog(): void {
                     props: {
                         id: 5720003n,
                         bounds: Shared.Bounds(x, y, width, button_h),
-                        label: Api.HabitsLocaleHost("done_button"),
+                        label: ViewData.Locale("done_button"),
                         tone: ButtonTone.ButtonToneAccent,
                         emphasis: ButtonEmphasis.ButtonEmphasisFilled
                     }
@@ -234,9 +232,9 @@ function CountDialog(): void {
 
 export function HabitsCountView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const frame_state = Model.CurrentFrame();
-    Model.SetFrame(Api.ReadHabitsUiHost());
+    Model.SetFrame(ViewData.ReadUi());
     CountDialog();
-    Api.WriteHabitsUiHost(nativeDeref(frame_state));
+    ViewData.WriteUi(nativeDeref(frame_state));
     message.succeeded = true;
     return message;
 }

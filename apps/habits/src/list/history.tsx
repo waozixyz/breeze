@@ -1,11 +1,11 @@
 import * as Shared from "../shared/surface.zi";
-import { DateValid } from "date_parse";
+import { DateValid } from "std/date_parse";
 import * as Model from "./state.zi";
 import {
     HABIT_WEEKLY_INITIAL_DAYS,
     HABIT_WEEKLY_LOAD_DAYS,
     HABIT_WEEKLY_MAX_DAYS
-} from "habit_types";
+} from "habit_model_types";
 import { HABITS_LIST_DAY } from "habits_types";
 import * as NativeButton from "kryon/button";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";

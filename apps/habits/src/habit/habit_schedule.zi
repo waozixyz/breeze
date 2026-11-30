@@ -1,9 +1,9 @@
 // A habit's schedule: the days it is planned. A habit keeps every schedule
 // it has had, each from the day it took effect, so a new schedule never
 // changes how earlier days were planned or the days recorded on them.
-#import "date_parse"
-#import "byte_text_linux"
-#import "habit_types";
+#import "std/date_parse"
+#import "std/byte_text_linux"
+#import "habit_model_types";
 
 HabitScheduleDate :: struct {
     year: s32

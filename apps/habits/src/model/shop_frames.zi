@@ -1,0 +1,401 @@
+ShopActivity :: struct {
+    name: string
+    icon: s32
+    halves: s64
+    date: s32
+    at: s64
+}
+
+shop_name: [HABIT_REWARD_NAME_SIZE]u8;
+shop_editing: [HABIT_REWARD_ID_SIZE]u8;
+shop_buying: [HABIT_REWARD_ID_SIZE]u8;
+shop_price: [24]u8;
+shop_borrow: [24]u8;
+shop_rewards: [HABIT_REWARD_MAX]*Records.HabitsRewardRecord;
+shop_reward_count: s32;
+shop_history: [HABIT_ACTIVITY_MAX]ShopActivity;
+shop_history_count: s32;
+shop_scroll: s32;
+
+Earned :: (habit: *Records.HabitsHabitRecord, day_row: Records.HabitsDayRecord) -> s64 {
+    if habit.coins_from <= 0 {
+        return 0
+    }
+    date := day_row.local_date
+    if date < habit.coins_from {
+        recorded := LocalDate(day_row.updated_at)
+        if recorded < habit.coins_from || recorded < date ||
+        HabitDayIndexAgo(recorded / 10000, recorded / 100 % 100, recorded % 100, 6) > date {
+            return 0
+        }
+    }
+    level := habit.difficulty
+    custom := habit.custom_coins
+    halves := habit.coin_halves
+    rate_at: s64 = 0
+    difficulty_at: s64 = 0
+    for change: snapshot.changes {
+        if change.habit_id != habit.id || change.deleted_at != 0 || LocalDate(change.changed_at) <= date {
+            continue
+        }
+        if change.kind == HABIT_CHANGE_COINS && (rate_at == 0 || change.changed_at < rate_at) {
+            rate_at = change.changed_at
+            value := change.old_value
+            custom = value.count > 2 && value[0] == #char "1"
+            if custom {
+                parsed, used := Number.IntegerPrefix(value[2:])
+                if used > 0 {
+                    halves = cast(s32)parsed
+                }
+            }
+        } else if change.kind == HABIT_CHANGE_DIFFICULTY &&
+        (difficulty_at == 0 || change.changed_at < difficulty_at) {
+            difficulty_at = change.changed_at
+            parsed, used := Number.IntegerPrefix(change.old_value)
+            if used > 0 {
+                level = cast(s32)parsed
+            }
+        }
+    }
+    if !custom {
+        halves = HabitDifficultyHalfCoins(level)
+    }
+    count := day_row.count
+    if day_row.session_count > count {
+        count = day_row.session_count
+    }
+    if day_row.completed && count == 0 && !(habit.counter_enabled && habit.counter_target == 0) {
+        count = 1
+    }
+    if !habit.counter_enabled && !custom {
+        count = ifx count > 0 || day_row.completed then 1 else 0
+    }
+    return cast(s64)halves * cast(s64)count
+}
+
+Balance :: () -> s64 {
+    balance: s64 = 0
+    for day_row: snapshot.days {
+        index := FindHabit(day_row.habit_id)
+        if index >= 0 {
+            balance += Earned(habits[index], day_row)
+        }
+    }
+    for value: snapshot.wallet {
+        if value.deleted_at == 0 {
+            balance += ifx value.kind == Records.HABITS_WALLET_SPENT then -2 * value.coins else 2 * value.coins
+        }
+    }
+    return balance
+}
+
+DeleteHabit :: (index: s32) {
+    value := habits[index].*
+    keep: s64 = 0
+    for day_row: snapshot.days {
+        if day_row.habit_id == value.id {
+            keep += Earned(habits[index], day_row)
+        }
+    }
+    value.deleted_at = now
+    value.updated_at = now
+    row := Records.HabitsHabitRecord.[value]
+    wallet_id: [64]u8
+    change_id: [64]u8
+    wallet := Records.HabitsWalletRecord.[.{.id = WriteRecordId("kept", wallet_id[:]), .name = value.name,
+        .kind = Records.HABITS_WALLET_KEPT, .coins = keep / 2, .at = now, .updated_at = now,
+        .local_date = today}]
+    changes := Records.HabitsChangeRecord.[.{.id = WriteRecordId("change", change_id[:]), .habit_id = value.id,
+        .changed_at = now, .kind = HABIT_CHANGE_DELETED, .old_value = value.name, .updated_at = now}]
+    patch := Records.HabitsRecords.{.habits = row[:], .changes = changes[:]}
+    if wallet[0].coins != 0 {
+        patch.wallet = wallet[:]
+    }
+    if Commit(patch) {
+        ListOverview()
+    }
+}
+
+PurchaseStats :: (id: string) -> HabitsShopStatistics {
+    result: HabitsShopStatistics
+    week := Ago(6)
+    month := Ago(29)
+    for value: snapshot.wallet {
+        if value.deleted_at != 0 || value.kind != Records.HABITS_WALLET_SPENT ||
+        value.at > now || (id.count > 0 && value.reward_id != id) {
+            continue
+        }
+        date := value.local_date
+        if date == 0 {
+            date = LocalDate(value.at)
+        }
+        result.purchase_count += 1
+        result.spent_coins += value.coins
+        if date >= week {
+            result.week_count += 1
+        }
+        if date >= month {
+            result.month_count += 1
+        }
+        if date > result.last_date {
+            result.last_date = date
+        }
+    }
+    return result
+}
+
+FindReward :: (id: string) -> *Records.HabitsRewardRecord {
+    for index: 0..snapshot.rewards.count - 1 {
+        value := *snapshot.rewards[index]
+        if value.id == id {
+            return value
+        }
+    }
+    return null
+}
+
+AddActivity :: (value: ShopActivity) {
+    index := shop_history_count
+    if index == shop_history.count {
+        if shop_history[index - 1].at >= value.at {
+            return
+        }
+        index -= 1
+    } else {
+        shop_history_count += 1
+    }
+    while index > 0 && shop_history[index - 1].at < value.at {
+        shop_history[index] = shop_history[index - 1]
+        index -= 1
+    }
+    shop_history[index] = value
+}
+
+LoadShop :: () {
+    shop_reward_count = 0
+    for index: 0..snapshot.rewards.count - 1 {
+        value := *snapshot.rewards[index]
+        if value.deleted_at == 0 && shop_reward_count < HABIT_REWARD_MAX {
+            shop_rewards[shop_reward_count] = value
+            shop_reward_count += 1
+        }
+    }
+    shop_history_count = 0
+    for value: snapshot.wallet {
+        if value.deleted_at != 0 || value.kind == Records.HABITS_WALLET_KEPT {
+            continue
+        }
+        reward := FindReward(value.reward_id)
+        icon := ifx reward != null then reward.icon else HABIT_ICON_GIFT
+        date := ifx value.local_date > 0 then value.local_date else LocalDate(value.at)
+        AddActivity(ShopActivity.{.name = value.name, .icon = icon,
+            .halves = ifx value.kind == Records.HABITS_WALLET_SPENT then -2 * value.coins else 2 * value.coins,
+            .at = value.at, .date = date})
+    }
+    for day_row: snapshot.days {
+        index := FindHabit(day_row.habit_id)
+        if index >= 0 {
+            habit := habits[index]
+            halves := Earned(habit, day_row)
+            if halves != 0 {
+                AddActivity(ShopActivity.{.name = habit.name, .icon = habit.icon,
+                    .halves = halves, .at = day_row.updated_at, .date = day_row.local_date})
+            }
+        }
+    }
+}
+
+BeginShop :: () {
+    page = PAGE_SHOP
+    shop = .{.price = 5, .icon = HABIT_ICON_GIFT}
+    shop_name[0] = 0
+    shop_editing[0] = 0
+    shop_buying[0] = 0
+    unused StoreText("5", shop_price[:])
+    borrow := HabitAnswerNumber(Setting("habit_shop_borrow_limit"))
+    shop.borrow_limit = ifx borrow > 0 && borrow <= 9999 then borrow else 0
+    unused AppFormatS32(shop.borrow_limit, shop_borrow[:])
+}
+
+DailyClaimed :: (date: s32) -> bool {
+    for value: snapshot.wallet {
+        if value.deleted_at == 0 && value.kind == Records.HABITS_WALLET_DAILY &&
+        (value.local_date == date || (value.local_date == 0 && LocalDate(value.at) == date)) {
+            return true
+        }
+    }
+    return false
+}
+
+DailyReward :: () -> s32 {
+    days: s32 = 1
+    for offset: cast(s32)1..cast(s32)snapshot.wallet.count {
+        if !DailyClaimed(Ago(offset)) {
+            break
+        }
+        days += 1
+    }
+    return HabitDailyRewardDay(days)
+}
+
+RewardView :: (value: *Records.HabitsRewardRecord) -> HabitsShopReward {
+    if value == null || value.deleted_at != 0 {
+        return .{}
+    }
+    return HabitsShopReward.{.id = Hold(value.id), .name = Hold(value.name), .price = value.price,
+        .icon = value.icon, .statistics = PurchaseStats(value.id)}
+}
+
+ReadHabitReward :: (index: s32) -> HabitsShopReward {
+    if index < 0 || index >= shop_reward_count {
+        return .{}
+    }
+    return RewardView(shop_rewards[index])
+}
+
+ReadHabitActivity :: (index: s32) -> HabitsShopActivity {
+    if index < 0 || index >= shop_history_count {
+        return .{}
+    }
+    activity := shop_history[index]
+    date_buffer: [16]u8
+    date := ifx activity.date == today then Locale("habits_today") else WriteDateText(activity.date, date_buffer[:])
+    return HabitsShopActivity.{.name = Hold(activity.name), .icon = activity.icon,
+        .halves = activity.halves, .day = Hold(date)}
+}
+
+ReadShop :: () -> HabitsShopFrame {
+    LoadShop()
+    shop.session = session
+    shop.bounds = bounds
+    shop.view_width = cast(s32)bounds.width
+    shop.scale = 1.0
+    shop.font = font
+    shop.small_font = small_font
+    shop.text_color = text_color
+    shop.highlight_color = coin_color
+    shop.card_fill = surface_color
+    shop.card_border = border_color
+    shop.card_radius = 8
+    shop.modal_active = dialog != DIALOG_NONE
+    shop.halves = Balance()
+    shop.reward_count = shop_reward_count
+    shop.activity_count = shop_history_count
+    shop.statistics = PurchaseStats("")
+    shop.daily_claimed = DailyClaimed(today)
+    shop.daily_day = DailyReward()
+    frame := shop
+    frame.editing = BufferText(shop_editing[:])
+    frame.name = BufferText(shop_name[:])
+    frame.price_text = BufferText(shop_price[:])
+    frame.borrow_text = BufferText(shop_borrow[:])
+    frame.buying = RewardView(FindReward(BufferText(shop_buying[:])))
+    frame.input = FieldInput(!shop.modal_active &&
+        (shop.name_focused || shop.price_focused || shop.borrow_focused))
+    return frame
+}
+
+SaveHabitReward :: (reward: HabitsShopReward) -> bool {
+    name := Rules.HabitTrimName(reward.name)
+    if name.count == 0 || name.count >= HABIT_REWARD_NAME_SIZE {
+        return false
+    }
+    id := reward.id
+    identity: [HABIT_REWARD_ID_SIZE]u8
+    if id.count == 0 {
+        if shop_reward_count >= HABIT_REWARD_MAX {
+            return false
+        }
+        id = WriteRecordId("reward", identity[:])
+    } else {
+        stored := FindReward(id)
+        if stored == null || stored.deleted_at != 0 {
+            return false
+        }
+    }
+    rows := Records.HabitsRewardRecord.[.{.id = id, .name = name,
+        .price = HabitRewardPriceClamp(reward.price), .icon = HabitRewardIconClamp(reward.icon),
+        .updated_at = now}]
+    return Commit(Records.HabitsRecords.{.rewards = rows[:]})
+}
+
+DeleteHabitReward :: (id: string) -> bool {
+    reward := FindReward(id)
+    if reward == null || reward.deleted_at != 0 {
+        return false
+    }
+    rows := Records.HabitsRewardRecord.[reward.*]
+    rows[0].deleted_at = now
+    rows[0].updated_at = now
+    return Commit(Records.HabitsRecords.{.rewards = rows[:]})
+}
+
+BuyHabitReward :: (reward: HabitsShopReward) -> bool {
+    stored := FindReward(reward.id)
+    if dialog != DIALOG_BUY || stored == null || stored.deleted_at != 0 ||
+    cast(s64)stored.price * 2 > shop.halves + cast(s64)shop.borrow_limit * 2 {
+        return false
+    }
+    identity: [64]u8
+    rows := Records.HabitsWalletRecord.[.{.id = WriteRecordId("purchase", identity[:]), .reward_id = stored.id,
+        .name = stored.name, .kind = Records.HABITS_WALLET_SPENT, .coins = cast(s64)stored.price,
+        .at = now, .local_date = today, .updated_at = now}]
+    return Commit(Records.HabitsRecords.{.wallet = rows[:]})
+}
+
+WriteShop :: (observed: HabitsShopFrame) {
+    borrow := shop.borrow_limit
+    unused StoreText(observed.editing, shop_editing[:])
+    unused StoreText(observed.name, shop_name[:])
+    unused StoreText(observed.price_text, shop_price[:])
+    unused StoreText(observed.borrow_text, shop_borrow[:])
+    shop.scroll = observed.scroll
+    shop.borrow_limit = observed.borrow_limit
+    shop.name_cursor = observed.name_cursor
+    shop.name_anchor = observed.name_anchor
+    shop.name_scroll_x = observed.name_scroll_x
+    shop.name_focused = observed.name_focused
+    shop.price = observed.price
+    shop.price_cursor = observed.price_cursor
+    shop.price_anchor = observed.price_anchor
+    shop.price_scroll_x = observed.price_scroll_x
+    shop.price_focused = observed.price_focused
+    shop.borrow_cursor = observed.borrow_cursor
+    shop.borrow_anchor = observed.borrow_anchor
+    shop.borrow_scroll_x = observed.borrow_scroll_x
+    shop.borrow_focused = observed.borrow_focused
+    shop.icon = observed.icon
+    shop.icon_open = observed.icon_open
+    if observed.clipboard_write {
+        unused Clipboard.SystemClipboardSet(observed.clipboard_text)
+    }
+    action := observed.action
+    if borrow != shop.borrow_limit {
+        if !SetSetting("habit_shop_borrow_limit", NumberText(shop.borrow_limit)) {
+            shop.borrow_limit = borrow
+        }
+        return
+    }
+    if action == HABITS_SHOP_BACK {
+        page = PAGE_LIST
+    } else if action == HABITS_SHOP_STATS_OPEN {
+        shop_scroll = shop.scroll
+        shop.scroll = 0
+        page = PAGE_SHOP_STATS
+    } else if action == HABITS_SHOP_STATS_BACK {
+        shop.scroll = shop_scroll
+        page = PAGE_SHOP
+    } else if action == HABITS_SHOP_BUY {
+        unused StoreText(observed.buying.id, shop_buying[:])
+        dialog = DIALOG_BUY
+    } else if action == HABITS_SHOP_CLOSE {
+        dialog = DIALOG_NONE
+    } else if action == HABITS_SHOP_DAILY_CLAIM && !shop.daily_claimed {
+        builder: Vec(u8)
+        BuilderPrint(*builder, "daily:%", today)
+        rows := Records.HabitsWalletRecord.[.{.id = HoldBuilt(builder),
+            .name = Locale("habit_shop_daily_title"), .kind = Records.HABITS_WALLET_DAILY,
+            .coins = cast(s64)HabitDailyRewardCoins(shop.daily_day), .at = now, .local_date = today, .updated_at = now}]
+        unused Commit(Records.HabitsRecords.{.wallet = rows[:]})
+    }
+}

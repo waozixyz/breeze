@@ -1,0 +1,463 @@
+Records :: #import, file "../host/habits_records.zi";
+Catalog :: #import, file "../locale/catalog.zi";
+Clock :: #import "std/date_time";
+GuestClock :: #import "std/guest_clock";
+#import "std/vec";
+#import "std/text_buffer";
+#import "habit_questions";
+Dates :: #import "std/date_parse";
+Number :: #import "std/number_text";
+Theme :: #import "kryon/theme";
+Keys :: #import "kryon/tree_input";
+KeyInput :: #import "kryon/key_input";
+Clipboard :: #import "kryon/system_clipboard";
+TextField :: #import "kryon/text_field";
+TextArea :: #import "kryon/text_area";
+#import "habits_ui_types";
+#import "habit_model_types";
+#import "habit_calendar";
+#import "habit_schedule";
+#import "habit_date";
+#import "habit_coins";
+#import "habit_icons";
+#import "kryon/session";
+#import "kryon/geometry";
+#import "kryon/drawing_props";
+
+PAGE_LIST :: 0
+PAGE_DAY :: 1
+PAGE_EDIT :: 2
+PAGE_STATS :: 3
+PAGE_SHOP :: 4
+PAGE_SHOP_STATS :: 5
+DIALOG_NONE :: 0
+DIALOG_COUNT :: 1
+DIALOG_ENTRY :: 2
+DIALOG_UNSAVED :: 3
+DIALOG_DELETE :: 4
+DIALOG_BUY :: 5
+
+host: Records.HabitsHost;
+record_store: Records.HabitsRecordStore;
+link_store: Records.HabitsLinkStore;
+snapshot: Records.HabitsRecords;
+links: Records.HabitsLinks;
+status: Records.HabitsStatus;
+write_status: Records.HabitsStatus;
+language: s32;
+
+session: Session;
+bounds: Rectangle;
+font: s32;
+small_font: s32;
+text_color: Color;
+surface_color: Color;
+canvas_color: Color;
+accent_color: Color;
+border_color: Color;
+coin_color: Color;
+now: s64;
+today: s32;
+minute: s32;
+zone_offset: s64;
+mutation_count: s64;
+
+page: s32;
+dialog: s32;
+habits: [HABIT_MAX]*Records.HabitsHabitRecord;
+models: [HABIT_MAX]Habit;
+habit_count: s32;
+selected_id: [HABIT_ID_SIZE]u8;
+selected: s32 = -1;
+active_id: [HABIT_ID_SIZE]u8;
+active: s32 = -1;
+active_day: s32;
+
+list: HabitsListFrame;
+day: HabitsDayFrame;
+entry: HabitsEntryFrame;
+editor: HabitsEditFrame;
+stats: HabitsStatsFrame;
+shop: HabitsShopFrame;
+ui: HabitsUiFrame;
+
+view_text: FrameText;
+input_text: [4096]u8;
+clipboard_text: [4096]u8;
+link_notice: bool;
+link_status: Records.HabitsStatus;
+
+SetEndpoints :: (store: Records.HabitsRecordStore, link: Records.HabitsLinkStore) {
+    record_store = store
+    link_store = link
+    write_status = .Ok
+}
+
+SetHost :: (value: Records.HabitsHost) {
+    host = value
+    SetEndpoints(value.records, value.links)
+}
+
+SetLocale :: (code: string) {
+    language = Catalog.Language(code)
+}
+
+Locale :: (key: string) -> string {
+    return Catalog.Text(language, key)
+}
+
+StoreText :: (text: string, output: []u8) -> string {
+    length := text.count
+    if length >= output.count {
+        length = output.count - 1
+        while length > 0 && (text[length] & cast(u8)192) == cast(u8)128 {
+            length -= 1
+        }
+    }
+    for index: 0..length - 1 {
+        output[index] = text[index]
+    }
+    output[length] = 0
+    return TextView(output[:length])
+}
+
+BufferText :: (bytes: []u8) -> string {
+    length: s64 = 0
+    while length < bytes.count && bytes[length] != 0 {
+        length += 1
+    }
+    return TextView(bytes[:length])
+}
+
+Hold :: (text: string) -> string {
+    return FrameTextHold(*view_text, text)
+}
+
+HoldBuilt :: (bytes: Vec(u8)) -> string {
+    text := TextFromBuilder(bytes)
+    return Hold(TextView(text))
+}
+
+NumberText :: (value: s64) -> string {
+    buffer: [24]u8
+    return Hold(Number.FormatInteger(value, buffer[:]))
+}
+
+Goal :: (value: Records.HabitsGoalRecord) -> HabitGoal {
+    return HabitGoal.{.kind = value.kind, .low = value.low, .high = value.high}
+}
+
+Schedule :: (value: Records.HabitsScheduleRecord) -> HabitSchedule {
+    schedule := HabitSchedule.{.from = value.from, .repeat = value.repeat,
+        .every = value.every, .start = value.start, .weekdays = value.weekdays,
+        .month_days = value.month_days, .last_day = value.last_day,
+        .week_of_month = value.week_of_month}
+    unused HabitScheduleSetFormula(*schedule, value.formula)
+    return schedule
+}
+
+Model :: (row: *Records.HabitsHabitRecord, output: *Habit) {
+    output.* = .{}
+    unused StoreText(row.id, output.id[:])
+    unused StoreText(row.name, output.name[:])
+    unused StoreText(row.description, output.description[:])
+    output.color = Color.{cast(u8)row.color_r, cast(u8)row.color_g,
+        cast(u8)row.color_b, 255}
+    output.weekdays = row.weekdays
+    output.deactivated = ifx row.deactivated then 1 else 0
+    output.counter_enabled = ifx row.counter_enabled then 1 else 0
+    output.counter_target = row.counter_target
+    output.span = ifx row.span then 1 else 0
+    output.span_goal = Goal(row.span_goal)
+    output.sync_mode = row.sync_mode
+    output.sync_activity = row.sync_activity
+    output.icon = row.icon
+    output.reminder_hour = row.reminder_hour
+    output.difficulty = row.difficulty
+    output.custom_coins = row.custom_coins
+    output.coin_halves = row.coin_halves
+    output.coins_from = row.coins_from
+    output.question_count = cast(s32)row.questions.count
+    if output.question_count > HABIT_QUESTION_MAX {
+        output.question_count = HABIT_QUESTION_MAX
+    }
+    for index: cast(s32)0..output.question_count - 1 {
+        value := row.questions[index]
+        output.questions[index] = .{.id = value.id, .answer_type = value.answer_type,
+            .goal = Goal(value.goal)}
+        unused StoreText(value.text, output.questions[index].text[:])
+    }
+    output.schedule_count = cast(s32)row.schedules.count
+    if output.schedule_count > HABIT_SCHEDULE_MAX {
+        output.schedule_count = HABIT_SCHEDULE_MAX
+    }
+    for index: cast(s32)0..output.schedule_count - 1 {
+        output.schedules[index] = Schedule(row.schedules[index])
+    }
+    for entry_row: snapshot.entries {
+        if row.span && entry_row.habit_id == row.id && entry_row.deleted_at == 0 &&
+        entry_row.ended_at == 0 && entry_row.started_at > output.running_since {
+            output.running_since = entry_row.started_at
+            output.running_day = entry_row.local_date
+            unused StoreText(entry_row.id, output.running_entry[:])
+        }
+    }
+}
+
+FindHabit :: (id: string) -> s32 {
+    if id.count > 0 {
+        for index: cast(s32)0..habit_count - 1 {
+            if habits[index].id == id {
+                return index
+            }
+        }
+    }
+    return -1
+}
+
+Select :: (index: s32) {
+    selected = index
+    id := ifx index >= 0 && index < habit_count then habits[index].id else ""
+    unused StoreText(id, selected_id[:])
+}
+
+Activate :: (index: s32, date: s32) {
+    active = index
+    active_day = date
+    id := ifx index >= 0 && index < habit_count then habits[index].id else ""
+    unused StoreText(id, active_id[:])
+}
+
+Load :: () {
+    snapshot = .{}
+    links = .{}
+    status = .Unavailable
+    if record_store.read != null {
+        status = record_store.read(record_store.context, *snapshot)
+    }
+    link_status = .Unavailable
+    if link_store.read != null {
+        link_status = link_store.read(link_store.context, *links)
+    }
+    if link_status != .Ok {
+        links = .{}
+    }
+    habit_count = 0
+    if status != .Ok {
+        return
+    }
+    for index: 0..snapshot.habits.count - 1 {
+        row := *snapshot.habits[index]
+        if row.deleted_at == 0 && habit_count < HABIT_MAX {
+            position := habit_count
+            while position > 0 && row.sort_order < habits[position - 1].sort_order {
+                habits[position] = habits[position - 1]
+                position -= 1
+            }
+            habits[position] = row
+            habit_count += 1
+        }
+    }
+    selected = FindHabit(BufferText(selected_id[:]))
+    active = FindHabit(BufferText(active_id[:]))
+    for index: cast(s32)0..habit_count - 1 {
+        Model(habits[index], *models[index])
+    }
+}
+
+Setting :: (key: string) -> string {
+    for value: snapshot.settings {
+        if value.key == key {
+            return value.value
+        }
+    }
+    return ""
+}
+
+Day :: (index: s32, date: s32) -> Records.HabitsDayRecord {
+    id := habits[index].id
+    for value: snapshot.days {
+        if value.habit_id == id && value.local_date == date {
+            return value
+        }
+    }
+    return Records.HabitsDayRecord.{.habit_id = id, .local_date = date}
+}
+
+LinkMask :: (value: Records.HabitsLinkDay) -> s32 {
+    for target: links.targets {
+        if target.source == value.source && target.activity == value.activity {
+            return target.mask
+        }
+    }
+    return 0
+}
+
+LinkedCount :: (index: s32, date: s32) -> s32 {
+    habit := habits[index]
+    count: s32 = 0
+    if habit.sync_activity != 0 {
+        for value: links.days {
+            if value.local_date == date && (LinkMask(value) & habit.sync_activity) != 0 {
+                count += 1
+            }
+        }
+    }
+    return count
+}
+
+CountFloor :: (index: s32, date: s32) -> s32 {
+    linked := LinkedCount(index, date)
+    materialized := Day(index, date).session_count
+    return ifx linked > materialized then linked else materialized
+}
+
+DayView :: (index: s32, date: s32) -> HabitsListDay {
+    if index < 0 || index >= habit_count {
+        return .{}
+    }
+    row := Day(index, date)
+    habit := habits[index]
+    linked := LinkedCount(index, date)
+    if linked < row.session_count {
+        linked = row.session_count
+    }
+    count := row.count
+    if row.completed && count == 0 && !(habit.counter_enabled && habit.counter_target == 0) {
+        count = 1
+    }
+    if linked > count {
+        count = linked
+    }
+    done := HabitDayComplete(HabitDay.{.day_index = date,
+        .completed = ifx row.completed || linked > 0 then 1 else 0,
+        .count = count, .session_count = linked}, habit.counter_enabled, habit.counter_target)
+    return HabitsListDay.{.day = date, .planned = habit_scheduled_day(*models[index], date) != 0,
+        .complete = done, .count = count, .running = models[index].running_day == date}
+}
+
+Ago :: (offset: s32) -> s32 {
+    return HabitDayIndexAgo(today / 10000, today / 100 % 100, today % 100, offset)
+}
+
+LocalDate :: (at: s64) -> s32 {
+    date := Dates.CivilFromUnix(at + zone_offset)
+    return date.year * 10000 + date.month * 100 + date.day
+}
+
+MinuteAt :: (at: s64) -> s32 {
+    return cast(s32)(HabitScheduleFloorMod(at + zone_offset, 86400) / 60)
+}
+
+WriteDateText :: (date: s32, buffer: []u8) -> string {
+    ordinal := Dates.DaysFromCivil(date / 10000, date / 100 % 100, date % 100)
+    length := Dates.WriteIsoDay(ordinal * 86400, buffer[:])
+    if length < 0 {
+        return ""
+    }
+    return TextView(buffer[:length])
+}
+
+MonotonicSeconds :: () -> float64 {
+    return cast(float64)GuestClock.MonotonicNanoseconds() / 1000000000.0
+}
+
+WriteRecordId :: (prefix: string, buffer: []u8) -> string {
+    mutation_count += 1
+    output: Vec(u8)
+    BuilderPrint(*output, "%-%-%-%", prefix, GuestClock.WallMilliseconds(),
+        GuestClock.MonotonicNanoseconds() % 1000000, mutation_count)
+    text := TextFromBuilder(output)
+    return StoreText(TextView(text), buffer)
+}
+
+Commit :: (patch: Records.HabitsRecords) -> bool {
+    write_status = .Unavailable
+    if status != .Ok || record_store.commit == null {
+        return false
+    }
+    revision: string
+    identity: [64]u8
+    patch.initialized = true
+    write_status = record_store.commit(record_store.context,
+        Records.HabitsCommit.{.base = snapshot.revision, .id = WriteRecordId("write", identity[:]),
+            .records = patch},
+        *revision)
+    if write_status == .Ok {
+        snapshot.revision = revision
+        if host.sync != null {
+            state: Records.HabitsSyncState
+            unused host.sync(host.context, Records.HABITS_SYNC_REQUEST, *state)
+        }
+        return true
+    }
+    return false
+}
+
+CommitDay :: (row: Records.HabitsDayRecord) -> bool {
+    values := Records.HabitsDayRecord.[row]
+    return Commit(Records.HabitsRecords.{.days = values[:]})
+}
+
+FieldInput :: (focused: bool) -> TextField.Input {
+    if !focused {
+        return .{}
+    }
+    text := KeyInput.TypedTextTake(session, input_text[:])
+    input := KeyInput.TextFieldInputFor(Keys.KeyboardTake(session),
+        Keys.KeyboardModifiers(session), text)
+    if input.paste {
+        input.paste_text = Clipboard.SystemClipboardText(clipboard_text[:])
+    }
+    return input
+}
+
+AreaInput :: (focused: bool) -> TextArea.Input {
+    if !focused {
+        return .{}
+    }
+    text := KeyInput.TypedTextTake(session, input_text[:])
+    input := KeyInput.TextAreaInputFor(Keys.KeyboardTake(session),
+        Keys.KeyboardModifiers(session), text)
+    if input.paste {
+        input.paste_text = Clipboard.SystemClipboardText(clipboard_text[:])
+    }
+    return input
+}
+
+BeginFrame :: (current: Session, area: Rectangle, dark: bool) {
+    session = current
+    bounds = area
+    view_text.used = 0
+    now = Clock.UnixNow()
+    local := Clock.LocalNow()
+    today = local.year * 10000 + local.month * 100 + local.day
+    minute = local.hour * 60 + local.minute
+    zone_offset = Dates.DaysFromCivil(local.year, local.month, local.day) * 86400 +
+        cast(s64)(minute * 60 + local.second) - now
+    theme := Theme.CurrentTheme()
+    font = cast(s32)theme.metrics.text_body
+    small_font = cast(s32)theme.metrics.text_sm
+    palette := Theme.CurrentPalette()
+    text_color = StyleTokenColorOr("text", ColorFromPacked(palette.foreground))
+    surface_color = StyleTokenColorOr("surface", ColorFromPacked(palette.surface))
+    canvas_color = StyleTokenColorOr("canvas", ColorFromPacked(palette.background))
+    accent_color = StyleTokenColorOr("accent", ColorFromPacked(palette.accent))
+    border_color = StyleTokenColorOr("border", ColorFromPacked(palette.border))
+    coin_color = StyleTokenColorOr("highlight", ifx dark then Color.{245, 204, 98, 255}
+        else Color.{122, 80, 11, 255})
+    Load()
+    if status == .Ok && !snapshot.initialized && snapshot.habits.count == 0 &&
+    record_store.commit != null {
+        // The initial profile contains the same Meditation habit as Breeze.
+        seed := Records.HabitsHabitRecord.[.{.id = "meditation",
+            .name = Locale("habit_default_meditation_name"),
+            .description = Locale("habit_default_meditation_description"),
+            .color_r = 126, .color_g = 183, .color_b = 230, .sync_mode = 1,
+            .sync_activity = HABIT_LINK_DEFAULT_PRACTICES, .counter_target = 1,
+            .reminder_hour = -1, .coins_from = today, .updated_at = now}]
+        if Commit(Records.HabitsRecords.{.habits = seed[:]}) {
+            Load()
+        }
+    }
+}

@@ -1,18 +1,18 @@
-Api :: #import, file "../host/api.zi";
+ViewData :: #import, file "../shared/view_data.zi";
 #import, file "../shared/surface.zi";
 // Count dialog state.
-#import "session"
-#import "geometry"
-#import "vec"
-#import "dpi"
+#import "kryon/session"
+#import "kryon/geometry"
+#import "std/vec"
+#import "kryon/dpi"
 Text :: #import "kryon/text";
-#import "drawing_props"
-#import "text_align"
-#import "control_props"
+#import "kryon/drawing_props"
+#import "kryon/text_align"
+#import "kryon/control_props"
 #import "kryon/tree"
 #import "habits_ui_types";
 #import "habits_types";
-#import "color";
+#import, file "../shared/coin_color.zi";
 
 frame: HabitsUiFrame;
 
@@ -75,7 +75,7 @@ CurrentCountLabel :: () -> string {
 
 CounterTargetLabel :: () -> string {
     out: Vec(u8)
-    BuilderPrint(*out, "%  %", Api.HabitsLocaleHost("habit_counter_target"), frame.target)
+    BuilderPrint(*out, "%  %", ViewData.Locale("habit_counter_target"), frame.target)
     return BuilderFinish(out)
 }
 

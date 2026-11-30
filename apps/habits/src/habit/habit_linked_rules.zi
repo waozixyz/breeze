@@ -54,8 +54,8 @@ HabitLinkedAppend :: (ctx: *HabitLinkedContext, path: *u8,
     entry.minute = minute
     entry.second = second
     entry.activity = activity
-    if round_count > MaxRounds {
-        round_count = MaxRounds
+    if round_count > HABIT_LINKED_ROUND_CAPACITY {
+        round_count = HABIT_LINKED_ROUND_CAPACITY
     }
     entry.round_count = round_count
     index: s32 = 0

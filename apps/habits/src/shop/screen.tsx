@@ -1,4 +1,4 @@
-import * as Api from "../host/api.zi";
+import * as ViewData from "../shared/view_data.zi";
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Cards from "../shared/cards.tsx";
 import * as Shared from "../shared/surface.zi";
@@ -6,10 +6,8 @@ import * as Shared from "../shared/surface.zi";
 // sets, each with its symbol and its price in coins, to spend them on. A
 // reward is added or changed in the form under the list; a tap on a
 // reward's name opens it there, and Buy asks before it spends the coins.
-// The host keeps the coins, the rewards and the form's state; the page
-// draws them and asks the host to save, delete or buy a reward.
 import { HabitDailyRewardCoins, HabitRewardIconClamp, HabitRewardPriceClamp } from "habit_coins";
-import { HABIT_REWARD_NAME_SIZE, HABIT_REWARD_PRICE_MAX } from "habit_types";
+import { HABIT_REWARD_NAME_SIZE, HABIT_REWARD_PRICE_MAX } from "habit_model_types";
 import * as Habits from "habits_types";
 import * as NativeButton from "kryon/button";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -399,8 +397,8 @@ function BorrowRow(x: s32, y: s32, width: s32): s32 {
 // Narrow rows put the day below the name, leaving the amount on the right.
 function ActivityRow(index: s32, x: s32, y: s32, width: s32): s32 {
     const shop_state = Model.CurrentShop();
-    let line = Api.ReadHabitActivityHost(index);
-    let height = Model.ActivityRowHeight(index, width);
+    let line = ViewData.ReadHabitActivity(index);
+    let height = Model.ActivityRowHeight(line, width);
     let stacked = Model.ActivityStacked(line, width);
     let first_height = stacked ? height - Model.Scale(32n) : height;
     let symbol = Model.Scale(20n);
@@ -480,9 +478,9 @@ export function SectionTitle(title: string, x: s32, y: s32, width: s32): s32 {
 
 function RewardRow(index: s32, x: s32, y: s32, width: s32): s32 {
     const shop_state = Model.CurrentShop();
-    let reward = Api.ReadHabitRewardHost(index);
-    let height = Model.RewardRowHeight(index, width);
+    let reward = ViewData.ReadHabitReward(index);
     let main_height = Model.RewardMainHeight(reward, width);
+    let height = main_height;
     let stacked = Model.RewardStacked(reward, width);
     Card(Shared.Bounds(x, y, width, height), index === 0n ? "inbe/habits/shop/first-reward" : "");
     let pad = Model.Scale(Model.SHOP_CARD_PADDING);
@@ -768,7 +766,7 @@ function Form(x: s32, y: s32, width: s32): void {
             )
         })
     ) {
-        Api.DeleteHabitRewardHost(shop_state.editing);
+        ViewData.DeleteHabitReward(shop_state.editing);
         Model.FormReset();
         return;
     }
@@ -864,7 +862,7 @@ function ShopPage(): void {
     let empty_text = Model.Locale("habit_shop_empty");
     let list_h: s32 = s32(0n);
     for (let index = s32(0n); index < shop_state.reward_count; index += s32(1)) {
-        list_h += Model.RewardRowHeight(index, content_width) + row_gap;
+        list_h += Model.RewardMainHeight(ViewData.ReadHabitReward(index), content_width) + row_gap;
     }
     if (shop_state.reward_count === 0n) {
         list_h = Model.ParagraphHeight(empty_text, content_width, shop_state.font) + row_gap;
@@ -889,7 +887,7 @@ function ShopPage(): void {
     content_h += Model.ActivityHeaderHeight(content_width) + Model.Scale(6n) + gap;
     if (shop_state.activity_count > 0n) {
         for (let index = s32(0n); index < shop_state.activity_count; index += s32(1)) {
-            content_h += Model.ActivityRowHeight(index, content_width);
+            content_h += Model.ActivityRowHeight(ViewData.ReadHabitActivity(index), content_width);
         }
     }
     const scrolled = Scroll({
@@ -1054,14 +1052,14 @@ function BuyDialog(): void {
         return;
     }
     if (bought) {
-        Api.BuyHabitRewardHost(reward);
+        ViewData.BuyHabitReward(reward);
         shop_state.action = Habits.HABITS_SHOP_CLOSE;
     }
 }
 
 export function HabitsShopView(message: Habits.HabitsMessage): Habits.HabitsMessage {
     const shop_state = Model.CurrentShop();
-    Model.SetShop(Api.ReadHabitsShopHost());
+    Model.SetShop(ViewData.ReadShop());
     shop_state.action = Habits.HABITS_SHOP_NONE;
     shop_state.clipboard_write = false;
     if (message.action === Habits.HABITS_SHOP_BUY_DIALOG) {
@@ -1069,7 +1067,7 @@ export function HabitsShopView(message: Habits.HabitsMessage): Habits.HabitsMess
     } else {
         ShopPage();
     }
-    Api.WriteHabitsShopHost(nativeDeref(shop_state));
+    ViewData.WriteShop(nativeDeref(shop_state));
     message.succeeded = true;
     return message;
 }

@@ -1,11 +1,11 @@
 // What changed in a habit's settings, as the habit's activity log keeps it,
 // and the good range a question had at any time since.
-#import "drawing_props"
-#import "habit_types";
+#import "kryon/drawing_props"
+#import "habit_model_types";
 #import "habit_questions";
 #import "habit_schedule";
 #import "habit_coins";
-#import "text_buffers";
+#import, file "../shared/text.zi";
 
 HABIT_CHANGE_CREATED :: 1
 HABIT_CHANGE_NAME :: 2

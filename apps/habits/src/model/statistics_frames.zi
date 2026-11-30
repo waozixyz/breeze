@@ -1,0 +1,550 @@
+STATS_DAYS :: 30
+STATS_HOLD_MAX :: 512
+STATS_CHANGE_MAX :: 64
+
+stats_totals: [HABIT_MAX + 1]HabitsStatsChart;
+stats_daily: [HABIT_MAX + 1][STATS_DAYS]s32;
+stats_holds: [STATS_HOLD_MAX]HabitsStatsHold;
+stats_changes: [STATS_CHANGE_MAX]*Records.HabitsChangeRecord;
+stats_answers: [HABIT_QUESTION_MAX + 1]HabitAnswerStats;
+stats_dates: [STATS_DAYS]s32;
+stats_best_time: [24]u8;
+stats_total_time: [24]u8;
+
+StatsTrend :: struct {
+    chart: HabitsStatsChart
+    key: [128]u8
+    title: [256]u8
+    points: [HABIT_ANSWER_POINT_MAX]HabitsStatsPoint
+    max_slot: s32
+}
+
+stats_trends: [HABITS_STATS_TREND_MAX]StatsTrend;
+stats_trend_count: s32;
+
+BeginStats :: () {
+    page = PAGE_STATS
+    stats = .{.hold_days = 7}
+}
+
+DateSlot :: (date: s32) -> s32 {
+    day := HabitScheduleDateOf(date)
+    last := HabitScheduleDateOf(today)
+    return cast(s32)(day.ordinal - last.ordinal) + STATS_DAYS - 1
+}
+
+StatsAnswers :: (habit_index: s32) {
+    habit := habits[habit_index]
+    model := *models[habit_index]
+    HabitAnswerStatsBegin(*stats_answers[0], HABIT_ANSWER_SPAN, model.span_goal)
+    for index: cast(s32)0..model.question_count - 1 {
+        question := *model.questions[index]
+        HabitAnswerStatsBegin(*stats_answers[index + 1], question.answer_type, question.goal)
+    }
+    for value: snapshot.changes {
+        if value.habit_id != habit.id || value.deleted_at != 0 {
+            continue
+        }
+        if value.kind == HABIT_CHANGE_SPAN_GOAL {
+            HabitAnswerStatsAddVersion(*stats_answers[0], value.changed_at,
+                HabitGoalFromText(value.old_value), HabitGoalFromText(value.new_value))
+        } else if value.kind == HABIT_CHANGE_QUESTION_GOAL {
+            for index: cast(s32)0..model.question_count - 1 {
+                if model.questions[index].id == value.question {
+                    HabitAnswerStatsAddVersion(*stats_answers[index + 1], value.changed_at,
+                        HabitGoalFromText(value.old_value), HabitGoalFromText(value.new_value))
+                }
+            }
+        }
+    }
+    starts: s64 = 0
+    ends: s64 = 0
+    spans: s64 = 0
+    for value: snapshot.entries {
+        if value.habit_id != habit.id || value.deleted_at != 0 {
+            continue
+        }
+        slot := DateSlot(value.local_date)
+        if slot >= STATS_DAYS {
+            continue
+        }
+        if habit.span && value.ended_at >= value.started_at && value.ended_at > 0 {
+            length := cast(s32)((value.ended_at - value.started_at) / 60)
+            if slot < 0 {
+                HabitAnswerStatsAddEarlierValue(*stats_answers[0], length)
+            } else {
+                HabitAnswerStatsAddValue(*stats_answers[0], slot, length, value.started_at)
+                spans += 1
+                starts += MinuteAt(value.started_at)
+                ends += MinuteAt(value.ended_at)
+            }
+        }
+        for index: cast(s32)0..model.question_count - 1 {
+            question := model.questions[index]
+            for answer: value.answers {
+                if answer.id == question.id && answer.answer_type == question.answer_type {
+                    chart := *stats_answers[index + 1]
+                    if slot < 0 {
+                        HabitAnswerStatsAddEarlier(chart, answer.value)
+                    } else {
+                        HabitAnswerStatsAdd(chart, slot, value.local_date, value.started_at, answer.value)
+                    }
+                    break
+                }
+            }
+        }
+    }
+    for index: cast(s32)0..model.question_count {
+        HabitAnswerStatsFinish(*stats_answers[index])
+    }
+    stats.span_start_average = ifx spans > 0 then starts * 100 / spans else -1
+    stats.span_end_average = ifx spans > 0 then ends * 100 / spans else -1
+}
+
+AddTrend :: (index: s32, kind: string, title: string, answer_type: s32, identity: s64) -> *StatsTrend {
+    if stats_trend_count >= stats_trends.count {
+        return null
+    }
+    result := *stats_trends[stats_trend_count]
+    result.* = .{}
+    stats_trend_count += 1
+    name: Vec(u8)
+    BuilderPrint(*name, "%", habits[index].name)
+    if title.count > 0 {
+        BuilderPrint(*name, " · %", title)
+    }
+    key: Vec(u8)
+    BuilderPrint(*key, "habit_stats_series.%.%.%", habits[index].id, kind, identity)
+    unused StoreText(TextView(VecSlice(name, 0, name.count)), result.title[:])
+    unused StoreText(TextView(VecSlice(key, 0, key.count)), result.key[:])
+    result.chart = .{.answer_type = answer_type,
+        .color = models[index].color, .shown = Setting(BufferText(result.key[:])) == "1"}
+    return result
+}
+
+TrendPoint :: (trend: *StatsTrend, slot: s32, time: s32, value: s32) {
+    if trend == null || slot < 0 || slot >= STATS_DAYS ||
+    trend.chart.point_count >= HABIT_ANSWER_POINT_MAX {
+        return
+    }
+    index := trend.chart.point_count
+    while index > 0 && (trend.points[index - 1].slot > slot ||
+    (trend.points[index - 1].slot == slot && trend.points[index - 1].time > time)) {
+        trend.points[index] = trend.points[index - 1]
+        index -= 1
+    }
+    trend.points[index] = .{.slot = slot, .time = time, .value = value, .good = -1}
+    if trend.chart.point_count == 0 || trend.chart.lowest > value {
+        trend.chart.lowest = value
+    }
+    if trend.chart.point_count == 0 || trend.chart.highest < value {
+        trend.chart.highest = value
+    }
+    trend.chart.point_count += 1
+    trend.max_slot |= 1 << slot
+}
+
+AnswerTrend :: (index: s32, kind: string, name: string, source: *HabitAnswerStats) {
+    trend := AddTrend(index, kind, name, source.answer_type, source.id)
+    for at: cast(s32)0..source.point_count - 1 {
+        point := source.points[at]
+        TrendPoint(trend, point.slot, MinuteAt(point.at) * 60, point.value)
+    }
+}
+
+CollectTrends :: (index: s32) {
+    habit := habits[index]
+    model := *models[index]
+    first := stats_trend_count
+    if habit.counter_enabled {
+        CollectCountTrend(index)
+    }
+    if habit.span {
+        AnswerTrend(index, "span", Locale("habit_stats_spans_title"), *stats_answers[0])
+    }
+    for question: cast(s32)0..model.question_count - 1 {
+        chart := *stats_answers[question + 1]
+        chart.id = model.questions[question].id
+        if (chart.answer_type == HABIT_ANSWER_NUMBER || chart.answer_type == HABIT_ANSWER_TIME) &&
+        HabitSpanQuestionRole(model.questions[:], model.question_count, habit.span, question) == 0 {
+            AnswerTrend(index, "answer", HabitQuestionText(*model.questions[question]), chart)
+        }
+    }
+    for target: links.targets {
+        if target.source != Records.HABITS_LINK_PRACTICE || (target.mask & habit.sync_activity) == 0 {
+            continue
+        }
+        trend: *StatsTrend
+        for value: links.days {
+            if value.source != target.source || value.activity != target.activity {
+                continue
+            }
+            slot := DateSlot(value.local_date)
+            if slot < 0 || slot >= STATS_DAYS {
+                continue
+            }
+            repetitions := (target.mask & HABIT_LINK_SUN_SALUTATION) != 0
+            if trend == null {
+                trend = AddTrend(index, "practice", LinkLabel(target),
+                    ifx repetitions then HABIT_ANSWER_NUMBER else HABITS_METRIC_SECONDS, target.activity)
+            }
+            time := cast(s32)HabitScheduleFloorMod(value.started_at + zone_offset, 86400)
+            if repetitions {
+                TrendPoint(trend, slot, time, value.details.repetitions)
+            } else if (target.mask & HABIT_LINK_WITHOUT_ROUNDS) == 0 {
+                for round: value.rounds {
+                    TrendPoint(trend, slot, time, round)
+                }
+            } else {
+                TrendPoint(trend, slot, time, value.details.duration_seconds)
+            }
+        }
+    }
+    if stats_trend_count == first {
+        CollectCountTrend(index)
+    }
+}
+
+CollectCountTrend :: (index: s32) {
+    trend := AddTrend(index, "count", Locale("review_count"), HABIT_ANSWER_NUMBER, 0)
+    if trend == null {
+        return
+    }
+    avoidance := habits[index].counter_enabled && habit_counter_target(*models[index]) == 0
+    for slot: cast(s32)0..STATS_DAYS - 1 {
+        day_row := DayView(index, stats_dates[slot])
+        TrendPoint(trend, slot, 0, day_row.count)
+        if day_row.count == 0 && !(avoidance && day_row.complete) {
+            trend.max_slot &= ~(1 << slot)
+        }
+    }
+}
+
+LoadStatsOverview :: () {
+    stats.trend_count = 0
+    stats.habit_count = 0
+    stats_totals[0] = .{.title = Locale("habit_stats_all_habits"), .highest = 1,
+        .point_count = STATS_DAYS, .shown = true}
+    for slot: 0..STATS_DAYS - 1 {
+        stats_daily[0][slot] = 0
+    }
+    stats_trend_count = 0
+    for index: cast(s32)0..habit_count - 1 {
+        habit := habits[index]
+        if habit.deactivated {
+            continue
+        }
+        stats.habit_count += 1
+        for slot: cast(s32)0..STATS_DAYS - 1 {
+            value := DayView(index, stats_dates[slot])
+            if value.planned {
+                stats_totals[0].answered += 1
+            }
+            if value.complete {
+                stats_totals[0].sum += 1
+                stats_daily[0][slot] += 1
+                if stats_daily[0][slot] > stats_totals[0].highest {
+                    stats_totals[0].highest = stats_daily[0][slot]
+                }
+            }
+        }
+        StatsAnswers(index)
+        CollectTrends(index)
+    }
+    stats.last_30_done = cast(s32)stats_totals[0].sum
+    stats.last_30_due = stats_totals[0].answered
+    stats.trend_count = stats_trend_count
+    if Setting("habit_stats_trend_selection") != "1" {
+        for pick: 0..4 {
+            best: s32 = -1
+            best_days: s32 = 0
+            for index: cast(s32)0..stats_trend_count - 1 {
+                chart := *stats_trends[index]
+                bits := chart.max_slot
+                days: s32 = 0
+                while bits != 0 {
+                    bits &= bits - 1
+                    days += 1
+                }
+                if !chart.chart.shown && days > best_days {
+                    best = index
+                    best_days = days
+                }
+            }
+            if best < 0 {
+                break
+            }
+            stats_trends[best].chart.shown = true
+        }
+    }
+}
+
+LoadSelectedStats :: () {
+    habit := habits[selected]
+    stats.name = habit.name
+    stats.color = models[selected].color
+    stats.span = habit.span
+    stats.question_count = models[selected].question_count
+    stats.current_streak = Streak(selected)
+    stats_totals[0] = .{.title = stats.name, .shown = true, .point_count = STATS_DAYS, .highest = 1}
+    run: s32 = 0
+    weekdays: [7]s32
+    for offset: cast(s32)0..364 {
+        date := Ago(offset)
+        value := DayView(selected, date)
+        if offset < STATS_DAYS {
+            stats_daily[0][STATS_DAYS - 1 - offset] = ifx value.complete then 1 else 0
+            if value.planned {
+                stats.last_30_due += 1
+            }
+            if value.complete {
+                stats.last_30_done += 1
+            }
+        }
+        if value.complete {
+            if offset < 56 {
+                weekday := habit_weekday_bit(date)
+                if weekday >= 0 {
+                    weekdays[weekday] += 1
+                }
+            }
+            run += 1
+            if run > stats.best_streak {
+                stats.best_streak = run
+            }
+        } else if value.planned {
+            run = 0
+        }
+    }
+    stats.monday = weekdays[0]
+    stats.tuesday = weekdays[1]
+    stats.wednesday = weekdays[2]
+    stats.thursday = weekdays[3]
+    stats.friday = weekdays[4]
+    stats.saturday = weekdays[5]
+    stats.sunday = weekdays[6]
+    stats_totals[0].sum = stats.last_30_done
+    stats_totals[0].answered = stats.last_30_due
+    best: s32 = 0
+    total: s64 = 0
+    mood_sum: s64 = 0
+    mood_ratings: [5]s32
+    hold_range := stats.hold_days
+    stats.hold_days = 0
+    for value: links.days {
+        if value.source != Records.HABITS_LINK_PRACTICE || (LinkMask(value) & habit.sync_activity) == 0 {
+            continue
+        }
+        stats.linked = true
+        if value.mood >= 1 && value.mood <= 5 {
+            mood_ratings[value.mood - 1] += 1
+            mood_sum += value.mood
+            stats.mood_total += 1
+        }
+        if value.details.duration_seconds > 0 {
+            total += value.details.duration_seconds
+        }
+        if value.rounds.count == 0 && value.details.duration_seconds > best {
+            best = value.details.duration_seconds
+        }
+        wim_hof := (LinkMask(value) & HABIT_LINK_WIM_HOF) != 0
+        ago := STATS_DAYS - 1 - DateSlot(value.local_date)
+        for round: 0..value.rounds.count - 1 {
+            seconds := value.rounds[round]
+            if seconds > best {
+                best = seconds
+            }
+            if value.details.duration_seconds <= 0 {
+                total += seconds
+            }
+            if wim_hof {
+                stats.hold_days = ifx hold_range == 31 then 31 else 7
+            }
+            if wim_hof && ago >= 0 && ago <= 30 && stats.hold_count < stats_holds.count {
+                stats_holds[stats.hold_count] = .{.days_ago = ago,
+                    .time = cast(s32)HabitScheduleFloorMod(value.started_at + zone_offset, 86400),
+                    .round = cast(s32)round, .seconds = seconds}
+                stats.hold_count += 1
+            }
+        }
+    }
+    if stats.linked {
+        unused WriteDuration(best, stats_best_time[:])
+        unused WriteDuration(total, stats_total_time[:])
+    }
+    if stats.mood_total > 0 {
+        stats.mood_average = cast(float32)mood_sum / cast(float32)stats.mood_total
+        stats.mood_1 = mood_ratings[0]
+        stats.mood_2 = mood_ratings[1]
+        stats.mood_3 = mood_ratings[2]
+        stats.mood_4 = mood_ratings[3]
+        stats.mood_5 = mood_ratings[4]
+    }
+    StatsAnswers(selected)
+    for index: 0..snapshot.changes.count - 1 {
+        change := *snapshot.changes[index]
+        if change.habit_id == habit.id && change.deleted_at == 0 {
+            at := stats.change_count
+            if at >= STATS_CHANGE_MAX {
+                if stats_changes[at - 1].changed_at >= change.changed_at {
+                    continue
+                }
+                at -= 1
+            } else {
+                stats.change_count += 1
+            }
+            while at > 0 && stats_changes[at - 1].changed_at < change.changed_at {
+                stats_changes[at] = stats_changes[at - 1]
+                at -= 1
+            }
+            stats_changes[at] = change
+        }
+    }
+}
+
+ReadStats :: () -> HabitsStatsFrame {
+    scroll := stats.scroll
+    hold := stats.hold_days
+    stats = .{.session = session, .scale = 1.0, .view_width = cast(s32)bounds.width,
+        .view_height = cast(s32)bounds.height, .font = font, .small_font = small_font,
+        .text_color = text_color, .canvas_color = canvas_color, .card_fill = surface_color,
+        .card_border = border_color, .scroll = scroll, .hold_days = hold, .overview = selected < 0}
+    for slot: cast(s32)0..STATS_DAYS - 1 {
+        stats_dates[slot] = Ago(STATS_DAYS - 1 - slot)
+    }
+    if stats.overview {
+        stats.name = Locale("habit_stats_all_habits")
+        LoadStatsOverview()
+    } else {
+        LoadSelectedStats()
+    }
+    frame := stats
+    if stats.linked {
+        frame.best_time = BufferText(stats_best_time[:])
+        frame.total_time = BufferText(stats_total_time[:])
+    }
+    return frame
+}
+
+WriteStats :: (observed: HabitsStatsFrame) {
+    stats.scroll = observed.scroll
+    stats.hold_days = observed.hold_days
+    if observed.action == HABITS_STATS_BACK {
+        ListOverview()
+    } else if stats.overview && observed.action >= HABITS_STATS_TOGGLE_TREND {
+        index := observed.action - HABITS_STATS_TOGGLE_TREND
+        if index < stats_trend_count {
+            value := ifx stats_trends[index].chart.shown then "0" else "1"
+            if Setting("habit_stats_trend_selection") == "1" {
+                unused SetSetting(BufferText(stats_trends[index].key[:]), value)
+            } else {
+                settings: [HABITS_STATS_TREND_MAX + 1]Records.HabitsSettingRecord
+                count: s32 = 1
+                settings[0] = .{.key = "habit_stats_trend_selection", .value = "1", .updated_at = now}
+                for at: cast(s32)0..stats_trend_count - 1 {
+                    shown := stats_trends[at].chart.shown
+                    if at == index {
+                        shown = !shown
+                    }
+                    if shown {
+                        settings[count] = .{.key = BufferText(stats_trends[at].key[:]), .value = "1", .updated_at = now}
+                        count += 1
+                    }
+                }
+                unused Commit(Records.HabitsRecords.{.settings = settings[:count]})
+            }
+        }
+    }
+}
+
+ReadStatsChart :: (chart: s32) -> HabitsStatsChart {
+    if chart == -1 {
+        return stats_totals[0]
+    }
+    if chart <= -2 {
+        at := -chart - 2
+        if at < stats_trend_count {
+            result := stats_trends[at].chart
+            result.title = BufferText(stats_trends[at].title[:])
+            return result
+        }
+        return .{}
+    }
+    if selected < 0 || chart > stats.question_count || (chart == 0 && !stats.span) {
+        return .{}
+    }
+    source := *stats_answers[chart]
+    value := HabitsStatsChart.{.answer_type = source.answer_type, .shown = true,
+        .point_count = source.point_count, .lowest = source.lowest, .highest = source.highest,
+        .sum = source.sum, .average = HabitAnswerStatsAverage100(source), .days = source.days,
+        .answered = source.answered, .yes = source.yes, .judged = source.judged,
+        .good = source.good, .recent_count = source.recent_count}
+    if chart > 0 {
+        habit := *models[selected]
+        value.title = HabitQuestionText(*habit.questions[chart - 1])
+        value.shown = HabitSpanQuestionRole(habit.questions[:], habit.question_count, stats.span, chart - 1) == 0
+    }
+    return value
+}
+
+ReadStatsPoint :: (chart: s32, index: s32) -> HabitsStatsPoint {
+    if index < 0 || index >= HABIT_ANSWER_POINT_MAX {
+        return .{}
+    }
+    output: Vec(u8)
+    date: [16]u8
+    if chart == -1 && index < STATS_DAYS {
+        value := stats_daily[0][index]
+        BuilderPrint(*output, "% · %", stats_dates[index], value)
+        return .{.slot = index, .value = value, .good = 1, .label = HoldBuilt(output)}
+    }
+    if chart <= -2 {
+        at := -chart - 2
+        if at >= stats_trend_count || index >= stats_trends[at].chart.point_count {
+            return .{}
+        }
+        point := *stats_trends[at].points[index]
+        time: [5]u8
+        BuilderPrint(*output, "% · % · %", WriteDateText(stats_dates[point.slot], date[:]),
+            WriteClockText(point.time / 60, time[:]), point.value)
+        return .{.slot = point.slot, .time = point.time, .value = point.value,
+            .good = point.good, .label = HoldBuilt(output)}
+    }
+    if chart < 0 || chart > stats.question_count || index >= stats_answers[chart].point_count {
+        return .{}
+    }
+    source := stats_answers[chart].points[index]
+    BuilderPrint(*output, "% · %", WriteDateText(stats_dates[source.slot], date[:]), source.value)
+    return .{.slot = source.slot, .value = source.value, .good = source.good,
+        .goal_kind = source.goal.kind, .goal_low = source.goal.low, .goal_high = source.goal.high,
+        .benchmark = source.benchmark, .label = HoldBuilt(output)}
+}
+
+ReadStatsRecent :: (chart: s32, index: s32) -> HabitsStatsRecent {
+    if chart < 0 || chart > stats.question_count || index < 0 ||
+    index >= stats_answers[chart].recent_count {
+        return .{}
+    }
+    source := *stats_answers[chart]
+    return .{.day = source.recent_days[index], .text = Hold(BufferText(source.recent[index][:]))}
+}
+
+ReadStatsHold :: (index: s32) -> HabitsStatsHold {
+    if index < 0 || index >= stats.hold_count {
+        return .{.days_ago = -1}
+    }
+    return stats_holds[index]
+}
+
+ReadStatsChange :: (index: s32) -> HabitsStatsChange {
+    if index < 0 || index >= stats.change_count {
+        return .{}
+    }
+    change := stats_changes[index]
+    when: Vec(u8)
+    date: [16]u8
+    time: [5]u8
+    BuilderPrint(*when, "% %", WriteDateText(LocalDate(change.changed_at), date[:]),
+        WriteClockText(MinuteAt(change.changed_at), time[:]))
+    return .{.when = HoldBuilt(when), .line = ChangeText(change.*)}
+}

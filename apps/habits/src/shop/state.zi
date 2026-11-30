@@ -1,23 +1,23 @@
-Api :: #import, file "../host/api.zi";
+ViewData :: #import, file "../shared/view_data.zi";
 TextField :: #import "kryon/text_field";
 #import, file "../shared/surface.zi";
 // Habit shop state.
-#import "session"
-#import "geometry"
-#import "vec"
-#import "dpi"
+#import "kryon/session"
+#import "kryon/geometry"
+#import "std/vec"
+#import "kryon/dpi"
 Image :: #import "kryon/image";
 Text :: #import "kryon/text";
-#import "drawing_props"
-#import "semantic"
-#import "text_align"
-#import "text_measure"
-#import "control_props"
+#import "kryon/drawing_props"
+#import "kryon/semantic"
+#import "kryon/text_align"
+#import "kryon/text_measure"
+#import "kryon/control_props"
 #import "kryon/tree"
 #import "habits_ui_types";
 #import "habits_types";
 #import, file "../shared/coin_color.zi";
-#import "habit_types";
+#import "habit_model_types";
 #import "habit_icons";
 #import "reward_icons";
 #import "habit_coins";
@@ -162,7 +162,7 @@ FormSubmit :: () {
     if name.count == 0 {
         return
     }
-    if !Api.SaveHabitRewardHost(HabitsShopReward.{.id = shop.editing, .name = name,
+    if !ViewData.SaveHabitReward(HabitsShopReward.{.id = shop.editing, .name = name,
             .price = shop.price, .icon = shop.icon}) {
         return
     }
@@ -194,8 +194,7 @@ ActivityStacked :: (line: HabitsShopActivity, width: s32) -> bool {
     return width - Scale(32) - amount_w - day_w - Scale(12) < Scale(100)
 }
 
-ActivityRowHeight :: (index: s32, width: s32) -> s32 {
-    line := Api.ReadHabitActivityHost(index)
+ActivityRowHeight :: (line: HabitsShopActivity, width: s32) -> s32 {
     if !ActivityStacked(line, width) {
         return Scale(SHOP_ACTIVITY_ROW)
     }
@@ -237,11 +236,6 @@ RewardMainHeight :: (reward: HabitsShopReward, width: s32) -> s32 {
         name_h = Scale(26)
     }
     return name_h + Scale(SHOP_CARD_PADDING) * 2 + Scale(48)
-}
-
-RewardRowHeight :: (index: s32, width: s32) -> s32 {
-    reward := Api.ReadHabitRewardHost(index)
-    return RewardMainHeight(reward, width)
 }
 
 // The height of the open grid of symbols, one for each habit icon.
@@ -326,5 +320,5 @@ Clipboard :: (result: TextField.Result) {
 }
 
 Locale :: (key: string) -> string {
-    return Api.HabitsLocaleHost(key)
+    return ViewData.Locale(key)
 }

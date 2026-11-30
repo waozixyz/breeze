@@ -1,6 +1,6 @@
 // The questions a habit asks when a day is done, and the day's answers.
-#import "habit_types";
-#import "text_buffers";
+#import "habit_model_types";
+#import, file "../shared/text.zi";
 
 // The name an answer type is stored and synced under.
 HabitAnswerTypeName :: (answer_type: s32) -> string {

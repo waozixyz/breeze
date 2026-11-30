@@ -1,4 +1,4 @@
-import * as Api from "../host/api.zi";
+import * as ViewData from "../shared/view_data.zi";
 import * as Shared from "../shared/surface.zi";
 // A separate, read-only view of the persisted shop purchase history.
 import * as NativeLayout from "kryon/layout";
@@ -126,8 +126,8 @@ function Statistics(x: s32, y: s32, width: s32): void {
 
 function StatisticsReward(index: s32, x: s32, y: s32, width: s32): s32 {
     const shop_state = Shop.CurrentShop();
-    let reward = Api.ReadHabitRewardHost(index);
-    let height = StatisticsRewardHeight(index, width);
+    let reward = ViewData.ReadHabitReward(index);
+    let height = StatisticsRewardHeight(reward, width);
     Card(Shared.Bounds(x, y, width, height), "");
     let pad = Scale(16n);
     let inner = width - pad * 2n;
@@ -194,7 +194,7 @@ function ShopStatisticsPage(): void {
     let gap = Scale(SHOP_GAP);
     let content_h = StatisticsHeight(content_width) + gap;
     for (let index = s32(0n); index < shop_state.reward_count; index += s32(1)) {
-        content_h += StatisticsRewardHeight(index, content_width) + gap;
+        content_h += StatisticsRewardHeight(ViewData.ReadHabitReward(index), content_width) + gap;
     }
     const scrolled = Scroll({
         session: shop_state.session,
@@ -222,11 +222,11 @@ function ShopStatisticsPage(): void {
 
 export function HabitsShopStatisticsView(message: HabitsMessage): HabitsMessage {
     const shop_state = Shop.CurrentShop();
-    Shop.SetShop(Api.ReadHabitsShopHost());
+    Shop.SetShop(ViewData.ReadShop());
     shop_state.action = HABITS_SHOP_NONE;
     shop_state.clipboard_write = false;
     ShopStatisticsPage();
-    Api.WriteHabitsShopHost(nativeDeref(shop_state));
+    ViewData.WriteShop(nativeDeref(shop_state));
     message.succeeded = true;
     return message;
 }

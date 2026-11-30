@@ -1,10 +1,10 @@
 // Coins come from completed days at the difficulty rate, or from each
 // occurrence at a custom signed rate. The shop spends their shared balance
 // (storage_habit_wallet.zi).
-#import "habit_types";
+#import "habit_model_types";
 #import "habit_icons";
 #import "reward_icons";
-#import "text_buffers";
+#import, file "../shared/text.zi";
 
 HABIT_COIN_HALVES_MAX :: 19998
 

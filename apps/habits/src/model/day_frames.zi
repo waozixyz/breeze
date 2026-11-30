@@ -1,0 +1,635 @@
+day_entries: [HABIT_DAY_ENTRY_MAX]*Records.HabitsEntryRecord;
+day_entry_count: s32;
+day_sessions: [HABIT_LINKED_ENTRY_MAX]*Records.HabitsLinkDay;
+day_session_count: s32;
+day_title: [16]u8;
+entry_id: [HABIT_ENTRY_ID_SIZE]u8;
+entry_started: s64;
+entry_ended: s64;
+entry_answers: [HABIT_DAY_ANSWER_MAX]HabitAnswer;
+entry_times: [HABIT_DAY_ANSWER_MAX]s32;
+entry_count_step: s32;
+round_text: [24]u8;
+
+WriteClockText :: (value: s32, output: []u8) -> string {
+    if value < 0 {
+        return ""
+    }
+    unused Dates.DateWriteDigits(output, 0, value / 60, 2)
+    output[2] = #char ":"
+    unused Dates.DateWriteDigits(output, 3, value % 60, 2)
+    return TextView(output[:5])
+}
+
+ClockText :: (value: s32) -> string {
+    output: [5]u8
+    return Hold(WriteClockText(value, output[:]))
+}
+
+WriteDuration :: (seconds: s64, output: []u8) -> string {
+    if seconds < 0 {
+        seconds = 0
+    }
+    hours := seconds >= 3600
+    whole := ifx hours then seconds / 3600 else seconds / 60
+    part := ifx hours then (seconds / 60) % 60 else seconds % 60
+    digits: [24]u8
+    at := cast(s32)StoreText(Number.FormatInteger(whole, digits[:]), output).count
+    output[at] = ifx hours then #char "h" else #char "m"
+    output[at + 1] = #char " "
+    at = Dates.DateWriteDigits(output, at + 2, cast(s32)part, 2)
+    output[at] = ifx hours then #char "m" else #char "s"
+    output[at + 1] = 0
+    return TextView(output[:at + 1])
+}
+
+LoadDay :: () {
+    day_entry_count = 0
+    day_session_count = 0
+    if active < 0 {
+        return
+    }
+    habit := habits[active]
+    for index: 0..snapshot.entries.count - 1 {
+        value := *snapshot.entries[index]
+        if value.habit_id == habit.id && value.local_date == active_day &&
+        value.deleted_at == 0 && day_entry_count < day_entries.count {
+            at := day_entry_count
+            while at > 0 && day_entries[at - 1].started_at < value.started_at {
+                day_entries[at] = day_entries[at - 1]
+                at -= 1
+            }
+            day_entries[at] = value
+            day_entry_count += 1
+        }
+    }
+    for index: 0..links.days.count - 1 {
+        value := *links.days[index]
+        if value.source == Records.HABITS_LINK_PRACTICE && value.local_date == active_day &&
+        (LinkMask(value.*) & habit.sync_activity) != 0 && day_session_count < day_sessions.count {
+            at := day_session_count
+            while at > 0 && (day_sessions[at - 1].activity > value.activity ||
+            (day_sessions[at - 1].activity == value.activity &&
+             day_sessions[at - 1].started_at < value.started_at)) {
+                day_sessions[at] = day_sessions[at - 1]
+                at -= 1
+            }
+            day_sessions[at] = value
+            day_session_count += 1
+        }
+    }
+}
+
+StepCount :: (step: s32) -> bool {
+    row := Day(active, active_day)
+    floor := CountFloor(active, active_day)
+    count := cast(s64)DayView(active, active_day).count + step
+    if count < floor || count > 2147483646 {
+        return false
+    }
+    if count == row.count && row.completed {
+        return true
+    }
+    row.count = cast(s32)count
+    row.completed = count > 0 || habits[active].counter_target == 0
+    row.updated_at = now
+    return CommitDay(row)
+}
+
+OpenDay :: () {
+    page = PAGE_DAY
+    dialog = DIALOG_NONE
+    day = .{}
+    unused WriteDateText(active_day, day_title[:])
+    if habits[active].sync_activity != 0 && link_status != .Ok && CountFloor(active, active_day) > 0 {
+        link_notice = true
+    }
+}
+
+PressDay :: (decrement: bool) {
+    habit := habits[active]
+    model := *models[active]
+    linked := LinkedCount(active, active_day)
+    if habit.sync_activity != 0 && link_status != .Ok &&
+    ((habit.sync_activity & HABIT_LINK_DIARY) != 0 || CountFloor(active, active_day) > 0) {
+        link_notice = true
+        return
+    }
+    for target: links.targets {
+        if target.source == Records.HABITS_LINK_DIARY && (target.mask & habit.sync_activity) != 0 {
+            if link_store.open != null {
+                write_status = link_store.open(link_store.context, Records.HabitsLinkOpen.{
+                    .source = Records.HABITS_LINK_DIARY, .id = target.id, .local_date = active_day})
+            } else {
+                link_notice = true
+            }
+            return
+        }
+    }
+    if habit.counter_enabled {
+        if decrement {
+            unused StepCount(-1)
+        } else {
+            dialog = DIALOG_COUNT
+        }
+    } else if linked > 0 {
+        OpenDay()
+    } else if habit.span && model.running_since != 0 {
+        running_id := BufferText(model.running_entry[:])
+        value := FindEntry(running_id)
+        if value.id.count > 0 {
+            value.ended_at = ifx now > value.started_at then now else value.started_at
+            unused CommitEntry(value, 0)
+        }
+    } else if habit.span || habit.questions.count > 0 {
+        LoadDay()
+        if day_entry_count > 0 {
+            OpenDay()
+        } else if habit.span && active_day == today && habit.questions.count == 0 {
+            identity: [HABIT_ENTRY_ID_SIZE]u8
+            unused CommitEntry(Records.HabitsEntryRecord.{.id = WriteRecordId("entry", identity[:]),
+                .habit_id = habit.id, .local_date = active_day, .started_at = now}, 0)
+        } else {
+            OpenEntry(-1, 0)
+        }
+    } else {
+        row := Day(active, active_day)
+        row.completed = !DayView(active, active_day).complete
+        row.count = ifx row.completed then 1 else 0
+        row.updated_at = now
+        unused CommitDay(row)
+    }
+}
+
+ReadUi :: () -> HabitsUiFrame {
+    ui = .{.session = session, .scale = 1.0, .small_font = small_font, .text_color = text_color}
+    if dialog == DIALOG_COUNT && active >= 0 {
+        habit := habits[active]
+        ui.name = habit.name
+        ui.day = active_day
+        ui.today = active_day == today
+        ui.count = DayView(active, active_day).count
+        ui.target = habit_counter_target(*models[active])
+        ui.linked_count = CountFloor(active, active_day)
+        ui.asks = habit.questions.count > 0
+    }
+    return ui
+}
+
+WriteUi :: (observed: HabitsUiFrame) {
+    ui = observed
+    if dialog == DIALOG_COUNT {
+        if ui.action == HABITS_COUNT_CLOSE {
+            dialog = DIALOG_NONE
+        } else if ui.action == HABITS_COUNT_OPEN_DAY {
+            OpenDay()
+        } else if ui.action == HABITS_COUNT_INCREMENT {
+            if ui.asks {
+                OpenEntry(-1, 1)
+            } else {
+                unused StepCount(1)
+            }
+        } else if ui.action == HABITS_COUNT_DECREMENT {
+            unused StepCount(-1)
+        }
+    } else if dialog == DIALOG_DELETE || dialog == DIALOG_UNSAVED {
+        EditConfirmation(observed.action)
+    }
+}
+
+ReadDay :: () -> HabitsDayFrame {
+    if active < 0 {
+        return .{}
+    }
+    LoadDay()
+    habit := habits[active]
+    return .{.session = session, .scale = 1.0, .view_width = cast(s32)bounds.width,
+        .view_height = cast(s32)bounds.height, .font = font, .small_font = small_font,
+        .text_color = text_color, .surface_color = surface_color, .canvas_color = canvas_color,
+        .card_fill = surface_color, .card_border = border_color, .modal_active = dialog != DIALOG_NONE,
+        .title = BufferText(day_title[:]), .keeps_entries = habit.span || habit.questions.count > 0,
+        .span = habit.span, .counting = habit.counter_enabled, .count = DayView(active, active_day).count,
+        .minimum_count = CountFloor(active, active_day), .entry_count = day_entry_count,
+        .session_count = day_session_count, .scroll = day.scroll, .editing = day.editing,
+        .edit_session = day.edit_session, .edit_round = day.edit_round,
+        .edit_text = BufferText(round_text[:]), .edit_cursor = day.edit_cursor,
+        .keyboard = day.keyboard, .input = FieldInput(day.editing && dialog == DIALOG_NONE)}
+}
+
+ReadDayEntry :: (index: s32) -> HabitsDayEntry {
+    if index < 0 || index >= day_entry_count {
+        return .{}
+    }
+    value := day_entries[index]
+    running := habits[active].span && value.ended_at == 0
+    started: [5]u8
+    ended: [5]u8
+    start := WriteClockText(MinuteAt(value.started_at), started[:])
+    when: Vec(u8)
+    if habits[active].span {
+        if running {
+            BuilderPrint(*when, "% - %", start, Locale("habit_span_running"))
+        } else {
+            length: [24]u8
+            BuilderPrint(*when, "% - %  ·  %", start, WriteClockText(MinuteAt(value.ended_at), ended[:]),
+                HabitSpanText(cast(s32)((value.ended_at - value.started_at) / 60), length[:]))
+        }
+    } else {
+        unused BuilderAppend(when, start)
+    }
+    summary: Vec(u8)
+    span_times: [2]s64 = .[-1, -1]
+    if habits[active].span {
+        found: s32 = 0
+        for question: habits[active].questions {
+            if question.answer_type == HABIT_ANSWER_TIME && found < span_times.count {
+                span_times[found] = question.id
+                found += 1
+            }
+        }
+    }
+    for answer: value.answers {
+        if answer.value.count > 0 && answer.id != span_times[0] && answer.id != span_times[1] {
+            if summary.count > 0 {
+                BuilderPrint(*summary, "\n")
+            }
+            shown := answer.value
+            if answer.answer_type == HABIT_ANSWER_YES_NO {
+                shown = Locale(ifx shown == "yes" then "habit_answer_yes" else "habit_answer_no")
+            }
+            BuilderPrint(*summary, "%\n%", answer.question, shown)
+        }
+    }
+    return HabitsDayEntry.{.id = Hold(value.id), .when = HoldBuilt(when),
+        .summary = HoldBuilt(summary), .running = running}
+}
+
+WriteDaySessionCount :: (key: string, count: s32, output: []u8) -> string {
+    args := FormatArg.[.{.number = count}]
+    unused FormatTemplate(Locale(key), args[:], output)
+    return BufferText(output)
+}
+
+ReadDaySession :: (index: s32) -> HabitsDaySession {
+    if index < 0 || index >= day_session_count {
+        return .{}
+    }
+    value := day_sessions[index]
+    mask := LinkMask(value.*)
+    title := ""
+    for target: links.targets {
+        if target.source == value.source && target.activity == value.activity {
+            title = LinkLabel(target)
+            break
+        }
+    }
+    rounds := cast(s32)value.rounds.count
+    summary_buffer: [96]u8
+    summary: string
+    details: string
+    line: Vec(u8)
+    if (mask & HABIT_LINK_SUN_SALUTATION) != 0 {
+        repetitions := value.details.repetitions
+        if repetitions <= 0 {
+            repetitions = ifx rounds > 0 then value.rounds[0] else 1
+        }
+        summary = WriteDaySessionCount("practice_home_repetitions", repetitions, summary_buffer[:])
+        if value.details.version == 1 {
+            duration: [24]u8
+            first: [96]u8
+            last: [96]u8
+            BuilderPrint(*line, "% · % → %", WriteDuration(value.details.duration_seconds, duration[:]),
+                WriteDaySessionCount("sun_salutation_seconds_per_breath", value.details.start_seconds, first[:]),
+                WriteDaySessionCount("sun_salutation_seconds_per_breath", value.details.end_seconds, last[:]))
+            details = TextView(VecSlice(line, 0, line.count))
+        }
+    } else if (mask & HABIT_LINK_WITHOUT_ROUNDS) != 0 {
+        duration := cast(s64)value.details.duration_seconds
+        if duration <= 0 {
+            for seconds: value.rounds { duration += seconds }
+        }
+        summary = WriteDuration(duration, summary_buffer[:])
+    } else {
+        summary = WriteDaySessionCount("results_rounds", rounds, summary_buffer[:])
+    }
+    if (mask & HABIT_LINK_SUN_SALUTATION) == 0 && value.details.title.count > 0 {
+        localized := Locale(value.details.item)
+        details = value.details.title
+        if localized != value.details.item && localized.count > 0 {
+            details = localized
+        }
+    }
+    if (mask & HABIT_LINK_WITHOUT_ROUNDS) != 0 { rounds = 0 }
+    return HabitsDaySession.{.activity = value.activity, .title = Hold(title),
+        .time = ClockText(MinuteAt(value.started_at)), .summary = Hold(summary),
+        .details = Hold(details), .rounds = rounds}
+}
+
+ReadDayRound :: (session_index: s32, round: s32) -> s32 {
+    if session_index < 0 || session_index >= day_session_count {
+        return 0
+    }
+    rounds := day_sessions[session_index].rounds
+    if round < 0 || round >= rounds.count {
+        return 0
+    }
+    return rounds[round]
+}
+
+EditSession :: (index: s32, round: s32, action: s32, seconds: s32) {
+    if index < 0 || index >= day_session_count {
+        return
+    }
+    if link_store.edit == null || link_status != .Ok {
+        link_notice = true
+        return
+    }
+    value := day_sessions[index]
+    if action != HABITS_DAY_SCREEN_DELETE_SESSION &&
+    (LinkMask(value.*) & HABIT_LINK_WITHOUT_ROUNDS) != 0 {
+        return
+    }
+    rounds: [256]s32
+    count := value.rounds.count
+    if count > rounds.count {
+        return
+    }
+    if action != HABITS_DAY_SCREEN_DELETE_SESSION && (round < 0 || round >= count) {
+        return
+    }
+    used: s64 = 0
+    for at: 0..count - 1 {
+        if at == round && action == HABITS_DAY_SCREEN_DELETE_ROUND {
+            continue
+        }
+        rounds[used] = value.rounds[at]
+        if at == round && action == HABITS_DAY_SCREEN_SAVE_ROUND {
+            rounds[used] = seconds
+        }
+        used += 1
+    }
+    revision: string
+    identity: [64]u8
+    write_status = link_store.edit(link_store.context, Records.HabitsLinkEdit.{
+        .base = links.revision, .id = WriteRecordId("write", identity[:]), .session_id = value.id,
+        .rounds = rounds[:used], .deleted = action == HABITS_DAY_SCREEN_DELETE_SESSION ||
+            (action == HABITS_DAY_SCREEN_DELETE_ROUND && used == 0)}, *revision)
+}
+
+WriteDay :: (observed: HabitsDayFrame) {
+    if dialog != DIALOG_NONE {
+        return
+    }
+    day = .{.scroll = observed.scroll, .editing = observed.editing, .edit_session = observed.edit_session,
+        .edit_round = observed.edit_round, .edit_cursor = observed.edit_cursor, .keyboard = observed.keyboard}
+    unused StoreText(observed.edit_text, round_text[:])
+    action := observed.action
+    index := observed.action_index
+    if action == HABITS_DAY_SCREEN_CLOSE {
+        page = PAGE_LIST
+    } else if action == HABITS_DAY_SCREEN_ADD_ENTRY {
+        OpenEntry(-1, ifx habits[active].counter_enabled then 1 else 0)
+    } else if action == HABITS_DAY_SCREEN_EDIT_ENTRY {
+        OpenEntry(index, 0)
+    } else if (action == HABITS_DAY_SCREEN_DELETE_ENTRY || action == HABITS_DAY_SCREEN_END_SPAN) &&
+    index >= 0 && index < day_entry_count {
+        value := day_entries[index].*
+        if action == HABITS_DAY_SCREEN_DELETE_ENTRY {
+            value.deleted_at = now
+        } else {
+            value.ended_at = ifx now > value.started_at then now else value.started_at
+        }
+        unused CommitEntry(value, ifx value.deleted_at > 0 && habits[active].counter_enabled then -1 else 0)
+    } else if action == HABITS_DAY_SCREEN_STEP_COUNT {
+        unused StepCount(observed.action_step)
+    } else if action == HABITS_DAY_SCREEN_DELETE_SESSION || action == HABITS_DAY_SCREEN_DELETE_ROUND ||
+    action == HABITS_DAY_SCREEN_SAVE_ROUND {
+        EditSession(index, observed.action_round, action, HabitAnswerNumber(observed.edit_text))
+    }
+}
+
+FindEntry :: (id: string) -> Records.HabitsEntryRecord {
+    for value: snapshot.entries {
+        if value.id == id && value.deleted_at == 0 {
+            return value
+        }
+    }
+    return .{}
+}
+
+OpenEntry :: (index: s32, step: s32) {
+    entry_id[0] = 0
+    entry_started = 0
+    entry_ended = 0
+    entry_count_step = step
+    habit := habits[active]
+    entry = .{.span = habit.span, .start = -1, .end = -1,
+        .start_answer = -1, .end_answer = -1, .focus = -1}
+    if index >= 0 && index < day_entry_count {
+        stored := day_entries[index]
+        unused StoreText(stored.id, entry_id[:])
+        entry_started = stored.started_at
+        entry_ended = stored.ended_at
+        entry.existing = true
+        entry.start = MinuteAt(entry_started)
+        if entry_ended > 0 {
+            entry.end = MinuteAt(entry_ended)
+        }
+        for answer: stored.answers {
+            if entry.answer_count >= HABIT_DAY_ANSWER_MAX {
+                break
+            }
+            at := entry.answer_count
+            entry_answers[at] = .{.id = answer.id, .answer_type = answer.answer_type}
+            unused StoreText(answer.question, entry_answers[at].question[:])
+            unused StoreText(answer.value, entry_answers[at].value[:])
+            entry.answer_count += 1
+        }
+    }
+    for question: habit.questions {
+        if entry.answer_count >= HABIT_DAY_ANSWER_MAX {
+            break
+        }
+        matched := false
+        for at: cast(s32)0..entry.answer_count - 1 {
+            if entry_answers[at].id == question.id {
+                matched = true
+                break
+            }
+        }
+        if !matched {
+            at := entry.answer_count
+            entry_answers[at] = .{.id = question.id, .answer_type = question.answer_type}
+            unused StoreText(question.text, entry_answers[at].question[:])
+            entry.answer_count += 1
+        }
+    }
+    for at: cast(s32)0..entry.answer_count - 1 {
+        entry_times[at] = -1
+        if entry_answers[at].answer_type == HABIT_ANSWER_TIME {
+            hours: s32
+            minutes: s32
+            if HabitTimeParts(BufferText(entry_answers[at].value[:]), *hours, *minutes) {
+                entry_times[at] = hours * 60 + minutes
+            }
+            if entry.span && entry.start_answer < 0 {
+                entry.start_answer = at
+            } else if entry.span && entry.end_answer < 0 {
+                entry.end_answer = at
+            }
+        }
+    }
+    dialog = DIALOG_ENTRY
+}
+
+ReadEntry :: () -> HabitsEntryFrame {
+    entry.session = session
+    entry.scale = 1.0
+    entry.view_height = cast(s32)bounds.height
+    entry.font = font
+    entry.small_font = small_font
+    entry.day = active_day
+    entry.today = today
+    entry.now = minute
+    frame := entry
+    frame.name = habits[active].name
+    frame.input = FieldInput(entry.focus >= 0)
+    return frame
+}
+
+ReadAnswer :: (index: s32) -> HabitsAnswer {
+    if index < 0 || index >= entry.answer_count {
+        return .{}
+    }
+    answer := *entry_answers[index]
+    return HabitsAnswer.{.question = Hold(BufferText(answer.question[:])), .answer_type = answer.answer_type,
+        .value = Hold(BufferText(answer.value[:])), .time = entry_times[index]}
+}
+
+WriteAnswer :: (index: s32, answer: HabitsAnswer) -> bool {
+    if index < 0 || index >= entry.answer_count {
+        return false
+    }
+    entry_times[index] = answer.time
+    unused StoreText(answer.value, entry_answers[index].value[:])
+    return true
+}
+
+CommitEntry :: (value: Records.HabitsEntryRecord, step: s32) -> bool {
+    value.updated_at = now
+    row := Day(active, value.local_date)
+    row.updated_at = now
+    habit := habits[active]
+    if habit.counter_enabled {
+        count := DayView(active, value.local_date).count
+        minimum := LinkedCount(active, value.local_date)
+        if row.session_count > minimum {
+            minimum = row.session_count
+        }
+        row.count = count + step
+        if row.count < minimum {
+            row.count = minimum
+        }
+        row.completed = row.count > 0 || habit.counter_target == 0
+    } else {
+        has_done := value.deleted_at == 0 && (!habit.span || value.ended_at > 0)
+        if !has_done {
+            for other: snapshot.entries {
+                if other.id != value.id && other.habit_id == value.habit_id &&
+                other.local_date == value.local_date && other.deleted_at == 0 &&
+                (!habit.span || other.ended_at > 0) {
+                    has_done = true
+                    break
+                }
+            }
+        }
+        row.count = ifx has_done then 1 else 0
+        row.completed = has_done
+    }
+    entries := Records.HabitsEntryRecord.[value]
+    days := Records.HabitsDayRecord.[row]
+    return Commit(Records.HabitsRecords.{.entries = entries[:], .days = days[:]})
+}
+
+WriteEntry :: (observed: HabitsEntryFrame) {
+    entry.start = observed.start
+    entry.end = observed.end
+    entry.focus = observed.focus
+    entry.cursor = observed.cursor
+    entry.anchor = observed.anchor
+    entry.scroll_x = observed.scroll_x
+    entry.scroll = observed.scroll
+    if observed.clipboard_write {
+        unused Clipboard.SystemClipboardSet(observed.clipboard_text)
+    }
+    action := observed.action
+    if action == HABITS_ENTRY_NONE {
+        return
+    }
+    if action == HABITS_ENTRY_CANCEL {
+        dialog = DIALOG_NONE
+        return
+    }
+    habit := habits[active]
+    identity: [HABIT_ENTRY_ID_SIZE]u8
+    id := BufferText(entry_id[:])
+    if id.count == 0 {
+        id = WriteRecordId("entry", identity[:])
+    }
+    if action == HABITS_ENTRY_DELETE && entry.existing {
+        value := FindEntry(id)
+        if value.id.count > 0 {
+            value.deleted_at = now
+            if CommitEntry(value, ifx habit.counter_enabled then -1 else 0) {
+                dialog = DIALOG_NONE
+            }
+        }
+        return
+    }
+    start := ifx entry.start >= 0 then entry.start else minute
+    midnight := Dates.DaysFromCivil(active_day / 10000, active_day / 100 % 100,
+        active_day % 100) * 86400 - zone_offset
+    started := midnight + cast(s64)start * 60
+    if entry_started > 0 && MinuteAt(entry_started) == start {
+        started = entry_started
+    }
+    ended := started
+    if habit.span {
+        ended = 0
+        if entry.end >= 0 {
+            ended = midnight + cast(s64)entry.end * 60
+            if ended < started {
+                ended += 86400
+            }
+            if entry_ended > 0 && MinuteAt(entry_ended) == entry.end {
+                ended = entry_ended
+            }
+        }
+    }
+    answers: [HABIT_DAY_ANSWER_MAX]Records.HabitsAnswerRecord
+    clock_values: [HABIT_DAY_ANSWER_MAX][5]u8
+    count: s32 = 0
+    if action == HABITS_ENTRY_SAVE {
+        for index: cast(s32)0..entry.answer_count - 1 {
+            answer := *entry_answers[index]
+            value := BufferText(answer.value[:])
+            if answer.answer_type == HABIT_ANSWER_TIME {
+                time := entry_times[index]
+                if index == entry.start_answer {
+                    time = start
+                } else if index == entry.end_answer {
+                    time = entry.end
+                }
+                value = WriteClockText(time, clock_values[index][:])
+            }
+            answers[count] = .{.id = answer.id, .answer_type = answer.answer_type,
+                .question = BufferText(answer.question[:]), .value = value}
+            count += 1
+        }
+    }
+    if CommitEntry(Records.HabitsEntryRecord.{.id = id, .habit_id = habit.id,
+        .local_date = active_day, .started_at = started, .ended_at = ended,
+        .answers = answers[:count]}, entry_count_step) {
+        dialog = DIALOG_NONE
+    }
+}

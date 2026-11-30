@@ -1,26 +1,26 @@
-Api :: #import, file "../host/api.zi";
+ViewData :: #import, file "../shared/view_data.zi";
 #import, file "../shared/surface.zi";
 // Habit list and history state.
 Press :: #import "kryon/press";
 Text :: #import "kryon/text";
 OwnedText :: #import "std/vec";
 #import "kryon/system_clipboard"
-#import "session"
-#import "geometry"
-#import "vec"
-#import "dpi"
-#import "drawing_props"
-#import "date_parse"
-#import "text_align"
-#import "text_measure"
-#import "control_props"
-#import "pointer_input"
-#import "input_protocol"
-#import "icon"
+#import "kryon/session"
+#import "kryon/geometry"
+#import "std/vec"
+#import "kryon/dpi"
+#import "kryon/drawing_props"
+#import "std/date_parse"
+#import "kryon/text_align"
+#import "kryon/text_measure"
+#import "kryon/control_props"
+#import "kryon/pointer_input"
+#import "kryon/input_protocol"
+#import "kryon/icon"
 #import "kryon/tree"
 #import "habits_ui_types";
 #import "habits_types";
-#import "habit_types";
+#import "habit_model_types";
 #import "habit_icons";
 #import "habit_date";
 #import, file "../shared/coin_color.zi";
@@ -281,7 +281,7 @@ StoreRowText :: (destination: *OwnedText.Text, value: string) {
 // borrow ends lexically before the next row is read.
 ReadListRow :: (index: s32) {
     {
-        row := Api.ReadHabitsListRowHost(index)
+        row := ViewData.ReadListRow(index)
         StoreRowText(*row_text[index].name, row.name)
         StoreRowText(*row_text[index].description, row.description)
         rows[index].color = row.color
@@ -293,7 +293,7 @@ ReadListRow :: (index: s32) {
         rows[index].week_done = row.week_done
         rows[index].week_planned = row.week_planned
     }
-    today_days[index] = Api.ReadHabitsListDayHost(index, list.today)
+    today_days[index] = ViewData.ReadListDay(index, list.today)
 }
 
 ReadRows :: () {
@@ -321,7 +321,7 @@ Day :: (index: s32, day: s32) -> HabitsListDay {
     if day == list.today {
         return today_days[index]
     }
-    return Api.ReadHabitsListDayHost(index, day)
+    return ViewData.ReadListDay(index, day)
 }
 
 // The habit list shows active habits in their order; deactivated habits
@@ -598,5 +598,5 @@ SurfaceStyle :: () -> Surface {
 }
 
 Locale :: (key: string) -> string {
-    return Api.HabitsLocaleHost(key)
+    return ViewData.Locale(key)
 }
