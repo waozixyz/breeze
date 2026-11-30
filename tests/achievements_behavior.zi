@@ -110,7 +110,7 @@ catalogs_check :: () {
     // Photos is built in its own repository; its fixture is the catalog the
     // node's Photos package carries, which this host must still accept.
     paths: [9]string = .["apps/inbe/achievements.json", "apps/lists/achievements.json",
-        "build/packages/habits/achievements.json", "apps/practice/achievements.json",
+        "build/packages/habits/data/achievements.json", "apps/practice/achievements.json",
         "apps/diary/achievements.json", "apps/lumi/achievements.json",
         "apps/leaderboard/achievements.json", "tests/fixtures/photos-achievements.json",
         "apps/radio/achievements.json"]

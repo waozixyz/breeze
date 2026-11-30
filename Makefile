@@ -462,7 +462,9 @@ INBE_FULL_BUNDLE := $(BUILD_DIR)/inbe-full.zx
 APP_SOURCES := $(shell find apps src/apps -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort) src/core/types.zi $(shell find -L $(PRACTICE_MEDIA)/app/src -type f \( -name '*.zi' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)
 APP_RESOURCES := $(shell rg --files assets/habits assets/lists assets/diary assets/lumi assets/mcp assets/navigation assets/apps/icons 2>/dev/null)
 HABITS_DIR := $(BUILD_DIR)/packages/habits
-APP_RESOURCES += $(wildcard $(HABITS_DIR)/assets/habits/rewards/* $(HABITS_DIR)/achievements.json $(HABITS_DIR)/achievement-locales/*.json)
+# The standalone Habits package keeps its catalog in data/ and its
+# achievement translations inside each locale file.
+APP_RESOURCES += $(wildcard $(HABITS_DIR)/assets/habits/rewards/* $(HABITS_DIR)/data/achievements.json $(HABITS_DIR)/locales/*.json)
 APP_RESOURCES += $(shell find -L $(PRACTICE_MEDIA)/prepared -type f 2>/dev/null) scripts/prepared_practice_content.py scripts/practice_media.py
 APP_RESOURCES += $(wildcard apps/*/achievements.json) $(wildcard apps/*/achievement-locales/*.json)
 APP_RESOURCES += $(wildcard assets/*/sidebar.shape)

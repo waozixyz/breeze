@@ -25,8 +25,11 @@ class AchievementCatalogs(unittest.TestCase):
         for app, count in EXPECTED.items():
             directory = ROOT / "apps" / app
             if app == "habits":
-                directory = ROOT / "build/packages/habits"
-            catalog = json.loads((directory / "achievements.json").read_text())
+                # The standalone Habits package keeps its catalog in data/ and
+                # embeds its achievement translations in each locale file.
+                catalog = json.loads((ROOT / "build/packages/habits/data/achievements.json").read_text())
+            else:
+                catalog = json.loads((directory / "achievements.json").read_text())
             owner = "inbe" if app == "inbe" else "inbe." + ("practices" if app == "practice" else app)
             self.assertEqual(catalog["app"], owner)
             self.assertEqual(catalog["schema"], 1)
@@ -51,7 +54,11 @@ class AchievementCatalogs(unittest.TestCase):
             for locale in sorted((ROOT / "locales").glob("*.txt")):
                 if locale.stem == "index":
                     continue
-                translations = json.loads((directory / "achievement-locales" / (locale.stem + ".json")).read_text())
+                if app == "habits":
+                    locale_path = ROOT / "build/packages/habits/locales" / (locale.stem + ".json")
+                    translations = json.loads(locale_path.read_text())["achievements"]
+                else:
+                    translations = json.loads((directory / "achievement-locales" / (locale.stem + ".json")).read_text())
                 self.assertEqual(set(translations), keys)
                 root_text = entries(locale)
                 for key, value in translations.items():

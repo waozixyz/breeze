@@ -75,7 +75,8 @@ DYNAMIC_KEYS += json.loads(narration.read_text(encoding="utf-8"))["keys"]
 
 # Achievement titles and descriptions are declarative app-owned locale keys.
 catalogs = sorted((root / "apps").glob("*/achievements.json"))
-catalogs.append(root / "build/packages/habits/achievements.json")
+# The standalone Habits package keeps its catalog in data/.
+catalogs.append(root / "build/packages/habits/data/achievements.json")
 for catalog in catalogs:
     for achievement in json.loads(catalog.read_text(encoding="utf-8"))["achievements"]:
         DYNAMIC_KEYS += [achievement["title_key"], achievement["description_key"],

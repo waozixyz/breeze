@@ -154,12 +154,21 @@ if not options.node_only:
 
 # Each app owns its bounded achievement catalog and translations, including
 # optional node apps. Source presence never determines device visibility.
+# The standalone Habits package keeps its catalog in data/ and embeds its
+# achievement translations in each locale file under an 'achievements' object.
+habits_catalog = ROOT / 'build/packages/habits/data/achievements.json'
+habits_locales = ROOT / 'build/packages/habits/locales'
 catalogs = sorted((ROOT / 'apps').glob('*/achievements.json'))
 if not options.node_only:
-    catalogs.append(ROOT / 'build/packages/habits/achievements.json')
+    catalogs.append(habits_catalog)
 for catalog in catalogs:
-    source_name = catalog.parent.name
-    owner = 'practices' if source_name == 'practice' else source_name
+    if catalog == habits_catalog:
+        # The Habits catalog lives in the package's data/ directory, so the
+        # owner cannot come from the catalog's parent directory name.
+        owner = 'habits'
+    else:
+        source_name = catalog.parent.name
+        owner = 'practices' if source_name == 'practice' else source_name
     if options.node_only and owner not in NODE_APPS:
         continue
     resource_name = 'app' if owner == 'inbe' else owner
@@ -172,10 +181,17 @@ for catalog in catalogs:
         shape = icon_shape(ROOT / 'build/packages/mingcute', achievement['icon_source'])
         (icons / (achievement['id'] + '.shape')).write_text(shape)
     shutil.copyfile(ROOT / 'build/packages/mingcute/LICENSE', icons / 'LICENSE')
-    for translation in sorted((catalog.parent / 'achievement-locales').glob('*.json')):
-        target = destination / 'achievement-locales' / translation.name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(translation, target)
+    if catalog == habits_catalog:
+        for locale in sorted(habits_locales.glob('*.json')):
+            translations = json.loads(locale.read_text())['achievements']
+            target = destination / 'achievement-locales' / locale.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(translations, indent=2, ensure_ascii=False) + '\n')
+    else:
+        for translation in sorted((catalog.parent / 'achievement-locales').glob('*.json')):
+            target = destination / 'achievement-locales' / translation.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(translation, target)
 
 if options.node_only:
     raise SystemExit(0)
