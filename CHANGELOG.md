@@ -2,35 +2,9 @@
 
 ## [Unreleased]
 
-- Build the Linux AVIF decoder with the pinned Ziran compiler.
-- Keep Android timers and lifecycle events running when a drawing surface is unavailable.
-- Widen All Habits statistics, toggle chart lines with colored checkboxes, and put zero counts at the bottom.
-- Start All Habits with the most active series, remember checkbox selections, and omit archived habits. Show earlier checkmarks at one alongside later recorded counts.
-- Keep the browser asset bundle bridge in Ziran so Android source generation accepts the shared tree.
-- Keep mounted assets valid across locale, narration, and achievement lookups in WebAssembly builds.
-- Reject packages for older ZX revisions before opening them.
-
-- Remove the background desktop updater, its service and timer.
-- Habits in counter mode earn the configured number of coins for every count.
-
-- Right-click a counter habit’s day to subtract one. Filled count circles have a smooth edge.
-
-- See idle time fill an orange line toward your next automatic rest reset. The desktop break reminder opens in a compact window.
-
-- Build and launch Habits from source with its desktop host from Make or VS Code. Organize its source by feature.
-
-- Keep package loading, archive imports, sync status, friend notifications, desktop workers and practice graphics reliable.
-
-- Keep the Habits overview steady and stop keys repeating after you release them.
-
-- Give every sub-app its own outline icon from one generated set, shown in the dock, the Apps launcher and each package.
-
-- Fix downloads, browser extension startup, builds and package upload output. Keep reviewed app builds independent of local dependency overrides. Keep desktop and web figure animation on the GPU. Use native Ziran frame callbacks and sync workers.
-
-- Speed up local app verification with a smaller test image, incremental builds and lower-memory bundle checks.
-
-- Run exact app checks on Alpha without a host source checkout. Build the native AVIF decoder from the selected package graph.
-- Use the same published Kryon and Ziran revisions across Breeze apps and profiles.
+- Habits: wider All Habits statistics with toggleable chart lines, coins for every count, and right-click to subtract one.
+- See idle time fill toward your next rest reset; the break reminder opens in a compact window, and every app has its own icon.
+- Smoother circles and steadier package loading, sync, Android timers and builds.
 
 ## [2.1.64] - 2026-11-28
 
