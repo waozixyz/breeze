@@ -69,7 +69,10 @@ $(WEB_LINK_CONFIG): web-link-config-force | $(WEB_OBJ_DIR) web-tools-check
 $(WEB_PACKAGE_CONFIG): web-link-config-force | $(WEB_OBJ_DIR)
 	@set -eu; temporary=$$(mktemp "$@.XXXXXX"); \
 	trap 'rm -f "$$temporary"' EXIT; \
-	printf '%s\n' $(call web-shell-quote,$(WEB_CACHE_BUSTER)) > "$$temporary"; \
+	{ \
+		printf '%s\n' $(call web-shell-quote,$(WEB_CACHE_BUSTER)); \
+		printf '%s\n' $(foreach asset,$(sort $(WEB_ASSET_FILES)),$(call web-shell-quote,$(asset))); \
+	} > "$$temporary"; \
 	if ! cmp -s "$$temporary" "$@"; then mv -f "$$temporary" "$@"; fi
 
 $(WEB_LINK_OUTPUTS) &: Makefile $(WEB_SRC) $(SQLITE_SRC) $(SQLITE_AMALGAMATION_H) $(FONT_FILES) $(WEB_GEN_STAMP) $(WEB_LIBOQS_A) $(WEB_HOST_JS) $(WEB_LINK_CONFIG) | $(WEB_DIST_DIR) web-tools-check zi-check
