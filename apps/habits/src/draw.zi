@@ -4,7 +4,7 @@ List :: #import, file "list/screen.tsx";
 Day :: #import, file "day/screen.tsx";
 Count :: #import, file "day/count_dialog.tsx";
 Edit :: #import, file "editor/screen.tsx";
-EditState :: #import, file "editor/state.zi";
+EditDialogs :: #import, file "editor/dialogs.tsx";
 Statistics :: #import, file "statistics/screen.tsx";
 Shop :: #import, file "shop/screen.tsx";
 ShopStatistics :: #import, file "shop/statistics_screen.tsx";
@@ -14,7 +14,6 @@ Context :: #import "kryon/app_context";
 #import "kryon/control_props";
 #import "kryon/session";
 #import "kryon/geometry";
-#import "habits_types";
 
 SetEndpoints :: (store: Records.HabitsRecordStore, links: Records.HabitsLinkStore) {
     Frames.SetEndpoints(store, links)
@@ -102,6 +101,21 @@ Notice :: (current: Session, title: string, message: string) -> bool {
         actions[:]).action != 0
 }
 
+DrawEditConfirmation :: (current: Session, deleting: bool) {
+    result := EditDialogs.HabitEditorDialog(EditDialogs.HabitEditorDialogProps.{
+        .session = current,
+        .deleting = deleting,
+        .title = Frames.Locale(ifx deleting then "habit_delete_title" else "habit_unsaved_title"),
+        .message = Frames.Locale(ifx deleting then "habit_delete_message" else "habit_unsaved_message"),
+        .keep_editing = Frames.Locale("habit_keep_editing"),
+        .save = Frames.Locale("save_button"),
+        .discard = Frames.Locale("discard_button"),
+        .cancel = Frames.Locale("cancel_button"),
+        .delete_label = Frames.Locale("delete_button")
+    })
+    Frames.EditConfirmation(result.action)
+}
+
 Draw :: (current: Session, area: Rectangle, dark: bool) {
     Frames.BeginFrame(current, area, dark)
     #if #defined(KRYON_HOSTED_UI) {
@@ -117,36 +131,32 @@ Draw :: (current: Session, area: Rectangle, dark: bool) {
         Frames.ListOverview()
     }
     Frames.PrepareGuide()
-    message: HabitsMessage
     overlay := Frames.dialog
     if Frames.page == Frames.PAGE_EDIT {
-        unused Edit.HabitsEditView(message)
+        Edit.HabitsEditView()
     } else if Frames.page == Frames.PAGE_DAY {
-        unused Day.HabitsDayView(message)
+        Day.HabitsDayView()
     } else if Frames.page == Frames.PAGE_STATS {
-        unused Statistics.HabitsStatsView(message)
+        Statistics.HabitsStatsView()
     } else if Frames.page == Frames.PAGE_SHOP {
-        message.action = HABITS_SHOP_VIEW
-        unused Shop.HabitsShopView(message)
+        Shop.HabitsShopView(false)
     } else if Frames.page == Frames.PAGE_SHOP_STATS {
-        unused ShopStatistics.HabitsShopStatisticsView(message)
+        ShopStatistics.HabitsShopStatisticsView()
     } else {
-        unused List.HabitsListView(message)
+        List.HabitsListView()
     }
     if Frames.guide_visible {
         Guide.DrawGuide()
     }
     if overlay == Frames.dialog {
         if overlay == Frames.DIALOG_COUNT {
-            unused Count.HabitsCountView(message)
+            Count.HabitsCountView()
         } else if overlay == Frames.DIALOG_ENTRY {
-            unused Day.HabitsEntryView(message)
+            Day.HabitsEntryView()
         } else if overlay == Frames.DIALOG_UNSAVED || overlay == Frames.DIALOG_DELETE {
-            message.action = ifx overlay == Frames.DIALOG_DELETE then HABITS_DELETE_DIALOG else HABITS_UNSAVED_DIALOG
-            unused EditState.DrawDialogFrame(message)
+            DrawEditConfirmation(current, overlay == Frames.DIALOG_DELETE)
         } else if overlay == Frames.DIALOG_BUY {
-            message.action = HABITS_SHOP_BUY_DIALOG
-            unused Shop.HabitsShopView(message)
+            Shop.HabitsShopView(true)
         }
     }
     if Frames.link_notice {

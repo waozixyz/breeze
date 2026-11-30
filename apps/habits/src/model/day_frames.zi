@@ -134,21 +134,25 @@ PressDay :: (decrement: bool) {
         }
     } else if linked > 0 {
         OpenDay()
-    } else if habit.span && model.running_since != 0 {
-        running_id := BufferText(model.running_entry[:])
-        value := FindEntry(running_id)
-        if value.id.count > 0 {
-            value.ended_at = ifx now > value.started_at then now else value.started_at
-            unused CommitEntry(value, 0)
+    } else if habit.span {
+        if model.running_since != 0 && (active_day == model.running_day || active_day == today) {
+            active_day = model.running_day
+            OpenEntryValue(FindEntry(BufferText(model.running_entry[:])), 0)
+            return
         }
-    } else if habit.span || habit.questions.count > 0 {
         LoadDay()
         if day_entry_count > 0 {
             OpenDay()
-        } else if habit.span && active_day == today && habit.questions.count == 0 {
+        } else if active_day == today && model.running_since == 0 {
             identity: [HABIT_ENTRY_ID_SIZE]u8
             unused CommitEntry(Records.HabitsEntryRecord.{.id = WriteRecordId("entry", identity[:]),
                 .habit_id = habit.id, .local_date = active_day, .started_at = now}, 0)
+        } else {
+            OpenEntry(-1, 0)
+        }
+    } else if habit.questions.count > 0 {
+        if DayView(active, active_day).complete {
+            OpenDay()
         } else {
             OpenEntry(-1, 0)
         }
@@ -192,8 +196,6 @@ WriteUi :: (observed: HabitsUiFrame) {
         } else if ui.action == HABITS_COUNT_DECREMENT {
             unused StepCount(-1)
         }
-    } else if dialog == DIALOG_DELETE || dialog == DIALOG_UNSAVED {
-        EditConfirmation(observed.action)
     }
 }
 
@@ -418,6 +420,14 @@ FindEntry :: (id: string) -> Records.HabitsEntryRecord {
 }
 
 OpenEntry :: (index: s32, step: s32) {
+    stored: Records.HabitsEntryRecord
+    if index >= 0 && index < day_entry_count {
+        stored = day_entries[index].*
+    }
+    OpenEntryValue(stored, step)
+}
+
+OpenEntryValue :: (stored: Records.HabitsEntryRecord, step: s32) {
     entry_id[0] = 0
     entry_started = 0
     entry_ended = 0
@@ -425,8 +435,7 @@ OpenEntry :: (index: s32, step: s32) {
     habit := habits[active]
     entry = .{.span = habit.span, .start = -1, .end = -1,
         .start_answer = -1, .end_answer = -1, .focus = -1}
-    if index >= 0 && index < day_entry_count {
-        stored := day_entries[index]
+    if stored.id.count > 0 {
         unused StoreText(stored.id, entry_id[:])
         entry_started = stored.started_at
         entry_ended = stored.ended_at

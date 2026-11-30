@@ -230,11 +230,9 @@ function CountDialog(): void {
     }
 }
 
-export function HabitsCountView(message: Habits.HabitsMessage): Habits.HabitsMessage {
+export function HabitsCountView(): void {
     const frame_state = Model.CurrentFrame();
     Model.SetFrame(ViewData.ReadUi());
     CountDialog();
     ViewData.WriteUi(nativeDeref(frame_state));
-    message.succeeded = true;
-    return message;
 }

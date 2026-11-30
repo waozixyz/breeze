@@ -1057,17 +1057,15 @@ function BuyDialog(): void {
     }
 }
 
-export function HabitsShopView(message: Habits.HabitsMessage): Habits.HabitsMessage {
+export function HabitsShopView(buying: boolean): void {
     const shop_state = Model.CurrentShop();
     Model.SetShop(ViewData.ReadShop());
     shop_state.action = Habits.HABITS_SHOP_NONE;
     shop_state.clipboard_write = false;
-    if (message.action === Habits.HABITS_SHOP_BUY_DIALOG) {
+    if (buying) {
         BuyDialog();
     } else {
         ShopPage();
     }
     ViewData.WriteShop(nativeDeref(shop_state));
-    message.succeeded = true;
-    return message;
 }

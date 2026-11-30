@@ -16,7 +16,7 @@ import {
     SHOP_SCROLLBAR_ROOM,
     Scale
 } from "./state.zi";
-import { HABITS_SHOP_NONE, HABITS_SHOP_STATS_BACK, HabitsMessage } from "habits_types";
+import { HABITS_SHOP_NONE, HABITS_SHOP_STATS_BACK } from "habits_types";
 import {
     PurchaseDate,
     RewardStatisticsText,
@@ -220,13 +220,11 @@ function ShopStatisticsPage(): void {
     }
 }
 
-export function HabitsShopStatisticsView(message: HabitsMessage): HabitsMessage {
+export function HabitsShopStatisticsView(): void {
     const shop_state = Shop.CurrentShop();
     Shop.SetShop(ViewData.ReadShop());
     shop_state.action = HABITS_SHOP_NONE;
     shop_state.clipboard_write = false;
     ShopStatisticsPage();
     ViewData.WriteShop(nativeDeref(shop_state));
-    message.succeeded = true;
-    return message;
 }

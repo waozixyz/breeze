@@ -8,7 +8,7 @@ import * as Shared from "../shared/surface.zi";
 // of the last 30 days, and its latest changes.
 import * as Model from "./state.zi";
 import * as Habit from "habit_model_types";
-import { HABITS_STATS_BACK, HABITS_STATS_NONE, HABITS_STATS_TOGGLE_TREND, HabitsMessage } from "habits_types";
+import { HABITS_STATS_BACK, HABITS_STATS_NONE, HABITS_STATS_TOGGLE_TREND } from "habits_types";
 import { HabitsStatsChart, HabitsStatsPoint } from "habits_ui_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Color, LightenColor } from "kryon/drawing_props";
@@ -1306,7 +1306,7 @@ function Content(x: s32, y: s32, width: s32): void {
     card_gap;
 }
 
-export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
+export function HabitsStatsView(): void {
     const stats_state = Model.CurrentStatistics();
     Model.SetStatistics(ViewData.ReadStats());
     stats_state.action = HABITS_STATS_NONE;
@@ -1322,8 +1322,7 @@ export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
         Model.trend_selected_habit = -1n;
         stats_state.action = HABITS_STATS_BACK;
         ViewData.WriteStats(nativeDeref(stats_state));
-        message.succeeded = true;
-        return message;
+        return;
     }
     let viewport_height = stats_state.view_height - top - stats_state.bottom - Model.Scale(4n);
     if (viewport_height < 0n) {
@@ -1352,6 +1351,4 @@ export function HabitsStatsView(message: HabitsMessage): HabitsMessage {
         stats_state.scroll = scrolled.scroll_offset;
     }
     ViewData.WriteStats(nativeDeref(stats_state));
-    message.succeeded = true;
-    return message;
 }

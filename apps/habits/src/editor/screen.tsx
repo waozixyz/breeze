@@ -1844,7 +1844,7 @@ function PracticePicker(): void {
     }
 }
 
-export function HabitsEditView(message: Habits.HabitsMessage): Habits.HabitsMessage {
+export function HabitsEditView(): void {
     const edit_state = Model.CurrentEditor();
     Model.SetEditor(ViewData.ReadEdit());
     edit_state.action = Habits.HABITS_EDIT_NONE;
@@ -1860,6 +1860,4 @@ export function HabitsEditView(message: Habits.HabitsMessage): Habits.HabitsMess
     }
     ViewData.WriteEdit(nativeDeref(edit_state));
     Model.ClearEditorFrame();
-    message.succeeded = true;
-    return message;
 }

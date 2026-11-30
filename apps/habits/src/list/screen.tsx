@@ -1,12 +1,12 @@
 import * as ViewData from "../model/frames.zi";
 import * as Model from "./state.zi";
 import { HABITS_SCREEN_HISTORY } from "habit_model_types";
-import { HABITS_LIST_NONE, HabitsMessage } from "habits_types";
+import { HABITS_LIST_NONE } from "habits_types";
 import { SamplePointer } from "kryon/pointer_input";
 import { Overview } from "./overview.tsx";
 import { HabitPage } from "./page.tsx";
 
-export function HabitsListView(message: HabitsMessage): HabitsMessage {
+export function HabitsListView(): void {
     const list_state = Model.CurrentList();
     Model.SetList(ViewData.ReadList());
     list_state.action = HABITS_LIST_NONE;
@@ -36,6 +36,4 @@ export function HabitsListView(message: HabitsMessage): HabitsMessage {
         Overview();
     }
     ViewData.WriteList(nativeDeref(list_state));
-    message.succeeded = true;
-    return message;
 }

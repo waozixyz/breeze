@@ -975,7 +975,7 @@ function DayScreen(): void {
     }
 }
 
-export function HabitsDayView(message: Habits.HabitsMessage): Habits.HabitsMessage {
+export function HabitsDayView(): void {
     const day_state: NativeRef<HabitsDayFrame> = Model.CurrentDay();
     Model.SetDay(ViewData.ReadDay());
     Model.SetSession(day_state.session);
@@ -995,8 +995,6 @@ export function HabitsDayView(message: Habits.HabitsMessage): Habits.HabitsMessa
     }
     DayScreen();
     ViewData.WriteDay(nativeDeref(day_state));
-    message.succeeded = true;
-    return message;
 }
 
 // A time in the dialog, picked in the time picker: minutes after midnight,
@@ -1386,7 +1384,7 @@ function EntryDialog(): void {
     }
 }
 
-export function HabitsEntryView(message: Habits.HabitsMessage): Habits.HabitsMessage {
+export function HabitsEntryView(): void {
     const entry_state: NativeRef<HabitsEntryFrame> = Model.CurrentEntry();
     Model.SetEntry(ViewData.ReadEntry());
     Model.SetSession(entry_state.session);
@@ -1399,6 +1397,4 @@ export function HabitsEntryView(message: Habits.HabitsMessage): Habits.HabitsMes
     entry_state.clipboard_text = "";
     EntryDialog();
     ViewData.WriteEntry(nativeDeref(entry_state));
-    message.succeeded = true;
-    return message;
 }
