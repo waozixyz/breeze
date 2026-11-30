@@ -81,10 +81,11 @@ $(WIN64_OPUS_A) $(WIN64_MP3_A) $(WIN64_VORBIS_LIBS) &: mk/windows.mk ziran.lock 
 		-DCMAKE_AR=$(WIN64_AR_PATH) \
 		-DCMAKE_RANLIB=$(WIN64_RANLIB_PATH) \
 		-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+		-DCMAKE_BUILD_TYPE=Release \
 		-DOPUS_DIR=$(abspath $(AUDIO_OPUS_DIR)) \
 		-DSAMPLERATE_DIR=$(abspath $(AUDIO_SAMPLERATE_DIR)) \
 		-DZIRAN_STDLIB=$(abspath $(ZIRAN_DIR))/std \
-		-DCMAKE_BUILD_TYPE=Release
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5
 	$(CMAKE) --build $(WIN64_OPUS_BUILD_DIR) --target opus ziran_mp3 vorbisfile --parallel 2
 	@for archive in $(WIN64_OPUS_A) $(WIN64_MP3_A) $(WIN64_VORBIS_LIBS); do test -f $$archive || { echo "Missing $$archive" >&2; exit 1; }; done
 
