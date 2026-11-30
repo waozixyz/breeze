@@ -71,6 +71,14 @@ runs:
 
     - name: Fetch Ziran packages
       shell: sh
+      env:
+        # Retry cannot help a fetch that never returns: when every runner
+        # fetches at once the shared proxy streams slow down for minutes, and
+        # one stalled stream would hang the job instead of retrying. Abort a
+        # transfer slower than 1 KiB/s for 60 s; measured busy-server streams
+        # stay hundreds of times above that rate.
+        GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+        GIT_HTTP_LOW_SPEED_TIME: '60'
       run: sh scripts/packages.sh --locked
 
     # Save the verified lock before tests and builds so other jobs can reuse it.

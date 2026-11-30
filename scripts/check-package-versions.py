@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import sys
 
+# Version validation must leave the checkout untouched.
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
 from habits_release import read_habits_release
 
 NAMES = {"inbe": "inbe", "lists": "lists", "habits": None,
