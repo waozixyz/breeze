@@ -544,6 +544,10 @@ WireLinkDay :: (wire: *Wire, node: s32, value: *void) {
     WireSmallInteger(wire, node, "local_date", *row.local_date)
     WireInteger(wire, node, "started_at", *row.started_at)
     WireInteger(wire, node, "updated_at", *row.updated_at)
+    if wire.writing || JsonMember(*wire.document, node, "mood") >= 0 {
+        WireSmallInteger(wire, node, "mood", *row.mood)
+        wire.valid = wire.valid && row.mood >= 0 && row.mood <= 5
+    }
     details := WireContainer(wire, node, "details", .Object)
     WireLinkDetails(wire, details, cast(*void)*row.details)
     WireLinkDayRounds(wire, node, row)

@@ -236,6 +236,8 @@ HabitsLinkDay :: struct {
     local_date: s32
     started_at: s64
     updated_at: s64
+    // The after-session check-in rating from 1 through 5. Zero means absent.
+    mood: s32
     rounds: []s32
     details: HabitsLinkDetails
 }
