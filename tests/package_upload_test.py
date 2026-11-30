@@ -308,12 +308,16 @@ class ExactPracticeUploadTest(unittest.TestCase):
             self.run_upload(['--signed-metadata', str(archive), '--pack', 'guide.pt'], {'guide.pt'})
         self.assertEqual((self.requests, self.transports), ([], []))
 
-    def test_archived_restore_refuses_a_gated_pack(self):
+    def test_archived_restore_keeps_paid_marker_before_payload(self):
         archive = self.archive_for('taichi.en.male')
-        with self.assertRaisesRegex(ValueError, 'requires a public pack'):
-            self.run_upload(['--signed-metadata', str(archive), '--pack', 'taichi.en.male'],
-                            {'taichi.en.male'})
-        self.assertEqual((self.requests, self.transports), ([], []))
+        self.key_file.unlink()
+        self.assertEqual(self.run_upload(
+            ['--signed-metadata', str(archive), '--pack', 'taichi.en.male'], {'taichi.en.male'}), 0)
+        self.assertEqual((self.exact_stages, self.legacy_stages), (0, 0))
+        names = self.transports[0]
+        marker = next(name for name in names if name.endswith('.zx.product'))
+        self.assertLess(names.index(marker), names.index(marker.removesuffix('.product')))
+        self.assertEqual([method for method, _ in self.requests], ['HEAD', 'HEAD'])
 
     def test_exact_language_pack_excludes_all_other_content(self):
         self.assertEqual(self.run_upload(['--pack', 'astral_projection.pt'], {'astral_projection.pt'}), 0)

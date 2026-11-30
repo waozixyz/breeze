@@ -95,15 +95,16 @@ def stage_payload(directory, pack):
 
 
 def stage_archived_packs(store, packs, metadata_directory, publishers):
-    """Restore exact public content from its original signed descriptor."""
+    """Stage exact content with trusted CI signatures, retaining paid gates."""
     directory = store / 'inbe.practices'
     directory.mkdir()
     for pack in packs:
         name = pack_identifier(pack)
         digest = pack['sha256']
         filename = digest + '.zx.release-v2.json'
-        if pack.get('product') or (metadata_directory / (digest + '.zx.product')).exists():
-            raise ValueError(f'{name}: archived restoration requires a public pack')
+        marker = metadata_directory / (digest + '.zx.product')
+        if marker.exists() and marker.read_text() != pack.get('product', ''):
+            raise ValueError(f'{name}: archived product marker differs from the pinned catalog')
         with (metadata_directory / filename).open('rb') as source:
             encoded = source.read(65537)
         if len(encoded) > 65536:
@@ -114,6 +115,8 @@ def stage_archived_packs(store, packs, metadata_directory, publishers):
         if value['data_schema'] != 1 or value['artifacts'] != expected:
             raise ValueError(f'{name}: signed descriptor differs from the catalog')
         stage_payload(directory, pack)
+        if pack.get('product'):
+            package_release.atomic_write(directory / (digest + '.zx.product'), pack['product'].encode())
         package_release.atomic_write(directory / filename, encoded)
 
 
@@ -212,7 +215,11 @@ def main():
     from practice_media import MEDIA
     parser.add_argument('--prepared', type=Path, default=MEDIA / 'prepared',
                         help='Committed prepared content snapshot, independent of builds')
+    parser.add_argument('--sign-only', type=Path, help='Export only signed descriptors to a new directory; do not upload')
+    parser.add_argument('--receiver', action='store_true', help='Publish the single Sun Salutation repair through the restricted CI receiver')
     args = parser.parse_args()
+    if args.sign_only and (args.check or args.signed_metadata or args.receiver):
+        parser.error('--sign-only cannot be combined with checking, restoration or receiver upload')
     global PACK_DIRECTORY
     PACK_DIRECTORY = args.prepared / 'packs'
     if args.signed_metadata and (not args.pack or args.check):
@@ -224,6 +231,8 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     sun_content = any(pack['practice'] == 'sunsalutation' and not pack['language'] for pack in listed)
+    if args.receiver and (len(listed) != 1 or not sun_content or args.check or args.signed_metadata):
+        parser.error('--receiver requires only the Sun Salutation picture pack')
     with tempfile.TemporaryDirectory(prefix="inbe-practice-packs-") as scratch:
         store = Path(scratch)
         # Availability checks need only the catalog, not a signing key or any
@@ -257,6 +266,12 @@ def main():
         else:
             stage_selected_packs(store, listed)
         directory = store / "inbe.practices"
+        if args.sign_only:
+            args.sign_only.mkdir(parents=True, exist_ok=False)
+            for descriptor in sorted(directory.glob('*.zx.release-v2.json')):
+                shutil.copyfile(descriptor, args.sign_only / descriptor.name)
+            print(f'Exported {len(listed)} signed descriptors; no upload performed')
+            return 0
         # Only selected catalog content can reach the transport.
         catalog = {pack["sha256"] for pack in listed}
         packs = sorted(directory / (digest + ".zx") for digest in catalog)
@@ -276,6 +291,14 @@ def main():
                     if not (directory / (path.stem + '.zx.product')).exists() and not matches(path.stem, path.stat().st_size):
                         raise SystemExit(f'pack {path.stem} is not served exactly')
             return 0 if not sun_content or sun_salutation_downloads(listed) else 1
+        if args.receiver:
+            pack = listed[0]
+            package_release.validate_repair_assets((directory / (pack['sha256'] + '.zx')).read_bytes())
+            package_release.publish_content_repair(store, pack['sha256'], TARGET, STORE)
+            if served(pack['sha256']) != 200 or not sun_salutation_downloads(listed):
+                raise SystemExit('Sun Salutation repair is not served exactly')
+            print('Sun Salutation repair published through the restricted receiver')
+            return 0
         archive = io.BytesIO()
         members = []
         with tarfile.open(fileobj=archive, mode="w") as tar:

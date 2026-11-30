@@ -26,7 +26,25 @@ jobs:
           CONTENT_REVISION: ${{ inputs.practices_revision }}
         run: python3 scripts/fetch-practice-publication.py "$CONTENT_REVISION"
       - run: python3 -m pip install cryptography
-      - name: Publish and verify immutable packs without an app release
+      - name: Sign prepared content descriptors without uploading
+        env:
+          INBE_PACKAGE_SIGNING_KEY: ${{ secrets.INBE_PACKAGE_SIGNING_KEY }}
+          INBE_PACKAGE_KEY_ID: ${{ vars.INBE_PACKAGE_KEY_ID }}
+          SUN_ONLY: ${{ inputs.sun_only }}
+        run: |
+          export PYTHONPATH="$PWD/build/content-publication-api"
+          args=()
+          if [ "$SUN_ONLY" = true ]; then args+=(--content sunsalutation); fi
+          python3 scripts/upload-practice-packs.py --prepared build/content-publication \
+            --sign-only build/content-signatures "${args[@]}"
+      - name: Export signed descriptors for operator upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: practice-content-signatures
+          path: build/content-signatures/*.zx.release-v2.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish and verify Sun Salutation through the existing receiver
         env:
           INBE_PACKAGE_SIGNING_KEY: ${{ secrets.INBE_PACKAGE_SIGNING_KEY }}
           INBE_PACKAGE_KEY_ID: ${{ vars.INBE_PACKAGE_KEY_ID }}
@@ -34,7 +52,6 @@ jobs:
           INBE_NODE_PACKAGE_STORE: ${{ secrets.INBE_NODE_PACKAGE_STORE }}
           SSH_KEY: ${{ secrets.INBE_NODE_SSH_KEY }}
           SSH_HOSTS: ${{ secrets.INBE_NODE_KNOWN_HOSTS }}
-          SUN_ONLY: ${{ inputs.sun_only }}
         run: |
           python3 - <<'PY'
           import os
@@ -49,9 +66,8 @@ jobs:
           export PYTHONPATH="$PWD/build/content-publication-api"
           export INBE_SSH_IDENTITY="$RUNNER_TEMP/content-ssh/node.key"
           export INBE_SSH_KNOWN_HOSTS="$RUNNER_TEMP/content-ssh/known_hosts"
-          args=()
-          if [ "$SUN_ONLY" = true ]; then args+=(--content sunsalutation); fi
-          python3 scripts/upload-practice-packs.py --prepared build/content-publication "${args[@]}"
+          python3 scripts/upload-practice-packs.py --prepared build/content-publication \
+            --content sunsalutation --receiver
       - name: Remove transport key
         if: always()
         run: rm -rf "$RUNNER_TEMP/content-ssh"
