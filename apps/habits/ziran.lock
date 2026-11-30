@@ -73,21 +73,21 @@
       "url": "https://github.com/xiph/opus.git"
     },
     {
-      "commit": "7dc876a6ca5b1d4872f6f3aaee3fc374f9cf821f",
+      "commit": "75745646aba1572bb71422af5a87e2818101f327",
       "dependencies": {"audio": "waozi_xyz_ziranlang_audio_b5c6b56b7117", "avif": "waozi_xyz_ziranlang_avif_6ff696d436b6", "image_codec": "waozi_xyz_ziranlang_image_codec_3017f0d1cc56", "libaom": "src_aomedia_googlesource_com_aom_b141d9c45db2", "libavif": "src_github_com_AOMediaCodec_libavif_1aadfad932c9", "libwebp": "src_github_com_webmproject_libwebp_1844042d1ca7", "sdl3": "src_github_com_libsdl_org_SDL_829a65d769d9", "webp": "waozi_xyz_ziranlang_webp_4b9a61d32460"},
       "dependency_refs": {"audio": "b5c6b56b71172c4361ae01e3afdd2118bdac0975", "avif": "6ff696d436b6b4f142eb1e3ecf210de7adfa048f", "image_codec": "3017f0d1cc56975aa29c600a1f55a62e1193cf7b", "libaom": "b141d9c45db236335351c8a4b2a14b3ade27c937", "libavif": "1aadfad932c98c069a1204261b1856f81f3bc199", "libwebp": "1844042d1ca751e62e61df7617dba19c98588339", "sdl3": "829a65d769d935c4852f8159e964312c0957260a", "webp": "4b9a61d32460d481624fe0f83996a7de50327dfe"},
-      "id": "waozi_xyz_kryonlabs_kryon_7dc876a6ca5b",
+      "id": "waozi_xyz_kryonlabs_kryon_75745646aba1",
       "name": "kryon",
-      "ref": "7dc876a6ca5b1d4872f6f3aaee3fc374f9cf821f",
+      "ref": "75745646aba1572bb71422af5a87e2818101f327",
       "url": "https://git.waozi.xyz/kryonlabs/kryon.git"
     },
     {
-      "commit": "8b0b69c8c7666645c9940ae5d08b7fd651d081f3",
-      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_7dc876a6ca5b"},
-      "dependency_refs": {"kryon": "7dc876a6ca5b1d4872f6f3aaee3fc374f9cf821f"},
-      "id": "waozi_xyz_kryonlabs_plot_8b0b69c8c766",
+      "commit": "def6a08cae24ce3f736b9bb140da7b10049fa60e",
+      "dependencies": {"kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1"},
+      "dependency_refs": {"kryon": "75745646aba1572bb71422af5a87e2818101f327"},
+      "id": "waozi_xyz_kryonlabs_plot_def6a08cae24",
       "name": "plot",
-      "ref": "8b0b69c8c7666645c9940ae5d08b7fd651d081f3",
+      "ref": "def6a08cae24ce3f736b9bb140da7b10049fa60e",
       "url": "https://git.waozi.xyz/kryonlabs/plot.git"
     },
     {
@@ -144,13 +144,13 @@
     }
   ],
   "root": {
-    "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "kryon": "waozi_xyz_kryonlabs_kryon_7dc876a6ca5b", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "plot": "waozi_xyz_kryonlabs_plot_8b0b69c8c766"},
-    "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "kryon": "7dc876a6ca5b1d4872f6f3aaee3fc374f9cf821f", "mingcute": "9cc6872f75447c3a24c16764f9829d0f58751cb0", "plot": "8b0b69c8c7666645c9940ae5d08b7fd651d081f3"},
+    "dependencies": {"crypto": "waozi_xyz_ziranlang_crypto_b650c1444b99", "kryon": "waozi_xyz_kryonlabs_kryon_75745646aba1", "mingcute": "github_com_kryonlabs_mingcute_9cc6872f7544", "plot": "waozi_xyz_kryonlabs_plot_def6a08cae24"},
+    "dependency_refs": {"crypto": "b650c1444b99a672d78b5c1a54f7026b345c1dfe", "kryon": "75745646aba1572bb71422af5a87e2818101f327", "mingcute": "9cc6872f75447c3a24c16764f9829d0f58751cb0", "plot": "def6a08cae24ce3f736b9bb140da7b10049fa60e"},
     "name": "Habits"
   },
   "toolchain": {
-    "commit": "52aa406339da1e6d3c064d785f266dc87bdfd57d",
-    "ref": "52aa406339da1e6d3c064d785f266dc87bdfd57d",
+    "commit": "83bf12be824fda6ddf2afd86026698427775740d",
+    "ref": "83bf12be824fda6ddf2afd86026698427775740d",
     "url": "https://git.waozi.xyz/ziranlang/ziran.git"
   }
 }
