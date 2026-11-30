@@ -1,4 +1,4 @@
-name: Publish prepared practice content
+name: Sign prepared practice content
 on:
   workflow_dispatch:
     inputs:
@@ -44,30 +44,3 @@ jobs:
           path: build/content-signatures/*.zx.release-v2.json
           if-no-files-found: error
           retention-days: 30
-      - name: Publish and verify Sun Salutation through the existing receiver
-        env:
-          INBE_PACKAGE_SIGNING_KEY: ${{ secrets.INBE_PACKAGE_SIGNING_KEY }}
-          INBE_PACKAGE_KEY_ID: ${{ vars.INBE_PACKAGE_KEY_ID }}
-          INBE_NODE_SSH_TARGET: ${{ secrets.INBE_NODE_SSH_TARGET }}
-          INBE_NODE_PACKAGE_STORE: ${{ secrets.INBE_NODE_PACKAGE_STORE }}
-          SSH_KEY: ${{ secrets.INBE_NODE_SSH_KEY }}
-          SSH_HOSTS: ${{ secrets.INBE_NODE_KNOWN_HOSTS }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          directory = Path(os.environ['RUNNER_TEMP']) / 'content-ssh'
-          directory.mkdir(mode=0o700)
-          for filename, variable in [('node.key', 'SSH_KEY'), ('known_hosts', 'SSH_HOSTS')]:
-              path = directory / filename
-              path.write_text(os.environ[variable] + '\n')
-              path.chmod(0o600)
-          PY
-          export PYTHONPATH="$PWD/build/content-publication-api"
-          export INBE_SSH_IDENTITY="$RUNNER_TEMP/content-ssh/node.key"
-          export INBE_SSH_KNOWN_HOSTS="$RUNNER_TEMP/content-ssh/known_hosts"
-          python3 scripts/upload-practice-packs.py --prepared build/content-publication \
-            --content sunsalutation --receiver
-      - name: Remove transport key
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/content-ssh"
