@@ -22,10 +22,10 @@ class VersionTest(unittest.TestCase):
         paths = (
             "CHANGELOG.md", "Makefile", "update_version.sh",
             "apps/versions.json", "apps/inbe/CHANGELOG.md", "apps/lists/CHANGELOG.md",
-            "apps/habits/CHANGELOG.md", "apps/practice/CHANGELOG.md", "apps/diary/CHANGELOG.md",
+            "apps/practice/CHANGELOG.md", "apps/diary/CHANGELOG.md",
             "apps/lumi/CHANGELOG.md", "apps/leaderboard/CHANGELOG.md",
             "src/apps/versions.zi",
-            "scripts/update-package-version.py", "scripts/generate-package-versions.py",
+            "scripts/update-package-version.py", "scripts/generate-package-versions.py", "scripts/habits_release.py",
             "scripts/release_notes.py",
             "src/core/version.h", "src/core/version.zi",
             "src/storage/sync_result.zi",
@@ -50,6 +50,12 @@ class VersionTest(unittest.TestCase):
         shutil.copytree(REPO / "fastlane", self.root / "fastlane")
         self.version = re.search(r'^#define APP_VERSION_STRING "([^"]+)"',
                                  self.read("src/core/version.h"), re.MULTILINE)[1]
+        habits = json.loads(self.read("apps/versions.json"))["apps"]["habits"]
+        (self.root / "build/packages/habits").mkdir(parents=True)
+        self.write("build/packages/habits/release.json", json.dumps({
+            "version": habits["version"], "sequence": habits["sequence"],
+        }))
+        self.write("build/packages/habits/CHANGELOG.md", f"# Changelog\n\n## [{habits['version']}] - 2026-11-30\n")
 
     def test_module_release_retains_wrapper_version(self):
         wrapper = self.read("src/core/version.zi")
@@ -97,7 +103,7 @@ class VersionTest(unittest.TestCase):
 
     def test_build_gate_rejects_mismatch_after_success(self):
         (self.root / "vendor").mkdir()
-        (self.root / "build/packages").mkdir(parents=True)
+        (self.root / "build/packages").mkdir(parents=True, exist_ok=True)
         # The package links below are already in place; the manifest and a
         # newer packages.mk keep Make from fetching them again.
         for name in ("ziran.toml", "ziran.lock", "scripts/packages.sh"):
@@ -206,7 +212,8 @@ class VersionTest(unittest.TestCase):
         subprocess.run(["bash", str(script)], capture_output=True, text=True, check=True)
         self.assertEqual(before, self.snapshot())
 
-    def test_release_versions_every_package_once(self):
+    def test_release_versions_breeze_packages_once(self):
+        shutil.rmtree(self.root / "build/packages/habits")
         ledger = json.loads(self.read("apps/versions.json"))
         self.write("CHANGELOG.md", self.read("CHANGELOG.md").replace(f"## [{self.version}]", "## [9.8.7]", 1))
         # Lumi's notes for this release are already written; the rest get
@@ -221,19 +228,38 @@ class VersionTest(unittest.TestCase):
         for name, previous in ledger["apps"].items():
             with self.subTest(app=name):
                 current = changed["apps"][name]
+                if name == "habits":
+                    self.assertEqual(current, previous)
+                    continue
                 self.assertEqual((current["sequence"], current["release"]), (previous["sequence"] + 1, "9.8.7"))
         self.assertEqual(changed["apps"]["lumi"]["version"], lumi)
-        major, minor, patch = map(int, ledger["apps"]["habits"]["version"].split("."))
-        habits = f"{major}.{minor}.{patch + 1}"
-        self.assertEqual(changed["apps"]["habits"]["version"], habits)
-        self.assertIn(f"## [{habits}] - ", self.read("apps/habits/CHANGELOG.md"))
-        self.assertIn("- Maintenance release for Inner Breeze 9.8.7.", self.read("apps/habits/CHANGELOG.md"))
+        self.assertIn("- Maintenance release for Inner Breeze 9.8.7.", self.read("apps/lists/CHANGELOG.md"))
+        habits = ledger["apps"]["habits"]["version"]
         self.assertIn(f"Lumi {lumi}, Habits {habits}, ", self.read("apps/inbe/CHANGELOG.md"))
-        self.assertIn(f'"{habits}"', self.read("src/apps/versions.zi"))
+        self.assertFalse((self.root / "apps/habits").exists())
         # Running it again for the same release changes nothing.
         before = self.snapshot()
         subprocess.run(["bash", str(script)], capture_output=True, text=True, check=True)
         self.assertEqual(before, self.snapshot())
+
+    def test_habits_sync_requires_an_upstream_version_and_sequence_advance(self):
+        ledger = json.loads(self.read("apps/versions.json"))
+        habits = ledger["apps"]["habits"]
+        major, minor, patch = map(int, habits["version"].split("."))
+        version = f"{major}.{minor}.{patch + 1}"
+        self.write("build/packages/habits/CHANGELOG.md", f"# Changelog\n\n## [{version}] - 2026-11-30\n")
+        manifest = "build/packages/habits/release.json"
+        self.write(manifest, json.dumps({"version": version, "sequence": habits["sequence"]}))
+        command = [sys.executable, self.root / "scripts/update-package-version.py", "--sync-habits"]
+        before = self.snapshot()
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Advance both the Habits version and sequence in waozi/habits", result.stderr)
+        self.assertEqual(before, self.snapshot())
+        self.write(manifest, json.dumps({"version": version, "sequence": habits["sequence"] + 1}))
+        subprocess.run(command, capture_output=True, text=True, check=True)
+        habits.update(version=version, sequence=habits["sequence"] + 1)
+        self.assertEqual(json.loads(self.read("apps/versions.json")), ledger)
 
 
 if __name__ == "__main__":

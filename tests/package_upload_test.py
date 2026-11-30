@@ -154,6 +154,15 @@ class RestrictedUploadTest(unittest.TestCase):
         del served["inbe.leaderboard"]
         self.assertEqual(changes(), (["inbe.diary", "inbe.leaderboard"], []))
 
+        habits = self.store / "inbe.habits" / "latest-v2.json"
+        changed = dict(self.values["inbe.habits"], artifacts=changed["artifacts"])
+        for version, sequence in (("1.0.0", 1), ("1.0.0", 2), ("1.0.1", 1)):
+            habits.write_text(json.dumps(dict(changed, version=version, sequence=sequence)))
+            with self.assertRaisesRegex(ValueError, "advance its version and sequence in waozi/habits"):
+                changes()
+        habits.write_text(json.dumps(dict(changed, version="1.0.1", sequence=2)))
+        self.assertEqual(changes(), (["inbe.habits", "inbe.diary", "inbe.leaderboard"], []))
+
 
 class ExactPracticeUploadTest(unittest.TestCase):
     def setUp(self):

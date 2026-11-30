@@ -587,15 +587,21 @@ Only selected content is exposed through the asset provider. Removing content
 also retires its pending load, so a late result cannot mount it again.
 
 `apps/versions.json` records separate numeric versions and increasing sequences
-for every package. Every app release versions all bundled packages: bundles
-share host code and Kryon, so any release changes them, and the node refuses
-a changed package under an old version. `./update_version.sh` does this once
+for every package. Breeze advances the versions of its own bundled packages.
+The node requires a newer version and sequence for a changed bundle.
+`./update_version.sh` advances the Breeze-managed versions once
 per release, recorded as each package's `release`: a package whose changelog
 already has a newer entry takes it, the others get a "Maintenance release for
 Inner Breeze X.Y.Z." entry, and the root package's entry lists the versions it
 brings. To write a package's own notes, add a numeric entry to its
 `apps/<source>/CHANGELOG.md` before running `./update_version.sh`, or run
 `./update_version.sh --app NAME` for a release of that package alone.
+Habits supplies its version and sequence in `release.json` and records the
+release in its own changelog. After updating the Habits pin and resolving the
+locked packages, run `python3 scripts/update-package-version.py --sync-habits`
+and `python3 scripts/generate-package-versions.py` to refresh Breeze's recorded
+version. If the signed Habits bundle changes, advance both numbers in
+`waozi/habits` and update the Breeze pin before publishing.
 Use `practices` as the module name; its app source is in the pinned Practices
 repository at `app/src/`, consumed through `build/packages/practices`.
 Its package exports the app, timing engines, movement rules and geometry,

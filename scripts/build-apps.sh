@@ -16,7 +16,7 @@ bundle() {
 }
 controller=${3:-build/apps-ui/apps.zx}
 output=${2:-build/apps}
-python3 scripts/check-package-versions.py
+python3 scripts/check-package-versions.py --check-pinned-habits
 python3 tests/font_glyph_coverage_test.py
 python3 tests/locale_translated_test.py
 python3 tests/locale_used_keys_test.py

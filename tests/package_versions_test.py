@@ -4,10 +4,12 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 spec = importlib.util.spec_from_file_location("package_versions", ROOT / "scripts/check-package-versions.py")
 versions = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(versions)
@@ -20,6 +22,8 @@ class PackageVersionsTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.ledger = json.loads((ROOT / "apps/versions.json").read_text())
         for source in [*versions.NAMES.values(), *self.ledger.get("node_apps", {})]:
+            if source is None:
+                continue
             directory = self.root / "apps" / source
             directory.mkdir(parents=True)
             (directory / "CHANGELOG.md").write_text((ROOT / "apps" / source / "CHANGELOG.md").read_text())
@@ -32,13 +36,29 @@ class PackageVersionsTest(unittest.TestCase):
         self.assertEqual(versions.validate(self.root), self.ledger)
 
     def test_each_module_needs_its_own_changelog_version(self):
-        for name in versions.NAMES:
+        for name, source in versions.NAMES.items():
+            if source is None:
+                continue
             with self.subTest(app=name):
                 value = copy.deepcopy(self.ledger)
                 value["apps"][name]["version"] = "9.8.7"
                 self.write(value)
                 with self.assertRaisesRegex(ValueError, "changelog and ledger differ"):
                     versions.validate(self.root)
+
+    def test_habits_ledger_matches_the_pinned_release(self):
+        habits = self.ledger["apps"]["habits"]
+        package = self.root / "build/packages/habits"
+        package.mkdir(parents=True)
+        manifest = package / "release.json"
+        with self.assertRaisesRegex(ValueError, "Pinned Habits release metadata is missing"):
+            versions.validate(self.root, check_pinned_habits=True)
+        (package / "CHANGELOG.md").write_text(f"# Changelog\n\n## [{habits['version']}] - 2026-11-30\n")
+        manifest.write_text(json.dumps({"version": habits["version"], "sequence": habits["sequence"]}))
+        self.assertEqual(versions.validate(self.root, check_pinned_habits=True), self.ledger)
+        manifest.write_text(json.dumps({"version": habits["version"], "sequence": habits["sequence"] + 1}))
+        with self.assertRaisesRegex(ValueError, "Habits ledger differs from the pinned package"):
+            versions.validate(self.root, check_pinned_habits=True)
 
     def test_invalid_sequences_versions_and_package_roles(self):
         for field, candidates in {

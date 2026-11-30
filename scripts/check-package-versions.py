@@ -7,13 +7,15 @@ from pathlib import Path
 import re
 import sys
 
-NAMES = {"inbe": "inbe", "lists": "lists", "habits": "habits",
+from habits_release import read_habits_release
+
+NAMES = {"inbe": "inbe", "lists": "lists", "habits": None,
          "practices": "practice", "diary": "diary", "lumi": "lumi",
          "leaderboard": "leaderboard"}
 VERSION = r"(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})"
 
 
-def validate(root):
+def validate(root, *, check_pinned_habits=False):
     ledger = json.loads((root / "apps/versions.json").read_text())
     for api in ("host_api", "oldest_host_api", "module_api"):
         if type(ledger.get(api)) is not int or not 0 < ledger[api] <= 65535:
@@ -48,6 +50,14 @@ def validate(root):
         oldest = component.get("oldest_host_api", ledger["oldest_host_api"])
         if type(oldest) is not int or not ledger["oldest_host_api"] <= oldest <= host:
             raise ValueError(f"{name}: oldest_host_api must be between the ledger's and its host_api")
+        if source is None:
+            if "release" in component:
+                raise ValueError("Habits versions come from waozi/habits")
+            if check_pinned_habits and read_habits_release(root) != (component["version"], component["sequence"]):
+                raise ValueError("Habits ledger differs from the pinned package; run "
+                                 "python3 scripts/update-package-version.py --sync-habits "
+                                 "and python3 scripts/generate-package-versions.py")
+            continue
         changelog = root / "apps" / source / "CHANGELOG.md"
         headings = re.findall(r"^## \[([^\]]+)\] - ([^\n]+)$", changelog.read_text(), re.M)
         if not headings or not re.fullmatch(VERSION, headings[0][0]):
@@ -94,9 +104,10 @@ def validate(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--check-pinned-habits", action="store_true")
     args = parser.parse_args()
     try:
-        validate(args.root)
+        validate(args.root, check_pinned_habits=args.check_pinned_habits)
     except (OSError, KeyError, ValueError, TypeError) as error:
         print(f"Package version check failed: {error}", file=sys.stderr)
         return 1

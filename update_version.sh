@@ -115,8 +115,7 @@ else
 fi
 echo "✓ Updated $VERSION_ZI_FILE"
 
-# Every bundled package gets a version for this release, once, so the node
-# never receives a changed package under an old version.
+# Advance the packages maintained by Breeze once for this release.
 python3 scripts/update-package-version.py --release "$LATEST_VERSION"
 python3 scripts/generate-package-versions.py
 echo "✓ Updated package versions"

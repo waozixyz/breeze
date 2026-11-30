@@ -25,6 +25,7 @@ $(APP_BUNDLES) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE): $(NODE_APP_BUNDLES) scripts/s
 # Switching package sources also changes which assets we bundle, even when
 # the files in the newly selected package have older timestamps.
 $(APP_BUNDLES) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE): $(PACKAGES_MK) $(PRACTICE_MEDIA_STAMP)
+$(APP_BUNDLES) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE): scripts/habits_release.py $(wildcard $(HABITS_DIR)/release.json $(HABITS_DIR)/CHANGELOG.md)
 $(APP_BUNDLES) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) &: $(ENTITY_SOURCES) $(APP_SOURCES) $(HABITS_SOURCES) $(APP_RESOURCES) ziran.lock apps/versions.json scripts/check-package-versions.py scripts/generate-package-versions.py scripts/prepare-package-assets.py scripts/achievement_icons.py scripts/animation_inventory.py scripts/prepared_practice_content.py scripts/practice_media.py scripts/build-apps.sh src/practices/sun_salutation/sun_salutation_assets.zi $(PRACTICE_MEDIA)/app/src/native/sun_salutation/sun_salutation_inventory.zi $(IMAGE_FILES) $(SOUND_FILES) $(FONT_FILES) $(STYLE_FILES) $(LOCALE_FILES) $(ZIRAN_BIN)
 	sh scripts/build-apps.sh $(ZIRAN_BIN) $(BUILD_DIR)/apps $(APPS_BUNDLE)
 

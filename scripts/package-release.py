@@ -32,6 +32,9 @@ from node_release import (BUNDLED_IDS, IDENTIFIER, VERSION, atomic_write, import
                           open_public_url, signing_message, upload, validate_release, version_tuple,
                           write_histories, write_history)
 NAMES = ("habits", "practices", "lumi", "lists", "diary", "leaderboard", "inbe")
+HABITS_RELEASE_ADVANCE = (
+    "inbe.habits changed: advance its version and sequence in waozi/habits, then update the Breeze pin"
+)
 if {"inbe" if name == "inbe" else "inbe." + name for name in NAMES} != BUNDLED_IDS:
     raise SystemExit("Apps' node_release.py names other bundled apps than Inbe ships")
 
@@ -112,6 +115,8 @@ def stage(store, key_path, key_id, publishers_path=None, *, build_directory=None
                 if previous != value and (value["sequence"] <= previous["sequence"] or
                         tuple(map(int, value["version"].split("."))) <=
                         tuple(map(int, previous["version"].split(".")))):
+                    if name == "habits":
+                        raise ValueError(HABITS_RELEASE_ADVANCE)
                     raise ValueError(f"{name} changed: advance its version and sequence")
             value = releases[name]
             encoded = (json.dumps(value, separators=(",", ":")) + "\n").encode()
@@ -382,6 +387,8 @@ def published_changes(store, origin, open_url=open_public_url):
             continue
         if staged["sequence"] > served["sequence"] and version_tuple(staged) > version_tuple(served):
             advanced.append(app_id)
+        elif name == "habits":
+            raise ValueError(HABITS_RELEASE_ADVANCE)
         else:
             unversioned.append(app_id)
     return advanced, unversioned
@@ -629,8 +636,8 @@ def main():
                     # its next version; that is not a failure. The node
                     # accepts every app together or none, so a new version
                     # that ships beside an unversioned change waits too: the
-                    # release, whose ./update_version.sh versions every
-                    # package, publishes them together.
+                    # release publishes them together once the package
+                    # versions maintained here advance.
                     if unversioned and advanced:
                         print("::notice title=App packages::Waiting for the next release: " +
                               ", ".join(advanced) + " ships together with " + ", ".join(unversioned) +
