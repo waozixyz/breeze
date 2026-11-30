@@ -29,6 +29,9 @@ temporary=$(mktemp -d)
 trap 'rm -rf "$temporary"' EXIT HUP INT TERM
 curl --fail --location --retry 3 "https://nodejs.org/dist/v22.23.2/$archive" -o "$temporary/$archive"
 printf '%s  %s\n' "$checksum" "$temporary/$archive" | sha256sum -c -
-tar -xJf "$temporary/$archive" -C "$temporary"
+# The Node archives carry uid/gid 1001. Sandboxes such as the Flatpak SDK
+# build a module as a namespace-mapped root that cannot chown to unmapped
+# ids, so keep ownership of the extracting user instead of the archive's.
+tar --no-same-owner -xJf "$temporary/$archive" -C "$temporary"
 mkdir -p "$destination/bin"
 install -m755 "$temporary/${archive%.tar.xz}/bin/node" "$destination/bin/node"
