@@ -4,10 +4,14 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 ziran=${1:-"$root/build/packages/ziran/build/bin/ziran"}
 liboqs=${2:-"$root/vendor-builds/linux/x86_64/inbe-liboqs/lib/liboqs.a"}
 vendor=$root/vendor-builds/linux/x86_64
+webp_a=${WEBP_A:-$vendor/kryon-webp/libkryonwebp.a}
+webp_encode_a=${WEBP_ENCODE_A:-$vendor/kryon-webp/libwebp/libwebp.a}
+webp_sharpyuv_a=${WEBP_SHARPYUV_A:-$vendor/kryon-webp/libwebp/libsharpyuv.a}
 avif_a=${AVIF_A:-$vendor/kryon-avif/avif/libavif.a}
-aom_a=${AOM_A:-$vendor/kryon-avif/aom/libaom.a}
+test -f "$webp_a"
+test -f "$webp_encode_a"
+test -f "$webp_sharpyuv_a"
 test -f "$avif_a"
-test -f "$aom_a"
 work=$root/build/media-compression-zi-test
 exec 9>"$work.lock"
 flock 9
@@ -39,7 +43,8 @@ sources=$(find "$work/generated" -type f -name '*.c')
     -I"$root/vendor-builds/sqlite" -I"$vendor/inbe-liboqs/include" \
     $sources "$root/tests/media_compression_faults.c" \
     "$root/vendor-builds/sqlite/sqlite3.c" "$root/build/packages/monocypher/src/monocypher.c" "$liboqs" \
-    "$vendor/kryon-webp/libkryonwebp.a" "$avif_a" "$aom_a" \
+    "$webp_a" "$webp_encode_a" "$webp_sharpyuv_a" \
+    "$avif_a" \
     "$vendor/audio-codecs/libziran_mp3.a" "$vendor/audio-codecs/libvorbisfile.a" "$vendor/audio-codecs/libvorbis.a" "$vendor/audio-codecs/libogg.a" \
     $(pkg-config --libs sdl2 cairo pangocairo fontconfig freetype2 gio-2.0 x11) -l:libopus.so.0 \
     -Wl,--wrap=sqlite3_step -Wl,--gc-sections -ldl -lpthread -lz -lm -o "$work/test"

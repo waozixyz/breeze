@@ -1065,8 +1065,10 @@ MediaLocalFormat :: (hash: string, preview: bool) -> string {
     return MediaFormatLiteral(TextUntilNul(content.format[:]))
 }
 
-// Resolve one safe AVIF replacement only within this account. Keep the
-// original visible while the replacement is incomplete or unavailable.
+// Resolve one safe generated replacement only within this account. WebP is
+// the current output; AVIF replacements written by released versions stay
+// readable. Keep the original visible while the replacement is incomplete or
+// unavailable.
 MediaReplacementRecord :: (hash: string) -> string {
     record := MediaEntityRecord(hash)
     replacement := EntityCompressionReplacement(record)
@@ -1078,7 +1080,8 @@ MediaReplacementRecord :: (hash: string) -> string {
     target_record := MediaEntityRecord(replacement)
     next := EntityCompressionReplacement(target_record)
     item := MediaRead(replacement)
-    valid := item.valid && TextUntilNul(item.format[:]) == "avif" && next.count == 0
+    format := TextUntilNul(item.format[:])
+    valid := item.valid && (format == "webp" || format == "avif") && next.count == 0
     PackageFree(next)
     if !valid {
         PackageFree(target_record)

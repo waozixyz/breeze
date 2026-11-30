@@ -26,8 +26,10 @@ vendor-prebuilds-windows: $(WIN64_DESKTOP_READY)
 
 WIN64_WEBP_BUILD_DIR := $(VENDOR_BUILD_DIR)/windows/$(WIN64_ARCH)/kryon-webp
 WIN64_WEBP_A := $(WIN64_WEBP_BUILD_DIR)/libkryonwebp.a
+WIN64_WEBP_ENCODE_A := $(WIN64_WEBP_BUILD_DIR)/libwebp/libwebp.a
+WIN64_WEBP_SHARPYUV_A := $(WIN64_WEBP_BUILD_DIR)/libwebp/libsharpyuv.a
 
-$(WIN64_WEBP_A): Makefile mk/windows.mk ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/webp/CMakeLists.txt build/packages/libwebp/CMakeLists.txt $(wildcard build/packages/libwebp/src/*/*.c build/packages/libwebp/src/*/*.h)
+$(WIN64_WEBP_A) $(WIN64_WEBP_ENCODE_A) $(WIN64_WEBP_SHARPYUV_A) &: Makefile mk/windows.mk ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/webp/CMakeLists.txt build/packages/libwebp/CMakeLists.txt $(wildcard build/packages/libwebp/src/*/*.c build/packages/libwebp/src/*/*.h)
 	$(CMAKE) -S $(KRYON_DIR)/cmake/webp -B $(WIN64_WEBP_BUILD_DIR) \
 		-DCMAKE_SYSTEM_NAME=Windows \
 		-DCMAKE_SYSTEM_PROCESSOR=$(WIN64_CMAKE_SYSTEM_PROCESSOR) \
@@ -37,15 +39,15 @@ $(WIN64_WEBP_A): Makefile mk/windows.mk ziran.lock $(KRYON_DIR)/cmake/WebP.cmake
 		-DWEBP_DIR="$(abspath build/packages/libwebp)" \
 		$(IMAGE_PACKAGE_DIRS) \
 		-DCMAKE_BUILD_TYPE=Release
-	$(CMAKE) --build $(WIN64_WEBP_BUILD_DIR) --target kryonwebp --parallel 2
+	$(CMAKE) --build $(WIN64_WEBP_BUILD_DIR) --target kryonwebp webp sharpyuv --parallel 2
+	@test -f $(WIN64_WEBP_A) && test -s $(WIN64_WEBP_ENCODE_A) && test -s $(WIN64_WEBP_SHARPYUV_A)
 
-# Kryon's desktop raster decodes AVIF with libaom, whose CMake project needs
-# the C++ cross compiler and, for x86-64 SIMD, nasm.
+# Existing AVIF photos decode through dav1d; no AV1 encoder is built.
+# Kryon's AVIF project still declares C++, so the cross C++ compiler is set.
 WIN64_CXX ?= $(patsubst %gcc,%g++,$(patsubst %gcc-win32,%g++-win32,$(patsubst %gcc-posix,%g++-posix,$(WIN64_CC))))
 WIN64_CXX_PATH := $(shell command -v $(WIN64_CXX) 2>/dev/null || printf '%s' $(WIN64_CXX))
 WIN64_AVIF_BUILD_DIR := $(VENDOR_BUILD_DIR)/windows/$(WIN64_ARCH)/kryon-avif
 WIN64_AVIF_A := $(WIN64_AVIF_BUILD_DIR)/avif/libavif.a
-WIN64_AOM_A := $(WIN64_AVIF_BUILD_DIR)/aom/libaom.a
 
 $(WIN64_AVIF_A): Makefile mk/windows.mk ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/ImagePackages.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt $(wildcard build/packages/avif/native/*.cmake) | $(ZIRAN_BIN)
 	$(CMAKE) -S $(KRYON_DIR)/cmake/avif -B $(WIN64_AVIF_BUILD_DIR) \
@@ -55,14 +57,11 @@ $(WIN64_AVIF_A): Makefile mk/windows.mk ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake
 		-DCMAKE_CXX_COMPILER=$(WIN64_CXX_PATH) \
 		-DCMAKE_AR=$(WIN64_AR_PATH) \
 		-DCMAKE_RANLIB=$(WIN64_RANLIB_PATH) \
+		-DDECODE_ONLY=ON \
 		-DAVIF_DIR="$(abspath build/packages/libavif)" \
-		-DAOM_DIR="$(abspath build/packages/libaom)" \
 		$(IMAGE_PACKAGE_DIRS) \
 		-DCMAKE_BUILD_TYPE=Release
-	$(CMAKE) --build $(WIN64_AVIF_BUILD_DIR) --target avif_static aom --parallel 2
-	@test -f $@
-
-$(WIN64_AOM_A): $(WIN64_AVIF_A)
+	$(CMAKE) --build $(WIN64_AVIF_BUILD_DIR) --target avif_static --parallel 2
 	@test -f $@
 
 # Kryon decodes Ogg Opus narration with the audio package's static libopus,
@@ -161,7 +160,7 @@ $(WIN64_RESOURCE): windows/$(APP_NAME).rc windows/$(APP_NAME).ico
 	mkdir -p $(dir $@)
 	$(WIN64_WINDRES) -Iwindows -O coff $< $@
 
-$(WIN64_TARGET): Makefile mk/windows.mk $(WINDOWS_SRC) $(WINDOWS_GEN_STAMP) $(SQLITE_SRC) $(SQLITE_AMALGAMATION_H) $(FONT_FILES) $(EMBEDDED_ASSETS_C) $(WIN64_DESKTOP_LIBS) $(WIN64_WEBP_A) $(WIN64_AVIF_A) $(WIN64_AOM_A) $(WIN64_CURL_A) $(WIN64_LIBOQS_A) $(WIN64_OPUS_A) $(WIN64_MP3_A) $(WIN64_VORBIS_LIBS) $(WIN64_RESOURCE) | $(WINDOWS_BIN_DIR)/$(WIN64_ARCH)
+$(WIN64_TARGET): Makefile mk/windows.mk $(WINDOWS_SRC) $(WINDOWS_GEN_STAMP) $(SQLITE_SRC) $(SQLITE_AMALGAMATION_H) $(FONT_FILES) $(EMBEDDED_ASSETS_C) $(WIN64_DESKTOP_LIBS) $(WIN64_WEBP_ENCODE_A) $(WIN64_WEBP_SHARPYUV_A) $(WIN64_WEBP_A) $(WIN64_AVIF_A) $(WIN64_CURL_A) $(WIN64_LIBOQS_A) $(WIN64_OPUS_A) $(WIN64_MP3_A) $(WIN64_VORBIS_LIBS) $(WIN64_RESOURCE) | $(WINDOWS_BIN_DIR)/$(WIN64_ARCH)
 	$(WIN64_CC) $(WINDOWS_CFLAGS) \
 		-iquote$(WINDOWS_GEN_DIR) -iquote$(WINDOWS_GEN_DIR)/src $(WINDOWS_APP_INCLUDE) \
 		$(KRYON_INCLUDE) \
@@ -174,9 +173,10 @@ $(WIN64_TARGET): Makefile mk/windows.mk $(WINDOWS_SRC) $(WINDOWS_GEN_STAMP) $(SQ
 		-o $@ \
 		$(WINDOWS_SRC) $(GENERATED_WINDOWS_C) $(WINDOWS_BUNDLE_RUNTIME) \
 		$(SQLITE_SRC) \
+		$(WIN64_WEBP_ENCODE_A) \
+		$(WIN64_WEBP_SHARPYUV_A) \
 		$(WIN64_WEBP_A) \
 		$(WIN64_AVIF_A) \
-		$(WIN64_AOM_A) \
 		$(WIN64_CURL_A) \
 		$(WIN64_LIBOQS_A) \
 		$(WIN64_MP3_A) $(WIN64_VORBIS_LIBS) \

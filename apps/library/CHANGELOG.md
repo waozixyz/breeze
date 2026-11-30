@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Ship chapter artwork as WebP.
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Rebuild the bookshelf and reader controls with Kryon’s TSX components.

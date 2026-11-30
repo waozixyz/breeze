@@ -54,7 +54,7 @@ export function RadioView(message: AppMessage): AppMessage {
                 props={{
                     key: u64(26001),
                     bounds: cabinet,
-                    asset_path: "assets/radio/player.avif",
+                    asset_path: "assets/radio/player.webp",
                     alt_text: "Radio",
                     fit: NativeImage.ImageFit.ImageFitContain,
                     smooth: true

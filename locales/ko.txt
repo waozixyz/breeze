@@ -7479,25 +7479,25 @@ Monero로 Dew 충전
 이미지 저장 공간
 ---
 [media_compression_offer]
-이미지가 차지하는 공간을 줄일 수 있습니다. AVIF 압축을 비교할까요?
+이미지가 차지하는 공간을 줄일 수 있습니다. WebP 압축을 비교할까요?
 ---
 [media_compression_review]
 비교하기
 ---
 [media_compression_quality]
-AVIF 품질
+WebP 품질
 ---
 [media_compression_before]
 원본 이미지
 ---
 [media_compression_after]
-AVIF 미리보기
+WebP 미리보기
 ---
 [media_compression_saving]
 감소한 용량
 ---
 [media_compression_apply]
-AVIF 사본 사용
+WebP 사본 사용
 ---
 
 [elist_custom_task]
@@ -7531,7 +7531,7 @@ AVIF 사본 사용
 사본을 만들거나 저장하지 못했습니다. 원본은 보존됩니다.
 ---
 [media_compression_applied]
-AVIF를 저장했습니다. 동기화 검증 후 원격 정리를 진행합니다.
+WebP를 저장했습니다. 동기화 검증 후 원격 정리를 진행합니다.
 ---
 [library_hide_images]
 이미지 숨기기

@@ -61,17 +61,19 @@ $(CLICK_GEN_STAMP): $(wildcard ziran.local.toml build/packages/*/ziran.toml) Mak
 		-o $(CLICK_GEN_DIR) $(ZI_SRCS)
 	touch $@
 
-$(CLICK_WEBP_A): ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/webp/CMakeLists.txt | $(ZIRAN_BIN)
-	$(CMAKE) -S $(KRYON_DIR)/cmake/webp -B $(dir $@) $(CLICK_CMAKE_CROSS) \
+$(CLICK_WEBP_A) $(CLICK_WEBP_ENCODE_A) $(CLICK_WEBP_SHARPYUV_A) &: ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/webp/CMakeLists.txt | $(ZIRAN_BIN)
+	$(CMAKE) -S $(KRYON_DIR)/cmake/webp -B $(dir $(CLICK_WEBP_A)) $(CLICK_CMAKE_CROSS) \
 		-DWEBP_DIR="$(abspath build/packages/libwebp)" $(IMAGE_PACKAGE_DIRS)
-	$(CMAKE) --build $(dir $@) --target kryonwebp --parallel 2
+	$(CMAKE) --build $(dir $(CLICK_WEBP_A)) --target kryonwebp webp sharpyuv --parallel 2
+	@test -f $(CLICK_WEBP_A) && test -s $(CLICK_WEBP_ENCODE_A) && test -s $(CLICK_WEBP_SHARPYUV_A)
 
-$(CLICK_AVIF_A) $(CLICK_AOM_A) $(CLICK_AVIF_LIBRARY) &: ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt mk/packaging.mk | $(ZIRAN_BIN)
+# Existing AVIF photos decode through dav1d; no AV1 encoder is built.
+$(CLICK_AVIF_A) $(CLICK_AVIF_LIBRARY) &: ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt mk/packaging.mk | $(ZIRAN_BIN)
 	$(CMAKE) -S $(KRYON_DIR)/cmake/avif -B $(CLICK_VENDOR_DIR)/kryon-avif $(CLICK_CMAKE_CROSS) \
-		-DAVIF_DIR="$(abspath build/packages/libavif)" -DAOM_DIR="$(abspath build/packages/libaom)" \
+		-DDECODE_ONLY=ON -DAVIF_DIR="$(abspath build/packages/libavif)" \
 		$(IMAGE_PACKAGE_DIRS)
-	$(CMAKE) --build $(CLICK_VENDOR_DIR)/kryon-avif --target avif_static aom kryonavif --parallel 2
-	@test -f $(CLICK_AVIF_A) && test -f $(CLICK_AOM_A) && test -s $(CLICK_AVIF_LIBRARY)
+	$(CMAKE) --build $(CLICK_VENDOR_DIR)/kryon-avif --target avif_static kryonavif --parallel 2
+	@test -f $(CLICK_AVIF_A) && test -s $(CLICK_AVIF_LIBRARY)
 
 $(CLICK_OPUS_A) $(CLICK_MP3_A) $(CLICK_VORBIS_LIBS) &: ziran.lock $(AUDIO_PACKAGE_DIR)/native/AudioCodecs.cmake $(AUDIO_PACKAGE_DIR)/native/CMakeLists.txt $(ZIRAN_DIR)/std/native/AudioCodecs.cmake
 	$(CMAKE) -S $(AUDIO_PACKAGE_DIR)/native -B $(CLICK_AUDIO_DIR) $(CLICK_CMAKE_CROSS) \

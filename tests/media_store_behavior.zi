@@ -323,7 +323,7 @@ Check :: () -> s32 {
     check_true("failed Apply keeps original bytes and references", PackageRead(original_path, DIARY_FILE_LIMIT) == morning &&
         MediaEntityRecord(morning_hash) == compression_record)
     check_int("cancel and failures queue no mutations", read_db_count("SELECT COUNT(*) FROM sync_outbox"), compression_queued)
-    // A generated AVIF is content behind the stable original identity.
+    // A generated WebP is content behind the stable original identity.
     // It must not appear again as a gallery row, including in Trash.
     target_hash := "abababababababababababababababababababababababababababababababab"
     target_key := EntityPhotoKey(target_hash)
@@ -334,6 +334,9 @@ Check :: () -> s32 {
     check_true("the generated copy has no inherited preview", !EntityPreviewContent(target_record).valid)
     check_true("a generated copy can be trashed", MediaSetTrashed(target_hash, true))
     check_int("a generated copy adds no Trash row", MediaQuery("", true), 0)
+    check_true("a compressed copy is never offered for compression again",
+        !MediaCompressionReviewable(MediaRead(target_hash), target_record) &&
+        MediaCompressionReviewable(MediaRead(morning_hash), compression_record))
     PackageFree(target_record)
     PackageFree(target_key)
     PackageFree(compression_record)

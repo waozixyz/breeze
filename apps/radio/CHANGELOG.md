@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Ship the cabinet artwork as WebP.
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Port the radio cabinet view to the authored TSX rendering, split into

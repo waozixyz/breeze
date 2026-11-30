@@ -25,7 +25,7 @@ root = embedded_assets((ROOT / 'build/inbe.zx').read_bytes())
 for name in ('apps', 'diary', 'lists', 'habits', 'practices', 'leaderboard'):
     path = 'assets/apps/icons/' + name + '.png'
     assert root[path] == (ROOT / path).read_bytes(), f'missing or stale launcher icon: {name}'
-path = 'assets/app/back-home.avif'
+path = 'assets/app/back-home.webp'
 assert root[path] == (ROOT / path).read_bytes(), 'missing or stale graphical Back control'
 for name in ('radio', 'library'):
     shape = (ROOT / 'assets' / name / 'sidebar.shape').read_bytes()
@@ -175,7 +175,8 @@ with (ROOT / 'build/obj/inbe_embedded_assets.c').open('rb') as native_source:
     native_source.seek(-4096, 2)
     native = native_source.read().decode('ascii')
 entries = set(re.findall(r'\{(?:\(uint8_t \*\))?"([^"\n]+)"', native))
-bootstrap = {'assets/app/icon.webp', 'apps/publishers.json', 'inbe.zx', 'apps.zx'}
+bootstrap = {'assets/app/icon.webp', 'apps/publishers.json', 'inbe.zx', 'apps.zx',
+             'tests/fixtures/package-image.avif'}
 bootstrap.update('assets/' + name + '/sidebar.shape'
                  for name in ('diary', 'habits', 'leaderboard', 'lists', 'lumi', 'practices'))
 assert entries == bootstrap, entries

@@ -80,7 +80,7 @@ BookChapterArt :: (index: s32, number: s32) -> string {
         return ""
     }
     value: Vec(u8)
-    BuilderPrint(*value, "assets/library/tao-te-ching/chapter-%.avif", number)
+    BuilderPrint(*value, "assets/library/tao-te-ching/chapter-%.webp", number)
     return BuilderFinish(value)
 }
 

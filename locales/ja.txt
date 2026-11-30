@@ -7469,25 +7469,25 @@ MoneroでDewを追加
 画像の保存容量
 ---
 [media_compression_offer]
-画像の容量を減らせます。AVIF 圧縮と比較しますか？
+画像の容量を減らせます。WebP 圧縮と比較しますか？
 ---
 [media_compression_review]
 比較する
 ---
 [media_compression_quality]
-AVIF の画質
+WebP の画質
 ---
 [media_compression_before]
 元の画像
 ---
 [media_compression_after]
-AVIF のプレビュー
+WebP のプレビュー
 ---
 [media_compression_saving]
 削減量
 ---
 [media_compression_apply]
-AVIF コピーを使う
+WebP コピーを使う
 ---
 
 [elist_custom_task]
@@ -7521,7 +7521,7 @@ AVIF コピーを使う
 コピーを作成または保存できませんでした。元の画像は保持されています。
 ---
 [media_compression_applied]
-AVIFを保存しました。同期の検証後にリモートの不要データを削除します。
+WebPを保存しました。同期の検証後にリモートの不要データを削除します。
 ---
 [library_hide_images]
 画像を非表示

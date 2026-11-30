@@ -7484,25 +7484,25 @@ Dew不足。请充值后返回确认购买。
 图片存储
 ---
 [media_compression_offer]
-图片可以占用更少空间。要比较 AVIF 压缩效果吗？
+图片可以占用更少空间。要比较 WebP 压缩效果吗？
 ---
 [media_compression_review]
 比较
 ---
 [media_compression_quality]
-AVIF 画质
+WebP 画质
 ---
 [media_compression_before]
 原始图片
 ---
 [media_compression_after]
-AVIF 预览
+WebP 预览
 ---
 [media_compression_saving]
 减少
 ---
 [media_compression_apply]
-使用 AVIF 副本
+使用 WebP 副本
 ---
 
 [elist_custom_task]
@@ -7536,7 +7536,7 @@ AVIF 预览
 无法生成或保存副本。原图已保留。
 ---
 [media_compression_applied]
-AVIF已保存。同步验证后将继续清理远程原始数据。
+WebP已保存。同步验证后将继续清理远程原始数据。
 ---
 [library_hide_images]
 隐藏图片

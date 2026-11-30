@@ -7472,25 +7472,25 @@ Impossible de charger cet exercice. Télécharge-le à nouveau et réessaie.
 Stockage des images
 ---
 [media_compression_offer]
-Les images peuvent prendre moins de place. Comparer la compression AVIF ?
+Les images peuvent prendre moins de place. Comparer la compression WebP ?
 ---
 [media_compression_review]
 Comparer
 ---
 [media_compression_quality]
-Qualité AVIF
+Qualité WebP
 ---
 [media_compression_before]
 Image originale
 ---
 [media_compression_after]
-Aperçu AVIF
+Aperçu WebP
 ---
 [media_compression_saving]
 Réduction de
 ---
 [media_compression_apply]
-Utiliser la copie AVIF
+Utiliser la copie WebP
 ---
 
 [elist_custom_task]
@@ -7524,7 +7524,7 @@ Aucune image compatible à compresser.
 Impossible de préparer ou enregistrer cette copie. Original conservé.
 ---
 [media_compression_applied]
-AVIF enregistré. Le nettoyage distant se poursuit après vérification de la synchronisation.
+WebP enregistré. Le nettoyage distant se poursuit après vérification de la synchronisation.
 ---
 [library_hide_images]
 Masquer les images

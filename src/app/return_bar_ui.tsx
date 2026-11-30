@@ -40,7 +40,7 @@ export function app_draw_return_barView(app: NativeRef<InnerBreeze>): void {
                 bounds: { x: inset, y: y, width: control, height: control },
                 label: label,
                 image: {
-                    asset_path: "assets/app/back-home.avif",
+                    asset_path: "assets/app/back-home.webp",
                     alt_text: label,
                     fit: ImageFit.ImageFitContain,
                     smooth: true

@@ -21,7 +21,6 @@ endif()
 get_filename_component(KRYON_DIR "${KRYON_DIR}" ABSOLUTE BASE_DIR "${REPO_ROOT}")
 set(WEBP_DIR "${REPO_ROOT}/build/packages/libwebp")
 set(AVIF_DIR "${REPO_ROOT}/build/packages/libavif")
-set(AOM_DIR "${REPO_ROOT}/build/packages/libaom")
 set(DAV1D_DIR "${REPO_ROOT}/build/packages/dav1d")
 # Ogg Opus narration is decoded through the audio package's static libopus.
 set(AUDIO_DIR "${REPO_ROOT}/build/packages/audio")
@@ -350,12 +349,16 @@ add_custom_command(
     VERBATIM
 )
 
-kryon_android_codecs("${WEBP_DIR}" "${AVIF_DIR}" "${AOM_DIR}")
-# Picture decoding runs during startup. Match the host's speed optimization in
-# debug builds while retaining symbols; the decoder's object libraries carry
-# the hot loops, so optimizing only the aggregate archive would miss them.
-foreach(decoder_target kryonwebp webpdecode webpdspdecode webputilsdecode)
-    target_compile_options(${decoder_target} PRIVATE "$<$<CONFIG:Debug>:-O2>")
+kryon_android_codecs("${WEBP_DIR}" "${AVIF_DIR}")
+# Picture decoding runs during startup and WebP compression runs in a worker.
+# Match the host's speed optimization in debug builds while retaining symbols;
+# the decoder's and encoder's object libraries carry the hot loops, so
+# optimizing only the aggregate archive would miss them.
+foreach(decoder_target kryonwebp webpdecode webpdspdecode webputilsdecode
+        webpencode webpdsp webputils sharpyuv)
+    if(TARGET ${decoder_target})
+        target_compile_options(${decoder_target} PRIVATE "$<$<CONFIG:Debug>:-O2>")
+    endif()
 endforeach()
 # Kryon's Android host draws with Pixmap on the activity's surface; its helper
 # supplies the platform glue and picture codecs. Ziran's mixer decodes Ogg
@@ -432,7 +435,7 @@ foreach(source ${APP_ZIRAN_GENERATED_SOURCES})
     endif()
 endforeach()
 
-target_link_libraries(main PRIVATE kryon_android_codecs opus ziran_mp3 vorbisfile
+target_link_libraries(main PRIVATE webp sharpyuv kryonwebp ziran_avif::static opus ziran_mp3 vorbisfile
     jnigraphics oqs z "${APP_BUNDLE_RUNTIME}")
 
 # Keep the Android entry points public and let the linker discard unreachable

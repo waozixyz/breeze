@@ -7478,25 +7478,25 @@ Inner Breeze обновлён до версии %s.
 Хранилище изображений
 ---
 [media_compression_offer]
-Изображения могут занимать меньше места. Сравнить сжатие AVIF?
+Изображения могут занимать меньше места. Сравнить сжатие WebP?
 ---
 [media_compression_review]
 Сравнить
 ---
 [media_compression_quality]
-Качество AVIF
+Качество WebP
 ---
 [media_compression_before]
 Исходное изображение
 ---
 [media_compression_after]
-Просмотр AVIF
+Просмотр WebP
 ---
 [media_compression_saving]
 Уменьшение на
 ---
 [media_compression_apply]
-Использовать копию AVIF
+Использовать копию WebP
 ---
 
 [elist_custom_task]
@@ -7530,7 +7530,7 @@ Inner Breeze обновлён до версии %s.
 Не удалось подготовить или сохранить копию. Оригинал сохранён.
 ---
 [media_compression_applied]
-AVIF сохранён. Очистка на сервере продолжится после проверки синхронизации.
+WebP сохранён. Очистка на сервере продолжится после проверки синхронизации.
 ---
 [library_hide_images]
 Скрыть изображения

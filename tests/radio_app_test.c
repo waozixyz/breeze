@@ -78,7 +78,7 @@ static int host(void *context, const char *module, const char *name,
     }
     if(!strcmp(name,"ImageHostedHost")) {
         char asset[128]; copy(asset,sizeof(asset),field(args[1],"asset_path"));
-        assert(!strcmp(asset,"assets/radio/player.avif"));
+        assert(!strcmp(asset,"assets/radio/player.webp"));
         int expected = view_width - 32;
         if(expected > 620) expected = 620;
         assert(field(field(args[1],"bounds"),"height").real == expected);

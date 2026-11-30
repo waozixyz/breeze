@@ -7508,25 +7508,25 @@ This practice could not be loaded. Download the practice again and try once more
 Image storage
 ---
 [media_compression_offer]
-Images can use less space. Compare AVIF compression?
+Images can use less space. Compare WebP compression?
 ---
 [media_compression_review]
 Compare
 ---
 [media_compression_quality]
-AVIF quality
+WebP quality
 ---
 [media_compression_before]
 Original
 ---
 [media_compression_after]
-AVIF preview
+WebP preview
 ---
 [media_compression_saving]
 Smaller by
 ---
 [media_compression_apply]
-Use AVIF copy
+Use WebP copy
 ---
 
 [elist_custom_task]
@@ -7560,7 +7560,7 @@ No supported images to compress.
 Could not prepare or save this copy. Original kept.
 ---
 [media_compression_applied]
-AVIF saved. Remote cleanup continues after sync verification.
+WebP saved. Remote cleanup continues after sync verification.
 ---
 [library_hide_images]
 Hide images

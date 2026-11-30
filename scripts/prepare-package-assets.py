@@ -43,7 +43,7 @@ for name in NODE_APPS if options.node_only else root_owners + NODE_APPS:
 patterns = (
     'assets/mcp/*.json', 'assets/app/icon.webp', 'assets/app/icon-sky-cradle.webp',
     'assets/app/icon-ink-and-air.webp', 'assets/pet/*.png',
-    'assets/apps/icons/*.png', 'assets/app/back-home.avif',
+    'assets/apps/icons/*.png', 'assets/app/back-home.webp',
     'assets/social/*.png', 'assets/social/*.webp', 'assets/social/telegram.svg',
     'assets/sounds/*.ogg',
     'assets/habits/**/*', 'assets/lists/**/*', 'assets/diary/**/*', 'assets/lumi/**/*',

@@ -167,18 +167,18 @@ Check :: () -> s32 {
     check_true("original chunks exist before conversion", original_content.chunk_count > 0)
     before_stats := MediaCompressionStats()
     cached_asset := PackageText(MediaAsset(hash, true), "")
-    encoded := ImageCompressAVIF(fixture, ".png", 1, 35)
-    adjusted := ImageCompressAVIF(fixture, ".png", 1, 85)
-    check_true("q35 encodes real smaller AVIF", encoded.is_ok && encoded.data.count > 0 && encoded.data.count < fixture.count)
+    encoded := MediaCompressionEncodeWebP(fixture, "png", 1, 35)
+    adjusted := MediaCompressionEncodeWebP(fixture, "png", 1, 85)
+    check_true("q35 encodes real smaller WebP", encoded.is_ok && encoded.data.count > 0 && encoded.data.count < fixture.count)
     check_true("quality adjusts actual encoded bytes", adjusted.is_ok && adjusted.data != encoded.data)
     before := ImagePreviewRGBA(fixture, ".png", 32, 1)
-    after := ImagePreviewRGBA(encoded.data, ".avif", 32, 1)
+    after := ImagePreviewRGBA(encoded.data, ".webp", 32, 1)
     check_true("Lanczos comparison preserves aspect ratio", before.is_ok && after.is_ok &&
         before.width == 32 && before.height == 24 && after.width == 32 && after.height == 24)
     check_true("full encoded dimensions stay unchanged", encoded.width == 128 && encoded.height == 96)
     check_true("transparent preview remains transparent", before.pixels != null && after.pixels != null &&
         before.pixels[3] == cast(u8)0 && after.pixels[3] == cast(u8)0)
-    ImagePreviewRGBAFree(*before); ImagePreviewRGBAFree(*after); ImageAVIFFree(*adjusted)
+    ImagePreviewRGBAFree(*before); ImagePreviewRGBAFree(*after); MediaCompressionOutputFree(*adjusted)
     check_true("cancel leaves source and record intact", PackageRead(path, DIARY_FILE_LIMIT) == fixture &&
         MediaEntityRecord(hash) == original_record)
     owner := PackageText(AppTextFromCString(storage_user_id_buffer(), 64), "")
@@ -258,7 +258,7 @@ Check :: () -> s32 {
     DiaryBlobPassEnd(*pass)
     storage_close()
     check_true("reload after reclamation", storage_init(root) != 0)
-    check_true("reload resolves stable reference to saved AVIF", MediaAssetView(MediaAsset(hash, true)).data == encoded.data)
+    check_true("reload resolves stable reference to saved WebP", MediaAssetView(MediaAsset(hash, true)).data == encoded.data)
     storage_set_setting_text("cell.diary.file.2026-11-10.json", hash)
     check_true("Diary alias protects generated target", DiaryBlobInDiary(target))
     check_true("Trash propagates to generated content", MediaSetTrashed(hash, true) && MediaRead(target).trashed)
@@ -302,11 +302,11 @@ Check :: () -> s32 {
     }
     check_true("second device fetches replacement instead of original", fetched_replacement)
     DiaryBlobPassEnd(*pass)
-    check_true("second device resolves Diary identity to authenticated AVIF", MediaAssetView(MediaAsset(hash, true)).data == encoded.data)
+    check_true("second device resolves Diary identity to authenticated WebP", MediaAssetView(MediaAsset(hash, true)).data == encoded.data)
     check_int("second device keeps one gallery row", MediaQuery("", false), 1)
     PackageFree(response); PackageFree(records); PackageFree(sealed)
     PackageFree(cached_asset); PackageFree(original_record); PackageFree(owner); PackageFree(path); PackageFree(key); PackageFree(hash); PackageFree(target)
-    ImageAVIFFree(*encoded); PackageFree(fixture)
+    MediaCompressionOutputFree(*encoded); PackageFree(fixture)
     storage_close()
     return failures
 }

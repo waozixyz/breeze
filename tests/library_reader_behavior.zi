@@ -10,8 +10,8 @@ Check :: () -> s32 {
     BookChapterTitle(0, 81) != "Words That Are True" { return 9 }
     if BookChapterTitle(0, 0) != "" || BookChapterTitle(0, 82) != "" { return 10 }
     if !BookChapterArtApproved(0) || BookChapterArtApproved(-1) || BookChapterArtApproved(1) { return 11 }
-    if BookChapterArt(0, 1) != "assets/library/tao-te-ching/chapter-1.avif" ||
-    BookChapterArt(0, 81) != "assets/library/tao-te-ching/chapter-81.avif" ||
+    if BookChapterArt(0, 1) != "assets/library/tao-te-ching/chapter-1.webp" ||
+    BookChapterArt(0, 81) != "assets/library/tao-te-ching/chapter-81.webp" ||
     BookChapterArt(0, 0) != "" || BookChapterArt(0, 82) != "" ||
     BookChapterArt(1, 1) != "" { return 12 }
     pages: [4]LibraryPage = .[LibraryPage.{1, 0, 50, false}, LibraryPage.{1, 51, 100, false},

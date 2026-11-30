@@ -58,8 +58,9 @@ media-store-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A)
 	sh tests/media_store_zi_test.sh $(ZIRAN_BIN) $(LIBOQS_A)
 
 .PHONY: media-compression-test
-media-compression-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A) $(AUDIO_MP3_A) $(AUDIO_VORBIS_LIBS) $(WEBP_A) $(AVIF_A) $(AOM_A) $(NATIVE_AVIF_LIBRARY)
-	AVIF_A="$(abspath $(AVIF_A))" AOM_A="$(abspath $(AOM_A))" \
+media-compression-test: $(ZI2C_BIN) $(SQLITE_SRC) $(LIBOQS_A) $(AUDIO_MP3_A) $(AUDIO_VORBIS_LIBS) $(WEBP_A) $(WEBP_ENCODE_A) $(WEBP_SHARPYUV_A) $(AVIF_A) $(NATIVE_AVIF_LIBRARY)
+	WEBP_A="$(abspath $(WEBP_A))" WEBP_ENCODE_A="$(abspath $(WEBP_ENCODE_A))" \
+		WEBP_SHARPYUV_A="$(abspath $(WEBP_SHARPYUV_A))" AVIF_A="$(abspath $(AVIF_A))" \
 		KRYON_AVIF_LIBRARY="$(abspath $(NATIVE_AVIF_LIBRARY))" \
 		sh tests/media_compression_zi_test.sh $(ZIRAN_BIN) $(LIBOQS_A)
 

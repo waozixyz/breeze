@@ -1,5 +1,4 @@
 #import "media_compression_dialog_ui"
-ImagePreview :: #import "kryon/image_preview";
 // One account-owned comparison, shared by Diary and Photos.
 Button :: #import "kryon/button";
 Image :: #import "kryon/image";
@@ -59,7 +58,7 @@ media_compression_scroll: s32;
 media_compression_toast: Toast.ToastState;
 
 MediaCompressionScreen :: (app: *InnerBreeze) -> bool {
-    return ImagePreview.ImageAVIFEncodingAvailable() &&
+    return MediaCompressionEncodingAvailable() &&
     (app.breathing.screen == ScreenDiary ||
         (app.breathing.screen == ScreenNodeApp && NodeAppName(app.node_app_slot) == "photos"))
 }

@@ -192,13 +192,14 @@ CLICK_BIN_INPUT := $(if $(strip $(CLICK_BIN_SOURCE)),$(CLICK_BIN_SOURCE),$(CLICK
 # Touch, built for its ARM64 target.
 CLICK_VENDOR_DIR := $(VENDOR_BUILD_DIR)/click/$(CLICK_ARCH)
 CLICK_WEBP_A := $(CLICK_VENDOR_DIR)/kryon-webp/libkryonwebp.a
+CLICK_WEBP_ENCODE_A := $(CLICK_VENDOR_DIR)/kryon-webp/libwebp/libwebp.a
+CLICK_WEBP_SHARPYUV_A := $(CLICK_VENDOR_DIR)/kryon-webp/libwebp/libsharpyuv.a
 CLICK_AVIF_A := $(CLICK_VENDOR_DIR)/kryon-avif/avif/libavif.a
-CLICK_AOM_A := $(CLICK_VENDOR_DIR)/kryon-avif/aom/libaom.a
 CLICK_AUDIO_DIR := $(CLICK_VENDOR_DIR)/audio-codecs
 CLICK_OPUS_A := $(CLICK_AUDIO_DIR)/libopus/libopus.a
 CLICK_MP3_A := $(CLICK_AUDIO_DIR)/libziran_mp3.a
 CLICK_VORBIS_LIBS := $(CLICK_AUDIO_DIR)/libvorbisfile.a $(CLICK_AUDIO_DIR)/libvorbis.a $(CLICK_AUDIO_DIR)/libogg.a
-CLICK_CODEC_LIBS := $(CLICK_WEBP_A) $(CLICK_AVIF_A) $(CLICK_AOM_A) $(CLICK_MP3_A) $(CLICK_VORBIS_LIBS) $(CLICK_OPUS_A)
+CLICK_CODEC_LIBS := $(CLICK_WEBP_ENCODE_A) $(CLICK_WEBP_SHARPYUV_A) $(CLICK_WEBP_A) $(CLICK_AVIF_A) $(CLICK_MP3_A) $(CLICK_VORBIS_LIBS) $(CLICK_OPUS_A)
 CLICK_CMAKE_CROSS := -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
 	-DCMAKE_C_COMPILER=$(AARCH64_CC) -DCMAKE_AR=$(AARCH64_AR) -DCMAKE_RANLIB=$(AARCH64_RANLIB) \
 	-DCMAKE_BUILD_TYPE=Release
@@ -225,9 +226,10 @@ CSS_DIR ?= build/packages/css
 OQS_DIR ?= build/packages/oqs
 WEBP_BUILD_DIR := $(NATIVE_VENDOR_BUILD_DIR)/kryon-webp
 WEBP_A := $(WEBP_BUILD_DIR)/libkryonwebp.a
+WEBP_ENCODE_A := $(WEBP_BUILD_DIR)/libwebp/libwebp.a
+WEBP_SHARPYUV_A := $(WEBP_BUILD_DIR)/libwebp/libsharpyuv.a
 AVIF_BUILD_DIR := $(NATIVE_VENDOR_BUILD_DIR)/kryon-avif
 AVIF_A := $(AVIF_BUILD_DIR)/avif/libavif.a
-AOM_A := $(AVIF_BUILD_DIR)/aom/libaom.a
 # Codec recipes and sources come from this app's lock, including dav1d.
 # Use the pinned compiler for any package resolution on CI runners.
 IMAGE_PACKAGE_DIRS := -DKRYON_WEBP_PACKAGE_DIR="$(abspath build/packages/webp)" -DKRYON_AVIF_PACKAGE_DIR="$(abspath build/packages/avif)" -DDAV1D_DIR="$(abspath build/packages/dav1d)" -DZIRAN_BIN="$(ZIRAN_BIN)"
@@ -572,15 +574,16 @@ export PATH := $(WEB_EMSDK_BIN):$(PATH)
 endif
 
 KRYON_NATIVE_CFLAGS := $(CFLAGS)
-$(WEBP_A): ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/ImagePackages.cmake $(KRYON_DIR)/cmake/webp/CMakeLists.txt $(wildcard build/packages/webp/native/*.cmake build/packages/libwebp/src/*/*.c build/packages/libwebp/src/*/*.h) | $(ZIRAN_BIN)
+$(WEBP_A) $(WEBP_ENCODE_A) $(WEBP_SHARPYUV_A) &: ziran.lock $(KRYON_DIR)/cmake/WebP.cmake $(KRYON_DIR)/cmake/ImagePackages.cmake $(KRYON_DIR)/cmake/webp/CMakeLists.txt $(wildcard build/packages/webp/native/*.cmake build/packages/libwebp/src/*/*.c build/packages/libwebp/src/*/*.h) | $(ZIRAN_BIN)
 	$(CMAKE) -S $(KRYON_DIR)/cmake/webp -B $(WEBP_BUILD_DIR) -DWEBP_DIR="$(abspath build/packages/libwebp)" $(IMAGE_PACKAGE_DIRS) -DCMAKE_BUILD_TYPE=Release
-	$(CMAKE) --build $(WEBP_BUILD_DIR) --target kryonwebp --parallel 2
+	$(CMAKE) --build $(WEBP_BUILD_DIR) --target kryonwebp webp sharpyuv --parallel 2
+	@test -f "$(WEBP_A)" && test -s "$(WEBP_ENCODE_A)" && test -s "$(WEBP_SHARPYUV_A)"
 
-$(AVIF_A) $(AOM_A) &: ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/ImagePackages.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt $(wildcard build/packages/avif/native/*.cmake) | $(ZIRAN_BIN)
-	$(CMAKE) -S $(KRYON_DIR)/cmake/avif -B $(AVIF_BUILD_DIR) -DAVIF_DIR="$(abspath build/packages/libavif)" -DAOM_DIR="$(abspath build/packages/libaom)" $(IMAGE_PACKAGE_DIRS) -DCMAKE_BUILD_TYPE=Release
-	$(CMAKE) --build $(AVIF_BUILD_DIR) --target avif_static aom --parallel 2
-	@test -s "$(AVIF_A)" && test -s "$(AOM_A)"
-	@touch -c "$(AVIF_A)" "$(AOM_A)"
+# AVIF remains decode-only: dav1d backs existing photos, no AV1 encoder.
+$(AVIF_A): ziran.lock $(KRYON_DIR)/cmake/AVIF.cmake $(KRYON_DIR)/cmake/ImagePackages.cmake $(KRYON_DIR)/cmake/avif/CMakeLists.txt $(wildcard build/packages/avif/native/*.cmake) | $(ZIRAN_BIN)
+	$(CMAKE) -S $(KRYON_DIR)/cmake/avif -B $(AVIF_BUILD_DIR) -DDECODE_ONLY=ON -DAVIF_DIR="$(abspath build/packages/libavif)" $(IMAGE_PACKAGE_DIRS) -DCMAKE_BUILD_TYPE=Release
+	$(CMAKE) --build $(AVIF_BUILD_DIR) --target avif_static --parallel 2
+	@test -s "$(AVIF_A)"
 
 include mk/native-desktop.mk
 

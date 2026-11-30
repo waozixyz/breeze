@@ -44,9 +44,11 @@ SQL_END;
 MediaCompressionReviewable :: (item: MediaItem, record: string) -> bool {
     replacement := EntityCompressionReplacement(record)
     defer { PackageFree(replacement) }
+    source := EntityCompressionSource(record)
+    defer { PackageFree(source) }
     format := TextUntilNul(item.format[:])
     return item.valid && item.entity && !item.trashed && replacement.count == 0 &&
-        item.size <= DIARY_FILE_LIMIT &&
+        source.count == 0 && item.size <= DIARY_FILE_LIMIT &&
         (format == "jpg" || format == "png" || format == "webp")
 }
 
@@ -143,7 +145,7 @@ MediaCompressionTargetRecord :: (source: string, hash: string, bytes: s64,
     width: s32, height: s32) -> string {
     statement: *void
     if SqlitePrepareText(storage_db_handle(),
-        "SELECT json_set(json_remove(?1,'$.blobs','$.preview','$.compression'),'$.hash',?2,'$.size',?3,'$.type','image/avif','$.width',?4,'$.height',?5,'$.compression.version',1,'$.compression.source',json_extract(?1,'$.hash'))",
+        "SELECT json_set(json_remove(?1,'$.blobs','$.preview','$.compression'),'$.hash',?2,'$.size',?3,'$.type','image/webp','$.width',?4,'$.height',?5,'$.compression.version',1,'$.compression.source',json_extract(?1,'$.hash'))",
         -1, *statement, null) != SQLITE_OK {
         return ""
     }
@@ -167,7 +169,7 @@ MediaCompressionCommit :: (owner: string, hash: string, original: string,
     owner != AppTextFromCString(storage_user_id_buffer(), 64) ||
     !MediaCompressionQualityValid(quality) || encoded.count == 0 ||
     encoded.count >= original.count || encoded.count > DIARY_FILE_LIMIT ||
-    DiaryImageFormat(encoded) != "avif" {
+    DiaryImageFormat(encoded) != "webp" {
         return false
     }
     source := MediaEntityRecord(hash)
@@ -186,17 +188,12 @@ MediaCompressionCommit :: (owner: string, hash: string, original: string,
     if MediaEntityDeleted(target) {
         return false
     }
-    decoded := Preview.ImageReadInfo(encoded, ".avif")
+    decoded := Preview.ImageReadInfo(encoded, ".webp")
     if !decoded.is_ok {
         return false
     }
     width := decoded.width
     height := decoded.height
-    if !decoded.upright && MediaOrientationOf(original, DiaryImageFormat(original)) >= 5 {
-        stored_width := width
-        width = height
-        height = stored_width
-    }
     dimensions := MediaSizeOf(original, DiaryImageFormat(original))
     if !dimensions.valid || dimensions.width != width || dimensions.height != height {
         return false
