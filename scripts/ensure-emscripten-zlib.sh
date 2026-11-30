@@ -2,6 +2,10 @@
 set -euo pipefail
 
 embuilder=${1:-embuilder}
+# The zlib port writes sysroot/lib/pkgconfig/zlib.pc without creating the
+# directory, so a cold or cleared cache crashes until the sysroot (which
+# ships that directory) is installed. Installing it is a no-op when current.
+"$embuilder" build sysroot
 for attempt in 1 2 3; do
     if "$embuilder" build zlib; then
         exit 0

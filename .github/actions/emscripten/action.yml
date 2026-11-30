@@ -27,6 +27,13 @@ runs:
         EMSCRIPTEN_VERSION: ${{ steps.version.outputs.version }}
       run: |
         set -euo pipefail
+        # GITHUB_ENV writes only reach later steps, but activate and the
+        # zlib embuilder below run inside this step. Export the SDK config
+        # here so emcc resolves LLVM and its cache against this pinned SDK
+        # instead of an EM_CONFIG inherited from the runner environment,
+        # which would flip the sanity stamp and wipe the populated cache.
+        export EMSDK="$HOME/emsdk"
+        export EM_CONFIG="$HOME/emsdk/.emscripten"
         if [ ! -x "$HOME/emsdk/emsdk" ]; then
           rm -rf "$HOME/emsdk"
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
