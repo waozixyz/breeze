@@ -12,9 +12,9 @@ test -f "$source"
 work="$root/build/$name-test"
 rm -rf "$work"
 mkdir -p "$work/c"
-"$bin/zi2zir" --check-only --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2zir" --check-only --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     --module-path "$root/build/packages/ziran/std" "$source"
-"$bin/zi2c" --no-main --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2c" --prune-stale --no-main --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     --module-path "$root/build/packages/ziran/std" -o "$work/c" \
     "$source"
 cat > "$work/c/main.c" <<C

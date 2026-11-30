@@ -1,3 +1,5 @@
+#import "practices/practice_routes"
+#import "practices/types"
 #import, file "lumi_apps_behavior.zi";
 #import, file "habits_shop_apps_behavior.zi";
 #import, file "habits_list_apps_behavior.zi";
@@ -88,7 +90,7 @@ CheckNodePackagePreparation :: (bytes: string) {
 #import, file "../src/apps/lists_types.zi";
 #import, file "../src/apps/lists_visibility.zi";
 #import, file "../apps/habits/src/host/habits_types.zi";
-#import, file "../src/apps/practice_types.zi";
+#import "practices/practice_types"
 #import, file "../src/apps/inbe_types.zi";
 #import, file "../apps/diary/src/native/diary_types.zi";
 Dates :: #import, file "../apps/diary/src/native/diary_date.zi";
@@ -103,8 +105,8 @@ Dates :: #import, file "../apps/diary/src/native/diary_date.zi";
 #import, file "../src/apps/package_files.zi";
 #import, file "../src/app/app_types.zi";
 #import, file "../src/core/types.zi";
-#import, file "../src/core/breath_timing.zi";
-#import, file "../src/practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/breath_timing"
+#import "practices/sun_salutation_rules"
 #import, file "../src/storage/db.zi";
 #import, file "../src/storage/data.zi";
 #import, file "../src/storage/storage_core.zi";

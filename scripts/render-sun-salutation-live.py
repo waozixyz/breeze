@@ -39,7 +39,7 @@ QUAT = ctypes.c_double * 4
 
 
 class Solved(ctypes.Structure):
-    """TaiChiSolved in src/practices/tai_chi/tai_chi_solve.zi, field by field."""
+    """TaiChiSolved in build/packages/practices/app/src/native/tai_chi/tai_chi_solve.zi, field by field."""
     _fields_ = [
         ("pelvis", V3), ("pelvis_quat", QUAT), ("spine1", V3), ("chest", V3), ("chest_quat", QUAT),
         ("head_quat", QUAT), ("neck_base", V3), ("shoulder_center", V3), ("head_center", V3),
@@ -78,9 +78,13 @@ def compile_renderer():
         shutil.rmtree(generated)
     generated.mkdir(parents=True, exist_ok=True)
     subprocess.run(["make", "build-laws"], cwd=ROOT, check=True)
+    package_paths = subprocess.check_output(
+        ["sh", "scripts/package-paths.sh"], cwd=ROOT, text=True,
+    ).splitlines()
     subprocess.run([
         str(ROOT / "build/packages/ziran/build/bin/zi2c"), "--no-main", "--root", "scripts",
-        "--module-path", "src", "--module-path", "build/packages/ziran/std",
+        "--module-path", "src", *package_paths,
+        "--module-path", "build/packages/ziran/std",
         "-o", str(generated), "scripts/sun_salutation_preview.zi",
     ], cwd=ROOT, check=True)
     library = BUILD / "preview.so"

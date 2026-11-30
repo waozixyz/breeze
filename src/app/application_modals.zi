@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "profile_image_picker_ui"
 #import "application_modals_ui"
 // The back button, and the dialogs drawn above every screen.
@@ -13,7 +14,7 @@
 #import, file "app_types.zi";
 #import, file "text_buffers.zi";
 #import, file "route_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import "control_props"
 #import, file "navigation_routes.zi";
 #import, file "app_nav_state.zi";

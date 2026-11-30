@@ -1,3 +1,4 @@
+#import "practices/types"
 c3 :: #system_library "c";
 AudioTrace :: (level: s32, message: string) #foreign c3 "app_audio_trace";
 AudioTraceFrames :: (level: s32, message: string, frames: s32) #foreign c3 "app_audio_trace_frames";
@@ -11,7 +12,7 @@ LOG_ERROR :: 5;
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
 #import, file "app.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "audio_policy.zi";
 #import, file "../platform/environment.zi";
 #import, file "../platform/audio_runtime.zi";

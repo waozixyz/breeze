@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import, file "../core/types.zi";
 
 SYNC_UI_QUIET_SECONDS :: 1.50

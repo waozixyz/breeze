@@ -13,10 +13,10 @@ import {
     TaiChiFlatCacheFind,
     TaiChiFlatCacheKeep
 } from "tai_chi_draw";
-import { TAI_CHI_FLAT_FILL, TaiChiFlatFrame } from "tai_chi_flat";
-import { TaiChiFlatFanMesh, TaiChiFlatStripMesh } from "tai_chi_flat_mesh";
-import { TaiChiClamp, TaiChiMax } from "tai_chi_math";
-import { TaiChiFraming } from "tai_chi_rules";
+import { TAI_CHI_FLAT_FILL, TaiChiFlatFrame } from "practices/tai_chi_flat";
+import { TaiChiFlatFanMesh, TaiChiFlatStripMesh } from "practices/tai_chi_flat_mesh";
+import { TaiChiClamp, TaiChiMax } from "practices/tai_chi_math";
+import { TaiChiFraming } from "practices/tai_chi_rules";
 
 export function TaiChiPaintFlatCachedView(
     session: Session,

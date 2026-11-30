@@ -1,5 +1,6 @@
+#import "practices/practice_routes"
 #import, file "../src/app/app_types.zi";
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../src/core/types.zi";
 #import, file "../src/practices/session_results.zi";
 

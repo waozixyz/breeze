@@ -8,7 +8,7 @@ source=$root/tests/mini_mode_policy_behavior.zi
 include=${ZIRAN_INCLUDE:-"$root/build/packages/ziran/include"}
 
 mkdir -p "$work/ir"
-"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     -o "$work/ir" "$source"
 
 for input in source saved; do
@@ -24,13 +24,13 @@ for input in source saved; do
     output=$work/$input
     mkdir -p "$output/c"
     "$bin/zi2zx" --root "$module_root" \
-        --module-path "$app_path" \
+        --module-path "$app_path" $(sh "$root/scripts/package-paths.sh") \
         --entry mini_mode_policy_behavior:Answer \
         -o "$output/policy.zx" "$file"
     [ "$(env -u DISPLAY -u WAYLAND_DISPLAY "$bin/zi2zx" run "$output/policy.zx")" = 42 ]
 
-    "$bin/zi2c" --no-main --root "$module_root" \
-        --module-path "$app_path" -o "$output/c" "$file"
+    "$bin/zi2c" --prune-stale --no-main --root "$module_root" \
+        --module-path "$app_path" $(sh "$root/scripts/package-paths.sh") -o "$output/c" "$file"
     cat > "$output/c/main.c" <<'C'
 #include "mini_mode_policy_behavior.h"
 int main(void) { return Answer() == 42 ? 0 : 1; }
@@ -43,7 +43,7 @@ C
     rm -rf "$output/go"
     mkdir -p "$output/go"
     "$bin/zi2go" --no-main --root "$module_root" \
-        --module-path "$app_path" -o "$output/go" "$file"
+        --module-path "$app_path" $(sh "$root/scripts/package-paths.sh") -o "$output/go" "$file"
     cat > "$output/go/mini_mode_policy_behavior_test.go" <<'GO'
 package ziran
 import "testing"

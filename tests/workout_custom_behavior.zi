@@ -1,10 +1,10 @@
-#import, file "../apps/practice/src/native/workout_transitions.zi";
-#import, file "../apps/practice/src/native/workout_sequence.zi";
-#import, file "../apps/practice/src/native/workout_rules.zi";
-#import, file "../apps/practice/src/native/workout_moves.zi";
+#import "practices/workout_transitions"
+#import "practices/workout_sequence"
+#import "practices/workout_rules"
+#import "practices/workout_moves"
 #import, file "figure_test_support.zi";
-#import, file "../src/practices/tai_chi/tai_chi_math.zi";
-#import, file "../src/practices/tai_chi/tai_chi_solve.zi";
+#import "practices/tai_chi_math"
+#import "practices/tai_chi_solve"
 
 SameSettlement :: (a: *WorkoutPose, b: *WorkoutPose, rig: *TaiChiRig, tolerance: float64) -> bool {
     sa := WorkoutSolve(a, rig)

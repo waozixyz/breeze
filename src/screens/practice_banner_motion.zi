@@ -1,4 +1,4 @@
-#import, file "../practices/patterns/patterns_rules.zi";
+#import "practices/patterns_rules"
 
 PracticeBannerMotion :: struct {
     asset: string

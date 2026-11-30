@@ -1,17 +1,18 @@
+#import "practices/types"
 c :: #system_library "c";
 app_force_dark_mode :: () -> bool #foreign c;
 #import "habit_types";
 #import, file "../breaks/break_types.zi";
 #import, file "../breaks/break_calendar.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
-#import, file "../practices/tai_chi/tai_chi_course.zi";
-#import, file "../practices/tai_chi/tai_chi_rules.zi";
+#import "practices/sun_salutation_rules"
+#import "practices/tai_chi_course"
+#import "practices/tai_chi_rules"
 #import, file "app_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "route_types.zi";
 #import, file "app.zi";
 #import, file "../core/types.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "metrics.zi";
 #import, file "locale.zi";
 #import, file "locale_preferences.zi";

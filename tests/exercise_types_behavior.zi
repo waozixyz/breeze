@@ -1,4 +1,4 @@
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 
 using ExerciseType;
 

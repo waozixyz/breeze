@@ -1,8 +1,8 @@
 // Convert the same solved pose for the app and the figure developer tools.
 #import "figure_math"
 #import "figure_joints"
-#import, file "tai_chi/tai_chi_solve.zi";
-#import, file "tai_chi/tai_chi_math.zi";
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_math"
 
 PracticeFigureJoints :: (solved: *TaiChiSolved, rig: *TaiChiRig) -> FigureJoints {
     joints: FigureJoints

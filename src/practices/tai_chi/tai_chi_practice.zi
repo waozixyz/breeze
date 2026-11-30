@@ -1,3 +1,4 @@
+#import "practice_host_origin"
 #import "tai_chi_practice_ui"
 #import "bundle_host"
 #import "hosted_values"
@@ -5,8 +6,8 @@
 #import "std/text_buffer"
 #import "widget_host"
 #import, file "../../apps/app_codec.zi";
-#import, file "../../apps/practice_ui_types.zi";
-#import, file "../../apps/practice_types.zi";
+#import "practices/practice_ui_types"
+#import "practices/practice_types"
 #import, file "../../apps/module_host.zi";
 #import, file "../../apps/hosted_assets.zi";
 #import, file "../practice_figure_host.zi";
@@ -29,15 +30,15 @@ Text :: #import "kryon/text";
 #import "control_props"
 #import "text_align"
 #import "kryon/tree"
-#import, file "tai_chi_course.zi";
-#import, file "../../../apps/practice/src/native/course_access.zi";
-#import, file "tai_chi_rules.zi";
+#import "practices/tai_chi_course"
+#import "practices/course_access"
+#import "practices/tai_chi_rules"
 #import, file "tai_chi_entry.zi";
 #import, file "tai_chi_draw.zi";
 #import, file "../../app/app_modal_state.zi";
 #import, file "../../app/lumi_guide.zi";
 #import, file "../meditation/meditation_music.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../practice_downloads.zi";
 #import, file "../practice_voice_settings.zi";
 
@@ -115,7 +116,7 @@ course_row_codec: WidgetPracticeCourseRowCodec;
 TaiChiCourseCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     app := cast(*InnerBreeze)context
-    if TextFromCString(module) != "course_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "course_view") {
         if PracticeFigureCall(module, function, arguments, count, result) != 0 {
             return 1
         }

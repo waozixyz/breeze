@@ -1,3 +1,4 @@
+#import "practice_host_origin"
 // Practices draws its Customize pages: the bundled package lays out
 // Meditation's settings, a breathing pattern's, Wim Hof's with its preview
 // and start speed editor, the music and the narration from the frame the host
@@ -14,10 +15,10 @@
 #import "widget_host"
 #import "drawing_props"
 #import, file "../src/apps/module_host.zi";
-#import, file "../src/apps/practice_types.zi";
-#import, file "../src/apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../src/apps/app_codec.zi";
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 
 using ExerciseType;
 using HostValueKind;
@@ -39,12 +40,12 @@ SettingsTestAssets :: (path: string) -> bool {
 
 SettingsTestCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) == "figure_view" && TextFromCString(function) == "DrawPracticeFigureHost" &&
+    if PracticeHostOrigin(TextFromCString(module), "figure_view") && TextFromCString(function) == "DrawPracticeFigureHost" &&
     count == 1 && WidgetValidPracticeFigureRequest(arguments[0]) {
         settings_test_figures += 1
         return 1
     }
-    if TextFromCString(module) != "settings_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "settings_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "account_activity_view_ui"
 #import "profile_screen_ui"
 #import "app_launcher_ui"
@@ -21,7 +22,7 @@
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
 #import, file "route_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "app_nav_state.zi";
 #import, file "session_screen.zi";
 #import, file "../widgets/bottom_nav.zi";

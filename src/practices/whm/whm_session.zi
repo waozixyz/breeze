@@ -1,3 +1,6 @@
+#import "practice_host_origin"
+#import "practices/practice_routes"
+#import "practices/types"
 #import "vec"
 #import "practice_window_ui"
 #import "whm_session_ui"
@@ -15,16 +18,16 @@ Text :: #import "kryon/text";
 Toolbar :: #import "kryon/toolbar";
 #import "shared_state"
 #import "module_host"
-#import "practice_ui_types"
+#import "practices/practice_ui_types"
 #import "app_codec"
 #import "hosted_assets"
 #import "byte_text_linux"
 #import "bundle_host"
 #import "hosted_values"
 #import "widget_host"
-#import "practice_types"
-#import "hold_reminder"
-#import "whm_controls"
+#import "practices/practice_types"
+#import "practices/hold_reminder"
+#import "practices/whm_controls"
 c :: #system_library "c";
 PI :: 3.14159265358979f;
 WHM_LOG_INFO :: 3;
@@ -57,7 +60,7 @@ MOUSE_BUTTON_LEFT :: 0;
 #import "app_types"
 #import "session_screen"
 #import "types"
-#import "breath_timing"
+#import "practices/breath_timing"
 #import "kryon/tree"
 #import "app_notifications"
 #import "app_settings"
@@ -79,7 +82,7 @@ MOUSE_BUTTON_LEFT :: 0;
 #import "control_props"
 #import "text_align"
 #import "css/Css"
-#import "exercise_types"
+#import "practices/exercise_types"
 #import "metrics"
 #import "color"
 #import "current_app"
@@ -911,7 +914,7 @@ whm_content_action: s32 = 0;
 
 PracticeWhmCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "whm_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "whm_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

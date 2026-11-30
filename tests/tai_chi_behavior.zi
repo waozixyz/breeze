@@ -6,13 +6,13 @@
 // ends and number of points.
 #import "file"
 #import "json_scan"
-#import, file "../apps/practice/src/native/course_access.zi";
-#import, file "../src/practices/tai_chi/tai_chi_math.zi";
-#import, file "../src/practices/tai_chi/tai_chi_course.zi";
-#import, file "../src/practices/tai_chi/tai_chi_timeline.zi";
-#import, file "../src/practices/tai_chi/tai_chi_solve.zi";
-#import, file "../src/practices/tai_chi/tai_chi_view.zi";
-#import, file "../src/practices/tai_chi/tai_chi_flat.zi";
+#import "practices/course_access"
+#import "practices/tai_chi_math"
+#import "practices/tai_chi_course"
+#import "practices/tai_chi_timeline"
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_view"
+#import "practices/tai_chi_flat"
 
 test_timeline: TaiChiTimeline;
 test_worst: float64;

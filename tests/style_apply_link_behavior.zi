@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import, file "../src/app/app_style.zi";
 #import, file "../src/app/app_types.zi";
 #import, file "../src/app/metrics.zi";

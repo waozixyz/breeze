@@ -1,10 +1,11 @@
+#import "practices/practice_routes"
 c :: #system_library "c";
 #import, file "../core/types.zi";
 #import, file "../app/app_types.zi";
 #import, file "../app/app_route_state.zi";
 #import, file "../app/app_route_url.zi";
 #import, file "../app/session_screen.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import "geometry"
 #import, file "../app/app.zi";
 #import, file "../app/activity_start.zi";
@@ -26,7 +27,7 @@ c :: #system_library "c";
 #import, file "tai_chi/tai_chi_session.zi";
 #import, file "patterns/patterns_practice.zi";
 #import, file "patterns/patterns_entry.zi";
-#import, file "patterns/patterns_types.zi";
+#import "practices/patterns_types"
 #import, file "patterns/patterns_manual.zi";
 #import, file "whm/whm_practice.zi";
 #import, file "practice_downloads.zi";

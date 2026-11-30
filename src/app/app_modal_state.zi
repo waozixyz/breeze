@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 c :: #system_library "c";
 #import "habit_types";
 #import, file "../core/types.zi";

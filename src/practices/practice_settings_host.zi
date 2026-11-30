@@ -1,11 +1,12 @@
+#import "practice_host_origin"
 #import, file "tai_chi/tai_chi_entry.zi";
 #import, file "practice_figure_host.zi";
-#import, file "sun_salutation/sun_salutation_rules.zi";
-#import, file "tai_chi/tai_chi_rules.zi";
-#import, file "tai_chi/tai_chi_course.zi";
+#import "practices/sun_salutation_rules"
+#import "practices/tai_chi_rules"
+#import "practices/tai_chi_course"
 #import, file "tai_chi/tai_chi_draw.zi";
 // The Customize pages of Meditation, Breathing Patterns and Astral
-// Projection, which Practices draws (apps/practice/src/native/settings_view.zi). The host gives the settings, the
+// Projection, which Practices draws (practices/app/src/native/settings_view.zi). The host gives the settings, the
 // music tracks with the chosen track's download, and the languages narration
 // is recorded in, and saves each change the page asks for.
 c3 :: #system_library "c";
@@ -26,7 +27,7 @@ save_settings :: (app: *InnerBreeze) #foreign c3 "save_settings";
 #import, file "../app/app_settings.zi";
 #import, file "../app/audio_selection.zi";
 #import, file "../app/color.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/locale.zi";
 #import, file "../app/metrics.zi";
 #import, file "../app/music_library.zi";
@@ -35,11 +36,11 @@ save_settings :: (app: *InnerBreeze) #foreign c3 "save_settings";
 #import, file "../screens/practice_screen_calls.zi";
 #import, file "../screens/practice_subscreen_layout.zi";
 #import, file "meditation/meditation_music.zi";
-#import, file "patterns/patterns_rules.zi";
+#import "practices/patterns_rules"
 #import, file "practice_downloads.zi";
 #import, file "practice_voice_settings.zi";
-#import, file "../apps/practice_types.zi";
-#import, file "../apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../apps/app_codec.zi";
 #import, file "../apps/hosted_assets.zi";
 #import, file "../apps/module_host.zi";
@@ -69,7 +70,7 @@ practice_settings_ranks: [PRACTICE_SETTINGS_LANGUAGE_MAX]s32;
 PracticeSettingsCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     app := cast(*InnerBreeze)context
-    if TextFromCString(module) != "settings_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "settings_view") {
         if PracticeFigureCall(module, function, arguments, count, result) != 0 {
             return 1
         }

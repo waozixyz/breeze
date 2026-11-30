@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "break_overlay_ui"
 c :: #system_library "c";
 #import, file "../platform/host_input.zi";
@@ -27,7 +28,7 @@ Text :: #import "kryon/text";
 #import "tree_input"
 #import, file "../breaks/break_types.zi";
 #import, file "../practices/practice_registry.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/locale.zi";
 #import, file "../app/text_buffers.zi";
 

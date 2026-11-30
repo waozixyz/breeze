@@ -1,6 +1,6 @@
-#import, file "sun_salutation_rules.zi";
-#import, file "sun_salutation_frames.zi";
-#import, file "sun_salutation_inventory.zi";
+#import "practices/sun_salutation_rules"
+#import "practices/sun_salutation_frames"
+#import "practices/sun_salutation_inventory"
 #import, file "../../app/text_buffers.zi";
 #import, file "../../app/current_app.zi";
 #import "geometry"

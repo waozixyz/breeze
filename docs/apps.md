@@ -53,23 +53,23 @@ screens in its package: the habit list and each habit's week and calendar
 statistics (`statistics/screen.tsx`), the count dialog (`day/count_dialog.tsx`)
 and the editor's save, discard and delete confirmations (`editor/dialogs.tsx`).
 Practices draws its home in its package
-(`apps/practice/src/ui/practice_home_view_ui.tsx`): the host gives the chosen
+(`build/packages/practices/app/src/ui/practice_home_view_ui.tsx`): the host gives the chosen
 practice's banner, title, tabs and what its card offers (Start, or Install,
 Unlock or Cancel with the download's status and price, from
 `src/practices/practice_offer.zi`), and does what the page asks: start,
 open the manual or settings, press the offer, or choose another practice by
 swipe, arrow key, arrow button or tab. The manuals of Wim Hof, Meditation,
 Patterns, Astral Projection and Sun Salutation are the package's too
-(`apps/practice/src/ui/manual_view_ui.tsx`): the host gives the page, the guide's
+(`build/packages/practices/app/src/ui/manual_view_ui.tsx`): the host gives the page, the guide's
 colours and the settings the pages show, runs the Wim Hof breathing preview
 and saves a speed changed on its page (`src/practices/practice_manual_host.zi`),
 and each practice closes its manual or starts from what the page asks.
 The Customize pages of Meditation, Breathing Patterns, Wim Hof, Astral
-Projection, Sun Salutation and Tai Chi come from the package as well (`apps/practice/src/ui/settings_view_ui.tsx`): the host gives the settings, the
+Projection, Sun Salutation and Tai Chi come from the package as well (`build/packages/practices/app/src/ui/settings_view_ui.tsx`): the host gives the settings, the
 music tracks with the chosen track's download, and the languages narration
 is recorded in, and saves the one change the page asks for
 (`src/practices/practice_settings_host.zi`). A finished practice's results
-are drawn there too (`apps/practice/src/ui/results_view_ui.tsx`): the host gives the
+are drawn there too (`build/packages/practices/app/src/ui/results_view_ui.tsx`): the host gives the
 session's numbers and reads out each Wim Hof round, and keeps the mood
 picked, discards the session or closes the results as asked. The running
 Meditation, Patterns and Wim Hof layouts are in `meditation_view_ui.tsx`,
@@ -492,6 +492,33 @@ places verified content before the harness advertises its hashes. New content
 requires a new Practices release; the wrapper is unchanged for data that fits
 the existing practice renderer and schema.
 
+Content preparation is separate from every build. Run voice scripts explicitly,
+then create a prepared snapshot in the writable Practices repository:
+
+```sh
+python3 scripts/prepare-practice-content.py --output /path/to/practices/prepared
+```
+
+The output directory must be new; replace a previous snapshot deliberately when
+preparing new content. Commit its manifest, exact resource packs and preview
+assets to Practices and run **Sign prepared practice content** at that exact
+revision. CI signs with the established publisher secret, exports only the
+signed descriptors as `practice-content-signatures`. Download the descriptor
+artifact on Omega and publish the full selection over the existing operator
+SSH connection. This avoids the older receiver's incompatible resource reader:
+
+```sh
+python3 scripts/upload-practice-packs.py --prepared PATH \
+  --signed-metadata SIGNATURE_DIRECTORY --pack sunsalutation --pack guide.en
+```
+
+Repeat `--pack` for each selected catalog filename without `.zx`. The uploader
+checks signatures, sizes and hashes before uploading, installs paid-content
+markers first, preserves immutable files, and verifies public bytes and paid
+403 responses. Then update the Practices package pin. No app release is needed.
+Builds only verify hashes/sizes and copy prepared files; compiler updates do not
+change content hashes.
+
 Tai Chi narration uses the existing speech/transcription pipeline:
 
 ```sh
@@ -607,7 +634,11 @@ Inner Breeze X.Y.Z." entry, and the root package's entry lists the versions it
 brings. To write a package's own notes, add a numeric entry to its
 `apps/<source>/CHANGELOG.md` before running `./update_version.sh`, or run
 `./update_version.sh --app NAME` for a release of that package alone.
-Use `practices` as the module name; its source directory is `apps/practice/`.
+Use `practices` as the module name; its app source is in the pinned Practices
+repository at `app/src/`, consumed through `build/packages/practices`.
+Its package exports the app, timing engines, movement rules and geometry,
+and the host contract records. Breeze retains session orchestration and
+platform adapters while those are separated from its application state.
 Changes to either nested recommended payload also require advancing the root
 package version. Advance the wrapper for compiled host or remaining compiled UI changes: add
 a numeric main changelog entry and run `./update_version.sh`.

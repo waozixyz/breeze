@@ -1,8 +1,11 @@
+#import "practice_host_origin"
+#import "practices/practice_routes"
+#import "practices/types"
 #import, file "practice_figure_host.zi";
 #import, file "sun_salutation/sun_salutation_draw.zi";
-#import, file "sun_salutation/sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 // The manuals of Wim Hof, Meditation, Patterns and Astral Projection, which
-// Practices draws (apps/practice/src/native/manual_view.zi). The host gives the page,
+// Practices draws (practices/app/src/native/manual_view.zi). The host gives the page,
 // the theme's guide colours and the settings the pages show, keeps the Wim
 // Hof breathing preview running, and saves a speed changed on the page; each
 // practice's manual closes or starts its practice from what the page asked.
@@ -23,16 +26,16 @@ app_block_current_click :: (app: *InnerBreeze) #foreign c3;
 #import, file "../app/app_types.zi";
 #import, file "../app/app_settings.zi";
 #import, file "../app/app_nav_state.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/locale.zi";
 #import, file "../app/metrics.zi";
 #import, file "../app/modal_rules.zi";
 #import, file "../app/route_types.zi";
 #import, file "../app/widgets.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "../core/types.zi";
-#import, file "../apps/practice_types.zi";
-#import, file "../apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../apps/app_codec.zi";
 #import, file "../apps/hosted_assets.zi";
 #import, file "../apps/module_host.zi";
@@ -47,7 +50,7 @@ practice_manual_frame_codec: WidgetPracticeManualFrameCodec;
 
 PracticeManualCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "manual_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "manual_view") {
         if PracticeFigureCall(module, function, arguments, count, result) != 0 {
             return 1
         }

@@ -94,15 +94,15 @@ import {
     WorkoutPlanSetVariant,
     WorkoutPlanTimesOf,
     WorkoutPlanUngroup
-} from "workout_plan";
-import { WORKOUT_MOVE_COUNT } from "workout_rules";
+} from "practices/workout_plan";
+import { WORKOUT_MOVE_COUNT } from "practices/workout_rules";
 import {
     WORKOUT_CUSTOM_MAX_SECONDS,
     WORKOUT_CUSTOM_MIN_SECONDS,
     WORKOUT_CUSTOM_REST_MAX,
     WORKOUT_CUSTOM_ROUTINE_LIMIT,
     WorkoutBlockSupports
-} from "workout_sequence";
+} from "practices/workout_sequence";
 
 function WorkoutBuilderField(
     app: NativeRef<InnerBreeze>,

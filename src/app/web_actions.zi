@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 c :: #system_library "c";
 #import, file "current_app.zi";
 #import, file "locale.zi";
@@ -62,7 +63,7 @@ web_open_page :: (app: *InnerBreeze) {
 #import, file "../practices/session_results.zi";
 #import, file "../screens/practice_screen.zi";
 #import, file "text_buffers.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import "byte_text_linux"
 #import "drawing_props"
 #import "geometry"

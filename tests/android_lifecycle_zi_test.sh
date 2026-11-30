@@ -11,7 +11,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     "$root/src/platform/android/android_lifecycle.zi"
 "$bin/ziran" build --target=c --project --offline ${PACKAGE_FLAGS:-} --no-main --root "$root/src" \
     -o "$work/gen" "$root/src/platform/android/android_lifecycle.zi" \
-    "$root/src/app/current_app.zi" "$root/src/app/exercise_types.zi" \
+    "$root/src/app/current_app.zi" "$root/build/packages/practices/app/src/native/exercise_types.zi" \
     "$root/src/app/practice_lifecycle.zi"
 "$bin/ziran" build --target=c --project --offline ${PACKAGE_FLAGS:-} --no-main --root "$root/tests" \
     -o "$work/test-host" "$root/tests/android_lifecycle_test_host.zi"
@@ -20,7 +20,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     -I"$root/build/packages/ziran/include" -I"$work/gen" \
     "$root/tests/android_lifecycle_link_test.c" \
     "$work/gen/android_lifecycle.c" \
-    "$work/gen/current_app.c" "$work/gen/exercise_types.c" \
+    "$work/gen/current_app.c" "$work/gen/practices__exercise_types.c" \
     "$work/gen/practice_lifecycle.c" \
     "$work/test-host"/*.c \
     -o "$work/test"

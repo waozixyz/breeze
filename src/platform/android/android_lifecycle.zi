@@ -1,7 +1,7 @@
 #import, file "../../app/app_types.zi";
 #import, file "../../core/types.zi";
 #import, file "../../app/current_app.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/audio_selection.zi";
 #import, file "../../app/text_buffers.zi";
 #import, file "../../app/music_library.zi";

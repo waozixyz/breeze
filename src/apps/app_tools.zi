@@ -30,7 +30,7 @@
 #import, file "../app/text_buffers.zi";
 #import, file "../core/device_info.zi";
 #import, file "../core/version.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../practices/practice_registry.zi";
 #import, file "../app/account_activity.zi";
 #import "habit_actions";

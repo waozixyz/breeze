@@ -49,6 +49,10 @@ for feature in lists habits practices diary lumi leaderboard; do
         source_file=apps/habits/src/main.zi
         entry=main:main
     fi
+    if [ "$feature" = practices ]; then
+        source_file=apps/practice/src/main.zi
+        entry=main:main
+    fi
     locale_args=
     if [ "$feature" = diary ]; then locale_args="--asset-dir locales=build/package-assets/diary/locales"; fi
     if [ "$feature" = habits ]; then locale_args="--asset-dir assets/habits/rewards=apps/habits/assets/habits/rewards"; fi

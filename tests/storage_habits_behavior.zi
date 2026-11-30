@@ -2,7 +2,7 @@
 #import "byte_text_linux"
 #import "text_buffer"
 #import "drawing_props"
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "storage_test_support.zi";
 #import, file "../src/app/text_buffers.zi";
 #import, file "../src/storage/data.zi";

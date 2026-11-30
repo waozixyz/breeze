@@ -2,8 +2,8 @@
 // that actually moves. tests/practice_narration_keys_test.py checks that each
 // of these lines is recorded in every language and fits the breath.
 #import, file "../src/practices/sun_salutation/sun_salutation_labels.zi";
-#import, file "../src/practices/sun_salutation/sun_salutation_pose.zi";
-#import, file "../src/practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/sun_salutation_pose"
+#import "practices/sun_salutation_rules"
 
 // The labels' locale lookup links against the embedded assets; this test
 // reads no locale text.

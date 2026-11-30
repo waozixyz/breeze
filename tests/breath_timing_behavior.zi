@@ -1,7 +1,9 @@
+#import "practices/practice_routes"
+#import "practices/types"
 #import, file "../src/core/types.zi";
-#import, file "../src/core/breath_timing.zi";
-#import "hold_reminder"
-#import "whm_controls"
+#import "practices/breath_timing"
+#import "practices/hold_reminder"
+#import "practices/whm_controls"
 
 using BreathAnimation;
 

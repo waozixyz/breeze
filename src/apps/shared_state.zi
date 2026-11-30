@@ -4,7 +4,7 @@
 ModuleHost :: #import, file "module_host.zi";
 #import, file "lists_types.zi";
 #import "habits_types";
-#import, file "practice_types.zi";
+#import "practices/practice_types"
 #import, file "../app/app_types.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "../storage/storage_elist.zi";

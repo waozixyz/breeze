@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from practice_media import media_path, packaged_path
+from practice_media import MEDIA, media_path, packaged_path
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--embedded-c", type=Path)
     args = parser.parse_args()
     manifest = json.loads((ROOT / "docs/sun-salutation-characters.json").read_text())
-    table = (ROOT / "src/practices/sun_salutation/sun_salutation_frames.zi").read_text()
+    table = (MEDIA / "app/src/native/sun_salutation/sun_salutation_frames.zi").read_text()
     characters = manifest["characters"]
     # The woman and the man, for the first round and for the next one, in
     # which the other leg steps back first.

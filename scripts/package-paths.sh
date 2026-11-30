@@ -30,6 +30,10 @@ def module_roots(manifest):
 for directory in module_roots(root / "ziran.toml"):
     print("--module-path")
     print(root / directory)
+practices = Path(sys.argv[2]) / "practices"
+for directory in module_roots(practices / "ziran.toml"):
+    print("--module-path")
+    print("practices=" + str(practices / directory))
 kryon = Path(sys.argv[2]) / "kryon"
 for directory in module_roots(kryon / "ziran.toml"):
     print("--module-path")

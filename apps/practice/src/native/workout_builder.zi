@@ -1,19 +1,19 @@
 // State, persistence and native effects for the Custom workout editor.
 #import "workout_builder_ui"
-#import, file "workout_plan.zi";
-#import, file "workout_sequence.zi";
-#import, file "workout_rules.zi";
-#import, file "workout_moves.zi";
-#import, file "workout_transitions.zi";
-#import, file "../../../../src/app/app_types.zi";
-#import, file "../../../../src/app/locale.zi";
-#import, file "../../../../src/app/metrics.zi";
-#import, file "../../../../src/app/text_buffers.zi";
-#import, file "../../../../src/practices/practice_figure_draw.zi";
-#import, file "../../../../src/practices/practice_movement_host.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_solve.zi";
-#import, file "../../../../src/storage/state.zi";
-#import, file "../../../../src/storage/storage_settings.zi";
+#import "practices/workout_plan"
+#import "practices/workout_sequence"
+#import "practices/workout_rules"
+#import "practices/workout_moves"
+#import "practices/workout_transitions"
+#import "app_types"
+#import "locale"
+#import "metrics"
+#import "text_buffers"
+#import "practice_figure_draw"
+#import "practice_movement_host"
+#import "practices/tai_chi_solve"
+#import "state"
+#import "storage_settings"
 #import "byte_text_linux"
 #import "std/format"
 #import "std/text_tools"

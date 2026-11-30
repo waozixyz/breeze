@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "session_window_view_ui"
 #import "practice_window_host_ui"
 // Presentation of the existing practice in an application-owned OS window.

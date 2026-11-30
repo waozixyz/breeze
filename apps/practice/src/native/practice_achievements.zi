@@ -1,12 +1,12 @@
 // Session qualification belongs to Practices. A source row records completed
 // rounds/repetitions, not interchangeable wall-clock seconds.
-#import, file "../../../../src/storage/achievements.zi";
-#import, file "../../../../src/storage/achievement_sources.zi";
-#import, file "../../../../src/storage/sqlite.zi";
-#import, file "../../../../src/storage/db.zi";
-#import, file "../../../../src/storage/state.zi";
-#import, file "../../../../src/storage/storage_core.zi";
-#import, file "../../../../src/app/text_buffers.zi";
+#import "achievements"
+#import "achievement_sources"
+#import "sqlite"
+#import "db"
+#import "state"
+#import "storage_core"
+#import "text_buffers"
 #import "std/text_buffer"
 
 AchievementPracticeObserver :: #type (id: string, activity: s32, day: s32) -> ();

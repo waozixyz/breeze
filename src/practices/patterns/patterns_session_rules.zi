@@ -1,7 +1,7 @@
-#import, file "patterns_clock.zi";
-#import, file "patterns_types.zi";
+#import "practices/patterns_clock"
+#import "practices/patterns_types"
 #import, file "../../app/app_types.zi";
-#import, file "patterns_rules.zi";
+#import "practices/patterns_rules"
 #import, file "../../app/text_buffers.zi";
 #import "byte_text_linux"
 

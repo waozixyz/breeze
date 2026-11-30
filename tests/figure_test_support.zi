@@ -1,10 +1,10 @@
 // Geometry invariants shared by practice tests; no choreography lives here.
-#import, file "../apps/practice/src/native/workout_moves.zi";
-#import, file "../apps/practice/src/native/workout_rules.zi";
-#import, file "../src/practices/tai_chi/tai_chi_math.zi";
-#import, file "../src/practices/tai_chi/tai_chi_solve.zi";
-#import, file "../src/practices/tai_chi/tai_chi_view.zi";
-#import, file "../src/practices/tai_chi/tai_chi_flat.zi";
+#import "practices/workout_moves"
+#import "practices/workout_rules"
+#import "practices/tai_chi_math"
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_view"
+#import "practices/tai_chi_flat"
 #import "math"
 
 test_frame: TaiChiFlatFrame;

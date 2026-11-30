@@ -8,7 +8,7 @@ source=$root/tests/modal_rules_behavior.zi
 include=${ZIRAN_INCLUDE:-"$root/build/packages/ziran/include"}
 
 mkdir -p "$work/ir"
-"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     -o "$work/ir" "$source"
 
 for input in source saved; do
@@ -25,7 +25,7 @@ for input in source saved; do
     rm -rf "$output/c"
     mkdir -p "$output/c"
     "$bin/zi2zx" --root "$module_root" \
-        --module-path "$module_path" \
+        --module-path "$module_path" $(sh "$root/scripts/package-paths.sh") \
         --entry modal_rules_behavior:Answer \
         -o "$output/modal_rules.zx" "$file"
     actual=$("$bin/zi2zx" run "$output/modal_rules.zx")
@@ -34,8 +34,8 @@ for input in source saved; do
         exit 1
     fi
 
-    "$bin/zi2c" --no-main --root "$module_root" \
-        --module-path "$module_path" -o "$output/c" "$file"
+    "$bin/zi2c" --prune-stale --no-main --root "$module_root" \
+        --module-path "$module_path" $(sh "$root/scripts/package-paths.sh") -o "$output/c" "$file"
     cat > "$output/c/main.c" <<'C'
 #include "modal_rules_behavior.h"
 int main(void) { return Answer() == 42 ? 0 : 1; }
@@ -50,7 +50,7 @@ C
     rm -rf "$output/go"
     mkdir -p "$output/go"
     "$bin/zi2go" --no-main --root "$module_root" \
-        --module-path "$module_path" -o "$output/go" "$file"
+        --module-path "$module_path" $(sh "$root/scripts/package-paths.sh") -o "$output/go" "$file"
     cat > "$output/go/modal_rules_behavior_test.go" <<'GO'
 package ziran
 import "testing"

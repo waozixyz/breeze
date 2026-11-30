@@ -2,7 +2,7 @@
 #import, file "../src/app/app_types.zi";
 #import, file "../src/app/assets.zi";
 #import, file "../src/platform/media_types.zi";
-#import, file "../src/core/breath_timing.zi";
+#import "practices/breath_timing"
 c :: #system_library "c";
 AudioErrorCount :: () -> s32 #foreign c;
 PlayedCount :: () -> s32 #foreign c;

@@ -456,10 +456,9 @@ IMAGE_FILES += $(KRYON_DIR)/icons/ui.webp $(KRYON_DIR)/icons/pfp.webp
 APP_BUNDLES := $(addprefix $(BUILD_DIR)/apps/,lists.zx habits.zx practices.zx diary.zx lumi.zx leaderboard.zx)
 INBE_BUNDLE := $(BUILD_DIR)/inbe.zx
 INBE_FULL_BUNDLE := $(BUILD_DIR)/inbe-full.zx
-APP_SOURCES := $(shell find apps src/apps -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort) src/core/types.zi src/core/breath_timing.zi $(wildcard src/practices/patterns/*rules.zi) src/practices/patterns/patterns_clock.zi src/practices/patterns/patterns_types.zi src/practices/sun_salutation/sun_salutation_rules.zi src/practices/meditation/meditation_timing.zi
+APP_SOURCES := $(shell find apps src/apps -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) | LC_ALL=C sort) src/core/types.zi $(shell find -L $(PRACTICE_MEDIA)/app/src -type f \( -name '*.zi' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)
 APP_RESOURCES := $(shell rg --files assets/habits assets/lists assets/diary assets/lumi assets/mcp assets/navigation assets/apps/icons 2>/dev/null)
-APP_RESOURCES += $(shell find -L $(PRACTICE_MEDIA) -type f -not -path '*/.git/*' 2>/dev/null) $(shell rg --files design/tai-chi/text 2>/dev/null) apps/practice/content.json $(wildcard design/tai-chi/narration*.json design/workout/narration*.json design/narration/*.json) $(wildcard design/sun-salutation/narration/*.json) $(wildcard design/sun-salutation/narration/text/*.txt design/sun-salutation/narration/text-female/*.txt) $(wildcard design/lumi-guide/*.json) $(wildcard design/astral-projection/*.json) scripts/practice_content.py scripts/practice_media.py scripts/tai_chi_preview.py apps/practice/src/native/course_access.zi scripts/generate-lumi-guide-narration.py
-APP_RESOURCES += $(wildcard design/lumi-guide/text-female/*.txt)
+APP_RESOURCES += $(shell find -L $(PRACTICE_MEDIA)/prepared -type f 2>/dev/null) scripts/prepared_practice_content.py scripts/practice_media.py
 APP_RESOURCES += $(wildcard apps/habits/assets/habits/rewards/*)
 APP_RESOURCES += $(wildcard apps/*/achievements.json) $(wildcard apps/*/achievement-locales/*.json)
 APP_RESOURCES += $(wildcard assets/*/sidebar.shape)
@@ -470,7 +469,8 @@ KRY_GEN_DIR := $(BUILD_DIR)/kryon/generated
 # Dependencies are imported as PACKAGE/Module through their linked packages.
 ZI_PACKAGE_PATHS := $(shell sh scripts/package-paths.sh)
 # Web-only TSX is reached through its conditional native dispatcher.
-ZI_SRCS := $(filter-out src/screens/telegram_stars_view_ui.tsx,$(shell find src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)) apps/practice/src/native/hold_reminder.zi apps/practice/src/native/whm_controls.zi $(wildcard apps/practice/src/native/astral_projection*.zi apps/practice/src/ui/astral_projection*.ts apps/practice/src/ui/astral_projection*.tsx) $(wildcard apps/practice/src/native/workout*.zi apps/practice/src/ui/workout*.ts apps/practice/src/ui/workout*.tsx) $(wildcard apps/practice/src/native/sun_salutation*.zi apps/practice/src/ui/sun_salutation*.ts apps/practice/src/ui/sun_salutation*.tsx)
+PRACTICE_APP_SOURCES := $(shell find -L $(PRACTICE_MEDIA)/app/src -type f \( -name '*.zi' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)
+ZI_SRCS := $(filter-out src/screens/telegram_stars_view_ui.tsx,$(shell find src -type f \( -name '*.zi' -o -name '*.ts' -o -name '*.tsx' \) 2>/dev/null | LC_ALL=C sort)) $(wildcard apps/practice/src/native/astral_projection*.zi apps/practice/src/ui/astral_projection*.ts apps/practice/src/ui/astral_projection*.tsx) $(wildcard apps/practice/src/native/workout*.zi apps/practice/src/ui/workout*.ts apps/practice/src/ui/workout*.tsx) $(wildcard apps/practice/src/native/sun_salutation*.zi apps/practice/src/ui/sun_salutation*.ts apps/practice/src/ui/sun_salutation*.tsx)
 GAME2D_DIR := build/packages/game2d
 GAME2D_MODULES := $(wildcard $(GAME2D_DIR)/src/*/*.zi)
 MESH_CLIENT_DIR ?= build/packages/mesh-client
@@ -669,7 +669,7 @@ $(ZIRAN_BIN): $(ZI2C_BIN)
 zi-check: $(ZI_CHECK_STAMP) | build-laws
 
 $(ZI_CHECK_STAMP): $(PACKAGES_MK) ziran.lock $(wildcard ziran.local.toml build/packages/*/ziran.toml) Makefile scripts/check-zi-sources.py scripts/package-paths.sh $(KRYON_DIR)/ziran.toml $(ZIRAN_BIN) \
-	$(ZI_SRCS) $(PRACTICE_FIGURE_MODULES) $(MESH_CLIENT_MODULES) $(wildcard build/packages/entity/src/*.zi) $(ZIRAN_STD_MODULES) \
+	$(ZI_SRCS) $(PRACTICE_APP_SOURCES) $(PRACTICE_FIGURE_MODULES) $(MESH_CLIENT_MODULES) $(wildcard build/packages/entity/src/*.zi) $(ZIRAN_STD_MODULES) \
 	$(KRYON_UI_ZI) $(KRYON_CSS_ZI) $(GAME2D_MODULES) | build-laws
 	@ZI_CHECK_DEFINES="$(ZI_NATIVE_DEFINES)" python3 scripts/check-zi-sources.py $(ZIRAN_BIN)
 	@mkdir -p $(dir $@)
@@ -725,7 +725,7 @@ $(PRACTICE_MEDIA_STAMP): FORCE
 	@printf '%s\n' '$(abspath $(PRACTICE_MEDIA))' > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
-$(KRY_GEN_STAMP): $(wildcard ziran.local.toml build/packages/*/ziran.toml) Makefile ziran.lock scripts/package-paths.sh $(KRYON_DIR)/ziran.toml $(ZI2C_BIN) $(ZI_SRCS) $(PRACTICE_FIGURE_MODULES) $(KRYON_ZI_MODULES) $(GAME2D_MODULES) $(MESH_CLIENT_MODULES) $(wildcard build/packages/entity/src/*.zi) $(ZIRAN_STD_MODULES) $(SYNC_RETRY_SOURCE) $(KRY_GEN_DEFINES) | build-laws zi-check
+$(KRY_GEN_STAMP): $(wildcard ziran.local.toml build/packages/*/ziran.toml) Makefile ziran.lock scripts/package-paths.sh $(KRYON_DIR)/ziran.toml $(ZI2C_BIN) $(ZI_SRCS) $(PRACTICE_APP_SOURCES) $(PRACTICE_FIGURE_MODULES) $(KRYON_ZI_MODULES) $(GAME2D_MODULES) $(MESH_CLIENT_MODULES) $(wildcard build/packages/entity/src/*.zi) $(ZIRAN_STD_MODULES) $(SYNC_RETRY_SOURCE) $(KRY_GEN_DEFINES) | build-laws zi-check
 	# --prune-stale removes generated files this run no longer writes, so an
 	# obsolete header/code pair never survives. Unchanged files keep their
 	# timestamps, so only C that actually changed recompiles.

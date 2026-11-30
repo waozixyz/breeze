@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import, file "../platform/host_clock.zi";
 #import "entity/dew_model"
 #import "entity/dew_play"
@@ -26,11 +27,11 @@
 #import, file "theme_catalog.zi";
 #import, file "../practices/meditation/meditation_practice.zi";
 #import, file "../practices/sun_salutation/sun_salutation_entry.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 #import, file "../../apps/practice/src/native/astral_projection.zi";
 #import, file "assets.zi";
-#import, file "../practices/tai_chi/tai_chi_course.zi";
-#import, file "../practices/tai_chi/tai_chi_rules.zi";
+#import "practices/tai_chi_course"
+#import "practices/tai_chi_rules"
 #import, file "../practices/tai_chi/tai_chi_entry.zi";
 #import, file "../practices/practice_downloads.zi";
 #import, file "../practices/patterns/patterns_entry.zi";
@@ -70,7 +71,7 @@
 #import, file "../storage/storage_habits.zi";
 #import, file "../screens/lumi_screen.zi";
 #import, file "text_buffers.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import "drawing_props"
 
 using AppClosePromptResult;

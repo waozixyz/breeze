@@ -77,7 +77,7 @@ ReferralAndroid :: #import "entity/referral_android";
 #import, file "launcher_entry.zi";
 #import, file "../apps/package_files.zi";
 #import, file "host_actions.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/route_types.zi";
 #import, file "../app/theme_catalog.zi";
 #import, file "../breaks/app_breaks.zi";

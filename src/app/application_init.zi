@@ -9,12 +9,12 @@
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
 #import, file "route_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../platform/environment.zi";
 #import, file "../platform/dew_payment.zi";
 #import "android_device"
 #import, file "fonts.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "navigation_routes.zi";
 #import, file "app_nav_state.zi";
 #import, file "../breaks/break_rules.zi";

@@ -1,16 +1,16 @@
 #import "std/math"
 #import "kryon/session"
 #import "kryon/geometry"
-#import, file "astral_scene.zi";
-#import, file "astral_technique.zi";
-#import, file "workout_moves.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_math.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_flat.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_solve.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_draw.zi";
-#import, file "../../../../src/practices/practice_figure_draw.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_rules.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_view.zi";
+#import "practices/astral_scene"
+#import "practices/astral_technique"
+#import "practices/workout_moves"
+#import "practices/tai_chi_math"
+#import "practices/tai_chi_flat"
+#import "practices/tai_chi_solve"
+#import "tai_chi_draw"
+#import "practice_figure_draw"
+#import "practices/tai_chi_rules"
+#import "practices/tai_chi_view"
 
 ASTRAL_EDGE_PATH :: "assets/practices/astral_projection/flat-edge.png"
 astral_scene_floor: TaiChiFlatFrame;

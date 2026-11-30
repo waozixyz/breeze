@@ -1,53 +1,54 @@
+#import "practices/practice_routes"
 #import "vec"
 #import "workout_ui"
 #import "practice_title_bar_ui"
 #import "application_close_ui"
-#import, file "../../../../src/platform/host_clock.zi";
+#import "host_clock"
 #import, file "recovery.zi";
-#import, file "../../../../src/apps/practice_ui_types.zi";
-#import, file "../../../../src/apps/practice_types.zi";
-#import, file "../../../../src/practices/practice_movement_host.zi";
+#import "practices/practice_ui_types"
+#import "practices/practice_types"
+#import "practice_movement_host"
 // Workout owns its circuits, figure and session; the host
 // supplies the existing audio, storage and platform lifecycle effects.
-#import, file "workout_rules.zi";
-#import, file "workout_sequence.zi";
-#import, file "workout_plan.zi";
-#import, file "workout_moves.zi";
+#import "practices/workout_rules"
+#import "practices/workout_sequence"
+#import "practices/workout_plan"
+#import "practices/workout_moves"
 #import, file "workout_builder.zi";
-#import, file "workout_transitions.zi";
-#import, file "../../../../src/app/app_types.zi";
-#import, file "../../../../src/app/app_modal_state.zi";
-#import, file "../../../../src/app/app_settings.zi";
-#import, file "../../../../src/screens/practice_screen_calls.zi";
-#import, file "../../../../src/screens/practice_subscreen_layout.zi";
-#import, file "../../../../src/app/app_nav_state.zi";
-#import, file "../../../../src/app/app_route_state.zi";
-#import, file "../../../../src/app/activity_start.zi";
-#import, file "../../../../src/app/assets.zi";
-#import, file "../../../../src/app/cards.zi";
-#import, file "../../../../src/app/color.zi";
-#import, file "../../../../src/app/exercise_types.zi";
-#import, file "../../../../src/app/locale.zi";
-#import, file "../../../../src/app/manual_seen_actions.zi";
-#import, file "../../../../src/app/metrics.zi";
-#import, file "../../../../src/app/modal_rules.zi";
-#import, file "../../../../src/app/practice_title_bar.zi";
-#import, file "../../../../src/app/session_screen.zi";
-#import, file "../../../../src/app/text_buffers.zi";
-#import, file "../../../../src/app/app_notifications.zi";
-#import, file "../../../../src/core/types.zi";
-#import, file "../../../../src/practices/meditation/meditation_music.zi";
-#import, file "../../../../src/practices/practice_audio_controls.zi";
-#import, file "../../../../src/practices/practice_downloads.zi";
-#import, file "../../../../src/practices/practice_narration.zi";
-#import, file "../../../../src/practices/session_results.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_math.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_solve.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_flat.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_rules.zi";
-#import, file "../../../../src/practices/tai_chi/tai_chi_draw.zi";
-#import, file "../../../../src/practices/practice_figure_draw.zi";
-#import, file "../../../../src/storage/data.zi";
+#import "practices/workout_transitions"
+#import "app_types"
+#import "app_modal_state"
+#import "app_settings"
+#import "practice_screen_calls"
+#import "practice_subscreen_layout"
+#import "app_nav_state"
+#import "app_route_state"
+#import "activity_start"
+#import "assets"
+#import "cards"
+#import "color"
+#import "practices/exercise_types"
+#import "locale"
+#import "manual_seen_actions"
+#import "metrics"
+#import "modal_rules"
+#import "practice_title_bar"
+#import "session_screen"
+#import "text_buffers"
+#import "app_notifications"
+#import "types"
+#import "meditation_music"
+#import "practice_audio_controls"
+#import "practice_downloads"
+#import "practice_narration"
+#import "session_results"
+#import "practices/tai_chi_math"
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_flat"
+#import "practices/tai_chi_rules"
+#import "tai_chi_draw"
+#import "practice_figure_draw"
+#import "data"
 #import "locale_parser"
 #import "locale_policy"
 #import "byte_text_linux"

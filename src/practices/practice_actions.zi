@@ -6,7 +6,7 @@
 #import, file "../app/app_route_state.zi";
 #import, file "../app/app_route_url.zi";
 #import, file "../app/route_types.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/mini_mode.zi";
 #import, file "../app/app_modal_state.zi";
 #import, file "../app/modal_rules.zi";

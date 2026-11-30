@@ -1,7 +1,7 @@
 // Setting names are persisted data. A key always has room for a trailing NUL
 // so the same value can cross Inbe's native storage boundary.
 #import, file "../breaks/break_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 
 using ExerciseType;
 

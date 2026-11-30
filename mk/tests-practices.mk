@@ -1,6 +1,5 @@
 # Practice tests: breathing, breaks, patterns, meditation, sun salutation, narration.
 
-BREATH_TIMING_GEN_DIR := $(BUILD_DIR)/breath-timing-test/generated
 BREAK_RULES_GEN_DIR := $(BUILD_DIR)/break-rules-test/generated
 
 .PHONY: breath-timing-test
@@ -74,11 +73,6 @@ meditation-timing-test: build-laws $(ZI2C_BIN)
 meditation-audio-archive-zi-test: $(ZI2C_BIN)
 	@env -u DISPLAY -u WAYLAND_DISPLAY \
 		sh tests/meditation_audio_archive_zi_test.sh $(ZIRAN_BUILD_DIR)/bin
-
-$(BREATH_TIMING_GEN_DIR)/core/breath_timing.c: src/core/breath_timing.zi src/core/types.zi $(ZI2C_BIN)
-	@mkdir -p $(BREATH_TIMING_GEN_DIR)
-	$(ZI2C_BIN) --no-main --root src \
-		-o $(BREATH_TIMING_GEN_DIR) src/core/breath_timing.zi
 
 $(BREAK_RULES_GEN_DIR)/breaks/break_rules.c: src/breaks/break_rules.zi src/breaks/break_types.zi $(ZI2C_BIN)
 	@mkdir -p $(BREAK_RULES_GEN_DIR)

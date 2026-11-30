@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "byte_text_linux"
 #import, file "apps_test_fixture.zi";
 #import, file "storage_test_support.zi";

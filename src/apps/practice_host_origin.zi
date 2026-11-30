@@ -1,0 +1,26 @@
+// The package namespace changes source identity without changing its host ABI.
+// Released Practices bundles retain their unqualified module owners.
+PracticeHostOrigin :: (origin: string, owner: string) -> bool {
+    if origin == owner {
+        return true
+    }
+    prefix := "practices__"
+    if origin.count != prefix.count + owner.count {
+        return false
+    }
+    index: s32 = 0
+    while index < cast(s32)prefix.count {
+        if origin[index] != prefix[index] {
+            return false
+        }
+        index += 1
+    }
+    index = 0
+    while index < cast(s32)owner.count {
+        if origin[cast(s32)prefix.count + index] != owner[index] {
+            return false
+        }
+        index += 1
+    }
+    return true
+}

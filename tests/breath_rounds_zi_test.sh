@@ -10,7 +10,7 @@ include=${ZIRAN_INCLUDE:-"$root/build/packages/ziran/include"}
 
 rm -rf "$work"
 mkdir -p "$work/c"
-"$bin/zi2c" --no-main --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2c" --prune-stale --no-main --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     -o "$work/c" "$root/tests/breath_rounds_behavior.zi"
 cat > "$work/c/main.c" <<'C'
 #include <stdio.h>

@@ -1,4 +1,4 @@
-App :: #import "practice"
+App :: #import "practices/practice"
 
 #program_export
 main :: () -> s32 {

@@ -1,13 +1,14 @@
+#import "practices/practice_routes"
 #import "sun_salutation_session_ui"
 #import "practice_title_bar_ui"
 #import, file "../../platform/host_clock.zi";
 #import, file "../../../apps/practice/src/native/recovery.zi";
-#import, file "../../apps/practice_ui_types.zi";
-#import, file "../../apps/practice_types.zi";
+#import "practices/practice_ui_types"
+#import "practices/practice_types"
 #import, file "../practice_movement_host.zi";
 #import, file "../../apps/shared_state.zi";
 #import, file "../../apps/module_host.zi";
-#import, file "../../apps/practice_types.zi";
+#import "practices/practice_types"
 c3 :: #system_library "c";
 app_auto_sync :: (app: *InnerBreeze) -> s32 #foreign c3;
 sync_habits_for_activity :: (app: *InnerBreeze, activity: s32) #foreign c3;
@@ -38,15 +39,15 @@ Text :: #import "kryon/text";
 #import, file "../session_results.zi";
 #import, file "../../storage/data.zi";
 #import, file "../../app/session_details.zi";
-#import, file "sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 #import, file "sun_salutation_assets.zi";
 #import, file "sun_salutation_draw.zi";
-#import, file "sun_salutation_pose.zi";
-#import, file "../../../apps/practice/src/native/sun_salutation_artwork.zi";
-#import, file "sun_salutation_frames.zi";
+#import "practices/sun_salutation_pose"
+#import "practices/sun_salutation_artwork"
+#import "practices/sun_salutation_frames"
 #import, file "sun_salutation_entry.zi";
 #import "control_props"
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/metrics.zi";
 #import, file "../../app/current_app.zi";
 #import "drawing_props"

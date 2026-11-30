@@ -1,5 +1,5 @@
 #import, file "../../app/locale.zi";
-#import, file "sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 
 // The labels belong to this practice, while the text comes from Inbe's
 // selected locale. Keep the indexed key mapping in checked Ziran.

@@ -1,5 +1,6 @@
+#import "practices/types"
 #import, file "../src/core/types.zi";
-#import, file "../src/core/breath_timing.zi";
+#import "practices/breath_timing"
 
 using BreathAnimation;
 

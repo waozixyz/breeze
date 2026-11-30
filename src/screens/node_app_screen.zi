@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "node_app_screen_ui"
 // The screen of an app the node offers, such as Chess. The app draws itself
 // with hosted Kryon widgets; this screen supplies its frame, its text in the

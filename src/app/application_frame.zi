@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "application_canvas"
 #import "session_results_screen_ui"
 #import "app_toast_ui"
@@ -14,11 +15,11 @@
 #import, file "../platform/trace_log.zi";
 #import, file "../platform/app_trace.zi";
 #import, file "modal_rules.zi";
-#import, file "../practices/tai_chi/tai_chi_rules.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/tai_chi_rules"
+#import "practices/sun_salutation_rules"
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../platform/environment.zi";
 #import "text_context_menu"
 ScrollDevice :: #import "kryon/scroll_device";

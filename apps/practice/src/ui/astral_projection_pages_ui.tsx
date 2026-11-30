@@ -30,7 +30,7 @@ import { AppFontSize, AppScale, AppSmallFontSize, MetricsScale } from "metrics";
 import { NativePresent } from "native_flags";
 import { PracticeManualDraw } from "practice_manual_host";
 import { save_settings } from "practice_settings_host";
-import { PRACTICE_MANUAL_CLOSE, PRACTICE_MANUAL_START } from "practice_types";
+import { PRACTICE_MANUAL_CLOSE, PRACTICE_MANUAL_START } from "practices/practice_types";
 import { TextFromCString } from "std/byte_text_linux";
 import { TextUntilNul } from "std/text_buffer";
 import { AppCopyText, FormatNumberTemplate, FrameTextSave, FrameTextRead } from "text_buffers";

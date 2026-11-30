@@ -1,43 +1,44 @@
+#import "practices/practice_routes"
 #import "vec"
 #import "practice_title_bar_ui"
 #import "application_close_ui"
-#import, file "../../../../src/platform/host_clock.zi";
-#import, file "../../../../src/platform/host_input.zi";
-#import, file "../../../../src/platform/host_keys.zi";
+#import "host_clock"
+#import "host_input"
+#import "host_keys"
 #import, file "recovery.zi";
-#import, file "../../../../src/apps/practice_ui_types.zi";
-#import, file "../../../../src/apps/practice_types.zi";
-#import, file "../../../../src/practices/practice_movement_host.zi";
+#import "practices/practice_ui_types"
+#import "practices/practice_types"
+#import "practice_movement_host"
 // Astral Projection owns its guidance and session; the host supplies the
 // existing audio, storage and platform lifecycle effects.
-#import, file "astral_projection_rules.zi";
+#import "practices/astral_projection_rules"
 #import, file "astral_scene_view.zi";
-#import, file "astral_technique.zi";
-#import, file "../../../../src/app/app_types.zi";
-#import, file "../../../../src/app/app_settings.zi";
-#import, file "../../../../src/app/app_modal_state.zi";
-#import, file "../../../../src/app/app_nav_state.zi";
-#import, file "../../../../src/app/app_route_state.zi";
-#import, file "../../../../src/app/activity_start.zi";
-#import, file "../../../../src/app/assets.zi";
-#import, file "../../../../src/app/exercise_types.zi";
-#import, file "../../../../src/app/locale.zi";
-#import, file "../../../../src/app/manual_seen_actions.zi";
-#import, file "../../../../src/app/metrics.zi";
-#import, file "../../../../src/app/modal_rules.zi";
-#import, file "../../../../src/app/practice_title_bar.zi";
-#import, file "../../../../src/app/route_types.zi";
-#import, file "../../../../src/app/session_screen.zi";
-#import, file "../../../../src/app/session_details.zi";
-#import, file "../../../../src/app/text_buffers.zi";
-#import, file "../../../../src/app/app_notifications.zi";
-#import, file "../../../../src/core/types.zi";
-#import, file "../../../../src/practices/meditation/meditation_music.zi";
-#import, file "../../../../src/practices/practice_audio_controls.zi";
-#import, file "../../../../src/practices/practice_downloads.zi";
-#import, file "../../../../src/practices/practice_narration.zi";
-#import, file "../../../../src/practices/session_results.zi";
-#import, file "../../../../src/storage/data.zi";
+#import "practices/astral_technique"
+#import "app_types"
+#import "app_settings"
+#import "app_modal_state"
+#import "app_nav_state"
+#import "app_route_state"
+#import "activity_start"
+#import "assets"
+#import "practices/exercise_types"
+#import "locale"
+#import "manual_seen_actions"
+#import "metrics"
+#import "modal_rules"
+#import "practice_title_bar"
+#import "route_types"
+#import "session_screen"
+#import "session_details"
+#import "text_buffers"
+#import "app_notifications"
+#import "types"
+#import "meditation_music"
+#import "practice_audio_controls"
+#import "practice_downloads"
+#import "practice_narration"
+#import "session_results"
+#import "data"
 #import "locale_parser"
 #import "locale_policy"
 #import "byte_text_linux"

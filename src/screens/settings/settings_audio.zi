@@ -17,7 +17,7 @@
 
 
 #import, file "../../practices/meditation/meditation_music.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/locale.zi";
 #import, file "settings_ui.zi";
 #import, file "settings_status.zi";

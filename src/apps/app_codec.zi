@@ -9,7 +9,7 @@
 #import "lumi_ui_types"
 #import "lumi_types"
 #import "habits_ui_types"
-#import "practice_ui_types"
+#import "practices/practice_ui_types"
 #import "session"
 #import "geometry"
 #import "drawing_props"

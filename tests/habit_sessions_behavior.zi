@@ -2,7 +2,7 @@
 #import, file "storage_test_support.zi";
 #import, file "../src/app/text_buffers.zi";
 #import, file "../src/app/app_types.zi";
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../src/app/app_modal_state.zi";
 #import, file "../src/storage/data.zi";
 #import, file "../src/storage/db.zi";

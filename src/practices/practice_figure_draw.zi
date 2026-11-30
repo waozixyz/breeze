@@ -12,10 +12,10 @@
 #import, file "../app/assets.zi";
 #import, file "practice_figure_pose.zi";
 #import "figure_stage"
-#import, file "tai_chi/tai_chi_rules.zi";
-#import, file "tai_chi/tai_chi_solve.zi";
-#import, file "tai_chi/tai_chi_view.zi";
-#import, file "tai_chi/tai_chi_math.zi";
+#import "practices/tai_chi_rules"
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_view"
+#import "practices/tai_chi_math"
 Image :: #import "kryon/image";
 #if OS == .LINUX || OS == .ANDROID || (OS == .WEB && #defined(KRYON_WEBGL2)) {
     SceneGpu :: #import "kryon/scene_gpu";

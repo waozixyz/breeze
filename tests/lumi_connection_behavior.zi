@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "entity/telegram_connection"
 // Lumi's connection with real account storage and the real Lumi and
 // Telegram pumps; only the HTTP transport is synthetic and records every

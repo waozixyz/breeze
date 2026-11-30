@@ -23,13 +23,13 @@ import { Text } from "kryon/tsx/text";
 import { LocaleText } from "locale";
 import { AppFontSize, AppScale } from "metrics";
 import { NativePresent } from "native_flags";
-import { patterns_phase_label_key } from "patterns_rules";
+import { patterns_phase_label_key } from "practices/patterns_rules";
 import { practice_label } from "practice_registry";
 import { session_window_practice } from "session_window_view";
 import { TextUntilNul } from "std/text_buffer";
 import { SunSalutationPoseName } from "sun_salutation_labels";
 import { FormatNumberTemplate, FrameTextHold } from "text_buffers";
-import { ScreenPatterns, ScreenSession, ScreenSunSalutation } from "types";
+import { ScreenPatterns, ScreenSession, ScreenSunSalutation } from "practices/practice_routes";
 
 // The Practice page shows the running device’s acknowledged state.
 export function ActivityDrawRemote(app: NativeRef<InnerBreeze>, hosted: boolean = false): boolean {

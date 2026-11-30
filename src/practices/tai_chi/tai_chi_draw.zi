@@ -11,15 +11,15 @@
 Image :: #import "kryon/image";
 Layout :: #import "kryon/layout";
 #import "session"
-#import, file "tai_chi_math.zi";
+#import "practices/tai_chi_math"
 #import, file "../practice_figure_draw.zi";
-#import, file "tai_chi_course.zi";
-#import, file "tai_chi_timeline.zi";
-#import, file "tai_chi_solve.zi";
-#import, file "tai_chi_view.zi";
-#import, file "tai_chi_flat.zi";
-#import, file "tai_chi_flat_mesh.zi";
-#import, file "tai_chi_rules.zi";
+#import "practices/tai_chi_course"
+#import "practices/tai_chi_timeline"
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_view"
+#import "practices/tai_chi_flat"
+#import "practices/tai_chi_flat_mesh"
+#import "practices/tai_chi_rules"
 #import, file "tai_chi_entry.zi";
 #import, file "../../app/assets.zi";
 

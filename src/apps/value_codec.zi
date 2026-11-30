@@ -1,9 +1,10 @@
+#import "practices/types"
 // Generated from protocol records by scripts/generate-module-codecs.py.
 // No native application pointers cross the portable module boundary.
 #import, file "module_types.zi";
 #import, file "lists_types.zi";
 #import "habits_types";
-#import, file "practice_types.zi";
+#import "practices/practice_types"
 #import, file "inbe_types.zi";
 #import, file "../../apps/diary/src/native/diary_types.zi";
 #import, file "lumi_types.zi";
@@ -13,8 +14,8 @@
 #import "hosted_values"
 #import "drawing_props"
 #import, file "../core/types.zi";
-#import, file "../practices/patterns/patterns_types.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/patterns_types"
+#import "practices/sun_salutation_rules"
 
 using HostValueKind;
 

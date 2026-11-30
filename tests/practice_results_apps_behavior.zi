@@ -1,3 +1,4 @@
+#import "practice_host_origin"
 // Practices draws a finished practice's results: the bundled package reads
 // each Wim Hof round through the host, draws the chart and the mood faces,
 // and gives back the mood picked, Discard or Done.
@@ -14,10 +15,10 @@
 #import "widget_host"
 #import "drawing_props"
 #import, file "../src/apps/module_host.zi";
-#import, file "../src/apps/practice_types.zi";
-#import, file "../src/apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../src/apps/app_codec.zi";
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 
 using ExerciseType;
 using HostValueKind;
@@ -34,7 +35,7 @@ ResultsTestAssets :: (path: string) -> bool {
 
 ResultsTestCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "results_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "results_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 // Exercise the app's real permission and foreground callbacks with an
 // in-memory verified tree. No bundle, database or window is opened here.
 #import, file "../src/apps/node_app_tree.zi";

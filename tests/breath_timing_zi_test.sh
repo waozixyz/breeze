@@ -8,7 +8,7 @@ source=$root/tests/breath_timing_behavior.zi
 include=${ZIRAN_INCLUDE:-"$root/build/packages/ziran/include"}
 
 mkdir -p "$work/ir"
-"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" --module-path "$root/apps/practice/src/native" \
+"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     -o "$work/ir" "$source"
 
 for input in source saved; do
@@ -16,24 +16,22 @@ for input in source saved; do
         file=$source
         module_root=$root/tests
         library_path=$root/src
-        practice_path=$root/apps/practice/src/native
     else
         file=$work/ir/breath_timing_behavior.zir
         module_root=$work/ir
         library_path=$work/ir
-        practice_path=$work/ir
     fi
     output=$work/$input
     rm -rf "$output/c"
     mkdir -p "$output/c"
     "$bin/zi2zx" --root "$module_root" \
-        --module-path "$library_path" --module-path "$practice_path" \
+        --module-path "$library_path" $(sh "$root/scripts/package-paths.sh") \
         --entry breath_timing_behavior:Answer \
         -o "$output/breath.zx" "$file"
     [ "$("$bin/zi2zx" run "$output/breath.zx")" = 42 ]
 
-    "$bin/zi2c" --no-main --root "$module_root" \
-        --module-path "$library_path" --module-path "$practice_path" -o "$output/c" "$file"
+    "$bin/zi2c" --prune-stale --no-main --root "$module_root" \
+        --module-path "$library_path" $(sh "$root/scripts/package-paths.sh") -o "$output/c" "$file"
     cat > "$output/c/main.c" <<'C'
 #include "breath_timing_behavior.h"
 int main(void) { return Answer() == 42 ? 0 : 1; }
@@ -46,7 +44,7 @@ C
     rm -rf "$output/go"
     mkdir -p "$output/go"
     "$bin/zi2go" --no-main --root "$module_root" \
-        --module-path "$library_path" --module-path "$practice_path" -o "$output/go" "$file"
+        --module-path "$library_path" $(sh "$root/scripts/package-paths.sh") -o "$output/go" "$file"
     cat > "$output/go/breath_timing_behavior_test.go" <<'GO'
 package ziran
 import "testing"

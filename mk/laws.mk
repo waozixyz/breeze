@@ -15,8 +15,7 @@ version-check:
 .PHONY: proofs build-laws
 proofs: $(ZI2C_BIN)
 	@for module in $(LAW_MODULES); do \
-		$(ZIRAN_BIN) check --root src --module-path $(KRYON_DIR)/src/ui \
-			--module-path $(ZIRAN_DIR)/std $$module > /dev/null || exit 1; \
+		$(ZIRAN_BIN) check --project --offline $(PACKAGE_FLAGS) --root src $$module > /dev/null || exit 1; \
 	done
 
 build-laws: version-check proofs locale-check

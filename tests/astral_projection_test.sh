@@ -4,9 +4,9 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 bin=${1:-"$root/build/packages/ziran/build/bin"}
 work="$root/build/astral-projection-test"
 mkdir -p "$work/c"
-"$bin/zi2zir" --check-only --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2zir" --check-only --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     --module-path "$root/build/packages/ziran/std" "$root/tests/astral_projection_behavior.zi"
-"$bin/zi2c" --no-main --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2c" --prune-stale --no-main --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     --module-path "$root/build/packages/ziran/std" -o "$work/c" \
     "$root/tests/astral_projection_behavior.zi"
 cat > "$work/c/main.c" <<'C'

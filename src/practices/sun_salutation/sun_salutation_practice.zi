@@ -1,9 +1,9 @@
 #import, file "../practice_settings_host.zi";
 #import, file "../../app/app_types.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/modal_rules.zi";
 #import, file "../../screens/practice_screen_calls.zi";
-#import, file "sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 using ExerciseType;
 using ModalType;
 

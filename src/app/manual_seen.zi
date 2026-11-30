@@ -1,4 +1,4 @@
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 
 #program_export
 exercise_manual_seen_bit :: (exercise_type: s32) -> s32 {

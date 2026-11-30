@@ -9,7 +9,7 @@ import { app_route_transition_request } from "app_frame_transition";
 import { TraceLog } from "app_trace";
 import { AppThemeMode, InnerBreeze } from "app_types";
 import { CurrentApp } from "current_app";
-import { ExerciseType } from "exercise_types";
+import { ExerciseType } from "practices/exercise_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Color, StyleTokenColor } from "kryon/drawing_props";
 import { Rectangle, RectangleIntersection } from "kryon/geometry";
@@ -32,7 +32,7 @@ import {
     PATTERNS_PHASE_EXHALE,
     PATTERNS_PHASE_HOLD_IN,
     PATTERNS_PHASE_INHALE
-} from "patterns_rules";
+} from "practices/patterns_rules";
 import { PRACTICE_BANNER_HZ, PracticeBannerBoxAt } from "practice_banner_motion";
 import { practice_get } from "practice_registry";
 import {
@@ -46,7 +46,7 @@ import {
     practice_screen_subscreen_integrated
 } from "practice_screen";
 
-import { PracticeHomeFrame } from "practice_ui_types";
+import { PracticeHomeFrame } from "practices/practice_ui_types";
 import { PRACTICE_TAB_CONFIG, PRACTICE_TAB_MANUAL } from "route_types";
 import { AppSetThemeMode } from "settings_actions";
 

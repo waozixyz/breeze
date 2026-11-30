@@ -8,9 +8,9 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 source=$root/tests/meditation_timing_behavior.zi
-"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2zir" --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     -o "$work/ir" "$source"
-"$bin/zi2zx" --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2zx" --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     --entry meditation_timing_behavior:Answer \
     -o "$work/source.zx" "$source"
 "$bin/zi2zx" --root "$work/ir" \
@@ -20,7 +20,7 @@ cmp "$work/source.zx" "$work/saved.zx"
 test "$("$bin/zi2zx" run "$work/source.zx")" = 42
 test "$("$bin/zi2zx" run "$work/saved.zx")" = 42
 
-"$bin/zi2c" --no-main --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2c" --prune-stale --no-main --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     -o "$work/c" "$source"
 cat > "$work/c/main.c" <<'C'
 #include "meditation_timing_behavior.h"

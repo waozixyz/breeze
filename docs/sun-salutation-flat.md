@@ -80,7 +80,7 @@ colours and saved to `sunsalutation/characters/NN-<id>/` in the
 practices checkout (packaged as `assets/practices/sunsalutation/characters/`),
 numbered by frame set: `01` and `02` for the first round, `03-<id>-other-side`
 and `04-<id>-other-side` for the next.
-It then writes `src/practices/sun_salutation/sun_salutation_frames.zi` and
+It then writes `build/packages/practices/app/src/native/sun_salutation/sun_salutation_frames.zi` and
 `docs/sun-salutation-characters.json`, recompresses the PNGs
 (`scripts/optimize-animation-pngs.py`, needs zopfli) and stores identical
 frames once (`scripts/animation_inventory.py`). A character no longer listed

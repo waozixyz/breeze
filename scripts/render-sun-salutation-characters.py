@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from practice_media import MEDIA
 import subprocess
 import sys
 
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The frames go into the practices checkout; the manifest names them
 # by their packaged path.
 DIRECTORY = "sunsalutation/characters"
-TABLE = ROOT / "src/practices/sun_salutation/sun_salutation_frames.zi"
+TABLE = MEDIA / "app/src/native/sun_salutation/sun_salutation_frames.zi"
 MANIFEST = ROOT / "docs/sun-salutation-characters.json"
 # After each move the app keeps playing while the hanging hair settles, so
 # the held pose does not freeze it mid-swing.

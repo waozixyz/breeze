@@ -1,10 +1,11 @@
+#import "practices/practice_routes"
 #import "keys"
 #import, file "entity_host.zi";
 #import, file "modal_rules.zi";
 #import "habit_types";
 #import, file "../core/types.zi";
 #import, file "app_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "app_launcher_state.zi";
 #import, file "app_persistence.zi";
 #import, file "metrics.zi";

@@ -5,6 +5,8 @@
 - Maintenance release for Inner Breeze 2.1.64.
 
 ## [Unreleased]
+
+- Own pages, rules and geometry in Practices, with stable prepared downloads.
 - Keep Astral Projection text assets readable in WebAssembly builds.
 
 

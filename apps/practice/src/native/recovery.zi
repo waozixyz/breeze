@@ -1,13 +1,14 @@
+#import "practices/types"
 // Practices owns the interruption checkpoint and its versioned playback state.
 #import "json_scan"
 #import "byte_text_linux"
 #import "number_text"
-#import, file "../../../../src/core/types.zi";
-#import, file "../../../../src/app/text_buffers.zi";
-#import, file "../../../../src/storage/practice_draft.zi";
-#import, file "../../../../src/storage/db.zi";
-#import, file "../../../../src/storage/data.zi";
-#import, file "../../../../src/storage/temporary_data.zi";
+#import "types"
+#import "text_buffers"
+#import "practice_draft"
+#import "db"
+#import "data"
+#import "temporary_data"
 
 // Workout keeps four fields and two for each of up to 30 steps.
 PRACTICE_RESUME_FIELDS :: 64

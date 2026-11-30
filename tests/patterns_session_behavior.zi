@@ -1,7 +1,7 @@
 #import, file "../src/practices/patterns/patterns_session_rules.zi";
-#import, file "../src/practices/patterns/patterns_clock.zi";
-#import, file "../src/practices/patterns/patterns_rules.zi";
-#import, file "../src/practices/patterns/patterns_types.zi";
+#import "practices/patterns_clock"
+#import "practices/patterns_rules"
+#import "practices/patterns_types"
 #import, file "../src/app/app_types.zi";
 
 app: InnerBreeze;

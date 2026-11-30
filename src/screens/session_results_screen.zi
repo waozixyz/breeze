@@ -1,3 +1,5 @@
+#import "practice_host_origin"
+#import "practices/types"
 #import "whm_session_ui"
 #import "session_results_screen_ui"
 #import "paint_queue"
@@ -14,7 +16,7 @@ Text :: #import "kryon/text";
 #import, file "../practices/whm/whm_session.zi";
 #import "control_props"
 #import "text_align"
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/metrics.zi";
 #import, file "../app/color.zi";
 #import, file "../app/locale.zi";
@@ -28,8 +30,8 @@ Text :: #import "kryon/text";
 #import "bundle_host"
 #import "hosted_values"
 #import "widget_host"
-#import, file "../apps/practice_types.zi";
-#import, file "../apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../apps/app_codec.zi";
 #import, file "../apps/hosted_assets.zi";
 #import, file "../apps/module_host.zi";
@@ -107,7 +109,7 @@ practice_results_round_codec: WidgetPracticeResultRoundCodec;
 PracticeResultsCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     app := cast(*InnerBreeze)context
-    if TextFromCString(module) != "results_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "results_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

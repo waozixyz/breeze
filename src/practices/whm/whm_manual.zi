@@ -1,13 +1,14 @@
+#import "practices/practice_routes"
 // The Wim Hof manual, which Practices draws (practice_manual_host.zi):
 // closing it, and starting the practice from its last page.
 #import, file "../../app/app_modal_state.zi";
 #import, file "../../app/app_route_state.zi";
 #import, file "../../app/app_types.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/manual_seen_actions.zi";
 #import, file "../../app/modal_rules.zi";
 #import, file "../../app/route_types.zi";
-#import, file "../../apps/practice_types.zi";
+#import "practices/practice_types"
 #import, file "../../core/types.zi";
 #import, file "../practice_manual_host.zi";
 manual_host :: #system_library "c";

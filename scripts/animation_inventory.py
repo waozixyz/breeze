@@ -4,11 +4,12 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+from practice_media import MEDIA
 
 from practice_media import media_path
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLE = ROOT / "src/practices/sun_salutation/sun_salutation_inventory.zi"
+TABLE = MEDIA / "app/src/native/sun_salutation/sun_salutation_inventory.zi"
 
 
 def inventory():

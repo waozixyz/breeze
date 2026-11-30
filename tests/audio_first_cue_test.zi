@@ -1,7 +1,7 @@
 #import, file "../src/app/audio.zi";
 #import, file "../src/app/app_types.zi";
 #import, file "../src/platform/media_types.zi";
-#import, file "../src/core/breath_timing.zi";
+#import "practices/breath_timing"
 c :: #system_library "c";
 CheckSound :: (sound: SoundHandle) -> s32 #foreign c;
 app: InnerBreeze;

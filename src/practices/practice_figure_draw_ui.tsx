@@ -2,8 +2,8 @@ import { Session } from "kryon/session";
 import { Rectangle } from "kryon/geometry";
 import { Image } from "kryon/tsx/image";
 import { LoadingIndicator } from "kryon/tsx/loading_indicator";
-import { TaiChiFraming } from "tai_chi_rules";
-import { TaiChiSolved, TaiChiRig } from "tai_chi_solve";
+import { TaiChiFraming } from "practices/tai_chi_rules";
+import { TaiChiSolved, TaiChiRig } from "practices/tai_chi_solve";
 import { PracticeFigurePlacement } from "practice_figure_draw";
 import { PracticeFigurePrepare } from "practice_figure_draw";
 

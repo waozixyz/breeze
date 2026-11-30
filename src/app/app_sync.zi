@@ -68,7 +68,7 @@ FormatLocaleText :: (out: *u8, out_size: s64, key: string) {
 
 using SyncResult;
 using ModalType;
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../storage/sync_state.zi";
 #import, file "../storage/storage_settings.zi";
 #import, file "../storage/db.zi";

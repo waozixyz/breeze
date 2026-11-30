@@ -57,8 +57,8 @@ done
 printf 'ZX' > "$work/invalid-nested/lists.zx"
 cp "$bundles/apps/habits.zx" "$bundles/apps/lumi.zx" "$work/invalid-nested/"
 "$ziran" bundle --project --offline --root "$root" \
-    --define KRYON_HOSTED_UI --entry practice:Main -o "$work/invalid-nested/practices.zx" \
-    "$root/apps/practice/src/native/practice.zi"
+    --define KRYON_HOSTED_UI --entry main:main -o "$work/invalid-nested/practices.zx" \
+    "$root/apps/practice/src/main.zi"
 "$ziran" bundle --project --offline --root "$root" \
     --define KRYON_HOSTED_UI --entry main:main \
     --asset-dir "cells=$work/invalid-nested" -o "$work/invalid-nested.zx" \

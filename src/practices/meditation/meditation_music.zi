@@ -8,7 +8,7 @@
 #import, file "../../app/app_modal_state.zi";
 #import "file_linux"
 
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/audio_selection.zi";
 
 

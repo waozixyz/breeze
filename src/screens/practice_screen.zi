@@ -1,3 +1,5 @@
+#import "practice_host_origin"
+#import "practices/practice_routes"
 #import "widgets_ui"
 #import "account_activity_view_ui"
 #import "practice_banner_draw_ui"
@@ -23,7 +25,7 @@ storage_has_sync_account :: () -> s32 #foreign c3;
 #import, file "../app/session_window.zi";
 #import, file "../app/modal_rules.zi";
 #import, file "../core/types.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "../app/route_types.zi";
 #import, file "../platform/web_storage.zi";
 Box :: #import "kryon/box";
@@ -47,15 +49,15 @@ TitleBar :: #import "kryon/title_bar";
 #import, file "practice_manual_layout.zi";
 #import, file "../practices/practice_registry.zi";
 #import, file "../../apps/practice/src/native/workout.zi";
-#import, file "../../apps/practice/src/native/workout_rules.zi";
-#import, file "../../apps/practice/src/native/workout_sequence.zi";
+#import "practices/workout_rules"
+#import "practices/workout_sequence"
 #import, file "../practices/practice_downloads.zi";
 #import, file "../practices/practice_offer.zi";
 #import, file "../../apps/practice/src/native/recovery.zi";
 #import, file "../practices/patterns/patterns_session_rules.zi";
-#import, file "../practices/patterns/patterns_rules.zi";
+#import "practices/patterns_rules"
 #import, file "../practices/patterns/patterns_entry.zi";
-#import, file "../practices/patterns/patterns_types.zi";
+#import "practices/patterns_types"
 #import, file "../practices/meditation/meditation_session.zi";
 #import, file "practice_subscreen_layout.zi";
 #import "control_props"
@@ -63,7 +65,7 @@ TitleBar :: #import "kryon/title_bar";
 #import "swipe_props"
 #import "text_align"
 #import "theme"
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/metrics.zi";
 #import, file "../app/color.zi";
 #import, file "../app/current_app.zi";
@@ -75,18 +77,18 @@ TitleBar :: #import "kryon/title_bar";
 #import, file "../app/locale.zi";
 #import "icon"
 #import, file "../app/text_buffers.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 #import, file "../practices/tai_chi/tai_chi_session.zi";
 #import, file "../practices/tai_chi/tai_chi_entry.zi";
-#import, file "../practices/tai_chi/tai_chi_rules.zi";
+#import "practices/tai_chi_rules"
 #import, file "../app/widgets.zi";
 #import, file "../app/account_activity_view.zi";
 #import, file "../app/account_activity.zi";
 #import "bundle_host"
 #import "hosted_values"
 #import "widget_host"
-#import, file "../apps/practice_types.zi";
-#import, file "../apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import "locale_parser"
 #import "text_buffer"
 #import, file "../apps/app_codec.zi";
@@ -538,7 +540,7 @@ practice_home_banner_draw :: (props: HostValue) {
 PracticeHomeCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     owner := TextFromCString(module)
-    if owner != "practice_home_view" {
+    if !PracticeHostOrigin(owner, "practice_home_view") {
         handled := WidgetHostCall(context, module, function, arguments, count, result)
         if handled != 0 && count == 2 && TextFromCString(function) == "ImageHostedHost" {
             practice_home_banner_draw(arguments[1])

@@ -1,6 +1,6 @@
 #import, file "app_types.zi";
 #import, file "audio_policy.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 
 #program_export
 app_audio_music_count :: (app: *InnerBreeze) -> s32 {

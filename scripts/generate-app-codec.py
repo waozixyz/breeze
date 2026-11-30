@@ -21,7 +21,7 @@ APP_TYPES = {
     'lumi_ui_types': 'src/apps',
     'lumi_types': 'src/apps',
     'habits_ui_types': 'apps/habits/src/host',
-    'practice_ui_types': 'src/apps',
+    'practice_ui_types': 'build/packages/practices/app/src/host',
 }
 ROOTS = ['DiaryUiFrame', 'InbeUiFrame', 'ListsUiFrame', 'ListsUiRow', 'ListsUiPerson', 'ListsUiRequest', 'LumiUiFrame',
          'LumiChatRow', 'LumiTask', 'LumiAction', 'LumiTools', 'LumiDonation',
@@ -49,7 +49,7 @@ for name, directory in APP_TYPES.items():
 for root in ROOTS:
     command += ['--root', root]
 for line in ['"std/bundle_host"', '"std/byte_text_linux"', '"hosted_values"', '"widget_codec"',
-             *(f'"{name}"' for name in APP_TYPES), *(f'"{module}"' for module in KRYON_MODULES)]:
+             *(f'"practices/{name}"' if name == "practice_ui_types" else f'"{name}"' for name in APP_TYPES), *(f'"{module}"' for module in KRYON_MODULES)]:
     command += ['--import', line]
 command += sys.argv[1:]
 sys.exit(subprocess.run(command).returncode)

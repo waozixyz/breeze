@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from animation_inventory import inventory
 from practice_content import NAMES, bundle_assets
-from practice_media import media_path, packaged_path
+from practice_media import MEDIA, media_path, packaged_path
 from tai_chi_preview import preview_course
 
 def assets(data):
@@ -113,7 +113,7 @@ assert not any(name.endswith('/banner.png') for name in practices)
 # Banners and the lesson gallery show practices before their packs download.
 banner = re.compile(r'assets/practices/[a-z_]+/banner-(?:light|dark|(?:short-)?(?:landscape|character)(?:-dark)?)\.webp')
 gallery_prefix = 'assets/practices/shared/tai-chi-gallery/thumbnails/'
-gallery_source = (ROOT / 'apps/practice/src/native/course_view.zi').read_text()
+gallery_source = (MEDIA / 'app/src/native/course_view.zi').read_text()
 gallery = set(re.findall(r'"(' + re.escape(gallery_prefix) + r'[^"/]+\.webp)"', gallery_source))
 assert gallery
 assert {name for name in practices if name.startswith(gallery_prefix)} == gallery

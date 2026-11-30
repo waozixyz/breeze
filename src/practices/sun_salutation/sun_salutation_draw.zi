@@ -1,16 +1,16 @@
 #import "geometry"
 #import "session"
-#import, file "sun_salutation_pose.zi";
-#import, file "sun_salutation_rules.zi";
-#import, file "../../../apps/practice/src/native/workout_moves.zi";
-#import, file "../../../apps/practice/src/native/sun_salutation_artwork.zi";
-#import, file "../tai_chi/tai_chi_math.zi";
-#import, file "../tai_chi/tai_chi_solve.zi";
-#import, file "../tai_chi/tai_chi_flat.zi";
+#import "practices/sun_salutation_pose"
+#import "practices/sun_salutation_rules"
+#import "practices/workout_moves"
+#import "practices/sun_salutation_artwork"
+#import "practices/tai_chi_math"
+#import "practices/tai_chi_solve"
+#import "practices/tai_chi_flat"
 #import, file "../tai_chi/tai_chi_draw.zi";
 #import, file "../practice_figure_draw.zi";
-#import, file "../tai_chi/tai_chi_rules.zi";
-#import, file "../tai_chi/tai_chi_view.zi";
+#import "practices/tai_chi_rules"
+#import "practices/tai_chi_view"
 
 SUN_SALUTATION_EDGE_PATH :: "assets/practices/sunsalutation/flat-edge.png"
 sun_salutation_figure: TaiChiFlatFrame;

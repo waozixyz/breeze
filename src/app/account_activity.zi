@@ -1,3 +1,5 @@
+#import "practices/practice_routes"
+#import "practices/types"
 #import, file "../platform/host_clock.zi";
 #import "text_buffer"
 #import "wire"
@@ -11,8 +13,8 @@
 #import, file "app_types.zi";
 #import, file "session_screen.zi";
 #import, file "text_buffers.zi";
-#import, file "../core/breath_timing.zi";
-#import, file "../practices/tai_chi/tai_chi_rules.zi";
+#import "practices/breath_timing"
+#import "practices/tai_chi_rules"
 #import, file "../storage/bundled_app_records.zi";
 #import, file "../storage/sync_state.zi";
 #import, file "../storage/storage_settings.zi";

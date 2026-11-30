@@ -6,7 +6,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from practice_content import course_narration_keys
-from practice_media import media_path
+from practice_media import MEDIA, media_path
 
 config = json.loads((ROOT / 'design/tai-chi/narration.json').read_text())
 actual = json.loads((ROOT / config['keys_file']).read_text())
@@ -28,7 +28,7 @@ import re
 labels = (ROOT / 'src/practices/sun_salutation/sun_salutation_labels.zi').read_text()
 spoken = set(re.findall(r'"(sun_salutation_voice_[a-z0-9_]+)"', labels))
 content = json.loads((ROOT / 'apps/practice/content.json').read_text())
-rules = (ROOT / 'src/practices/sun_salutation/sun_salutation_rules.zi').read_text()
+rules = (MEDIA / 'app/src/native/sun_salutation/sun_salutation_rules.zi').read_text()
 breath = int(re.search(r'SUN_SALUTATION_DEFAULT_END_SECONDS :: (\d+)', rules)[1])
 speech_spec = importlib.util.spec_from_file_location('narration', ROOT / 'scripts/generate-lumi-guide-narration.py')
 narration = importlib.util.module_from_spec(speech_spec)

@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 // The portable root owns app selection and unified navigation policy.
 // Its assets contain Lumi, Habits and Practices as recommended apps, and
 // Lists, Diary and Leaderboard as optional ones.

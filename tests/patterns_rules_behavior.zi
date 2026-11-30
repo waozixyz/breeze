@@ -1,4 +1,4 @@
-#import, file "../src/practices/patterns/patterns_rules.zi";
+#import "practices/patterns_rules"
 
 #program_export
 Answer :: () -> s32 {

@@ -1,9 +1,10 @@
+#import "practices/types"
 c :: #system_library "c";
 #import, file "../../platform/host_clock.zi";
 #import "modal_rules"
 #import "app_types"
 #import "types"
-#import "breath_timing"
+#import "practices/breath_timing"
 #import "geometry"
 Text :: #import "kryon/text";
 #import "kryon/tree"
@@ -16,8 +17,8 @@ Text :: #import "kryon/text";
 #import "meditation_music"
 #import "whm_session"
 #import "practice_settings_host"
-#import "practice_types"
-#import "practice_ui_types"
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 
 
 #import "practice_screen_calls"
@@ -25,7 +26,7 @@ Text :: #import "kryon/text";
 #import "settings_ui"
 #import "control_props"
 #import "input_props"
-#import "exercise_types"
+#import "practices/exercise_types"
 #import "metrics"
 #import "color"
 #import "current_app"
@@ -282,7 +283,7 @@ whm_settings_apply :: (app: *InnerBreeze, frame: PracticeSettingsFrame) {
     }
 }
 
-// Practices draws the page (apps/practice/src/native/settings_view.zi).
+// Practices draws the page (practices/app/src/native/settings_view.zi).
 whm_config_screen_draw :: (app: *InnerBreeze) {
     if app == null || !SessionValid(app.ui.session) {
         return

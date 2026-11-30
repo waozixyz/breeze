@@ -18,7 +18,7 @@
 #import, file "../apps/app_tools.zi";
 #import, file "../app/app_nav_state.zi";
 #import, file "../app/assets.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../app/route_types.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "../apps/module_host.zi";
@@ -29,7 +29,7 @@
 #import, file "../app/mini_mode.zi";
 #import, file "../practices/practice_registry.zi";
 #import, file "../practices/practice_actions.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 using ExerciseType;
 using AppMainTab;
 using AppNavRoute;

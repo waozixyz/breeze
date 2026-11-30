@@ -7,7 +7,7 @@ using IconType;
 #import, file "../app/app_types.zi";
 
 #import, file "../app/app.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 
 using ModalType;
 using ExerciseType;

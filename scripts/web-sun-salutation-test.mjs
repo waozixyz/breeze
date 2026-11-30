@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import { canvasPixelReader } from './web-gpu-pixels.mjs';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const inventory = readFileSync(new URL('../src/practices/sun_salutation/sun_salutation_inventory.zi', import.meta.url), 'utf8');
+const inventory = readFileSync(new URL('../build/packages/practices/app/src/native/sun_salutation/sun_salutation_inventory.zi', import.meta.url), 'utf8');
 const frameSources = [...inventory.matchAll(/sun_salutation_frame_sources_\d+:[^=]+=[^[]*\[([^\]]+)\]/g)]
   .flatMap(match => match[1].split(',').map(value => value.trim()).filter(Boolean).map(Number));
 // Every pose after the first has the same frames: the move, then the hair settling.
-const frameTable = readFileSync(new URL('../src/practices/sun_salutation/sun_salutation_frames.zi', import.meta.url), 'utf8');
+const frameTable = readFileSync(new URL('../build/packages/practices/app/src/native/sun_salutation/sun_salutation_frames.zi', import.meta.url), 'utf8');
 const moveFrames = Number(frameTable.match(/SUN_SALUTATION_MOVE_FRAMES :: (\d+)/)[1]);
 const characterFrames = 1 + 11 * moveFrames;
 const zxRevision = JSON.parse(readFileSync(new URL('../apps/versions.json', import.meta.url), 'utf8')).zx_revision;

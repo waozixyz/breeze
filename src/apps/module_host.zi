@@ -1,3 +1,4 @@
+#import "practice_host_origin"
 #import, file "../platform/app_trace.zi";
 #import, file "achievement_packages.zi";
 // Independently versioned feature VMs share persistence and platform effects.
@@ -9,7 +10,7 @@
 #import "apps/node_types"
 #import, file "lists_types.zi";
 #import "habits_types";
-#import, file "practice_types.zi";
+#import "practices/practice_types"
 #import, file "inbe_types.zi";
 #import, file "value_codec.zi";
 #import "hosted_values"
@@ -37,7 +38,7 @@ TextArea :: #import "kryon/text_area";
 #import, file "../app/smooth_frames.zi";
 #import, file "../screens/elist_types.zi";
 #import "habit_types";
-#import, file "../practices/sun_salutation/sun_salutation_inventory.zi";
+#import "practices/sun_salutation_inventory"
 #import, file "../practices/practice_downloads.zi";
 #import, file "node_apps.zi";
 #import, file "node_app_tree.zi";
@@ -574,7 +575,7 @@ ModuleAllows :: (context: *void, module_name: string, name: string) -> bool {
     slot := cast(*ModuleSlot)context
     kind := slot.kind
     owner := ifx kind == MODULE_LISTS then "lists" else ifx kind == MODULE_HABITS then "habits" else ifx kind == MODULE_PRACTICE then "practice" else ifx kind == MODULE_DIARY then "diary" else ifx kind == MODULE_LUMI then "lumi" else ifx kind == MODULE_LEADERBOARD then "leaderboard" else "inbe"
-    matches_owner := ifx kind == MODULE_HABITS then HabitsHostOrigin(module_name, owner) else module_name == owner
+    matches_owner := ifx kind == MODULE_HABITS then HabitsHostOrigin(module_name, owner) else ifx kind == MODULE_PRACTICE then PracticeHostOrigin(module_name, owner) else module_name == owner
     allowed := matches_owner && ModuleCapabilityAllowed(kind, name)
     // Any app may ask for smooth frames while it animates.
     allowed = allowed || name == "SmoothFramesHost"
@@ -628,30 +629,30 @@ ModuleAllows :: (context: *void, module_name: string, name: string) -> bool {
     }
     if kind == MODULE_PRACTICE {
         allowed = allowed || WidgetHostSupports(module_name, name) ||
-        (module_name == "practice_home_view" &&
+        (PracticeHostOrigin(module_name, "practice_home_view") &&
             (name == "ReadPracticeHomeHost" || name == "WritePracticeHomeHost" ||
             name == "ReadPracticeHomeTabHost" || name == "PracticeLocaleHost")) ||
-        (module_name == "manual_view" &&
+        (PracticeHostOrigin(module_name, "manual_view") &&
             (name == "ReadPracticeManualHost" || name == "WritePracticeManualHost" ||
             name == "ManualLocaleHost")) ||
-        (module_name == "settings_view" &&
+        (PracticeHostOrigin(module_name, "settings_view") &&
             (name == "ReadPracticeSettingsHost" || name == "WritePracticeSettingsHost" ||
             name == "ReadPracticeMusicTrackHost" || name == "ReadPracticeNarrationHost" ||
             name == "ReadPracticeCharacterHost" || name == "SettingsLocaleHost")) ||
-        (module_name == "results_view" &&
+        (PracticeHostOrigin(module_name, "results_view") &&
             (name == "ReadPracticeResultsHost" || name == "WritePracticeResultsHost" ||
             name == "ReadPracticeResultRoundHost" || name == "ResultsLocaleHost")) ||
-        (module_name == "meditation_view" &&
+        (PracticeHostOrigin(module_name, "meditation_view") &&
             (name == "ReadPracticeMeditationHost" || name == "WritePracticeMeditationHost")) ||
-        (module_name == "patterns_view" &&
+        (PracticeHostOrigin(module_name, "patterns_view") &&
             (name == "ReadPracticePatternsHost" || name == "WritePracticePatternsHost")) ||
-        (module_name == "whm_view" &&
+        (PracticeHostOrigin(module_name, "whm_view") &&
             (name == "ReadPracticeWhmHost" || name == "WritePracticeWhmHost")) ||
-        (module_name == "movement_view" &&
+        (PracticeHostOrigin(module_name, "movement_view") &&
             (name == "ReadPracticeMovementHost" || name == "WritePracticeMovementHost" ||
             name == "MovementLocaleHost")) ||
-        (module_name == "figure_view" && name == "DrawPracticeFigureHost") ||
-        (module_name == "course_view" &&
+        (PracticeHostOrigin(module_name, "figure_view") && name == "DrawPracticeFigureHost") ||
+        (PracticeHostOrigin(module_name, "course_view") &&
             (name == "ReadPracticeCourseHost" || name == "WritePracticeCourseHost" ||
             name == "ReadPracticeCourseRowHost" || name == "CourseLocaleHost"))
     }

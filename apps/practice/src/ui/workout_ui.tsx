@@ -11,14 +11,14 @@ import { Button } from "kryon/tsx/button";
 import { Text } from "kryon/tsx/text";
 import { TitleBar } from "kryon/tsx/title_bar";
 import { InnerBreeze } from "app_types";
-import { ExerciseType } from "exercise_types";
+import { ExerciseType } from "practices/exercise_types";
 import { LocaleText } from "locale";
 import { AppFontSize, AppScale, MetricsScale } from "metrics";
 import { PracticeContentReady } from "practice_downloads";
 import { PracticeFigurePrepare } from "practice_figure_draw";
 import { PracticeSubscreenLayout } from "practice_subscreen_layout";
 import { WorkoutBuilderDraw } from "workout_builder";
-import { WORKOUT_ROUTINE_CUSTOM } from "workout_sequence";
+import { WORKOUT_ROUTINE_CUSTOM } from "practices/workout_sequence";
 import {
     WorkoutChooseCharacter,
     WorkoutConfigBack,

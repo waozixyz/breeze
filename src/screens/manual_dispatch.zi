@@ -1,5 +1,5 @@
 #import, file "../app/app_types.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../practices/meditation/meditation_manual.zi";
 #import, file "../practices/sun_salutation/sun_salutation_manual.zi";
 #import, file "../practices/patterns/patterns_manual.zi";

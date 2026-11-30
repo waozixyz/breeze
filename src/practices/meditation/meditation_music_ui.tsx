@@ -9,7 +9,7 @@ import {
 } from "app_types";
 import { app_audio_music_count } from "audio_selection";
 import { CurrentApp } from "current_app";
-import { ExerciseType, practice_clamp_id } from "exercise_types";
+import { ExerciseType, practice_clamp_id } from "practices/exercise_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { DarkenColor, LightenColor, StyleTokenColor } from "kryon/drawing_props";
 import { FileDownload, FileDownloadStatus } from "kryon/file_download";

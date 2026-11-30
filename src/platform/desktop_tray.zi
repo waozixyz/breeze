@@ -7,7 +7,7 @@ tray_memcmp :: (left: *void, right: *void, count: usize) -> s32 #foreign c "memc
 #import "habit_types";
 #import "habit_days";
 #import, file "../core/types.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "../app/app_types.zi";
 #import, file "../app/route_types.zi";
 #import, file "../app/app.zi";
@@ -15,9 +15,9 @@ tray_memcmp :: (left: *void, right: *void, count: usize) -> s32 #foreign c "memc
 #import, file "../app/current_app.zi";
 #import, file "../breaks/break_rules.zi";
 #import, file "../breaks/break_types.zi";
-#import, file "../practices/patterns/patterns_rules.zi";
+#import "practices/patterns_rules"
 #import, file "../practices/patterns/patterns_session_rules.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 #import, file "../practices/sun_salutation/sun_salutation_labels.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "tray_status.zi";
@@ -79,7 +79,7 @@ DesktopTrayAction :: enum {
 
 
 #import, file "../app/app.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 
 using DesktopTrayAction;
 using AppMainTab;

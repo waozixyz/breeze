@@ -1,3 +1,5 @@
+#import "practice_host_origin"
+#import "practices/practice_routes"
 #import "vec"
 #import "meditation_session_ui"
 #import "practice_window_ui"
@@ -6,8 +8,8 @@
 #import, file "../../../apps/practice/src/native/recovery.zi";
 #import, file "../../apps/shared_state.zi";
 #import, file "../../apps/module_host.zi";
-#import, file "../../apps/practice_types.zi";
-#import, file "../../apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../../apps/app_codec.zi";
 #import, file "../../apps/hosted_assets.zi";
 #import "byte_text_linux"
@@ -40,13 +42,13 @@ Text :: #import "kryon/text";
 #import, file "../../app/practice_title_bar.zi";
 #import, file "../../storage/data.zi";
 #import, file "meditation_music.zi";
-#import, file "meditation_timing.zi";
+#import "practices/meditation_timing"
 #import, file "../practice_audio_controls.zi";
 #import, file "../session_results.zi";
 #import "control_props"
 #import "text_align"
 #import "css/Css"
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/metrics.zi";
 #import, file "../../app/color.zi";
 #import, file "../../app/current_app.zi";
@@ -579,7 +581,7 @@ MeditationContentAction :: struct {
 
 PracticeMeditationCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "meditation_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "meditation_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

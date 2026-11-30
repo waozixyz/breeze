@@ -1,11 +1,13 @@
+#import "practices/practice_routes"
+#import "practices/types"
 c :: #system_library "c";
 #import, file "../core/types.zi";
 #import, file "../app/app_types.zi";
 #import, file "../app/app_route_state.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../storage/session_mood.zi";
 #import, file "../app/text_buffers.zi";
-#import, file "../apps/practice_types.zi";
+#import "practices/practice_types"
 #import, file "../apps/inbe_types.zi";
 #import "habit_types";
 #import, file "../storage/temporary_data.zi";

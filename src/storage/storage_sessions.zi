@@ -1,3 +1,4 @@
+#import "practices/types"
 #import, file "../../apps/practice/src/native/practice_achievements.zi";
 c :: #system_library "c";
 STORAGE_ID_SIZE :: 64

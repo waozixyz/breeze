@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 // Live activity is a private account record. Only its originating device runs
 // the practice and saves results; other devices observe and request controls.
 #import "json_scan"

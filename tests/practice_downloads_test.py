@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from practice_content import NAMES
+from practice_media import MEDIA
 
 work = Path(os.environ.get('INBE_PRACTICE_TEST_OUTPUT', str(ROOT / 'build/practice-downloads-test')))
 if work.exists():
@@ -40,7 +41,7 @@ for code in ('en', 'es'):
     bundle = work / (code + '.zx')
     subprocess.run([str(compiler), 'bundle', '--root', str(ROOT), '--entry', 'content:Main',
         '--asset-dir', 'assets=' + str(assets), '-o', str(bundle),
-        str(ROOT / 'apps/practice/src/native/content.zi')], check=True)
+        str(MEDIA / 'app/src/native/content.zi')], check=True)
     data = bundle.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     (fixtures / (digest + '.zx')).write_bytes(data)
@@ -54,7 +55,7 @@ voice.mkdir(parents=True)
 bundle = work / 'en-male.zx'
 subprocess.run([str(compiler), 'bundle', '--project', '--offline', '--root', str(ROOT), '--entry', 'content:Main',
     '--asset-dir', 'assets=' + str(assets), '-o', str(bundle),
-    str(ROOT / 'apps/practice/src/native/content.zi')], check=True)
+    str(MEDIA / 'app/src/native/content.zi')], check=True)
 data = bundle.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 (fixtures / (digest + '.zx')).write_bytes(data)
@@ -68,7 +69,7 @@ voice.mkdir(parents=True)
 bundle = work / 'guide-en.zx'
 subprocess.run([str(compiler), 'bundle', '--root', str(ROOT), '--entry', 'content:Main',
     '--asset-dir', 'assets=' + str(assets), '-o', str(bundle),
-    str(ROOT / 'apps/practice/src/native/content.zi')], check=True)
+    str(MEDIA / 'app/src/native/content.zi')], check=True)
 data = bundle.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 (fixtures / (digest + '.zx')).write_bytes(data)

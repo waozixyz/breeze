@@ -1,14 +1,15 @@
+#import "practices/practice_routes"
 #import, file "../../../apps/practice/src/native/recovery.zi";
 c :: #system_library "c";
 #import, file "../../app/app_modal_state.zi";
 #import, file "../../app/app_route_state.zi";
 #import, file "../../app/app_types.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/modal_rules.zi";
 #import, file "../../core/types.zi";
-#import, file "patterns_rules.zi";
-#import, file "patterns_clock.zi";
-#import, file "patterns_types.zi";
+#import "practices/patterns_rules"
+#import "practices/patterns_clock"
+#import "practices/patterns_types"
 #import, file "../../app/activity_start.zi";
 
 using ExerciseType;

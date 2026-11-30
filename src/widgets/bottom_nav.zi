@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import "bottom_nav_ui"
 Image :: #import "kryon/image";
 Layout :: #import "kryon/layout";

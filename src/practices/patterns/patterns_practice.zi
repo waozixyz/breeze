@@ -1,3 +1,5 @@
+#import "practice_host_origin"
+#import "practices/practice_routes"
 #import "vec"
 #import "practice_window_ui"
 #import "practice_title_bar_ui"
@@ -8,7 +10,7 @@
 #import, file "../../../apps/practice/src/native/practice_achievements.zi";
 #import, file "../../apps/shared_state.zi";
 #import, file "../../apps/module_host.zi";
-#import, file "../../apps/practice_types.zi";
+#import "practices/practice_types"
 c3 :: #system_library "c";
 GetTabBarHeight :: () -> s32 #foreign c3;
 KEY_SPACE :: 32;
@@ -40,13 +42,13 @@ Text :: #import "kryon/text";
 #import, file "../../screens/practice_screen_calls.zi";
 #import, file "../../screens/practice_subscreen_layout.zi";
 #import, file "../practice_settings_host.zi";
-#import, file "patterns_rules.zi";
-#import, file "patterns_clock.zi";
+#import "practices/patterns_rules"
+#import "practices/patterns_clock"
 #import, file "patterns_session_rules.zi";
 #import, file "patterns_entry.zi";
 #import, file "../../app/text_buffers.zi";
 #import "control_props"
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/metrics.zi";
 #import, file "../../app/current_app.zi";
 #import, file "../practice_window.zi";
@@ -56,8 +58,8 @@ Text :: #import "kryon/text";
 #import "bundle_host"
 #import "hosted_values"
 #import "widget_host"
-#import, file "../../apps/practice_types.zi";
-#import, file "../../apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../../apps/app_codec.zi";
 #import, file "../../apps/hosted_assets.zi";
 #import, file "../../apps/module_host.zi";
@@ -258,7 +260,7 @@ practice_patterns_frame_codec: WidgetPracticePatternsFrameCodec;
 
 PracticePatternsCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
-    if TextFromCString(module) != "patterns_view" {
+    if !PracticeHostOrigin(TextFromCString(module), "patterns_view") {
         return WidgetHostCall(context, module, function, arguments, count, result)
     }
     name := TextFromCString(function)

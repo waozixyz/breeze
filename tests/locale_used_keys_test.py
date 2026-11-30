@@ -8,7 +8,7 @@ import sys
 
 root = Path(__file__).resolve().parent.parent
 used = set()
-for directory in (root / "src", root / "apps"):
+for directory in (root / "src", root / "apps", root / "build/packages/practices/app/src"):
     for source in directory.rglob("*"):
         if source.suffix not in {".zi", ".ts", ".tsx"}:
             continue

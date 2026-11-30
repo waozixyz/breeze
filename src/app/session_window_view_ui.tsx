@@ -47,7 +47,7 @@ import {
     session_window_practice
 } from "session_window_view";
 import { FrameTextHold } from "text_buffers";
-import { ScreenStart } from "types";
+import { ScreenStart } from "practices/practice_routes";
 
 export function session_window_resize(app: NativeRef<InnerBreeze>, bounds: Rectangle): void {
     let session = app.ui.session;

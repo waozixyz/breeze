@@ -1,9 +1,10 @@
+#import "practice_host_origin"
 Layout :: #import "kryon/layout";
 #import "tree_input"
 #import "input_protocol"
 #import, file "../src/practices/practice_figure_host.zi";
 #import, file "../src/app/app_types.zi";
-#import, file "../src/app/exercise_types.zi";
+#import "practices/exercise_types"
 // Practices draws the running practices: the bundled package lays out
 // Meditation's circle with its extend controls and Finish, a breathing
 // pattern's circle with Pause or Resume, and a Wim Hof round's circle with
@@ -21,8 +22,8 @@ Layout :: #import "kryon/layout";
 #import "widget_host"
 #import "drawing_props"
 #import, file "../src/apps/module_host.zi";
-#import, file "../src/apps/practice_types.zi";
-#import, file "../src/apps/practice_ui_types.zi";
+#import "practices/practice_types"
+#import "practices/practice_ui_types"
 #import, file "../src/apps/app_codec.zi";
 
 using HostValueKind;
@@ -61,13 +62,13 @@ SessionsTestCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     view := TextFromCString(module)
     name := TextFromCString(function)
-    if view == "figure_view" && name == "DrawPracticeFigureHost" && count == 1 &&
+    if PracticeHostOrigin(view, "figure_view") && name == "DrawPracticeFigureHost" && count == 1 &&
     WidgetValidPracticeFigureRequest(arguments[0]) {
         sessions_test_figure = WidgetDecodePracticeFigureRequest(arguments[0], *sessions_test_figure_codec)
         sessions_test_figures += 1
         return 1
     }
-    if view == "movement_view" {
+    if PracticeHostOrigin(view, "movement_view") {
         if name == "ReadPracticeMovementHost" && count == 0 {
             result.* = WidgetEncodePracticeMovementFrame(sessions_test_movement, *sessions_test_movement_codec)
             return 1
@@ -95,7 +96,7 @@ SessionsTestCall :: (context: *void, module: *u8, function: *u8,
         }
         return 0
     }
-    if view == "course_view" {
+    if PracticeHostOrigin(view, "course_view") {
         if name == "ReadPracticeCourseHost" && count == 0 {
             result.* = WidgetEncodePracticeCourseFrame(sessions_test_course, *sessions_test_course_codec)
             return 1
@@ -122,7 +123,7 @@ SessionsTestCall :: (context: *void, module: *u8, function: *u8,
         }
         return 0
     }
-    if view == "meditation_view" {
+    if PracticeHostOrigin(view, "meditation_view") {
         if name == "ReadPracticeMeditationHost" && count == 0 {
             result.* = WidgetEncodePracticeMeditationFrame(sessions_test_meditation,
                 *sessions_test_meditation_codec)
@@ -137,7 +138,7 @@ SessionsTestCall :: (context: *void, module: *u8, function: *u8,
         }
         return 0
     }
-    if view == "patterns_view" {
+    if PracticeHostOrigin(view, "patterns_view") {
         if name == "ReadPracticePatternsHost" && count == 0 {
             result.* = WidgetEncodePracticePatternsFrame(sessions_test_patterns,
                 *sessions_test_patterns_codec)
@@ -152,7 +153,7 @@ SessionsTestCall :: (context: *void, module: *u8, function: *u8,
         }
         return 0
     }
-    if view == "whm_view" {
+    if PracticeHostOrigin(view, "whm_view") {
         if name == "ReadPracticeWhmHost" && count == 0 {
             result.* = WidgetEncodePracticeWhmFrame(sessions_test_whm, *sessions_test_whm_codec)
             return 1

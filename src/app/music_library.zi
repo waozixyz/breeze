@@ -2,7 +2,7 @@
 #import, file "app_types.zi";
 #import, file "audio_selection.zi";
 #import, file "audio_settings.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "locale.zi";
 #import, file "../platform/environment.zi";
 #import, file "../platform/audio_runtime.zi";

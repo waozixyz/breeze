@@ -36,7 +36,7 @@ TextArea :: #import "kryon/text_area";
 #import, file "../app/app_modal_state.zi";
 #import, file "../apps/lumi_habit_tools.zi";
 #import, file "../apps/lumi_telegram.zi";
-#import, file "../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../apps/feedback_store.zi";
 #import, file "../apps/app_tools.zi";
 #import, file "../apps/package_files.zi";

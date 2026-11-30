@@ -4,7 +4,7 @@ import { WhmSessionNewLines } from "whm_session";
 import { WhmSessionNewRoundTimes } from "whm_session";
 import { CurrentApp } from "current_app";
 import { AppControlTextY, GetPageSidePadding } from "metrics";
-import { MaxRounds } from "types";
+import { MaxRounds } from "practices/types";
 import { AppTextFromCString } from "text_buffers";
 import { StyleTokenColor } from "kryon/drawing_props";
 import { session_discard_saved_results, session_ensure_results_saved } from "whm_session";

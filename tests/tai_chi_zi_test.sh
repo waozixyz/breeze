@@ -27,7 +27,7 @@ with zipfile.ZipFile(work / 'course.zip', 'w', zipfile.ZIP_DEFLATED,
                      compresslevel=9) as archive:
     archive.writestr('course.tch', course)
 PY
-"$bin/zi2c" --no-main --root "$root/tests" --module-path "$root/src" \
+"$bin/zi2c" --prune-stale --no-main --root "$root/tests" --module-path "$root/src" $(sh "$root/scripts/package-paths.sh") \
     --module-path "$root/build/packages/ziran/std" \
     -o "$work/c" "$root/tests/tai_chi_behavior.zi"
 cat > "$work/c/main.c" <<'C'

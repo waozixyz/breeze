@@ -9,7 +9,7 @@ LOG_INFO :: 3
 LOG_WARNING :: 4
 LOG_ERROR :: 5
 #import, file "app_types.zi";
-#import, file "exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../platform/web_storage.zi";
 #import, file "../platform/environment.zi";
 #import "file_download"

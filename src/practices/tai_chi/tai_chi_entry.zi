@@ -1,3 +1,4 @@
+#import "practices/practice_routes"
 #import, file "../../../apps/practice/src/native/recovery.zi";
 c :: #system_library "c";
 #import, file "../../app/app_modal_state.zi";
@@ -5,19 +6,19 @@ c :: #system_library "c";
 #import, file "../../app/app_types.zi";
 #import, file "../../app/route_types.zi";
 #import, file "../../app/assets.zi";
-#import, file "../../app/exercise_types.zi";
+#import "practices/exercise_types"
 #import, file "../../app/modal_rules.zi";
 #import, file "../../app/metrics.zi";
 #import, file "../../app/manual_seen_actions.zi";
 #import, file "../../core/types.zi";
 #import, file "../../app/activity_start.zi";
-#import, file "tai_chi_course.zi";
-#import, file "../../../apps/practice/src/native/course_access.zi";
+#import "practices/tai_chi_course"
+#import "practices/course_access"
 #import, file "../../storage/practice_unlocks.zi";
-#import, file "tai_chi_rules.zi";
+#import "practices/tai_chi_rules"
 #import, file "../practice_narration.zi";
 #import, file "../practice_figure_draw.zi";
-#import, file "tai_chi_timeline.zi";
+#import "practices/tai_chi_timeline"
 
 using ExerciseType;
 using ModalType;

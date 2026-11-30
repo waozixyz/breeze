@@ -1,14 +1,16 @@
+#import "practices/practice_routes"
+#import "practices/types"
 #import "habit_types";
 #import, file "../core/types.zi";
-#import, file "../core/breath_timing.zi";
+#import "practices/breath_timing"
 #import, file "../app/app_types.zi";
 #import, file "../app/text_buffers.zi";
 #import, file "../app/locale.zi";
 #import, file "../breaks/break_rules.zi";
 #import, file "../breaks/break_types.zi";
-#import, file "../practices/patterns/patterns_rules.zi";
+#import "practices/patterns_rules"
 #import, file "../practices/patterns/patterns_session_rules.zi";
-#import, file "../practices/sun_salutation/sun_salutation_rules.zi";
+#import "practices/sun_salutation_rules"
 #import, file "../practices/sun_salutation/sun_salutation_labels.zi";
 #import "vec"
 

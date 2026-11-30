@@ -1,4 +1,4 @@
-#import, file "../src/practices/meditation/meditation_timing.zi";
+#import "practices/meditation_timing"
 
 #program_export
 Answer :: () -> s32 {

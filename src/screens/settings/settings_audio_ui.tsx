@@ -23,7 +23,7 @@ import {
 import { audio_set_music_volume, audio_set_sound_volume } from "audio_runtime";
 import { app_audio_music_count, app_audio_music_sanitize_selection } from "audio_selection";
 import { CurrentApp } from "current_app";
-import { practice_count } from "exercise_types";
+import { practice_count } from "practices/exercise_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { FileDownloadStatus } from "kryon/file_download";
 import { TextAlign } from "kryon/text_align";
