@@ -182,7 +182,7 @@ Main :: () -> s32 {
         if updated:
             children[0].update(version='2.0.0', sha256=hashlib.sha256(updated_leaf.read_bytes()).hexdigest(),
                                bytes=updated_leaf.stat().st_size)
-        catalog = dict(schema=1, id='inbe.collection', title='Collection', harness='apps.zx',
+        catalog = dict(schema=1, id='inbe.collection', title='Collection', harness='assets/apps/apps.zx',
                        presentation=dict(mode='covers'), children=children,
                        art=dict(sha256=art_hash, bytes=art.stat().st_size))
         (collection_assets / 'catalog.json').write_text(json.dumps(catalog))
