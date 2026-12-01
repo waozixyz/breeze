@@ -75,8 +75,6 @@ python3 scripts/seed-package-sources.py
 # of repairing it and running a possibly stale binary.
 if [ -z "${ZIRAN:-}" ]; then
     mkdir -p "$tool_sources"
-    # PkgCheckout appends .lock to the cache path itself. Keep the descriptor
-    # in this shell, out of Git hooks and background maintenance.
     exec 9>>"${tool_cache}.lock"
     lock_cache_fd 9
     if [ -e "$tool_cache" ] && [ ! -d "$tool_cache" ]; then
@@ -150,8 +148,6 @@ PY
         echo "packages: Ziran checkout does not match $tool_commit" >&2
         exit 1
     fi
-    # Previous versions created a lock inside the checkout. Only remove that
-    # empty housekeeping file, with its legacy lock held alongside ours.
     python3 - "$tool_cache" 9>&- <<'PY'
 import errno
 import fcntl
@@ -177,7 +173,6 @@ def migrate(cache):
                 return
             legacy = os.open(".lock", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
         except OSError as error:
-            # The legacy entry may have disappeared or been replaced.
             if error.errno in (errno.ENOENT, errno.ELOOP, errno.EACCES):
                 return
             raise
