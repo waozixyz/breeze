@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Practices owns its pages, timing and recovery, with real-time Sun Salutation and stable downloads and narration.
-- Habits runs on its own or in Breeze, with chart toggles, coins for every count and right-click to subtract one.
+- Habits runs standalone or in Breeze, with linked icons, chart toggles, per-count coins and right-click subtraction.
 - WebP photos and art, AVIF support, reliable web builds, habit timing sync, animation, loading, timers, idle progress, reminders and icons.
 
 ## [2.1.64] - 2026-11-28

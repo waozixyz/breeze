@@ -1,6 +1,7 @@
 // Breeze's Practice and Diary records are exposed to Habits as finished
 // occurrences. Habits decides how to apply them to each linked habit.
 Records :: #import "habits/habits_records";
+Icons :: #import "habits/habit_icons";
 Practice :: #import "practices/exercise_types";
 Breath :: #import "practices/types";
 Sql :: #import, file "../storage/sqlite.zi";
@@ -54,15 +55,20 @@ PRACTICE_KEYS :: string.["exercise_wim_hof", "exercise_meditation",
     "exercise_sun_salutation", "exercise_patterns", "exercise_tai_chi",
     "exercise_astral_projection", "exercise_workout"]
 
+PRACTICE_ICONS :: s32.[Icons.HABIT_ICON_LUNGS, Icons.HABIT_ICON_LOTUS, Icons.HABIT_ICON_YOGA,
+    Icons.HABIT_ICON_LUNGS, Icons.HABIT_ICON_YIN_YANG, 0, 0]
+
 BuildTargets :: (state: *HabitsLinkProvider) {
     for index: cast(s32)0..Practice.EXERCISE_COUNT - 1 {
         activity := Practice.practice_ordered_id(index)
         key := PRACTICE_KEYS[activity]
         state.targets[index] = .{.source = Records.HABITS_LINK_PRACTICE, .id = key,
-            .activity = activity, .mask = Practice.habit_activity_mask_for(activity), .name_key = key}
+            .activity = activity, .mask = Practice.habit_activity_mask_for(activity),
+            .name_key = key, .icon = PRACTICE_ICONS[activity]}
     }
     state.targets[Practice.EXERCISE_COUNT] = .{.source = Records.HABITS_LINK_DIARY,
-        .id = "inbe.diary", .mask = DIARY_LINK_MASK, .name_key = "habit_link_diary"}
+        .id = "inbe.diary", .mask = DIARY_LINK_MASK, .name_key = "habit_link_diary",
+        .icon = Icons.HABIT_ICON_QUILL_PEN}
 }
 
 Prepare :: (db: *void, query: string, statement: **void) -> bool {
