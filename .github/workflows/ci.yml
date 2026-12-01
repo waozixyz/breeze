@@ -196,9 +196,16 @@ jobs:
           test -f build/dist/inbe-chrome-web-store.zip
           test -f build/dist/inbe-firefox-addons.zip
 
-      - name: Write the web build receipt
+      - name: Write the web build and smoke content receipt
         run: |
           set -euo pipefail
+          (
+            cd build
+            for pack in whm meditation sunsalutation sunsalutation.es sunsalutation.es.male patterns taichi taichi.en; do
+              test -s "practice-content/$pack.zx"
+              sha256sum "practice-content/$pack.zx"
+            done > dist/web/smoke-content.sha256
+          )
           sh site/web-build-receipt.sh write build/dist/web "$(sh site/web-build-key.sh)"
           test -s build/dist/web/source-build.txt
 
@@ -207,7 +214,16 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-build-${{ github.run_attempt }}
-          path: build/dist/web
+          path: |
+            build/dist/web
+            build/practice-content/whm.zx
+            build/practice-content/meditation.zx
+            build/practice-content/sunsalutation.zx
+            build/practice-content/sunsalutation.es.zx
+            build/practice-content/sunsalutation.es.male.zx
+            build/practice-content/patterns.zx
+            build/practice-content/taichi.zx
+            build/practice-content/taichi.en.zx
           if-no-files-found: error
           include-hidden-files: true
 
@@ -247,7 +263,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           artifact-ids: ${{ needs.browser-addons-build.outputs.artifact-id }}
-          path: build/dist/web
+          path: build
           merge-multiple: true
 
       - name: Verify the web build receipt
@@ -255,6 +271,7 @@ jobs:
           set -euo pipefail
           test "$(sed -n '2p' build/dist/web/source-build.txt)" = "$(git rev-parse HEAD)"
           sh site/web-build-receipt.sh verify build/dist/web "$(sh site/web-build-key.sh)"
+          (cd build && sha256sum -c dist/web/smoke-content.sha256)
 
       # The web build renders on canvas, so this is also the canvas smoke
       # test.
@@ -288,7 +305,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           artifact-ids: ${{ needs.browser-addons-build.outputs.artifact-id }}
-          path: build/dist/web
+          path: build
           merge-multiple: true
 
       - name: Verify the web build receipt
@@ -296,6 +313,7 @@ jobs:
           set -euo pipefail
           test "$(sed -n '2p' build/dist/web/source-build.txt)" = "$(git rev-parse HEAD)"
           sh site/web-build-receipt.sh verify build/dist/web "$(sh site/web-build-key.sh)"
+          (cd build && sha256sum -c dist/web/smoke-content.sha256)
 
       - name: Install Firefox (Mozilla build)
         timeout-minutes: 15
