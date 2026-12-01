@@ -45,8 +45,6 @@ practice_lifecycle_decision :: (is_mobile: s32, activity_paused: s32,
     return LifecycleDecision.{run, change, pause, resume, after}
 }
 
-// A running practice may observe explicit pause boundaries even when no
-// frames are drawn. Its host clock supplies the timestamp at the event.
 PracticePauseObserver :: #type (paused: bool) -> ();
 PracticePauseObservation :: struct {
     observer: PracticePauseObserver

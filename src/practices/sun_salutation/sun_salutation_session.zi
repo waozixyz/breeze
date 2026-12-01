@@ -271,8 +271,6 @@ sun_salutation_advance_elapsed :: (app: *InnerBreeze, elapsed_ms: s32) {
     if app == null || app_session_screen(app) != ScreenSunSalutation {
         return
     }
-    // Background, PiP and foreground consume the same absolute position.
-    // A supplied interval must never replay time already consumed by a draw.
     unused elapsed_ms
     update_timer(app, HostSeconds(), sun_salutation_picture_ready)
 }
@@ -421,8 +419,6 @@ sun_salutation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) 
     (rounds && (app.sun_salutation.step > 0 || app.sun_salutation.repetition > 0))
     sun_salutation_picture_ready = false
     frame = PracticeMovementRun(app, frame, SunSalutationFigure)
-    // Sample after the actual figure work, at the same boundary for every
-    // frame and control. The frame-start delta describes a different interval.
     now := HostSeconds()
     update_timer(app, now, sun_salutation_picture_ready)
     if app.breathing.screen != ScreenSunSalutation {
