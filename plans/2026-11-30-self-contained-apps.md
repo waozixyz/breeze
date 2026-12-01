@@ -44,6 +44,8 @@ migration stages are listed below.
    39-call interface is removed and `host_api` raised.
 5. Habits tests, Android and web builds, Alpha UI checks.
 
+- Remove the bootstrap cleanup for the misplaced Ziran lock once caches from `0c10b263` have turned over.
+
 ## Practices goes to the practices repository
 
 - The Practices app (screens, engines, rules, content catalog) lives in

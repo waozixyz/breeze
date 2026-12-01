@@ -74,6 +74,11 @@ python3 scripts/seed-package-sources.py
 # directory of this exact pin from this lock's origin fails closed instead
 # of repairing it and running a possibly stale binary.
 if [ -z "${ZIRAN:-}" ]; then
+    mkdir -p "$tool_sources"
+    # PkgCheckout appends .lock to the cache path itself. Keep the descriptor
+    # in this shell, out of Git hooks and background maintenance.
+    exec 9>>"${tool_cache}.lock"
+    lock_cache_fd 9
     if [ -e "$tool_cache" ] && [ ! -d "$tool_cache" ]; then
         echo "packages: Ziran cache entry is not a checkout directory: $tool_cache" >&2
         exit 1
@@ -88,7 +93,6 @@ if [ -z "${ZIRAN:-}" ]; then
                 echo "packages: Ziran $tool_commit is not bootstrapped" >&2
                 exit 1 ;;
         esac
-        mkdir -p "$tool_sources"
         tool_staging=$(python3 - "$tool_sources" "${tool_cache##*/}" <<'PY'
 import sys
 import tempfile
@@ -96,14 +100,14 @@ print(tempfile.mkdtemp(dir=sys.argv[1], prefix=sys.argv[2] + ".tmp-bootstrap."))
 PY
 )
         trap 'rm -rf "$tool_staging"' 0
-        git -C "$tool_staging" init -q
-        git -C "$tool_staging" remote add origin "$tool_url"
-        if ! retry_fetch git -C "$tool_staging" fetch -q --no-tags --depth 1 "$tool_url" "$tool_commit"; then
+        git -C "$tool_staging" init -q 9>&-
+        git -C "$tool_staging" remote add origin "$tool_url" 9>&-
+        if ! retry_fetch git -C "$tool_staging" fetch -q --no-tags --depth 1 "$tool_url" "$tool_commit" 9>&-; then
             echo "packages: cannot fetch Ziran $tool_url at $tool_commit" >&2
             exit 1
         fi
-        git -C "$tool_staging" checkout -q --detach FETCH_HEAD
-        if [ "$(git -C "$tool_staging" rev-parse HEAD)" != "$tool_commit" ]; then
+        git -C "$tool_staging" checkout -q --detach FETCH_HEAD 9>&-
+        if [ "$(git -C "$tool_staging" rev-parse HEAD 9>&-)" != "$tool_commit" ]; then
             echo "packages: Ziran checkout does not match $tool_commit" >&2
             exit 1
         fi
@@ -126,43 +130,88 @@ PY
         trap - 0
     fi
     # A concurrent caller can publish the entry between the checks above
-    # and the rename race; validate the physical entry again before
-    # opening the lock file inside it.
+    # and the rename race; validate the physical entry again before using it.
     if [ -L "$tool_cache" ] || [ ! -d "$tool_cache" ]; then
         echo "packages: Ziran cache entry is not a checkout directory: $tool_cache" >&2
         exit 1
     fi
-    # Read and build only under Ziran's own cache-entry lock, then fail
-    # closed unless the entry is its own checkout of this exact pin from
+    # Fail closed unless the entry is its own checkout of this exact pin from
     # this lock's unique origin.
-    exec 9>>"$tool_cache/.lock"
-    lock_cache_fd 9
-    if [ "$(git -C "$tool_cache" rev-parse --show-toplevel 2>/dev/null || true)" \
+    if [ "$(git -C "$tool_cache" rev-parse --show-toplevel 9>&- 2>/dev/null || true)" \
         != "$(cd "$tool_cache" && pwd -P)" ]; then
         echo "packages: Ziran cache entry is not its own checkout: $tool_cache" >&2
         exit 1
     fi
-    if [ "$(git -C "$tool_cache" config --get-all remote.origin.url 2>/dev/null || true)" != "$tool_url" ]; then
+    if [ "$(git -C "$tool_cache" config --get-all remote.origin.url 9>&- 2>/dev/null || true)" != "$tool_url" ]; then
         echo "packages: Ziran cache checkout does not match $tool_url" >&2
         exit 1
     fi
-    if [ "$(git -C "$tool_cache" rev-parse HEAD 2>/dev/null || true)" != "$tool_commit" ]; then
+    if [ "$(git -C "$tool_cache" rev-parse HEAD 9>&- 2>/dev/null || true)" != "$tool_commit" ]; then
         echo "packages: Ziran checkout does not match $tool_commit" >&2
         exit 1
     fi
+    # Previous versions created a lock inside the checkout. Only remove that
+    # empty housekeeping file, with its legacy lock held alongside ours.
+    python3 - "$tool_cache" 9>&- <<'PY'
+import errno
+import fcntl
+import os
+import stat
+import subprocess
+import sys
+
+def housekeeping(entry):
+    return (stat.S_ISREG(entry.st_mode) and entry.st_size == 0 and
+            entry.st_nlink == 1 and entry.st_uid == os.geteuid())
+
+def unchanged(candidate, entry):
+    return (housekeeping(entry) and os.path.samestat(candidate, entry) and
+            (candidate.st_mtime_ns, candidate.st_ctime_ns) == (entry.st_mtime_ns, entry.st_ctime_ns))
+
+def migrate(cache):
+    directory = os.open(cache, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            candidate = os.stat(".lock", dir_fd=directory, follow_symlinks=False)
+            if not housekeeping(candidate):
+                return
+            legacy = os.open(".lock", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        except OSError as error:
+            # The legacy entry may have disappeared or been replaced.
+            if error.errno in (errno.ENOENT, errno.ELOOP, errno.EACCES):
+                return
+            raise
+        with os.fdopen(legacy, "rb") as lock:
+            if not unchanged(candidate, os.fstat(lock.fileno())):
+                return
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            for command in (("ls-files", "-z"), ("ls-tree", "-z", "HEAD")):
+                if subprocess.check_output(["git", "-C", cache, *command, "--", ".lock"]):
+                    return
+            try:
+                current = os.stat(".lock", dir_fd=directory, follow_symlinks=False)
+                if unchanged(candidate, os.fstat(lock.fileno())) and unchanged(candidate, current):
+                    os.unlink(".lock", dir_fd=directory)
+            except FileNotFoundError:
+                pass
+    finally:
+        os.close(directory)
+
+migrate(sys.argv[1])
+PY
     if [ ! -f "$tool_cache/Makefile" ]; then
         # A CI source cache restore can supply just the pinned Git metadata.
         if ! python3 - "$tool_cache" <<'PY'
 import os
 import sys
 
-sys.exit(bool(set(os.listdir(sys.argv[1])) - {".git", ".lock"}))
+sys.exit(bool(set(os.listdir(sys.argv[1])) - {".git"}))
 PY
         then
             echo "packages: Ziran cache checkout is incomplete: $tool_cache" >&2
             exit 1
         fi
-        git -C "$tool_cache" checkout -q --detach --force "$tool_commit"
+        git -C "$tool_cache" checkout -q --detach --force "$tool_commit" 9>&-
     fi
     if [ ! -x "$ziran" ]; then
         # Ziran holds this same lock around the pinned compiler build, so a
@@ -173,7 +222,7 @@ PY
         lock_cache_fd 8
         if [ ! -x "$ziran" ]; then
             env -u DISPLAY -u WAYLAND_DISPLAY "$gnu_make" -C "$tool_cache" -s \
-                BUILD_DIR="$tool_cache/build" "$ziran" >&2
+                BUILD_DIR="$tool_cache/build" "$ziran" >&2 8>&- 9>&-
         fi
         exec 8>&-
     fi

@@ -5,13 +5,6 @@
 - Practices owns its pages, timing and recovery, with real-time Sun Salutation and stable downloads and narration.
 - Habits runs on its own or in Breeze, with chart toggles, coins for every count and right-click to subtract one.
 - WebP photos and art, AVIF support, clean web builds, animation, loading, sync, timers, idle progress, reminders, icons.
-- Stable Android native build IDs across checkout paths.
-- Reuse one locked compiler across package setup and builds.
-- Link the Lists screen check with the production clock and media storage.
-- Run browser smoke checks in parallel and reuse Emscripten object files.
-- Fetch locked packages from the existing mirrors in GitHub Actions.
-- Remove the obsolete compiler directory exclusion from the F-Droid source scan.
-- Use the same deterministic AVIF build across all bundled apps and Android packages.
 
 ## [2.1.64] - 2026-11-28
 
