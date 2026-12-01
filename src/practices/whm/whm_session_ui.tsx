@@ -107,8 +107,8 @@ export function session_draw_start_previewView(
 export function session_draw_results_screenView(
     app: NativeRef<InnerBreeze>,
     center_x: s32,
-    center_y: s32,
-    hover: NativeRef<s32>
+    _center_y: s32,
+    _hover: NativeRef<s32>
 ): void {
     let box_x: s32 = s32(0);
     let box_y: s32 = AppScale(78n);
@@ -122,7 +122,6 @@ export function session_draw_results_screenView(
     let action_y: s32 = app.ui.view_height - AppScale(40n);
     let title_font: s32 = s32(0);
     let title_w: s32 = s32(0);
-    center_y;
     if (rounds <= 0n) {
         whm_exit_to_start(app);
         return;
@@ -346,5 +345,4 @@ export function session_draw_results_screenView(
             whm_exit_to_start(app);
         }
     }
-    hover;
 }

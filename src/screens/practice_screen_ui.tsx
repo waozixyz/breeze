@@ -52,7 +52,7 @@ export function practice_screen_handle_config_titleView(
     app: NativeRef<InnerBreeze>,
     title: string,
     modal_type: s32,
-    has_leave_config: s32
+    _has_leave_config: s32
 ): s32 {
     let title_h: s32 = s32(0n);
     if (!NativePresent(app)) {
@@ -75,7 +75,6 @@ export function practice_screen_handle_config_titleView(
     if (!title_result.clicked_leading) {
         return 0n;
     }
-    has_leave_config;
     practice_screen_leave_config(app, modal_type);
     return 1n;
 }
@@ -84,8 +83,8 @@ export function practice_draw_card_banner(asset_path: string, dest: Rectangle): 
     if (
         asset_path.count === 0n ||
         nativeAt(asset_path, 0n) === u8(0) ||
-        dest.width <= 0n ||
-        dest.height <= 0n
+        dest.width <= 0.0 ||
+        dest.height <= 0.0
     ) {
         return;
     }
