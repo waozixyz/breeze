@@ -5,7 +5,6 @@ import { app_content_bottom_reserved } from "app_nav_state";
 // Authored UI composition; native application state remains in telegram_stars_view.zi.
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
-import * as NativeTitleBar from "kryon/title_bar";
 import { app_block_current_click } from "app_modal_state";
 import { InnerBreeze } from "app_types";
 import { StoredDelegateGeneration } from "delegate_store";
@@ -44,9 +43,9 @@ export function TelegramStarsFooter(app: NativeRef<InnerBreeze>): void {
     let column = NativeLayout.CenteredColumnFor(app.ui.view_width, AppScale(720n), AppScale(16n));
     let bottom = app.ui.view_height - app_content_bottom_reserved(app);
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 7930n,
                 label: LocaleText("telegram_stars_title"),
                 bounds: {
@@ -55,12 +54,12 @@ export function TelegramStarsFooter(app: NativeRef<InnerBreeze>): void {
                     width: float32(column.width),
                     height: float32(AppScale(48n))
                 }
-            }
-        })
+            }}
+        />
     ) {
         TelegramStarsLaunch();
-        StarsState.telegram_stars_visible = StarsState.telegram_stars.requested;
-        StarsViewState.telegram_stars_scroll = 0n;
+        nativeSet(nativeRef(StarsState.telegram_stars_visible), StarsState.telegram_stars.requested);
+        nativeSet(nativeRef(StarsViewState.telegram_stars_scroll), 0n);
         app_block_current_click(app);
     }
 }
@@ -87,7 +86,7 @@ export function TelegramStarsText(
             }
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + height;
+    nativeSet(y, nativeDeref(y) + height);
 }
 
 export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
@@ -100,20 +99,21 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
         return false;
     }
     let top = AppScale(52n);
-    let bar: NativeTitleBar.Props = {
-        key: NativeLayout.KeyHash("inbe/telegram/stars/title"),
-        title: LocaleText("telegram_stars_title"),
-        height: top,
-        bounds: { x: 0.0, y: 0.0, width: float32(app.ui.view_width), height: float32(top) },
-        has_leading_action: true,
-        leading_label: LocaleText("back_button")
-    };
     let options = TelegramStarsViewNewOptions();
-    if (
-        TitleBar({ session: app.ui.session, props: bar, options: nativeSlice(options, 0n, 0n) })
-            .clicked_leading
-    ) {
-        StarsState.telegram_stars_visible = false;
+    const bar = <TitleBar
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/telegram/stars/title"),
+            title: LocaleText("telegram_stars_title"),
+            height: top,
+            bounds: { x: 0.0, y: 0.0, width: float32(app.ui.view_width), height: float32(top) },
+            has_leading_action: true,
+            leading_label: LocaleText("back_button")
+        }}
+        options={nativeSlice(options, 0n, 0n)}
+    />;
+    if (bar.clicked_leading) {
+        nativeSet(nativeRef(StarsState.telegram_stars_visible), false);
         app_block_current_click(app);
         return true;
     }
@@ -124,9 +124,9 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
         !busy &&
         (flow.notice === "telegram_stars_error" || flow.notice === "telegram_stars_pending");
     let can_cancel = !busy && nativeAt(flow.invoice.invoice_id, 0n) !== 0n;
-    let panel = Scroll({
-        session: app.ui.session,
-        props: {
+    const panel = <Scroll
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/telegram/stars/scroll"),
             bounds: {
                 x: 0.0,
@@ -137,9 +137,9 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
             content_height: AppScale(166n + flow.catalog.count * 86n),
             scroll_offset: StarsViewState.telegram_stars_scroll,
             scale: MetricsScale()
-        },
-        children: (panel: NativeScroll.ScrollResult): void => {
-            StarsViewState.telegram_stars_scroll = panel.scroll_offset;
+        }}
+        children={(panel: NativeScroll.ScrollResult): void => {
+            nativeSet(nativeRef(StarsViewState.telegram_stars_scroll), panel.scroll_offset);
 
             let y = s32(panel.content.y) + AppScale(8n);
             if (flow.balance_known) {
@@ -173,9 +173,9 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
                     can_retry && can_cancel ? (column.width - AppScale(8n)) / 2n : column.width;
                 if (
                     can_retry &&
-                    Button({
-                        session: app.ui.session,
-                        props: {
+                    <Button
+                        session={app.ui.session}
+                        props={{
                             id: 7931n,
                             label: LocaleText("retry_button"),
                             bounds: {
@@ -184,17 +184,17 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
                                 width: float32(width),
                                 height: float32(AppScale(48n))
                             }
-                        }
-                    })
+                        }}
+                    />
                 ) {
                     TelegramStarsRetry();
                 }
                 let cancel_x = can_retry ? column.x + width + AppScale(8n) : column.x;
                 if (
                     can_cancel &&
-                    Button({
-                        session: app.ui.session,
-                        props: {
+                    <Button
+                        session={app.ui.session}
+                        props={{
                             id: 7932n,
                             label: LocaleText("cancel_button"),
                             bounds: {
@@ -203,8 +203,8 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
                                 width: float32(width),
                                 height: float32(AppScale(48n))
                             }
-                        }
-                    })
+                        }}
+                    />
                 ) {
                     TelegramStarsCancelPurchase();
                 }
@@ -218,8 +218,8 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
                 AppFormatS64(product.amount, nativeSlice(amount));
                 let terms = TelegramStarsViewNewTerms();
                 let values: [FormatArg, FormatArg] = [
-                    { text: TextUntilNul(nativeSlice(units)), is_text: true },
-                    { text: TextUntilNul(nativeSlice(amount)), is_text: true }
+                    { text: TextUntilNul(nativeSlice(units)), number: 0n, is_text: true },
+                    { text: TextUntilNul(nativeSlice(amount)), number: 0n, is_text: true }
                 ];
                 if (
                     FormatTemplate(
@@ -238,9 +238,9 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
                     );
                 }
                 if (
-                    Button({
-                        session: app.ui.session,
-                        props: {
+                    <Button
+                        session={app.ui.session}
+                        props={{
                             id: 7940n + index,
                             label: TextUntilNul(nativeSlice(product.title)),
                             bounds: {
@@ -250,17 +250,17 @@ export function TelegramStarsPage(app: NativeRef<InnerBreeze>): boolean {
                                 height: float32(AppScale(46n))
                             },
                             disabled: busy || nativeAt(flow.nonce, 0n) !== 0n
-                        }
-                    })
+                        }}
+                    />
                 ) {
                     TelegramStarsSelect(index);
                 }
                 y = y + AppScale(54n);
             }
-        }
-    });
+        }}
+    />;
     if (!panel.opened) {
-        StarsViewState.telegram_stars_scroll = panel.scroll_offset;
+        nativeSet(nativeRef(StarsViewState.telegram_stars_scroll), panel.scroll_offset);
         return true;
     }
     return true;
