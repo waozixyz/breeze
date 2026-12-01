@@ -34,7 +34,14 @@ jobs:
         run: /usr/local/libexec/gitea-native-build checkout
       - name: Fetch locked Ziran packages
         if: steps.native.outputs.current == 'true'
-        run: /usr/local/libexec/gitea-native-build run sh scripts/packages.sh --locked
+        run: |
+          /usr/local/libexec/gitea-native-build run sh -ec '
+            if [ "${BUILD_NATIVE_GIT_ORIGIN-}" != "http://127.0.0.1:3000" ]; then
+              echo "packages: BUILD_NATIVE_GIT_ORIGIN must be the configured loopback origin http://127.0.0.1:3000" >&2
+              exit 2
+            fi
+            exec env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.${BUILD_NATIVE_GIT_ORIGIN}/.insteadOf" GIT_CONFIG_VALUE_0="https://git.waozi.xyz/" sh scripts/packages.sh --locked
+          '
       - name: Build the desktop app
         if: steps.native.outputs.current == 'true'
         run: |
