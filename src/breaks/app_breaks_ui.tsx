@@ -1,9 +1,8 @@
 import { AppBreaksNewLine } from "app_breaks";
 // Authored UI composition; native application state remains in app_breaks.zi.
 import * as NativeText from "kryon/text";
-import * as NativeToast from "kryon/toast";
 import * as State_app_breaks from "app_breaks";
-import { break_hud_label, break_hud_time_reserve } from "app_breaks";
+import { BreakReminderTextHeight, break_hud_label, break_hud_time_reserve } from "app_breaks";
 import { InnerBreeze } from "app_types";
 import {
     BreakIdleColor,
@@ -19,7 +18,6 @@ import { Color, DarkenColor, StyleTokenColor } from "kryon/drawing_props";
 import { Rectangle } from "kryon/geometry";
 import { Session, SessionValid } from "kryon/session";
 import { TextAlign } from "kryon/text_align";
-import { TextHeight } from "kryon/text_measure";
 import { Wrap } from "kryon/text_props";
 import { Box } from "kryon/tsx/box";
 import { Text } from "kryon/tsx/text";
@@ -40,16 +38,20 @@ export function app_breaks_draw_toastView(app: NativeRef<InnerBreeze>, viewport:
     ) {
         return;
     }
-    let props: NativeToast.Props = {};
-    props.key = u64(0x627265616b746f61n);
-    props.viewport = viewport;
-    props.state = State_app_breaks.break_toast_state;
-    props.message = State_app_breaks.break_toast_request;
-    props.seconds = AppNotificationToastSeconds;
-    props.now_seconds = HostSeconds();
-    props.scale = GetDPIScale();
-    State_app_breaks.break_toast_state = Toast({ session: app.ui.session, props: props }).state;
-    State_app_breaks.break_toast_request = "";
+    const result = <Toast
+        session={app.ui.session}
+        props={{
+            key: u64(0x627265616b746f61n),
+            viewport: viewport,
+            state: State_app_breaks.break_toast_state,
+            message: State_app_breaks.break_toast_request,
+            seconds: AppNotificationToastSeconds,
+            now_seconds: HostSeconds(),
+            scale: GetDPIScale()
+        }}
+    />;
+    nativeSet(nativeRef(State_app_breaks.break_toast_state), result.state);
+    nativeSet(nativeRef(State_app_breaks.break_toast_request), "");
 }
 
 export function break_hud_draw_timeView(
@@ -60,18 +62,21 @@ export function break_hud_draw_timeView(
     width: s32,
     font: s32
 ): void {
-    let props: NativeText.Props = {};
-    props.bounds = {
-        x: float32(right_x - AppTextWidth(text, font)),
-        y: layout.text.y,
-        width: float32(width),
-        height: layout.text.height
-    };
-    props.text = text;
-    props.size = font;
-    props.vertical_align = TextAlign.TextAlignCenter;
-    props.wrap = Wrap.TextWrapNone;
-    <Text session={session} props={props} />;
+    <Text
+        session={session}
+        props={{
+            bounds: {
+                x: float32(right_x - AppTextWidth(text, font)),
+                y: layout.text.y,
+                width: float32(width),
+                height: layout.text.height
+            },
+            text: text,
+            size: font,
+            vertical_align: TextAlign.TextAlignCenter,
+            wrap: Wrap.TextWrapNone
+        }}
+    />;
 }
 
 export function app_breaks_hud_drawView(
@@ -116,23 +121,25 @@ export function app_breaks_hud_drawView(
             if (label_width < 1n) {
                 label_width = 1n;
             }
-            let label_props: NativeText.Props = {};
-            label_props.bounds = {
+            const label_bounds: Rectangle = {
                 x: float32(bar_x),
                 y: float32(row_y),
                 width: float32(label_width),
                 height: 0.0
             };
-            label_props.text = break_hud_label(t);
-            label_props.size = font;
-            label_props.wrap = Wrap.TextWrapAuto;
-            let label_height = TextHeight(app.ui.session, label_props);
+            const label = break_hud_label(t);
+            let label_height = BreakReminderTextHeight(
+                app.ui.session, label, label_bounds, font,
+                TextAlign.TextAlignStart, TextAlign.TextAlignStart
+            );
             if (label_height <= 0n) {
                 label_height = font;
             }
-            let row_layout = BreakReminderLayout(label_props.bounds, label_height, scale);
-            label_props.bounds = row_layout.text;
-            <Text session={CurrentApp().ui.session} props={label_props} />;
+            let row_layout = BreakReminderLayout(label_bounds, label_height, scale);
+            <Text
+                session={CurrentApp().ui.session}
+                props={{ bounds: row_layout.text, text: label, size: font, wrap: Wrap.TextWrapAuto }}
+            />;
             if (next < 0n) {
                 let line_text = "off";
                 break_hud_draw_timeView(

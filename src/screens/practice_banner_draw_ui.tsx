@@ -33,8 +33,8 @@ export function PracticeBannerDrawBack(
     if (state.session.slot !== session.slot || state.session.epoch !== session.epoch) {
         BitmapImageRelease(state.session, state.sky);
         BitmapImageRelease(state.session, state.steam);
-        state.sky = {};
-        state.steam = {};
+        state.sky = { id: 0n, width: 0n, height: 0n, mipmaps: 0n, format: 0n };
+        state.steam = { id: 0n, width: 0n, height: 0n, mipmaps: 0n, format: 0n };
         state.shown = false;
         state.session = session;
     }

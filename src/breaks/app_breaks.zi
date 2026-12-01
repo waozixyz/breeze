@@ -63,6 +63,19 @@ Toast :: #import "kryon/toast";
 #import "notification"
 #import, file "../app/notification_delivery.zi";
 
+BreakReminderTextHeight :: (session: Session, text: string, bounds: Rectangle,
+    size: s32, align: TextAlign, vertical_align: TextAlign) -> s32 {
+    props: Text.Props = .{
+        .bounds = bounds,
+        .text = text,
+        .size = size,
+        .align = align,
+        .vertical_align = vertical_align,
+        .wrap = TextWrapAuto
+    }
+    return TextHeight(session, props)
+}
+
 save_settings :: (app: *InnerBreeze) #foreign c;
 
 // The break overlay and HUD windows belong to Kryon's desktop host.

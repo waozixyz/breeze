@@ -3,6 +3,7 @@ import { BreakOverlayNewTimeLabel } from "break_overlay";
 import { BreakOverlayNewRects } from "break_overlay";
 // Authored UI composition; native application state remains in break_overlay.zi.
 import * as NativeText from "kryon/text";
+import { BreakReminderTextHeight } from "app_breaks";
 import { InnerBreeze } from "app_types";
 import {
     BREAK_OVERLAY_HABITS_CHIP_ID,
@@ -28,7 +29,6 @@ import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Color, DarkenColor, StyleTokenColor } from "kryon/drawing_props";
 import { Rectangle } from "kryon/geometry";
 import { TextAlign } from "kryon/text_align";
-import { TextHeight } from "kryon/text_measure";
 import { Wrap } from "kryon/text_props";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
@@ -177,16 +177,21 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
         width: float32(panel_w),
         height: 0.0
     };
-    let title_props: NativeText.Props = {};
-    title_props.bounds = title_bounds;
-    title_props.text = title;
-    title_props.size = title_font;
-    title_props.align = TextAlign.TextAlignCenter;
-    title_props.vertical_align = TextAlign.TextAlignCenter;
-    title_props.wrap = Wrap.TextWrapAuto;
-    title_bounds.height = float32(TextHeight(CurrentApp().ui.session, title_props));
-    title_props.bounds = title_bounds;
-    <Text session={CurrentApp().ui.session} props={title_props} />;
+    title_bounds.height = float32(BreakReminderTextHeight(
+        CurrentApp().ui.session, title, title_bounds, title_font,
+        TextAlign.TextAlignCenter, TextAlign.TextAlignCenter
+    ));
+    <Text
+        session={CurrentApp().ui.session}
+        props={{
+            bounds: title_bounds,
+            text: title,
+            size: title_font,
+            align: TextAlign.TextAlignCenter,
+            vertical_align: TextAlign.TextAlignCenter,
+            wrap: Wrap.TextWrapAuto
+        }}
+    />;
     let remaining = break_overlay_remaining_s(app, t);
     let reminder_bottom: s32 = s32(title_bounds.y) + s32(title_bounds.height);
     if (timer.duration_s > 0n) {
@@ -194,6 +199,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
         let time_label = BreakOverlayNewTimeLabel();
         let time_args: [FormatArg] = [
             {
+                number: 0n,
                 text: AppTextFromCString(
                     nativeRef(nativeAt(time_text.bytes, 0n)),
                     time_text.count + 1n
@@ -216,21 +222,27 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
             width: float32(panel_w - AppScale(48n)),
             height: 0.0
         };
-        let reminder_props: NativeText.Props = {};
-        reminder_props.bounds = reminder_bounds;
-        reminder_props.text = remaining_label;
-        reminder_props.size = body_font;
-        reminder_props.align = TextAlign.TextAlignCenter;
-        reminder_props.vertical_align = TextAlign.TextAlignCenter;
-        reminder_props.wrap = Wrap.TextWrapAuto;
+        const reminder_height = BreakReminderTextHeight(
+            CurrentApp().ui.session, remaining_label, reminder_bounds, body_font,
+            TextAlign.TextAlignCenter, TextAlign.TextAlignCenter
+        );
         let reminder_layout = BreakReminderLayout(
             reminder_bounds,
-            TextHeight(CurrentApp().ui.session, reminder_props),
+            reminder_height,
             MetricsScale()
         );
         let bar_height = AppScale(5n);
-        reminder_props.bounds = reminder_layout.text;
-        <Text session={CurrentApp().ui.session} props={reminder_props} />;
+        <Text
+            session={CurrentApp().ui.session}
+            props={{
+                bounds: reminder_layout.text,
+                text: remaining_label,
+                size: body_font,
+                align: TextAlign.TextAlignCenter,
+                vertical_align: TextAlign.TextAlignCenter,
+                wrap: Wrap.TextWrapAuto
+            }}
+        />;
         let fraction = (timer.idle_s * 100n) / timer.duration_s;
         if (fraction > 100n) {
             fraction = 100n;
@@ -247,27 +259,24 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
     }
     let body_y = reminder_bottom + AppScale(12n);
     let body_w = panel_w - AppScale(48n);
-    let body_props: NativeText.Props = {};
-    body_props.bounds = {
+    let body_bounds: Rectangle = {
         x: float32(panel_x + AppScale(24n)),
         y: float32(body_y),
         width: float32(body_w),
         height: 0.0
     };
-    body_props.text = body;
-    body_props.size = body_font;
-    body_props.align = TextAlign.TextAlignCenter;
-    body_props.wrap = Wrap.TextWrapAuto;
-    let body_h = TextHeight(CurrentApp().ui.session, body_props);
-    body_props.bounds.height = float32(body_h);
+    body_bounds.height = float32(BreakReminderTextHeight(
+        CurrentApp().ui.session, body, body_bounds, body_font,
+        TextAlign.TextAlignCenter, TextAlign.TextAlignStart
+    ));
     <Text
         session={app.ui.session}
         props={{
-            bounds: body_props.bounds,
-            text: body_props.text,
-            size: body_props.size,
-            align: body_props.align,
-            wrap: body_props.wrap
+            bounds: body_bounds,
+            text: body,
+            size: body_font,
+            align: TextAlign.TextAlignCenter,
+            wrap: Wrap.TextWrapAuto
         }}
     />;
     if (activity) {
@@ -275,9 +284,9 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
             session={CurrentApp().ui.session}
             props={{
                 bounds: {
-                    x: body_props.bounds.x,
-                    y: body_props.bounds.y + body_props.bounds.height + float32(AppScale(6n)),
-                    width: body_props.bounds.width,
+                    x: body_bounds.x,
+                    y: body_bounds.y + body_bounds.height + float32(AppScale(6n)),
+                    width: body_bounds.width,
                     height: float32(AppScale(22n))
                 },
                 text: LocaleText("break_stay_idle_note"),
@@ -293,7 +302,9 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
         let bounds = break_overlay_action_bounds(panel, timer, t, BREAK_OVERLAY_POSTPONE_ID);
         if (locked) {
             let locked_label = BreakOverlayNewLockedLabel();
-            let lock_args: [FormatArg] = [{ number: timer.lock_buttons_s }];
+            let lock_args: [FormatArg] = [
+                { number: timer.lock_buttons_s, text: "", is_text: false }
+            ];
             FormatTemplate(
                 LocaleText("break_lock_note"),
                 nativeSlice(lock_args),
@@ -314,53 +325,50 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
                 }}
             />;
         } else {
-            if (
-                Button({
-                    session: CurrentApp().ui.session,
-                    props: {
-                        id: BREAK_OVERLAY_POSTPONE_ID,
-                        label: LocaleText("break_postpone_button"),
-                        bounds: bounds,
-                        tone: ButtonTone.ButtonToneNeutral,
-                        emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                    }
-                })
-            ) {
+            const postpone = <Button
+                session={CurrentApp().ui.session}
+                props={{
+                    id: BREAK_OVERLAY_POSTPONE_ID,
+                    label: LocaleText("break_postpone_button"),
+                    bounds: bounds,
+                    tone: ButtonTone.ButtonToneNeutral,
+                    emphasis: ButtonEmphasis.ButtonEmphasisSoft
+                }}
+            />;
+            if (postpone) {
                 app.breaks = BreakPostpone(app.breaks, t);
                 return;
             }
         }
     }
     if (timer.show_skip !== 0n && !locked) {
-        if (
-            Button({
-                session: CurrentApp().ui.session,
-                props: {
-                    id: BREAK_OVERLAY_SKIP_ID,
-                    label: LocaleText("break_skip_button"),
-                    bounds: break_overlay_action_bounds(panel, timer, t, BREAK_OVERLAY_SKIP_ID),
-                    tone: ButtonTone.ButtonToneNeutral,
-                    emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                }
-            })
-        ) {
+        const skip = <Button
+            session={CurrentApp().ui.session}
+            props={{
+                id: BREAK_OVERLAY_SKIP_ID,
+                label: LocaleText("break_skip_button"),
+                bounds: break_overlay_action_bounds(panel, timer, t, BREAK_OVERLAY_SKIP_ID),
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft
+            }}
+        />;
+        if (skip) {
             app.breaks = BreakSkip(app.breaks, t);
             return;
         }
     }
     if (t === BREAK_MICRO) {
-        if (
-            Button({
-                session: CurrentApp().ui.session,
-                props: {
-                    id: BREAK_OVERLAY_REST_ID,
-                    label: LocaleText("break_rest_now_button"),
-                    bounds: break_overlay_action_bounds(panel, timer, t, BREAK_OVERLAY_REST_ID),
-                    tone: ButtonTone.ButtonToneNeutral,
-                    emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                }
-            })
-        ) {
+        const rest = <Button
+            session={CurrentApp().ui.session}
+            props={{
+                id: BREAK_OVERLAY_REST_ID,
+                label: LocaleText("break_rest_now_button"),
+                bounds: break_overlay_action_bounds(panel, timer, t, BREAK_OVERLAY_REST_ID),
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft
+            }}
+        />;
+        if (rest) {
             app.breaks = BreakForce(app.breaks, BREAK_REST);
             return;
         }
