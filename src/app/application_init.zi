@@ -13,7 +13,6 @@
 #import "practices/exercise_types"
 #import, file "../platform/environment.zi";
 #import, file "../platform/dew_payment.zi";
-#import "android_device"
 #import, file "fonts.zi";
 #import "practices/breath_timing"
 #import, file "navigation_routes.zi";
@@ -59,6 +58,7 @@
 #import, file "application_modals.zi";
 #import, file "crash_report_dialog.zi";
 #if #defined(ANDROID_BUILD) {
+    #import "android_device"
     #import, file "../platform/android/android_wakelock.zi";
 }
 
@@ -318,8 +318,8 @@ app_init :: (vapp: *void) {
     FramePacingReset()
     app.ui.session = SessionOpen()
     if !SessionValid(app.ui.session) { return }
-    AndroidTextInputOpen(app.ui.session)
     #if #defined(ANDROID_BUILD) {
+        AndroidTextInputOpen(app.ui.session)
         if practice_active(app) != null {
             android_allow_screen_off()
         }

@@ -13,7 +13,6 @@ LOG_ERROR :: 5
 #import, file "../platform/web_storage.zi";
 #import, file "../platform/environment.zi";
 #import "file_download"
-#import "android_device"
 #import, file "../platform/android/android_activity.zi";
 #import "text_align"
 #import, file "app.zi";
@@ -51,6 +50,7 @@ APP_KEY_BACK :: 4;
 APP_KEY_ESCAPE :: 256;
 
 #if #defined(ANDROID_BUILD) {
+    #import "android_device"
     #import, file "../platform/android/android_insets.zi";
 }
 
@@ -127,7 +127,9 @@ app_destroy :: (vapp: *void) {
     DewCancel()
     LumiOnlineCancel()
     app_clear_disconnected_sync_work()
-    AndroidTextInputClose(app.ui.session)
+    #if #defined(ANDROID_BUILD) {
+        AndroidTextInputClose(app.ui.session)
+    }
     PracticeFigureDrawRelease()
     PracticeBannerDrawRelease()
     SessionClose(app.ui.session)

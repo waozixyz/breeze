@@ -1,11 +1,12 @@
 // Calls into Inner Breeze's own activity: orientation lock, copying with a
 // toast, and the launcher icon. Device state, text input and the input
 // method come from Kryon's android_device.
-#import "android_jni"
-#import "c_string"
 #import "session"
 
 #if #defined(ANDROID_BUILD) {
+    #import "android_jni"
+    #import "c_string"
+
     ActivityCallInteger :: (name: string, signature: string, value: s32) {
         session: AndroidJniSession
         if AndroidJniAttachCurrent(*session) == 0 {

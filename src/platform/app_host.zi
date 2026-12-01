@@ -33,7 +33,6 @@ app_getenv_bytes :: (name: *u8) -> *u8 #foreign c;
 #import, file "../app/metrics.zi";
 #import, file "../app/dpi_state.zi";
 #import, file "environment.zi";
-#import, file "android/android_startup.zi";
 #import, file "host_keys.zi";
 #import "text_input_platform"
 #import, file "host_clock.zi";
@@ -60,7 +59,9 @@ app_getenv_bytes :: (name: *u8) -> *u8 #foreign c;
 #import "std/text_buffer"
 #import, file "../app/app_nav_state.zi";
 #import, file "../app/entity_host.zi";
-ReferralAndroid :: #import "entity/referral_android";
+#if #defined(ANDROID_BUILD) || #defined(PLATFORM_ANDROID) {
+    ReferralAndroid :: #import "entity/referral_android";
+}
 
 #import, file "../app/app.zi";
 #import, file "../app/app_zoom.zi";
@@ -127,6 +128,7 @@ native_update_apply_at_exit :: () -> s32 #foreign c;
 
 
 #if #defined(ANDROID_BUILD) {
+    #import, file "android/android_startup.zi";
     #import "android_surface"
     #import "android_device"
     #import, file "../practices/practice_registry.zi";
@@ -280,7 +282,9 @@ DrawFrame :: (app: *InnerBreeze) {
 }
 
 app_frame_probe_count: s32;
-pending_referral_invitation: [129]u8;
+#if #defined(ANDROID_BUILD) || #defined(PLATFORM_ANDROID) {
+    pending_referral_invitation: [129]u8;
+}
 
 // Kryon moves the focus with Tab and Shift+Tab and, after Tab, presses the
 // focused control with Enter or Space. Escape dismisses the top overlay.
@@ -340,14 +344,16 @@ AppFrame :: (argument: *void, drawable: bool) {
     }
     app_launcher_pump_request(app)
     EntityHostReferralPump(app)
-    invitation: [129]u8
-    if ReferralAndroid.EntityTakeReferralInvitation(invitation[:]) {
-        pending_referral_invitation = invitation
-        app_open_profile_tab(app, PROFILE_TAB_OVERVIEW)
-    }
-    if pending_referral_invitation[0] != 0 && app.breathing.screen == ScreenProfile && app.modal.active == 0 {
-        unused EntityHostOpenReferrals(app, TextUntilNul(pending_referral_invitation[:]))
-        pending_referral_invitation = .{}
+    #if #defined(ANDROID_BUILD) || #defined(PLATFORM_ANDROID) {
+        invitation: [129]u8
+        if ReferralAndroid.EntityTakeReferralInvitation(invitation[:]) {
+            pending_referral_invitation = invitation
+            app_open_profile_tab(app, PROFILE_TAB_OVERVIEW)
+        }
+        if pending_referral_invitation[0] != 0 && app.breathing.screen == ScreenProfile && app.modal.active == 0 {
+            unused EntityHostOpenReferrals(app, TextUntilNul(pending_referral_invitation[:]))
+            pending_referral_invitation = .{}
+        }
     }
     PollHostActions(app)
     ReportHostState(app)

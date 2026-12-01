@@ -1,4 +1,6 @@
-#import "android_jni"
+#if #defined(ANDROID_BUILD) {
+    #import "android_jni"
+}
 
 picture_window_state_sent: bool;
 picture_window_enabled_sent: bool;
