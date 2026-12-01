@@ -65,8 +65,11 @@ jobs:
       - name: Verify the official F-Droid assembler
         run: python3 build/xyz.waozi.inbe/.github/scripts/install-android-nasm.py --check
 
+      # Still an empty source cache; only Gitea fetches use the GitHub mirrors.
       - name: Build and scan with F-Droid without cached package sources
-        run: python3 build/xyz.waozi.inbe/scripts/check-fdroid.py
+        run: >-
+          sh build/xyz.waozi.inbe/.github/scripts/github-git-mirrors.sh
+          python3 build/xyz.waozi.inbe/scripts/check-fdroid.py
 
       # F-Droid's scanner checked the source; its APK must hold no Google
       # library either.

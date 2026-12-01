@@ -98,7 +98,10 @@ PY
         trap 'rm -rf "$tool_staging"' 0
         git -C "$tool_staging" init -q
         git -C "$tool_staging" remote add origin "$tool_url"
-        retry_fetch git -C "$tool_staging" fetch -q --no-tags --depth 1 "$tool_url" "$tool_commit"
+        if ! retry_fetch git -C "$tool_staging" fetch -q --no-tags --depth 1 "$tool_url" "$tool_commit"; then
+            echo "packages: cannot fetch Ziran $tool_url at $tool_commit" >&2
+            exit 1
+        fi
         git -C "$tool_staging" checkout -q --detach FETCH_HEAD
         if [ "$(git -C "$tool_staging" rev-parse HEAD)" != "$tool_commit" ]; then
             echo "packages: Ziran checkout does not match $tool_commit" >&2

@@ -77,7 +77,7 @@ class FDroidBuildTest(unittest.TestCase):
                          "build/outputs/apk/release/app-universal-release-unsigned.apk")
         self.assertNotIn("scanignore", recipe)
         self.assertEqual(recipe["scandelete"],
-                         ["build/ziran-bootstrap", "site/static/assets-sqljs-1.12.0"])
+                         ["site/static/assets-sqljs-1.12.0"])
 
     def test_release_waits_for_independent_signature_verification(self):
         # Inspect the actual publication job, rather than a parallel CI result
