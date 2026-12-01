@@ -145,11 +145,9 @@ jobs:
       - name: Run Tests
         run: sh scripts/test-shard.sh ${{ matrix.shard }} 3
 
-  browser-addons:
-    # Builds the web app once, packages it for Chrome and Firefox, and runs
-    # the smoke test in both browsers. It runs beside the tests; a failure in
-    # either still fails the run.
-    name: Build Browser Add-ons
+  browser-addons-build:
+    # Package both add-ons from the same web build used by the smoke jobs.
+    name: Build Web App and Add-ons
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs:
@@ -157,6 +155,8 @@ jobs:
     env:
       APT_CACHE_DIR: /tmp/apt-cache
 
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -188,7 +188,6 @@ jobs:
         uses: ./.github/actions/emscripten
 
       - name: Build Chrome and Firefox ZIPs
-        id: browser-zips
         run: |
           set -euo pipefail
           export PATH="$INBE_NODE_BIN:$PATH"
@@ -198,6 +197,66 @@ jobs:
           test -f build/dist/inbe-chrome-web-store.zip
           test -f build/dist/inbe-firefox-addons.zip
 
+      - name: Write the web build receipt
+        run: |
+          set -euo pipefail
+          sh site/web-build-receipt.sh write build/dist/web "$(sh site/web-build-key.sh)"
+          test -s build/dist/web/source-build.txt
+
+      - name: Upload the web build
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-build-${{ github.run_attempt }}
+          path: build/dist/web
+          if-no-files-found: error
+          include-hidden-files: true
+
+  browser-smoke-chromium:
+    name: Chromium Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs:
+      - browser-addons-build
+    env:
+      APT_CACHE_DIR: /tmp/apt-cache
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch Ziran packages
+        uses: ./.github/actions/ziran-packages
+        with:
+          save-toolchain: 'false'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the Emscripten compiler cache
+        timeout-minutes: 15
+        run: .github/scripts/install-apt-packages.sh .github/apt/empty-packages.txt ccache
+
+      - name: Set up Emscripten
+        uses: ./.github/actions/emscripten
+
+      - name: Download the web build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.browser-addons-build.outputs.artifact-id }}
+          path: build/dist/web
+          merge-multiple: true
+
+      - name: Verify the web build receipt
+        run: |
+          set -euo pipefail
+          test "$(sed -n '2p' build/dist/web/source-build.txt)" = "$(git rev-parse HEAD)"
+          sh site/web-build-receipt.sh verify build/dist/web "$(sh site/web-build-key.sh)"
+
       # The web build renders on canvas, so this is also the canvas smoke
       # test.
       - name: Run Web Smoke Test (Chrome)
@@ -206,9 +265,40 @@ jobs:
           export PATH="$INBE_NODE_BIN:$PATH"
           make web-smoke-test
 
+  browser-smoke-firefox:
+    name: Firefox Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs:
+      - browser-addons-build
+    env:
+      APT_CACHE_DIR: /tmp/apt-cache
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download the web build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.browser-addons-build.outputs.artifact-id }}
+          path: build/dist/web
+          merge-multiple: true
+
+      - name: Verify the web build receipt
+        run: |
+          set -euo pipefail
+          test "$(sed -n '2p' build/dist/web/source-build.txt)" = "$(git rev-parse HEAD)"
+          sh site/web-build-receipt.sh verify build/dist/web "$(sh site/web-build-key.sh)"
+
       - name: Install Firefox (Mozilla build)
-        id: firefox
-        if: ${{ !cancelled() && steps.browser-zips.outcome == 'success' }}
         timeout-minutes: 15
         run: |
           set -euo pipefail
@@ -218,7 +308,8 @@ jobs:
             libgtk-3-0t64 libx11-xcb1 libxcb-shm0 libasound2t64 libdbus-glib-1-2 \
             libxt6t64 libxtst6 libpci3 || \
           .github/scripts/install-apt-packages.sh .github/apt/empty-packages.txt \
-            libgtk-3-0 libx11-xcb1 libxcb-shm0 libasound2 libdbus-glib-1-2 libxt6 libxtst6 libpci3
+            libgtk-3-0 libx11-xcb1 libxcb-shm0 libasound2 libdbus-glib-1-2 \
+            libxt6 libxtst6 libpci3
           curl -sL "https://download.mozilla.org/?product=firefox-latest&os=linux64&lang=en-US" \
             -o "$HOME/firefox.tar.xz"
           tar -xJf "$HOME/firefox.tar.xz" -C "$HOME"
@@ -226,10 +317,23 @@ jobs:
           echo "$HOME/firefox" >> "$GITHUB_PATH"
 
       - name: Run Web Smoke Test (Firefox)
-        if: ${{ !cancelled() && steps.firefox.outcome == 'success' }}
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a --server-args="-screen 0 1280x1024x24" make web-smoke-test-firefox
+
+  browser-addons:
+    # Preserve the existing check name and require all three jobs.
+    name: Build Browser Add-ons
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - browser-addons-build
+      - browser-smoke-chromium
+      - browser-smoke-firefox
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Require the build and both smoke tests to pass
         run: |
-          set -euo pipefail
-          export PATH="$INBE_NODE_BIN:$PATH"
-          xvfb-run -a --server-args="-screen 0 1280x1024x24" make web-smoke-test-firefox
+          test '${{ needs.browser-addons-build.result }}' = success
+          test '${{ needs.browser-smoke-chromium.result }}' = success
+          test '${{ needs.browser-smoke-firefox.result }}' = success

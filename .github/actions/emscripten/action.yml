@@ -3,7 +3,10 @@ description: >
   Install the Emscripten SDK version named in .github/emscripten-version and
   put it on PATH. The SDK, including the system libraries and ports it builds
   on first use, is cached per version, so a job only downloads it when the
-  pinned version changes.
+  pinned version changes. Emscripten's clang calls run through ccache, whose
+  object cache is scoped by runner OS, architecture and platform, SDK and
+  ccache versions and Git candidate; compiler_check=content ties entries to
+  the actual compiler bytes.
 
 runs:
   using: composite
@@ -13,6 +16,49 @@ runs:
       shell: bash
       run: echo "version=$(tr -d '[:space:]' < .github/emscripten-version)" >> "$GITHUB_OUTPUT"
 
+    - name: Read the compiler cache identity
+      id: ccache
+      shell: bash
+      run: |
+        set -euo pipefail
+        if ! command -v ccache >/dev/null 2>&1; then
+          echo "ccache is required; install it first (web-packages.txt includes it)" >&2
+          exit 1
+        fi
+        ccache_version=$(ccache --version | sed -n '1s/^ccache version \([^ ]*\).*$/\1/p')
+        if [ -z "$ccache_version" ]; then
+          echo "Could not read the ccache version" >&2
+          exit 1
+        fi
+        if [ -r /etc/os-release ]; then
+          platform=$(. /etc/os-release && printf '%s-%s' "${ID:-unknown}" "${VERSION_ID:-unknown}")
+        fi
+        if [ -z "${platform:-}" ]; then
+          platform="$(uname -s)-$(uname -m)"
+        fi
+        platform=$(printf '%s' "$platform" | tr -c 'A-Za-z0-9._-' '-')
+        git_candidate=$(git rev-parse HEAD 2>/dev/null || printf '%s' "${GITHUB_SHA:-unknown}")
+        cache_root="$HOME/.cache/breeze-emscripten"
+        mkdir -p "$cache_root/ccache" "$cache_root/tmp"
+        # The web build rewrites generated sources and headers with fresh
+        # mtimes on each run. Preprocessor mode hashes their content instead
+        # of trusting mtimes, so those rebuilds still hit without enabling
+        # any ccache sloppiness.
+        cat > "$cache_root/ccache.conf" <<'EOF'
+        compiler_check = content
+        direct_mode = false
+        hash_dir = true
+        run_second_cpp = true
+        max_size = 1G
+        EOF
+        {
+          printf 'version=%s\n' "$ccache_version"
+          printf 'platform=%s\n' "$platform"
+          printf 'git=%s\n' "$git_candidate"
+        } >> "$GITHUB_OUTPUT"
+        printf 'Compiler cache: ccache %s on %s at %s\n' \
+          "$ccache_version" "$platform" "$git_candidate"
+
     - name: Restore the Emscripten SDK
       uses: actions/cache@v4
       with:
@@ -20,6 +66,14 @@ runs:
         key: emsdk-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}-${{ hashFiles('scripts/ensure-emscripten-zlib.sh') }}
         restore-keys: |
           emsdk-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}-
+
+    - name: Restore the compiler object cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/breeze-emscripten/ccache
+        key: emscripten-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.ccache.outputs.platform }}-sdk-${{ steps.version.outputs.version }}-ccache-${{ steps.ccache.outputs.version }}-${{ steps.ccache.outputs.git }}
+        restore-keys: |
+          emscripten-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.ccache.outputs.platform }}-sdk-${{ steps.version.outputs.version }}-ccache-${{ steps.ccache.outputs.version }}-
 
     - name: Install and activate Emscripten
       shell: bash
@@ -48,5 +102,9 @@ runs:
         echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
         echo "EM_CONFIG=$HOME/emsdk/.emscripten" >> "$GITHUB_ENV"
         echo "INBE_NODE_BIN=$(dirname "$(command -v node)")" >> "$GITHUB_ENV"
+        echo "CCACHE_DIR=$HOME/.cache/breeze-emscripten/ccache" >> "$GITHUB_ENV"
+        echo "CCACHE_CONFIGPATH=$HOME/.cache/breeze-emscripten/ccache.conf" >> "$GITHUB_ENV"
+        echo "CCACHE_TEMPDIR=$HOME/.cache/breeze-emscripten/tmp" >> "$GITHUB_ENV"
+        echo "EM_COMPILER_WRAPPER=ccache" >> "$GITHUB_ENV"
         echo "$HOME/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
         bash scripts/ensure-emscripten-zlib.sh "$HOME/emsdk/upstream/emscripten/embuilder"

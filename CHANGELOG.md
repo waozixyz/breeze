@@ -8,6 +8,7 @@
 - Stable Android native build IDs across checkout paths.
 - Reuse one locked compiler across package setup and builds.
 - Link the Lists screen check with the production clock and media storage.
+- Run browser smoke checks in parallel and reuse Emscripten object files.
 
 ## [2.1.64] - 2026-11-28
 
