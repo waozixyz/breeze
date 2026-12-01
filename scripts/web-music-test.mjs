@@ -13,6 +13,14 @@ function installMusicProbe() {
         record.analyser = this.context.createAnalyser();
         record.analyser.fftSize = 2048;
         connect.call(record.analyser, destination);
+        // Chromium stops refreshing an analyser once the app disconnects
+        // its last input, which would freeze the last audible window after
+        // a real stop. A zero feeder keeps that window rolling without
+        // changing any sample the probe reports.
+        const feeder = this.context.createConstantSource();
+        feeder.offset.value = 0;
+        connect.call(feeder, record.analyser);
+        feeder.start();
       }
       connect.call(this, record.analyser, ...args);
       return destination;
@@ -59,6 +67,7 @@ function installMusicProbe() {
       return {
         state: context.state,
         time: context.currentTime,
+        windowSeconds: values.length / context.sampleRate,
         rms: Math.sqrt(values.reduce((sum, value) => sum + value * value, 0) / values.length)
       };
     })
@@ -172,6 +181,24 @@ export async function verifyMusicAcrossTabs({ evaluate, click, scroll, resize, c
     return state;
   }
 
+  // An analyser reports post-stop audio only once its window has filled
+  // again after the source stopped, so take the silence sample after the
+  // real audio clock has advanced by more than one window, within a
+  // bounded wait.
+  async function drainedSample(state) {
+    if (!state.contexts.length) throw new Error('music probe lost its audio context');
+    const sampleAt = state.contexts.map(context => context.time + 2 * context.windowSeconds);
+    const deadline = Date.now() + 10000;
+    let sample = await probe();
+    while (Date.now() < deadline) {
+      if (sample.contexts.length === sampleAt.length && sample.contexts.every((context, index) =>
+          context.time >= sampleAt[index])) return sample;
+      await delay(50);
+      sample = await probe();
+    }
+    throw new Error(`audio clock did not advance for a drained post-stop sample: ${JSON.stringify({ sampleAt, sample })}`);
+  }
+
   await button(0);
   let previous = await playing('Audio preview');
   for (const [action, label] of [[2, 'Device'], [4, 'Appearance'], [5, 'About'],
@@ -182,7 +209,7 @@ export async function verifyMusicAcrossTabs({ evaluate, click, scroll, resize, c
 
   await button(3);
   await button(0);
-  const paused = await probe();
+  const paused = await drainedSample(await probe());
   if (paused.active.length !== 0 || paused.contexts.some(context => context.rms > 0.0001))
     throw new Error(`explicit music pause did not silence playback: ${JSON.stringify(paused)}`);
   await button(0);
