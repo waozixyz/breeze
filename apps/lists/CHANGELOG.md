@@ -14,6 +14,7 @@
 
 ## [Unreleased]
 
+- Build Lists with Ziran 0.10.5.
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Rebuild list tabs, tasks and sharing views with Kryon’s TSX components.

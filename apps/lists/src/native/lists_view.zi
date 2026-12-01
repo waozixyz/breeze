@@ -82,6 +82,50 @@ row_menu_x: float32;
 row_menu_y: float32;
 custom_task_scroll: s32;
 
+SetSharingScroll :: (offset: s32) {
+    sharing_scroll = offset
+}
+
+SetCustomTaskScroll :: (offset: s32) {
+    custom_task_scroll = offset
+}
+
+SetSettingsViewport :: (offset: s32, viewport: Rectangle) {
+    settings_scroll = offset
+    sharing_viewport = viewport
+}
+
+SetSettingsMenuOpen :: (open: bool) {
+    settings_menu_open = open
+}
+
+SetDeleteConfirm :: (confirm: bool) {
+    delete_confirm = confirm
+}
+
+ClearUndo :: () {
+    undo_until = 0.0
+}
+
+SetFinishedPull :: (gesture: SwipeGesture) {
+    finished_pull = gesture
+}
+
+SetRowSwipe :: (gesture: SwipeRow.SwipeRowState) {
+    row_swipe = gesture
+}
+
+OpenRowMenu :: (index: s32, x: float32, y: float32) {
+    row_menu_open = true
+    row_menu_index = index
+    row_menu_x = x
+    row_menu_y = y
+}
+
+CloseRowMenu :: () {
+    row_menu_open = false
+}
+
 CompleteSwipe :: () -> SwipeRow.SwipeRowAction {
     return SwipeRow.SwipeRowAction.{.fill = Color.{46, 139, 120, 255},
         .icon_shape = CompleteIcon.Shape, .icon_color = Color.{255, 255, 255, 255}}
@@ -234,6 +278,14 @@ field_escaped: bool;
 // turns a row into its field.
 field_focus_request: bool;
 
+ClearFieldFocusRequest :: () {
+    field_focus_request = false
+}
+
+SetFieldEscaped :: (escaped: bool) {
+    field_escaped = escaped
+}
+
 Remote :: (action: s32, target: string = "", invitation: string = "",
     invitation_list: string = "", access: string = "") {
     state.action = action
@@ -308,6 +360,39 @@ ResetInvite :: () {
 }
 
 invite_role_bounds: Rectangle;
+
+SetInviteRoleBounds :: (bounds: Rectangle) {
+    invite_role_bounds = bounds
+}
+
+SetInviteRole :: (role: s32) {
+    invite_role = role
+}
+
+SetInviteSuggestions :: (open: bool) {
+    invite_suggestions = open
+}
+
+SetEditedInviteText :: (value: string) {
+    invite_text = value
+    invite_target[0] = cast(u8)0
+    invite_suggestions = true
+}
+
+SetInviteFieldState :: (cursor: s32, anchor: s32, scroll: s32, focused: bool) {
+    invite_cursor = cursor
+    invite_anchor = anchor
+    invite_scroll = scroll
+    invite_focused = focused
+}
+
+SelectInviteTarget :: (name: string, target: [65]u8) {
+    invite_text = name
+    invite_target = target
+    invite_cursor = cast(s32)name.count
+    invite_anchor = invite_cursor
+    invite_suggestions = false
+}
 
 InviteFieldHeight :: (width: s32) -> s32 {
     return ifx width < Scale(480) then Scale(96) else Scale(44)

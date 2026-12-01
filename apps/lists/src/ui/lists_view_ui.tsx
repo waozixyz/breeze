@@ -1,11 +1,12 @@
-import { ResolvedModal } from "kryon/tsx/modal";
 // Authored application UI. Native state and effects live in lists_view.zi.
 import * as NativeBackIcon from "mingcute/mingcute_regular_arrow_left";
 import * as NativeContextMenu from "kryon/context_menu";
+import * as NativeDropdown from "kryon/dropdown";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeSettingsIcon from "mingcute/mingcute_regular_settings_3";
+import * as NativeSwipeRow from "kryon/swipe_row";
 import * as NativeText from "kryon/text";
 import * as State from "lists_view";
 import {
@@ -94,6 +95,7 @@ import {
 import { LISTS_TEXT_LIMIT, ListsUiPerson, ListsUiRow } from "lists_ui_types";
 import { ListsTitlePriorityFits, ListsTitleWithoutPriority } from "task_title";
 import { Rectangle } from "kryon/geometry";
+import { ResolvedModal } from "kryon/tsx/modal";
 import { SamplePointer } from "kryon/pointer_input";
 import { Swipe } from "kryon/swipe";
 import { SwipeDirection } from "kryon/swipe_props";
@@ -144,11 +146,11 @@ function Field(bounds: Rectangle, placeholder: string, read_only: boolean = fals
     let input = State.frame.input;
     if (State.field_focus_request) {
         input.focus = true;
-        State.field_focus_request = false;
+        State.ClearFieldFocusRequest();
     }
-    let edited = ControlledTextField({
-        session: State.frame.session,
-        props: {
+    let edited = <ControlledTextField
+        session={State.frame.session}
+        props={{
             key: u64(6501n),
             bounds: bounds,
             value: State.frame.value,
@@ -162,8 +164,8 @@ function Field(bounds: Rectangle, placeholder: string, read_only: boolean = fals
             max_codepoints: LISTS_TEXT_LIMIT,
             input: input,
             disabled: State.frame.sharing_busy || State.frame.sharing_pending || read_only
-        }
-    });
+        }}
+    />;
     if (edited.edit.changed) {
         let start = edited.edit.start;
         let end = edited.edit.end;
@@ -184,7 +186,7 @@ function Field(bounds: Rectangle, placeholder: string, read_only: boolean = fals
     }
     State.frame.clipboard_write = edited.clipboard_write;
     State.frame.clipboard_text = edited.clipboard_text;
-    State.field_escaped = edited.escaped;
+    State.SetFieldEscaped(edited.escaped);
     return edited.committed;
 }
 
@@ -194,9 +196,9 @@ function DescriptionField(
     read_only: boolean = false
 ): boolean {
     let input = State.frame.comment_input;
-    let edited = TextArea({
-        session: State.frame.session,
-        props: {
+    let edited = <TextArea
+        session={State.frame.session}
+        props={{
             key: u64(6552n),
             bounds: bounds,
             value: State.frame.comment_value,
@@ -211,8 +213,8 @@ function DescriptionField(
             wrap: true,
             input: input,
             disabled: State.frame.sharing_busy || State.frame.sharing_pending || read_only
-        }
-    });
+        }}
+    />;
     if (edited.edit.changed) {
         let start = edited.edit.start;
         let end = edited.edit.end;
@@ -250,18 +252,15 @@ function InviteField(x: s32, y: s32, width: s32, disabled: boolean): boolean {
     let narrow = width < Scale(480n);
     let field_width = narrow ? width : width - button_width - role_width - Scale(16n);
     let row_y = narrow ? y + Scale(52n) : y;
-    State.invite_role_bounds = Bounds(
-        narrow ? x : x + field_width + Scale(8n),
-        row_y,
-        role_width,
-        Scale(44n)
+    State.SetInviteRoleBounds(
+        Bounds(narrow ? x : x + field_width + Scale(8n), row_y, role_width, Scale(44n))
     );
     let previous_bytes = NewPreviousBytes();
     CopyCString(State.invite_text, nativeSlice(previous_bytes));
     let previous = TextUntilNul(nativeSlice(previous_bytes));
-    let edited = ControlledTextField({
-        session: State.frame.session,
-        props: {
+    let edited = <ControlledTextField
+        session={State.frame.session}
+        props={{
             key: u64(6540n),
             bounds: Bounds(x, y, field_width, Scale(44n)),
             value: previous,
@@ -276,8 +275,8 @@ function InviteField(x: s32, y: s32, width: s32, disabled: boolean): boolean {
             max_codepoints: 127n,
             input: State.frame.input,
             disabled: disabled
-        }
-    });
+        }}
+    />;
     if (edited.edit.changed) {
         let value = previous;
         if (
@@ -285,20 +284,12 @@ function InviteField(x: s32, y: s32, width: s32, disabled: boolean): boolean {
             edited.edit.end >= edited.edit.start &&
             edited.edit.end <= value.count
         ) {
-            State.invite_text = ListsEditText(
-                value,
-                edited.edit.start,
-                edited.edit.end,
-                edited.edit.replacement
+            State.SetEditedInviteText(
+                ListsEditText(value, edited.edit.start, edited.edit.end, edited.edit.replacement)
             );
-            nativeSet(State.invite_target, 0n, u8(0n));
-            State.invite_suggestions = true;
         }
     }
-    State.invite_cursor = edited.cursor;
-    State.invite_anchor = edited.anchor;
-    State.invite_scroll = edited.scroll_x;
-    State.invite_focused = edited.focused;
+    State.SetInviteFieldState(edited.cursor, edited.anchor, edited.scroll_x, edited.focused);
     if (State.invite_focused) {
         State.frame.focused = true;
     }
@@ -307,20 +298,20 @@ function InviteField(x: s32, y: s32, width: s32, disabled: boolean): boolean {
         State.frame.clipboard_text = Copied(edited.clipboard_text);
     }
     if (edited.escaped) {
-        State.invite_suggestions = false;
+        State.SetInviteSuggestions(false);
     }
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 key: u64(6541n),
                 bounds: Bounds(x + width - button_width, row_y, button_width, Scale(44n)),
                 label: ListsLocaleHost("elist_invite"),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                 disabled: disabled || nativeAt(State.invite_target, 0n) === u8(0n)
-            }
-        })
+            }}
+        />
     ) {
         let access: [string, string, string] = ["owner", "editor", "viewer"];
         Remote(
@@ -353,24 +344,27 @@ function InviteRole(disabled: boolean): void {
     ];
     let options = NewInviteRoleOptions();
     for (let index: s32 = s32(0n); index <= 2n; index += 1n) {
-        nativeSet(options, index, { key: u64(index + 1n), label: nativeAt(labels, index) });
+        nativeSet(options, index, nativeInit<NativeDropdown.Option>({
+            key: u64(index + 1n),
+            label: nativeAt(labels, index)
+        }));
     }
-    let chosen = Dropdown({
-        session: State.frame.session,
-        props: {
+    let chosen = <Dropdown
+        session={State.frame.session}
+        props={{
             key: u64(6543n),
             bounds: State.invite_role_bounds,
             selected_index: State.invite_role,
             disabled: disabled,
             scale: State.frame.scale
-        },
-        options: nativeSlice(options, 0n, 3n)
-    });
+        }}
+        options={nativeSlice(options, 0n, 3n)}
+    />;
     if (chosen.open) {
-        State.settings_menu_open = true;
+        State.SetSettingsMenuOpen(true);
     }
     if (chosen.changed) {
-        State.invite_role = chosen.selected_index;
+        State.SetInviteRole(chosen.selected_index);
     }
 }
 
@@ -397,48 +391,47 @@ function InviteSuggestions(x: s32, y: s32, list_id: string, owner: string): void
         }
         nativeSet(names, count, alias);
         nativeSet(targets, count, id);
-        nativeSet(options, count, {
+        nativeSet(options, count, nativeInit<NativeContextMenu.ContextMenuItem>({
             id: count + 1n,
             label: TextUntilNul(nativeSlice(nativeAt(names, count)))
-        });
+        }));
         count += 1n;
         if (count === 8n) {
             break;
         }
     }
     if (count === 0n) {
-        nativeSet(options, 0n, {
+        nativeSet(options, 0n, nativeInit<NativeContextMenu.ContextMenuItem>({
             id: 1n,
             label: ListsLocaleHost("elist_no_matches"),
             disabled: true
-        });
+        }));
         count = 1n;
     }
-    let result = ContextMenu({
-        session: State.frame.session,
-        props: {
+    let result = <ContextMenu
+        session={State.frame.session}
+        props={{
             key: u64(6542n),
             open: true,
             x: float32(x),
             y: float32(y),
             escape: State.frame.input.escape,
             scale: State.frame.scale
-        },
-        items: nativeSlice(options, 0n, count)
-    });
+        }}
+        items={nativeSlice(options, 0n, count)}
+    />;
     if (
         result.activated_id > 0n &&
         result.activated_id <= count &&
         !nativeAt(options, result.activated_id - 1n).disabled
     ) {
         let selected = result.activated_id - 1n;
-        State.invite_text = Copied(TextUntilNul(nativeSlice(nativeAt(names, selected))));
-        State.invite_target = nativeAt(targets, selected);
-        State.invite_cursor = s32(State.invite_text.count);
-        State.invite_anchor = State.invite_cursor;
-        State.invite_suggestions = false;
+        State.SelectInviteTarget(
+            Copied(TextUntilNul(nativeSlice(nativeAt(names, selected)))),
+            nativeAt(targets, selected)
+        );
     } else if (result.closed) {
-        State.invite_suggestions = false;
+        State.SetInviteSuggestions(false);
     }
 }
 
@@ -535,29 +528,32 @@ function SharingAccessControls(): boolean {
     ];
     let options = NewAccessOptions();
     for (let index: s32 = s32(0n); index <= 2n; index += 1n) {
-        nativeSet(options, index, { key: u64(index + 1n), label: nativeAt(labels, index) });
+        nativeSet(options, index, nativeInit<NativeDropdown.Option>({
+            key: u64(index + 1n),
+            label: nativeAt(labels, index)
+        }));
     }
-    nativeSet(options, 3n, {
+    nativeSet(options, 3n, nativeInit<NativeDropdown.Option>({
         key: u64(4n),
         label: ListsLocaleHost("elist_remove_access"),
         separator_before: true
-    });
+    }));
     for (let index: s32 = s32(0n); index < SharingAccessControlCount(); index += 1n) {
         let control = SharingAccessControlAt(index);
         let target = TextUntilNul(nativeSlice(control.target));
-        let changed = Dropdown({
-            session: State.frame.session,
-            props: {
+        let changed = <Dropdown
+            session={State.frame.session}
+            props={{
                 key: NativeLayout.KeyHash(target),
                 bounds: control.bounds,
                 selected_index: control.role,
                 disabled: control.disabled,
                 scale: State.frame.scale
-            },
-            options: nativeSlice(options, 0n, 4n)
-        });
+            }}
+            options={nativeSlice(options, 0n, 4n)}
+        />;
         if (changed.open) {
-            State.settings_menu_open = true;
+            State.SetSettingsMenuOpen(true);
         }
         if (changed.changed) {
             if (changed.selected_index === 3n) {
@@ -595,9 +591,9 @@ export function InvitationsDialog(): void {
         height = State.frame.height - State.frame.bottom - Scale(32n);
     }
     // The modal frame supplies dismiss results and the resolved content bounds.
-    let dialog = ResolvedModal({
-        session: State.frame.session,
-        props: {
+    let dialog = <ResolvedModal
+        session={State.frame.session}
+        props={{
             key: u64(6520n),
             title: ListsLocaleHost("elist_invitations"),
             width: width,
@@ -605,8 +601,8 @@ export function InvitationsDialog(): void {
             scale: State.frame.scale,
             has_right_action: true,
             right_label: ListsLocaleHost("close_button")
-        },
-        children: (dialog: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(dialog: NativeModal.ModalFrameResult): void => {
             let x = s32(dialog.layout.content.x);
             let y = s32(dialog.layout.content.y);
             let content_width = s32(dialog.layout.content.width);
@@ -635,25 +631,25 @@ export function InvitationsDialog(): void {
                 />;
                 return;
             }
-            let invitations = Scroll({
-                session: State.frame.session,
-                props: {
+            let invitations = <Scroll
+                session={State.frame.session}
+                props={{
                     key: 6512n,
                     bounds: Bounds(x, y, content_width, bottom - y),
                     content_height: count * row_height,
                     scroll_offset: State.sharing_scroll
-                },
-                children: (scroll: NativeScroll.ScrollResult): void => {
+                }}
+                children={(scroll: NativeScroll.ScrollResult): void => {
                     InvitationRows(scroll, x, content_width, row_height, disabled);
-                }
-            });
-            State.sharing_scroll = invitations.scroll_offset;
-        }
-    });
+                }}
+            />;
+            State.SetSharingScroll(invitations.scroll_offset);
+        }}
+    />;
     if (dialog.dismissed || dialog.right_clicked) {
         State.frame.panel = 0n;
         State.frame.focused = false;
-        State.sharing_scroll = 0n;
+        State.SetSharingScroll(0n);
         return;
     }
 }
@@ -665,7 +661,7 @@ function InvitationRows(
     row_height: s32,
     disabled: boolean
 ): void {
-    State.sharing_scroll = scroll.scroll_offset;
+    State.SetSharingScroll(scroll.scroll_offset);
     let row_y = s32(scroll.content.y);
     let changed: boolean = false;
     for (let index: s32 = s32(0n); index < State.frame.invitation_count; index += 1n) {
@@ -697,17 +693,17 @@ export function CustomTaskDialog(): void {
         height = available;
     }
     // The modal frame supplies dismiss results and the resolved content bounds.
-    let dialog = ResolvedModal({
-        session: State.frame.session,
-        props: {
+    let dialog = <ResolvedModal
+        session={State.frame.session}
+        props={{
             key: u64(6550n),
             title: ListsLocaleHost("elist_custom_task"),
             width: width,
             height: height,
             scale: State.frame.scale
-        },
-        children: (dialog: NativeModal.ModalFrameResult): void => {
-            let current: ListsUiRow = {};
+        }}
+        children={(dialog: NativeModal.ModalFrameResult): void => {
+            let current = nativeInit<ListsUiRow>({});
             let blocked = State.frame.sharing_busy || State.frame.sharing_pending;
             if (
                 State.state.selected_list >= 0n &&
@@ -721,24 +717,24 @@ export function CustomTaskDialog(): void {
             let x = s32(dialog.layout.content.x);
             let y = s32(dialog.layout.content.y);
             let content_width = s32(dialog.layout.content.width);
-            let fields = Scroll({
-                session: State.frame.session,
-                props: {
+            let fields = <Scroll
+                session={State.frame.session}
+                props={{
                     key: 6555n,
                     bounds: Bounds(x, y, content_width, s32(dialog.layout.content.height)),
                     content_height: Scale(350n),
                     scroll_offset: State.custom_task_scroll,
                     scale: State.frame.scale
-                },
-                children: (scroll: NativeScroll.ScrollResult): void => {
+                }}
+                children={(scroll: NativeScroll.ScrollResult): void => {
                     CustomTaskFields(scroll, content_width, blocked);
-                }
-            });
+                }}
+            />;
             if (!fields.opened) {
-                State.custom_task_scroll = fields.scroll_offset;
+                State.SetCustomTaskScroll(fields.scroll_offset);
             }
-        }
-    });
+        }}
+    />;
     if (dialog.dismissed) {
         CloseCustomTask();
         return;
@@ -750,7 +746,7 @@ function CustomTaskFields(
     content_width: s32,
     blocked: boolean
 ): void {
-    State.custom_task_scroll = scroll.scroll_offset;
+    State.SetCustomTaskScroll(scroll.scroll_offset);
     let x = s32(scroll.content.x);
     let y = s32(scroll.content.y);
     <Text
@@ -789,22 +785,26 @@ function CustomTaskFields(
         }}
     />;
     let options = NewPriorityOptions();
-    nativeAt(options, 0n).label = ListsLocaleHost("profile_none_label");
+    nativeSet(options, 0n, nativeInit<NativeDropdown.Option>({
+        label: ListsLocaleHost("profile_none_label")
+    }));
     let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     for (let index: s32 = s32(1n); index <= 26n; index += 1n) {
-        nativeAt(options, index).label = nativeSlice(alphabet, index - 1n, index);
+        nativeSet(options, index, nativeInit<NativeDropdown.Option>({
+            label: nativeSlice(alphabet, index - 1n, index)
+        }));
     }
-    let chosen = Dropdown({
-        session: State.frame.session,
-        props: {
+    let chosen = <Dropdown
+        session={State.frame.session}
+        props={{
             key: u64(6551n),
             bounds: Bounds(x + content_width - Scale(124n), y, Scale(124n), Scale(44n)),
             selected_index: State.frame.task_priority,
             disabled: blocked,
             scale: State.frame.scale
-        },
-        options: nativeSlice(options, 0n, 27n)
-    });
+        }}
+        options={nativeSlice(options, 0n, 27n)}
+    />;
     if (chosen.changed) {
         State.frame.task_priority = chosen.selected_index;
     }
@@ -819,9 +819,9 @@ function CustomTaskFields(
     />;
     y += Scale(32n);
     let button_width = (content_width - Scale(8n)) / 2n;
-    let save = Button({
-        session: State.frame.session,
-        props: {
+    let save = <Button
+        session={State.frame.session}
+        props={{
             key: u64(6553n),
             bounds: Bounds(x, y, button_width, Scale(44n)),
             label: ListsLocaleHost("save_button"),
@@ -835,16 +835,16 @@ function CustomTaskFields(
                     State.frame.task_priority,
                     LISTS_TEXT_LIMIT
                 )
-        }
-    });
-    let cancel = Button({
-        session: State.frame.session,
-        props: {
+        }}
+    />;
+    let cancel = <Button
+        session={State.frame.session}
+        props={{
             key: u64(6554n),
             bounds: Bounds(x + button_width + Scale(8n), y, button_width, Scale(44n)),
             label: ListsLocaleHost("cancel_button")
-        }
-    });
+        }}
+    />;
     if (task_escaped || description_escaped || cancel) {
         CloseCustomTask();
     } else if (save || task_committed) {
@@ -895,28 +895,28 @@ function InvitationRow(
         }}
     />;
     let button_width = (width - Scale(12n)) / 2n;
-    let accept = Button({
-        session: State.frame.session,
-        props: {
+    let accept = <Button
+        session={State.frame.session}
+        props={{
             key: u64(7600n + index * 2n),
             bounds: Bounds(x, y + Scale(92n), button_width, Scale(44n)),
             label: ListsLocaleHost("profile_friend_accept_button"),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled,
             disabled: disabled || State.state.list_count >= 32n
-        }
-    });
-    let decline = Button({
-        session: State.frame.session,
-        props: {
+        }}
+    />;
+    let decline = <Button
+        session={State.frame.session}
+        props={{
             key: u64(7601n + index * 2n),
             bounds: Bounds(x + button_width + Scale(12n), y + Scale(92n), button_width, Scale(44n)),
             label: ListsLocaleHost("profile_friend_decline_button"),
             disabled: disabled,
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisGhost
-        }
-    });
+        }}
+    />;
     if (accept || decline) {
         Remote(accept ? LISTS_ACCEPT : LISTS_DECLINE, "", row.id, row.list_id);
         return true;
@@ -926,7 +926,7 @@ function InvitationRow(
 
 // The list chips wrap, with a new-list chip at the end. The viewport shows up to three rows.
 function ListChips(x: s32, y: s32, width: s32, blocked: boolean): ListChipsResult {
-    let result: ListChipsResult = {};
+    let result = nativeInit<ListChipsResult>({});
     const result_ref = nativeRef(result);
     let chip_height = Scale(40n);
     let gap = Scale(8n);
@@ -963,15 +963,15 @@ function ListChips(x: s32, y: s32, width: s32, blocked: boolean): ListChipsResul
     let rows = row + 1n;
     let shown_rows = rows > 3n ? 3n : rows;
     result.height = shown_rows * chip_height + (shown_rows - 1n) * gap;
-    let scroll = Scroll({
-        session: State.frame.session,
-        props: {
+    let scroll = <Scroll
+        session={State.frame.session}
+        props={{
             key: u64(6500n),
             bounds: Bounds(x, y, width, result.height),
             content_height: rows * chip_height + (rows - 1n) * gap,
             scroll_offset: State.frame.tab_scroll
-        },
-        children: (scroll: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scroll: NativeScroll.ScrollResult): void => {
             State.frame.tab_scroll = scroll.scroll_offset;
 
             for (let index: s32 = s32(0n); index <= State.state.list_count; index += 1n) {
@@ -983,9 +983,9 @@ function ListChips(x: s32, y: s32, width: s32, blocked: boolean): ListChipsResul
                 );
                 if (index === State.state.list_count) {
                     if (
-                        Button({
-                            session: State.frame.session,
-                            props: {
+                        <Button
+                            session={State.frame.session}
+                            props={{
                                 key: u64(6505n),
                                 bounds: bounds,
                                 label: ListsLocaleHost("elist_new_list"),
@@ -994,8 +994,8 @@ function ListChips(x: s32, y: s32, width: s32, blocked: boolean): ListChipsResul
                                 pill: true,
                                 emphasis: ButtonEmphasis.ButtonEmphasisOutline,
                                 disabled: blocked || State.state.list_count >= 32n
-                            }
-                        })
+                            }}
+                        />
                     ) {
                         BeginInput(-2n, "");
                         State.frame.panel = 0n;
@@ -1006,9 +1006,9 @@ function ListChips(x: s32, y: s32, width: s32, blocked: boolean): ListChipsResul
                 let chosen = index === State.state.selected_list;
                 let title = ReadListsRowHost(index, false).title;
                 if (
-                    Button({
-                        session: State.frame.session,
-                        props: {
+                    <Button
+                        session={State.frame.session}
+                        props={{
                             key: u64(6800n + index),
                             bounds: bounds,
                             label: title,
@@ -1022,23 +1022,23 @@ function ListChips(x: s32, y: s32, width: s32, blocked: boolean): ListChipsResul
                             emphasis: chosen
                                 ? ButtonEmphasis.ButtonEmphasisFilled
                                 : ButtonEmphasis.ButtonEmphasisOutline
-                        }
-                    })
+                        }}
+                    />
                 ) {
                     if (chosen) {
                         OpenSettings(Copied(title));
                     } else {
                         State.state.action = LISTS_SELECT;
                         State.state.index = index;
-                        State.undo_until = 0.0;
-                        State.delete_confirm = false;
+                        State.ClearUndo();
+                        State.SetDeleteConfirm(false);
                         State.frame.panel = 0n;
                     }
                     nativeDeref(result_ref).acted = true;
                 }
             }
-        }
-    });
+        }}
+    />;
     if (!scroll.opened) {
         State.frame.tab_scroll = scroll.scroll_offset;
         return result;
@@ -1066,25 +1066,25 @@ export function ListSettingsPage(): void {
     let read_only = row.read_only;
     let incomplete = row.incomplete;
     ClearAccessControls();
-    State.invite_role_bounds = {};
+    State.SetInviteRoleBounds(nativeInit<Rectangle>({}));
     let menu_was_open = State.settings_menu_open;
-    State.settings_menu_open = false;
+    State.SetSettingsMenuOpen(false);
     if (State.frame.input.escape && !menu_was_open && !State.invite_suggestions) {
         CloseSettings();
         return;
     }
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 key: u64(6550n),
                 bounds: Bounds(x, y, Scale(44n), Scale(44n)),
                 label: ListsLocaleHost("back_button"),
                 icon_shape: NativeBackIcon.Shape,
                 icon_only: true,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        })
+            }}
+        />
     ) {
         CloseSettings();
         return;
@@ -1123,17 +1123,16 @@ export function ListSettingsPage(): void {
     const scroll_action_ref = nativeRef(scroll_action);
     let suggestions_y = s32(0);
     const suggestions_y_ref = nativeRef(suggestions_y);
-    let scroll = Scroll({
-        session: State.frame.session,
-        props: {
+    let scroll = <Scroll
+        session={State.frame.session}
+        props={{
             key: u64(6560n),
             bounds: Bounds(x, y, width, State.frame.height - State.frame.bottom - y - Scale(12n)),
             content_height: content,
             scroll_offset: State.settings_scroll
-        },
-        children: (scroll: NativeScroll.ScrollResult): void => {
-            State.settings_scroll = scroll.scroll_offset;
-            State.sharing_viewport = scroll.viewport;
+        }}
+        children={(scroll: NativeScroll.ScrollResult): void => {
+            State.SetSettingsViewport(scroll.scroll_offset, scroll.viewport);
 
             let cy = s32(scroll.content.y);
             <Text
@@ -1159,22 +1158,22 @@ export function ListSettingsPage(): void {
                 !read_only &&
                 !blocked;
             if (
-                Button({
-                    session: State.frame.session,
-                    props: {
+                <Button
+                    session={State.frame.session}
+                    props={{
                         key: u64(6551n),
                         bounds: Bounds(x + inner - Scale(88n), cy, Scale(88n), Scale(44n)),
                         label: ListsLocaleHost("save_button"),
                         tone: ButtonTone.ButtonToneAccent,
                         emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                         disabled: !renamed
-                    }
-                }) ||
+                    }}
+                /> ||
                 (committed && renamed)
             ) {
                 Mutation(LISTS_COMMIT, -1n);
                 State.frame.focused = false;
-                nativeDeref(scroll_action_ref) = true;
+                nativeSet(scroll_action_ref, true);
                 return;
             }
             cy += Scale(72n);
@@ -1203,12 +1202,12 @@ export function ListSettingsPage(): void {
                     owner_name = ListsLocaleHost("elist_you");
                 }
                 MemberRow(
-                    {
+                    nativeInit<ListsUiPerson>({
                         target: owner_id,
                         target_alias: owner_name,
                         access: "owner",
                         profile_icon: FriendIcon(owner_id)
-                    },
+                    }),
                     0n,
                     x,
                     cy,
@@ -1230,19 +1229,19 @@ export function ListSettingsPage(): void {
                 }
             }
             cy += Scale(20n);
-            nativeDeref(suggestions_y_ref) = cy + Scale(48n);
+            nativeSet(suggestions_y_ref, cy + Scale(48n));
             if (can_invite) {
                 if (InviteField(x, cy, inner, blocked || incomplete)) {
-                    nativeDeref(scroll_action_ref) = true;
+                    nativeSet(scroll_action_ref, true);
                     return;
                 }
                 cy += InviteFieldHeight(inner) + Scale(24n);
             }
             if (owns && !State.delete_confirm) {
                 if (
-                    Button({
-                        session: State.frame.session,
-                        props: {
+                    <Button
+                        session={State.frame.session}
+                        props={{
                             key: u64(6515n),
                             bounds: Bounds(x, cy, inner, Scale(44n)),
                             label: ListsLocaleHost("elist_delete_list"),
@@ -1250,10 +1249,10 @@ export function ListSettingsPage(): void {
                             tone: ButtonTone.ButtonToneDanger,
                             emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                             disabled: blocked
-                        }
-                    })
+                        }}
+                    />
                 ) {
-                    State.delete_confirm = true;
+                    State.SetDeleteConfirm(true);
                 }
             } else if (owns) {
                 <Box
@@ -1294,9 +1293,9 @@ export function ListSettingsPage(): void {
                 />;
                 let button_width = (inner - Scale(44n)) / 2n;
                 if (
-                    Button({
-                        session: State.frame.session,
-                        props: {
+                    <Button
+                        session={State.frame.session}
+                        props={{
                             key: u64(6514n),
                             bounds: Bounds(
                                 x + Scale(16n),
@@ -1305,15 +1304,15 @@ export function ListSettingsPage(): void {
                                 Scale(44n)
                             ),
                             label: ListsLocaleHost("cancel_button")
-                        }
-                    })
+                        }}
+                    />
                 ) {
-                    State.delete_confirm = false;
+                    State.SetDeleteConfirm(false);
                 }
                 if (
-                    Button({
-                        session: State.frame.session,
-                        props: {
+                    <Button
+                        session={State.frame.session}
+                        props={{
                             key: u64(6516n),
                             bounds: Bounds(
                                 x + Scale(28n) + button_width,
@@ -1325,20 +1324,19 @@ export function ListSettingsPage(): void {
                             tone: ButtonTone.ButtonToneDanger,
                             emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                             disabled: blocked
-                        }
-                    })
+                        }}
+                    />
                 ) {
                     CloseSettings();
                     Mutation(LISTS_DELETE_LIST, -1n);
-                    nativeDeref(scroll_action_ref) = true;
+                    nativeSet(scroll_action_ref, true);
                     return;
                 }
             }
-        }
-    });
+        }}
+    />;
     if (!scroll.opened) {
-        State.settings_scroll = scroll.scroll_offset;
-        State.sharing_viewport = scroll.viewport;
+        State.SetSettingsViewport(scroll.scroll_offset, scroll.viewport);
         return;
     }
     if (scroll_action) {
@@ -1377,16 +1375,16 @@ function SharedLine(current: ListsUiRow, x: s32, y: s32, width: s32): boolean {
     }
     let text_x = x + (shown - 1n) * step + size + Scale(10n);
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 key: u64(6508n),
                 bounds: Bounds(text_x, y, x + width - text_x, Scale(40n)),
                 label: shared.label,
                 content_alignment: ContentAlignment.ContentAlignmentStart,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        })
+            }}
+        />
     ) {
         OpenSettings(shared.title);
         return true;
@@ -1400,7 +1398,7 @@ export function ListsPage(): void {
     let width = State.frame.width - x * 2n;
     let y = Scale(12n);
     let blocked = State.frame.sharing_busy || State.frame.sharing_pending;
-    let current: ListsUiRow = {};
+    let current = nativeInit<ListsUiRow>({});
     if (State.state.selected_list >= 0n && State.state.selected_list < State.state.list_count) {
         current = ReadListsRowHost(State.state.selected_list, false);
     }
@@ -1445,14 +1443,14 @@ export function ListsPage(): void {
         />;
         if (State.frame.sharing_pending && !State.frame.sharing_busy) {
             if (
-                Button({
-                    session: State.frame.session,
-                    props: {
+                <Button
+                    session={State.frame.session}
+                    props={{
                         key: u64(6513n),
                         bounds: Bounds(x + width - Scale(96n), y, Scale(96n), Scale(44n)),
                         label: ListsLocaleHost("retry_button")
-                    }
-                })
+                    }}
+                />
             ) {
                 State.state.action = LISTS_RETRY;
                 State.state.remote = true;
@@ -1480,9 +1478,9 @@ export function ListsPage(): void {
     if (!editing_list) {
         if (State.frame.pending_count_text !== "0" && State.frame.pending_count_text !== "") {
             if (
-                Button({
-                    session: State.frame.session,
-                    props: {
+                <Button
+                    session={State.frame.session}
+                    props={{
                         key: u64(6509n),
                         bounds: Bounds(x, y, width, Scale(44n)),
                         label: ListPersonLabel(
@@ -1490,12 +1488,12 @@ export function ListsPage(): void {
                             State.frame.pending_count_text
                         ),
                         tone: ButtonTone.ButtonToneAccent
-                    }
-                })
+                    }}
+                />
             ) {
                 State.frame.panel = 2n;
                 State.frame.focused = false;
-                State.sharing_scroll = 0n;
+                State.SetSharingScroll(0n);
             }
             y += Scale(52n);
         }
@@ -1519,25 +1517,25 @@ export function ListsPage(): void {
         );
         let button_width = (width - Scale(8n)) / 2n;
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     key: u64(6506n),
                     label: ListsLocaleHost("elist_create_list"),
                     bounds: Bounds(x, y + Scale(56n), button_width, Scale(44n)),
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                     disabled: State.frame.value.count === 0n || blocked
-                }
-            }) ||
+                }}
+            /> ||
             (committed && !blocked)
         ) {
             Mutation(LISTS_COMMIT, -1n);
         }
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     key: u64(6514n),
                     label: ListsLocaleHost("cancel_button"),
                     bounds: Bounds(
@@ -1547,8 +1545,8 @@ export function ListsPage(): void {
                         Scale(44n)
                     ),
                     disabled: blocked
-                }
-            })
+                }}
+            />
         ) {
             State.state.editing_item = -1n;
             State.state.reset_input = true;
@@ -1610,31 +1608,31 @@ export function ListsPage(): void {
             blocked
         );
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     key: u64(6507n),
                     label: ListsLocaleHost("elist_add_item"),
                     bounds: Bounds(x + width - Scale(176n), y, Scale(84n), Scale(44n)),
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                     disabled: State.frame.value.count === 0n || blocked
-                }
-            }) ||
+                }}
+            /> ||
             (committed && !blocked)
         ) {
             Mutation(LISTS_COMMIT, -1n);
             return;
         }
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     key: u64(6515n),
                     label: ListsLocaleHost("elist_custom_button"),
                     bounds: Bounds(x + width - Scale(84n), y, Scale(84n), Scale(44n))
-                }
-            })
+                }}
+            />
         ) {
             BeginCustomTask(-1n, "", "");
         }
@@ -1675,17 +1673,17 @@ export function ListsPage(): void {
     }
     if (undo_shown) {
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     key: u64(6517n),
                     label: ListsLocaleHost("elist_undo"),
                     bounds: Bounds(x, y + list_height + Scale(8n), width, Scale(44n)),
                     tone: ButtonTone.ButtonToneAccent,
                     emphasis: ButtonEmphasis.ButtonEmphasisGhost,
                     disabled: blocked
-                }
-            })
+                }}
+            />
         ) {
             State.state.action = LISTS_RESTORE_ITEM;
             State.state.id = State.undo_item.id;
@@ -1698,7 +1696,7 @@ export function ListsPage(): void {
             if (current.shared) {
                 Remote(LISTS_RESTORE_ITEM);
             }
-            State.undo_until = 0.0;
+            State.ClearUndo();
             return;
         }
     }
@@ -1726,7 +1724,7 @@ export function ListsPage(): void {
             scale: State.frame.scale
         }
     );
-    State.finished_pull = pull.gesture;
+    State.SetFinishedPull(pull.gesture);
     if (pull.direction === SwipeDirection.SwipeDown) {
         State.state.show_completed = State.state.show_completed !== 0n ? 0n : 1n;
         State.frame.scroll = 0n;
@@ -1757,15 +1755,15 @@ export function ListsPage(): void {
     let shown_finished = State.state.show_completed !== 0n ? finished_count : 0n;
     let row_action = false;
     const row_action_ref = nativeRef(row_action);
-    let scroll = Scroll({
-        session: State.frame.session,
-        props: {
+    let scroll = <Scroll
+        session={State.frame.session}
+        props={{
             key: u64(6600n),
             bounds: Bounds(x, y + pull_offset, width, list_height - pull_offset),
             content_height: (shown_finished + open_count) * Scale(72n),
             scroll_offset: State.frame.scroll
-        },
-        children: (scroll: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scroll: NativeScroll.ScrollResult): void => {
             State.frame.scroll = scroll.scroll_offset;
             let row_y = s32(scroll.content.y);
             let row_right = x + width - Scale(14n);
@@ -1793,13 +1791,13 @@ export function ListsPage(): void {
                         State.state.reset_input = true;
                         State.frame.focused = false;
 
-                        nativeDeref(row_action_ref) = true;
+                        nativeSet(row_action_ref, true);
                         return;
                     }
                     if (
-                        Button({
-                            session: State.frame.session,
-                            props: {
+                        <Button
+                            session={State.frame.session}
+                            props={{
                                 key: u64(6511n),
                                 bounds: Bounds(check_x, row_y + Scale(10n), Scale(44n), Scale(44n)),
                                 label: ListsLocaleHost("save_button"),
@@ -1808,13 +1806,13 @@ export function ListsPage(): void {
                                 tone: ButtonTone.ButtonToneAccent,
                                 emphasis: ButtonEmphasis.ButtonEmphasisFilled,
                                 disabled: State.frame.value.count === 0n || blocked
-                            }
-                        }) ||
+                            }}
+                        /> ||
                         (committed && !blocked)
                     ) {
                         Mutation(LISTS_COMMIT, -1n);
 
-                        nativeDeref(row_action_ref) = true;
+                        nativeSet(row_action_ref, true);
                         return;
                     }
                 } else if (visible_row) {
@@ -1822,7 +1820,7 @@ export function ListsPage(): void {
                     let swiped = SwipeRow({
                         widget: {
                             session: State.frame.session,
-                            props: {
+                            props: nativeInit<NativeSwipeRow.Props>({
                                 key: u64(7000n + index * 4n),
                                 bounds: Bounds(x, row_y, row_right - x, Scale(64n)),
                                 label: row.title,
@@ -1836,15 +1834,15 @@ export function ListsPage(): void {
                                 start_width: float32(Scale(176n)),
                                 long_start: EditSwipe(),
                                 disabled: blocked
-                            }
+                            })
                         },
                         state: State.row_swipe
                     });
-                    State.row_swipe = swiped.state;
+                    State.SetRowSwipe(swiped.state);
                     if (
-                        Button({
-                            session: State.frame.session,
-                            props: {
+                        <Button
+                            session={State.frame.session}
+                            props={{
                                 key: u64(8200n + index),
                                 bounds: Bounds(
                                     row_right - Scale(44n),
@@ -1858,12 +1856,12 @@ export function ListsPage(): void {
                                 tone: ButtonTone.ButtonToneNeutral,
                                 emphasis: ButtonEmphasis.ButtonEmphasisGhost,
                                 disabled: blocked
-                            }
-                        })
+                            }}
+                        />
                     ) {
                         BeginCustomTask(index, row.title, row.comment);
 
-                        nativeDeref(row_action_ref) = true;
+                        nativeSet(row_action_ref, true);
                         return;
                     }
                     let text_x = x + Scale(12n) + s32(swiped.offset);
@@ -1895,21 +1893,18 @@ export function ListsPage(): void {
                         State.state.done = row.done !== 0n ? 0n : 1n;
                         Mutation(LISTS_SET_DONE, index);
 
-                        nativeDeref(row_action_ref) = true;
+                        nativeSet(row_action_ref, true);
                         return;
                     }
                     if (swiped.clicked) {
                         State.state.done = row.done !== 0n ? 0n : 1n;
                         Mutation(LISTS_SET_DONE, index);
 
-                        nativeDeref(row_action_ref) = true;
+                        nativeSet(row_action_ref, true);
                         return;
                     }
                     if (swiped.right_clicked) {
-                        State.row_menu_open = true;
-                        State.row_menu_index = index;
-                        State.row_menu_x = swiped.pointer_x;
-                        State.row_menu_y = swiped.pointer_y;
+                        State.OpenRowMenu(index, swiped.pointer_x, swiped.pointer_y);
                     }
                     if (swiped.swiped_long_start) {
                         BeginCustomTask(index, row.title, row.comment);
@@ -1922,14 +1917,14 @@ export function ListsPage(): void {
                             State.state.reset_input = true;
                         }
 
-                        nativeDeref(row_action_ref) = true;
+                        nativeSet(row_action_ref, true);
                         return;
                     }
                 }
                 row_y += Scale(72n);
             }
-        }
-    });
+        }}
+    />;
     if (!scroll.opened) {
         State.frame.scroll = scroll.scroll_offset;
     }
@@ -1950,30 +1945,38 @@ function RowContextMenu(blocked: boolean): void {
     }
     let row = ReadListsRowHost(State.row_menu_index, true);
     let items: [NativeContextMenu.ContextMenuItem, NativeContextMenu.ContextMenuItem] = [
-        { id: LISTS_ROW_MENU_CHECK, label: ListsLocaleHost("elist_check_task"), disabled: blocked },
-        { id: LISTS_ROW_MENU_EDIT, label: ListsLocaleHost("elist_edit_task"), disabled: blocked }
+        nativeInit<NativeContextMenu.ContextMenuItem>({
+            id: LISTS_ROW_MENU_CHECK,
+            label: ListsLocaleHost("elist_check_task"),
+            disabled: blocked
+        }),
+        nativeInit<NativeContextMenu.ContextMenuItem>({
+            id: LISTS_ROW_MENU_EDIT,
+            label: ListsLocaleHost("elist_edit_task"),
+            disabled: blocked
+        })
     ];
-    let menu = ContextMenu({
-        session: State.frame.session,
-        props: {
+    let menu = <ContextMenu
+        session={State.frame.session}
+        props={{
             key: u64(8500n),
             open: true,
             x: State.row_menu_x,
             y: State.row_menu_y,
             escape: State.frame.input.escape,
             scale: State.frame.scale
-        },
-        items: nativeSlice(items)
-    });
+        }}
+        items={nativeSlice(items)}
+    />;
     if (!menu.open) {
-        State.row_menu_open = false;
+        State.CloseRowMenu();
     }
     if (menu.activated_id === LISTS_ROW_MENU_CHECK && !blocked) {
         State.state.done = row.done !== 0n ? 0n : 1n;
         Mutation(LISTS_SET_DONE, State.row_menu_index);
-        State.row_menu_open = false;
+        State.CloseRowMenu();
     } else if (menu.activated_id === LISTS_ROW_MENU_EDIT && !blocked) {
         BeginCustomTask(State.row_menu_index, row.title, row.comment);
-        State.row_menu_open = false;
+        State.CloseRowMenu();
     }
 }
