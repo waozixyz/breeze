@@ -94,6 +94,15 @@ def plan(files, source):
                                             "clean-text-api-check", "button-api-check"]))
     if any_of("apps/", "src/apps/", "locales/"):
         checks.append(("app bundles", ["python3", "scripts/release-ready-alpha.py", "apps-test"]))
+    if any_of("apps/practice/", "assets/", "src/", "web-assets/", "Makefile", "mk/", "ziran.lock", "ziran.toml",
+              "scripts/web", "scripts/pre-push-checks.py", "scripts/release-ready", "scripts/telegram_host.js",
+              "scripts/prepare-practice-content.py", "scripts/stage-practice-figure.py",
+              ".github/workflows/ci.yml", ".github/workflows/release.yml", ".github/local-ci/",
+              ".github/emscripten-version"):
+        checks.append(("Alpha web cadence", ["python3", "scripts/release-ready-alpha.py", "-j1",
+                                            "PACKAGE_FLAGS=--locked", "ZIRAN_JOBS=1",
+                                            "build/dist/web/index.html", "web-smoke-test",
+                                            "web-smoke-test-firefox"]))
     if any_of(".github/workflows/", "scripts/package-release.py", "scripts/release",
               "scripts/check-version.py", "tests/release_test.py", "tests/package_workflow_test.py"):
         checks.append(("release workflow", ["python3", "tests/release_test.py"]))
@@ -159,6 +168,10 @@ def run(files, ranges):
                 check_environment = environment
                 if name == "app bundles":
                     check_environment = dict(environment, GIT_DIR=git_dir, RELEASE_READY_REVISION=tip)
+                    check_environment.setdefault("RELEASE_READY_INCREMENTAL", "1")
+                elif name == "Alpha web cadence":
+                    check_environment = dict(environment, GIT_DIR=git_dir, RELEASE_READY_REVISION=tip,
+                                             RELEASE_READY_GPU="hardware")
                     check_environment.setdefault("RELEASE_READY_INCREMENTAL", "1")
                 run_check(name, command, source, check_environment, tip, failed)
     return failed

@@ -276,6 +276,8 @@ jobs:
       # The web build renders on canvas, so this is also the canvas smoke
       # test.
       - name: Run Web Smoke Test (Chrome)
+        env:
+          WEB_SMOKE_CADENCE: alpha-pre-push
         run: |
           set -euo pipefail
           export PATH="$INBE_NODE_BIN:$PATH"
@@ -335,6 +337,7 @@ jobs:
 
       - name: Run Web Smoke Test (Firefox)
         env:
+          WEB_SMOKE_CADENCE: alpha-pre-push
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: xvfb-run -a --server-args="-screen 0 1280x1024x24" make web-smoke-test-firefox
 

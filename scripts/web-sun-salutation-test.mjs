@@ -12,6 +12,8 @@ const moveFrames = Number(frameTable.match(/SUN_SALUTATION_MOVE_FRAMES :: (\d+)/
 const characterFrames = 1 + 11 * moveFrames;
 const zxRevision = JSON.parse(readFileSync(new URL('../apps/versions.json', import.meta.url), 'utf8')).zx_revision;
 
+const cadenceOnAlpha = process.env.WEB_SMOKE_CADENCE === 'alpha-pre-push';
+
 const stateExpression = `(() => {
   const canvas = Module.canvas;
   // Capture the timer and wall clock together, before pixel readback can
@@ -550,13 +552,17 @@ export async function verifySunSalutationCanvas({ evaluate, click, scroll, resiz
     };
   })()`);
   console.log('web Sun Salutation frame timing: ' + JSON.stringify({ browser, ...performance }));
-  // Headless Chromium uses software rendering on shared CI runners. Keep a
-  // playback floor there; detailed performance validation runs separately.
-  const minimumFps = browser === 'chromium' ? 25 : 40;
-  const maximumMedianMs = browser === 'chromium' ? 40 : 25;
-  if (performance.frames < 60 || !Number.isFinite(performance.fps) ||
-      performance.fps < minimumFps || performance.medianMs > maximumMedianMs)
-    throw new Error(`Sun Salutation rendering missed its active frame rate: ${JSON.stringify(performance)}`);
+  if (cadenceOnAlpha) {
+    if (process.env.WEB_SMOKE_REQUIRE_HARDWARE_GPU === '1')
+      throw new Error('The Alpha pre-push gate requires hardware cadence: WEB_SMOKE_CADENCE=alpha-pre-push cannot defer it');
+    console.log('Cadence is measured by the Alpha pre-push gate');
+  } else {
+    const minimumFps = browser === 'chromium' ? 25 : 40;
+    const maximumMedianMs = browser === 'chromium' ? 40 : 25;
+    if (performance.frames < 60 || !Number.isFinite(performance.fps) || !Number.isFinite(performance.medianMs) ||
+        performance.fps < minimumFps || performance.medianMs > maximumMedianMs)
+      throw new Error(`Sun Salutation rendering missed its active frame rate: ${JSON.stringify(performance)}`);
+  }
   // Allow occasional growth and viewport changes, but never resize with each
   // animation frame or copy the unused part of a retained backing surface.
   if (performance.meshResizes > Math.max(12, performance.meshTransfers / 10) ||
