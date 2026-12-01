@@ -34,7 +34,7 @@ mkdir -p "$output"
 rm -f "$output"/*.zx "$output"/*.zib
 rm -rf build/bundled-apps build/entity
 mkdir -p build/bundled-apps
-entity_dir="$root/build/packages/entity"
+entity_dir=$(readlink -f "$root/build/packages/entity")
 habits_dir="$root/build/packages/habits"
 mkdir -p build/entity
 bundle --root . --define KRYON_HOSTED_UI \
