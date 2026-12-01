@@ -8,6 +8,8 @@
 #   EM_CONFIG=/opt/emsdk/.emscripten
 #   PATH=/opt/emsdk/upstream/emscripten:/usr/local/bin:/usr/bin:/bin
 set -eu
+GO_VERSION=1.27.4
+GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
 BUN_VERSION=1.4.2
 BUN_SHA256=36368faef7527875d5ffa52e53cd48021741f2a83eb6208a8dd64068d422a913
 profile=${1:-full}
@@ -45,6 +47,15 @@ if [ "$profile" = full ]; then
     rm -f /tmp/chrome.deb
 fi
 rm -rf /var/lib/apt/lists/*
+
+# The locked Ziran TypeScript frontend builds with a local Go toolchain.
+go_archive=/tmp/inbe-ci-go.tar.gz
+curl -fsSL --retry 3 "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o "$go_archive"
+printf '%s  %s\n' "$GO_SHA256" "$go_archive" | sha256sum -c -
+tar -xzf "$go_archive" -C /opt
+rm -f "$go_archive"
+ln -s /opt/go/bin/go /usr/local/bin/go
+go version
 
 # Bun only: nothing in the image executes Node, including the SDK's cache bootstrap.
 mkdir -p /opt/js-runtime

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Run the quick local checks that match what a push changes.
+"""Run the checks that match what a push changes.
 
-Git runs this from .githooks/pre-push with the pushed refs on stdin, so the
-checks that fail most often on GitHub (versions, translations, fonts, the
-canonical UI APIs, the app bundles and the workflows) fail here first, in a
-minute or two. `make pre-push-check` runs it for everything not yet on
-origin/master. Local checks read temporary archives of the pushed commits.
-App runtime checks run on physical Alpha against the same candidates.
+Git runs this from .githooks/pre-push with the pushed refs on stdin.
+`make pre-push-check` runs it for everything not yet on origin/master.
+Local checks read temporary archives of the pushed commits. App bundle
+and browser cadence checks run on physical Alpha with live build output.
 """
 
 import os
@@ -128,16 +126,20 @@ def archive(tip, source):
             raise RuntimeError(f"Could not archive pushed commit {tip}")
 
 
-def run_check(name, command, source, environment, tip, failed):
+def run_check(name, command, source, environment, tip, failed, *, stream=False):
     label = name + " at " + tip[:12]
     started = time.monotonic()
-    result = subprocess.run(command, cwd=source, capture_output=True, text=True, env=environment)
+    if stream:
+        print(f"pre-push: running {label}", flush=True)
+    result = subprocess.run(command, cwd=source, env=environment, text=True,
+                            stdout=None if stream else subprocess.PIPE,
+                            stderr=None if stream else subprocess.STDOUT)
     seconds = time.monotonic() - started
     if result.returncode == 0:
         print(f"pre-push: {label} passed ({seconds:.0f} s)")
     else:
-        output = (result.stdout + result.stderr).strip().splitlines()
-        print("\n".join(output[-25:]))
+        if result.stdout:
+            print("\n".join(result.stdout.strip().splitlines()[-25:]))
         print(f"pre-push: {label} FAILED: {' '.join(command)}")
         failed.append(label)
 
@@ -173,7 +175,8 @@ def run(files, ranges):
                     check_environment = dict(environment, GIT_DIR=git_dir, RELEASE_READY_REVISION=tip,
                                              RELEASE_READY_GPU="hardware")
                     check_environment.setdefault("RELEASE_READY_INCREMENTAL", "1")
-                run_check(name, command, source, check_environment, tip, failed)
+                run_check(name, command, source, check_environment, tip, failed,
+                          stream=name in ("app bundles", "Alpha web cadence"))
     return failed
 
 

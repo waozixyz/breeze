@@ -82,14 +82,14 @@ def main():
             write_context(context, root_name, controller_lock, app_id)
         except KeyError as error:
             raise SystemExit(f'Controller lock is missing an Apps graph entry: {error}') from None
-        # Resolve the locked source using this launcher, then build the three
-        # controller tools below. Metadata lookup needs no other tool binaries.
+        # Resolve the compiler from the locked source. Include the frontend
+        # tools because the controller's Ziran entry imports TypeScript.
         lookup_environment = dict(os.environ, ZIRAN_PINNED_LAUNCHER='1')
         compiler_root = Path(subprocess.check_output(
             [str(args.ziran.resolve()), 'pkg', 'path', 'ziran', '--locked'],
             cwd=package, text=True, env=lookup_environment).strip())
         compiler = compiler_root / 'build/bin/ziran'
-        tools = ('ziran', 'zi2zir', 'zi2zx')
+        tools = ('ziran', 'zi2zir', 'zi2zx', 'zi-api', 'ts2zi')
         if any(not (compiler_root / 'build/bin' / name).is_file() for name in tools):
             subprocess.run(['make', '-j1', *('build/bin/' + name for name in tools)],
                            cwd=compiler_root, check=True)
