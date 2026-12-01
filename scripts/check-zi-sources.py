@@ -41,7 +41,7 @@ elif "ANDROID_BUILD" in target_defines:
                    "__arm__": "none", "__i386__": "none"}
     target_cpu = next((cpu for name, cpu in cpu_defines.items()
                        if name in target_defines), "arm64")
-    target_args = ["--target-os", "android", "--target-cpu", target_cpu]
+    target_args = ["--target=c", "--target-os", "android", "--target-cpu", target_cpu]
 (root / "build").mkdir(exist_ok=True)
 compiler_lock = (root / "build/ziran-compiler.lock").open("a")
 fcntl.flock(compiler_lock, fcntl.LOCK_EX)

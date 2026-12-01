@@ -4,12 +4,15 @@ Handoff :: #import "entity/account_handoff";
 #import "android_device"
 #import "android_text_editor"
 #import "android_picker"
-#import "file_download"
 #import, file "android_wakelock_host.zi";
 #import, file "android_accessibility.zi";
 #import "c_string"
 
 #if #defined(ANDROID_BUILD) {
+    #scope_file
+    #import "kryon/android_file_download"
+    #scope_export
+
     c :: #system_library "c";
     InsetsLifecycleReset :: () #foreign c "android_lifecycle_reset";
     InsetsSyncLifecycle :: (timer_backgrounded: s32, activity_paused: s32) -> s32 #foreign c "android_sync_lifecycle";

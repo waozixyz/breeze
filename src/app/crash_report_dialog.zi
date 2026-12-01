@@ -29,9 +29,11 @@ Modal :: #import "kryon/modal";
 #import, file "../practices/practice_registry.zi";
 #import, file "../platform/crash_handler.zi";
 #import, file "../platform/app_trace.zi";
+#scope_file
 #if #defined(ANDROID_BUILD) {
     #import "android_jni"
 }
+#scope_export
 
 using ModalType;
 using ButtonTone;

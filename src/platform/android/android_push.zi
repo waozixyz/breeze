@@ -5,7 +5,9 @@ c :: #system_library "c";
 
 #import, file "android_push_types.zi";
 #if #defined(ANDROID_BUILD) {
+    #scope_file
     #import "kryon/notification_push"
+    #scope_export
     #import, file "../../app/text_buffers.zi";
     push_host_sync_scope :: (scope: *u8) -> bool #foreign c;
 }

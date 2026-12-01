@@ -19,9 +19,11 @@ HostGetEnvironment :: (name: *u8) -> *u8 #foreign c "getenv";
     HostWrite :: (descriptor: s32, bytes: *u8, count: usize) -> isize #foreign c "write";
 }
 
+#scope_file
 #if #defined(ANDROID_BUILD) {
     #import "android_jni"
 }
+#scope_export
 
 #if #defined(PLATFORM_WEB) {
     HostBrowserLocales :: (output: *u8, capacity: s32) #foreign c "browser_locale_preferences";

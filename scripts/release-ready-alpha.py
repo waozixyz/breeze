@@ -115,7 +115,10 @@ if (tools/'root/usr/bin/podman').is_file():
  os.environ['CONTAINERS_CONF']=str(tools/'containers.conf')
 os.environ['PATH']=':'.join(paths)
 commit=os.environ['RELEASE_READY_REVISION']
-with tempfile.TemporaryDirectory(prefix='breeze-candidate-',dir='/var/tmp') as directory:
+# Keep the browser profiles and test scratch off Alpha's quota-limited /tmp.
+with (tempfile.TemporaryDirectory(prefix='breeze-alpha-',dir=root/'build') as scratch,
+      tempfile.TemporaryDirectory(prefix='breeze-candidate-',dir='/var/tmp') as directory):
+ os.environ['TMPDIR']=scratch
  subprocess.run(['git','init','--quiet','--bare',directory],check=True)
  os.environ['GIT_DIR']=directory
  subprocess.run(['git','index-pack','--stdin','--threads=1'],check=True)
