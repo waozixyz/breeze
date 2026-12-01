@@ -50,9 +50,9 @@ export function InbePickerViewComposition(): InbeMessage {
         }}
     />;
     let left = column.x;
-    let scroll = Scroll({
-        session: State.frame.session,
-        props: {
+    let scroll = <Scroll
+        session={State.frame.session}
+        props={{
             key: 27000n,
             bounds: {
                 x: float32(left),
@@ -62,19 +62,19 @@ export function InbePickerViewComposition(): InbeMessage {
             },
             content_height: content_height,
             scroll_offset: State.frame.scroll
-        },
-        children: (view: NativeScroll.ScrollResult): void => {
+        }}
+        children={(view: NativeScroll.ScrollResult): void => {
             PickerRows(view, left);
-        }
-    });
+        }}
+    />;
     State.frame.scroll = scroll.scroll_offset;
     if (!scroll.opened) {
         return FinishPicker();
     }
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 id: 274n,
                 bounds: {
                     x: float32(column.x),
@@ -85,8 +85,8 @@ export function InbePickerViewComposition(): InbeMessage {
                 label: PickerLocaleHost("next_button"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         State.frame.confirm = true;
     }
@@ -125,9 +125,9 @@ function PickerRows(scroll: NativeScroll.ScrollResult, left: s32): void {
         }
         let packageId = nativeAt(packageIds, index);
         let bit = Bit(packageId);
-        let checkbox = Checkbox({
-            session: State.frame.session,
-            props: {
+        let checkbox = <Checkbox
+            session={State.frame.session}
+            props={{
                 id: packageId === 5n ? 278n : 270n + packageId - 1n,
                 bounds: {
                     x: float32(left),
@@ -137,8 +137,8 @@ function PickerRows(scroll: NativeScroll.ScrollResult, left: s32): void {
                 },
                 label: nativeAt(labels, index),
                 checked: FlagIntersection(State.state.enabled_apps, bit) !== 0n
-            }
-        });
+            }}
+        />;
         if (checkbox.changed) {
             if (checkbox.checked) {
                 State.state.enabled_apps = FlagUnion(State.state.enabled_apps, bit);
@@ -193,9 +193,9 @@ function PickerRows(scroll: NativeScroll.ScrollResult, left: s32): void {
             size: State.frame.font
         }}
     />;
-    let automatic = Toggle({
-        session: State.frame.session,
-        props: {
+    let automatic = <Toggle
+        session={State.frame.session}
+        props={{
             id: 276n,
             bounds: {
                 x: float32(left + content_width - Scale(64n)),
@@ -205,16 +205,16 @@ function PickerRows(scroll: NativeScroll.ScrollResult, left: s32): void {
             },
             label: PickerLocaleHost("cells_auto_update"),
             value: State.frame.automatic
-        }
-    });
+        }}
+    />;
     if (automatic.changed) {
         State.frame.automatic = automatic.value;
     }
     row_top += Scale(64n);
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 id: 277n,
                 bounds: {
                     x: float32(left),
@@ -225,8 +225,8 @@ function PickerRows(scroll: NativeScroll.ScrollResult, left: s32): void {
                 label: PickerLocaleHost("cells_check_updates"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         State.frame.check_updates = true;
     }

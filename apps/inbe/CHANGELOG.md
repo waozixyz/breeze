@@ -10,7 +10,7 @@
 
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
-- Rebuild the app picker with Kryon’s TSX components.
+- Build the app picker with checked Kryon TSX components.
 
 - Backspace and text corrections work again. Restore backups and add photos reliably.
 - Read Tao Te Ching art on its own page. Find Photos and Radio in Apps, with clearer feedback and appearance controls.
