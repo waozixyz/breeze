@@ -87,6 +87,7 @@ import {
     WorkoutPlanAdjustRest,
     WorkoutPlanAdjustSeconds,
     WorkoutPlanDuplicate,
+    WorkoutPlanEmpty,
     WorkoutPlanEnd,
     WorkoutPlanExercise,
     WorkoutPlanName,
@@ -111,18 +112,18 @@ function WorkoutBuilderField(
     bounds: Rectangle,
     key: string
 ): boolean {
-    const result = TextField({
-        session: app.ui.session,
-        state: state,
-        props: {
+    const result = <TextField
+        session={app.ui.session}
+        state={state}
+        props={{
             key: Layout.KeyHash(key),
             id: field,
             focus_id: field,
             bounds: bounds,
             label: LocaleText(key),
             placeholder: LocaleText(key)
-        }
-    });
+        }}
+    />;
     if (result.committed || result.escaped) {
         state.focused = false;
     }
@@ -231,24 +232,24 @@ function WorkoutBuilderPress(
 ): boolean {
     let node = nativeAt(workout_builder.rows, row_index).node;
     if (workout_builder.choosing) {
-        const rowClicked = Button({
-            session: app.ui.session,
-            props: {
+        const rowClicked = <Button
+            session={app.ui.session}
+            props={{
                 key: key,
                 bounds: face,
                 label: label,
                 invisible: true,
                 selected: selected
-            }
-        });
+            }}
+        />;
         if (rowClicked) {
             WorkoutBuilderTap(node);
         }
         return false;
     }
-    const result = SortableItem({
-        state: nativeRef(workout_builder.drag),
-        widget: {
+    const result = <SortableItem
+        state={nativeRef(workout_builder.drag)}
+        widget={{
             session: app.ui.session,
             props: {
                 key: key,
@@ -259,8 +260,8 @@ function WorkoutBuilderPress(
                 touch: WorkoutBuilderTouch(),
                 slop: float32(AppScale(6n))
             }
-        }
-    });
+        }}
+    />;
     if (result.clicked) {
         WorkoutBuilderTap(node);
     }
@@ -382,7 +383,10 @@ function WorkoutBuilderGroupEnd(
     bounds: Rectangle
 ): void {
     let node = nativeRef(nativeAt(workout_builder.draft.nodes, row.node));
-    let args: [FormatArg, FormatArg] = [{ number: node.repeats }, { number: node.rest }];
+    let args: [FormatArg, FormatArg] = [
+        { text: "", number: node.repeats, is_text: false },
+        { text: "", number: node.rest, is_text: false }
+    ];
     let text_buffer = WorkoutBuilderTextBuffer();
     <Text
         session={app.ui.session}
@@ -431,12 +435,12 @@ function WorkoutBuilderSpin(
             wrap: Wrap.TextWrapEllipsis
         }}
     />;
-    let shown: [FormatArg] = [{ number: value }];
+    let shown: [FormatArg] = [{ text: "", number: value, is_text: false }];
     let text_buffer = WorkoutBuilderTextBuffer();
     let value_text = WorkoutBuilderFormat(value_key, nativeSlice(shown), nativeSlice(text_buffer));
-    let result = Spinbox({
-        session: app.ui.session,
-        props: {
+    const result = <Spinbox
+        session={app.ui.session}
+        props={{
             key: Layout.KeyHash("workout/builder/spin") + id,
             bounds: {
                 x: bounds.x,
@@ -450,8 +454,8 @@ function WorkoutBuilderSpin(
             step: step,
             value: value,
             value_text: value_text
-        }
-    });
+        }}
+    />;
     return result.changed ? result.value : value;
 }
 
@@ -530,16 +534,16 @@ function WorkoutBuilderSettings(app: NativeRef<InnerBreeze>, index: s32, area: R
             if (!WorkoutBlockSupports(node.exercise, variant)) {
                 continue;
             }
-            const selectVariant = Button({
-                session: app.ui.session,
-                props: WorkoutBuilderButtonProps(
+            const selectVariant = <Button
+                session={app.ui.session}
+                props={WorkoutBuilderButtonProps(
                     u64(30n + variant),
                     WorkoutBuilderSlice(area, y, height, column, columns),
                     LocaleText(WorkoutBuilderVariantKey(variant)),
                     false,
                     node.variant === variant
-                )
-            });
+                )}
+            />;
             if (
                 selectVariant &&
                 node.variant !== variant &&
@@ -551,14 +555,14 @@ function WorkoutBuilderSettings(app: NativeRef<InnerBreeze>, index: s32, area: R
         }
         y += stride;
     }
-    const moveUp = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const moveUp = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             21n,
             WorkoutBuilderSlice(area, y, height, 0n, 2n),
             LocaleText("move_up_button")
-        )
-    });
+        )}
+    />;
     if (moveUp) {
         let moved = WorkoutBuilderShift(index, false);
         if (moved >= 0n) {
@@ -567,14 +571,14 @@ function WorkoutBuilderSettings(app: NativeRef<InnerBreeze>, index: s32, area: R
             return true;
         }
     }
-    const moveDown = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const moveDown = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             22n,
             WorkoutBuilderSlice(area, y, height, 1n, 2n),
             LocaleText("move_down_button")
-        )
-    });
+        )}
+    />;
     if (moveDown) {
         let moved = WorkoutBuilderShift(index, true);
         if (moved >= 0n) {
@@ -587,14 +591,14 @@ function WorkoutBuilderSettings(app: NativeRef<InnerBreeze>, index: s32, area: R
     let columns: s32 = group ? 3n : 2n;
     let column: s32 = s32(0n);
     if (group) {
-        const ungroup = Button({
-            session: app.ui.session,
-            props: WorkoutBuilderButtonProps(
+        const ungroup = <Button
+            session={app.ui.session}
+            props={WorkoutBuilderButtonProps(
                 23n,
                 WorkoutBuilderSlice(area, y, height, 0n, 3n),
                 LocaleText("workout_custom_ungroup")
-            )
-        });
+            )}
+        />;
         if (ungroup && WorkoutPlanUngroup(plan, index)) {
             workout_builder.selected = -1n;
             WorkoutBuilderChanged();
@@ -602,28 +606,28 @@ function WorkoutBuilderSettings(app: NativeRef<InnerBreeze>, index: s32, area: R
         }
         column = 1n;
     }
-    const duplicate = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const duplicate = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             24n,
             WorkoutBuilderSlice(area, y, height, column, columns),
             LocaleText("workout_custom_duplicate"),
             !WorkoutBuilderFits(index)
-        )
-    });
+        )}
+    />;
     if (duplicate && WorkoutPlanDuplicate(plan, index)) {
         workout_builder.selected = WorkoutPlanEnd(plan, index);
         WorkoutBuilderChanged();
         return true;
     }
-    const remove = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const remove = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             25n,
             WorkoutBuilderSlice(area, y, height, column + 1n, columns),
             LocaleText("workout_custom_remove_block")
-        )
-    });
+        )}
+    />;
     if (remove && WorkoutPlanRemove(plan, index)) {
         workout_builder.selected = -1n;
         WorkoutBuilderChanged();
@@ -642,13 +646,15 @@ function WorkoutBuilderTotals(app: NativeRef<InnerBreeze>, bounds: Rectangle): v
         let args: [FormatArg, FormatArg, FormatArg] = [
             {
                 text: WorkoutBuilderClock(times.total_seconds, nativeSlice(total_buffer)),
+                number: 0n,
                 is_text: true
             },
             {
                 text: WorkoutBuilderClock(times.active_seconds, nativeSlice(active_buffer)),
+                number: 0n,
                 is_text: true
             },
-            { number: times.steps }
+            { text: "", number: times.steps, is_text: false }
         ];
         text = WorkoutBuilderFormat(
             "workout_custom_summary",
@@ -678,15 +684,15 @@ function WorkoutBuilderList(
     stride: s32,
     height: s32
 ): s32 {
-    const newRoutine = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const newRoutine = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             2n,
             WorkoutBuilderSlice(area, 0n, height),
             LocaleText("workout_custom_new"),
             WorkoutBuilderFreeSlot() < 0n
-        )
-    });
+        )}
+    />;
     if (newRoutine) {
         WorkoutBuilderEdit(-1n);
         return WORKOUT_BUILDER_STAY;
@@ -704,15 +710,15 @@ function WorkoutBuilderList(
         if (label.count === 0n) {
             label = LocaleText("workout_custom_unavailable");
         }
-        const editRoutine = Button({
-            session: app.ui.session,
-            props: WorkoutBuilderButtonProps(
+        const editRoutine = <Button
+            session={app.ui.session}
+            props={WorkoutBuilderButtonProps(
                 u64(40n + slot),
                 WorkoutBuilderSlice(area, y, height),
                 label,
                 nativeAt(workout_builder.slots, slot).count === 0n
-            )
-        });
+            )}
+        />;
         if (editRoutine) {
             WorkoutBuilderEdit(slot);
             return WORKOUT_BUILDER_STAY;
@@ -739,14 +745,14 @@ function WorkoutBuilderHeading(app: NativeRef<InnerBreeze>, bounds: Rectangle, k
 
 function WorkoutBuilderPick(app: NativeRef<InnerBreeze>, area: Rectangle, bounds: Rectangle): void {
     let height = WorkoutBuilderControl();
-    const backToEditor = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const backToEditor = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             3n,
             WorkoutBuilderSlice(area, 0n, height),
             LocaleText("workout_custom_blocks")
-        )
-    });
+        )}
+    />;
     if (backToEditor) {
         workout_builder.page = WORKOUT_BUILDER_EDITOR;
         return;
@@ -765,7 +771,7 @@ function WorkoutBuilderPick(app: NativeRef<InnerBreeze>, area: Rectangle, bounds
         let tile_bounds = WorkoutBuilderSlice(area, y, tile);
         y += tile + gap;
         let node = WorkoutPlanExercise(exercise);
-        let trial: WorkoutPlan = {};
+        let trial: WorkoutPlan = WorkoutPlanEmpty(nativeRef(workout_builder.draft));
         const fits = WorkoutBuilderTryInsert(insertion, node, nativeRef(trial));
         let key = Layout.KeyHash("workout/builder/pick") + u64(exercise) * 4n;
         let name = WorkoutBuilderExercise(app, exercise);
@@ -776,16 +782,16 @@ function WorkoutBuilderPick(app: NativeRef<InnerBreeze>, area: Rectangle, bounds
         if (visible) {
             WorkoutBuilderCard(app, key, tile_bounds, false, "surface");
         }
-        const exerciseClicked = Button({
-            session: app.ui.session,
-            props: {
+        const exerciseClicked = <Button
+            session={app.ui.session}
+            props={{
                 key: key + 1n,
                 bounds: tile_bounds,
                 label: name,
                 invisible: true,
                 disabled: !fits
-            }
-        });
+            }}
+        />;
         if (exerciseClicked && fits) {
             WorkoutBuilderAcceptInsertion(insertion.slot, nativeRef(trial));
             return;
@@ -839,22 +845,22 @@ function WorkoutBuilderPick(app: NativeRef<InnerBreeze>, area: Rectangle, bounds
         }
         let tile_bounds = WorkoutBuilderSlice(area, y, tile);
         y += tile + gap;
-        let trial: WorkoutPlan = {};
+        let trial: WorkoutPlan = WorkoutPlanEmpty(nativeRef(workout_builder.draft));
         const fits = WorkoutBuilderTryInsertRoutine(insertion, routine, nativeRef(trial));
         let key = Layout.KeyHash("workout/builder/pick/routine") + u64(saved) * 4n;
         WorkoutBuilderCard(app, key, tile_bounds, false, "surface");
         let name_buffer = WorkoutBuilderNameBuffer();
         let name = WorkoutPlanName(routine, nativeSlice(name_buffer));
-        const routineClicked = Button({
-            session: app.ui.session,
-            props: {
+        const routineClicked = <Button
+            session={app.ui.session}
+            props={{
                 key: key + 1n,
                 bounds: tile_bounds,
                 label: name,
                 invisible: true,
                 disabled: !fits
-            }
-        });
+            }}
+        />;
         if (routineClicked && fits) {
             WorkoutBuilderAcceptInsertion(insertion.slot, nativeRef(trial));
             return;
@@ -887,9 +893,10 @@ function WorkoutBuilderPick(app: NativeRef<InnerBreeze>, area: Rectangle, bounds
         let args: [FormatArg, FormatArg] = [
             {
                 text: WorkoutBuilderClock(times.total_seconds, nativeSlice(total_buffer)),
+                number: 0n,
                 is_text: true
             },
-            { number: times.steps }
+            { text: "", number: times.steps, is_text: false }
         ];
         WorkoutBuilderLabels(
             app,
@@ -1034,7 +1041,7 @@ function WorkoutBuilderLiftedRow(app: NativeRef<InnerBreeze>): void {
         PackageFree(title);
     }
     // The landing place stays visible over the lifted block.
-    let moved: WorkoutPlan = {};
+    let moved: WorkoutPlan = WorkoutPlanEmpty(nativeRef(workout_builder.draft));
     if (WorkoutBuilderDropped(drag.row, drop, nativeRef(moved))) {
         <SortableIndicator
             session={app.ui.session}
@@ -1055,57 +1062,57 @@ function WorkoutBuilderToolbar(
 ): boolean {
     if (workout_builder.choosing) {
         const grouped = WorkoutBuilderCanGroup();
-        const groupBlocks = Button({
-            session: app.ui.session,
-            props: WorkoutBuilderButtonProps(
+        const groupBlocks = <Button
+            session={app.ui.session}
+            props={WorkoutBuilderButtonProps(
                 8n,
                 WorkoutBuilderSlice(area, y, height, 0n, 2n),
                 LocaleText("workout_custom_group"),
                 !grouped,
                 true
-            )
-        });
+            )}
+        />;
         if (groupBlocks && grouped) {
             WorkoutBuilderGroupChosen();
             return true;
         }
-        const cancelGrouping = Button({
-            session: app.ui.session,
-            props: WorkoutBuilderButtonProps(
+        const cancelGrouping = <Button
+            session={app.ui.session}
+            props={WorkoutBuilderButtonProps(
                 9n,
                 WorkoutBuilderSlice(area, y, height, 1n, 2n),
                 LocaleText("cancel_button")
-            )
-        });
+            )}
+        />;
         if (cancelGrouping) {
             WorkoutBuilderStopChoosing();
             return true;
         }
         return false;
     }
-    const pickBlock = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const pickBlock = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             7n,
             WorkoutBuilderSlice(area, y, height, 0n, 2n),
             LocaleText("workout_custom_add_block"),
             workout_builder.draft.count >= WORKOUT_PLAN_NODE_LIMIT
-        )
-    });
+        )}
+    />;
     if (pickBlock) {
         workout_builder.page = WORKOUT_BUILDER_PICKER;
         workout_builder.picker_scroll = 0n;
         return true;
     }
-    const chooseBlocks = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const chooseBlocks = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             10n,
             WorkoutBuilderSlice(area, y, height, 1n, 2n),
             LocaleText("workout_custom_select"),
             workout_builder.draft.count === 0n
-        )
-    });
+        )}
+    />;
     if (chooseBlocks) {
         WorkoutBuilderStartChoosing();
         return true;
@@ -1124,14 +1131,14 @@ function WorkoutBuilderEditor(
     const backLabel = workout_builder.confirm_back
         ? "workout_custom_discard"
         : "workout_custom_library";
-    const back = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const back = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             4n,
             WorkoutBuilderSlice(area, 0n, height),
             LocaleText(backLabel)
-        )
-    });
+        )}
+    />;
     if (back) {
         WorkoutBuilderBack();
         if (workout_builder.page === WORKOUT_BUILDER_LIBRARY) {
@@ -1151,28 +1158,28 @@ function WorkoutBuilderEditor(
     }
     WorkoutBuilderTotals(app, WorkoutBuilderSlice(area, stride * 2n, height));
     const can_play = WorkoutBuilderCanPlay();
-    const save = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const save = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             5n,
             WorkoutBuilderSlice(area, stride * 3n, height, 0n, 2n),
             LocaleText("save_button"),
             !can_play
-        )
-    });
+        )}
+    />;
     if (save) {
         WorkoutBuilderSave();
     }
-    const play = Button({
-        session: app.ui.session,
-        props: WorkoutBuilderButtonProps(
+    const play = <Button
+        session={app.ui.session}
+        props={WorkoutBuilderButtonProps(
             6n,
             WorkoutBuilderSlice(area, stride * 3n, height, 1n, 2n),
             LocaleText("workout_custom_play"),
             !can_play || !ready,
             true
-        )
-    });
+        )}
+    />;
     if (play) {
         return WORKOUT_BUILDER_PLAY;
     }
@@ -1234,15 +1241,15 @@ export function WorkoutBuilderView(
     // Update the next frame's drag scroll before drawing this frame's content.
     let action: s32 = s32(WORKOUT_BUILDER_STAY);
     const action_ref = nativeRef(action);
-    const scroll = Scroll({
-        session: app.ui.session,
-        props: viewport.props,
-        children: (scroll: NativeScroll.ScrollResult): void => {
+    const scroll = <Scroll
+        session={app.ui.session}
+        props={viewport.props}
+        children={(scroll: NativeScroll.ScrollResult): void => {
             WorkoutBuilderScrollOffset(bounds, viewport.offset, scroll);
 
-            nativeDeref(action_ref) = WorkoutBuilderPage(app, scroll.content, bounds, ready);
-        }
-    });
+            nativeSet(action_ref, WorkoutBuilderPage(app, scroll.content, bounds, ready));
+        }}
+    />;
     if (!scroll.opened) {
         WorkoutBuilderScrollOffset(bounds, viewport.offset, scroll);
         return WORKOUT_BUILDER_STAY;

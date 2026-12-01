@@ -1,6 +1,5 @@
 import { ResolvedModal } from "kryon/tsx/modal";
 import * as Layout from "kryon/layout";
-import * as NativeDropdown from "kryon/dropdown";
 import * as NativeModal from "kryon/modal";
 import * as NativeText from "kryon/text";
 import { Rectangle } from "kryon/geometry";
@@ -17,6 +16,7 @@ import { AppFontSize, AppScale, MetricsScale } from "metrics";
 import { PracticeContentReady } from "practice_downloads";
 import { PracticeFigurePrepare } from "practice_figure_draw";
 import { PracticeSubscreenLayout } from "practice_subscreen_layout";
+import { PracticeTitleBarNewOptions } from "practice_title_bar";
 import { WorkoutBuilderDraw } from "workout_builder";
 import { WORKOUT_ROUTINE_CUSTOM } from "practices/workout_sequence";
 import {
@@ -32,17 +32,17 @@ export function WorkoutConfigView(
     app: NativeRef<InnerBreeze>,
     layout: PracticeSubscreenLayout
 ): void {
-    let options: [NativeDropdown.Option] = [{}];
-    const bar = TitleBar({
-        session: app.ui.session,
-        props: {
+    let options = PracticeTitleBarNewOptions();
+    const bar = <TitleBar
+        session={app.ui.session}
+        props={{
             title: LocaleText("practice_configure_button"),
             height: layout.title_h,
             has_leading_action: true,
             leading_label: LocaleText("back_button")
-        },
-        options: nativeSlice(options, 0n, 0n)
-    });
+        }}
+        options={nativeSlice(options, 0n, 0n)}
+    />;
     if (bar.clicked_leading) {
         WorkoutConfigBack(app);
         return;
@@ -75,9 +75,9 @@ export function WorkoutManagerView(app: NativeRef<InnerBreeze>): void {
         height = AppScale(660n);
     }
     // The editor lays out its scroll scope in the resolved modal content rectangle.
-    const frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             id: 28900n,
             title: WorkoutTitle(WORKOUT_ROUTINE_CUSTOM),
             width: AppScale(500n),
@@ -86,16 +86,16 @@ export function WorkoutManagerView(app: NativeRef<InnerBreeze>): void {
             has_left_action: true,
             left_label: LocaleText("back_button"),
             strong_title: true
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             const action = WorkoutBuilderDraw(
                 app,
                 frame.layout.content,
                 PracticeContentReady(s32(ExerciseType.EXERCISE_WORKOUT))
             );
             WorkoutManagerPlay(app, action);
-        }
-    });
+        }}
+    />;
     if (frame.left_clicked || frame.dismissed) {
         WorkoutManagerBack(app);
         return;
@@ -125,17 +125,17 @@ export function WorkoutCharacterCards(app: NativeRef<InnerBreeze>, area: Rectang
                 border: StyleTokenColor(selected ? "accent" : "surface")
             }}
         />;
-        const clicked = Button({
-            session: app.ui.session,
-            props: {
+        const clicked = <Button
+            session={app.ui.session}
+            props={{
                 key: key + u64(character),
                 id: 28910n + character,
                 bounds: bounds,
                 label: label,
                 invisible: true,
                 selected: selected
-            }
-        });
+            }}
+        />;
         if (clicked && !selected) {
             WorkoutChooseCharacter(app, character);
         }

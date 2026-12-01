@@ -49,24 +49,32 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
         return;
     }
     let available = AstralCatalogueLoad();
-    let frame_props: NativeModal.Props = {};
-    frame_props.key = NativeLayout.KeyHash("astral/start-modal");
-    frame_props.title = LocaleText("exercise_astral_projection");
-    frame_props.width = AppScale(760n);
-    frame_props.height = app.ui.view_height - AppScale(32n);
-    if (frame_props.height > AppScale(840n)) {
-        frame_props.height = AppScale(840n);
+    const key = NativeLayout.KeyHash("astral/start-modal");
+    const title = LocaleText("exercise_astral_projection");
+    const width = AppScale(760n);
+    let height = app.ui.view_height - AppScale(32n);
+    if (height > AppScale(840n)) {
+        height = AppScale(840n);
     }
-    frame_props.scale = MetricsScale();
-    frame_props.has_right_action = true;
-    frame_props.right_label = LocaleText("close_button");
-    frame_props.right_image.asset_path = "icons/ui.webp";
-    frame_props.right_image.alt_text = frame_props.right_label;
-    frame_props.right_image.source = { x: 448.0, y: 384.0, width: 64.0, height: 64.0 };
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: frame_props,
-        children: (frame: NativeModal.ModalFrameResult): void => {
+    const scale = MetricsScale();
+    const right_label = LocaleText("close_button");
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
+            key: key,
+            title: title,
+            width: width,
+            height: height,
+            scale: scale,
+            has_right_action: true,
+            right_label: right_label,
+            right_image: {
+                asset_path: "icons/ui.webp",
+                alt_text: right_label,
+                source: { x: 448.0, y: 384.0, width: 64.0, height: 64.0 }
+            }
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let content = frame.layout.content;
             let left = s32(content.x);
             let width = s32(content.width);
@@ -199,11 +207,11 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
                         nativeDeref(app).manual_scroll =
                             app.manual_scroll + (nativeAt(heights, index) + AppScale(12n));
                     }
-                    State_astral_projection.astral_reveal_selection = false;
+                    nativeSet(nativeRef(State_astral_projection.astral_reveal_selection), false);
                 }
-                let scrolled = Scroll({
-                    session: app.ui.session,
-                    props: {
+                const scrolled = <Scroll
+                    session={app.ui.session}
+                    props={{
                         key: NativeLayout.KeyHash("astral/selection"),
                         bounds: {
                             x: float32(left),
@@ -213,8 +221,8 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
                         },
                         content_height: total,
                         scroll_offset: app.manual_scroll
-                    },
-                    children: (scrolled: NativeScroll.ScrollResult): void => {
+                    }}
+                    children={(scrolled: NativeScroll.ScrollResult): void => {
                         nativeDeref(app).manual_scroll = scrolled.scroll_offset;
                         let y = s32(scrolled.content.y);
                         if (!showing_guide) {
@@ -260,9 +268,9 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
                                                 AppScale(24n)
                                         )
                                     };
-                                    selected_row = Button({
-                                        session: app.ui.session,
-                                        props: {
+                                    const clicked_row = <Button
+                                        session={app.ui.session}
+                                        props={{
                                             key:
                                                 NativeLayout.KeyHash("astral/exercise") +
                                                 u64(index),
@@ -274,8 +282,9 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
                                                     : ButtonTone.ButtonToneNeutral,
                                             label: title,
                                             fit_content: true
-                                        }
-                                    });
+                                        }}
+                                    />;
+                                    selected_row = clicked_row;
                                     let title_h = AstralParagraphHeight(
                                         app,
                                         title,
@@ -308,7 +317,7 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
                                         nativeSlice(app.astral_projection_exercise)
                                     );
                                     save_settings(app);
-                                    State_astral_projection.astral_content_error = false;
+                                    nativeSet(nativeRef(State_astral_projection.astral_content_error), false);
                                 }
                                 FormatNumberTemplate(
                                     LocaleText("practice_home_minutes"),
@@ -348,53 +357,51 @@ export function AstralManualDrawView(app: NativeRef<InnerBreeze>): void {
                                 }}
                             />;
                         }
-                    }
-                });
+                    }}
+                />;
                 if (!scrolled.opened) {
                     nativeDeref(app).manual_scroll = scrolled.scroll_offset;
                 }
             }
             let gap = AppScale(12n);
             let button_w = (width - gap) / 2n;
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: {
-                        key: NativeLayout.KeyHash("astral/guide"),
-                        bounds: {
-                            x: float32(left),
-                            y: float32(bottom),
-                            width: float32(button_w),
-                            height: float32(AppScale(52n))
-                        },
-                        label: LocaleText(showing_guide ? "back_button" : "practice_manual_button")
-                    }
-                })
-            ) {
+            const clicked_guide = <Button
+                session={app.ui.session}
+                props={{
+                    key: NativeLayout.KeyHash("astral/guide"),
+                    bounds: {
+                        x: float32(left),
+                        y: float32(bottom),
+                        width: float32(button_w),
+                        height: float32(AppScale(52n))
+                    },
+                    label: LocaleText(showing_guide ? "back_button" : "practice_manual_button")
+                }}
+            />;
+            if (clicked_guide) {
                 nativeDeref(app).tutorial_step = showing_guide ? 0n : 1n;
                 nativeDeref(app).manual_scroll = 0n;
-                State_astral_projection.astral_reveal_selection = showing_guide;
+                nativeSet(nativeRef(State_astral_projection.astral_reveal_selection), showing_guide);
             }
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: {
-                        key: NativeLayout.KeyHash("astral/start-selected"),
-                        bounds: {
-                            x: float32(left + button_w + gap),
-                            y: float32(bottom),
-                            width: float32(button_w),
-                            height: float32(AppScale(52n))
-                        },
-                        label: LocaleText("practice_start_button"),
-                        fit_content: true
-                    }
-                })
-            ) {
+            const clicked_start = <Button
+                session={app.ui.session}
+                props={{
+                    key: NativeLayout.KeyHash("astral/start-selected"),
+                    bounds: {
+                        x: float32(left + button_w + gap),
+                        y: float32(bottom),
+                        width: float32(button_w),
+                        height: float32(AppScale(52n))
+                    },
+                    label: LocaleText("practice_start_button"),
+                    fit_content: true
+                }}
+            />;
+            if (clicked_start) {
                 AstralStartSelected(app, false);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         AstralManualClose(app, 0n);
         return;
