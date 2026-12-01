@@ -25,6 +25,7 @@ Clock :: #import, file "../platform/host_clock.zi";
 #import, file "asset_paths.zi";
 #import, file "module_host.zi";
 #import, file "module_types.zi";
+Entity :: #import, file "../app/entity_host.zi";
 Bridge :: #import, file "habits_portable_host.zi";
 Icons :: #import, file "habit_icon_choice.zi";
 Storage :: #import, file "../storage/habit_model.zi";
@@ -113,6 +114,7 @@ HabitsPaneDraw :: (app: *InnerBreeze) {
         HabitsUnavailable(session, bounds, FrameTextHold(*app.ui.frame_text, LocaleText("habits_app_unavailable")))
         return
     }
+    Entity.EntityHostMarkHabitsOpened()
     if day > 0 && !app_diary_open_day(app, day) {
         AppToast(LocaleText("diary_read_error"))
     }

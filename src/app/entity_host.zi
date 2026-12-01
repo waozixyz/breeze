@@ -1,6 +1,7 @@
 // Entity owns the common profile UI. Inner Breeze keeps its database, account
 // keys and specialized screens behind its native host services.
 Entity :: #import "entity/model";
+PictureSets :: #import "entity/picture_sets";
 Referrals :: #import "entity/referral_native";
 ReferralLocale :: #import "entity/referral_locales";
 ReferralModel :: #import "entity/referral_model";
@@ -179,11 +180,19 @@ InbeEntityWrite :: (app: *InnerBreeze, document: string) -> bool {
     return true
 }
 
+HabitsPictureUnlockKey :: "entity_habits_picture_unlocked"
+
+EntityHostMarkHabitsOpened :: () {
+    if storage_get_setting_int(HabitsPictureUnlockKey, 0) == 0 {
+        save_setting_int(HabitsPictureUnlockKey, 1)
+    }
+}
+
 EntityHostAllows :: (context: *void, name: string) -> bool {
     return name == "ReadStoreHost" || name == "WriteStoreHost" ||
     name == "AppLocaleHost" || name == "ClipboardCopyHost" || name == "AppNowHost" ||
     name == "AppServiceHost" || name == "entity.management" || name == "entity.text_height" ||
-    name == "entity.referrals" || name == "entity.telegram" || name == "entity.friends" || name == "entity.achievements" || name == "entity.activity" || name == LEADERBOARD_SERVICE || (name == "entity.dew" && DewAvailable())
+    name == "entity.picture-sets" || name == "entity.referrals" || name == "entity.telegram" || name == "entity.friends" || name == "entity.achievements" || name == "entity.activity" || name == LEADERBOARD_SERVICE || (name == "entity.dew" && DewAvailable())
 }
 
 // The node-confirmed Dew account and Inner Breeze's own summaries for the
@@ -491,6 +500,11 @@ EntityHostCall :: (context: *void, module: *u8, function: *u8,
         result.* = EntityHostText(InbeLeaderboardSnapshot(app, AppArgumentText(arguments[1])))
         return 1
     }
+    if name == "AppServiceHost" && count == 2 && AppArgumentText(arguments[0]) == "entity.picture-sets" {
+        unlocked := AppArgumentText(arguments[1]) == "habits" && storage_get_setting_int(HabitsPictureUnlockKey, 0) != 0
+        result.* = EntityHostText(ifx unlocked then "unlocked" else "locked")
+        return 1
+    }
     if name == "AppServiceHost" && count == 2 && AppArgumentText(arguments[0]) == "entity.referrals" {
         Referrals.EntityReferralsConnect(InbeReferralClient, context)
         result.* = EntityHostText(Referrals.EntityReferralsAnswer(AppArgumentText(arguments[1])))
@@ -589,6 +603,10 @@ EntityHostCall :: (context: *void, module: *u8, function: *u8,
 }
 
 EntityHostAssetAllowed :: (path: string) -> bool {
+    set := PictureSets.PfpSetForApp("habits")
+    for index: cast(s32)0..PictureSets.PfpSetCount(set) - 1 {
+        if path == PictureSets.PfpSetImage(set, index) { return true }
+    }
     return path == "" || path == "assets/entity/pfp.webp" || path == "assets/entity/flowers.webp" ||
     path == "assets/entity/abstract-jade.webp" || path == "assets/entity/abstract-amber.webp" || path == "assets/entity/abstract-violet.webp"
 }
