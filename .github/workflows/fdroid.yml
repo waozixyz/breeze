@@ -56,6 +56,33 @@ jobs:
           lfs: true
           persist-credentials: false
 
+      - name: Identify the Gradle dependency cache
+        id: gradle-cache-key
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "GRADLE_USER_HOME=$GITHUB_WORKSPACE/cache/gradle" >> "$GITHUB_ENV"
+          gradle_version=$(sed -n 's|^distributionUrl=.*gradle-\(.*\)-[a-z]*\.zip$|\1|p' \
+            build/xyz.waozi.inbe/droid/gradle/wrapper/gradle-wrapper.properties)
+          test -n "$gradle_version"
+          prefix="fdroid-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk21-gradle-$gradle_version-1ea8bef1820b"
+          printf 'prefix=%s\n' "$prefix" >> "$GITHUB_OUTPUT"
+          printf 'key=%s-%s\n' "$prefix" "${{ hashFiles('build/xyz.waozi.inbe/.github/workflows/fdroid.yml', 'build/xyz.waozi.inbe/droid/*.gradle', 'build/xyz.waozi.inbe/droid/**/*.gradle', 'build/xyz.waozi.inbe/droid/**/*.gradle.kts', 'build/xyz.waozi.inbe/droid/**/*.toml', 'build/xyz.waozi.inbe/droid/gradle/wrapper/gradle-wrapper.properties', 'build/xyz.waozi.inbe/droid/gradle.properties', 'build/xyz.waozi.inbe/packaging/fdroid-build.json', 'build/xyz.waozi.inbe/scripts/check-fdroid.py', 'build/xyz.waozi.inbe/scripts/copy-android-assets.sh', 'build/xyz.waozi.inbe/scripts/packages.sh', 'build/xyz.waozi.inbe/scripts/seed-package-sources.py', 'build/xyz.waozi.inbe/ziran.lock') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Gradle dependency downloads
+        id: gradle-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/gradle/caches/modules-2
+          key: ${{ steps.gradle-cache-key.outputs.key }}
+          restore-keys: |
+            ${{ steps.gradle-cache-key.outputs.prefix }}-
+        continue-on-error: true
+
+      - name: Discard an incomplete Gradle dependency cache
+        if: steps.gradle-cache.outcome == 'failure'
+        run: rm -rf cache/gradle/caches/modules-2
+
       - name: Verify and install Android SDK components
         timeout-minutes: 20
         run: |
@@ -66,9 +93,29 @@ jobs:
         run: python3 build/xyz.waozi.inbe/.github/scripts/install-android-nasm.py --check
 
       - name: Build and scan with F-Droid without cached package sources
-        run: >-
-          sh build/xyz.waozi.inbe/.github/scripts/github-git-mirrors.sh
-          python3 build/xyz.waozi.inbe/scripts/check-fdroid.py
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/fdroid-build.log"
+          for attempt in 1 2 3; do
+            rm -rf cache/ziran
+            if [ -d cache/gradle/caches/modules-2 ]; then
+              find cache/gradle/caches/modules-2 -name '*.lock' -delete
+            fi
+            if sh build/xyz.waozi.inbe/.github/scripts/github-git-mirrors.sh \
+              python3 build/xyz.waozi.inbe/scripts/check-fdroid.py 2>&1 | tee "$log"; then
+              status=0
+            else
+              status=$?
+            fi
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Fq 'status code 429 from server: Too Many Requests' "$log"; then
+              exit "$status"
+            fi
+            sleep $((60 * attempt))
+          done
 
       # F-Droid's scanner checked the source; its APK must hold no Google
       # library either.
@@ -77,6 +124,18 @@ jobs:
         with:
           packages: tmp/*.apk
           source: ''
+
+      - name: Save Gradle dependency downloads
+        if: >-
+          success() && steps.gradle-cache.outputs.cache-hit != 'true' &&
+          github.ref == 'refs/heads/master' &&
+          (github.event_name == 'push' || github.event_name == 'schedule') &&
+          (inputs.revision == '' || inputs.revision == github.sha)
+        uses: actions/cache/save@v4
+        with:
+          path: cache/gradle/caches/modules-2
+          key: ${{ steps.gradle-cache-key.outputs.key }}
+        continue-on-error: true
 
       - name: Preserve APK, exact metadata and scanner evidence
         if: always()
