@@ -20,7 +20,8 @@ python3 "$root/scripts/stage-practice-figure.py"
 "$bin/ziran" check --project ${PACKAGE_FLAGS:---offline} --module-path "$root/build/practice-figure" --root "$root/src" $defines \
     "$root/src/screens/elist_screen.zi"
 "$bin/ziran" build --project ${PACKAGE_FLAGS:---offline} --target=c --no-main --prune-stale --module-path "$root/build/practice-figure" --root "$root/src" $defines \
-    -o "$work/c" "$root/src/screens/elist_screen.zi" "$root/src/storage/storage_thread_buffers.zi"
+    -o "$work/c" "$root/src/screens/elist_screen.zi" "$root/src/storage/storage_thread_buffers.zi" \
+    "$root/src/app/host_services.zi"
 
 includes="-I$root/build/packages/ziran/include -I$work/c"
 
@@ -34,16 +35,17 @@ done
 
 # Every other module the screen reaches links as generated, so a new import in
 # the app or Kryon needs no change here; --gc-sections drops what the test never
-# calls. The modules whose storage, sharing, Diary, node app, media library and
-# scale functions the test host replaces stay out. Observe the sync scheduling
-# boundary through a linker wrapper, leaving its production export intact.
+# calls. host_services.zi is the real app entry behind host_clock's foreign
+# app_monotonic_seconds. The modules whose storage, sharing, Diary, node app
+# and scale functions the test host replaces stay out. Observe the sync
+# scheduling and media-library asset boundaries through linker wrappers,
+# leaving their production exports intact.
 "${CC:-cc}" -std=c11 -w -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=app_auto_sync \
-    -Wl,--wrap=storage_db_path \
+    -Wl,--wrap=storage_db_path -Wl,--wrap=media_store_MediaAssetView \
     $includes "$work/elist_screen_link_test.o" "$work/elist_screen.o" \
     $(find "$work/c" -name '*.c' | grep -v -e '/elist_screen\.c$' \
         -e '/storage_elist\.c$' -e '/lists_network\.c$' \
-        -e '/diary_store\.c$' -e '/node_apps\.c$' -e '/media_store\.c$' \
-        -e '/metrics\.c$') \
+        -e '/diary_store\.c$' -e '/node_apps\.c$' -e '/metrics\.c$') \
     "$sqlite" \
     "$bin/../libziran.a" \
     "$root/vendor-builds/linux/x86_64/audio-codecs/libziran_mp3.a" \

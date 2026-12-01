@@ -118,7 +118,7 @@ node_apps_NodeAppValidate(int32_t slot, String bytes, AppPreparation* preparatio
 }
 
 AssetView
-media_store_MediaAssetView(String path)
+__wrap_media_store_MediaAssetView(String path)
 {
     (void)path;
     assert(!"Lists requested a media library asset");

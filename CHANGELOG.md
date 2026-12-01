@@ -7,6 +7,7 @@
 - WebP photos and art, AVIF support, clean web builds, animation, loading, sync, timers, idle progress, reminders, icons.
 - Stable Android native build IDs across checkout paths.
 - Reuse one locked compiler across package setup and builds.
+- Link the Lists screen check with the production clock and media storage.
 
 ## [2.1.64] - 2026-11-28
 
