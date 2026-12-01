@@ -10,6 +10,22 @@ def main():
     if not command:
         raise SystemExit("relative-compile: missing compiler command")
 
+    # The compiler resolves the relative input against its working directory.
+    # Sandboxed callers can mount the same build directory at two paths, so
+    # the working directory's physical path can disagree with the path view
+    # the caller passes inputs and outputs in. When the output lives in the
+    # working directory, anchor the relative input at the output's directory,
+    # which is in the caller's view, keeping the rewritten name stable.
+    start = os.getcwd()
+    for index, argument in enumerate(command[:-1]):
+        if argument == "-o" and os.path.isabs(command[index + 1]):
+            directory = os.path.dirname(command[index + 1])
+            try:
+                if os.path.samefile(directory, start):
+                    start = directory
+            except OSError:
+                pass
+
     # Clang's file-prefix maps normalize debug information and __FILE__, but
     # its LLVM source_filename still uses the compiler input verbatim. ThinLTO
     # hashes that name into promoted symbols and ultimately the ELF build ID.
@@ -17,7 +33,7 @@ def main():
     # to the source is stable across release and F-Droid checkout locations.
     for index, argument in enumerate(command[:-1]):
         if argument == "-c" and os.path.isabs(command[index + 1]):
-            command[index + 1] = os.path.relpath(command[index + 1])
+            command[index + 1] = os.path.relpath(command[index + 1], start)
 
     os.execvp(command[0], command)
 
