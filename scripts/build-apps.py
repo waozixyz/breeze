@@ -6,11 +6,49 @@ import json
 import os
 import re
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def read_lock(path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        raise SystemExit(f'Cannot read the locked Apps graph at {path}: {error}') from None
+
+
+def locked_packages(packages, app_id):
+    by_id = {package['id']: package for package in packages}
+    selected = {}
+    pending = [app_id]
+    while pending:
+        identity = pending.pop()
+        if identity not in selected:
+            package = by_id[identity]
+            selected[identity] = package
+            pending.extend(package['dependencies'].values())
+    return selected
+
+
+def write_context(context, root_name, lock, app_id):
+    packages = locked_packages(lock['packages'], app_id)
+    app = packages[app_id]
+    app_ref = app['commit']
+    toolchain = lock['toolchain']
+    root = {'name': root_name, 'dependencies': {'apps': app['id']},
+            'dependency_refs': {'apps': app_ref}}
+    isolated_lock = {'format': lock['format'], 'toolchain': toolchain, 'root': root,
+                     'packages': [packages[key] for key in sorted(packages)]}
+    (context / 'ziran.lock').write_text(json.dumps(isolated_lock, indent=2) + '\n')
+    (context / 'ziran.toml').write_text(
+        '[package]\nname = ' + json.dumps(root_name) +
+        '\nmodule_roots = ["src"]\n\n[toolchain]\ngit = ' +
+        json.dumps(toolchain['url']) + '\nref = ' +
+        json.dumps(toolchain['commit']) + '\n\n[dependencies.apps]\ngit = ' +
+        json.dumps(app['url']) + '\nref = ' + json.dumps(app_ref) + '\n')
+    return app
 
 
 def main():
@@ -22,27 +60,28 @@ def main():
     # controller from the locked package graph, including on development hosts.
     with tempfile.TemporaryDirectory(prefix='apps-lock-', dir=ROOT / 'build') as directory:
         context = Path(directory)
-        lock = json.loads((ROOT / 'ziran.lock').read_text())
-        identity = lock['root']['dependencies']['apps']
-        app = next(item for item in lock['packages'] if item['id'] == identity)
-        toolchain = lock['toolchain']
-        # Resolve only the reviewed controller. Development overrides in the
-        # host's lock can differ from its manifest and do not belong here.
-        (context / 'ziran.toml').write_text(
-            '[package]\nname = ' + json.dumps(lock['root']['name']) +
-            '\nmodule_roots = ["src"]\n\n[toolchain]\ngit = ' +
-            json.dumps(toolchain['url']) + '\nref = ' +
-            json.dumps(toolchain['commit']) + '\n\n[dependencies.apps]\ngit = ' +
-            json.dumps(app['url']) + '\nref = ' + json.dumps(app['commit']) + '\n')
         (context / 'src').mkdir()
-        shutil.copyfile(ROOT / 'ziran.lock', context / 'ziran.lock')
-        subprocess.run([str(args.ziran.resolve()), 'lock', '--offline'],
-                       cwd=context, check=True)
+        lock = read_lock(ROOT / 'ziran.lock')
+        try:
+            root_name = lock['root']['name']
+            app_id = lock['root']['dependencies']['apps']
+            app = write_context(context, root_name, lock, app_id)
+        except KeyError as error:
+            raise SystemExit(f'Breeze lock is missing an Apps graph entry: {error}') from None
         package = Path(subprocess.check_output(
             [str(args.ziran.resolve()), 'pkg', 'path', 'apps', '--locked'],
             cwd=context, text=True).strip())
-        controller_lock = json.loads((package / 'ziran.lock').read_text())
-        toolchain = controller_lock['toolchain']
+        controller_lock = read_lock(package / 'ziran.lock')
+        try:
+            provider = controller_lock['root']
+            if provider['name'] != app['name']:
+                raise SystemExit(f'Apps lock identifies {provider["name"]} instead of {app["name"]}')
+            controller_app = app | {'dependencies': provider['dependencies'],
+                                    'dependency_refs': provider['dependency_refs']}
+            controller_lock['packages'].append(controller_app)
+            write_context(context, root_name, controller_lock, app_id)
+        except KeyError as error:
+            raise SystemExit(f'Controller lock is missing an Apps graph entry: {error}') from None
         # Resolve the locked source using this launcher, then build the three
         # controller tools below. Metadata lookup needs no other tool binaries.
         lookup_environment = dict(os.environ, ZIRAN_PINNED_LAUNCHER='1')
@@ -54,19 +93,6 @@ def main():
         if any(not (compiler_root / 'build/bin' / name).is_file() for name in tools):
             subprocess.run(['make', '-j1', *('build/bin/' + name for name in tools)],
                            cwd=compiler_root, check=True)
-        # The reviewed payload has its own compiler and dependency versions.
-        # Breeze's unrelated root dependencies can conflict with those pins.
-        # Retain the Apps alias, and let the package manager produce a coherent
-        # controller-only graph from the reviewed package's existing pins.
-        (context / 'ziran.toml').write_text(
-            '[package]\nname = ' + json.dumps(lock['root']['name']) +
-            '\nmodule_roots = ["src"]\n\n[toolchain]\ngit = ' +
-            json.dumps(toolchain['url']) + '\nref = ' +
-            json.dumps(toolchain['commit']) + '\n\n[dependencies.apps]\ngit = ' +
-            json.dumps(app['url']) + '\nref = ' + json.dumps(app['commit']) + '\n')
-        (context / 'src').mkdir(exist_ok=True)
-        shutil.copyfile(package / 'ziran.lock', context / 'ziran.lock')
-        subprocess.run([str(compiler), 'lock', '--offline'], cwd=context, check=True)
         expected = re.search(r'AppsControllerSha256\s*::\s*"([a-f0-9]{64})"',
                              (ROOT / 'src/apps/apps_controller.zi').read_text()).group(1)
         output = args.output.resolve()
