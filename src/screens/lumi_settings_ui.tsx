@@ -3,7 +3,6 @@ import { LumiSettingsNewOptions } from "lumi_settings";
 import { LumiSettingsNewTyped } from "lumi_settings";
 import {
     LumiSettingsApplyField,
-    LumiSettingsFieldUpdate,
     LumiSettingsObserveField
 } from "lumi_settings";
 import { LumiSettingsNewMask } from "lumi_settings";
@@ -13,7 +12,6 @@ import { storage_set_setting_text } from "storage_settings";
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeSegmentedControl from "kryon/segmented_control";
-import * as NativeTitleBar from "kryon/title_bar";
 import * as State_lumi_settings from "lumi_settings";
 import { InnerBreeze } from "app_types";
 import { SecureWipe } from "crypto/wipe";
@@ -86,14 +84,16 @@ export function lumi_settings_field(
             }
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(SETTINGS_LUMI_LABEL);
+    nativeSet(y, nativeDeref(y) + AppScale(SETTINGS_LUMI_LABEL));
     let mask = LumiSettingsNewMask();
     if (secure) {
         let count: s32 = s32(0n);
-        for (const byte of AppTextFromCString(
+        let source = AppTextFromCString(
             nativeRef(nativeAt(field.value, 0n)),
             LUMI_PROVIDER_URL_MAX
-        )) {
+        );
+        for (let index = s32(0n); index < source.count; index += s32(1)) {
+            let byte = nativeAt(source, index);
             if ((byte < u8(128n) || byte >= u8(192n)) && count < LUMI_PROVIDER_URL_MAX - 1n) {
                 nativeSet(mask, count, u8(42n));
                 count = count + 1n;
@@ -101,16 +101,15 @@ export function lumi_settings_field(
         }
     }
     let typed = LumiSettingsNewTyped();
-    let update: LumiSettingsFieldUpdate = {};
     {
         let input = SampleTextFieldInput(field.focused, nativeSlice(typed));
         if (secure) {
             input.copy = false;
             input.cut = false;
         }
-        let result = ControlledTextField({
-            session: app.ui.session,
-            props: {
+        const result = <ControlledTextField
+            session={app.ui.session}
+            props={{
                 key: u64(id),
                 focus_id: id,
                 bounds: {
@@ -136,15 +135,15 @@ export function lumi_settings_field(
                 secure: secure,
                 input: input,
                 scale: MetricsScale()
-            }
-        });
-        update = LumiSettingsObserveField(result);
+            }}
+        />;
+        const update = LumiSettingsObserveField(result);
+        LumiSettingsApplyField(field, nativeRef(update));
+        SecureWipe(nativeSlice(update.replacement));
+        SecureWipe(nativeSlice(update.preedit));
+        SecureWipe(nativeSlice(typed));
     }
-    LumiSettingsApplyField(field, nativeRef(update));
-    SecureWipe(nativeSlice(update.replacement));
-    SecureWipe(nativeSlice(update.preedit));
-    SecureWipe(nativeSlice(typed));
-    nativeDeref(y) = nativeDeref(y) + AppScale(SETTINGS_LUMI_FIELD + 10n);
+    nativeSet(y, nativeDeref(y) + AppScale(SETTINGS_LUMI_FIELD + 10n));
 }
 
 export function lumi_settings_draw(
@@ -184,15 +183,15 @@ export function lumi_settings_draw(
                 }
             }}
         />;
-        nativeDeref(y) = nativeDeref(y) + status_height;
+    nativeSet(y, nativeDeref(y) + status_height);
     }
     let agreed = LumiAiAgreed() && LumiNodeAgreed();
     let half = (terms.inner_width - AppScale(8n)) / 2n;
     let read_width = agreed ? half : terms.inner_width;
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 7801n,
                 label: LocaleText("lumi_settings_read_terms"),
                 bounds: {
@@ -203,20 +202,20 @@ export function lumi_settings_draw(
                 },
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         if (LumiOwnProviderSelected() && !LumiOwnProviderReady()) {
-            State_lumi_settings.lumi_settings_notice = 2n;
+            nativeSet(nativeRef(State_lumi_settings.lumi_settings_notice), 2n);
         } else {
             app_lumi_show_agreement(app);
         }
     }
     if (
         agreed &&
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 7802n,
                 label: LocaleText("lumi_agreement_withdraw"),
                 bounds: {
@@ -227,12 +226,12 @@ export function lumi_settings_draw(
                 },
                 tone: ButtonTone.ButtonToneDanger,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         LumiWithdraw();
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+    nativeSet(y, nativeDeref(y) + AppScale(56n));
     settings_section_end(y);
     let connection_body = lumi_settings_connection_body(inner);
     let connection = settings_section_begin(
@@ -247,33 +246,33 @@ export function lumi_settings_draw(
         let own = LumiOwnProviderSelected();
         let options: [NativeSegmentedControl.SegmentOption, NativeSegmentedControl.SegmentOption] =
             [
-                { label: LocaleText("lumi_settings_node") },
-                { label: LocaleText("lumi_settings_own") }
+                { key: 0n, label: LocaleText("lumi_settings_node"), disabled: false },
+                { key: 0n, label: LocaleText("lumi_settings_own"), disabled: false }
             ];
-        let props: NativeSegmentedControl.Props = {};
-        props.id = 7803n;
-        props.bounds = {
-            x: float32(connection.inner_x),
-            y: float32(nativeDeref(y) + AppScale(6n)),
-            width: float32(connection.inner_width),
-            height: float32(AppScale(42n))
-        };
-        props.height = AppScale(42n);
-        props.selected_index = own ? 1n : 0n;
-        props.has_selection = true;
-        let choice = SegmentedControl({
-            session: app.ui.session,
-            props: props,
-            options: nativeSlice(options)
-        });
+        const choice = <SegmentedControl
+            session={app.ui.session}
+            props={{
+                id: 7803n,
+                bounds: {
+                    x: float32(connection.inner_x),
+                    y: float32(nativeDeref(y) + AppScale(6n)),
+                    width: float32(connection.inner_width),
+                    height: float32(AppScale(42n))
+                },
+                height: AppScale(42n),
+                selected_index: own ? 1n : 0n,
+                has_selection: true
+            }}
+            options={nativeSlice(options)}
+        />;
         if (choice.changed) {
             storage_set_setting_text(
                 LumiProviderSetting,
                 choice.selected_index === 1n ? "own" : ""
             );
-            State_lumi_settings.lumi_settings_notice = 0n;
+            nativeSet(nativeRef(State_lumi_settings.lumi_settings_notice), 0n);
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(54n);
+        nativeSet(y, nativeDeref(y) + AppScale(54n));
     }
     if (!LumiOwnProviderSelected()) {
         settings_section_end(y);
@@ -333,7 +332,7 @@ export function lumi_settings_draw(
                 }
             }}
         />;
-        nativeDeref(y) = nativeDeref(y) + note_height;
+    nativeSet(y, nativeDeref(y) + note_height);
     }
     if (State_lumi_settings.lumi_settings_notice !== 0n) {
         let notice = LocaleText(
@@ -356,14 +355,14 @@ export function lumi_settings_draw(
                 }
             }}
         />;
-        nativeDeref(y) = nativeDeref(y) + notice_height;
+    nativeSet(y, nativeDeref(y) + notice_height);
     }
     half = (connection.inner_width - AppScale(8n)) / 2n;
     let save_width = key_saved ? half : connection.inner_width;
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 7807n,
                 label: LocaleText("save_button"),
                 bounds: {
@@ -374,16 +373,16 @@ export function lumi_settings_draw(
                 },
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            }
-        })
+            }}
+        />
     ) {
         lumi_settings_save();
     }
     if (
         key_saved &&
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 7808n,
                 label: LocaleText("lumi_settings_remove_key"),
                 bounds: {
@@ -394,13 +393,13 @@ export function lumi_settings_draw(
                 },
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         storage_set_setting_text(LumiProviderKeySetting, "");
-        State_lumi_settings.lumi_settings_notice = 0n;
+        nativeSet(nativeRef(State_lumi_settings.lumi_settings_notice), 0n);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+    nativeSet(y, nativeDeref(y) + AppScale(56n));
     settings_section_end(y);
 }
 
@@ -410,51 +409,53 @@ export function lumi_settings_page_draw(
 ): boolean {
     let title_h = AppScale(LUMI_SETTINGS_TITLE);
     {
-        let bar: NativeTitleBar.Props = {};
-        bar.key = NativeLayout.KeyHash("lumi/settings/title");
-        bar.title = "Lumi";
-        bar.height = title_h;
-        bar.bounds = {
-            x: 0.0,
-            y: 0.0,
-            width: float32(app.ui.view_width),
-            height: float32(title_h)
-        };
-        bar.has_leading_action = true;
-        bar.leading_label = LocaleText("back_button");
         let options = LumiSettingsNewOptions();
-        if (
-            TitleBar({ session: app.ui.session, props: bar, options: nativeSlice(options, 0n, 0n) })
-                .clicked_leading
-        ) {
+        const bar = <TitleBar
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("lumi/settings/title"),
+                title: "Lumi",
+                height: title_h,
+                bounds: {
+                    x: 0.0,
+                    y: 0.0,
+                    width: float32(app.ui.view_width),
+                    height: float32(title_h)
+                },
+                has_leading_action: true,
+                leading_label: LocaleText("back_button")
+            }}
+            options={nativeSlice(options, 0n, 0n)}
+        />;
+        if (bar.clicked_leading) {
             return true;
         }
     }
     let column = NativeLayout.CenteredColumnFor(app.ui.view_width, AppScale(720n), AppScale(16n));
     let top = title_h + AppScale(8n);
     let bottom = app.ui.view_height - app_content_bottom_reserved(app);
-    let props: NativeScroll.Props = {};
-    props.key = NativeLayout.KeyHash("lumi/settings/scroll");
-    props.bounds = {
-        x: 0.0,
-        y: float32(top),
-        width: float32(app.ui.view_width),
-        height: float32(bottom - top)
-    };
-    props.content_height = lumi_settings_content_height(column.width) + AppScale(16n);
-    props.scroll_offset = nativeDeref(scroll);
-    props.scale = MetricsScale();
-    let result = Scroll({
-        session: app.ui.session,
-        props: props,
-        children: (result: NativeScroll.ScrollResult): void => {
-            nativeDeref(scroll) = result.scroll_offset;
+    const result = <Scroll
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("lumi/settings/scroll"),
+            bounds: {
+                x: 0.0,
+                y: float32(top),
+                width: float32(app.ui.view_width),
+                height: float32(bottom - top)
+            },
+            content_height: lumi_settings_content_height(column.width) + AppScale(16n),
+            scroll_offset: nativeDeref(scroll),
+            scale: MetricsScale()
+        }}
+        children={(result: NativeScroll.ScrollResult): void => {
+            nativeSet(scroll, result.scroll_offset);
             let y = s32(result.content.y);
             lumi_settings_draw(app, column.x, column.width, nativeRef(y));
-        }
-    });
+        }}
+    />;
     if (!result.opened) {
-        nativeDeref(scroll) = result.scroll_offset;
+        nativeSet(scroll, result.scroll_offset);
     }
     return false;
 }

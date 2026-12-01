@@ -4,7 +4,6 @@ import { app_content_bottom_reserved } from "app_nav_state";
 // Authored UI composition; native application state remains in profile_screen.zi.
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
-import * as NativeTitleBar from "kryon/title_bar";
 import { app_block_current_click } from "app_modal_state";
 import { app_auto_sync } from "app_sync";
 import {
@@ -120,8 +119,8 @@ export function profile_draw_hub_stat_card(
             bounds: {
                 x: float32(center_x - label_w / 2n),
                 y: float32(y + AppScale(54n)),
-                width: 0n,
-                height: 0n
+                width: 0.0,
+                height: 0.0
             },
             text: label,
             wrap: Wrap.TextWrapNone
@@ -133,8 +132,8 @@ export function profile_draw_hub_stat_card(
             bounds: {
                 x: float32(center_x - value_w / 2n),
                 y: float32(y + AppScale(78n)),
-                width: 0n,
-                height: 0n
+                width: 0.0,
+                height: 0.0
             },
             text: value,
             wrap: Wrap.TextWrapNone
@@ -154,7 +153,7 @@ export function profile_draw_stat_row(
     <Text
         session={CurrentApp().ui.session}
         props={{
-            bounds: { x: float32(x), y: float32(nativeDeref(y)), width: 0n, height: 0n },
+            bounds: { x: float32(x), y: float32(nativeDeref(y)), width: 0.0, height: 0.0 },
             text: label,
             wrap: Wrap.TextWrapNone
         }}
@@ -166,14 +165,14 @@ export function profile_draw_stat_row(
             bounds: {
                 x: float32(x + w - value_w),
                 y: float32(nativeDeref(y) - AppScale(2n)),
-                width: 0n,
-                height: 0n
+                width: 0.0,
+                height: 0.0
             },
             text: value,
             wrap: Wrap.TextWrapNone
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(28n);
+    nativeSet(y, nativeDeref(y) + AppScale(28n));
 }
 
 export function profile_draw_divider(x: s32, w: s32, y: s32): void {
@@ -219,7 +218,7 @@ export function profile_draw_habits(
     let btn_w = AppScale(74n);
     let gap = AppScale(8n);
     let stack_rows = w < AppScale(260n);
-    nativeDeref(y) = nativeDeref(y) + AppScale(16n);
+    nativeSet(y, nativeDeref(y) + AppScale(16n));
     {
         let i: s32 = s32(0n);
         while (i < app.habits.count) {
@@ -240,9 +239,9 @@ export function profile_draw_habits(
                 row_y = row_y + AppScale(36n);
             }
             if (
-                Button({
-                    session: CurrentApp().ui.session,
-                    props: {
+                <Button
+                    session={CurrentApp().ui.session}
+                    props={{
                         bounds: {
                             x: float32(stack_rows ? x : x + w - btn_w * 2n - gap),
                             y: float32(row_y),
@@ -253,8 +252,8 @@ export function profile_draw_habits(
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                         disabled: i === 0n
-                    }
-                })
+                    }}
+                />
             ) {
                 if (habits_move(nativeRef(app.habits), i, i - 1n) !== 0n) {
                     app_auto_sync(app);
@@ -262,9 +261,9 @@ export function profile_draw_habits(
                 return;
             }
             if (
-                Button({
-                    session: CurrentApp().ui.session,
-                    props: {
+                <Button
+                    session={CurrentApp().ui.session}
+                    props={{
                         bounds: {
                             x: float32(stack_rows ? x + btn_w + gap : x + w - btn_w),
                             y: float32(row_y),
@@ -275,15 +274,15 @@ export function profile_draw_habits(
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                         disabled: i === app.habits.count - 1n
-                    }
-                })
+                    }}
+                />
             ) {
                 if (habits_move(nativeRef(app.habits), i, i + 1n) !== 0n) {
                     app_auto_sync(app);
                 }
                 return;
             }
-            nativeDeref(y) = nativeDeref(y) + (stack_rows ? AppScale(78n) : AppScale(46n));
+            nativeSet(y, nativeDeref(y) + (stack_rows ? AppScale(78n) : AppScale(46n)));
             profile_draw_divider(x, w, nativeDeref(y) - AppScale(6n));
             i = i + 1n;
         }
@@ -295,8 +294,8 @@ export function profile_draw_habits(
                 bounds: {
                     x: float32(x),
                     y: float32(nativeDeref(y)),
-                    width: 0n,
-                    height: 0n
+                    width: 0.0,
+                    height: 0.0
                 },
                 text: LocaleText("habit_empty_title"),
                 wrap: Wrap.TextWrapNone
@@ -380,15 +379,15 @@ export function profile_screen_draw(app: NativeRef<InnerBreeze>): s32 {
             height: float32(content_h)
         };
         let scroll_1_key: u64 = NativeLayout.KeyHash("inbe/screens/profile_screen/scroll/1");
-        let scroll_1_props: NativeScroll.Props = {};
-        scroll_1_props.key = scroll_1_key;
-        scroll_1_props.bounds = scroll_1_bounds;
-        scroll_1_props.content_height = page_content_h;
-        scroll_1_props.scroll_offset = app.profile_scroll;
-        let scroll_1_result = Scroll({
-            session: CurrentApp().ui.session,
-            props: scroll_1_props,
-            children: (scroll_1_result: NativeScroll.ScrollResult): void => {
+        const scroll_1_result = <Scroll
+            session={CurrentApp().ui.session}
+            props={{
+                key: scroll_1_key,
+                bounds: scroll_1_bounds,
+                content_height: page_content_h,
+                scroll_offset: app.profile_scroll
+            }}
+            children={(scroll_1_result: NativeScroll.ScrollResult): void => {
                 nativeDeref(app).profile_scroll = scroll_1_result.scroll_offset;
                 let page: Rectangle = scroll_1_result.content;
                 let y = s32(page.y) + AppScale(12n);
@@ -411,8 +410,8 @@ export function profile_screen_draw(app: NativeRef<InnerBreeze>): s32 {
                 } else {
                     settings_sync_account_draw_config(app, content_x, content_w, nativeRef(y));
                 }
-            }
-        });
+            }}
+        />;
         if (!scroll_1_result.opened) {
             app.profile_scroll = scroll_1_result.scroll_offset;
         }
@@ -427,18 +426,18 @@ export function profile_screen_draw(app: NativeRef<InnerBreeze>): s32 {
     );
     let clicked_leading = false;
     {
-        let bar: NativeTitleBar.Props = {};
-        bar.title = FrameTextRead(nativeRef(app.ui.frame_text), title_range);
-        bar.height = header_h;
-        bar.bounds = { x: 0.0, y: 0.0, width: float32(view_width), height: float32(header_h) };
-        bar.has_leading_action = app.modal.active === 0n;
-        bar.leading_label = LocaleText("back_button");
         let options = ProfileScreenNewOptions();
-        let title_result = TitleBar({
-            session: app.ui.session,
-            props: bar,
-            options: nativeSlice(options, 0n, 0n)
-        });
+        const title_result = <TitleBar
+            session={app.ui.session}
+            props={{
+                title: FrameTextRead(nativeRef(app.ui.frame_text), title_range),
+                height: header_h,
+                bounds: { x: 0.0, y: 0.0, width: float32(view_width), height: float32(header_h) },
+                has_leading_action: app.modal.active === 0n,
+                leading_label: LocaleText("back_button")
+            }}
+            options={nativeSlice(options, 0n, 0n)}
+        />;
         clicked_leading = title_result.clicked_leading;
     }
     if (clicked_leading) {

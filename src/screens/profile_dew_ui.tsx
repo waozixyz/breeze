@@ -19,7 +19,6 @@ import { ProfileDewNewUsed } from "profile_dew";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
-import * as NativeSegmentedControl from "kryon/segmented_control";
 import * as NativeText from "kryon/text";
 import * as State_dew from "dew";
 import * as State_profile_dew from "profile_dew";
@@ -111,7 +110,7 @@ export function ProfileDewText(
             }}
         />;
     }
-    nativeDeref(y) = nativeDeref(y) + (height + AppScale(8n));
+    nativeSet(y, nativeDeref(y) + (height + AppScale(8n)));
 }
 
 export function ProfileDewButton(
@@ -127,9 +126,9 @@ export function ProfileDewButton(
     let height = AppScale(detail.count > 0n ? 58n : 44n);
     let clicked = false;
     if (draw) {
-        clicked = Button({
-            session: app.ui.session,
-            props: {
+        clicked = <Button
+            session={app.ui.session}
+            props={{
                 bounds: {
                     x: float32(x),
                     y: float32(nativeDeref(y)),
@@ -141,10 +140,10 @@ export function ProfileDewButton(
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft,
                 disabled: disabled
-            }
-        });
+            }}
+        />;
     }
-    nativeDeref(y) = nativeDeref(y) + (height + AppScale(8n));
+    nativeSet(y, nativeDeref(y) + (height + AppScale(8n)));
     return clicked;
 }
 
@@ -161,7 +160,9 @@ export function ProfileDewUsage(
     let storage: SyncNodeStorage = {
         known: true,
         used_bytes: State_dew.dew_account.used_bytes,
-        limit_bytes: State_dew.dew_account.limit_bytes
+        limit_bytes: State_dew.dew_account.limit_bytes,
+        checked_at: 0n,
+        full: false
     };
     let bar_h = AppScale(8n);
     if (draw) {
@@ -204,19 +205,19 @@ export function ProfileDewUsage(
             />;
         }
     }
-    nativeDeref(y) = nativeDeref(y) + (bar_h + AppScale(8n));
+    nativeSet(y, nativeDeref(y) + (bar_h + AppScale(8n)));
     let used = ProfileDewNewUsed();
     let limit = ProfileDewNewLimit();
     let line = ProfileDewNewLine();
     SyncStorageFormatBytes(storage.used_bytes, nativeSlice(used));
     SyncStorageFormatBytes(storage.limit_bytes, nativeSlice(limit));
-    let arguments: [FormatArg, FormatArg] = [
-        { text: TextUntilNul(nativeSlice(used)), is_text: true },
-        { text: TextUntilNul(nativeSlice(limit)), is_text: true }
+    let usage_args: [FormatArg, FormatArg] = [
+        { text: TextUntilNul(nativeSlice(used)), number: 0n, is_text: true },
+        { text: TextUntilNul(nativeSlice(limit)), number: 0n, is_text: true }
     ];
     FormatTemplate(
         LocaleText("profile_node_storage_used_of"),
-        nativeSlice(arguments),
+        nativeSlice(usage_args),
         nativeSlice(line)
     );
     ProfileDewText(app, TextUntilNul(nativeSlice(line)), x, y, width, AppSmallFontSize(), draw);
@@ -250,7 +251,7 @@ export function ProfileDewDraw(
     />;
     let inner = nativeDeref(y) + AppScale(14n);
     ProfileDewContent(app, x + AppScale(14n), nativeRef(inner), width - AppScale(28n), true);
-    nativeDeref(y) = nativeDeref(y) + height;
+    nativeSet(y, nativeDeref(y) + height);
 }
 
 export function ProfileStoragePlansContent(
@@ -284,28 +285,28 @@ export function ProfileStoragePlansContent(
                 TextUntilNul(nativeSlice(nativeAt(labels, index)))
             );
         }
-        let props: NativeSegmentedControl.Props = {};
-        props.key = NativeLayout.KeyHash("profile/storage/tabs");
-        props.bounds = {
-            x: float32(x),
-            y: float32(nativeDeref(y)),
-            width: float32(width),
-            height: float32(AppScale(42n))
-        };
-        props.height = AppScale(42n);
-        props.selected_index = State_profile_dew.profile_storage_tab;
-        props.has_selection = true;
-        let choice = SegmentedControl({
-            session: app.ui.session,
-            props: props,
-            options: nativeSlice(options)
-        });
+        const choice = <SegmentedControl
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("profile/storage/tabs"),
+                bounds: {
+                    x: float32(x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(width),
+                    height: float32(AppScale(42n))
+                },
+                height: AppScale(42n),
+                selected_index: State_profile_dew.profile_storage_tab,
+                has_selection: true
+            }}
+            options={nativeSlice(options)}
+        />;
         if (choice.changed) {
-            State_profile_dew.profile_storage_tab = choice.selected_index;
-            State_dew.dew_notice = "";
+            nativeSet(nativeRef(State_profile_dew.profile_storage_tab), choice.selected_index);
+            nativeSet(nativeRef(State_dew.dew_notice), "");
         }
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(54n);
+    nativeSet(y, nativeDeref(y) + AppScale(54n));
     let tab = State_profile_dew.profile_storage_tab;
     let size = ProfileDewNewSize();
     if (tab === 0n) {
@@ -413,27 +414,27 @@ export function ProfileStoragePlansModalDraw(app: NativeRef<InnerBreeze>): void 
         State_profile_dew.profile_storage_tab < 0n ||
         State_profile_dew.profile_storage_tab > DewPlanCount
     ) {
-        State_profile_dew.profile_storage_tab = 0n;
+        nativeSet(nativeRef(State_profile_dew.profile_storage_tab), 0n);
     }
     let chosen = State_profile_dew.profile_storage_tab;
     let tallest: s32 = s32(0n);
     for (let tab = s32(0n); tab <= DewPlanCount; tab += s32(1)) {
-        State_profile_dew.profile_storage_tab = tab;
+        nativeSet(nativeRef(State_profile_dew.profile_storage_tab), tab);
         let measured: s32 = s32(0n);
         ProfileStoragePlansContent(app, 0n, nativeRef(measured), width - AppScale(46n), false);
         if (measured > tallest) {
             tallest = measured;
         }
     }
-    State_profile_dew.profile_storage_tab = chosen;
+    nativeSet(nativeRef(State_profile_dew.profile_storage_tab), chosen);
     let height = tallest + AppScale(96n);
     if (height > app.ui.view_height - AppScale(48n)) {
         height = app.ui.view_height - AppScale(48n);
     }
     DewRatesRefresh();
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("profile/storage/modal"),
             title: LocaleText("profile_dew_plans"),
             width: width,
@@ -443,8 +444,8 @@ export function ProfileStoragePlansModalDraw(app: NativeRef<InnerBreeze>): void 
             strong_title: true,
             has_right_action: true,
             right_label: LocaleText("close_button")
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             if (!DewReady() || !State_dew.dew_account.known) {
                 return;
             }
@@ -452,16 +453,16 @@ export function ProfileStoragePlansModalDraw(app: NativeRef<InnerBreeze>): void 
             let content_w = s32(frame.layout.content.width) - AppScale(10n);
             let content_h: s32 = s32(0n);
             ProfileStoragePlansContent(app, 0n, nativeRef(content_h), content_w, false);
-            let scroll = Scroll({
-                session: app.ui.session,
-                props: {
+            const scroll = <Scroll
+                session={app.ui.session}
+                props={{
                     key: NativeLayout.KeyHash("profile/storage/scroll"),
                     bounds: frame.layout.content,
                     content_height: content_h,
                     scroll_offset: State_profile_dew.profile_storage_scroll
-                },
-                children: (scroll: NativeScroll.ScrollResult): void => {
-                    State_profile_dew.profile_storage_scroll = scroll.scroll_offset;
+                }}
+                children={(scroll: NativeScroll.ScrollResult): void => {
+                    nativeSet(nativeRef(State_profile_dew.profile_storage_scroll), scroll.scroll_offset);
                     let y = s32(scroll.content.y);
                     ProfileStoragePlansContent(
                         app,
@@ -470,13 +471,13 @@ export function ProfileStoragePlansModalDraw(app: NativeRef<InnerBreeze>): void 
                         content_w,
                         true
                     );
-                }
-            });
+                }}
+            />;
             if (!scroll.opened) {
-                State_profile_dew.profile_storage_scroll = scroll.scroll_offset;
+                nativeSet(nativeRef(State_profile_dew.profile_storage_scroll), scroll.scroll_offset);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked || !DewReady() || !State_dew.dew_account.known) {
         app_close_modal(app);
         return;
@@ -490,7 +491,7 @@ export function ProfileTopUpPlayContent(
     width: s32,
     draw: boolean
 ): void {
-    let billing: PlayBillingState = {};
+    let billing: PlayBillingState = nativeInit<PlayBillingState>({});
     PlayBillingRead(
         TextUntilNul(nativeSlice(State_dew_payment.dew_play.state)),
         nativeRef(billing)
@@ -522,10 +523,10 @@ export function ProfileTopUpPlayContent(
             continue;
         }
         let label = ProfileDewNewLabel();
-        let arguments: [FormatArg] = [{ text: nativeSlice(pack, 4n), is_text: true }];
+        let pack_args: [FormatArg] = [{ text: nativeSlice(pack, 4n), number: 0n, is_text: true }];
         FormatTemplate(
             LocaleText("profile_dew_play_pack"),
-            nativeSlice(arguments),
+            nativeSlice(pack_args),
             nativeSlice(label)
         );
         let price = TextUntilNul(nativeSlice(product.price));
@@ -537,8 +538,8 @@ export function ProfileTopUpPlayContent(
         );
         if (savings > 0n) {
             let detail_args: [FormatArg, FormatArg] = [
-                { text: price, is_text: true },
-                { number: savings }
+                { text: price, number: 0n, is_text: true },
+                { text: "", number: savings, is_text: false }
             ];
             FormatTemplate("%s · −%d%%", nativeSlice(detail_args), nativeSlice(detail));
             savings_shown = true;
@@ -580,7 +581,7 @@ export function ProfileTopUpPlayContent(
     }
     if (shown === 0n && notice_key === "profile_dew_play_unavailable") {
         if (ProfileDewButton(app, LocaleText("retry_button"), x, y, width, busy, draw)) {
-            State_profile_dew.profile_play_prices_deadline = HostSeconds() + 15.0;
+            nativeSet(nativeRef(State_profile_dew.profile_play_prices_deadline), HostSeconds() + 15.0);
             PlayBillingProducts(DEW_PLAY_PRODUCTS, nativeSlice(State_dew_payment.dew_play.state));
         }
     } else if (shown === 0n && notice_key === "profile_dew_play_loading") {
@@ -601,7 +602,7 @@ export function ProfileTopUpPlayContent(
             />;
             AppRequestSmoothFrames(2n);
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(36n);
+        nativeSet(y, nativeDeref(y) + AppScale(36n));
     }
 }
 
@@ -650,8 +651,8 @@ export function ProfileTopUpContent(
                     draw
                 )
             ) {
-                State_profile_dew.profile_topup_started = false;
-                State_profile_dew.profile_topup_failed = false;
+                nativeSet(nativeRef(State_profile_dew.profile_topup_started), false);
+                nativeSet(nativeRef(State_profile_dew.profile_topup_failed), false);
             }
         } else {
             ProfileDewText(
@@ -666,16 +667,16 @@ export function ProfileTopUpContent(
         }
         return;
     }
-    line = {};
+    line = ProfileDewNewLine384u8();
     if (State_dew.dew_minimum_atomic >= TopUpMinimumShown) {
         let minimum = ProfileDewNewMinimum();
         DewFormat(State_dew.dew_minimum_atomic, s64(1000000000000n), nativeSlice(minimum));
         let minimum_usd = ProfileDewNewMinimumUsd();
         if (DewUsdText(State_dew.dew_minimum_atomic, nativeSlice(minimum_usd))) {
             let hint_arguments: [FormatArg, FormatArg, FormatArg] = [
-                { text: TextUntilNul(nativeSlice(minimum)), is_text: true },
-                { text: TextUntilNul(nativeSlice(minimum_usd)), is_text: true },
-                { number: s32(State_dew.dew_confirmations) }
+                { text: TextUntilNul(nativeSlice(minimum)), number: 0n, is_text: true },
+                { text: TextUntilNul(nativeSlice(minimum_usd)), number: 0n, is_text: true },
+                { text: "", number: s32(State_dew.dew_confirmations), is_text: false }
             ];
             FormatTemplate(
                 LocaleText("profile_dew_topup_hint_usd"),
@@ -684,8 +685,8 @@ export function ProfileTopUpContent(
             );
         } else {
             let hint_arguments: [FormatArg, FormatArg] = [
-                { text: TextUntilNul(nativeSlice(minimum)), is_text: true },
-                { number: s32(State_dew.dew_confirmations) }
+                { text: TextUntilNul(nativeSlice(minimum)), number: 0n, is_text: true },
+                { text: "", number: s32(State_dew.dew_confirmations), is_text: false }
             ];
             FormatTemplate(
                 LocaleText("profile_dew_topup_hint"),
@@ -694,7 +695,9 @@ export function ProfileTopUpContent(
             );
         }
     } else {
-        let send_arguments: [FormatArg] = [{ number: s32(State_dew.dew_confirmations) }];
+        let send_arguments: [FormatArg] = [
+            { text: "", number: s32(State_dew.dew_confirmations), is_text: false }
+        ];
         FormatTemplate(
             LocaleText("profile_dew_topup_send"),
             nativeSlice(send_arguments),
@@ -717,7 +720,7 @@ export function ProfileTopUpContent(
             height: float32(side)
         });
     }
-    nativeDeref(y) = nativeDeref(y) + (side + AppScale(12n));
+    nativeSet(y, nativeDeref(y) + (side + AppScale(12n)));
     let address = ProfileDewNewAddress();
     ProfileTopUpAddressText(nativeSlice(address));
     let address_text = TextUntilNul(nativeSlice(address));
@@ -739,7 +742,7 @@ export function ProfileTopUpContent(
             }}
         />;
     }
-    nativeDeref(y) = nativeDeref(y) + (address_height + AppScale(16n));
+    nativeSet(y, nativeDeref(y) + (address_height + AppScale(16n)));
     let half = (width - AppScale(8n)) / 2n;
     let row_y = nativeDeref(y);
     let copy_y = row_y;
@@ -756,8 +759,9 @@ export function ProfileTopUpContent(
             draw
         )
     ) {
-        State_profile_dew.profile_topup_copied = TextInputWriteClipboard(
-            TextUntilNul(nativeSlice(State_dew.dew_address))
+        nativeSet(
+            nativeRef(State_profile_dew.profile_topup_copied),
+            TextInputWriteClipboard(TextUntilNul(nativeSlice(State_dew.dew_address)))
         );
     }
     let wallet_y = row_y;
@@ -774,7 +778,7 @@ export function ProfileTopUpContent(
     ) {
         OpenUri(TextUntilNul(nativeSlice(uri)));
     }
-    nativeDeref(y) = copy_y;
+    nativeSet(y, copy_y);
     if (ProfileDewButton(app, LocaleText("dew_other_coin_button"), x, y, width, false, draw)) {
         let link = ProfileDewNewLink();
         AppCopyText("https://dew.waozi.xyz/?account=", nativeSlice(link));
@@ -798,9 +802,9 @@ export function ProfileTopUpModalDraw(app: NativeRef<InnerBreeze>): void {
     if (height > app.ui.view_height - AppScale(48n)) {
         height = app.ui.view_height - AppScale(48n);
     }
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("profile/topup/modal"),
             title: LocaleText("profile_dew_topup_title"),
             width: width,
@@ -810,8 +814,8 @@ export function ProfileTopUpModalDraw(app: NativeRef<InnerBreeze>): void {
             strong_title: true,
             has_right_action: true,
             right_label: LocaleText("close_button")
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             if (!DewReady() || !State_dew.dew_account.known) {
                 return;
             }
@@ -819,25 +823,25 @@ export function ProfileTopUpModalDraw(app: NativeRef<InnerBreeze>): void {
             let content_w = s32(frame.layout.content.width) - AppScale(10n);
             let content_h: s32 = s32(0n);
             ProfileTopUpContent(app, 0n, nativeRef(content_h), content_w, false);
-            let scroll = Scroll({
-                session: app.ui.session,
-                props: {
+            const scroll = <Scroll
+                session={app.ui.session}
+                props={{
                     key: NativeLayout.KeyHash("profile/topup/scroll"),
                     bounds: frame.layout.content,
                     content_height: content_h,
                     scroll_offset: State_profile_dew.profile_topup_scroll
-                },
-                children: (scroll: NativeScroll.ScrollResult): void => {
-                    State_profile_dew.profile_topup_scroll = scroll.scroll_offset;
+                }}
+                children={(scroll: NativeScroll.ScrollResult): void => {
+                    nativeSet(nativeRef(State_profile_dew.profile_topup_scroll), scroll.scroll_offset);
                     let y = s32(scroll.content.y);
                     ProfileTopUpContent(app, s32(scroll.content.x), nativeRef(y), content_w, true);
-                }
-            });
+                }}
+            />;
             if (!scroll.opened) {
-                State_profile_dew.profile_topup_scroll = scroll.scroll_offset;
+                nativeSet(nativeRef(State_profile_dew.profile_topup_scroll), scroll.scroll_offset);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked || !DewReady() || !State_dew.dew_account.known) {
         app_close_modal(app);
         return;

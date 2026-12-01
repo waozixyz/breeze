@@ -1,9 +1,7 @@
 import { app_content_top_reserved } from "app_chrome";
 import { app_content_bottom_reserved } from "app_nav_state";
 // Authored UI composition; native application state remains in practice_screen.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeLayout from "kryon/layout";
-import * as NativeTitleBar from "kryon/title_bar";
 import * as State_practice_screen from "practice_screen";
 import { app_route_transition_request } from "app_frame_transition";
 import { TraceLog } from "app_trace";
@@ -64,16 +62,16 @@ export function practice_screen_handle_config_titleView(
         practice_screen_subscreen_integrated(app, modal_type) !== 0n
             ? app_content_top_reserved(app)
             : AppTitleBarHeight();
-    let bar: NativeTitleBar.Props = {};
-    bar.title = title;
-    bar.height = title_h;
-    bar.has_leading_action = true;
-    bar.leading_label = LocaleText("back_button");
-    let title_result = TitleBar({
-        session: CurrentApp().ui.session,
-        props: bar,
-        options: empty_title_options()
-    });
+    const title_result = <TitleBar
+        session={CurrentApp().ui.session}
+        props={{
+            title: title,
+            height: title_h,
+            has_leading_action: true,
+            leading_label: LocaleText("back_button")
+        }}
+        options={empty_title_options()}
+    />;
     if (!title_result.clicked_leading) {
         return 0n;
     }
@@ -92,8 +90,10 @@ export function practice_draw_card_banner(asset_path: string, dest: Rectangle): 
         return;
     }
     let first_banner = State_practice_screen.practice_banner_probe_count === 0n;
-    State_practice_screen.practice_banner_probe_count =
-        State_practice_screen.practice_banner_probe_count + 1n;
+    nativeSet(
+        nativeRef(State_practice_screen.practice_banner_probe_count),
+        State_practice_screen.practice_banner_probe_count + 1n
+    );
     if (first_banner) {
         TraceLog(3n, "APP PROBE: before banner Image");
     }
@@ -118,8 +118,9 @@ export function practice_home_theme_button(
     let size = width < height ? width : height;
     let night = app.dark_mode !== 0n;
     let clicked = false;
-    {
-        let button: NativeButton.Props = {
+    clicked = <Button
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("practice/theme-mode"),
             bounds: {
                 x: frame.card.x + frame.card.width - width - float32(AppScale(8n)),
@@ -134,9 +135,8 @@ export function practice_home_theme_button(
             disabled: !frame.choosing,
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisGhost
-        };
-        clicked = Button({ session: app.ui.session, props: button });
-    }
+        }}
+    />;
     if (!clicked) {
         return false;
     }
@@ -322,12 +322,12 @@ export function practice_screen_draw_modal(app: NativeRef<InnerBreeze>): void {
 
 export function PracticeHomeScreen(app: NativeRef<InnerBreeze>): void {
     let bounds = TreeRootBounds(app.ui.session);
-    Group({
-        session: app.ui.session,
-        props: {
+    <Group
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("start/root"),
             bounds: { x: 0.0, y: 0.0, width: bounds.width, height: bounds.height }
-        },
-        children: (): void => { practice_screen_draw_home_hero(app); }
-    });
+        }}
+        children={(): void => { practice_screen_draw_home_hero(app); }}
+    />;
 }

@@ -1,6 +1,4 @@
 // Authored UI composition; native application state remains in profile_node_storage.zi.
-import * as NativeText from "kryon/text";
-import * as NativeToggle from "kryon/toggle";
 import { app_sync_loading } from "app_sync";
 import { InnerBreeze } from "app_types";
 import { PackageFree } from "package_files";
@@ -40,16 +38,17 @@ function ProfileNodeStorageText(
     class_name: string,
     align: TextAlign
 ): void {
-    let props: NativeText.Props = {};
-    props.text = text;
-    props.size = font;
-    props.wrap = Wrap.TextWrapAuto;
-    props.align = align;
-    props.bounds = { x: float32(x), y: float32(y), width: float32(width), height: float32(height) };
-    if (class_name.count > 0n) {
-        props.class_name = CssClass(class_name);
-    }
-    <Text session={app.ui.session} props={props} />;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: text,
+            size: font,
+            wrap: Wrap.TextWrapAuto,
+            align: align,
+            bounds: { x: float32(x), y: float32(y), width: float32(width), height: float32(height) },
+            class_name: class_name.count > 0n ? CssClass(class_name) : 0n
+        }}
+    />;
 }
 
 function ProfileDrawNodeCard(
@@ -108,17 +107,20 @@ function ProfileDrawNodeCard(
             TextAlign.TextAlignCenter
         );
     }
-    let name_props: NativeText.Props = {};
-    name_props.text = card.name;
-    name_props.size = AppFontSize();
-    name_props.wrap = Wrap.TextWrapNone;
-    name_props.bounds = {
-        x: float32(left),
-        y: float32(top),
-        width: float32(inner - badge_w - AppScale(8n)),
-        height: float32(AppScale(26n))
-    };
-    <Text session={app.ui.session} props={name_props} />;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: card.name,
+            size: AppFontSize(),
+            wrap: Wrap.TextWrapNone,
+            bounds: {
+                x: float32(left),
+                y: float32(top),
+                width: float32(inner - badge_w - AppScale(8n)),
+                height: float32(AppScale(26n))
+            }
+        }}
+    />;
     top = top + AppScale(28n);
     let storage = card.storage;
     if (storage.known && storage.limit_bytes > 0n) {
@@ -233,30 +235,36 @@ function ProfileDrawNodeCard(
     let media_value = card.media;
     {
         let label = LocaleText("profile_node_storage_media");
-        let label_props: NativeText.Props = {};
-        label_props.text = label;
-        label_props.size = AppFontSize();
-        label_props.wrap = Wrap.TextWrapAuto;
-        label_props.vertical_align = TextAlign.TextAlignCenter;
-        label_props.bounds = {
-            x: float32(left),
-            y: float32(top),
-            width: float32(inner - toggle_w - AppScale(12n)),
-            height: float32(AppScale(44n))
-        };
-        <Text session={app.ui.session} props={label_props} />;
-        let toggle: NativeToggle.Props = {};
-        toggle.id = 63000n + index;
-        toggle.bounds = {
-            x: float32(left + inner - toggle_w),
-            y: float32(top + (AppScale(44n) - toggle_h) / 2n),
-            width: float32(toggle_w),
-            height: float32(toggle_h)
-        };
-        toggle.value = card.media;
-        toggle.label = label;
-        toggle.disabled = app_sync_loading() !== 0n;
-        let result = Toggle({ session: app.ui.session, props: toggle });
+        <Text
+            session={app.ui.session}
+            props={{
+                text: label,
+                size: AppFontSize(),
+                wrap: Wrap.TextWrapAuto,
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(left),
+                    y: float32(top),
+                    width: float32(inner - toggle_w - AppScale(12n)),
+                    height: float32(AppScale(44n))
+                }
+            }}
+        />;
+        const result = <Toggle
+            session={app.ui.session}
+            props={{
+                id: 63000n + index,
+                bounds: {
+                    x: float32(left + inner - toggle_w),
+                    y: float32(top + (AppScale(44n) - toggle_h) / 2n),
+                    width: float32(toggle_w),
+                    height: float32(toggle_h)
+                },
+                value: card.media,
+                label: label,
+                disabled: app_sync_loading() !== 0n
+            }}
+        />;
         media_changed = result.changed;
         media_value = result.value;
     }
@@ -303,7 +311,7 @@ export function ProfileNodeStorageView(
             }
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(30n);
+    nativeSet(y, nativeDeref(y) + AppScale(30n));
     {
         const hint = LocaleText("profile_node_storage_hint");
         const small = AppSmallFontSize();
@@ -319,7 +327,7 @@ export function ProfileNodeStorageView(
             "storage-detail",
             TextAlign.TextAlignStart
         );
-        nativeDeref(y) = nativeDeref(y) + hintHeight + AppScale(10n);
+        nativeSet(y, nativeDeref(y) + hintHeight + AppScale(10n));
     }
     const active = ProfileNodeStorageActive();
     const mediaBytes = SyncMediaLocalBytes();
@@ -329,8 +337,8 @@ export function ProfileNodeStorageView(
         const card = ProfileNodeCardFor(app, address, active, mediaBytes, width, true);
         ProfileDrawNodeCard(app, index, address, card, x, nativeDeref(y), width);
         PackageFree(address);
-        nativeDeref(y) = nativeDeref(y) + card.height + AppScale(10n);
+        nativeSet(y, nativeDeref(y) + card.height + AppScale(10n));
     }
     PackageFree(active);
-    nativeDeref(y) = nativeDeref(y) + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + AppScale(8n));
 }

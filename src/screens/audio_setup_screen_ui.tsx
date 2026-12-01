@@ -60,9 +60,9 @@ export function AudioSetupScreen(app: NativeRef<InnerBreeze>): void {
     AudioSetupLine(app, size, AppSmallFontSize(), y);
     y = y + (AppTextLineHeight(AppSmallFontSize()) + gap * 2n);
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 264n,
                 bounds: {
                     x: float32(column.x),
@@ -73,17 +73,17 @@ export function AudioSetupScreen(app: NativeRef<InnerBreeze>): void {
                 label: LocaleText("practice_narration_download"),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
-            }
-        })
+            }}
+        />
     ) {
         AudioSetupFinish(app, true);
         return;
     }
     y = y + (button_height + gap);
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 id: 265n,
                 bounds: {
                     x: float32(column.x),
@@ -94,8 +94,8 @@ export function AudioSetupScreen(app: NativeRef<InnerBreeze>): void {
                 label: LocaleText("optional_audio_skip"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         AudioSetupFinish(app, false);
     }

@@ -27,7 +27,6 @@ import {
     TelegramAccountActionLabel,
     TelegramAccountApplyPassword,
     TelegramAccountObservePassword,
-    TelegramAccountPasswordUpdate,
     TelegramAccountApprovalReady,
     TelegramAccountClearPassword,
     TelegramAccountPasswordMask,
@@ -76,9 +75,9 @@ export function DrawTelegramAccount(
     let title_key = view.title_key.count > 0n ? view.title_key : "telegram_account_title";
     let result: s32 = s32(0n);
     const result_ref = nativeRef(result);
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             key: u64(76600n),
             title: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText(title_key)),
             width: width,
@@ -87,8 +86,8 @@ export function DrawTelegramAccount(
             has_right_action: cancel_allowed,
             right_label: LocaleText("cancel_button"),
             dismiss_disabled: !cancel_allowed
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let content_width = s32(frame.layout.content.width);
             let message_key = view.message_key;
             if (message_key.count === 0n) {
@@ -199,17 +198,17 @@ export function DrawTelegramAccount(
                     break;
                 }
             }
-            let scroll = Scroll({
-                session: app.ui.session,
-                props: {
+            const scroll = <Scroll
+                session={app.ui.session}
+                props={{
                     key: u64(76601n),
                     bounds: frame.layout.content,
                     content_height: content_height,
                     scroll_offset: view.scroll_offset,
                     scale: MetricsScale(),
                     metrics: scroll_metrics
-                },
-                children: (scroll: NativeScroll.ScrollResult): void => {
+                }}
+                children={(scroll: NativeScroll.ScrollResult): void => {
                     nativeDeref(view).scroll_offset = scroll.scroll_offset;
                     let x = s32(scroll.content.x);
                     let y = s32(scroll.content.y) + AppScale(8n);
@@ -276,7 +275,6 @@ export function DrawTelegramAccount(
                             TelegramAccountPasswordMask(password, nativeSlice(mask));
                         if (password_valid) {
                             let typed = TelegramAccountNewTyped();
-                            let update: TelegramAccountPasswordUpdate = {};
                             {
                                 let input = SampleTextFieldInput(
                                     password.focused && !view.busy,
@@ -284,9 +282,9 @@ export function DrawTelegramAccount(
                                 );
                                 input.copy = false;
                                 input.cut = false;
-                                let field = ControlledTextField({
-                                    session: app.ui.session,
-                                    props: {
+                                const field = <ControlledTextField
+                                    session={app.ui.session}
+                                    props={{
                                         key: u64(76602n),
                                         bounds: {
                                             x: float32(x),
@@ -315,17 +313,17 @@ export function DrawTelegramAccount(
                                             held_label.count === 0n,
                                         input: input,
                                         scale: MetricsScale()
-                                    }
-                                });
-                                update = TelegramAccountObservePassword(field);
-                            }
-                            TelegramAccountApplyPassword(password, nativeRef(update));
-                            SecureWipe(nativeSlice(update.replacement));
-                            SecureWipe(nativeSlice(update.preedit));
-                            SecureWipe(nativeSlice(typed));
-                            if (update.escaped && cancel_allowed) {
-                                TelegramAccountClearPassword(password);
-                                nativeDeref(result_ref) = 4n;
+                                    }}
+                                />;
+                                const update = TelegramAccountObservePassword(field);
+                                TelegramAccountApplyPassword(password, nativeRef(update));
+                                SecureWipe(nativeSlice(update.replacement));
+                                SecureWipe(nativeSlice(update.preedit));
+                                SecureWipe(nativeSlice(typed));
+                                if (update.escaped && cancel_allowed) {
+                                    TelegramAccountClearPassword(password);
+                                    nativeSet(result_ref, 4n);
+                                }
                             }
                         }
                         y = y + AppScale(64n);
@@ -358,9 +356,9 @@ export function DrawTelegramAccount(
                             disabled = true;
                         }
                         if (
-                            Button({
-                                session: app.ui.session,
-                                props: {
+                            <Button
+                                session={app.ui.session}
+                                props={{
                                     id: 76610n + action,
                                     bounds: {
                                         x: float32(x),
@@ -375,27 +373,27 @@ export function DrawTelegramAccount(
                                         action === 4n
                                             ? ButtonEmphasis.ButtonEmphasisGhost
                                             : ButtonEmphasis.ButtonEmphasisFilled
-                                }
-                            }) &&
+                                }}
+                            /> &&
                             nativeDeref(result_ref) === 0n &&
                             !disabled
                         ) {
-                            nativeDeref(result_ref) = action;
+                            nativeSet(result_ref, action);
                             if (action === 4n) {
                                 TelegramAccountClearPassword(view.password);
                             }
                         }
                         y = y + AppScale(56n);
                     }
-                }
-            });
+                }}
+            />;
             if (!scroll.opened) {
                 nativeDeref(view).scroll_offset = scroll.scroll_offset;
             }
             PackageFree(message);
             PackageFree(status);
-        }
-    });
+        }}
+    />;
     PackageFree(password_label);
     if (frame.dismissed || frame.right_clicked) {
         if (cancel_allowed) {

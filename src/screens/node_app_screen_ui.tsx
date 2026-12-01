@@ -87,16 +87,16 @@ export function NodeScreenFrame(
     slot: s32,
     message: AppMessage
 ): void {
-    ResolvedGroup({
-        session: app.ui.session,
-        props: { bounds: area, key: NativeLayout.KeyHash("inbe/node-app-clip") },
-        children: (clip: NativeLayout.LayoutContainer): void => {
+    <ResolvedGroup
+        session={app.ui.session}
+        props={{ bounds: area, key: NativeLayout.KeyHash("inbe/node-app-clip") }}
+        children={(clip: NativeLayout.LayoutContainer): void => {
             // Keep hosted widgets and the loading cover clear of the sidebar.
             TreeSetChildClip(app.ui.session, clip.node, area);
-            let pictures: NodeScreenPictures = {};
+            let pictures: NodeScreenPictures = { ready: 0n, total: 0n };
             if (NodeScreenDrawHosted(app, slot, message, nativeRef(pictures))) {
                 NodeScreenCover(app, area, pictures);
             }
-        }
-    });
+        }}
+    />;
 }
