@@ -18,11 +18,12 @@ used.
 """
 
 from pathlib import Path
+import errno
 import json
 import os
-import shutil
 import subprocess
 import sys
+import tempfile
 
 from locked_source_id import source_id
 
@@ -109,20 +110,23 @@ def seed(url: str, commit: str, sources: dict[str, Path], *names: str) -> bool:
     local = find(sources, commit, url.rstrip("/").rsplit("/", 1)[-1], *names)
     if local is None:
         return False
-    staging = destination.with_name(destination.name + ".seed")
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.parent.mkdir(parents=True, exist_ok=True)
-    for step in (("clone", "--quiet", "--no-checkout", str(local), str(staging)),
-                 ("-C", str(staging), "checkout", "--quiet", "--detach", commit)):
-        result = git(*step)
-        if result.returncode != 0:
-            shutil.rmtree(staging, ignore_errors=True)
-            sys.stderr.write(result.stderr)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=destination.name + ".seed.") as directory:
+        staging = Path(directory)
+        for step in (("clone", "--quiet", "--no-checkout", str(local), str(staging)),
+                     ("-C", str(staging), "checkout", "--quiet", "--detach", commit),
+                     ("-C", str(staging), "remote", "set-url", "origin", url)):
+            result = git(*step)
+            if result.returncode != 0:
+                sys.stderr.write(result.stderr)
+                return False
+        seed_submodules(staging, sources)
+        try:
+            staging.rename(destination)
+        except OSError as error:
+            if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                raise
             return False
-    # Ziran's cache keeps the upstream URL; the local path was only the source.
-    git("-C", str(staging), "remote", "set-url", "origin", url)
-    seed_submodules(staging, sources)
-    staging.rename(destination)
     print(f"packages: using local source {local} for {names[0] if names else url}")
     return True
 

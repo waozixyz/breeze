@@ -54,7 +54,6 @@ runs:
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: |
-          build/ziran-bootstrap
           build/ziran-toolchain
           ~/.cache/ziran/sources/${{ steps.toolchain.outputs.source_id }}
         key: ziran-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-${{ steps.toolchain.outputs.commit }}
@@ -64,7 +63,6 @@ runs:
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: |
-          build/ziran-bootstrap
           build/ziran-toolchain
           ~/.cache/ziran/sources/${{ steps.toolchain.outputs.source_id }}
         key: ziran-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.system }}-${{ steps.toolchain.outputs.commit }}
