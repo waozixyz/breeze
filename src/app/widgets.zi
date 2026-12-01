@@ -256,6 +256,23 @@ GuideLumiOrigin :: (guide: GuideOverlayProps, step: s32, width: s32,
 
 
 
+GuideOverlayStepAt :: (guide: GuideOverlayProps, index: s32) -> GuideOverlayStep {
+    return guide.steps[index]
+}
+
+PracticeControlActionAt :: (row: IconRowRequest, index: s32) -> IconRowAction {
+    return row.items[index]
+}
+
+PracticeControlRowLayout :: (row: IconRowRequest) -> Toolbar.BottomIconRowLayout {
+    return Toolbar.BottomIconRowLayoutFor(.{
+            .center_x = row.center_x,
+            .view_width = row.view_width,
+            .view_height = row.view_height,
+            .count = row.count
+        }, MetricsScale())
+}
+
 // Preserve the package-facing native ABI; the view is authored in TSX.
 #program_export
 GuideOverlay :: (guide: GuideOverlayProps) -> GuideOverlayResult {

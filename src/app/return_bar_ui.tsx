@@ -28,57 +28,51 @@ export function app_draw_return_barView(app: NativeRef<InnerBreeze>): void {
     let control = float32(AppScale(44n));
     let inset = float32(AppScale(8n));
     let y = -height + (height - control) / 2.0;
-    let back_clicked = false;
-    {
-        let label = LocaleText(
-            app.breathing.screen === ScreenNodeApp ? "back_button" : "return_to_apps"
-        );
-        back_clicked = Button({
-            session: app.ui.session,
-            props: {
-                key: NativeLayout.KeyHash("inbe/return-to-apps"),
-                bounds: { x: inset, y: y, width: control, height: control },
-                label: label,
-                image: {
-                    asset_path: "assets/app/back-home.webp",
-                    alt_text: label,
-                    fit: ImageFit.ImageFitContain,
-                    smooth: true
-                },
-                icon_only: true,
-                circle: true,
-                disabled: app.modal.active !== 0n,
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        });
-    }
+    const label = LocaleText(app.breathing.screen === ScreenNodeApp ? "back_button" : "return_to_apps");
+    const back_clicked = <Button
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/return-to-apps"),
+            bounds: { x: inset, y: y, width: control, height: control },
+            label: label,
+            image: {
+                asset_path: "assets/app/back-home.webp",
+                alt_text: label,
+                fit: ImageFit.ImageFitContain,
+                smooth: true
+            },
+            icon_only: true,
+            circle: true,
+            disabled: app.modal.active !== 0n,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisGhost
+        }}
+    />;
     if (back_clicked && !app_node_app_back(app)) {
         app_return_to_apps(app);
     }
     let photos =
         app.breathing.screen === ScreenNodeApp && NodeAppName(app.node_app_slot) === "photos";
     if (photos) {
-        if (
-            Button({
-                session: app.ui.session,
-                props: {
-                    key: NativeLayout.KeyHash("media/compression/settings"),
-                    bounds: {
-                        x: float32(app.ui.view_width) - inset - control,
-                        y: y,
-                        width: control,
-                        height: control
-                    },
-                    label: LocaleText("media_compression_title"),
-                    icon_shape: NativeCompressionIcon.Shape,
-                    icon_only: true,
-                    disabled: app.modal.active !== 0n,
-                    tone: ButtonTone.ButtonToneNeutral,
-                    emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            })
-        ) {
+        const compression_clicked = <Button
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("media/compression/settings"),
+                bounds: {
+                    x: float32(app.ui.view_width) - inset - control,
+                    y: y,
+                    width: control,
+                    height: control
+                },
+                label: LocaleText("media_compression_title"),
+                icon_shape: NativeCompressionIcon.Shape,
+                icon_only: true,
+                disabled: app.modal.active !== 0n,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisGhost
+            }}
+        />;
+        if (compression_clicked) {
             app_block_current_click(app);
             MediaCompressionRequest();
         }

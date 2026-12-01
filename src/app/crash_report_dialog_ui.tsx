@@ -28,30 +28,34 @@ export function CrashReportModalDraw(app: NativeRef<InnerBreeze>): void {
     let message = CrashReportModalMessage(app);
     let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
         {
+            key: 0n,
+            disabled: false,
             label: LocaleText("crash_report_dismiss"),
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
         },
         {
+            key: 0n,
+            disabled: false,
             label: LocaleText("crash_report_send"),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         }
     ];
-    let props: NativeModal.ActionModalProps = {
-        key: NativeLayout.KeyHash("inbe/crash-report"),
-        title: LocaleText("crash_report_title"),
-        message: message,
-        max_width: 460n
-    };
-    let choice = ActionModal({
-        session: app.ui.session,
-        props: props,
-        actions: nativeSlice(actions)
-    }).action;
+    const modal = <ActionModal
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/crash-report"),
+            title: LocaleText("crash_report_title"),
+            message: message,
+            max_width: 460n
+        }}
+        actions={nativeSlice(actions)}
+    />;
+    const choice = modal.action;
     if (choice === 1n || choice === -1n) {
         CrashReportDiscard(nativeRef(State_crash_report_dialog.crash_report_pending));
-        State_crash_report_dialog.crash_report_prompted = false;
+        nativeSet(nativeRef(State_crash_report_dialog.crash_report_prompted), false);
         app_close_modal(app);
     } else if (choice === 2n) {
         let queued = CrashReportApproveAndQueue(
@@ -63,7 +67,7 @@ export function CrashReportModalDraw(app: NativeRef<InnerBreeze>): void {
         );
         if (queued) {
             LumiFeedbackWake();
-            State_crash_report_dialog.crash_report_prompted = false;
+            nativeSet(nativeRef(State_crash_report_dialog.crash_report_prompted), false);
             app_close_modal(app);
             let online_ready = storage_has_sync_account() !== 0n && LumiNodeTrafficAllowed();
             AppToast(

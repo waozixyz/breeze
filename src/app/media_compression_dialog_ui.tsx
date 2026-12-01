@@ -60,9 +60,9 @@ export function MediaCompressionOfferDraw(app: NativeRef<InnerBreeze>): void {
     ) {
         message = LocaleText("media_compression_offer");
     }
-    let result = Toast({
-        session: app.ui.session,
-        props: {
+    const result = <Toast
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("media/compression/offer"),
             viewport: {
                 x: 0.0,
@@ -76,14 +76,20 @@ export function MediaCompressionOfferDraw(app: NativeRef<InnerBreeze>): void {
             seconds: 12.0,
             now_seconds: HostSeconds(),
             scale: MetricsScale()
-        }
-    });
-    State_media_compression_dialog.media_compression_toast = result.state;
+        }}
+    />;
+    nativeSet(nativeRef(State_media_compression_dialog.media_compression_toast), result.state);
     if (result.visible) {
         AppRequestSmoothFrames(2n);
     }
     if (result.action_clicked) {
-        State_media_compression_dialog.media_compression_toast = {};
+        nativeSet(nativeRef(State_media_compression_dialog.media_compression_toast), {
+            message: "",
+            class_name: 0n,
+            id: 0n,
+            until_seconds: 0.0,
+            action_label: ""
+        });
         MediaCompressionOpen(app);
     }
 }
@@ -108,9 +114,9 @@ export function MediaCompressionDialogDraw(app: NativeRef<InnerBreeze>): void {
     if (height > app.ui.view_height - AppScale(24n)) {
         height = app.ui.view_height - AppScale(24n);
     }
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("media/compression/dialog"),
             title: LocaleText("media_compression_title"),
             width: width,
@@ -118,26 +124,26 @@ export function MediaCompressionDialogDraw(app: NativeRef<InnerBreeze>): void {
             scale: MetricsScale(),
             has_right_action: true,
             right_label: LocaleText("close_button")
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
-            let scroll = Scroll({
-                session: app.ui.session,
-                props: {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
+            const scroll = <Scroll
+                session={app.ui.session}
+                props={{
                     key: NativeLayout.KeyHash("media/compression/scroll"),
                     bounds: frame.layout.content,
                     content_height: AppScale(520n),
                     scroll_offset: State_media_compression_dialog.media_compression_scroll
-                },
-                children: (scroll: NativeScroll.ScrollResult): void => {
-                    State_media_compression_dialog.media_compression_scroll = scroll.scroll_offset;
+                }}
+                children={(scroll: NativeScroll.ScrollResult): void => {
+                    nativeSet(nativeRef(State_media_compression_dialog.media_compression_scroll), scroll.scroll_offset);
                     MediaCompressionContent(app, scroll.content);
-                }
-            });
+                }}
+            />;
             if (!scroll.opened) {
-                State_media_compression_dialog.media_compression_scroll = scroll.scroll_offset;
+                nativeSet(nativeRef(State_media_compression_dialog.media_compression_scroll), scroll.scroll_offset);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         MediaCompressionInvalidate(app);
         app_close_modal(app);
@@ -155,9 +161,9 @@ export function MediaCompressionContent(app: NativeRef<InnerBreeze>, area: Recta
         "media_compression_quality",
         State_media_compression_dialog.media_compression_quality
     );
-    let quality = DiscreteSlider({
-        session: app.ui.session,
-        props: {
+    const quality = <DiscreteSlider
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("media/compression/quality"),
             bounds: { x: x, y: y, width: w, height: line * 2.0 },
             label: LocaleText("media_compression_quality"),
@@ -165,13 +171,13 @@ export function MediaCompressionContent(app: NativeRef<InnerBreeze>, area: Recta
             value: State_media_compression_dialog.media_compression_quality,
             min: 1n,
             max: 100n
-        }
-    });
+        }}
+    />;
     PackageFree(quality_label);
     if (quality.changed) {
-        State_media_compression_dialog.media_compression_quality = quality.value;
+        nativeSet(nativeRef(State_media_compression_dialog.media_compression_quality), quality.value);
         MediaCompressionSetQuality(quality.value);
-        State_media_compression_dialog.media_compression_notice = "";
+        nativeSet(nativeRef(State_media_compression_dialog.media_compression_notice), "");
         MediaCompressionInvalidate(app);
     }
     y = y + line * 2.0;
@@ -264,17 +270,17 @@ export function MediaCompressionContent(app: NativeRef<InnerBreeze>, area: Recta
         PackageFree(saving);
     }
     y = y + line;
-    let apply = Button({
-        session: app.ui.session,
-        props: {
+    const apply = <Button
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("media/compression/apply"),
             bounds: { x: x, y: y, width: half, height: float32(AppScale(44n)) },
             label: LocaleText("media_compression_apply"),
             disabled: !ready || work.encoded.data.count >= work.source.count,
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
-        }
-    });
+        }}
+    />;
     if (apply && ready) {
         if (
             MediaCompressionCommit(
@@ -286,19 +292,19 @@ export function MediaCompressionContent(app: NativeRef<InnerBreeze>, area: Recta
             )
         ) {
             let next = MediaCompressionNext(State_media_compression_dialog.media_compression_hash);
-            State_media_compression_dialog.media_compression_notice = "media_compression_applied";
-            State_media_compression_dialog.media_compression_statistics = MediaCompressionStats();
+            nativeSet(nativeRef(State_media_compression_dialog.media_compression_notice), "media_compression_applied");
+            nativeSet(nativeRef(State_media_compression_dialog.media_compression_statistics), MediaCompressionStats());
             MediaCompressionInvalidate(app);
             PackageFree(State_media_compression_dialog.media_compression_hash);
-            State_media_compression_dialog.media_compression_hash = next;
+            nativeSet(nativeRef(State_media_compression_dialog.media_compression_hash), next);
         } else {
-            State_media_compression_dialog.media_compression_notice = "media_compression_failed";
+            nativeSet(nativeRef(State_media_compression_dialog.media_compression_notice), "media_compression_failed");
         }
     }
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 key: NativeLayout.KeyHash("media/compression/next"),
                 bounds: {
                     x: x + half + float32(AppScale(12n)),
@@ -309,14 +315,14 @@ export function MediaCompressionContent(app: NativeRef<InnerBreeze>, area: Recta
                 label: LocaleText("media_compression_next"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
+            }}
+        />
     ) {
         let next = MediaCompressionNext(State_media_compression_dialog.media_compression_hash);
         MediaCompressionInvalidate(app);
         PackageFree(State_media_compression_dialog.media_compression_hash);
-        State_media_compression_dialog.media_compression_hash = next;
-        State_media_compression_dialog.media_compression_notice = "";
+        nativeSet(nativeRef(State_media_compression_dialog.media_compression_hash), next);
+        nativeSet(nativeRef(State_media_compression_dialog.media_compression_notice), "");
     }
     y = y + float32(AppScale(52n));
     let notice = State_media_compression_dialog.media_compression_notice;

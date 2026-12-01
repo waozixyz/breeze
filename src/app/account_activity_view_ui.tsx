@@ -133,9 +133,9 @@ export function ActivityDrawRemote(app: NativeRef<InnerBreeze>, hosted: boolean 
     }
     if (!fresh) {
         if (
-            Button({
-                session: session,
-                props: {
+            <Button
+                session={session}
+                props={{
                     key: NativeLayout.KeyHash("inbe/activity/end"),
                     bounds: {
                         x: float32(left),
@@ -144,16 +144,16 @@ export function ActivityDrawRemote(app: NativeRef<InnerBreeze>, hosted: boolean 
                         height: float32(AppScale(48n))
                     },
                     label: LocaleText("activity_end_session")
-                }
-            })
+                }}
+            />
         ) {
             ActivityEndRemote(app);
             ActivityState.account_activity.view_open = false;
         }
     } else if (
-        Button({
-            session: session,
-            props: {
+        <Button
+            session={session}
+            props={{
                 key: NativeLayout.KeyHash("inbe/activity/pause"),
                 bounds: {
                     x: float32(left),
@@ -164,15 +164,15 @@ export function ActivityDrawRemote(app: NativeRef<InnerBreeze>, hosted: boolean 
                 label: LocaleText(label),
                 disabled: pending,
                 loading: pending
-            }
-        })
+            }}
+        />
     ) {
         ActivityRequestPause(app, value.paused !== 0n ? 0n : 1n);
     }
     if (
-        Button({
-            session: session,
-            props: {
+        <Button
+            session={session}
+            props={{
                 key: NativeLayout.KeyHash("inbe/activity/close"),
                 bounds: {
                     x: float32(left),
@@ -181,8 +181,8 @@ export function ActivityDrawRemote(app: NativeRef<InnerBreeze>, hosted: boolean 
                     height: float32(AppScale(44n))
                 },
                 label: hosted ? "Lumi" : LocaleText("close_button")
-            }
-        })
+            }}
+        />
     ) {
         ActivityState.account_activity.view_open = false;
     }
@@ -199,9 +199,9 @@ export function ActivityDrawIndicator(app: NativeRef<InnerBreeze>, hosted: boole
         width = available;
     }
     if (
-        Button({
-            session: app.ui.session,
-            props: {
+        <Button
+            session={app.ui.session}
+            props={{
                 key: NativeLayout.KeyHash("inbe/activity/open"),
                 bounds: {
                     x: float32(app.ui.view_width - width - AppScale(8n)),
@@ -210,8 +210,8 @@ export function ActivityDrawIndicator(app: NativeRef<InnerBreeze>, hosted: boole
                     height: float32(AppScale(56n))
                 },
                 label: ActivityIndicatorLabel(app)
-            }
-        })
+            }}
+        />
     ) {
         ActivityOpenRemote(app, hosted);
     }

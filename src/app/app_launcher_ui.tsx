@@ -10,11 +10,8 @@ import { AppLauncherNewSubtitle } from "app_launcher";
 import { AppLauncherNewIdentity } from "app_launcher";
 import { ActionModal } from "kryon/tsx/action_modal";
 // Authored UI composition; native application state remains in app_launcher.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
-import * as NativeOverlay from "kryon/overlay";
-import * as NativeText from "kryon/text";
 import * as NativeSharedLauncher from "apps/launcher";
 import { AppLauncherScreen } from "apps/tsx/launcher";
 import * as NativeEditIcon from "mingcute/mingcute_regular_edit";
@@ -24,7 +21,10 @@ import {
     LauncherLibraryMove,
     LauncherLibraryName,
     LauncherLibrarySort,
+    LauncherHeaderButtonWidth,
+    LauncherHeadingWidth,
     LauncherScreenCards,
+    LauncherWrappedIdentityHeight,
     app_launcher_update_drag
 } from "app_launcher";
 import {
@@ -57,7 +57,6 @@ import { GridCellBounds, GridIndexAt, MeasureGrid } from "kryon/grid";
 import { PointInBounds } from "kryon/input_protocol";
 import { PaintRoundedFill, PaintRoundedOutline } from "kryon/paint_queue";
 import { TextAlign } from "kryon/text_align";
-import { TextHeight, TextWidth } from "kryon/text_measure";
 import { Wrap } from "kryon/text_props";
 import { End, TreePushScope, TreeRootBounds } from "kryon/tree";
 import { PointerSample } from "kryon/tree_input";
@@ -141,11 +140,14 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
         width: float32(app.ui.view_width),
         height: float32(app.ui.view_height)
     };
-    let overlay: NativeOverlay.Props = {};
-    overlay.key = NativeLayout.KeyHash("inbe/apps/overlay");
-    overlay.bounds = TreeRootBounds(app.ui.session);
-    overlay.dismiss_disabled = app.breathing.screen === ScreenAppSelection;
-    let result = DismissibleOverlay({ session: app.ui.session, props: overlay });
+    const result = <DismissibleOverlay
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/apps/overlay"),
+            bounds: TreeRootBounds(app.ui.session),
+            dismiss_disabled: app.breathing.screen === ScreenAppSelection
+        }}
+    />;
     if (result.closed) {
         app_launcher_close(app);
         return;
@@ -191,36 +193,31 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
             LocaleText(app.launcher_editing ? "done_button" : "launcher_edit_apps")
         );
         let title_label = FrameTextSave(nativeRef(app.ui.frame_text), LocaleText("launcher_title"));
-        let account: NativeButton.Props = {};
-        account.key = NativeLayout.KeyHash("inbe/apps/profile");
-        account.id = 6792n;
-        account.label = FrameTextRead(nativeRef(app.ui.frame_text), account_label);
-        account.icon_shape = FrameTextRead(nativeRef(app.ui.frame_text), account_icon);
-        account.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-        account.bounds.height = float32(AppScale(44n));
-        let profile_w = s32(NativeButton.ButtonMeasure(account).width);
+        const account_text = FrameTextRead(nativeRef(app.ui.frame_text), account_label);
+        const account_shape = FrameTextRead(nativeRef(app.ui.frame_text), account_icon);
+        const account_id: s32 = 6792n;
+        let profile_w = LauncherHeaderButtonWidth(
+            account_id, account_text, account_shape, ButtonEmphasis.ButtonEmphasisGhost, false, false
+        );
         if (profile_w < AppScale(44n)) {
             profile_w = AppScale(44n);
         }
-        let edit: NativeButton.Props = {};
-        edit.key = NativeLayout.KeyHash("inbe/apps/edit");
-        edit.label = FrameTextRead(nativeRef(app.ui.frame_text), edit_label);
-        edit.icon_shape = NativeEditIcon.Shape;
-        edit.icon_only = compact_header;
-        edit.selected = app.launcher_editing;
-        edit.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-        edit.bounds.height = float32(AppScale(44n));
-        let edit_w = s32(NativeButton.ButtonMeasure(edit).width);
+        const edit_text = FrameTextRead(nativeRef(app.ui.frame_text), edit_label);
+        let edit_w = LauncherHeaderButtonWidth(
+            0n,
+            edit_text,
+            NativeEditIcon.Shape,
+            ButtonEmphasis.ButtonEmphasisSoft,
+            compact_header,
+            app.launcher_editing
+        );
         if (edit_w < AppScale(44n)) {
             edit_w = AppScale(44n);
         }
         let header_gap = AppScale(8n);
-        let title: NativeText.Props = {};
-        title.text = FrameTextRead(nativeRef(app.ui.frame_text), title_label);
-        title.size = AppScale(28n);
-        title.wrap = Wrap.TextWrapNone;
-        title.class_name = CssClass("launcher-title");
-        let title_w = TextWidth(app.ui.session, title);
+        const title = FrameTextRead(nativeRef(app.ui.frame_text), title_label);
+        const title_class = CssClass("launcher-title");
+        const title_w = LauncherHeadingWidth(app.ui.session, title, title_class);
         let controls_y = title_y;
         let profile_x = x + width - AppScale(52n) - edit_w - header_gap - profile_w;
         if (profile_x < x + title_w + header_gap) {
@@ -230,55 +227,89 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
         let profile_max = width - edit_w - header_gap;
         let wrapped_account = profile_w > profile_max;
         let account_h = AppScale(44n);
-        let account_text: NativeText.Props = {};
         if (wrapped_account) {
             profile_w = profile_max;
-            account.icon_shape = "";
-            account.icon_only = true;
-            account_text.text = account.label;
-            account_text.size = AppScale(16n);
-            account_text.wrap = Wrap.TextWrapAnywhere;
-            account_text.align = TextAlign.TextAlignCenter;
-            account_text.vertical_align = TextAlign.TextAlignCenter;
-            account_text.bounds.width = float32(profile_w - AppScale(24n));
-            account_h = TextHeight(app.ui.session, account_text) + AppScale(20n);
+            account_h = LauncherWrappedIdentityHeight(
+                app.ui.session, account_text, profile_w - AppScale(24n)
+            ) + AppScale(20n);
             if (account_h < AppScale(44n)) {
                 account_h = AppScale(44n);
             }
         }
-        title.bounds = {
-            x: float32(x),
-            y: float32(title_y),
-            width: float32(
-                controls_y === title_y ? profile_x - x - header_gap : width - AppScale(52n)
-            ),
-            height: float32(AppScale(40n))
-        };
-        <Text session={app.ui.session} props={title} />;
-        account.bounds = {
+        <Text
+            session={app.ui.session}
+            props={{
+                text: title,
+                size: AppScale(28n),
+                wrap: Wrap.TextWrapNone,
+                class_name: title_class,
+                bounds: {
+                    x: float32(x),
+                    y: float32(title_y),
+                    width: float32(controls_y === title_y ? profile_x - x - header_gap : width - AppScale(52n)),
+                    height: float32(AppScale(40n))
+                }
+            }}
+        />;
+        const account_bounds: Rectangle = {
             x: float32(profile_x),
             y: float32(controls_y),
             width: float32(profile_w),
             height: float32(account_h)
         };
-        if (Button({ session: app.ui.session, props: account })) {
+        const account_clicked = <Button
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("inbe/apps/profile"),
+                id: account_id,
+                label: account_text,
+                icon_shape: wrapped_account ? "" : account_shape,
+                icon_only: wrapped_account,
+                emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+                bounds: account_bounds
+            }}
+        />;
+        if (account_clicked) {
             app_launcher_activate(app, s32(AppNavRoute.APP_NAV_ROUTE_PROFILE));
             End(app.ui.session);
             return;
         }
         if (wrapped_account) {
-            account_text.bounds.x = account.bounds.x + float32(AppScale(12n));
-            account_text.bounds.y = account.bounds.y;
-            account_text.bounds.height = account.bounds.height;
-            <Text session={app.ui.session} props={account_text} />;
+            <Text
+                session={app.ui.session}
+                props={{
+                    text: account_text,
+                    size: AppScale(16n),
+                    wrap: Wrap.TextWrapAnywhere,
+                    align: TextAlign.TextAlignCenter,
+                    vertical_align: TextAlign.TextAlignCenter,
+                    bounds: {
+                        x: account_bounds.x + float32(AppScale(12n)),
+                        y: account_bounds.y,
+                        width: float32(profile_w - AppScale(24n)),
+                        height: account_bounds.height
+                    }
+                }}
+            />;
         }
-        edit.bounds = {
-            x: float32(profile_x + profile_w + header_gap),
-            y: float32(controls_y),
-            width: float32(edit_w),
-            height: float32(AppScale(44n))
-        };
-        if (Button({ session: app.ui.session, props: edit })) {
+        const edit_clicked = <Button
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("inbe/apps/edit"),
+                label: edit_text,
+                icon_shape: NativeEditIcon.Shape,
+                icon_only: compact_header,
+                selected: app.launcher_editing,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+                bounds: {
+                    x: float32(profile_x + profile_w + header_gap),
+                    y: float32(controls_y),
+                    width: float32(edit_w),
+                    height: float32(AppScale(44n))
+                }
+            }}
+        />;
+        if (edit_clicked) {
             app.launcher_editing = !app.launcher_editing;
             app.launcher_drag_key = 0n;
             app.launcher_drag_moving = false;
@@ -296,19 +327,22 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
             nativeRef(app.ui.frame_text),
             app_nav_route_own_shape(s32(AppNavRoute.APP_NAV_ROUTE_SETTINGS))
         );
-        let settings: NativeButton.Props = {};
-        settings.key = NativeLayout.KeyHash("inbe/apps/settings");
-        settings.label = FrameTextRead(nativeRef(app.ui.frame_text), settings_label);
-        settings.icon_shape = FrameTextRead(nativeRef(app.ui.frame_text), settings_shape);
-        settings.icon_only = true;
-        settings.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-        settings.bounds = {
-            x: float32(x + width - AppScale(44n)),
-            y: float32(title_y),
-            width: float32(AppScale(44n)),
-            height: float32(AppScale(44n))
-        };
-        settings_clicked = Button({ session: app.ui.session, props: settings });
+        settings_clicked = <Button
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("inbe/apps/settings"),
+                label: FrameTextRead(nativeRef(app.ui.frame_text), settings_label),
+                icon_shape: FrameTextRead(nativeRef(app.ui.frame_text), settings_shape),
+                icon_only: true,
+                emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+                bounds: {
+                    x: float32(x + width - AppScale(44n)),
+                    y: float32(title_y),
+                    width: float32(AppScale(44n)),
+                    height: float32(AppScale(44n))
+                }
+            }}
+        />;
     }
     if (settings_clicked) {
         app_launcher_close(app);
@@ -598,43 +632,48 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
                     app.launcher_scroll = scrolled.max_scroll;
                 }
             }
-            let preview: NativeButton.Props = {};
-            preview.id = 7290n;
-            if (app.launcher_drag_route >= 0n) {
-                preview.label = FrameTextHold(
-                    nativeRef(app.ui.frame_text),
-                    app_nav_route_label(app.launcher_drag_route)
-                );
-                preview.image = bottom_nav_route_image(app.launcher_drag_route, preview.label);
-                preview.icon_shape = app_nav_route_shape(app.launcher_drag_route);
-            } else {
-                preview.label = FrameTextHold(
-                    nativeRef(app.ui.frame_text),
-                    NodeAppTitle(LauncherLibraryName(app.launcher_drag_route))
-                );
-                preview.icon_shape = NodeAppCatalogIcon(
-                    LauncherLibraryName(app.launcher_drag_route)
-                );
+            const route = app.launcher_drag_route;
+            const label = FrameTextHold(
+                nativeRef(app.ui.frame_text),
+                route >= 0n ? app_nav_route_label(route) : NodeAppTitle(LauncherLibraryName(route))
+            );
+            const icon_shape = route >= 0n
+                ? app_nav_route_shape(route)
+                : NodeAppCatalogIcon(LauncherLibraryName(route));
+            let image = bottom_nav_route_image(route, label);
+            if (route < 0n) {
+                image.asset_path = "";
+                image.alt_text = "";
+                image.source = { x: 0.0, y: 0.0, width: 0.0, height: 0.0 };
             }
-            preview.bounds = app.launcher_drag_bounds;
-            preview.bounds.x = point.x - app.launcher_drag_grab.x;
-            preview.bounds.y = point.y - app.launcher_drag_grab.y;
-            preview.icon_placement = app.launcher_drag_vertical
-                ? IconPlacement.IconPlacementAbove
-                : IconPlacement.IconPlacementLeading;
-            preview.class_name = CssClass("launcher-tile");
-            preview.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-            preview.selected = true;
-            preview.disabled = true;
+            let bounds = app.launcher_drag_bounds;
+            bounds.x = point.x - app.launcher_drag_grab.x;
+            bounds.y = point.y - app.launcher_drag_grab.y;
             PaintRoundedFill(
                 app.ui.session,
                 -1n,
-                preview.bounds,
+                bounds,
                 float32(AppScale(12n)),
                 12n,
                 StyleTokenColor("launcher-canvas")
             );
-            <Button session={app.ui.session} props={preview} />;
+            <Button
+                session={app.ui.session}
+                props={{
+                    id: 7290n,
+                    label: label,
+                    image: image,
+                    icon_shape: icon_shape,
+                    bounds: bounds,
+                    icon_placement: app.launcher_drag_vertical
+                        ? IconPlacement.IconPlacementAbove
+                        : IconPlacement.IconPlacementLeading,
+                    class_name: CssClass("launcher-tile"),
+                    emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+                    selected: true,
+                    disabled: true
+                }}
+            />;
         }
     } else if (app.launcher_drag_released) {
         app.launcher_drag_key = 0n;
@@ -643,19 +682,22 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
     if (app.launcher_guide_seen === 0n) {
         let steps = AppLauncherNewSteps();
         nativeSet(steps, 0n, GuideOverlayStepFor(layout.search_bounds, "launcher_guide_find"));
-        let guide: GuideOverlayProps = {};
-        guide.steps = nativeRef(nativeAt(steps, 0n));
-        guide.count = 1n;
         app.launcher_guide_step = 0n;
-        guide.step = nativeRef(app.launcher_guide_step);
-        guide.view_width = app.ui.view_width;
-        guide.view_height = app.ui.view_height;
-        guide.reserved_bottom = bottom_dock;
-        guide.max_width = AppScale(320n);
-        guide.paragraph_font = AppFontSize();
-        guide.previous_requested = app.ui.manual_previous;
-        guide.next_requested = app.ui.manual_next;
-        guide.close_requested = app.ui.manual_close;
+        const guide: GuideOverlayProps = {
+            steps: nativeRef(nativeAt(steps, 0n)),
+            count: 1n,
+            step: nativeRef(app.launcher_guide_step),
+            view_width: app.ui.view_width,
+            view_height: app.ui.view_height,
+            reserved_top: 0n,
+            reserved_bottom: bottom_dock,
+            max_width: AppScale(320n),
+            line_gap: 0n,
+            paragraph_font: AppFontSize(),
+            previous_requested: app.ui.manual_previous,
+            next_requested: app.ui.manual_next,
+            close_requested: app.ui.manual_close
+        };
         let result = GuideOverlay(guide);
         if (result.finished !== 0n || result.closed !== 0n) {
             app.launcher_guide_seen = 1n;
@@ -687,31 +729,33 @@ export function app_launcher_ask_package_updates(app: NativeRef<InnerBreeze>): v
         nativeRef(app.ui.frame_text),
         LocaleText("package_updates_message")
     );
-    let answer: s32 = s32(0n);
-    {
-        let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
-            {
-                label: FrameTextRead(nativeRef(app.ui.frame_text), decline_range),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            },
-            {
-                label: FrameTextRead(nativeRef(app.ui.frame_text), allow_range),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        ];
-        let props: NativeModal.ActionModalProps = {};
-        props.key = NativeLayout.KeyHash("inbe/apps/package-updates");
-        props.title = FrameTextRead(nativeRef(app.ui.frame_text), title_range);
-        props.message = FrameTextRead(nativeRef(app.ui.frame_text), message_range);
-        props.max_width = 420n;
-        answer = ActionModal({
-            session: app.ui.session,
-            props: props,
-            actions: nativeSlice(actions, 0n, 2n)
-        }).action;
-    }
+    let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
+        {
+            key: 0n,
+            disabled: false,
+            label: FrameTextRead(nativeRef(app.ui.frame_text), decline_range),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        },
+        {
+            key: 0n,
+            disabled: false,
+            label: FrameTextRead(nativeRef(app.ui.frame_text), allow_range),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }
+    ];
+    const modal = <ActionModal
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/apps/package-updates"),
+            title: FrameTextRead(nativeRef(app.ui.frame_text), title_range),
+            message: FrameTextRead(nativeRef(app.ui.frame_text), message_range),
+            max_width: 420n
+        }}
+        actions={nativeSlice(actions, 0n, 2n)}
+    />;
+    const answer = modal.action;
     if (answer === 0n) {
         return;
     }
@@ -720,7 +764,7 @@ export function app_launcher_ask_package_updates(app: NativeRef<InnerBreeze>): v
     } else if (answer === 2n) {
         PackageSetAutomatic(true);
     } else {
-        State_app_launcher.launcher_package_updates_closed = true;
+        nativeSet(nativeRef(State_app_launcher.launcher_package_updates_closed), true);
     }
     app_block_current_click(app);
 }

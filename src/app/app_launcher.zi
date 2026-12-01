@@ -43,6 +43,7 @@ TextField :: #import "kryon/text_field";
 #import "grid"
 #import "grid_props"
 #import "paint_queue"
+#import "session"
 #import "style"
 #import "text_align"
 #import, file "../platform/text_input_host.zi";
@@ -66,6 +67,40 @@ using TextAlign;
 using Text.Wrap;
 using NavigationPlacement;
 using WidgetKind;
+
+LauncherHeaderButtonWidth :: (id: s32, label: string, icon_shape: string,
+    emphasis: ButtonEmphasis, icon_only: bool, selected: bool) -> s32 {
+    measured := Button.ButtonMeasure(.{
+            .id = id,
+            .label = label,
+            .icon_shape = icon_shape,
+            .emphasis = emphasis,
+            .icon_only = icon_only,
+            .selected = selected,
+            .bounds = Rectangle.{.height = cast(float32)AppScale(44)}
+        })
+    return cast(s32)measured.width
+}
+
+LauncherHeadingWidth :: (session: Session, label: string, class_name: s32) -> s32 {
+    return TextWidth(session, .{
+            .text = label,
+            .size = AppScale(28),
+            .wrap = TextWrapNone,
+            .class_name = class_name
+        })
+}
+
+LauncherWrappedIdentityHeight :: (session: Session, label: string, width: s32) -> s32 {
+    return TextHeight(session, .{
+            .text = label,
+            .size = AppScale(16),
+            .wrap = TextWrapAnywhere,
+            .align = TextAlignCenter,
+            .vertical_align = TextAlignCenter,
+            .bounds = Rectangle.{.width = cast(float32)width}
+        })
+}
 
 app_launcher_update_drag :: (app: *InnerBreeze, point: Vector2) {
     app.launcher_drag_pointer = point

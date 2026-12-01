@@ -1,8 +1,5 @@
 import { ArrowDirection } from "kryon/button";
 // Authored UI composition; native application state remains in widgets.zi.
-import * as NativeButton from "kryon/button";
-import * as NativeImage from "kryon/image";
-import * as NativeOverlay from "kryon/overlay";
 import * as NativeText from "kryon/text";
 import * as NativeToolbar from "kryon/toolbar";
 import * as State_widgets from "widgets";
@@ -51,11 +48,14 @@ import {
     GuidePageLabel,
     GuideProgressDots,
     GuideRoundedScrimCorners,
-    GuideStepGeometryFor
+    GuideStepGeometryFor,
+    GuideOverlayStepAt,
+    PracticeControlRowLayout,
+    PracticeControlActionAt
 } from "widgets";
 
 export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
-    let result: GuideOverlayResult = {};
+    let result: GuideOverlayResult = { closed: 0n, finished: 0n, changed: 0n, step: 0n };
     let app = CurrentApp();
     if (
         !NativePresent(app) ||
@@ -76,7 +76,8 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
         height = app.ui.view_height;
     }
     let step = GuideStepFor(nativeDeref(guide.step), guide.count);
-    let anchor = nativeAt(guide.steps, step).anchor;
+    const current = GuideOverlayStepAt(guide, step);
+    const anchor = current.anchor;
     if (anchor.width <= 0.0 || anchor.height <= 0.0) {
         return result;
     }
@@ -103,7 +104,7 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     }
     let geometry = GuideStepGeometryFor(guide, step, width, height, metrics);
     let tip = geometry.place.tip;
-    let text = nativeAt(guide.steps, step).text;
+    const text = current.text;
     let layout = GuideLayoutFor(
         tip,
         geometry.text_width,
@@ -112,23 +113,22 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
         guide.count,
         metrics
     );
-    State_widgets.guide_layout = layout;
-    let lumi_request: LumiGuideRequest = {};
-    lumi_request.voice = nativeAt(guide.steps, step).voice;
-    lumi_request.text = text;
-    lumi_request.place = geometry.place;
-    lumi_request.anchor = anchor;
+    nativeSet(nativeRef(State_widgets.guide_layout), layout);
+    let lumi_request: LumiGuideRequest = {
+        voice: current.voice,
+        text: text,
+        place: geometry.place,
+        anchor: anchor,
+        origin: { x: 0.0, y: 0.0 }
+    };
     if (!LumiGuideShown()) {
         lumi_request.origin = GuideLumiOrigin(guide, step, width, height, metrics, geometry);
     }
     let lumi = LumiGuideFrame(app, lumi_request);
-    let overlay_props: NativeOverlay.Props = {};
-    overlay_props.key = u64(83100n);
-    overlay_props.bounds = tip;
-    overlay_props.view_width = width;
-    overlay_props.view_height = height;
-    overlay_props.dismiss_disabled = true;
-    let overlay = DismissibleOverlay({ session: session, props: overlay_props });
+    const overlay = <DismissibleOverlay
+        session={session}
+        props={{ key: 83100n, bounds: tip, view_width: width, view_height: height, dismiss_disabled: true }}
+    />;
     if (overlay.node < 0n || overlay.panel_node < 0n) {
         return result;
     }
@@ -191,33 +191,34 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     let title_width =
         tip.width -
         float32(metrics.pad * 2n + (metrics.close_size + metrics.nav_gap) * title_controls);
-    let title_props: NativeText.Props = {};
-    title_props.text = title;
-    title_props.bounds = {
-        x: tip.x + float32(metrics.pad),
-        y: tip.y + float32(metrics.pad),
-        width: title_width,
-        height: float32(metrics.close_size)
-    };
-    title_props.size = AppFitFontSize(
-        title,
-        s32(title_width),
-        AppScale(NativeText.Text16),
-        AppSmallFontSize()
-    );
-    title_props.wrap = Wrap.TextWrapNone;
-    title_props.vertical_align = TextAlign.TextAlignCenter;
-    title_props.style_kind = StyleKindGuide();
-    <Text session={session} props={title_props} />;
-    let paragraph: NativeText.Props = {};
-    paragraph.text = text;
-    paragraph.bounds = layout.text;
-    paragraph.size = geometry.font;
-    paragraph.wrap = Wrap.TextWrapAuto;
-    paragraph.style_kind = StyleKindGuide();
-    paragraph.typing = lumi.typed < lumi.characters;
-    paragraph.typed = lumi.typed;
-    <Text session={session} props={paragraph} />;
+    <Text
+        session={session}
+        props={{
+            text: title,
+            bounds: {
+                x: tip.x + float32(metrics.pad),
+                y: tip.y + float32(metrics.pad),
+                width: title_width,
+                height: float32(metrics.close_size)
+            },
+            size: AppFitFontSize(title, s32(title_width), AppScale(NativeText.Text16), AppSmallFontSize()),
+            wrap: Wrap.TextWrapNone,
+            vertical_align: TextAlign.TextAlignCenter,
+            style_kind: StyleKindGuide()
+        }}
+    />;
+    <Text
+        session={session}
+        props={{
+            text: text,
+            bounds: layout.text,
+            size: geometry.font,
+            wrap: Wrap.TextWrapAuto,
+            style_kind: StyleKindGuide(),
+            typing: lumi.typed < lumi.characters,
+            typed: lumi.typed
+        }}
+    />;
     GuideProgressDots(
         session,
         overlay.panel_node,
@@ -233,72 +234,104 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     let previous = guide.previous_requested;
     let next = guide.next_requested;
     let close = guide.close_requested;
-    let button: NativeButton.Props = {};
-    button.id = 83110n;
-    button.bounds = layout.close_button;
-    button.label = LocaleText("close_button");
-    button.image = ActionImage(ActionIcon.IconClose, button.label);
-    button.icon_only = true;
-    button.circle = true;
-    button.tone = ButtonTone.ButtonToneNeutral;
-    button.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    if (Button({ session: session, props: button })) {
+    const close_label = LocaleText("close_button");
+    const close_image = ActionImage(ActionIcon.IconClose, close_label);
+    const clicked_close = <Button
+        session={session}
+        props={{
+            id: 83110n,
+            bounds: layout.close_button,
+            label: close_label,
+            image: close_image,
+            icon_only: true,
+            circle: true,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked_close) {
         close = true;
     }
     if (voice_control) {
-        button.id = 83113n;
-        button.bounds = layout.close_button;
-        button.bounds.x = button.bounds.x - float32(metrics.close_size + metrics.nav_gap);
+        let bounds = layout.close_button;
+        bounds.x = bounds.x - float32(metrics.close_size + metrics.nav_gap);
         let voice_label =
             app.guide_narration_muted !== 0n ? "guide_voice_unmute" : "guide_voice_mute";
-        button.label = LocaleText(voice_label);
-        button.image = {};
         let voice_icon =
             app.guide_narration_muted !== 0n ? IconType.IconSound0 : IconType.IconSound3;
-        button.icon_type = s32(voice_icon);
-        if (Button({ session: session, props: button })) {
+        const clicked_voice = <Button
+            session={session}
+            props={{
+                id: 83113n,
+                bounds: bounds,
+                label: LocaleText(voice_label),
+                icon_type: s32(voice_icon),
+                icon_only: true,
+                circle: true,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft
+            }}
+        />;
+        if (clicked_voice) {
             LumiGuideToggleMuted(app);
         }
     }
-    button.icon_type = 0n;
     if (step > 0n) {
-        button.id = 83111n;
-        button.bounds = layout.back_button;
-        button.label = LocaleText("back_button");
-        button.image.asset_path = "";
-        button.arrow = true;
-        button.direction = ArrowDirection.ArrowLeft;
-        button.tone = ButtonTone.ButtonToneNeutral;
-        button.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-        if (Button({ session: session, props: button })) {
+        const clicked_back = <Button
+            session={session}
+            props={{
+                id: 83111n,
+                bounds: layout.back_button,
+                label: LocaleText("back_button"),
+                arrow: true,
+                direction: ArrowDirection.ArrowLeft,
+                icon_only: true,
+                circle: true,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft
+            }}
+        />;
+        if (clicked_back) {
             previous = true;
         }
     }
-    button.id = 83112n;
-    button.bounds = layout.next_button;
-    button.label = LocaleText("next_button");
-    button.image.asset_path = "";
-    button.arrow = true;
-    button.direction = ArrowDirection.ArrowRight;
-    button.tone = ButtonTone.ButtonToneAccent;
-    button.emphasis = ButtonEmphasis.ButtonEmphasisFilled;
+    let next_label = LocaleText("next_button");
+    let next_image = close_image;
+    next_image.asset_path = "";
     if (layout.finish) {
-        button.label = LocaleText("practice_start_button");
-        button.arrow = false;
-        button.image = ActionImage(ActionIcon.IconCheck, button.label);
+        next_label = LocaleText("practice_start_button");
+        next_image = ActionImage(ActionIcon.IconCheck, next_label);
     }
-    if (Button({ session: session, props: button })) {
+    const clicked_next = <Button
+        session={session}
+        props={{
+            id: 83112n,
+            bounds: layout.next_button,
+            label: next_label,
+            image: next_image,
+            arrow: !layout.finish,
+            direction: ArrowDirection.ArrowRight,
+            icon_only: true,
+            circle: true,
+            tone: ButtonTone.ButtonToneAccent,
+            emphasis: ButtonEmphasis.ButtonEmphasisFilled
+        }}
+    />;
+    if (clicked_next) {
         next = true;
     }
     End(session);
     if (lumi.visible && TreePushScope(session, overlay.node)) {
-        let sprite: NativeImage.Props = {};
-        sprite.asset_path = LUMI_GUIDE_SHEET;
-        sprite.alt_text = "Lumi";
-        sprite.bounds = lumi.bounds;
-        sprite.source = lumi.source;
-        sprite.smooth = true;
-        <Image session={session} props={sprite} />;
+        <Image
+            session={session}
+            props={{
+                asset_path: LUMI_GUIDE_SHEET,
+                alt_text: "Lumi",
+                bounds: lumi.bounds,
+                source: lumi.source,
+                smooth: true
+            }}
+        />;
         End(session);
     }
     let tap = GuideTapFor(lumi.typed, lumi.characters, overlay.tapped);
@@ -312,7 +345,7 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     if (policy.closed || policy.finished) {
         LumiGuideStop();
     }
-    nativeDeref(guide.step) = policy.step;
+    nativeSet(guide.step, policy.step);
     result.step = policy.step;
     result.changed = policy.changed ? 1n : 0n;
     result.closed = policy.closed ? 1n : 0n;
@@ -321,8 +354,7 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
 }
 
 export function PracticeControlRowView(row: IconRowRequest): NativeToolbar.IconRowResult {
-    let result: NativeToolbar.IconRowResult = {};
-    result.clicked_index = -1n;
+    let result: NativeToolbar.IconRowResult = { clicked_index: -1n, y: 0n, button_width: 0n };
     let app = CurrentApp();
     if (
         !NativePresent(app) ||
@@ -332,27 +364,27 @@ export function PracticeControlRowView(row: IconRowRequest): NativeToolbar.IconR
     ) {
         return result;
     }
-    let props: NativeToolbar.BottomIconRowProps = {};
-    props.center_x = row.center_x;
-    props.view_width = row.view_width;
-    props.view_height = row.view_height;
-    props.count = row.count;
-    let layout = NativeToolbar.BottomIconRowLayoutFor(props, MetricsScale());
+    const layout = PracticeControlRowLayout(row);
     result.y = layout.y;
     result.button_width = layout.button_width;
     let index: s32 = s32(0n);
     while (index < row.count) {
-        let action = nativeAt(row.items, index);
-        let button: NativeButton.Props = {};
-        button.id = s32(83000n) + index;
-        button.bounds = NativeToolbar.BottomIconRowButtonBoundsFor(layout, index);
-        button.label = ActionLabel(action.icon);
-        button.image = ActionImage(action.icon, button.label);
-        button.icon_only = true;
-        button.tone = ButtonTone.ButtonToneNeutral;
-        button.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-        button.disabled = action.disabled;
-        if (Button({ session: app.ui.session, props: button })) {
+        const action = PracticeControlActionAt(row, index);
+        const label = ActionLabel(action.icon);
+        const clicked = <Button
+            session={app.ui.session}
+            props={{
+                id: s32(83000n) + index,
+                bounds: NativeToolbar.BottomIconRowButtonBoundsFor(layout, index),
+                label: label,
+                image: ActionImage(action.icon, label),
+                icon_only: true,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+                disabled: action.disabled
+            }}
+        />;
+        if (clicked) {
             result.clicked_index = index;
         }
         index = index + 1n;

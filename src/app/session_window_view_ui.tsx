@@ -1,6 +1,5 @@
 import { SessionWindowViewNewStatusText } from "session_window_view";
 // Authored UI composition; native application state remains in session_window_view.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeLayout from "kryon/layout";
 import { InnerBreeze } from "app_types";
 import { color_with_alpha } from "color";
@@ -53,20 +52,7 @@ export function session_window_resize(app: NativeRef<InnerBreeze>, bounds: Recta
     let session = app.ui.session;
     let window = nativeRef(app.session_window);
     let grip_size = float32(AppScale(SESSION_WINDOW_GRIP));
-    let grip: NativeButton.Props = {};
-    grip.id = SESSION_WINDOW_RESIZE_ID;
-    grip.bounds = {
-        x: bounds.x + bounds.width - grip_size,
-        y: bounds.y + bounds.height - grip_size,
-        width: grip_size,
-        height: grip_size
-    };
-    grip.label = LocaleText("session_resize_button");
-    grip.icon_only = true;
-    grip.icon_shape = "S1.6rr:M19 13L13 19M19 7L7 19";
-    grip.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-    grip.class_name = CssClass("launcher-muted");
-    let key = u64(grip.id);
+    let key = u64(SESSION_WINDOW_RESIZE_ID);
     let previous = TreePrevious(
         session,
         TreeCurrentParent(session),
@@ -86,7 +72,23 @@ export function session_window_resize(app: NativeRef<InnerBreeze>, bounds: Recta
         session_window_fit_size(app);
         session_window_clamp(app);
     }
-    <Button session={session} props={grip} />;
+    <Button
+        session={session}
+        props={{
+            id: SESSION_WINDOW_RESIZE_ID,
+            bounds: {
+                x: bounds.x + bounds.width - grip_size,
+                y: bounds.y + bounds.height - grip_size,
+                width: grip_size,
+                height: grip_size
+            },
+            label: LocaleText("session_resize_button"),
+            icon_only: true,
+            icon_shape: "S1.6rr:M19 13L13 19M19 7L7 19",
+            emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+            class_name: CssClass("launcher-muted")
+        }}
+    />;
     let node = TreeSubmitted(
         session,
         TreeCurrentParent(session),
@@ -110,18 +112,21 @@ export function session_window_breathe_button(
         width = bounds.width - padding * 2.0;
     }
     let bottom = bounds.y + bounds.height - float32(AppScale(SESSION_WINDOW_TEXT_HEIGHT)) - padding;
-    let button: NativeButton.Props = {};
-    button.id = SESSION_WINDOW_BREATHE_ID;
-    button.bounds = {
-        x: bounds.x + (bounds.width - width) * 0.5,
-        y: bottom - height,
-        width: width,
-        height: height
-    };
-    button.label = label;
-    button.tone = ButtonTone.ButtonToneAccent;
-    button.emphasis = ButtonEmphasis.ButtonEmphasisFilled;
-    return Button({ session: app.ui.session, props: button });
+    return <Button
+        session={app.ui.session}
+        props={{
+            id: SESSION_WINDOW_BREATHE_ID,
+            bounds: {
+                x: bounds.x + (bounds.width - width) * 0.5,
+                y: bottom - height,
+                width: width,
+                height: height
+            },
+            label: label,
+            tone: ButtonTone.ButtonToneAccent,
+            emphasis: ButtonEmphasis.ButtonEmphasisFilled
+        }}
+    />;
 }
 
 export function app_session_window_draw(app: NativeRef<InnerBreeze>): void {
@@ -185,12 +190,7 @@ export function app_session_window_draw(app: NativeRef<InnerBreeze>): void {
         float32(AppScale(SESSION_WINDOW_BUTTON_ROW))
     );
     let name = practice_label(session_window_practice(window.screen));
-    let card: NativeButton.Props = {};
-    card.id = SESSION_WINDOW_CARD_ID;
-    card.bounds = bounds;
-    card.invisible = true;
-    card.label = name;
-    let key = u64(card.id);
+    let key = u64(SESSION_WINDOW_CARD_ID);
     let previous = TreePrevious(
         session,
         TreeCurrentParent(session),
@@ -216,7 +216,11 @@ export function app_session_window_draw(app: NativeRef<InnerBreeze>): void {
         }
     }
     let tapped = drag.ended && !window.drag_moved && TreeHoveredAt(session, previous);
-    let activated = Button({ session: session, props: card }) || tapped;
+    const card_clicked = <Button
+        session={session}
+        props={{ id: SESSION_WINDOW_CARD_ID, bounds: bounds, invisible: true, label: name }}
+    />;
+    const activated = card_clicked || tapped;
     let node = TreeSubmitted(
         session,
         TreeCurrentParent(session),
@@ -226,37 +230,45 @@ export function app_session_window_draw(app: NativeRef<InnerBreeze>): void {
     TreeSetDragCapture(session, node, true);
     session_window_resize(app, bounds);
     let button_size = float32(AppScale(36n));
-    let maximize: NativeButton.Props = {};
-    maximize.id = SESSION_WINDOW_MAXIMIZE_ID;
-    maximize.bounds = {
-        x: bounds.x + width - float32(AppScale(78n)),
-        y: bounds.y + float32(AppScale(2n)),
-        width: button_size,
-        height: button_size
-    };
-    maximize.label = LocaleText("session_maximize_button");
-    maximize.icon_only = true;
-    maximize.icon_shape = "S1.8rr:M14 5H19V10M10 19H5V14M19 5L13 11M5 19L11 13";
-    maximize.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-    maximize.class_name = CssClass("launcher-action");
-    let close: NativeButton.Props = {};
-    close.id = SESSION_WINDOW_CLOSE_ID;
-    close.bounds = {
-        x: bounds.x + width - float32(AppScale(42n)),
-        y: bounds.y + float32(AppScale(2n)),
-        width: button_size,
-        height: button_size
-    };
-    close.label = LocaleText("close_button");
-    close.icon_only = true;
-    close.icon_shape = "S1.8rr:M6 6L18 18M18 6L6 18";
-    close.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-    close.class_name = CssClass("launcher-action");
-    if (Button({ session: session, props: maximize })) {
+    const maximize = <Button
+        session={session}
+        props={{
+            id: SESSION_WINDOW_MAXIMIZE_ID,
+            bounds: {
+                x: bounds.x + width - float32(AppScale(78n)),
+                y: bounds.y + float32(AppScale(2n)),
+                width: button_size,
+                height: button_size
+            },
+            label: LocaleText("session_maximize_button"),
+            icon_only: true,
+            icon_shape: "S1.8rr:M14 5H19V10M10 19H5V14M19 5L13 11M5 19L11 13",
+            emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+            class_name: CssClass("launcher-action")
+        }}
+    />;
+    if (maximize) {
         app_session_window_restore(app);
         return;
     }
-    if (Button({ session: session, props: close })) {
+    const close = <Button
+        session={session}
+        props={{
+            id: SESSION_WINDOW_CLOSE_ID,
+            bounds: {
+                x: bounds.x + width - float32(AppScale(42n)),
+                y: bounds.y + float32(AppScale(2n)),
+                width: button_size,
+                height: button_size
+            },
+            label: LocaleText("close_button"),
+            icon_only: true,
+            icon_shape: "S1.8rr:M6 6L18 18M18 6L6 18",
+            emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+            class_name: CssClass("launcher-action")
+        }}
+    />;
+    if (close) {
         app_session_window_close(app);
         return;
     }

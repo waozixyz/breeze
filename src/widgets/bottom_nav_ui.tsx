@@ -2,7 +2,6 @@ import { BottomNavNewItems } from "bottom_nav";
 import { BottomNavNewRoutes } from "bottom_nav";
 // Authored UI composition; native application state remains in bottom_nav.zi.
 import * as NativeLayout from "kryon/layout";
-import * as NativeNavigation from "kryon/navigation";
 import { app_launcher_update_drag } from "app_launcher";
 import {
     app_launcher_activate,
@@ -21,6 +20,7 @@ import { InnerBreeze, NavigationPlacement } from "app_types";
 import { app_nav_route_shape, bottom_nav_route_active, bottom_nav_route_image } from "bottom_nav";
 import { CssClass } from "css/Css";
 import { StyleTokenColor } from "kryon/drawing_props";
+import { Rectangle } from "kryon/geometry";
 import { PaintRoundedFill } from "kryon/paint_queue";
 import { NavigationBar } from "kryon/tsx/navigation";
 import { LauncherPlaceFavorite } from "launcher_policy";
@@ -32,29 +32,16 @@ import { FrameTextHold } from "text_buffers";
 export function app_draw_favorites_dockView(app: NativeRef<InnerBreeze>): void {
     let desktop = app_nav_desktop_rail_enabled(app) !== 0n;
     let dock_width = app_nav_desktop_rail_width(app);
-    let props: NativeNavigation.Props = {};
-    props.key = NativeLayout.KeyHash("inbe/apps/dock");
-    props.id = 6600n;
-    props.compact = true;
-    props.fit_items = true;
-    props.vertical = desktop;
-    props.scale = float32(AppScale(100n)) / 100.0;
-    props.item_class_name = CssClass("launcher-dock");
-    props.class_name = props.item_class_name;
-    props.scroll_offset = app.launcher_dock_scroll;
-    props.draggable = app.launcher_open && app.launcher_editing;
-    props.dragging = app.launcher_drag_moving;
-    props.drag_position = app.launcher_drag_pointer;
-    props.footer_count = 1n;
+    const dock_class = CssClass("launcher-dock");
     let height = app_dock_height(app);
-    props.bounds = {
+    let bounds: Rectangle = {
         x: 0.0,
         y: float32(app.ui.view_height - height),
         width: float32(app.ui.view_width),
         height: float32(height)
     };
     if (app_navigation_placement(app) === s32(NavigationPlacement.NAVIGATION_TOP)) {
-        props.bounds.y = -float32(height + app_return_bar_height(app));
+        bounds.y = -float32(height + app_return_bar_height(app));
     }
     if (desktop) {
         let x = -dock_width;
@@ -62,7 +49,7 @@ export function app_draw_favorites_dockView(app: NativeRef<InnerBreeze>): void {
             x = app.ui.view_width;
         }
         let bar = app_return_bar_height(app);
-        props.bounds = {
+        bounds = {
             x: float32(x),
             y: -float32(bar),
             width: float32(dock_width),
@@ -84,7 +71,7 @@ export function app_draw_favorites_dockView(app: NativeRef<InnerBreeze>): void {
         PaintRoundedFill(
             app.ui.session,
             -1n,
-            props.bounds,
+            bounds,
             0.0,
             4n,
             StyleTokenColor("launcher-canvas")
@@ -97,23 +84,38 @@ export function app_draw_favorites_dockView(app: NativeRef<InnerBreeze>): void {
         nativeAt(items, index).key = u64(6600n + route);
         nativeAt(items, index).route = route;
         nativeAt(items, index).label = label;
-        nativeAt(items, index).image = bottom_nav_route_image(route, label);
         nativeAt(items, index).icon_shape = app_nav_route_shape(route);
         nativeAt(items, index).active = !app.launcher_open && bottom_nav_route_active(app, route);
         nativeAt(items, index).disabled =
             app.modal.active !== 0n || app.blocked_input_frame === app.breathing.frame;
         if (route === s32(AppNavRoute.APP_NAV_ROUTE_APPS)) {
             nativeAt(items, index).active = app.launcher_open;
-            nativeAt(items, index).image = {};
             nativeAt(items, index).icon_shape =
                 "S1.6rr:M4 4H9V9H4ZM15 4H20V9H15ZM4 15H9V20H4ZM15 15H20V20H15Z";
+        } else {
+            nativeAt(items, index).image = bottom_nav_route_image(route, label);
         }
     }
-    let result = NavigationBar({
-        session: app.ui.session,
-        props: props,
-        items: nativeSlice(items, 0n, count)
-    });
+    const result = <NavigationBar
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/apps/dock"),
+            id: 6600n,
+            compact: true,
+            fit_items: true,
+            vertical: desktop,
+            scale: float32(AppScale(100n)) / 100.0,
+            item_class_name: dock_class,
+            class_name: dock_class,
+            scroll_offset: app.launcher_dock_scroll,
+            draggable: app.launcher_open && app.launcher_editing,
+            dragging: app.launcher_drag_moving,
+            drag_position: app.launcher_drag_pointer,
+            footer_count: 1n,
+            bounds: bounds
+        }}
+        items={nativeSlice(items, 0n, count)}
+    />;
     app.launcher_dock_scroll = result.scroll_offset;
     app.launcher_dock_drop_index = result.drop_index;
     if (result.drag.started) {

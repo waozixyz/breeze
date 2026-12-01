@@ -39,7 +39,6 @@ export function draw_global_modal(app: NativeRef<InnerBreeze>): void {
         MediaCompressionPump(app);
         MediaCompressionOfferDraw(app);
     }
-    let modal_result: s32 = s32(0);
     if (!NativePresent(app) || app.modal.active === 0n) {
         return;
     }
@@ -64,24 +63,29 @@ export function draw_global_modal(app: NativeRef<InnerBreeze>): void {
         }
         let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
             {
+                key: 0n,
+                disabled: false,
                 label: LocaleText("close_button"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
             },
             {
+                key: 0n,
+                disabled: false,
                 label: LocaleText("retry_button"),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
             }
         ];
-        let choice = ActionModal({
-            session: app.ui.session,
-            props: {
+        const modal = <ActionModal
+            session={app.ui.session}
+            props={{
                 title: NodeAppTitle(NodeAppName(app.node_app_slot)),
                 message: LocaleText("node_app_unavailable")
-            },
-            actions: nativeSlice(actions)
-        }).action;
+            }}
+            actions={nativeSlice(actions)}
+        />;
+        const choice = modal.action;
         if (choice === 1n || choice === -1n) {
             app_close_modal(app);
             app.host_feature = 0n;
@@ -95,24 +99,29 @@ export function draw_global_modal(app: NativeRef<InnerBreeze>): void {
     if (app.modal.type === ModalType.ModalMeditationNetworkError) {
         let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
             {
+                key: 0n,
+                disabled: false,
                 label: LocaleText("cancel_button"),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
             },
             {
+                key: 0n,
+                disabled: false,
                 label: LocaleText("retry_button"),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
             }
         ];
-        modal_result = ActionModal({
-            session: app.ui.session,
-            props: {
+        const modal = <ActionModal
+            session={app.ui.session}
+            props={{
                 title: LocaleText("meditation_music_network_error_title"),
                 message: LocaleText("meditation_music_network_error_message")
-            },
-            actions: nativeSlice(actions, 0n, 2n)
-        }).action;
+            }}
+            actions={nativeSlice(actions, 0n, 2n)}
+        />;
+        const modal_result = modal.action;
         if (modal_result === 1n || modal_result === -1n) {
             TraceLog(LOG_INFO, "AUDIO: Network error download cancelled");
             app_close_modal(app);
@@ -161,7 +170,7 @@ export function draw_global_modal(app: NativeRef<InnerBreeze>): void {
         return;
     }
     if (app.modal.type === ModalType.ModalSyncAlias) {
-        modal_result = settings_sync_account_draw_alias_modal(app);
+        const modal_result = settings_sync_account_draw_alias_modal(app);
         if (modal_result === 1n) {
             app_close_modal(app);
             settings_screen_set_status_success(LocaleText("sync_alias_saved"), "");
@@ -172,7 +181,7 @@ export function draw_global_modal(app: NativeRef<InnerBreeze>): void {
         }
     }
     if (app.modal.type === ModalType.ModalSyncPublicId) {
-        modal_result = settings_sync_account_draw_public_id_modal(app);
+        const modal_result = settings_sync_account_draw_public_id_modal(app);
         if (modal_result !== 0n) {
             app_close_modal(app);
         }
