@@ -16,6 +16,7 @@ ReferralPayment :: #import "entity/dew_play";
 #import, file "../screens/leaderboard_screen.zi";
 Provider :: #import "entity/native_management";
 #import "kryon/app_context_host"
+Clock :: #import "kryon/bundle_time";
 Portable :: #import "kryon/app_protocol";
 #import "hosted_values"
 #import "std/bundle_host"
@@ -180,7 +181,7 @@ InbeEntityWrite :: (app: *InnerBreeze, document: string) -> bool {
 
 EntityHostAllows :: (context: *void, name: string) -> bool {
     return name == "ReadStoreHost" || name == "WriteStoreHost" ||
-    name == "AppLocaleHost" || name == "ClipboardCopyHost" ||
+    name == "AppLocaleHost" || name == "ClipboardCopyHost" || name == "AppNowHost" ||
     name == "AppServiceHost" || name == "entity.management" || name == "entity.text_height" ||
     name == "entity.referrals" || name == "entity.telegram" || name == "entity.friends" || name == "entity.achievements" || name == "entity.activity" || name == LEADERBOARD_SERVICE || (name == "entity.dew" && DewAvailable())
 }
@@ -477,6 +478,11 @@ EntityHostCall :: (context: *void, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     app := cast(*InnerBreeze)context
     name := TextFromCString(function)
+    if name == "AppNowHost" && count == 0 {
+        result.* = HostValue.{.kind = cast(s32)HostValueKind.HostReal, .type_name = HostTextData("float64"),
+            .real = cast(float64)Clock.BundleUnixMilliseconds() / 1000.0}
+        return 1
+    }
     if name == "ClipboardCopyHost" && count == 2 {
         result.* = HostScalar("bool", ifx TextInputWriteClipboard(AppArgumentText(arguments[0])) then 1 else 0)
         return 1
