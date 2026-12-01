@@ -42,13 +42,26 @@ jobs:
             fi
             exec env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.${BUILD_NATIVE_GIT_ORIGIN}/.insteadOf" GIT_CONFIG_VALUE_0="https://git.waozi.xyz/" sh scripts/packages.sh --locked
           '
+      - name: Install Go for the checked TypeScript frontend
+        if: steps.native.outputs.current == 'true'
+        run: |
+          /usr/local/libexec/gitea-native-build run sh -ec '
+            export PATH="$PWD/build/ci-go/bin:$PATH"
+            sh scripts/install-build-go.sh "$PWD/build/ci-go"
+            go version
+          '
       - name: Build the desktop app
         if: steps.native.outputs.current == 'true'
         run: |
           /usr/local/libexec/gitea-native-build run bash -ec '
+            export PATH="$PWD/build/ci-go/bin:$PATH"
             make -j"$JOBS" PACKAGE_FLAGS=--locked native
             ccache --show-stats || true
           '
       - name: Run the retained local tests
         if: steps.native.outputs.current == 'true' && env.BREEZE_PROFILE == 'full'
-        run: /usr/local/libexec/gitea-native-build run bash -ec 'make -j"$JOBS" PACKAGE_FLAGS=--locked test'
+        run: |
+          /usr/local/libexec/gitea-native-build run bash -ec '
+            export PATH="$PWD/build/ci-go/bin:$PATH"
+            make -j"$JOBS" PACKAGE_FLAGS=--locked test
+          '

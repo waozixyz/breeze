@@ -148,6 +148,16 @@ jobs:
         if: steps.web-cache.outputs.ready != 'true'
         run: USER="$(id -un)" .github/scripts/install-apt-packages.sh .github/apt/web-packages.txt python3-pil
 
+      - name: Install Go for the checked TypeScript frontend
+        if: steps.web-cache.outputs.ready != 'true'
+        run: |
+          set -eu
+          go_dir="$PWD/build/site-go"
+          export PATH="$go_dir/bin:$PATH"
+          sh scripts/install-build-go.sh "$go_dir"
+          go version
+          printf '%s\n' "$go_dir/bin" >> "$GITHUB_PATH"
+
       - name: Fetch locked Ziran packages
         if: steps.web-cache.outputs.ready != 'true'
         uses: ./.github/actions/ziran-packages

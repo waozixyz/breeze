@@ -45,8 +45,14 @@ jobs:
       - name: Install recipe dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends build-essential jimsh libssl-dev meson nasm ninja-build python3-fonttools ffmpeg openjdk-21-jdk-headless fdroidserver git-lfs
+          apt-get install -y --no-install-recommends build-essential jimsh libssl-dev meson nasm ninja-build python3-fonttools ffmpeg ca-certificates curl openjdk-21-jdk-headless fdroidserver git-lfs
           update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java
+          curl -fsSL --retry 3 https://go.dev/dl/go1.27.4.linux-amd64.tar.gz -o /tmp/inbe-fdroid-go.tar.gz
+          printf '%s  %s\n' 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 /tmp/inbe-fdroid-go.tar.gz | sha256sum -c -
+          tar -C /usr/local -xzf /tmp/inbe-fdroid-go.tar.gz
+          rm -f /tmp/inbe-fdroid-go.tar.gz
+          ln -sf /usr/local/go/bin/go /usr/local/bin/go
+          go version
 
       - name: Checkout candidate
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0

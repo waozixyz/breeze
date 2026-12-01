@@ -2,7 +2,13 @@
   "subdir": "droid/app",
   "sudo": [
     "apt-get update",
-    "apt-get install -y build-essential jimsh libssl-dev meson nasm ninja-build python3-fonttools ffmpeg"
+    "apt-get install -y build-essential jimsh libssl-dev meson nasm ninja-build python3-fonttools ffmpeg ca-certificates curl",
+    "curl -fsSL --retry 3 https://go.dev/dl/go1.27.4.linux-amd64.tar.gz -o /tmp/inbe-fdroid-go.tar.gz",
+    "printf '%s  %s\\n' 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 /tmp/inbe-fdroid-go.tar.gz | sha256sum -c -",
+    "tar -C /usr/local -xzf /tmp/inbe-fdroid-go.tar.gz",
+    "rm -f /tmp/inbe-fdroid-go.tar.gz",
+    "ln -sf /usr/local/go/bin/go /usr/local/bin/go",
+    "go version"
   ],
   "gradle": ["yes"],
   "output": "build/outputs/apk/release/app-universal-release-unsigned.apk",

@@ -17,6 +17,7 @@ modules:
     build-commands:
       - sh scripts/install-build-fonttools.sh /run/build/inbe/fonttools-build
       - sh scripts/install-build-node.sh /run/build/inbe/node-build
+      - sh scripts/install-build-go.sh /run/build/inbe/go-build
       - sh packaging/linux/build-sdk-app.sh
       - install -D -m755 "$(find build/bin/linux -maxdepth 1 -type f -name 'breeze-linux-*' | head -n 1)" /app/bin/breeze
       - install -D -m755 build/bin/linux/libkryonavif.so /app/lib/libkryonavif.so
@@ -38,7 +39,7 @@ modules:
       env:
         XDG_CACHE_HOME: /run/build/inbe/.cache
         PYTHONPATH: /run/build/inbe/fonttools-build
-      prepend-path: /run/build/inbe/node-build/bin
+      prepend-path: /run/build/inbe/node-build/bin:/run/build/inbe/go-build/bin
     sources:
       - type: dir
         path: ../..
