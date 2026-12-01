@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Ship the cabinet artwork as WebP.
+- Build the radio package with Ziran 0.10.5.
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Port the radio cabinet view to the authored TSX rendering, split into

@@ -6,6 +6,7 @@
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Rebuild the bookshelf and reader controls with Kryon’s TSX components.
+- Build the bookshelf and reader with strict native TSX checks for widget props and state updates.
 
 ## [1.0.7] - 2026-11-17
 

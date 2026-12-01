@@ -187,5 +187,6 @@ RadioDisplayText :: (state: s32) -> string {
     return BuilderFinish(text)
 }
 
-// The view reads selected, drag_moved and scroll_offset, and writes
-// scroll_offset, through direct module imports.
+RadioSetScrollOffset :: (offset: s32) {
+    scroll_offset = offset
+}

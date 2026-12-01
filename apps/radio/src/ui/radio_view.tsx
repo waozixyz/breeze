@@ -33,16 +33,16 @@ export function RadioView(message: AppMessage): AppMessage {
         width: float32(width),
         height: float32(frame.height - frame.bottom - y)
     };
-    const view = Scroll({
-        session: frame.session,
-        props: {
+    const view = <Scroll
+        session={frame.session}
+        props={{
             key: u64(26000),
             bounds: viewport,
             content_height: width,
             scroll_offset: Model.scroll_offset,
             scale: frame.scale
-        },
-        children: (scroll: ScrollResult): void => {
+        }}
+        children={(scroll: ScrollResult): void => {
             const cabinet: Rectangle = {
                 x: scroll.content.x,
                 y: scroll.content.y,
@@ -81,9 +81,9 @@ export function RadioView(message: AppMessage): AppMessage {
                     Model.RadioRect(cabinet, 767.0 + float32(index) * 80.0, 636.0, 80.0, 62.0),
                     target
                 );
-                const pressed = Button({
-                    session: frame.session,
-                    props: {
+                const pressed = <Button
+                    session={frame.session}
+                    props={{
                         id: s32(26010) + index,
                         bounds: preset,
                         label: StationName(index),
@@ -92,8 +92,8 @@ export function RadioView(message: AppMessage): AppMessage {
                         invisible: true,
                         tone: ButtonTone.ButtonToneNeutral,
                         emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                    }
-                });
+                    }}
+                />;
                 if (pressed) {
                     Model.RadioTune(index);
                 }
@@ -109,9 +109,9 @@ export function RadioView(message: AppMessage): AppMessage {
             />;
             const state = Model.AudioStateHost();
             // Power is independent of the knobs' drags.
-            const power_pressed = Button({
-                session: frame.session,
-                props: {
+            const power_pressed = <Button
+                session={frame.session}
+                props={{
                     id: s32(26002),
                     bounds: power,
                     label: Model.RadioPowerLabel(state),
@@ -119,14 +119,14 @@ export function RadioView(message: AppMessage): AppMessage {
                     invisible: true,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            });
+                }}
+            />;
             if (power_pressed && !drag_moved) {
                 Model.RadioPower(state);
             }
-            const volume_pressed = Button({
-                session: frame.session,
-                props: {
+            const volume_pressed = <Button
+                session={frame.session}
+                props={{
                     id: s32(26003),
                     bounds: volume_control,
                     label: Model.AppLocaleHost("music_volume_label"),
@@ -135,14 +135,14 @@ export function RadioView(message: AppMessage): AppMessage {
                     invisible: true,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            });
+                }}
+            />;
             if (volume_pressed && !drag_moved) {
                 Model.RadioVolumeStep();
             }
-            const tuning_pressed = Button({
-                session: frame.session,
-                props: {
+            const tuning_pressed = <Button
+                session={frame.session}
+                props={{
                     id: s32(26005),
                     bounds: tuning,
                     label: Model.AppLocaleHost("radio_tuning"),
@@ -151,8 +151,8 @@ export function RadioView(message: AppMessage): AppMessage {
                     invisible: true,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            });
+                }}
+            />;
             if (tuning_pressed && !drag_moved) {
                 Model.RadioTuneNext();
             }
@@ -178,9 +178,9 @@ export function RadioView(message: AppMessage): AppMessage {
                 }}
             />;
             Model.RadioDragEnd(pointer);
-        }
-    });
-    Model.scroll_offset = view.scroll_offset;
+        }}
+    />;
+    Model.RadioSetScrollOffset(view.scroll_offset);
     if (!view.opened) {
         message.succeeded = true;
         return message;

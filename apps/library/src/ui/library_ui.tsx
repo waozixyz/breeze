@@ -2,6 +2,7 @@
 import * as NativeImage from "kryon/image";
 import * as NativeScroll from "kryon/scroll";
 import * as NativeText from "kryon/text";
+import * as NativeTextArea from "kryon/text_area";
 import * as State from "library_model";
 import { AppCopyText } from "text_buffers";
 import {
@@ -71,7 +72,7 @@ import { Color } from "kryon/drawing_props";
 import { SamplePointer } from "kryon/pointer_input";
 import { Spinbox } from "kryon/tsx/spinbox";
 import { Swipe } from "kryon/swipe";
-import { SwipeDirection } from "kryon/swipe_props";
+import { SwipeDirection, SwipeGesture } from "kryon/swipe_props";
 import { Text } from "kryon/tsx/text";
 import { TextAlign } from "kryon/text_align";
 import { TextArea } from "kryon/tsx/text_area";
@@ -84,7 +85,7 @@ import { WidgetPaletteRestore, WidgetPaletteUse } from "kryon/widget_palette";
 // Place the illustration and title together at the center of the page.
 function PicturePageView(chapter: s32): void {
     let area = ReaderAreaBounds();
-    let title: NativeText.Props = {
+    let title = nativeInit<NativeText.Props>({
         key: 27501n,
         text: BookChapterTitle(State.book, chapter),
         bounds: area,
@@ -92,7 +93,7 @@ function PicturePageView(chapter: s32): void {
         typeface: ReaderTypeface(),
         align: TextAlign.TextAlignCenter,
         wrap: NativeText.Wrap.TextWrapAuto
-    };
+    });
     let title_height = TextHeight(State.frame.session, title);
     let gap = Scale(24n);
     let side = s32(area.height) - title_height - gap;
@@ -191,7 +192,7 @@ function BookJacket(index: s32, cover: Rectangle, key: u64): void {
 function OpeningView(): void {
     let progress = float32((State.frame.now - State.opening_started) / 0.32);
     if (progress >= 1.0) {
-        State.opening = false;
+        nativeSet(nativeRef(State.opening), false);
         return;
     }
     SmoothFramesHost(2n);
@@ -255,20 +256,20 @@ function ShelfView(): void {
             has_fill_bottom: true
         }}
     />;
-    let shelf = Scroll({
-        session: State.frame.session,
-        props: {
+    let shelf = <Scroll
+        session={State.frame.session}
+        props={{
             key: 27000n,
             bounds: area,
             content_height: content_height,
             scroll_offset: State.shelf_scroll,
             scale: State.frame.scale
-        },
-        children: (scroll: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scroll: NativeScroll.ScrollResult): void => {
             ShelfRows(scroll, grid, rows, row_height, cover_width, height);
-        }
-    });
-    State.shelf_scroll = shelf.scroll_offset;
+        }}
+    />;
+    nativeSet(nativeRef(State.shelf_scroll), shelf.scroll_offset);
 }
 
 function ShelfRows(
@@ -279,7 +280,7 @@ function ShelfRows(
     cover_width: s32,
     height: s32
 ): void {
-    State.shelf_scroll = scroll.scroll_offset;
+    nativeSet(nativeRef(State.shelf_scroll), scroll.scroll_offset);
     grid.content.y = scroll.content.y + float32(Scale(20n));
     for (let row: s32 = s32(0n); row < rows; row += s32(1)) {
         let x = s32(scroll.content.x);
@@ -376,15 +377,15 @@ function ShelfRows(
                 border: { r: 121n, g: 101n, b: 66n, a: 255n }
             }}
         />;
-        let press = Press({
-            session: State.frame.session,
-            props: {
+        let press = <Press
+            session={State.frame.session}
+            props={{
                 key: u64(27010n + index),
                 bounds: cover,
                 label: BookTitle(index),
                 now: State.frame.now
-            }
-        });
+            }}
+        />;
         BookJacket(index, cover, key + 4n);
         <Box
             session={State.frame.session}
@@ -403,7 +404,7 @@ function ShelfRows(
             }}
         />;
         if (press.clicked) {
-            State.opening_from = cover;
+            nativeSet(nativeRef(State.opening_from), cover);
             OpenBook(index);
         }
     }
@@ -421,9 +422,9 @@ function AnnotationPassageEditor(
     end: s32
 ): void {
     let input = AppFieldInputHost();
-    let result = TextArea({
-        session: State.frame.session,
-        props: {
+    let result = <TextArea
+        session={State.frame.session}
+        props={{
             key: 27619n,
             focus_id: 27619n,
             bounds: Bounds(s32(bounds.x), y, width, Scale(168n)),
@@ -437,7 +438,7 @@ function AnnotationPassageEditor(
             scroll_y: State.passage_scroll_y,
             selecting: State.passage_selecting,
             scale: State.frame.scale,
-            input: {
+            input: nativeInit<NativeTextArea.Input>({
                 left: input.left,
                 right: input.right,
                 home: input.home,
@@ -446,14 +447,14 @@ function AnnotationPassageEditor(
                 select_all: input.select_all,
                 copy: input.copy,
                 now_seconds: State.frame.now
-            }
-        }
-    });
-    State.passage_cursor = result.cursor;
-    State.passage_anchor = result.anchor;
-    State.passage_focused = result.focused;
-    State.passage_scroll_y = result.scroll_y;
-    State.passage_selecting = result.selecting;
+            })
+        }}
+    />;
+    nativeSet(nativeRef(State.passage_cursor), result.cursor);
+    nativeSet(nativeRef(State.passage_anchor), result.anchor);
+    nativeSet(nativeRef(State.passage_focused), result.focused);
+    nativeSet(nativeRef(State.passage_scroll_y), result.scroll_y);
+    nativeSet(nativeRef(State.passage_selecting), result.selecting);
 }
 
 function AnnotationPanel(bounds: Rectangle): void {
@@ -480,13 +481,13 @@ function AnnotationPanel(bounds: Rectangle): void {
     let end =
         State.passage_anchor > State.passage_cursor ? State.passage_anchor : State.passage_cursor;
     if (end > start && (start !== previous_start || end !== previous_end) && SaveAnnotations()) {
-        State.annotation_index = -1n;
+        nativeSet(nativeRef(State.annotation_index), -1n);
         for (let index: s32 = s32(0n); index < State.annotation_count; index += 1n) {
             if (
                 nativeAt(State.annotations, index).start === current.start + start &&
                 nativeAt(State.annotations, index).end === current.start + end
             ) {
-                State.annotation_index = index;
+                nativeSet(nativeRef(State.annotation_index), index);
             }
         }
         nativeSet(State.note, 0n, 0n);
@@ -496,7 +497,7 @@ function AnnotationPanel(bounds: Rectangle): void {
                 nativeSlice(State.note)
             );
         }
-        State.note_state = {};
+        nativeSet(nativeRef(State.note_state), nativeInit<NativeTextArea.Result>({}));
         ClearNoteComposition();
     }
     y += Scale(184n);
@@ -512,31 +513,31 @@ function AnnotationPanel(bounds: Rectangle): void {
             bounds: Bounds(s32(bounds.x), y, width - Scale(72n), Scale(48n))
         }}
     />;
-    let toggle = Toggle({
-        session: State.frame.session,
-        props: {
+    let toggle = <Toggle
+        session={State.frame.session}
+        props={{
             key: 27620n,
             bounds: Bounds(s32(bounds.x) + width - Scale(64n), y, Scale(64n), Scale(48n)),
             label: AppLocaleHost("library_highlight"),
             value: highlighted,
             disabled: !selected
-        }
-    });
+        }}
+    />;
     if (toggle.changed && EnsureAnnotation()) {
         nativeAt(State.annotations, State.annotation_index).highlighted = toggle.value;
-        State.annotation_dirty = true;
+        nativeSet(nativeRef(State.annotation_dirty), true);
         SaveReader();
     }
     y += Scale(64n);
     // Snapshot the area result inside this block, so its views of the
     // host's per-frame bytes end before the model-owned preedit buffer is
     // rewritten below.
-    let kept: NoteCompositionKeep = {};
-    let edit_keep: NoteEditKeep = {};
+    let kept = nativeInit<NoteCompositionKeep>({});
+    let edit_keep = nativeInit<NoteEditKeep>({});
     {
-        let edit = TextArea({
-            session: State.frame.session,
-            props: {
+        let edit = <TextArea
+            session={State.frame.session}
+            props={{
                 key: 27621n,
                 focus_id: 27621n,
                 bounds: Bounds(s32(bounds.x), y, width, Scale(160n)),
@@ -553,7 +554,7 @@ function AnnotationPanel(bounds: Rectangle): void {
                 wrap: true,
                 scale: State.frame.scale,
                 disabled: !selected,
-                input: {
+                input: nativeInit<NativeTextArea.Input>({
                     text: input.text,
                     paste_text: input.paste_text,
                     composition_event: input.composition_event,
@@ -571,13 +572,13 @@ function AnnotationPanel(bounds: Rectangle): void {
                     enter: input.commit,
                     escape: input.escape,
                     now_seconds: State.frame.now
-                }
-            }
-        });
-        State.note_state.cursor = edit.cursor;
-        State.note_state.anchor = edit.anchor;
-        State.note_state.scroll_y = edit.scroll_y;
-        State.note_state.focused = edit.focused;
+                })
+            }}
+        />;
+        nativeSet(nativeRef(State.note_state.cursor), edit.cursor);
+        nativeSet(nativeRef(State.note_state.anchor), edit.anchor);
+        nativeSet(nativeRef(State.note_state.scroll_y), edit.scroll_y);
+        nativeSet(nativeRef(State.note_state.focused), edit.focused);
         if (edit.composition_changed) {
             let fresh_composition = NoteCompositionUpdate(edit.composition);
             DiscardNoteComposition(kept);
@@ -591,7 +592,7 @@ function AnnotationPanel(bounds: Rectangle): void {
     // rewriting the owned preedit record now touches no live view, and an
     // unchanged composition is kept with no per-frame copies.
     if (ApplyNoteEdit(edit_keep)) {
-        State.annotation_dirty = true;
+        nativeSet(nativeRef(State.annotation_dirty), true);
     }
     KeepNoteComposition(kept);
     y += Scale(176n);
@@ -626,9 +627,9 @@ function FontPanel(bounds: Rectangle): void {
             bounds: Bounds(x, y, width, Scale(28n))
         }}
     />;
-    let size = Spinbox({
-        session: State.frame.session,
-        props: {
+    let size = <Spinbox
+        session={State.frame.session}
+        props={{
             key: 27630n,
             bounds: Bounds(x, y + Scale(32n), width, Scale(56n)),
             label: AppLocaleHost("library_font_size"),
@@ -637,12 +638,12 @@ function FontPanel(bounds: Rectangle): void {
             step: 1n,
             value: State.font_size,
             value_text: NumberText(State.font_size)
-        }
-    });
+        }}
+    />;
     if (size.changed) {
-        State.font_size = size.value;
-        State.layout_width = 0n;
-        State.settings_dirty = true;
+        nativeSet(nativeRef(State.font_size), size.value);
+        nativeSet(nativeRef(State.layout_width), 0n);
+        nativeSet(nativeRef(State.settings_dirty), true);
     }
     let options = NewOptions();
     nativeAt(options, 0n).label = AppLocaleHost("library_font_system");
@@ -655,21 +656,21 @@ function FontPanel(bounds: Rectangle): void {
             bounds: Bounds(x, y + Scale(112n), width, Scale(28n))
         }}
     />;
-    let face = Dropdown({
-        session: State.frame.session,
-        props: {
+    let face = <Dropdown
+        session={State.frame.session}
+        props={{
             key: 27631n,
             bounds: Bounds(x, y + Scale(144n), width, Scale(48n)),
             placeholder: AppLocaleHost("library_typeface"),
             selected_index: State.font_face,
             scale: State.frame.scale
-        },
-        options: nativeSlice(options)
-    });
+        }}
+        options={nativeSlice(options)}
+    />;
     if (face.changed) {
-        State.font_face = face.selected_index;
-        State.layout_width = 0n;
-        State.settings_dirty = true;
+        nativeSet(nativeRef(State.font_face), face.selected_index);
+        nativeSet(nativeRef(State.layout_width), 0n);
+        nativeSet(nativeRef(State.settings_dirty), true);
     }
     SaveReader();
 }
@@ -694,9 +695,9 @@ function LayoutPanel(bounds: Rectangle): void {
             bounds: Bounds(x, y + Scale(112n), width, Scale(28n))
         }}
     />;
-    let inset = Spinbox({
-        session: State.frame.session,
-        props: {
+    let inset = <Spinbox
+        session={State.frame.session}
+        props={{
             key: 27640n,
             bounds: Bounds(x, y + Scale(32n), width, Scale(56n)),
             label: AppLocaleHost("library_margins"),
@@ -705,11 +706,11 @@ function LayoutPanel(bounds: Rectangle): void {
             step: 4n,
             value: State.margin,
             value_text: NumberText(State.margin)
-        }
-    });
-    let gap = Spinbox({
-        session: State.frame.session,
-        props: {
+        }}
+    />;
+    let gap = <Spinbox
+        session={State.frame.session}
+        props={{
             key: 27641n,
             bounds: Bounds(x, y + Scale(144n), width, Scale(56n)),
             label: AppLocaleHost("library_line_spacing"),
@@ -718,13 +719,13 @@ function LayoutPanel(bounds: Rectangle): void {
             step: 2n,
             value: State.line_gap,
             value_text: NumberText(State.line_gap)
-        }
-    });
+        }}
+    />;
     if (inset.changed || gap.changed) {
-        State.margin = inset.value;
-        State.line_gap = gap.value;
-        State.layout_width = 0n;
-        State.settings_dirty = true;
+        nativeSet(nativeRef(State.margin), inset.value);
+        nativeSet(nativeRef(State.line_gap), gap.value);
+        nativeSet(nativeRef(State.layout_width), 0n);
+        nativeSet(nativeRef(State.settings_dirty), true);
     }
     SaveReader();
 }
@@ -732,9 +733,9 @@ function LayoutPanel(bounds: Rectangle): void {
 function ContentsPanel(bounds: Rectangle): void {
     for (let chapter: s32 = s32(1n); chapter <= BookChapters(State.book); chapter += s32(1)) {
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     id: 27200n + chapter,
                     bounds: Bounds(
                         s32(bounds.x),
@@ -749,14 +750,14 @@ function ContentsPanel(bounds: Rectangle): void {
                     selected: chapter === nativeAt(State.pages, State.page_index).chapter,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                }
-            })
+                }}
+            />
         ) {
             TurnPage(
                 LibraryPageFor(nativeSlice(State.pages, 0n, State.page_count), chapter, 0n, true)
             );
             if (!State.save_failed) {
-                State.panel_open = false;
+                nativeSet(nativeRef(State.panel_open), false);
             }
         }
     }
@@ -780,9 +781,9 @@ function ReaderToolbar(): void {
     let left = State.frame.width - Scale(12n) - size * 6n - gap * 5n;
     for (let index: s32 = s32(0n); index <= 3n; index += 1n) {
         if (
-            Button({
-                session: State.frame.session,
-                props: {
+            <Button
+                session={State.frame.session}
+                props={{
                     id: 27700n + index,
                     bounds: Bounds(left + index * (size + gap), Scale(6n), size, size),
                     label: AppLocaleHost(nativeAt(labels, index)),
@@ -792,21 +793,21 @@ function ReaderToolbar(): void {
                     selected: State.panel_open && State.panel_tab === index,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            }) &&
+                }}
+            /> &&
             SaveReader()
         ) {
-            State.panel_open = !State.panel_open || State.panel_tab !== index;
-            State.panel_tab = index;
-            State.panel_scroll = 0n;
-            State.reader_swipe = {};
+            nativeSet(nativeRef(State.panel_open), !State.panel_open || State.panel_tab !== index);
+            nativeSet(nativeRef(State.panel_tab), index);
+            nativeSet(nativeRef(State.panel_scroll), 0n);
+            nativeSet(nativeRef(State.reader_swipe), nativeInit<SwipeGesture>({}));
             LoadPageAnnotations();
         }
     }
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 id: 27704n,
                 bounds: Bounds(left + 4n * (size + gap), Scale(6n), size, size),
                 label: AppLocaleHost(State.book_dark ? "theme_light" : "theme_dark"),
@@ -815,18 +816,18 @@ function ReaderToolbar(): void {
                 size: ControlSize.ControlSizeLarge,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        })
+            }}
+        />
     ) {
-        State.book_dark = !State.book_dark;
-        State.settings_dirty = true;
+        nativeSet(nativeRef(State.book_dark), !State.book_dark);
+        nativeSet(nativeRef(State.settings_dirty), true);
         SaveReader();
     }
     if (
         BookChapterArtApproved(State.book) &&
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 id: 27705n,
                 bounds: Bounds(left + 5n * (size + gap), Scale(6n), size, size),
                 label: AppLocaleHost(
@@ -838,8 +839,8 @@ function ReaderToolbar(): void {
                 size: ControlSize.ControlSizeLarge,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        })
+            }}
+        />
     ) {
         SetPictureMode(!State.picture_book);
     }
@@ -867,9 +868,9 @@ function ReaderPanel(): void {
         }}
     />;
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 id: 27601n,
                 bounds: Bounds(
                     s32(bounds.x + bounds.width) - Scale(44n),
@@ -883,11 +884,11 @@ function ReaderPanel(): void {
                 size: ControlSize.ControlSizeLarge,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        }) &&
+            }}
+        /> &&
         SaveReader()
     ) {
-        State.panel_open = false;
+        nativeSet(nativeRef(State.panel_open), false);
     }
     bounds.y = bounds.y + float32(Scale(48n));
     bounds.height = bounds.height - float32(Scale(48n));
@@ -910,24 +911,24 @@ function ReaderPanel(): void {
         content_height = BookChapters(State.book) * Scale(56n) - Scale(8n);
     }
     let tab = State.panel_tab;
-    let panel = Scroll({
-        session: State.frame.session,
-        props: {
+    let panel = <Scroll
+        session={State.frame.session}
+        props={{
             key: u64(27602n + State.panel_tab),
             bounds: bounds,
             content_height: content_height,
             scroll_offset: State.panel_scroll,
             scale: State.frame.scale
-        },
-        children: (scroll: NativeScroll.ScrollResult): void => {
+        }}
+        children={(scroll: NativeScroll.ScrollResult): void => {
             ReaderTools(scroll, tab);
-        }
-    });
-    State.panel_scroll = panel.scroll_offset;
+        }}
+    />;
+    nativeSet(nativeRef(State.panel_scroll), panel.scroll_offset);
 }
 
 function ReaderTools(scroll: NativeScroll.ScrollResult, tab: s32): void {
-    State.panel_scroll = scroll.scroll_offset;
+    nativeSet(nativeRef(State.panel_scroll), scroll.scroll_offset);
     if (tab === 0n) {
         AnnotationPanel(scroll.content);
     } else if (tab === 1n) {
@@ -1036,7 +1037,7 @@ function ReaderView(): void {
                 scale: State.frame.scale
             }
         );
-        State.reader_swipe = swipe.gesture;
+        nativeSet(nativeRef(State.reader_swipe), swipe.gesture);
         let key = AppKeyHost();
         if (swipe.direction === SwipeDirection.SwipeLeft || key === KeyRight) {
             TurnPage(State.page_index + 1n);
@@ -1096,9 +1097,9 @@ export function LibraryViewComposition(): void {
         ShelfView();
     }
     if (
-        Button({
-            session: State.frame.session,
-            props: {
+        <Button
+            session={State.frame.session}
+            props={{
                 id: 27710n,
                 bounds: Bounds(Scale(8n), Scale(6n), Scale(44n), Scale(44n)),
                 label: AppLocaleHost("back_button"),
@@ -1107,8 +1108,8 @@ export function LibraryViewComposition(): void {
                 size: ControlSize.ControlSizeLarge,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
-        })
+            }}
+        />
     ) {
         if (!LibraryBack()) {
             CloseAppHost();
