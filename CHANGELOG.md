@@ -11,6 +11,7 @@
 - Run browser smoke checks in parallel and reuse Emscripten object files.
 - Fetch locked packages from the existing mirrors in GitHub Actions.
 - Remove the obsolete compiler directory exclusion from the F-Droid source scan.
+- Use the same deterministic AVIF build across all bundled apps and Android packages.
 
 ## [2.1.64] - 2026-11-28
 

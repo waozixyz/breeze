@@ -43,7 +43,7 @@ ref = "101b3d2f4e40278cbde18821a097765488bd32d8"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "dfdcaa7fb0583f26b0503aed9f54277dfced7172"
+ref = "b0636e49198b23c693e8d7ed3ed3a8c4c14d49a9"
 
 # Ogg Opus for Ziran's std audio, at the commit Kryon locks.
 [dependencies.audio]
@@ -52,11 +52,11 @@ ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
 
 [dependencies.css]
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "682676c9b3b5db76dbe641b49408b817606a53d2"
+ref = "00c8b9e95e6db36176cf85ca787b2f10758ae9c2"
 
 [dependencies.avif]
 git = "https://git.waozi.xyz/ziranlang/avif.git"
-ref = "6ff696d436b6b4f142eb1e3ecf210de7adfa048f"
+ref = "fdc413e1fa8aa61df2290e45a1fadc9dc1019a09"
 
 [dependencies.oqs]
 git = "https://git.waozi.xyz/ziranlang/oqs.git"
@@ -64,7 +64,7 @@ ref = "22d2ddbdc236796953c905a05a2cebf5ab1b4ff3"
 
 [dependencies.game2d]
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "666de47c9bec2128010900474f8bb73e29ad2974"
+ref = "19e813b0af371e10aba026ed7f1ca0ea44e42b7e"
 
 [dependencies.mesh_client]
 git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
@@ -101,7 +101,7 @@ ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
 
 [dependencies.plot]
 git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "badde28bff83dbf41ffbbaf78e38776f079265b1"
+ref = "52ce34629d61945893ef0efe8e64dc12457c71b3"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -109,11 +109,11 @@ ref = "master"
 
 [dependencies.entity]
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "73d707f30ba4296080635c26acdb82db1c05c710"
+ref = "284112e31f1cc7f3c62d7dfe7c2e03168125d9d7"
 
 [dependencies.habits]
 git = "https://git.waozi.xyz/waozi/habits.git"
-ref = "60d1dd290ecc3c009a5d81c71aa54ebf966043b8"
+ref = "dabec2f907ba6a2469da5150a4b3afc81fe16e0c"
 
 [dependencies.crypto]
 git = "https://git.waozi.xyz/ziranlang/crypto.git"
@@ -121,10 +121,10 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "a0a23bd89638eba83f120eaf4c8a6b3b6519c6f3"
+ref = "5c5efc49754cc2b5ff9eeb7b2e040995b1a46754"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "eb559cd09ec7dd4aa0d47e403f3fdfa7577ed1d3"
+ref = "c285abf65fae8dd7709eacb9c4cf4bd0ce52353a"
