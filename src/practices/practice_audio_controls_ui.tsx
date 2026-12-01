@@ -1,7 +1,4 @@
 // Authored UI composition; native application state remains in practice_audio_controls.zi.
-import * as NativeButton from "kryon/button";
-import * as NativeOverlay from "kryon/overlay";
-import * as NativeSlider from "kryon/slider";
 import { InnerBreeze, SETTINGS_VOLUME_MAX, SETTINGS_VOLUME_MIN } from "app_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Rectangle } from "kryon/geometry";
@@ -22,21 +19,24 @@ export function PracticeAudioTriggerView(
     music: boolean
 ): boolean {
     let label = LocaleText(music ? "practice_background_music_label" : "cue_volume_label");
-    let button: NativeButton.Props = {};
-    button.id = id;
-    button.bounds = {
-        x: float32(x),
-        y: float32(y),
-        width: float32(AppScale(44n)),
-        height: float32(AppScale(44n))
-    };
-    button.label = label;
-    button.image = PracticeAudioImage(music, !music && app.sound_volume <= 0n, label);
-    button.icon_only = true;
-    button.circle = true;
-    button.tone = ButtonTone.ButtonToneNeutral;
-    button.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    return Button({ session: app.ui.session, props: button });
+    return <Button
+        session={app.ui.session}
+        props={{
+            id: id,
+            bounds: {
+                x: float32(x),
+                y: float32(y),
+                width: float32(AppScale(44n)),
+                height: float32(AppScale(44n))
+            },
+            label: label,
+            image: PracticeAudioImage(music, !music && app.sound_volume <= 0n, label),
+            icon_only: true,
+            circle: true,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
 }
 
 export function PracticeAudioPopupView(
@@ -71,44 +71,50 @@ export function PracticeAudioPopupView(
         width: float32(popup_width),
         height: float32(popup_height)
     };
-    let overlay_props: NativeOverlay.Props = {};
-    overlay_props.key = u64(id + 100n);
-    overlay_props.bounds = bounds;
-    overlay_props.view_width = app.ui.view_width;
-    overlay_props.view_height = app.ui.view_height;
-    let overlay = DismissibleOverlay({ session: app.ui.session, props: overlay_props });
+    const overlay = <DismissibleOverlay
+        session={app.ui.session}
+        props={{
+            key: u64(id + 100n),
+            bounds: bounds,
+            view_width: app.ui.view_width,
+            view_height: app.ui.view_height
+        }}
+    />;
     if (overlay.closed) {
         return true;
     }
     if (overlay.panel_node < 0n || !TreePushScope(app.ui.session, overlay.panel_node)) {
         return false;
     }
-    let panel: NativeButton.Props = {};
-    panel.id = id + 200n;
-    panel.bounds = bounds;
-    panel.disabled = true;
-    panel.tone = ButtonTone.ButtonToneNeutral;
-    panel.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    <Button session={app.ui.session} props={panel} />;
+    <Button
+        session={app.ui.session}
+        props={{
+            id: id + 200n,
+            bounds: bounds,
+            disabled: true,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
     let label = LocaleText(music ? "music_volume_label" : "cue_volume_label");
     let value = music ? app.music_volume : app.sound_volume;
-    let slider: NativeSlider.DiscreteSliderProps = {};
-    slider.id = id + 1n;
-    slider.semantic_label = label;
-    slider.bounds = {
-        x: float32(popup_x + (popup_width - AppScale(20n)) / 2n),
-        y: float32(popup_y + AppScale(14n)),
-        width: float32(AppScale(20n)),
-        height: float32(popup_height - AppScale(28n))
-    };
-    slider.value = value;
-    slider.min = SETTINGS_VOLUME_MIN;
-    slider.max = SETTINGS_VOLUME_MAX;
-    slider.vertical = true;
-    let result: NativeSlider.SliderDiscreteStep = DiscreteSlider({
-        session: app.ui.session,
-        props: slider
-    });
+    const result = <DiscreteSlider
+        session={app.ui.session}
+        props={{
+            id: id + 1n,
+            semantic_label: label,
+            bounds: {
+                x: float32(popup_x + (popup_width - AppScale(20n)) / 2n),
+                y: float32(popup_y + AppScale(14n)),
+                width: float32(AppScale(20n)),
+                height: float32(popup_height - AppScale(28n))
+            },
+            value: value,
+            min: SETTINGS_VOLUME_MIN,
+            max: SETTINGS_VOLUME_MAX,
+            vertical: true
+        }}
+    />;
     End(app.ui.session);
     if (!result.changed) {
         return false;

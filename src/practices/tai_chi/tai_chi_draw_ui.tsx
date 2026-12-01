@@ -1,6 +1,5 @@
 import { TaiChiDrawNewScreen } from "tai_chi_draw";
 // Authored UI composition; native application state remains in tai_chi_draw.zi.
-import * as NativeImage from "kryon/image";
 import * as State_tai_chi_draw from "tai_chi_draw";
 import { Rectangle } from "kryon/geometry";
 import { Session } from "kryon/session";
@@ -34,7 +33,10 @@ export function TaiChiPaintFlatCachedView(
     if (!slot.stored || slot.digest !== digest) {
         return false;
     }
-    State_tai_chi_draw.tai_chi_flat_cache_clock = State_tai_chi_draw.tai_chi_flat_cache_clock + 1n;
+    nativeSet(
+        nativeRef(State_tai_chi_draw.tai_chi_flat_cache_clock),
+        State_tai_chi_draw.tai_chi_flat_cache_clock + 1n
+    );
     slot.used = State_tai_chi_draw.tai_chi_flat_cache_clock;
     let screen = TaiChiDrawNewScreen();
     for (let at = s32(0n); at < slot.op_count; at += s32(1)) {
@@ -43,17 +45,22 @@ export function TaiChiPaintFlatCachedView(
             let kept = nativeAt(slot.points, op.first + point);
             nativeSet(screen, point, { x: area.x + kept.x, y: area.y + kept.y });
         }
-        let picture: NativeImage.Props = {};
-        picture.key = key + u64(op.index);
-        picture.bounds = area;
-        picture.smooth = true;
-        picture.alt_text = op.labelled ? alt_text : "";
-        picture.asset_path = edge_path;
-        picture.tint = op.tint;
-        picture.mesh.columns = op.columns;
-        picture.mesh.rows = op.count / op.columns;
-        picture.mesh.points = nativeSlice(screen, 0n, op.count);
-        <Image session={session} props={picture} />;
+        <Image
+            session={session}
+            props={{
+                key: key + u64(op.index),
+                bounds: area,
+                smooth: true,
+                alt_text: op.labelled ? alt_text : "",
+                asset_path: edge_path,
+                tint: op.tint,
+                mesh: {
+                    columns: op.columns,
+                    rows: op.count / op.columns,
+                    points: nativeSlice(screen, 0n, op.count)
+                }
+            }}
+        />;
     }
     return true;
 }
@@ -109,17 +116,22 @@ export function TaiChiPaintFlatEdgeView(
         }
         let labelled = index === frame.op_count - 1n;
         let tint = FlagUnion(FlagShiftLeft(op.color, u32(8n)), alpha);
-        let picture: NativeImage.Props = {};
-        picture.key = key + u64(index);
-        picture.bounds = area;
-        picture.smooth = true;
-        picture.alt_text = labelled ? alt_text : "";
-        picture.asset_path = edge_path;
-        picture.tint = tint;
-        picture.mesh.columns = columns;
-        picture.mesh.rows = count / columns;
-        picture.mesh.points = nativeSlice(screen, 0n, count);
-        <Image session={session} props={picture} />;
+        <Image
+            session={session}
+            props={{
+                key: key + u64(index),
+                bounds: area,
+                smooth: true,
+                alt_text: labelled ? alt_text : "",
+                asset_path: edge_path,
+                tint: tint,
+                mesh: {
+                    columns: columns,
+                    rows: count / columns,
+                    points: nativeSlice(screen, 0n, count)
+                }
+            }}
+        />;
         if (kept) {
             kept = TaiChiFlatCacheKeep(
                 nativeRef(nativeAt(State_tai_chi_draw.tai_chi_flat_cache, keeping)),

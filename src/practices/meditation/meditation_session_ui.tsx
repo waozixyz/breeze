@@ -23,41 +23,54 @@ export function meditation_draw_setup_modalView(app: NativeRef<InnerBreeze>): vo
         NativeModal.ActionModalAction
     ] = [
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("duration_5m")),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         },
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("duration_15m")),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         },
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("duration_30m")),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         },
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("duration_1h")),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         },
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("duration_2h")),
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         },
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("cancel_button")),
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
         }
     ];
-    let result = ActionModal({
-        session: app.ui.session,
-        props: { title: LocaleText("meditation_title") },
-        actions: nativeSlice(actions, 0n, 6n)
-    }).action;
+    const modal = <ActionModal
+        session={app.ui.session}
+        props={{ title: LocaleText("meditation_title") }}
+        actions={nativeSlice(actions, 0n, 6n)}
+    />;
+    const result = modal.action;
     if (result >= 1n && result <= 5n) {
         meditation_start_seconds(
             app,

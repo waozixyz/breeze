@@ -143,7 +143,7 @@ export function draw_attributionView(content_x: s32, content_w: s32, y: NativeRe
             wrap: Wrap.TextWrapAuto
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + height;
+    nativeSet(y, nativeDeref(y) + height);
 }
 
 export function meditation_music_draw_practice_settingsView(
@@ -189,8 +189,8 @@ export function meditation_music_draw_practice_settingsView(
             bounds: {
                 x: float32(content_x),
                 y: float32(nativeDeref(y)),
-                width: 0n,
-                height: 0n
+                width: 0.0,
+                height: 0.0
             },
             text: LocaleText(
                 practice === s32(ExerciseType.EXERCISE_SUN_SALUTATION)
@@ -204,11 +204,11 @@ export function meditation_music_draw_practice_settingsView(
     if (track_count > AUDIO_MUSIC_COUNT_MAX) {
         track_count = AUDIO_MUSIC_COUNT_MAX;
     }
-    nativeSet(track_options, 0n, { label: LocaleText("audio_music_none_option") });
+    nativeAt(track_options, 0n).label = LocaleText("audio_music_none_option");
     {
         let i: s32 = s32(0n);
         while (i < track_count) {
-            nativeSet(track_options, i + 1n, { label: app_audio_music_label(app, i) });
+            nativeAt(track_options, i + 1n).label = app_audio_music_label(app, i);
             i = i + 1n;
         }
     }
@@ -216,9 +216,9 @@ export function meditation_music_draw_practice_settingsView(
     if (selection < 0n || selection > track_count) {
         selection = 0n;
     }
-    let dropdown_pick = Dropdown({
-        session: CurrentApp().ui.session,
-        props: {
+    const dropdown_pick = <Dropdown
+        session={CurrentApp().ui.session}
+        props={{
             id: s32(451n) + practice,
             bounds: {
                 x: float32(content_x),
@@ -227,9 +227,9 @@ export function meditation_music_draw_practice_settingsView(
                 height: float32(AppScale(48n))
             },
             selected_index: selection
-        },
-        options: nativeSlice(track_options, 0n, track_count + 1n)
-    });
+        }}
+        options={nativeSlice(track_options, 0n, track_count + 1n)}
+    />;
     if (dropdown_pick.changed) {
         selection = dropdown_pick.selected_index;
         if (selection <= 0n) {
@@ -250,7 +250,7 @@ export function meditation_music_draw_practice_settingsView(
         meditation_music_unload(app);
         save_settings(app);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(90n);
+    nativeSet(y, nativeDeref(y) + AppScale(90n));
     selected_track = nativeAt(app.meditation.music_practice_tracks, practice);
     if (selected_track === AUDIO_MUSIC_NONE) {
         return;
@@ -267,27 +267,26 @@ export function meditation_music_draw_practice_settingsView(
         if (button_w > content_w) {
             button_w = content_w;
         }
-        if (
-            Button({
-                session: CurrentApp().ui.session,
-                props: {
-                    bounds: {
-                        x: float32(content_x),
-                        y: float32(nativeDeref(y)),
-                        width: float32(button_w),
-                        height: float32(button_h)
-                    },
-                    label: test_label,
-                    tone: ButtonTone.ButtonToneNeutral,
-                    emphasis: ButtonEmphasis.ButtonEmphasisSoft,
-                    disabled: false
-                }
-            })
-        ) {
+        const clicked_test = <Button
+            session={CurrentApp().ui.session}
+            props={{
+                bounds: {
+                    x: float32(content_x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(button_w),
+                    height: float32(button_h)
+                },
+                label: test_label,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+                disabled: false
+            }}
+        />;
+        if (clicked_test) {
             app.meditation.music_track = nativeAt(app.meditation.music_practice_tracks, practice);
             test_track(app);
         }
-        nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(12n));
+        nativeSet(y, nativeDeref(y) + (button_h + AppScale(12n)));
     }
     if (built_in && (installed === 0n || show_installed_download !== 0n)) {
         let download_label: string = "";
@@ -300,26 +299,25 @@ export function meditation_music_draw_practice_settingsView(
         if (button_w > content_w) {
             button_w = content_w;
         }
-        if (
-            Button({
-                session: CurrentApp().ui.session,
-                props: {
-                    bounds: {
-                        x: float32(content_x),
-                        y: float32(nativeDeref(y)),
-                        width: float32(button_w),
-                        height: float32(button_h)
-                    },
-                    label: download_label,
-                    tone: ButtonTone.ButtonToneAccent,
-                    emphasis: ButtonEmphasis.ButtonEmphasisFilled,
-                    disabled: false
-                }
-            })
-        ) {
+        const clicked_download = <Button
+            session={CurrentApp().ui.session}
+            props={{
+                bounds: {
+                    x: float32(content_x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(button_w),
+                    height: float32(button_h)
+                },
+                label: download_label,
+                tone: ButtonTone.ButtonToneAccent,
+                emphasis: ButtonEmphasis.ButtonEmphasisFilled,
+                disabled: false
+            }}
+        />;
+        if (clicked_download) {
             meditation_music_start_download(app);
         }
-        nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(12n));
+        nativeSet(y, nativeDeref(y) + (button_h + AppScale(12n)));
     }
     if (
         show_status !== 0n &&
@@ -337,8 +335,8 @@ export function meditation_music_draw_practice_settingsView(
                     bounds: {
                         x: float32(content_x),
                         y: float32(nativeDeref(y)),
-                        width: 0n,
-                        height: 0n
+                        width: 0.0,
+                        height: 0.0
                     },
                     text: AppTextFromCString(
                         nativeRef(nativeAt(download_status, 0n)),
@@ -347,9 +345,9 @@ export function meditation_music_draw_practice_settingsView(
                     wrap: Wrap.TextWrapNone
                 }}
             />;
-            nativeDeref(y) = nativeDeref(y) + AppScale(28n);
+            nativeSet(y, nativeDeref(y) + AppScale(28n));
             meditation_music_draw_download_progressView(app, content_x, nativeDeref(y), content_w);
-            nativeDeref(y) = nativeDeref(y) + AppScale(22n);
+            nativeSet(y, nativeDeref(y) + AppScale(22n));
         } else {
             <Text
                 session={CurrentApp().ui.session}
@@ -357,8 +355,8 @@ export function meditation_music_draw_practice_settingsView(
                     bounds: {
                         x: float32(content_x),
                         y: float32(nativeDeref(y)),
-                        width: 0n,
-                        height: 0n
+                        width: 0.0,
+                        height: 0.0
                     },
                     text: AppTextFromCString(
                         nativeRef(nativeAt(app.meditation_audio.music_status, 0n)),
@@ -367,9 +365,9 @@ export function meditation_music_draw_practice_settingsView(
                     wrap: Wrap.TextWrapNone
                 }}
             />;
-            nativeDeref(y) = nativeDeref(y) + AppScale(34n);
+            nativeSet(y, nativeDeref(y) + AppScale(34n));
         }
     }
     draw_attributionView(content_x, content_w, y);
-    nativeDeref(y) = nativeDeref(y) + AppScale(10n);
+    nativeSet(y, nativeDeref(y) + AppScale(10n));
 }

@@ -83,9 +83,9 @@ export function session_draw_start_previewView(
             }}
         />;
     }
-    const clicked = Button({
-        session: app.ui.session,
-        props: {
+    const clicked = <Button
+        session={app.ui.session}
+        props={{
             bounds: {
                 x: float32(center_x - scaled_radius),
                 y: float32(center_y - scaled_radius),
@@ -96,8 +96,8 @@ export function session_draw_start_previewView(
             tone: ButtonTone.ButtonToneAccent,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled,
             circle: true
-        }
-    });
+        }}
+    />;
     if (clicked) {
         return 1n;
     }
@@ -141,8 +141,8 @@ export function session_draw_results_screenView(
             bounds: {
                 x: float32(center_x - title_w / 2n),
                 y: float32(AppScale(34n)),
-                width: 0n,
-                height: 0n
+                width: 0.0,
+                height: 0.0
             },
             text: LocaleText("results_title"),
             wrap: Wrap.TextWrapNone
@@ -300,9 +300,9 @@ export function session_draw_results_screenView(
         if (discard_w < AppScale(34n)) {
             discard_w = AppScale(34n);
         }
-        discard_clicked = Button({
-            session: CurrentApp().ui.session,
-            props: {
+        discard_clicked = <Button
+            session={CurrentApp().ui.session}
+            props={{
                 label: discard_label,
                 bounds: {
                     x: float32(center_x - box_w / 4n - discard_w / 2n),
@@ -312,8 +312,8 @@ export function session_draw_results_screenView(
                 },
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        });
+            }}
+        />;
     }
     if (discard_clicked) {
         session_discard_saved_results(app);
@@ -326,9 +326,9 @@ export function session_draw_results_screenView(
         if (save_w < AppScale(34n)) {
             save_w = AppScale(34n);
         }
-        save_clicked = Button({
-            session: CurrentApp().ui.session,
-            props: {
+        save_clicked = <Button
+            session={CurrentApp().ui.session}
+            props={{
                 label: save_label,
                 bounds: {
                     x: float32(center_x + box_w / 4n - save_w / 2n),
@@ -338,8 +338,8 @@ export function session_draw_results_screenView(
                 },
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        });
+            }}
+        />;
     }
     if (save_clicked) {
         if (session_ensure_results_saved(app) !== 0n) {

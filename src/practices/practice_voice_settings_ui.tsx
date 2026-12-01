@@ -53,17 +53,18 @@ export function PracticeNarrationLanguagesView(
         let state = PracticeNarrationState(index);
         {
             let language = LocaleLanguageAt(rank);
-            nativeSet(options, count, {
-                key: u64(rank + 1n),
-                label: FrameTextHold(nativeRef(app.ui.frame_text), language.label),
-                action_shape:
-                    state === 2n
-                        ? NARRATION_REMOVE_ICON
-                        : state === 1n
-                          ? EmptyString()
-                          : NARRATION_DOWNLOAD_ICON,
-                action_label: ""
-            });
+            nativeAt(options, count).key = u64(rank + 1n);
+            nativeAt(options, count).label = FrameTextHold(
+                nativeRef(app.ui.frame_text),
+                language.label
+            );
+            nativeAt(options, count).action_shape =
+                state === 2n
+                    ? NARRATION_REMOVE_ICON
+                    : state === 1n
+                      ? EmptyString()
+                      : NARRATION_DOWNLOAD_ICON;
+            nativeAt(options, count).action_label = "";
             nativeSet(codes, count, FrameTextHold(nativeRef(app.ui.frame_text), language.code));
         }
         nativeAt(options, count).action_label = FrameTextHold(
@@ -85,9 +86,9 @@ export function PracticeNarrationLanguagesView(
             }
         }
     }
-    let pick = Dropdown({
-        session: app.ui.session,
-        props: {
+    const pick = <Dropdown
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/practice/customize/narration-language") + u64(practice),
             bounds: {
                 x: float32(x),
@@ -97,9 +98,9 @@ export function PracticeNarrationLanguagesView(
             },
             selected_index: selected,
             placeholder: LocaleText("language_label")
-        },
-        options: nativeSlice(options, 0n, count)
-    });
+        }}
+        options={nativeSlice(options, 0n, count)}
+    />;
     if (pick.action_index >= 0n && pick.action_index < count) {
         let index = nativeAt(packs, pick.action_index);
         let state = PracticeNarrationState(index);
@@ -116,7 +117,7 @@ export function PracticeNarrationLanguagesView(
         app.settings_dirty = 1n;
         save_settings(app);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(44n + 16n);
+    nativeSet(y, nativeDeref(y) + AppScale(44n + 16n));
     let status = PracticeNarrationStatus(app, practice, voice);
     if (status.count > 0n) {
         let status_h = AppParagraphHeight(status, width, AppFontSize(), AppScale(3n));
@@ -134,7 +135,7 @@ export function PracticeNarrationLanguagesView(
                 wrap: Wrap.TextWrapAuto
             }}
         />;
-        nativeDeref(y) = nativeDeref(y) + (status_h + AppScale(12n));
+        nativeSet(y, nativeDeref(y) + (status_h + AppScale(12n)));
     }
 }
 
@@ -159,10 +160,10 @@ export function PracticeNarrationSettingsView(
             text: LocaleText("voice_narration_label")
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(36n);
-    let narration = Toggle({
-        session: app.ui.session,
-        props: {
+    nativeSet(y, nativeDeref(y) + AppScale(36n));
+    const narration = <Toggle
+        session={app.ui.session}
+        props={{
             id: 15422n,
             bounds: {
                 x: float32(x),
@@ -173,14 +174,14 @@ export function PracticeNarrationSettingsView(
             value: app.voice_narration_enabled !== 0n,
             off_label: LocaleText("toggle_off"),
             on_label: LocaleText("toggle_on")
-        }
-    });
+        }}
+    />;
     if (narration.changed) {
         app.voice_narration_enabled = narration.value ? 1n : 0n;
         app.settings_dirty = 1n;
         save_settings(app);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+    nativeSet(y, nativeDeref(y) + AppScale(56n));
     if (app.voice_narration_enabled === 0n) {
         return -1n;
     }
@@ -193,30 +194,38 @@ export function PracticeNarrationSettingsView(
     {
         let options: [NativeSegmentedControl.SegmentOption, NativeSegmentedControl.SegmentOption] =
             [
-                { label: LocaleText("practice_voice_female") },
-                { label: LocaleText("practice_voice_male") }
+                {
+                    key: 0n,
+                    label: LocaleText("practice_voice_female"),
+                    disabled: false
+                },
+                {
+                    key: 0n,
+                    label: LocaleText("practice_voice_male"),
+                    disabled: false
+                }
             ];
-        let props: NativeSegmentedControl.Props = {};
-        props.key = NativeLayout.KeyHash("inbe/practice/customize/voice") + u64(practice);
-        props.bounds = {
-            x: float32(x),
-            y: float32(nativeDeref(y)),
-            width: float32(width),
-            height: float32(AppScale(42n))
-        };
-        props.height = AppScale(42n);
-        props.selected_index = male ? 1n : 0n;
-        props.has_selection = true;
-        let choice_voice = SegmentedControl({
-            session: app.ui.session,
-            props: props,
-            options: nativeSlice(options)
-        });
+        const choice_voice = <SegmentedControl
+            session={app.ui.session}
+            props={{
+                key: NativeLayout.KeyHash("inbe/practice/customize/voice") + u64(practice),
+                bounds: {
+                    x: float32(x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(width),
+                    height: float32(AppScale(42n))
+                },
+                height: AppScale(42n),
+                selected_index: male ? 1n : 0n,
+                has_selection: true
+            }}
+            options={nativeSlice(options)}
+        />;
         if (choice_voice.changed) {
             picked = choice_voice.selected_index;
             male = choice_voice.selected_index === 1n;
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(42n + 12n);
+        nativeSet(y, nativeDeref(y) + AppScale(42n + 12n));
     }
     PracticeNarrationLanguagesView(
         app,

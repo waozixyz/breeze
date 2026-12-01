@@ -21,25 +21,30 @@ export function sun_salutation_handle_exit_modalView(app: NativeRef<InnerBreeze>
     }
     let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("cancel_button")),
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
         },
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("exit_button")),
             tone: ButtonTone.ButtonToneDanger,
             emphasis: ButtonEmphasis.ButtonEmphasisFilled
         }
     ];
     let message = PackageText(LocaleText("all_progress_lost_message"), "");
-    let modal_result = ActionModal({
-        session: app.ui.session,
-        props: {
+    const modal = <ActionModal
+        session={app.ui.session}
+        props={{
             title: LocaleText("exit_session_title"),
             message: message
-        },
-        actions: nativeSlice(actions, 0n, 2n)
-    }).action;
+        }}
+        actions={nativeSlice(actions, 0n, 2n)}
+    />;
+    const modal_result = modal.action;
     PackageFree(message);
     if (modal_result === 1n || modal_result === -1n) {
         app_close_modal(app);

@@ -82,7 +82,7 @@ export function TaiChiUnlockDrawView(app: NativeRef<InnerBreeze>): boolean {
         full >= 0n &&
         nativeAt(State_tai_chi_course.tai_chi_course.items, full).source !== TAI_CHI_SOURCE_LOCKED
     ) {
-        EntryState.tai_chi_unlock_requested = false;
+        nativeSet(nativeRef(EntryState.tai_chi_unlock_requested), false);
         return false;
     }
     let busy = owned
@@ -101,11 +101,14 @@ export function TaiChiUnlockDrawView(app: NativeRef<InnerBreeze>): boolean {
     let note = PackageText(LocaleText(note_key), "");
     let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
         {
+            key: 0n,
+            disabled: false,
             label: FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("back_button")),
             tone: ButtonTone.ButtonToneNeutral,
             emphasis: ButtonEmphasis.ButtonEmphasisSoft
         },
         {
+            key: 0n,
             label: owned
                 ? FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("practice_install"))
                 : PracticeDownloadPriceText(app, "practice_unlock_button"),
@@ -115,19 +118,20 @@ export function TaiChiUnlockDrawView(app: NativeRef<InnerBreeze>): boolean {
                 busy || (!owned && (!DewReady() || !State_practice_downloads.practice_paid_allowed))
         }
     ];
-    let result = ActionModal({
-        session: app.ui.session,
-        props: {
+    const modal = <ActionModal
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("tai-chi/unlock"),
             title: LocaleText("tai_chi_unlock_title"),
             message: note,
             scale: MetricsScale()
-        },
-        actions: nativeSlice(actions)
-    }).action;
+        }}
+        actions={nativeSlice(actions)}
+    />;
+    const result = modal.action;
     PackageFree(note);
     if (result === -1n || result === 1n) {
-        EntryState.tai_chi_unlock_requested = false;
+        nativeSet(nativeRef(EntryState.tai_chi_unlock_requested), false);
     } else if (result === 2n) {
         if (owned) {
             PracticeContentRequest(s32(ExerciseType.EXERCISE_TAI_CHI));
