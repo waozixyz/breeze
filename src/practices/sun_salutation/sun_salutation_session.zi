@@ -1,4 +1,6 @@
 #import "practices/practice_routes"
+#import "sun_salutation_clock"
+#import, file "../../app/practice_lifecycle.zi";
 #import "sun_salutation_session_ui"
 #import "practice_title_bar_ui"
 #import, file "../../platform/host_clock.zi";
@@ -67,6 +69,28 @@ using ButtonEmphasis;
 // rounds themselves advance in app.sun_salutation.
 sun_salutation_guide: SalutationGuide;
 sun_salutation_picture_ready: bool;
+sun_salutation_clock: SalutationStopwatch;
+sun_salutation_clock_app: *InnerBreeze;
+
+#program_export
+sun_salutation_clock_reset :: (app: *InnerBreeze) {
+    sun_salutation_clock = SalutationStopwatch.{}
+    sun_salutation_picture_ready = false
+    sun_salutation_clock_app = app
+    practice_forget_session_pause()
+    if app != null {
+        practice_observe_session_pause(sun_salutation_note_pause)
+    }
+}
+
+sun_salutation_note_pause :: (paused: bool) {
+    app := CurrentApp()
+    if app == null || app != sun_salutation_clock_app {
+        return
+    }
+    exiting := app.modal.active != 0 && app.modal.type == cast(ModalType)ModalConfirmExitSession
+    sun_salutation_update_at(app, HostSeconds(), sun_salutation_picture_ready && !paused && !exiting)
+}
 
 exit_to_start :: (app: *InnerBreeze) {
     PracticeDraftEnd()
@@ -76,6 +100,7 @@ exit_to_start :: (app: *InnerBreeze) {
 
     PracticeNarrationStop()
     app.sun_salutation = SalutationReset(app.sun_salutation)
+    sun_salutation_clock_reset(null)
     sun_salutation_guide = SalutationGuide.{}
     app.session_paused = 0
     meditation_music_stop(app)
@@ -111,6 +136,7 @@ finish :: (app: *InnerBreeze) {
     }
     PracticeDraftEnd()
     app.sun_salutation = SalutationReset(app.sun_salutation)
+    sun_salutation_clock_reset(null)
     sun_salutation_guide = SalutationGuide.{}
     app.session_paused = 0
     meditation_music_stop(app)
@@ -129,6 +155,10 @@ sun_salutation_end :: (app: *InnerBreeze) {
 
 sun_salutation_request_exit :: (app: *InnerBreeze) {
     if app == null {
+        return
+    }
+    sun_salutation_update_at(app, HostSeconds(), false)
+    if app.breathing.screen == ScreenResults || app_session_screen(app) != ScreenSunSalutation {
         return
     }
     PracticeDraftPause()
@@ -203,12 +233,19 @@ advance_seconds :: (app: *InnerBreeze, seconds: float64) {
     }
 }
 
-update_timer :: (app: *InnerBreeze) {
-    if app == null || app.breathing.screen != ScreenSunSalutation ||
-    app.session_paused != 0 {
-        return
+sun_salutation_update_at :: (app: *InnerBreeze, now: float64, running: bool) {
+    sampled := SalutationClockSample(sun_salutation_clock, now, running)
+    sun_salutation_clock = sampled.clock
+    if sampled.elapsed > 0.0 {
+        advance_seconds(app, sampled.elapsed)
     }
-    advance_seconds(app, cast(float64)HostFrameSeconds())
+}
+
+update_timer :: (app: *InnerBreeze, now: float64, ready: bool) {
+    exiting := app.modal.active != 0 && app.modal.type == cast(ModalType)ModalConfirmExitSession
+    running := ready && !exiting && app.session_paused == 0 &&
+    (app.backgrounded == 0 || app.breathing.play_in_background != 0)
+    sun_salutation_update_at(app, now, running)
 }
 
 // Speaks the line for the breath taken now. After the first round, whose
@@ -231,11 +268,13 @@ sun_salutation_narrate :: (app: *InnerBreeze) {
 
 // Keeps the poses moving while the practice runs in its small window.
 sun_salutation_advance_elapsed :: (app: *InnerBreeze, elapsed_ms: s32) {
-    if app == null || app_session_screen(app) != ScreenSunSalutation ||
-    app.session_paused != 0 {
+    if app == null || app_session_screen(app) != ScreenSunSalutation {
         return
     }
-    advance_seconds(app, cast(float64)elapsed_ms / 1000.0)
+    // Background, PiP and foreground consume the same absolute position.
+    // A supplied interval must never replay time already consumed by a draw.
+    unused elapsed_ms
+    update_timer(app, HostSeconds(), sun_salutation_picture_ready)
 }
 
 // How many ticks one breath of the current round lasts.
@@ -302,8 +341,10 @@ draw_pose :: (app: *InnerBreeze, area: Rectangle) {
 // the pose's name below it.
 sun_salutation_draw_window :: (app: *InnerBreeze, picture: Rectangle, status: []u8) -> string {
     app.sun_salutation = SalutationNormalizeDraw(app.sun_salutation)
+    sun_salutation_picture_ready = false
     draw_pose(app, picture)
     sun_salutation_narrate(app)
+    update_timer(app, HostSeconds(), sun_salutation_picture_ready)
     status[0] = 0
     parts: [2]FormatArg = .[
     FormatArg.{.text = breath_label(app), .is_text = true},
@@ -350,7 +391,13 @@ SunSalutationFigure :: (app: *InnerBreeze, request: PracticeFigureRequest) {
 }
 
 sun_salutation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) {
-    if app == null || sun_salutation_handle_exit_modal(app) != 0 {
+    if app == null {
+        return
+    }
+    if sun_salutation_handle_exit_modal(app) != 0 {
+        if sun_salutation_clock_app == app {
+            sun_salutation_update_at(app, HostSeconds(), false)
+        }
         return
     }
     app.sun_salutation = SalutationNormalizeDraw(app.sun_salutation)
@@ -374,6 +421,13 @@ sun_salutation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) 
     (rounds && (app.sun_salutation.step > 0 || app.sun_salutation.repetition > 0))
     sun_salutation_picture_ready = false
     frame = PracticeMovementRun(app, frame, SunSalutationFigure)
+    // Sample after the actual figure work, at the same boundary for every
+    // frame and control. The frame-start delta describes a different interval.
+    now := HostSeconds()
+    update_timer(app, now, sun_salutation_picture_ready)
+    if app.breathing.screen != ScreenSunSalutation {
+        return
+    }
     if frame.action == PRACTICE_MOVEMENT_BACK && frame.can_back {
         PracticeNarrationStop()
         step_back(app)
@@ -381,6 +435,7 @@ sun_salutation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) 
     }
     if frame.action == PRACTICE_MOVEMENT_PAUSE {
         app.session_paused = ifx app.session_paused != 0 then 0 else 1
+        sun_salutation_clock = SalutationClockPause(sun_salutation_clock, now, app.session_paused != 0)
         PracticeDraftPause()
         return
     }
@@ -391,7 +446,6 @@ sun_salutation_draw_screen :: (app: *InnerBreeze, center_x: s32, center_y: s32) 
     }
     if sun_salutation_picture_ready {
         sun_salutation_narrate(app)
-        update_timer(app)
     }
     unused center_x
     unused center_y

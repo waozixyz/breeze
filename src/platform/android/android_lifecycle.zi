@@ -57,6 +57,7 @@ android_pause_session :: () -> s32 {
     if app == null || app.session_paused != 0 {
         return 0
     }
+    practice_note_session_pause(true)
     app.session_paused = 1
     app.backgrounded = 1
     return 1
@@ -67,6 +68,7 @@ android_resume_session :: () {
     if app == null || app.session_paused == 0 {
         return
     }
+    practice_note_session_pause(false)
     app.session_paused = 0
     app.backgrounded = 0
 }

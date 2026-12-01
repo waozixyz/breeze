@@ -1,3 +1,4 @@
+#import, file "practice_lifecycle.zi";
 #import "practices/practice_routes"
 #import "practices/types"
 #import, file "../platform/host_clock.zi";
@@ -210,6 +211,7 @@ ActivityApplyControl :: (app: *InnerBreeze, now: s64) -> bool {
     !ActivityControlMatches(command, state.local, now) {
         return false
     }
+    practice_note_session_pause(command.paused != 0)
     app.session_paused = command.paused
     if command.paused != 0 {
         PracticeDraftPause()

@@ -1,3 +1,4 @@
+#import, file "practice_lifecycle.zi";
 #import "practices/practice_routes"
 c :: #system_library "c";
 #import, file "current_app.zi";
@@ -200,6 +201,8 @@ using AppThemeSource;
         if app == null {
             return
         }
+        practice_note_session_pause(app.session_paused != 0 ||
+            (active != 0 && app.breathing.play_in_background == 0))
         app.backgrounded = ifx (active != 0) then (1) else (0)
     }
     #program_export

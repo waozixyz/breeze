@@ -1,3 +1,4 @@
+#import, file "../app/practice_lifecycle.zi";
 // The application owns semantic actions; Harmony only transports them to
 // this supervised window and reads the application's resulting state.
 #scope_file
@@ -150,6 +151,7 @@ HostAction :: (app: *InnerBreeze, control: string, arguments: string) -> bool {
         if active == null {
             return ActivityRequestPause(app, ifx control == "practice.pause" then 1 else 0)
         }
+        practice_note_session_pause(control == "practice.pause")
         app.session_paused = ifx control == "practice.pause" then 1 else 0
         if active.id == ExerciseType.EXERCISE_PATTERNS {
             app.patterns.paused = app.session_paused

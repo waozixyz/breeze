@@ -1,0 +1,57 @@
+// One monotonic stopwatch shared by rendering and background updates.
+// Positions come from timestamps; callers deliver only the unapplied difference.
+SalutationStopwatch :: struct {
+    started: bool
+    paused: bool
+    started_at: float64
+    paused_at: float64
+    paused_total: float64
+    applied: float64
+}
+
+SalutationClockStep :: struct {
+    clock: SalutationStopwatch
+    elapsed: float64
+}
+
+SalutationClockPause :: (clock: SalutationStopwatch, now: float64,
+    paused: bool) -> SalutationStopwatch {
+    if !clock.started || clock.paused == paused {
+        return clock
+    }
+    if paused {
+        clock.paused_at = now
+    } else {
+        clock.paused_total += now - clock.paused_at
+    }
+    clock.paused = paused
+    return clock
+}
+
+SalutationClockPosition :: (clock: SalutationStopwatch, now: float64) -> float64 {
+    if !clock.started {
+        return 0.0
+    }
+    end := ifx clock.paused then clock.paused_at else now
+    position := end - clock.started_at - clock.paused_total
+    return ifx position > 0.0 then position else 0.0
+}
+
+SalutationClockSample :: (clock: SalutationStopwatch, now: float64,
+    running: bool) -> SalutationClockStep {
+    result: SalutationClockStep
+    result.clock = clock
+    if !clock.started {
+        if running {
+            result.clock = SalutationStopwatch.{.started = true, .started_at = now}
+        }
+        return result
+    }
+    result.clock = SalutationClockPause(clock, now, !running)
+    position := SalutationClockPosition(result.clock, now)
+    if position > clock.applied {
+        result.elapsed = position - clock.applied
+        result.clock.applied = position
+    }
+    return result
+}

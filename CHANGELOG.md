@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Practices owns its pages, timing and recovery, with stable prepared downloads and narration.
+- Practices owns its pages, timing and recovery, with real-time Sun Salutation and stable downloads and narration.
 - Habits runs on its own or in Breeze, with chart toggles, coins for every count and right-click to subtract one.
 - WebP photos and art, AVIF support, clean web builds, animation, loading, sync, timers, idle progress, reminders, icons.
 

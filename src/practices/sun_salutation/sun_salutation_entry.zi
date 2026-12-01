@@ -1,6 +1,7 @@
 #import "practices/practice_routes"
 #import, file "../../../apps/practice/src/native/recovery.zi";
 c :: #system_library "c";
+sun_salutation_clock_reset :: (app: *InnerBreeze) #foreign c;
 #import, file "../../app/app_modal_state.zi";
 #import, file "../../app/app_route_state.zi";
 #import, file "../../app/app_types.zi";
@@ -20,6 +21,7 @@ sun_salutation_practice_start :: (app: *InnerBreeze) {
     if app == null || !ActivityStartAllowed() { return }
     mark_exercise_manual_seen(app, EXERCISE_SUN_SALUTATION)
     app.sun_salutation = SalutationStart(app.sun_salutation)
+    sun_salutation_clock_reset(app)
     app.session_paused = 0
     app_close_modal(app)
     PracticeDraftBegin(EXERCISE_SUN_SALUTATION)

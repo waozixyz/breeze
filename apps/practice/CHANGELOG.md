@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-- Own pages, timing, recovery and geometry in Practices, with stable prepared downloads.
+- Own pages, timing, recovery and geometry in Practices, with real-time Sun Salutation and stable prepared downloads.
 - Keep Astral Projection text assets readable in WebAssembly builds.
 
 
