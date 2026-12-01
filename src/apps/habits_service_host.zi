@@ -55,8 +55,14 @@ PRACTICE_KEYS :: string.["exercise_wim_hof", "exercise_meditation",
     "exercise_sun_salutation", "exercise_patterns", "exercise_tai_chi",
     "exercise_astral_projection", "exercise_workout"]
 
-PRACTICE_ICONS :: s32.[Icons.HABIT_ICON_LUNGS, Icons.HABIT_ICON_LOTUS, Icons.HABIT_ICON_YOGA,
-    Icons.HABIT_ICON_LUNGS, Icons.HABIT_ICON_YIN_YANG, 0, 0]
+PracticeIcon :: (activity: s32) -> s32 {
+    kind := cast(Practice.ExerciseType)activity
+    if kind == .EXERCISE_MEDITATION { return Icons.HABIT_ICON_LOTUS }
+    if kind == .EXERCISE_SUN_SALUTATION { return Icons.HABIT_ICON_YOGA }
+    if kind == .EXERCISE_TAI_CHI { return Icons.HABIT_ICON_YIN_YANG }
+    if kind == .EXERCISE_WIM_HOF || kind == .EXERCISE_PATTERNS { return Icons.HABIT_ICON_LUNGS }
+    return 0
+}
 
 BuildTargets :: (state: *HabitsLinkProvider) {
     for index: cast(s32)0..Practice.EXERCISE_COUNT - 1 {
@@ -64,7 +70,7 @@ BuildTargets :: (state: *HabitsLinkProvider) {
         key := PRACTICE_KEYS[activity]
         state.targets[index] = .{.source = Records.HABITS_LINK_PRACTICE, .id = key,
             .activity = activity, .mask = Practice.habit_activity_mask_for(activity),
-            .name_key = key, .icon = PRACTICE_ICONS[activity]}
+            .name_key = key, .icon = PracticeIcon(activity)}
     }
     state.targets[Practice.EXERCISE_COUNT] = .{.source = Records.HABITS_LINK_DIARY,
         .id = "inbe.diary", .mask = DIARY_LINK_MASK, .name_key = "habit_link_diary",
