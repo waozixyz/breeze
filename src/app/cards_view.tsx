@@ -56,7 +56,7 @@ export function FigureCard(
         width: bounds.width - bar,
         height: bounds.height
     });
-    const transparent: Color = {};
+    const transparent: Color = { r: 0n, g: 0n, b: 0n, a: 0n };
     face.border = transparent;
     <Box session={session} props={face} />;
     let edge = CardProps(bounds);

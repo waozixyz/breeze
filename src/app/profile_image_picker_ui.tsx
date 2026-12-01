@@ -1,7 +1,6 @@
 import { ResolvedModal } from "kryon/tsx/modal";
 import { Scroll } from "kryon/tsx/scroll";
 // Authored UI composition; native application state remains in profile_image_picker.zi.
-import * as NativeButton from "kryon/button";
 import * as NativeModal from "kryon/modal";
 import * as NativeScroll from "kryon/scroll";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
@@ -21,11 +20,14 @@ export function ProfileImagePickerView(
     session: Session,
     props: ProfileImagePickerProps
 ): ProfileImagePickerResult {
-    let result: ProfileImagePickerResult = {};
+    let result: ProfileImagePickerResult = {
+        changed: false,
+        closed: false,
+        selected_index: -1n,
+        selected_icon_type: props.selected_icon_type,
+        scroll_offset: props.scroll_offset
+    };
     const result_ref = nativeRef(result);
-    result.selected_index = -1n;
-    result.selected_icon_type = props.selected_icon_type;
-    result.scroll_offset = props.scroll_offset;
     let width = props.max_width > 0n ? AppScale(props.max_width) : AppScale(440n);
     if (width > props.view_width - AppScale(24n)) {
         width = props.view_width - AppScale(24n);
@@ -49,21 +51,24 @@ export function ProfileImagePickerView(
     if (height > props.view_height - AppScale(24n)) {
         height = props.view_height - AppScale(24n);
     }
-    let frame_props: NativeModal.Props = {};
-    frame_props.key = u64(7800n);
-    frame_props.title = props.title;
-    frame_props.width = width;
-    frame_props.height = height;
-    frame_props.scale = MetricsScale();
-    frame_props.has_right_action = true;
-    frame_props.right_label = LocaleText("close_button");
-    frame_props.right_image.asset_path = "icons/ui.webp";
-    frame_props.right_image.alt_text = frame_props.right_label;
-    frame_props.right_image.source = { x: 448.0, y: 384.0, width: 64.0, height: 64.0 };
-    let frame = ResolvedModal({
-        session: session,
-        props: frame_props,
-        children: (frame: NativeModal.ModalFrameResult): void => {
+    const close_label = LocaleText("close_button");
+    const frame = <ResolvedModal
+        session={session}
+        props={{
+            key: 7800n,
+            title: props.title,
+            width: width,
+            height: height,
+            scale: MetricsScale(),
+            has_right_action: true,
+            right_label: close_label,
+            right_image: {
+                asset_path: "icons/ui.webp",
+                alt_text: close_label,
+                source: { x: 448.0, y: 384.0, width: 64.0, height: 64.0 }
+            }
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let layout = frame.layout;
             let content = layout.content;
 
@@ -81,16 +86,15 @@ export function ProfileImagePickerView(
             }
             let rows = (ProfilePictureCount + columns - 1n) / columns;
             let content_height = rows * cell + (rows - 1n) * gap;
-            let scroll_key: u64 = u64(7801n);
-            let scroll_props: NativeScroll.Props = {};
-            scroll_props.key = scroll_key;
-            scroll_props.bounds = content;
-            scroll_props.content_height = content_height;
-            scroll_props.scroll_offset = nativeDeref(result_ref).scroll_offset;
-            let scrolled = Scroll({
-                session: session,
-                props: scroll_props,
-                children: (scrolled: NativeScroll.ScrollResult): void => {
+            const scrolled = <Scroll
+                session={session}
+                props={{
+                    key: 7801n,
+                    bounds: content,
+                    content_height: content_height,
+                    scroll_offset: nativeDeref(result_ref).scroll_offset
+                }}
+                children={(scrolled: NativeScroll.ScrollResult): void => {
                     nativeDeref(result_ref).scroll_offset = scrolled.scroll_offset;
                     let grid_width = columns * cell + (columns - 1n) * gap;
                     let index: s32 = s32(0n);
@@ -103,20 +107,24 @@ export function ProfileImagePickerView(
                             column * (cell + gap);
                         let y = s32(scrolled.content.y) + row * (cell + gap);
                         let icon_type = ProfilePictureAt(index);
-                        let button: NativeButton.Props = {};
-                        button.id = s32(7800n) + index;
-                        button.bounds = {
-                            x: float32(x),
-                            y: float32(y),
-                            width: float32(cell),
-                            height: float32(cell)
-                        };
-                        button.label = props.title;
-                        button.selected = props.selected_icon_type === icon_type;
-                        button.tone = ButtonTone.ButtonToneNeutral;
-                        button.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-                        button.icon_only = true;
-                        if (Button({ session: session, props: button })) {
+                        const clicked = <Button
+                            session={session}
+                            props={{
+                                id: s32(7800n) + index,
+                                bounds: {
+                                    x: float32(x),
+                                    y: float32(y),
+                                    width: float32(cell),
+                                    height: float32(cell)
+                                },
+                                label: props.title,
+                                selected: props.selected_icon_type === icon_type,
+                                tone: ButtonTone.ButtonToneNeutral,
+                                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+                                icon_only: true
+                            }}
+                        />;
+                        if (clicked) {
                             nativeDeref(result_ref).changed = true;
                             nativeDeref(result_ref).closed = true;
                             nativeDeref(result_ref).selected_index = index;
@@ -134,13 +142,13 @@ export function ProfileImagePickerView(
                         <Image session={session} props={picture} />;
                         index = index + 1n;
                     }
-                }
-            });
+                }}
+            />;
             if (!scrolled.opened) {
                 nativeDeref(result_ref).scroll_offset = scrolled.scroll_offset;
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         result.closed = true;
         return result;

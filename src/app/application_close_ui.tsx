@@ -37,29 +37,36 @@ export function app_draw_session_exit_modalView(
             NativeModal.ActionModalAction
         ] = [
             {
+                key: 0n,
+                disabled: false,
                 label: FrameTextRead(nativeRef(app.ui.frame_text), cancel_button_range),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
             },
             {
+                key: 0n,
+                disabled: false,
                 label: FrameTextRead(nativeRef(app.ui.frame_text), save_button_range),
                 tone: ButtonTone.ButtonToneAccent,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
             },
             {
+                key: 0n,
+                disabled: false,
                 label: FrameTextRead(nativeRef(app.ui.frame_text), discard_button_range),
                 tone: ButtonTone.ButtonToneDanger,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
             }
         ];
-        modal_result = ActionModal({
-            session: app.ui.session,
-            props: {
+        const modal = <ActionModal
+            session={app.ui.session}
+            props={{
                 title: FrameTextRead(nativeRef(app.ui.frame_text), exit_session_title_range),
                 message: save_message
-            },
-            actions: nativeSlice(actions, 0n, 3n)
-        }).action;
+            }}
+            actions={nativeSlice(actions, 0n, 3n)}
+        />;
+        modal_result = modal.action;
         if (modal_result === 2n) {
             return SessionExitModalResult.SessionExitModalSave;
         }
@@ -69,24 +76,29 @@ export function app_draw_session_exit_modalView(
     } else {
         let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
             {
+                key: 0n,
+                disabled: false,
                 label: FrameTextRead(nativeRef(app.ui.frame_text), cancel_button_range),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
             },
             {
+                key: 0n,
+                disabled: false,
                 label: FrameTextRead(nativeRef(app.ui.frame_text), exit_button_range),
                 tone: ButtonTone.ButtonToneDanger,
                 emphasis: ButtonEmphasis.ButtonEmphasisFilled
             }
         ];
-        modal_result = ActionModal({
-            session: app.ui.session,
-            props: {
+        const modal = <ActionModal
+            session={app.ui.session}
+            props={{
                 title: FrameTextRead(nativeRef(app.ui.frame_text), exit_session_title_range),
                 message: discard_message
-            },
-            actions: nativeSlice(actions, 0n, 2n)
-        }).action;
+            }}
+            actions={nativeSlice(actions, 0n, 2n)}
+        />;
+        modal_result = modal.action;
         if (modal_result === 2n) {
             return SessionExitModalResult.SessionExitModalDiscard;
         }
@@ -97,7 +109,6 @@ export function app_draw_session_exit_modalView(
 }
 
 export function app_draw_close_prompt(app: NativeRef<InnerBreeze>): void {
-    let modal_result: s32 = s32(0);
     if (!NativePresent(app) || app.close_prompt_open === 0n) {
         return;
     }
@@ -120,34 +131,33 @@ export function app_draw_close_prompt(app: NativeRef<InnerBreeze>): void {
         nativeRef(app.ui.frame_text),
         LocaleText("desktop_close_prompt_message")
     );
-    {
-        let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [{}, {}];
-        let props: NativeModal.ActionModalProps = {};
-        nativeAt(actions, 0n).label = FrameTextRead(
-            nativeRef(app.ui.frame_text),
-            desktop_close_keep_running_button_range
-        );
-        nativeAt(actions, 0n).tone = ButtonTone.ButtonToneAccent;
-        nativeAt(actions, 0n).emphasis = ButtonEmphasis.ButtonEmphasisFilled;
-        nativeAt(actions, 1n).label = FrameTextRead(
-            nativeRef(app.ui.frame_text),
-            desktop_close_quit_button_range
-        );
-        nativeAt(actions, 1n).tone = ButtonTone.ButtonToneDanger;
-        nativeAt(actions, 1n).emphasis = ButtonEmphasis.ButtonEmphasisFilled;
-        props.key = NativeLayout.KeyHash("inbe/desktop-close");
-        props.title = FrameTextRead(nativeRef(app.ui.frame_text), desktop_close_prompt_title_range);
-        props.message = FrameTextRead(
-            nativeRef(app.ui.frame_text),
-            desktop_close_prompt_message_range
-        );
-        props.max_width = 420n;
-        modal_result = ActionModal({
-            session: app.ui.session,
-            props: props,
-            actions: nativeSlice(actions, 0n, 2n)
-        }).action;
-    }
+    let actions: [NativeModal.ActionModalAction, NativeModal.ActionModalAction] = [
+        {
+            key: 0n,
+            label: FrameTextRead(nativeRef(app.ui.frame_text), desktop_close_keep_running_button_range),
+            tone: ButtonTone.ButtonToneAccent,
+            emphasis: ButtonEmphasis.ButtonEmphasisFilled,
+            disabled: false
+        },
+        {
+            key: 0n,
+            label: FrameTextRead(nativeRef(app.ui.frame_text), desktop_close_quit_button_range),
+            tone: ButtonTone.ButtonToneDanger,
+            emphasis: ButtonEmphasis.ButtonEmphasisFilled,
+            disabled: false
+        }
+    ];
+    const modal = <ActionModal
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash("inbe/desktop-close"),
+            title: FrameTextRead(nativeRef(app.ui.frame_text), desktop_close_prompt_title_range),
+            message: FrameTextRead(nativeRef(app.ui.frame_text), desktop_close_prompt_message_range),
+            max_width: 420n
+        }}
+        actions={nativeSlice(actions, 0n, 2n)}
+    />;
+    const modal_result = modal.action;
     if (modal_result === -1n) {
         app.close_prompt_open = 0n;
     } else if (modal_result === 1n) {

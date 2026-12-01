@@ -1,7 +1,5 @@
 import { AppChromeNewOptions } from "app_chrome";
 // Authored UI composition; native application state remains in app_chrome.zi.
-import * as NativeButton from "kryon/button";
-import * as NativeTitleBar from "kryon/title_bar";
 import { InnerBreeze } from "app_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Button } from "kryon/tsx/button";
@@ -27,29 +25,39 @@ export function app_draw_close_title_barView(
         y = 0n;
     }
     let options = AppChromeNewOptions();
-    let bar: NativeTitleBar.Props = {};
-    bar.title = title;
-    bar.height = height;
-    bar.bounds = { x: 0.0, y: 0.0, width: float32(app.ui.view_width), height: float32(height) };
-    <TitleBar session={app.ui.session} props={bar} options={nativeSlice(options, 0n, 0n)} />;
-    let close: NativeButton.Props = {};
-    close.id = 9101n;
-    close.label = close_label;
-    close.bounds = {
-        x: float32(x),
-        y: float32(y),
-        width: float32(button_total),
-        height: float32(button_total)
-    };
-    close.image.asset_path = "icons/ui.webp";
-    close.image.alt_text = close_label;
-    close.image.source = { x: 448.0, y: 384.0, width: 64.0, height: 64.0 };
-    close.icon_only = true;
-    close.circle = true;
-    close.tone = ButtonTone.ButtonToneNeutral;
-    close.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    if (app.modal.active === 0n && Button({ session: app.ui.session, props: close })) {
-        return 1n;
+    <TitleBar
+        session={app.ui.session}
+        props={{
+            title: title,
+            height: height,
+            bounds: { x: 0.0, y: 0.0, width: float32(app.ui.view_width), height: float32(height) }
+        }}
+        options={nativeSlice(options, 0n, 0n)}
+    />;
+    if (app.modal.active !== 0n) {
+        return 0n;
     }
-    return 0n;
+    const clicked = <Button
+        session={app.ui.session}
+        props={{
+            id: 9101n,
+            label: close_label,
+            bounds: {
+                x: float32(x),
+                y: float32(y),
+                width: float32(button_total),
+                height: float32(button_total)
+            },
+            image: {
+                asset_path: "icons/ui.webp",
+                alt_text: close_label,
+                source: { x: 448.0, y: 384.0, width: 64.0, height: 64.0 }
+            },
+            icon_only: true,
+            circle: true,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    return clicked ? 1n : 0n;
 }

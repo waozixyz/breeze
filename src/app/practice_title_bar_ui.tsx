@@ -1,10 +1,8 @@
 import { PracticeTitleBarNewOptions } from "practice_title_bar";
 // Authored UI composition; native application state remains in practice_title_bar.zi.
-import * as NativeButton from "kryon/button";
-import * as NativeText from "kryon/text";
-import * as NativeTitleBar from "kryon/title_bar";
 import { InnerBreeze } from "app_types";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
+import { Rectangle } from "kryon/geometry";
 import { SessionValid } from "kryon/session";
 import { Wrap } from "kryon/text_props";
 import { Button } from "kryon/tsx/button";
@@ -67,56 +65,58 @@ export function PracticeTitleBarView(
         title_text_width = max_text_width;
     }
     let options = PracticeTitleBarNewOptions();
-    let bar: NativeTitleBar.Props = {};
-    bar.height = height;
-    bar.bounds = { x: 0.0, y: 0.0, width: float32(view_width), height: float32(height) };
-    <TitleBar session={app.ui.session} props={bar} options={nativeSlice(options, 0n, 0n)} />;
-    let text_props: NativeText.Props = {};
-    text_props.text = title;
-    text_props.size = font;
-    text_props.wrap = Wrap.TextWrapNone;
-    text_props.bounds = {
-        x: float32(title_x + (title_width - title_text_width) / 2n),
-        y: float32((height - AppTextLineHeight(font)) / 2n),
-        width: float32(title_text_width),
-        height: float32(AppTextLineHeight(font))
-    };
-    <Text session={app.ui.session} props={text_props} />;
+    <TitleBar
+        session={app.ui.session}
+        props={{
+            height: height,
+            bounds: { x: 0.0, y: 0.0, width: float32(view_width), height: float32(height) }
+        }}
+        options={nativeSlice(options, 0n, 0n)}
+    />;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: title,
+            size: font,
+            wrap: Wrap.TextWrapNone,
+            bounds: {
+                x: float32(title_x + (title_width - title_text_width) / 2n),
+                y: float32((height - AppTextLineHeight(font)) / 2n),
+                width: float32(title_text_width),
+                height: float32(AppTextLineHeight(font))
+            }
+        }}
+    />;
     if (app.modal.active !== 0n) {
         return false;
     }
-    let close: NativeButton.Props = {};
-    close.id = 9102n;
-    close.bounds = {
+    const close_bounds: Rectangle = {
         x: float32(close_x),
         y: float32(close_y),
         width: float32(button_total),
         height: float32(button_total)
     };
-    close.label = LocaleText("close_button");
-    close.image.asset_path = "icons/ui.webp";
-    close.image.alt_text = close.label;
-    close.image.source = { x: 448.0, y: 384.0, width: 64.0, height: 64.0 };
-    close.icon_only = true;
-    close.circle = true;
-    close.tone = ButtonTone.ButtonToneNeutral;
-    close.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
+    const close_label = LocaleText("close_button");
     if (minimizable) {
-        let minimize: NativeButton.Props = {};
-        minimize.id = 9103n;
-        minimize.bounds = {
-            x: float32(minimize_x),
-            y: float32(close_y),
-            width: float32(button_total),
-            height: float32(button_total)
-        };
-        minimize.label = LocaleText("session_minimize_button");
-        minimize.icon_shape = "S1.7rr:M4 6H20V18H4ZM12 12H17V16H12Z";
-        minimize.icon_only = true;
-        minimize.circle = true;
-        minimize.tone = ButtonTone.ButtonToneNeutral;
-        minimize.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-        if (Button({ session: app.ui.session, props: minimize })) {
+        const minimize = <Button
+            session={app.ui.session}
+            props={{
+                id: 9103n,
+                bounds: {
+                    x: float32(minimize_x),
+                    y: float32(close_y),
+                    width: float32(button_total),
+                    height: float32(button_total)
+                },
+                label: LocaleText("session_minimize_button"),
+                icon_shape: "S1.7rr:M4 6H20V18H4ZM12 12H17V16H12Z",
+                icon_only: true,
+                circle: true,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisSoft
+            }}
+        />;
+        if (minimize) {
             app.session_window.minimize_requested = true;
         }
     }
@@ -131,5 +131,21 @@ export function PracticeTitleBarView(
     ) {
         AppMiniModeExpand(app);
     }
-    return Button({ session: app.ui.session, props: close });
+    return <Button
+        session={app.ui.session}
+        props={{
+            id: 9102n,
+            bounds: close_bounds,
+            label: close_label,
+            image: {
+                asset_path: "icons/ui.webp",
+                alt_text: close_label,
+                source: { x: 448.0, y: 384.0, width: 64.0, height: 64.0 }
+            },
+            icon_only: true,
+            circle: true,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
 }
