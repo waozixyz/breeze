@@ -91,7 +91,7 @@ monocypher="$root/build/packages/monocypher/src"
     "$audio_dir/libopus/libopus.a" "$audio_dir/libziran_mp3.a" \
     "$audio_dir/libvorbisfile.a" "$audio_dir/libvorbis.a" "$audio_dir/libogg.a" \
     $(pkg-config --libs sdl2 cairo pangocairo fontconfig freetype2 gio-2.0 x11) \
-    -ldl -lpthread -lz -lm -o "$work/test"
+    -ldl -lpthread -lz -lm -latomic -o "$work/test"
 # The provider's key must never reach any output, even with request tracing.
 mkdir -p /tmp/inbe-lumi-connection-test
 test_root=$(mktemp -d /tmp/inbe-lumi-connection-test/run.XXXXXX)
