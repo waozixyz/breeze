@@ -63,8 +63,6 @@ using ButtonEmphasis;
 using ButtonTone;
 using IconPlacement;
 using ContentAlignment;
-using TextAlign;
-using Text.Wrap;
 using NavigationPlacement;
 using WidgetKind;
 
@@ -86,7 +84,7 @@ LauncherHeadingWidth :: (session: Session, label: string, class_name: s32) -> s3
     return TextWidth(session, .{
             .text = label,
             .size = AppScale(28),
-            .wrap = TextWrapNone,
+            .wrap = Text.Wrap.TextWrapNone,
             .class_name = class_name
         })
 }
@@ -95,9 +93,9 @@ LauncherWrappedIdentityHeight :: (session: Session, label: string, width: s32) -
     return TextHeight(session, .{
             .text = label,
             .size = AppScale(16),
-            .wrap = TextWrapAnywhere,
-            .align = TextAlignCenter,
-            .vertical_align = TextAlignCenter,
+            .wrap = Text.Wrap.TextWrapAnywhere,
+            .align = TextAlign.TextAlignCenter,
+            .vertical_align = TextAlign.TextAlignCenter,
             .bounds = Rectangle.{.width = cast(float32)width}
         })
 }

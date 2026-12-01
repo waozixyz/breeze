@@ -4,7 +4,7 @@
 
 - Practices owns its pages, timing and recovery, with real-time Sun Salutation and stable downloads and narration.
 - Habits follows the system theme in Breeze and standalone, with linked icons, chart toggles, per-count coins and right-click subtraction.
-- WebP photos and art, AVIF support, hardware frame pacing checks, reliable desktop, web and mini-mode builds, habit timing sync, animation, loading, timers, idle progress, reminders and icons.
+- WebP photos and art, AVIF support, hardware frame pacing checks, reliable launcher, desktop, web and mini-mode builds, habit timing sync, animation, loading, timers, idle progress, reminders and icons.
 
 ## [2.1.64] - 2026-11-28
 
