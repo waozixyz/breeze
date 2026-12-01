@@ -58,19 +58,19 @@ function DiaryDayGallery(
     }
     let tile = (inner - float32(columns - 1n) * gap) / float32(columns);
     let rows = (State.day_photo_count + columns - 1n) / columns;
-    let photos = Scroll({
-        session: State.frame.session,
-        props: {
+    let photos = <Scroll
+        session={State.frame.session}
+        props={{
             key: 290302n,
             bounds: { x: left, y: top, width: width, height: height },
             scale: State.frame.scale,
             content_height: s32(float32(rows) * (tile + gap)),
             scroll_offset: State.frame.photos_scroll
-        },
-        children: (strip: NativeScroll.ScrollResult): void => {
+        }}
+        children={(strip: NativeScroll.ScrollResult): void => {
             DiaryPhotoTiles(strip, columns, tile, gap, editable);
-        }
-    });
+        }}
+    />;
     State.frame.photos_scroll = photos.scroll_offset;
 }
 
@@ -112,17 +112,17 @@ function DiaryPhotoTiles(
                 }}
             />;
         }
-        let press = Press({
-            session: State.frame.session,
-            props: {
+        let press = <Press
+            session={State.frame.session}
+            props={{
                 key: u64(292200n + index),
                 id: 292200n + index,
                 bounds: bounds,
                 label: photo.name,
                 now: State.frame.now,
                 disabled: !editable
-            }
-        });
+            }}
+        />;
         if (press.clicked && !State.pending) {
             DiaryInsertPhoto(photo.destination, photo.name);
             State.frame.photos_open_day = 0n;
@@ -139,27 +139,26 @@ function DiaryAction(
     selected: boolean = false,
     loading: boolean = false
 ): void {
-    if (
-        Button({
-            session: State.frame.session,
-            props: {
-                id: id,
-                bounds: bounds,
-                label: label,
-                disabled: !enabled,
-                selected: selected,
-                loading: loading,
-                icon_shape: icon,
-                icon_only: icon !== "",
-                fit_content: true,
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis:
-                    icon !== ""
-                        ? ButtonEmphasis.ButtonEmphasisGhost
-                        : ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
-    ) {
+    let clicked = <Button
+        session={State.frame.session}
+        props={{
+            id: id,
+            bounds: bounds,
+            label: label,
+            disabled: !enabled,
+            selected: selected,
+            loading: loading,
+            icon_shape: icon,
+            icon_only: icon !== "",
+            fit_content: true,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis:
+                icon !== ""
+                    ? ButtonEmphasis.ButtonEmphasisGhost
+                    : ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked) {
         DiaryControl(id);
     }
 }
@@ -187,25 +186,24 @@ export function DiaryViewComposition(today: Date): DiaryMessage {
             title_width = control;
         }
         title_left = left + (width - control - gap - title_width) / 2.0;
-        if (
-            Button({
-                session: State.frame.session,
-                props: {
-                    id: 29018n,
-                    bounds: {
-                        x: left + width - control,
-                        y: top,
-                        width: control,
-                        height: control
-                    },
-                    label: AppLocale("media_compression_title"),
-                    icon_only: true,
-                    icon_shape: NativeCompressionIcon.Shape,
-                    tone: ButtonTone.ButtonToneNeutral,
-                    emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            })
-        ) {
+        let clicked = <Button
+            session={State.frame.session}
+            props={{
+                id: 29018n,
+                bounds: {
+                    x: left + width - control,
+                    y: top,
+                    width: control,
+                    height: control
+                },
+                label: AppLocale("media_compression_title"),
+                icon_only: true,
+                icon_shape: NativeCompressionIcon.Shape,
+                tone: ButtonTone.ButtonToneNeutral,
+                emphasis: ButtonEmphasis.ButtonEmphasisGhost
+            }}
+        />;
+        if (clicked) {
             AppService("media.compression.open", "");
         }
     }
@@ -360,18 +358,18 @@ export function DiaryViewComposition(today: Date): DiaryMessage {
         return FinishView();
     }
     if (State.state.calendar) {
-        let calendar = Scroll({
-            session: State.frame.session,
-            props: {
+        let calendar = <Scroll
+            session={State.frame.session}
+            props={{
                 key: 290300n,
                 bounds: { x: left, y: content, width: width, height: content_height },
                 content_height: Scale(344n),
                 scroll_offset: State.frame.calendar_scroll
-            },
-            children: (scroll: NativeScroll.ScrollResult): void => {
+            }}
+            children={(scroll: NativeScroll.ScrollResult): void => {
                 DiaryCalendar(scroll, left, width, part, today);
-            }
-        });
+            }}
+        />;
         State.frame.calendar_scroll = calendar.scroll_offset;
         return FinishView();
     }
@@ -382,19 +380,19 @@ export function DiaryViewComposition(today: Date): DiaryMessage {
     if (editor_height < Scale(120n)) {
         editor_height = Scale(120n);
     }
-    let viewport = Scroll({
-        session: State.frame.session,
-        props: {
+    let viewport = <Scroll
+        session={State.frame.session}
+        props={{
             key: 290301n,
             bounds: { x: left, y: content, width: width, height: content_height },
             content_height: editor_height + notice_room,
             scroll_offset: State.frame.page_scroll,
             scale: State.frame.scale
-        },
-        children: (page: NativeScroll.ScrollResult): void => {
+        }}
+        children={(page: NativeScroll.ScrollResult): void => {
             DiaryEditor(page, left, width, editor_height, editable, notice);
-        }
-    });
+        }}
+    />;
     State.frame.page_scroll = viewport.scroll_offset;
     return FinishView();
 }
@@ -488,23 +486,24 @@ function DiaryEditor(
     notice: boolean
 ): void {
     State.frame.page_scroll = page.scroll_offset;
-    let area: NativeTextArea.Props = {};
-    area.key = u64(290200n);
-    area.focus_id = 29020n;
-    area.bounds = { x: left, y: page.content.y, width: width, height: float32(editor_height) };
-    area.value = State.state.text;
-    area.label = AppLocale("tab_diary");
-    area.wrap = true;
-    area.scale = State.frame.scale;
-    area.cursor = State.state.cursor;
-    area.anchor = State.state.anchor;
-    area.scroll_y = State.frame.scroll;
-    area.focused = State.frame.focused;
-    area.selecting = State.frame.selecting;
-    area.read_only = !editable || State.frame.spelling_busy;
-    area.max_bytes = 2147483646n;
-    area.max_codepoints = 2147483646n;
-    area.input = State.frame.input;
+    const area = nativeInit<NativeTextArea.Props>({
+        key: u64(290200n),
+        focus_id: 29020n,
+        bounds: { x: left, y: page.content.y, width: width, height: float32(editor_height) },
+        value: State.state.text,
+        label: AppLocale("tab_diary"),
+        wrap: true,
+        scale: State.frame.scale,
+        cursor: State.state.cursor,
+        anchor: State.state.anchor,
+        scroll_y: State.frame.scroll,
+        focused: State.frame.focused,
+        selecting: State.frame.selecting,
+        read_only: !editable || State.frame.spelling_busy,
+        max_bytes: 2147483646n,
+        max_codepoints: 2147483646n,
+        input: State.frame.input
+    });
     let edited = MarkdownEditor({ session: State.frame.session, props: DiaryEditorProps(area) });
     DiaryEdited(edited);
     if (notice) {
