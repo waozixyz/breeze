@@ -28,11 +28,13 @@ int32_t practice_downloads_PracticeContentIndex(String name) { return (int32_t)n
 String practice_downloads_PracticeVoiceChoice(void) { return voice_choice; }
 void app_audio_ensure_ready(InnerBreeze *app) { app->audio_ready = 1; }
 
-AssetView AssetRead(String path)
+static AssetView fixture_clip(void *context, String path)
 {
+    (void)context;
     bool found = clip_available && path.length > strlen(prefix) &&
         memcmp(path.data, prefix, strlen(prefix)) == 0;
-    return (AssetView){.data = StringView((char *)clip, clip_size), .found = found};
+    return (AssetView){.data = StringView((char *)clip, clip_size),
+        .mime = StringLiteral("audio/ogg"), .found = found};
 }
 
 static int active;
@@ -70,6 +72,7 @@ int main(int argc, char **argv)
     clip = malloc(clip_size);
     assert(clip && fread(clip, 1, clip_size, file) == clip_size);
     fclose(file);
+    assets_AssetBindProvider((AssetProvider){.context = NULL, .call = fixture_clip});
 
     static InnerBreeze app = {0};
     String practice = StringLiteral("taichi"), cue = StringLiteral("cue");
