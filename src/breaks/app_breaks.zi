@@ -31,7 +31,6 @@ WEB :: #defined(PLATFORM_WEB)
 using DesktopTrayAction;
 using AppMainTab;
 using ExerciseType;
-using Text.Wrap;
 using TextAlign;
 using NativeWindowFlags;
 #import, file "../screens/break_overlay.zi";
@@ -71,7 +70,7 @@ BreakReminderTextHeight :: (session: Session, text: string, bounds: Rectangle,
         .size = size,
         .align = align,
         .vertical_align = vertical_align,
-        .wrap = TextWrapAuto
+        .wrap = Text.Wrap.TextWrapAuto
     }
     return TextHeight(session, props)
 }
@@ -180,7 +179,7 @@ break_hud_row_height :: (app: *InnerBreeze, label: string,
     props.bounds = Rectangle.{0.0, 0.0, cast(float32)label_width, 0.0}
     props.text = label
     props.size = AppScale(Text.Text12)
-    props.wrap = cast(Text.Wrap)TextWrapAuto
+    props.wrap = Text.Wrap.TextWrapAuto
     text_height := TextHeight(app.ui.session, props)
     if text_height <= 0 {
         text_height = AppScale(Text.Text12)

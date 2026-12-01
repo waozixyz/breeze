@@ -68,6 +68,10 @@ LumiSettingsFieldUpdate :: struct {
     valid: bool
 }
 
+LumiSettingsNewUpdate :: () -> LumiSettingsFieldUpdate {
+    return .{}
+}
+
 LumiSettingsObserveField :: (result: TextField.Result) -> LumiSettingsFieldUpdate {
     update: LumiSettingsFieldUpdate
     if result.composition.text.count > update.preedit.count { return update }

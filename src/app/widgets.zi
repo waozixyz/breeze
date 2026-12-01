@@ -256,12 +256,12 @@ GuideLumiOrigin :: (guide: GuideOverlayProps, step: s32, width: s32,
 
 
 
-GuideOverlayStepAt :: (guide: GuideOverlayProps, index: s32) -> GuideOverlayStep {
-    return guide.steps[index]
+GuideOverlayStepAt :: (steps: *GuideOverlayStep, index: s32) -> GuideOverlayStep {
+    return steps[index]
 }
 
-PracticeControlActionAt :: (row: IconRowRequest, index: s32) -> IconRowAction {
-    return row.items[index]
+PracticeControlActionAt :: (items: *IconRowAction, index: s32) -> IconRowAction {
+    return items[index]
 }
 
 PracticeControlRowLayout :: (row: IconRowRequest) -> Toolbar.BottomIconRowLayout {

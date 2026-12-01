@@ -76,7 +76,7 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
         height = app.ui.view_height;
     }
     let step = GuideStepFor(nativeDeref(guide.step), guide.count);
-    const current = GuideOverlayStepAt(guide, step);
+    const current = GuideOverlayStepAt(guide.steps, step);
     const anchor = current.anchor;
     if (anchor.width <= 0.0 || anchor.height <= 0.0) {
         return result;
@@ -369,7 +369,7 @@ export function PracticeControlRowView(row: IconRowRequest): NativeToolbar.IconR
     result.button_width = layout.button_width;
     let index: s32 = s32(0n);
     while (index < row.count) {
-        const action = PracticeControlActionAt(row, index);
+        const action = PracticeControlActionAt(row.items, index);
         const label = ActionLabel(action.icon);
         const clicked = <Button
             session={app.ui.session}

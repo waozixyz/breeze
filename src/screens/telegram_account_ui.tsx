@@ -26,6 +26,7 @@ import {
     TelegramAccountActionAllowed,
     TelegramAccountActionLabel,
     TelegramAccountApplyPassword,
+    TelegramAccountNewPasswordUpdate,
     TelegramAccountObservePassword,
     TelegramAccountApprovalReady,
     TelegramAccountClearPassword,
@@ -275,6 +276,7 @@ export function DrawTelegramAccount(
                             TelegramAccountPasswordMask(password, nativeSlice(mask));
                         if (password_valid) {
                             let typed = TelegramAccountNewTyped();
+                            let update = TelegramAccountNewPasswordUpdate();
                             {
                                 let input = SampleTextFieldInput(
                                     password.focused && !view.busy,
@@ -315,15 +317,15 @@ export function DrawTelegramAccount(
                                         scale: MetricsScale()
                                     }}
                                 />;
-                                const update = TelegramAccountObservePassword(field);
-                                TelegramAccountApplyPassword(password, nativeRef(update));
-                                SecureWipe(nativeSlice(update.replacement));
-                                SecureWipe(nativeSlice(update.preedit));
-                                SecureWipe(nativeSlice(typed));
-                                if (update.escaped && cancel_allowed) {
-                                    TelegramAccountClearPassword(password);
-                                    nativeSet(result_ref, 4n);
-                                }
+                                update = TelegramAccountObservePassword(field);
+                            }
+                            TelegramAccountApplyPassword(password, nativeRef(update));
+                            SecureWipe(nativeSlice(update.replacement));
+                            SecureWipe(nativeSlice(update.preedit));
+                            SecureWipe(nativeSlice(typed));
+                            if (update.escaped && cancel_allowed) {
+                                TelegramAccountClearPassword(password);
+                                nativeSet(result_ref, 4n);
                             }
                         }
                         y = y + AppScale(64n);

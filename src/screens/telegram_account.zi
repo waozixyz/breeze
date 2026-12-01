@@ -115,6 +115,10 @@ TelegramAccountPasswordUpdate :: struct {
     valid: bool
 }
 
+TelegramAccountNewPasswordUpdate :: () -> TelegramAccountPasswordUpdate {
+    return .{}
+}
+
 TelegramAccountObservePassword :: (result: TextField.Result) -> TelegramAccountPasswordUpdate {
     update: TelegramAccountPasswordUpdate
     if result.composition.text.count > update.preedit.count { return update }

@@ -3,6 +3,7 @@ import { LumiSettingsNewOptions } from "lumi_settings";
 import { LumiSettingsNewTyped } from "lumi_settings";
 import {
     LumiSettingsApplyField,
+    LumiSettingsNewUpdate,
     LumiSettingsObserveField
 } from "lumi_settings";
 import { LumiSettingsNewMask } from "lumi_settings";
@@ -101,6 +102,7 @@ export function lumi_settings_field(
         }
     }
     let typed = LumiSettingsNewTyped();
+    let update = LumiSettingsNewUpdate();
     {
         let input = SampleTextFieldInput(field.focused, nativeSlice(typed));
         if (secure) {
@@ -137,12 +139,12 @@ export function lumi_settings_field(
                 scale: MetricsScale()
             }}
         />;
-        const update = LumiSettingsObserveField(result);
-        LumiSettingsApplyField(field, nativeRef(update));
-        SecureWipe(nativeSlice(update.replacement));
-        SecureWipe(nativeSlice(update.preedit));
-        SecureWipe(nativeSlice(typed));
+        update = LumiSettingsObserveField(result);
     }
+    LumiSettingsApplyField(field, nativeRef(update));
+    SecureWipe(nativeSlice(update.replacement));
+    SecureWipe(nativeSlice(update.preedit));
+    SecureWipe(nativeSlice(typed));
     nativeSet(y, nativeDeref(y) + AppScale(SETTINGS_LUMI_FIELD + 10n));
 }
 
