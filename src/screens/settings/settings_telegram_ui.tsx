@@ -61,7 +61,7 @@ export function settings_telegram_draw(
             wrap: Wrap.TextWrapAuto
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + height;
+    nativeSet(y, nativeDeref(y) + height);
     let has_account =
         storage_has_sync_account() !== 0n &&
         storage_get_setting_text("sync_private_key").count > 0n;
@@ -72,24 +72,23 @@ export function settings_telegram_draw(
     } else if (linked) {
         label = "lumi_telegram_open";
     }
-    if (
-        Button({
-            session: app.ui.session,
-            props: {
-                id: 7650n,
-                bounds: {
-                    x: float32(x),
-                    y: float32(nativeDeref(y)),
-                    width: float32(width),
-                    height: float32(AppScale(48n))
-                },
-                label: LocaleText(label),
-                loading: LumiTelegramBusy(),
-                disabled:
-                    LumiTelegramBusy() || (has_account && !linked && !LumiNodeTrafficAllowed())
-            }
-        })
-    ) {
+    const clicked_settings = <Button
+        session={app.ui.session}
+        props={{
+            id: 7650n,
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y)),
+                width: float32(width),
+                height: float32(AppScale(48n))
+            },
+            label: LocaleText(label),
+            loading: LumiTelegramBusy(),
+            disabled:
+                LumiTelegramBusy() || (has_account && !linked && !LumiNodeTrafficAllowed())
+        }}
+    />;
+    if (clicked_settings) {
         if (!has_account) {
             app_apply_nav_route(app, s32(s32(AppNavRoute.APP_NAV_ROUTE_ACCOUNT)));
         } else if (linked) {
@@ -100,7 +99,7 @@ export function settings_telegram_draw(
             LumiTelegramLink();
         }
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+    nativeSet(y, nativeDeref(y) + AppScale(56n));
     if (!linked || !State_lumi_authorization.lumi_authorization_ready) {
         nativeSet(State_settings_telegram.settings_telegram_stars_review, 0n, 0n);
     }
@@ -128,7 +127,7 @@ export function settings_telegram_draw(
                 wrap: Wrap.TextWrapAuto
             }}
         />;
-        nativeDeref(y) = nativeDeref(y) + status_height;
+        nativeSet(y, nativeDeref(y) + status_height);
         let review_visible = false;
         let held_review = "";
         let review = settings_telegram_review_text(width);
@@ -159,30 +158,29 @@ export function settings_telegram_draw(
                     wrap: Wrap.TextWrapAuto
                 }}
             />;
-            nativeDeref(y) = nativeDeref(y) + review_height;
+            nativeSet(y, nativeDeref(y) + review_height);
             PackageFree(review);
         }
         if (State_lumi_authorization.lumi_authorization_ready) {
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: {
-                        id: 7652n,
-                        bounds: {
-                            x: float32(x),
-                            y: float32(nativeDeref(y)),
-                            width: float32(width),
-                            height: float32(AppScale(48n))
-                        },
-                        label: LocaleText("lumi_authorization_approve"),
-                        disabled: LumiAuthorizationBusy() || !review_visible,
-                        loading: LumiAuthorizationBusy()
-                    }
-                })
-            ) {
+            const clicked_approve = <Button
+                session={app.ui.session}
+                props={{
+                    id: 7652n,
+                    bounds: {
+                        x: float32(x),
+                        y: float32(nativeDeref(y)),
+                        width: float32(width),
+                        height: float32(AppScale(48n))
+                    },
+                    label: LocaleText("lumi_authorization_approve"),
+                    disabled: LumiAuthorizationBusy() || !review_visible,
+                    loading: LumiAuthorizationBusy()
+                }}
+            />;
+            if (clicked_approve) {
                 LumiAuthorizationApprove();
             }
-            nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+            nativeSet(y, nativeDeref(y) + AppScale(56n));
             let disclosure = "lumi_authorization_stars_disclosure";
             let stars_height = settings_telegram_text_height(disclosure, width);
             <Text
@@ -199,7 +197,7 @@ export function settings_telegram_draw(
                     wrap: Wrap.TextWrapAuto
                 }}
             />;
-            nativeDeref(y) = nativeDeref(y) + stars_height;
+            nativeSet(y, nativeDeref(y) + stars_height);
             let stars_label = FrameTextRead(nativeRef(app.ui.frame_text), stars_label_range);
             let stars_review = review_visible ? held_review : "";
             let stars_ready = settings_telegram_stars_ready(
@@ -207,94 +205,88 @@ export function settings_telegram_draw(
                 FrameTextRead(nativeRef(app.ui.frame_text), stars_disclosure_range),
                 stars_label
             );
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: {
-                        id: 7656n,
-                        key: State_settings_telegram.settings_telegram_stars_key,
-                        bounds: {
-                            x: float32(x),
-                            y: float32(nativeDeref(y)),
-                            width: float32(width),
-                            height: float32(AppScale(48n))
-                        },
-                        label: stars_label,
-                        disabled: !stars_ready
-                    }
-                }) &&
-                stars_ready
-            ) {
+            const clicked_stars = <Button
+                session={app.ui.session}
+                props={{
+                    id: 7656n,
+                    key: State_settings_telegram.settings_telegram_stars_key,
+                    bounds: {
+                        x: float32(x),
+                        y: float32(nativeDeref(y)),
+                        width: float32(width),
+                        height: float32(AppScale(48n))
+                    },
+                    label: stars_label,
+                    disabled: !stars_ready
+                }}
+            />;
+            if (clicked_stars && stars_ready) {
                 nativeSet(State_settings_telegram.settings_telegram_stars_review, 0n, 0n);
                 LumiAuthorizationApprove(true);
             }
-            nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+            nativeSet(y, nativeDeref(y) + AppScale(56n));
         }
         if (
             nativeAt(State_lumi_authorization.lumi_authorization_pending.request_id, 0n) !== u8(0n)
         ) {
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: {
-                        id: 7654n,
-                        bounds: {
-                            x: float32(x),
-                            y: float32(nativeDeref(y)),
-                            width: float32(width),
-                            height: float32(AppScale(48n))
-                        },
-                        label: LocaleText("cancel_button"),
-                        disabled: LumiAuthorizationBusy(),
-                        emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                    }
-                })
-            ) {
+            const clicked_cancel = <Button
+                session={app.ui.session}
+                props={{
+                    id: 7654n,
+                    bounds: {
+                        x: float32(x),
+                        y: float32(nativeDeref(y)),
+                        width: float32(width),
+                        height: float32(AppScale(48n))
+                    },
+                    label: LocaleText("cancel_button"),
+                    disabled: LumiAuthorizationBusy(),
+                    emphasis: ButtonEmphasis.ButtonEmphasisGhost
+                }}
+            />;
+            if (clicked_cancel) {
                 LumiAuthorizationCancel();
             }
-            nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+            nativeSet(y, nativeDeref(y) + AppScale(56n));
         }
     }
     if (linked) {
-        if (
-            Button({
-                session: app.ui.session,
-                props: {
-                    id: 7657n,
-                    bounds: {
-                        x: float32(x),
-                        y: float32(nativeDeref(y)),
-                        width: float32(width),
-                        height: float32(AppScale(48n))
-                    },
-                    label: LocaleText("lumi_authorization_request"),
-                    disabled: !LumiNodeTrafficAllowed() || !LumiAuthorizationCanRequest()
-                }
-            }) &&
-            LumiNodeTrafficAllowed()
-        ) {
+        const clicked_request = <Button
+            session={app.ui.session}
+            props={{
+                id: 7657n,
+                bounds: {
+                    x: float32(x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(width),
+                    height: float32(AppScale(48n))
+                },
+                label: LocaleText("lumi_authorization_request"),
+                disabled: !LumiNodeTrafficAllowed() || !LumiAuthorizationCanRequest()
+            }}
+        />;
+        if (clicked_request && LumiNodeTrafficAllowed()) {
             LumiAuthorizationRequest();
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(56n);
-        if (
-            Button({
-                session: app.ui.session,
-                props: {
-                    id: 7651n,
-                    bounds: {
-                        x: float32(x),
-                        y: float32(nativeDeref(y)),
-                        width: float32(width),
-                        height: float32(AppScale(48n))
-                    },
-                    label: LocaleText("lumi_telegram_disconnect"),
-                    disabled: LumiTelegramBusy(),
-                    emphasis: ButtonEmphasis.ButtonEmphasisGhost
-                }
-            })
-        ) {
+        nativeSet(y, nativeDeref(y) + AppScale(56n));
+        const clicked_disconnect = <Button
+            session={app.ui.session}
+            props={{
+                id: 7651n,
+                bounds: {
+                    x: float32(x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(width),
+                    height: float32(AppScale(48n))
+                },
+                label: LocaleText("lumi_telegram_disconnect"),
+                disabled: LumiTelegramBusy(),
+                emphasis: ButtonEmphasis.ButtonEmphasisGhost
+            }}
+        />;
+        if (clicked_disconnect) {
             LumiTelegramDisconnect();
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(56n);
+        nativeSet(y, nativeDeref(y) + AppScale(56n));
     }
 }

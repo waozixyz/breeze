@@ -3,13 +3,8 @@ import { SettingsNotificationsNewDetail } from "settings_notifications";
 import { SettingsNotificationsNewOptions } from "settings_notifications";
 import { SettingsNotificationsNewTimeBytes } from "settings_notifications";
 // Authored UI composition; native application state remains in settings_notifications.zi.
-import * as NativeButton from "kryon/button";
-import * as NativeDropdown from "kryon/dropdown";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
-import * as NativeSpinbox from "kryon/spinbox";
-import * as NativeText from "kryon/text";
-import * as NativeToggle from "kryon/toggle";
 import {
     PushConfigure,
     PushConfigureWith,
@@ -22,6 +17,7 @@ import { save_settings } from "app_settings";
 import { APP_PUSH_DISTRIBUTOR_MAX, APP_REMINDER_PRACTICE_COUNT, InnerBreeze } from "app_types";
 import { AndroidPlatform } from "environment";
 import { ButtonEmphasis, ButtonTone, ContentAlignment } from "kryon/control_props";
+import { Rectangle } from "kryon/geometry";
 import { ImageFit } from "kryon/image_props";
 import { TextAlign } from "kryon/text_align";
 import { Button } from "kryon/tsx/button";
@@ -61,19 +57,24 @@ export function settings_notifications_button_row(
     y: NativeRef<s32>,
     label: string
 ): boolean {
-    let button: NativeButton.Props = {};
-    button.id = id;
-    button.bounds = {
+    const bounds: Rectangle = {
         x: float32(x),
         y: float32(nativeDeref(y) + AppScale(10n)),
         width: float32(width),
         height: float32(AppScale(36n))
     };
-    button.label = label;
-    button.tone = ButtonTone.ButtonToneNeutral;
-    button.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    nativeDeref(y) = nativeDeref(y) + settings_notifications_button_row_height();
-    return Button({ session: app.ui.session, props: button });
+    nativeSet(y, nativeDeref(y) + settings_notifications_button_row_height());
+    const clicked = <Button
+        session={app.ui.session}
+        props={{
+            id: id,
+            bounds: bounds,
+            label: label,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    return clicked;
 }
 
 export function settings_notifications_draw_entry(
@@ -123,17 +124,20 @@ export function settings_notifications_draw_entry(
         stepper_x = x + width - stepper_width;
         stepper_center = toggle_center;
     }
-    let enabled: NativeToggle.Props = {};
-    enabled.id = s32(4010n) + index;
-    enabled.bounds = {
-        x: float32(toggle_x),
-        y: float32(toggle_center - toggle_height / 2n),
-        width: float32(toggle_width),
-        height: float32(toggle_height)
-    };
-    enabled.label = practice_label(reminder.practice);
-    enabled.value = reminder.enabled !== 0n;
-    let toggle_result = Toggle({ session: app.ui.session, props: enabled });
+    const toggle_result = <Toggle
+        session={app.ui.session}
+        props={{
+            id: s32(4010n) + index,
+            bounds: {
+                x: float32(toggle_x),
+                y: float32(toggle_center - toggle_height / 2n),
+                width: float32(toggle_width),
+                height: float32(toggle_height)
+            },
+            label: practice_label(reminder.practice),
+            value: reminder.enabled !== 0n,
+        }}
+    />;
     if (toggle_result.changed) {
         reminder.enabled = toggle_result.value ? 1n : 0n;
         app.settings_dirty = 1n;
@@ -143,58 +147,67 @@ export function settings_notifications_draw_entry(
     for (let practice = s32(0); practice <= APP_REMINDER_PRACTICE_COUNT - 1n; practice += s32(1)) {
         nativeAt(options, practice).label = practice_label(s32(practice));
     }
-    let menu: NativeDropdown.Props = {};
-    menu.id = s32(400n) + index * 4n;
-    menu.bounds = {
-        x: float32(menu_x),
-        y: float32(first_center - control_height / 2n),
-        width: float32(menu_width),
-        height: float32(control_height)
-    };
-    menu.selected_index = reminder.practice;
-    let reminder_menu = Dropdown({
-        session: app.ui.session,
-        props: menu,
-        options: nativeSlice(options)
-    });
+    const reminder_menu = <Dropdown
+        session={app.ui.session}
+        props={{
+            id: s32(400n) + index * 4n,
+            bounds: {
+                x: float32(menu_x),
+                y: float32(first_center - control_height / 2n),
+                width: float32(menu_width),
+                height: float32(control_height)
+            },
+            selected_index: reminder.practice,
+        }}
+        options={nativeSlice(options)}
+    />;
     if (reminder_menu.changed) {
         reminder.practice = reminder_menu.selected_index;
         app.settings_dirty = 1n;
         save_settings(app);
     }
-    let time: NativeSpinbox.Props = {};
-    time.id = s32(401n) + index * 2n;
-    time.bounds = {
-        x: float32(stepper_x),
-        y: float32(stepper_center - control_height / 2n),
-        width: float32(stepper_width),
-        height: float32(control_height)
-    };
-    time.label = practice_label(reminder.practice);
-    time.min = 0n;
-    time.max = 23n;
-    time.value = reminder.hour;
-    time.value_text = time_text;
-    time.wrap = true;
-    let time_result = Spinbox({ session: app.ui.session, props: time });
+    const time_result = <Spinbox
+        session={app.ui.session}
+        props={{
+            id: s32(401n) + index * 2n,
+            bounds: {
+                x: float32(stepper_x),
+                y: float32(stepper_center - control_height / 2n),
+                width: float32(stepper_width),
+                height: float32(control_height)
+            },
+            label: practice_label(reminder.practice),
+            min: 0n,
+            max: 23n,
+            value: reminder.hour,
+            value_text: time_text,
+            wrap: true,
+        }}
+    />;
     if (time_result.changed) {
         reminder.hour = time_result.value;
         app.settings_dirty = 1n;
         save_settings(app);
     }
-    let remove: NativeButton.Props = {};
-    remove.id = s32(440n) + index;
-    remove.bounds = {
+    const bounds: Rectangle = {
         x: float32(x + width - remove_width),
         y: float32(first_center - control_height / 2n),
         width: float32(remove_width),
         height: float32(control_height)
     };
-    remove.label = LocaleText("remove_button");
-    remove.tone = ButtonTone.ButtonToneNeutral;
-    remove.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    nativeDeref(y) = nativeDeref(y) + settings_notifications_entry_height(width);
-    if (Button({ session: app.ui.session, props: remove })) {
+    const remove_label = LocaleText("remove_button");
+    nativeSet(y, nativeDeref(y) + settings_notifications_entry_height(width));
+    const clicked_remove = <Button
+        session={app.ui.session}
+        props={{
+            id: s32(440n) + index,
+            bounds: bounds,
+            label: remove_label,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked_remove) {
         settings_notifications_remove_reminder(app, index);
         return true;
     }
@@ -211,29 +224,32 @@ export function settings_notifications_push_row(
     y: s32,
     width: s32
 ): boolean {
-    let props: NativeButton.Props = {};
-    props.id = id;
-    props.key = u64(id);
-    props.bounds = {
-        x: float32(x),
-        y: float32(y),
-        width: float32(width),
-        height: float32(AppScale(SETTINGS_PUSH_ROW))
-    };
-    props.label = label;
-    props.detail = detail;
-    props.content_alignment = ContentAlignment.ContentAlignmentStart;
-    props.tone = ButtonTone.ButtonToneNeutral;
-    props.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-    if (icon.count > 0n) {
-        props.image = {
-            asset_path: icon,
-            alt_text: label,
-            fit: ImageFit.ImageFitContain,
-            smooth: true
-        };
-    }
-    return Button({ session: app.ui.session, props: props });
+    const has_icon = icon.count > 0n;
+    const clicked = <Button
+        session={app.ui.session}
+        props={{
+            id: id,
+            key: u64(id),
+            bounds: {
+                x: float32(x),
+                y: float32(y),
+                width: float32(width),
+                height: float32(AppScale(SETTINGS_PUSH_ROW))
+            },
+            label: label,
+            detail: detail,
+            content_alignment: ContentAlignment.ContentAlignmentStart,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+            image: {
+                asset_path: has_icon ? icon : "",
+                alt_text: has_icon ? label : "",
+                fit: has_icon ? ImageFit.ImageFitContain : ImageFit.ImageFitStretch,
+                smooth: has_icon
+            }
+        }}
+    />;
+    return clicked;
 }
 
 export function settings_notifications_handle_overlaysView(app: NativeRef<InnerBreeze>): void {
@@ -249,9 +265,9 @@ export function settings_notifications_handle_overlaysView(app: NativeRef<InnerB
     }
     let row = AppScale(SETTINGS_PUSH_ROW);
     let gap = AppScale(8n);
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("notifications/push-picker"),
             id: 720n,
             title: LocaleText("notifications_push_picker_title"),
@@ -259,8 +275,8 @@ export function settings_notifications_handle_overlaysView(app: NativeRef<InnerB
             width: AppScale(440n),
             height: (count + 1n) * (row + gap) + AppScale(74n),
             scale: MetricsScale()
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let content = frame.layout.content;
             let x = s32(content.x);
             let width = s32(content.width);
@@ -271,7 +287,7 @@ export function settings_notifications_handle_overlaysView(app: NativeRef<InnerB
                     nativeRef(nativeAt(nativeAt(app.push_distributor_labels, index), 0n)),
                     64n
                 );
-                let package = AppTextFromCString(
+                let package_name = AppTextFromCString(
                     nativeRef(nativeAt(nativeAt(app.push_distributors, index), 0n)),
                     96n
                 );
@@ -281,13 +297,13 @@ export function settings_notifications_handle_overlaysView(app: NativeRef<InnerB
                 );
                 let detail = SettingsNotificationsNewDetail();
                 let named = false;
-                for (const byte of package) {
-                    if (byte === u8(46n)) {
+                for (let offset = s32(0); offset < s32(package_name.count); offset += 1n) {
+                    if (nativeAt(package_name, offset) === u8(46n)) {
                         named = true;
                     }
                 }
                 if (named) {
-                    let args: [FormatArg] = [{ text: package, is_text: true }];
+                    let args: [FormatArg] = [{ text: package_name, number: 0n, is_text: true }];
                     FormatTemplate(
                         LocaleText("notifications_push_uses_app"),
                         nativeSlice(args),
@@ -333,8 +349,8 @@ export function settings_notifications_handle_overlaysView(app: NativeRef<InnerB
                 PushDisable();
                 settings_notifications_close_picker(app);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed) {
         settings_notifications_close_picker(app);
         return;
@@ -359,23 +375,26 @@ export function settings_notifications_draw_push(
         settings_notifications_push_body()
     );
     {
-        let status: NativeText.Props = {};
-        status.text = LocaleText(
-            PushRegistered() !== 0n
-                ? "notifications_push_status_on"
-                : "notifications_push_status_off"
-        );
-        status.size = AppFontSize();
-        status.vertical_align = TextAlign.TextAlignCenter;
-        status.bounds = {
-            x: float32(section.inner_x),
-            y: float32(nativeDeref(y)),
-            width: float32(section.inner_width),
-            height: float32(AppScale(44n))
-        };
-        <Text session={app.ui.session} props={status} />;
+        <Text
+            session={app.ui.session}
+            props={{
+                text: LocaleText(
+                    PushRegistered() !== 0n
+                        ? "notifications_push_status_on"
+                        : "notifications_push_status_off"
+                ),
+                size: AppFontSize(),
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(section.inner_x),
+                    y: float32(nativeDeref(y)),
+                    width: float32(section.inner_width),
+                    height: float32(AppScale(44n))
+                },
+            }}
+        />;
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(44n);
+    nativeSet(y, nativeDeref(y) + AppScale(44n));
     settings_row_divider(app, section, nativeDeref(y));
     if (
         settings_notifications_button_row(

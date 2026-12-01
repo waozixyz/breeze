@@ -1,12 +1,6 @@
 import { DiscreteSlider } from "kryon/tsx/slider";
 import { SettingsUiNewNumberBuffer } from "settings_ui";
 // Authored UI composition; native application state remains in settings_ui.zi.
-import * as NativeFieldset from "kryon/fieldset";
-import * as NativeProgress from "kryon/progress";
-import * as NativeSeparator from "kryon/separator";
-import * as NativeSlider from "kryon/slider";
-import * as NativeText from "kryon/text";
-import * as NativeToggle from "kryon/toggle";
 import { save_settings } from "app_settings";
 import { InnerBreeze } from "app_types";
 import { Rectangle } from "kryon/geometry";
@@ -45,34 +39,41 @@ export function settings_section_beginView(
     title: string,
     body_height: s32
 ): SettingsSection {
-    let section: SettingsSection = {};
-    section.inner_x = x + settings_section_inset(width);
-    section.inner_width = settings_section_inner_width(width);
-    if (title !== "") {
-        let heading: NativeText.Props = {};
-        heading.text = title;
-        heading.size = AppSmallFontSize();
-        heading.wrap = Wrap.TextWrapNone;
-        heading.semantic_kind = SemanticKind.SemanticHeading;
-        heading.heading_level = 2n;
-        heading.bounds = {
-            x: float32(x + AppScale(4n)),
-            y: float32(nativeDeref(y)),
-            width: float32(width - AppScale(4n)),
-            height: float32(AppScale(22n))
-        };
-        <Text session={app.ui.session} props={heading} />;
-        nativeDeref(y) = nativeDeref(y) + settings_section_title_height();
-    }
-    let frame: NativeFieldset.Props = {};
-    frame.bounds = {
-        x: float32(x),
-        y: float32(nativeDeref(y)),
-        width: float32(width),
-        height: float32(body_height + settings_section_padding() * 2n)
+    const section: SettingsSection = {
+        inner_x: x + settings_section_inset(width),
+        inner_width: settings_section_inner_width(width)
     };
-    <Fieldset session={app.ui.session} props={frame} />;
-    nativeDeref(y) = nativeDeref(y) + settings_section_padding();
+    if (title !== "") {
+        <Text
+            session={app.ui.session}
+            props={{
+                text: title,
+                size: AppSmallFontSize(),
+                wrap: Wrap.TextWrapNone,
+                semantic_kind: SemanticKind.SemanticHeading,
+                heading_level: 2n,
+                bounds: {
+                    x: float32(x + AppScale(4n)),
+                    y: float32(nativeDeref(y)),
+                    width: float32(width - AppScale(4n)),
+                    height: float32(AppScale(22n))
+                },
+            }}
+        />;
+        nativeSet(y, nativeDeref(y) + settings_section_title_height());
+    }
+    <Fieldset
+        session={app.ui.session}
+        props={{
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y)),
+                width: float32(width),
+                height: float32(body_height + settings_section_padding() * 2n)
+            },
+        }}
+    />;
+    nativeSet(y, nativeDeref(y) + settings_section_padding());
     return section;
 }
 
@@ -81,14 +82,17 @@ export function settings_row_dividerView(
     section: SettingsSection,
     y: s32
 ): void {
-    let line: NativeSeparator.Props = {};
-    line.bounds = {
-        x: float32(section.inner_x),
-        y: float32(y),
-        width: float32(section.inner_width),
-        height: 1.0
-    };
-    <Separator session={app.ui.session} props={line} />;
+    <Separator
+        session={app.ui.session}
+        props={{
+            bounds: {
+                x: float32(section.inner_x),
+                y: float32(y),
+                width: float32(section.inner_width),
+                height: 1.0
+            },
+        }}
+    />;
 }
 
 export function settings_choice_rowView(
@@ -99,18 +103,18 @@ export function settings_choice_rowView(
     label: string
 ): Rectangle {
     let control_height = AppScale(36n);
-    let text: NativeText.Props = {};
-    text.text = label;
-    text.size = AppFontSize();
-    text.wrap = Wrap.TextWrapNone;
-    let control: Rectangle = {};
+    const label_size = AppFontSize();
+    let label_wrap: Wrap = Wrap.TextWrapNone;
+    let label_vertical_align: TextAlign = TextAlign.TextAlignStart;
+    let label_bounds: Rectangle = { x: 0.0, y: 0.0, width: 0.0, height: 0.0 };
+    let control: Rectangle = { x: 0.0, y: 0.0, width: 0.0, height: 0.0 };
     if (settings_choice_row_stacked(label, width)) {
         let label_height = AppParagraphHeight(label, width, AppFontSize(), 0n);
         if (label_height < AppScale(22n)) {
             label_height = AppScale(22n);
         }
-        text.wrap = Wrap.TextWrapAuto;
-        text.bounds = {
+        label_wrap = Wrap.TextWrapAuto;
+        label_bounds = {
             x: float32(x),
             y: float32(nativeDeref(y) + AppScale(10n)),
             width: float32(width),
@@ -125,13 +129,13 @@ export function settings_choice_rowView(
     } else {
         let row_height = settings_choice_row_height(label, width);
         let control_width = settings_choice_control_width(width);
-        text.bounds = {
+        label_bounds = {
             x: float32(x),
             y: float32(nativeDeref(y)),
             width: float32(width - control_width - AppScale(16n)),
             height: float32(row_height)
         };
-        text.vertical_align = TextAlign.TextAlignCenter;
+        label_vertical_align = TextAlign.TextAlignCenter;
         control = {
             x: float32(x + width - control_width),
             y: float32(nativeDeref(y) + (row_height - control_height) / 2n),
@@ -139,8 +143,17 @@ export function settings_choice_rowView(
             height: float32(control_height)
         };
     }
-    <Text session={app.ui.session} props={text} />;
-    nativeDeref(y) = nativeDeref(y) + settings_choice_row_height(label, width);
+    <Text
+        session={app.ui.session}
+        props={{
+            text: label,
+            size: label_size,
+            wrap: label_wrap,
+            bounds: label_bounds,
+            vertical_align: label_vertical_align
+        }}
+    />;
+    nativeSet(y, nativeDeref(y) + settings_choice_row_height(label, width));
     return control;
 }
 
@@ -179,31 +192,37 @@ export function draw_toggle_row(
         label_y = nativeDeref(y) + AppScale(8n);
         toggle_y = label_y + label_height + AppScale(8n);
     }
-    let text: NativeText.Props = {};
-    text.text = label;
-    text.size = AppFontSize();
-    text.wrap = Wrap.TextWrapAuto;
-    text.bounds = {
-        x: float32(x),
-        y: float32(label_y),
-        width: float32(label_width),
-        height: float32(label_height)
-    };
-    <Text session={app.ui.session} props={text} />;
-    let props: NativeToggle.Props = {};
-    props.id = s32(62000n) + nativeDeref(y);
-    props.bounds = {
-        x: float32(toggle_x),
-        y: float32(toggle_y),
-        width: float32(toggle_width),
-        height: float32(toggle_height)
-    };
-    props.value = nativeDeref(value) !== 0n;
-    props.label = label;
-    let result = Toggle({ session: app.ui.session, props: props });
-    nativeDeref(y) = nativeDeref(y) + row_height;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: label,
+            size: AppFontSize(),
+            wrap: Wrap.TextWrapAuto,
+            bounds: {
+                x: float32(x),
+                y: float32(label_y),
+                width: float32(label_width),
+                height: float32(label_height)
+            },
+        }}
+    />;
+    const result = <Toggle
+        session={app.ui.session}
+        props={{
+            id: s32(62000n) + nativeDeref(y),
+            bounds: {
+                x: float32(toggle_x),
+                y: float32(toggle_y),
+                width: float32(toggle_width),
+                height: float32(toggle_height)
+            },
+            value: nativeDeref(value) !== 0n,
+            label: label,
+        }}
+    />;
+    nativeSet(y, nativeDeref(y) + row_height);
     if (result.changed) {
-        nativeDeref(value) = result.value ? 1n : 0n;
+        nativeSet(value, result.value ? 1n : 0n);
     }
     return result.changed;
 }
@@ -243,47 +262,56 @@ export function commit_slider_rowView(
         nativeRef(app.ui.frame_text),
         AppTextFromCString(nativeRef(nativeAt(number_buffer, 0n)), 32n)
     );
-    let label_props: NativeText.Props = {};
-    label_props.text = label;
-    label_props.size = AppSmallFontSize();
-    label_props.wrap = Wrap.TextWrapNone;
-    label_props.bounds = {
-        x: float32(x),
-        y: float32(nativeDeref(y)),
-        width: float32(width - AppScale(64n)),
-        height: float32(AppScale(20n))
-    };
-    <Text session={app.ui.session} props={label_props} />;
-    let number_props: NativeText.Props = {};
-    number_props.text = number;
-    number_props.size = AppSmallFontSize();
-    number_props.wrap = Wrap.TextWrapNone;
-    number_props.align = TextAlign.TextAlignEnd;
-    number_props.bounds = {
-        x: float32(x + width - AppScale(64n)),
-        y: float32(nativeDeref(y)),
-        width: float32(AppScale(64n)),
-        height: float32(AppScale(20n))
-    };
-    <Text session={app.ui.session} props={number_props} />;
-    let slider: NativeSlider.DiscreteSliderProps = {};
-    slider.id = id;
-    slider.bounds = {
-        x: float32(x),
-        y: float32(nativeDeref(y) + AppScale(20n)),
-        width: float32(width),
-        height: float32(AppScale(36n))
-    };
-    slider.semantic_label = label;
-    slider.value = nativeDeref(value);
-    slider.min = minimum;
-    slider.max = maximum;
-    let result = DiscreteSlider({ session: app.ui.session, props: slider });
-    nativeDeref(y) = nativeDeref(y) + row_height;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: label,
+            size: AppSmallFontSize(),
+            wrap: Wrap.TextWrapNone,
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y)),
+                width: float32(width - AppScale(64n)),
+                height: float32(AppScale(20n))
+            },
+        }}
+    />;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: number,
+            size: AppSmallFontSize(),
+            wrap: Wrap.TextWrapNone,
+            align: TextAlign.TextAlignEnd,
+            bounds: {
+                x: float32(x + width - AppScale(64n)),
+                y: float32(nativeDeref(y)),
+                width: float32(AppScale(64n)),
+                height: float32(AppScale(20n))
+            },
+        }}
+    />;
+    const result = <DiscreteSlider
+        session={app.ui.session}
+        props={{
+            id: id,
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y) + AppScale(20n)),
+                width: float32(width),
+                height: float32(AppScale(36n))
+            },
+            semantic_label: label,
+            value: nativeDeref(value),
+            min: minimum,
+            max: maximum,
+        }}
+    />;
+    nativeSet(y, nativeDeref(y) + row_height);
     if (!result.changed) {
         return 0n;
     }
-    nativeDeref(value) = result.value;
+    nativeSet(value, result.value);
     app.settings_dirty = 1n;
     if (save_now !== 0n) {
         save_settings(app);
@@ -308,27 +336,33 @@ export function draw_audio_meterView(
     if (level > 1.0) {
         level = 1.0;
     }
-    let text: NativeText.Props = {};
-    text.text = label;
-    text.size = AppSmallFontSize();
-    text.wrap = Wrap.TextWrapNone;
-    text.bounds = {
-        x: float32(x),
-        y: float32(y),
-        width: float32(width),
-        height: float32(AppScale(18n))
-    };
-    <Text session={app.ui.session} props={text} />;
-    let progress: NativeProgress.Props = {};
-    progress.bounds = {
-        x: float32(x),
-        y: float32(y + AppScale(18n)),
-        width: float32(width),
-        height: float32(AppScale(10n))
-    };
-    progress.min = 0n;
-    progress.max = 1000n;
-    progress.value = s32(level * 1000.0);
-    <Progress session={app.ui.session} props={progress} />;
+    <Text
+        session={app.ui.session}
+        props={{
+            text: label,
+            size: AppSmallFontSize(),
+            wrap: Wrap.TextWrapNone,
+            bounds: {
+                x: float32(x),
+                y: float32(y),
+                width: float32(width),
+                height: float32(AppScale(18n))
+            },
+        }}
+    />;
+    <Progress
+        session={app.ui.session}
+        props={{
+            bounds: {
+                x: float32(x),
+                y: float32(y + AppScale(18n)),
+                width: float32(width),
+                height: float32(AppScale(10n))
+            },
+            min: 0n,
+            max: 1000n,
+            value: s32(level * 1000.0),
+        }}
+    />;
     return audio_meter_height();
 }

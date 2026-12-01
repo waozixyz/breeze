@@ -8,10 +8,6 @@ import { SettingsBreaksNewSummary } from "settings_breaks";
 import { SettingsBreaksNewNames } from "settings_breaks";
 import { ArrowDirection } from "kryon/button";
 // Authored UI composition; native application state remains in settings_breaks.zi.
-import * as NativeButton from "kryon/button";
-import * as NativeDropdown from "kryon/dropdown";
-import * as NativeProgress from "kryon/progress";
-import * as NativeText from "kryon/text";
 import * as State_settings_breaks from "settings_breaks";
 import { InnerBreeze } from "app_types";
 import { BreakFormatDuration, BreakNextDueSeconds, BreakSetMode } from "break_rules";
@@ -71,7 +67,7 @@ export function settings_breaks_draw_status(
     let due_width = AppScale(72n);
     let bar_x = ix + iw - bar_width;
     let name_width = iw - bar_width - due_width - AppScale(24n);
-    nativeDeref(y) = nativeDeref(y) + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + AppScale(8n));
     for (let index = s32(0); index <= BREAK_TYPE_COUNT - 1n; index += s32(1)) {
         let timer = nativeAt(nativeDeref(app).breaks.timers, index);
         let next = BreakNextDueSeconds(app.breaks, s32(index));
@@ -87,61 +83,74 @@ export function settings_breaks_draw_status(
                 AppTextFromCString(nativeRef(nativeAt(duration.bytes, 0n)), 16n)
             );
         }
-        let name_props: NativeText.Props = {};
-        name_props.text = nativeAt(names, index);
-        name_props.size = AppSmallFontSize();
-        name_props.vertical_align = TextAlign.TextAlignCenter;
-        name_props.bounds = {
-            x: float32(ix),
-            y: float32(nativeDeref(y)),
-            width: float32(name_width),
-            height: float32(row_h)
-        };
-        <Text session={app.ui.session} props={name_props} />;
-        let due_props: NativeText.Props = {};
-        due_props.text = due;
-        due_props.size = AppSmallFontSize();
-        due_props.align = TextAlign.TextAlignEnd;
-        due_props.vertical_align = TextAlign.TextAlignCenter;
-        due_props.bounds = {
-            x: float32(bar_x - AppScale(12n) - due_width),
-            y: float32(nativeDeref(y)),
-            width: float32(due_width),
-            height: float32(row_h)
-        };
-        <Text session={app.ui.session} props={due_props} />;
+        <Text
+            session={app.ui.session}
+            props={{
+                text: nativeAt(names, index),
+                size: AppSmallFontSize(),
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(ix),
+                    y: float32(nativeDeref(y)),
+                    width: float32(name_width),
+                    height: float32(row_h)
+                },
+            }}
+        />;
+        <Text
+            session={app.ui.session}
+            props={{
+                text: due,
+                size: AppSmallFontSize(),
+                align: TextAlign.TextAlignEnd,
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(bar_x - AppScale(12n) - due_width),
+                    y: float32(nativeDeref(y)),
+                    width: float32(due_width),
+                    height: float32(row_h)
+                },
+            }}
+        />;
         if (timer.limit_s > 0n) {
-            let progress: NativeProgress.Props = {};
-            progress.bounds = {
-                x: float32(bar_x),
-                y: float32(nativeDeref(y) + (row_h - AppScale(8n)) / 2n),
-                width: float32(bar_width),
-                height: float32(AppScale(8n))
-            };
-            progress.min = 0n;
-            progress.max = timer.limit_s;
-            progress.value = timer.active_s;
-            <Progress session={app.ui.session} props={progress} />;
+            <Progress
+                session={app.ui.session}
+                props={{
+                    bounds: {
+                        x: float32(bar_x),
+                        y: float32(nativeDeref(y) + (row_h - AppScale(8n)) / 2n),
+                        width: float32(bar_width),
+                        height: float32(AppScale(8n))
+                    },
+                    min: 0n,
+                    max: timer.limit_s,
+                    value: timer.active_s,
+                }}
+            />;
         }
-        nativeDeref(y) = nativeDeref(y) + row_h;
+        nativeSet(y, nativeDeref(y) + row_h);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + AppScale(8n));
     settings_row_divider(app, section, nativeDeref(y));
-    let rest: NativeButton.Props = {};
-    rest.id = 545n;
-    rest.bounds = {
-        x: float32(ix),
-        y: float32(nativeDeref(y) + AppScale(10n)),
-        width: float32(iw),
-        height: float32(AppScale(36n))
-    };
-    rest.label = LocaleText("settings_breaks_rest_now");
-    rest.tone = ButtonTone.ButtonToneNeutral;
-    rest.emphasis = ButtonEmphasis.ButtonEmphasisSoft;
-    if (Button({ session: app.ui.session, props: rest })) {
+    const clicked_rest = <Button
+        session={app.ui.session}
+        props={{
+            id: 545n,
+            bounds: {
+                x: float32(ix),
+                y: float32(nativeDeref(y) + AppScale(10n)),
+                width: float32(iw),
+                height: float32(AppScale(36n))
+            },
+            label: LocaleText("settings_breaks_rest_now"),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+        }}
+    />;
+    if (clicked_rest) {
         app.ui.rest_break_requested = true;
     }
-    nativeDeref(y) = nativeDeref(y) + settings_breaks_button_row_height();
+    nativeSet(y, nativeDeref(y) + settings_breaks_button_row_height());
     settings_section_end(y);
 }
 
@@ -154,29 +163,36 @@ export function settings_breaks_draw_timer_row(
 ): void {
     let summary = SettingsBreaksNewSummary();
     let expanded = settings_breaks_timer_expanded(index);
-    let row: NativeButton.Props = {};
-    row.id = 546n + index;
-    row.key = u64(546n + index);
-    row.bounds = {
-        x: float32(x),
-        y: float32(nativeDeref(y)),
-        width: float32(width),
-        height: float32(AppScale(SETTINGS_BREAKS_TIMER_ROW))
-    };
-    row.label = settings_breaks_timer_header(index);
-    row.detail = settings_breaks_timer_summary(app, index, nativeSlice(summary));
-    row.content_alignment = ContentAlignment.ContentAlignmentStart;
-    row.tone = ButtonTone.ButtonToneNeutral;
-    row.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-    row.arrow = true;
-    row.direction = expanded ? ArrowDirection.ArrowDown : ArrowDirection.ArrowRight;
-    if (Button({ session: app.ui.session, props: row })) {
-        State_settings_breaks.settings_breaks_expanded = settings_breaks_expanded_toggle(
-            State_settings_breaks.settings_breaks_expanded,
-            index
+    const clicked_timer = <Button
+        session={app.ui.session}
+        props={{
+            id: 546n + index,
+            key: u64(546n + index),
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y)),
+                width: float32(width),
+                height: float32(AppScale(SETTINGS_BREAKS_TIMER_ROW))
+            },
+            label: settings_breaks_timer_header(index),
+            detail: settings_breaks_timer_summary(app, index, nativeSlice(summary)),
+            content_alignment: ContentAlignment.ContentAlignmentStart,
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisGhost,
+            arrow: true,
+            direction: expanded ? ArrowDirection.ArrowDown : ArrowDirection.ArrowRight,
+        }}
+    />;
+    if (clicked_timer) {
+        nativeSet(
+            nativeRef(State_settings_breaks.settings_breaks_expanded),
+            settings_breaks_expanded_toggle(
+                State_settings_breaks.settings_breaks_expanded,
+                index
+            )
         );
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(SETTINGS_BREAKS_TIMER_ROW);
+    nativeSet(y, nativeDeref(y) + AppScale(SETTINGS_BREAKS_TIMER_ROW));
 }
 
 export function settings_breaks_draw_week(
@@ -198,20 +214,23 @@ export function settings_breaks_draw_week(
     let ix = section.inner_x;
     let iw = section.inner_width;
     let row_h = settings_breaks_week_row_height();
-    nativeDeref(y) = nativeDeref(y) + AppScale(6n);
+    nativeSet(y, nativeDeref(y) + AppScale(6n));
     if (count <= 0n) {
-        let empty: NativeText.Props = {};
-        empty.text = LocaleText("settings_breaks_no_data");
-        empty.size = AppSmallFontSize();
-        empty.vertical_align = TextAlign.TextAlignCenter;
-        empty.bounds = {
-            x: float32(ix),
-            y: float32(nativeDeref(y)),
-            width: float32(iw),
-            height: float32(row_h)
-        };
-        <Text session={app.ui.session} props={empty} />;
-        nativeDeref(y) = nativeDeref(y) + (row_h + AppScale(6n));
+        <Text
+            session={app.ui.session}
+            props={{
+                text: LocaleText("settings_breaks_no_data"),
+                size: AppSmallFontSize(),
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(ix),
+                    y: float32(nativeDeref(y)),
+                    width: float32(iw),
+                    height: float32(row_h)
+                },
+            }}
+        />;
+        nativeSet(y, nativeDeref(y) + (row_h + AppScale(6n)));
         settings_section_end(y);
         return;
     }
@@ -243,37 +262,43 @@ export function settings_breaks_draw_week(
         }
         let summary = SettingsBreaksNewSummary48u8();
         let summary_args: [FormatArg, FormatArg, FormatArg] = [
-            { number: nativeAt(taken, kind) },
-            { number: nativeAt(skipped, kind) },
-            { number: nativeAt(postponed, kind) }
+            { text: "", number: nativeAt(taken, kind), is_text: false },
+            { text: "", number: nativeAt(skipped, kind), is_text: false },
+            { text: "", number: nativeAt(postponed, kind), is_text: false }
         ];
         FormatTemplate("%d / %d / %d", nativeSlice(summary_args), nativeSlice(summary));
-        let name_props: NativeText.Props = {};
-        name_props.text = LocaleText(name_key);
-        name_props.size = AppSmallFontSize();
-        name_props.vertical_align = TextAlign.TextAlignCenter;
-        name_props.bounds = {
-            x: float32(ix),
-            y: float32(nativeDeref(y)),
-            width: float32(iw / 2n),
-            height: float32(row_h)
-        };
-        <Text session={app.ui.session} props={name_props} />;
-        let value_props: NativeText.Props = {};
-        value_props.text = AppTextFromCString(nativeRef(nativeAt(summary, 0n)), 48n);
-        value_props.size = AppSmallFontSize();
-        value_props.align = TextAlign.TextAlignEnd;
-        value_props.vertical_align = TextAlign.TextAlignCenter;
-        value_props.bounds = {
-            x: float32(ix + iw / 2n),
-            y: float32(nativeDeref(y)),
-            width: float32(iw - iw / 2n),
-            height: float32(row_h)
-        };
-        <Text session={app.ui.session} props={value_props} />;
-        nativeDeref(y) = nativeDeref(y) + row_h;
+        <Text
+            session={app.ui.session}
+            props={{
+                text: LocaleText(name_key),
+                size: AppSmallFontSize(),
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(ix),
+                    y: float32(nativeDeref(y)),
+                    width: float32(iw / 2n),
+                    height: float32(row_h)
+                },
+            }}
+        />;
+        <Text
+            session={app.ui.session}
+            props={{
+                text: AppTextFromCString(nativeRef(nativeAt(summary, 0n)), 48n),
+                size: AppSmallFontSize(),
+                align: TextAlign.TextAlignEnd,
+                vertical_align: TextAlign.TextAlignCenter,
+                bounds: {
+                    x: float32(ix + iw / 2n),
+                    y: float32(nativeDeref(y)),
+                    width: float32(iw - iw / 2n),
+                    height: float32(row_h)
+                },
+            }}
+        />;
+        nativeSet(y, nativeDeref(y) + row_h);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(6n);
+    nativeSet(y, nativeDeref(y) + AppScale(6n));
     settings_section_end(y);
 }
 
@@ -320,15 +345,15 @@ export function settings_breaks_draw_general(
     nativeAt(block_options, 0n).label = LocaleText("settings_breaks_block_off");
     nativeAt(block_options, 1n).label = LocaleText("settings_breaks_block_input");
     nativeAt(block_options, 2n).label = LocaleText("settings_breaks_block_screen");
-    let block: NativeDropdown.Props = {};
-    block.id = 540n;
-    block.bounds = settings_choice_row(app, ix, iw, y, LocaleText("settings_breaks_block_mode"));
-    block.selected_index = app.break_block_mode;
-    let break_mode_settings_menu = Dropdown({
-        session: app.ui.session,
-        props: block,
-        options: nativeSlice(block_options)
-    });
+    const break_mode_settings_menu = <Dropdown
+        session={app.ui.session}
+        props={{
+            id: 540n,
+            bounds: settings_choice_row(app, ix, iw, y, LocaleText("settings_breaks_block_mode")),
+            selected_index: app.break_block_mode,
+        }}
+        options={nativeSlice(block_options)}
+    />;
     if (break_mode_settings_menu.changed) {
         app.break_block_mode = break_mode_settings_menu.selected_index;
         app.settings_dirty = 1n;

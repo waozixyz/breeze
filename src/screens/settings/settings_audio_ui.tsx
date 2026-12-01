@@ -79,7 +79,7 @@ export function settings_audio_draw_status(x: s32, y: NativeRef<s32>, action: s3
     <Text
         session={CurrentApp().ui.session}
         props={{
-            bounds: { x: float32(x), y: float32(nativeDeref(y)), width: 0n, height: 0n },
+            bounds: { x: float32(x), y: float32(nativeDeref(y)), width: 0.0, height: 0.0 },
             text: AppTextFromCString(
                 nativeRef(nativeAt(State_settings_audio.audio_status, 0n)),
                 256n
@@ -87,7 +87,7 @@ export function settings_audio_draw_status(x: s32, y: NativeRef<s32>, action: s3
             wrap: Wrap.TextWrapNone
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(24n);
+    nativeSet(y, nativeDeref(y) + AppScale(24n));
 }
 
 export function settings_audio_subheading(x: s32, w: s32, y: NativeRef<s32>, text: string): void {
@@ -105,7 +105,7 @@ export function settings_audio_subheading(x: s32, w: s32, y: NativeRef<s32>, tex
             wrap: Wrap.TextWrapNone
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(36n);
+    nativeSet(y, nativeDeref(y) + AppScale(36n));
 }
 
 export function settings_audio_list_row(
@@ -171,46 +171,44 @@ export function settings_audio_list_row(
     }
     let control_y = nativeDeref(y) + (row_h - control_h) / 2n;
     let result: s32 = s32(0n);
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                id: id,
-                bounds: {
-                    x: float32(x + w - remove_w - gap - play_w),
-                    y: float32(control_y),
-                    width: float32(play_w),
-                    height: float32(control_h)
-                },
-                label: LocaleText(play_key),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
-                disabled: !NativePresent(app) || app.audio_ready === 0n
-            }
-        })
-    ) {
+    const clicked_play = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            id: id,
+            bounds: {
+                x: float32(x + w - remove_w - gap - play_w),
+                y: float32(control_y),
+                width: float32(play_w),
+                height: float32(control_h)
+            },
+            label: LocaleText(play_key),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+            disabled: !NativePresent(app) || app.audio_ready === 0n
+        }}
+    />;
+    if (clicked_play) {
         result = 1n;
     }
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                id: id + 1n,
-                bounds: {
-                    x: float32(x + w - remove_w),
-                    y: float32(control_y),
-                    width: float32(remove_w),
-                    height: float32(control_h)
-                },
-                label: LocaleText("remove_button"),
-                tone: ButtonTone.ButtonToneDanger,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
-    ) {
+    const clicked_remove = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            id: id + 1n,
+            bounds: {
+                x: float32(x + w - remove_w),
+                y: float32(control_y),
+                width: float32(remove_w),
+                height: float32(control_h)
+            },
+            label: LocaleText("remove_button"),
+            tone: ButtonTone.ButtonToneDanger,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked_remove) {
         result = 2n;
     }
-    nativeDeref(y) = nativeDeref(y) + row_h;
+    nativeSet(y, nativeDeref(y) + row_h);
     return result;
 }
 
@@ -275,70 +273,70 @@ export function settings_audio_draw_output(
             wrap: Wrap.TextWrapNone
         }}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(48n);
+    nativeSet(y, nativeDeref(y) + AppScale(48n));
     let button_gap = AppScale(12n);
     let button_w = (iw - button_gap) / 2n;
     let clicked: s32 = s32(0n);
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                id: 3401n,
-                bounds: {
-                    x: float32(ix),
-                    y: float32(nativeDeref(y) + AppScale(10n)),
-                    width: float32(button_w),
-                    height: float32(AppScale(36n))
-                },
-                label: LocaleText("audio_test_output_button"),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
-    ) {
+    const clicked_test = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            id: 3401n,
+            bounds: {
+                x: float32(ix),
+                y: float32(nativeDeref(y) + AppScale(10n)),
+                width: float32(button_w),
+                height: float32(AppScale(36n))
+            },
+            label: LocaleText("audio_test_output_button"),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked_test) {
         clicked = 1n;
     }
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                id: 3402n,
-                bounds: {
-                    x: float32(ix + button_w + button_gap),
-                    y: float32(nativeDeref(y) + AppScale(10n)),
-                    width: float32(iw - button_w - button_gap),
-                    height: float32(AppScale(36n))
-                },
-                label: LocaleText("audio_reinitialize_button"),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
-    ) {
+    const clicked_reinitialize = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            id: 3402n,
+            bounds: {
+                x: float32(ix + button_w + button_gap),
+                y: float32(nativeDeref(y) + AppScale(10n)),
+                width: float32(iw - button_w - button_gap),
+                height: float32(AppScale(36n))
+            },
+            label: LocaleText("audio_reinitialize_button"),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked_reinitialize) {
         clicked = 2n;
     }
-    nativeDeref(y) = nativeDeref(y) + settings_audio_button_row_height();
+    nativeSet(y, nativeDeref(y) + settings_audio_button_row_height());
     if (clicked === 1n) {
         app_play_bell_cue(app, float32(1.0));
     }
     if (clicked === 2n) {
         app_audio_reinitialize(app);
     }
-    nativeDeref(y) =
+    nativeSet(
+        y,
         nativeDeref(y) +
-        draw_audio_meter(
-            app,
-            app_audio_output_level(app),
-            ix,
-            nativeDeref(y),
-            iw,
-            LocaleText("audio_output_level_label")
-        );
-    nativeDeref(y) = nativeDeref(y) + AppScale(12n);
+            draw_audio_meter(
+                app,
+                app_audio_output_level(app),
+                ix,
+                nativeDeref(y),
+                iw,
+                LocaleText("audio_output_level_label")
+            )
+    );
+    nativeSet(y, nativeDeref(y) + AppScale(12n));
     settings_row_divider(app, section, nativeDeref(y));
     let sound_volume = app.sound_volume;
     let music_volume = app.music_volume;
-    nativeDeref(y) = nativeDeref(y) + AppScale(10n);
+    nativeSet(y, nativeDeref(y) + AppScale(10n));
     if (
         commit_slider_row(
             app,
@@ -363,7 +361,7 @@ export function settings_audio_draw_output(
             );
         }
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(10n);
+    nativeSet(y, nativeDeref(y) + AppScale(10n));
     if (
         commit_slider_row(
             app,
@@ -400,26 +398,25 @@ export function draw_import_button(
     action: s32,
     practice: s32
 ): void {
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                bounds: {
-                    x: float32(x),
-                    y: float32(nativeDeref(y) + AppScale(10n)),
-                    width: float32(w),
-                    height: float32(AppScale(36n))
-                },
-                label: LocaleText(label_key),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
-                disabled: false
-            }
-        })
-    ) {
+    const clicked_import = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y) + AppScale(10n)),
+                width: float32(w),
+                height: float32(AppScale(36n))
+            },
+            label: LocaleText(label_key),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+            disabled: false
+        }}
+    />;
+    if (clicked_import) {
         settings_audio_start_import(app, action, practice);
     }
-    nativeDeref(y) = nativeDeref(y) + settings_audio_button_row_height();
+    nativeSet(y, nativeDeref(y) + settings_audio_button_row_height());
     if (
         action !== SETTINGS_AUDIO_ACTION_MUSIC ||
         practice === State_settings_audio.audio_status_practice
@@ -476,9 +473,9 @@ export function draw_cue_selector(
                 wrap: Wrap.TextWrapNone
             }}
         />;
-        let menu = Dropdown({
-            session: CurrentApp().ui.session,
-            props: {
+        const menu = <Dropdown
+            session={CurrentApp().ui.session}
+            props={{
                 id: s32(820n) + cue,
                 bounds: {
                     x: float32(x),
@@ -487,9 +484,9 @@ export function draw_cue_selector(
                     height: float32(AppScale(36n))
                 },
                 selected_index: nativeAt(app.audio_cue_selected, cue)
-            },
-            options: nativeSlice(options, 0n, count)
-        });
+            }}
+            options={nativeSlice(options, 0n, count)}
+        />;
         menu_changed = menu.changed;
         selected_index = menu.selected_index;
     }
@@ -500,46 +497,44 @@ export function draw_cue_selector(
         app.settings_dirty = 1n;
         save_settings(app);
     }
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                id: s32(830n) + cue,
-                bounds: {
-                    x: float32(x + dropdown_w + gap),
-                    y: float32(control_y),
-                    width: float32(play_w),
-                    height: float32(AppScale(36n))
-                },
-                label: LocaleText(play_key),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft,
-                disabled: !NativePresent(app) || app.audio_ready === 0n
-            }
-        })
-    ) {
+    const clicked_play = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            id: s32(830n) + cue,
+            bounds: {
+                x: float32(x + dropdown_w + gap),
+                y: float32(control_y),
+                width: float32(play_w),
+                height: float32(AppScale(36n))
+            },
+            label: LocaleText(play_key),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft,
+            disabled: !NativePresent(app) || app.audio_ready === 0n
+        }}
+    />;
+    if (clicked_play) {
         settings_audio_toggle_cue_preview(app, cue);
     }
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                id: s32(840n) + cue,
-                bounds: {
-                    x: float32(x + w - import_w),
-                    y: float32(control_y),
-                    width: float32(import_w),
-                    height: float32(AppScale(36n))
-                },
-                label: LocaleText("audio_import_sound_button"),
-                tone: ButtonTone.ButtonToneNeutral,
-                emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
-        })
-    ) {
+    const clicked_import = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            id: s32(840n) + cue,
+            bounds: {
+                x: float32(x + w - import_w),
+                y: float32(control_y),
+                width: float32(import_w),
+                height: float32(AppScale(36n))
+            },
+            label: LocaleText("audio_import_sound_button"),
+            tone: ButtonTone.ButtonToneNeutral,
+            emphasis: ButtonEmphasis.ButtonEmphasisSoft
+        }}
+    />;
+    if (clicked_import) {
         settings_audio_start_import(app, action, -1n);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(86n);
+    nativeSet(y, nativeDeref(y) + AppScale(86n));
     settings_audio_draw_status(x, y, action);
 }
 
@@ -559,29 +554,28 @@ export function draw_music_download(
     } else {
         download_label = LocaleText("meditation_music_download_button");
     }
-    if (
-        Button({
-            session: CurrentApp().ui.session,
-            props: {
-                bounds: {
-                    x: float32(x),
-                    y: float32(nativeDeref(y) + AppScale(10n)),
-                    width: float32(w),
-                    height: float32(AppScale(36n))
-                },
-                label: download_label,
-                tone: installed !== 0n ? ButtonTone.ButtonToneNeutral : ButtonTone.ButtonToneAccent,
-                emphasis:
-                    installed !== 0n
-                        ? ButtonEmphasis.ButtonEmphasisSoft
-                        : ButtonEmphasis.ButtonEmphasisFilled,
-                disabled: false
-            }
-        })
-    ) {
+    const clicked_download = <Button
+        session={CurrentApp().ui.session}
+        props={{
+            bounds: {
+                x: float32(x),
+                y: float32(nativeDeref(y) + AppScale(10n)),
+                width: float32(w),
+                height: float32(AppScale(36n))
+            },
+            label: download_label,
+            tone: installed !== 0n ? ButtonTone.ButtonToneNeutral : ButtonTone.ButtonToneAccent,
+            emphasis:
+                installed !== 0n
+                    ? ButtonEmphasis.ButtonEmphasisSoft
+                    : ButtonEmphasis.ButtonEmphasisFilled,
+            disabled: false
+        }}
+    />;
+    if (clicked_download) {
         meditation_music_start_download(app);
     }
-    nativeDeref(y) = nativeDeref(y) + settings_audio_button_row_height();
+    nativeSet(y, nativeDeref(y) + settings_audio_button_row_height());
     if (installed === 0n || app.meditation_audio.music_download.status !== FileDownloadStatus.Idle) {
         if (app.meditation_audio.music_download.status === FileDownloadStatus.Downloading) {
             let download_status = SettingsAudioNewDownloadStatus();
@@ -603,9 +597,9 @@ export function draw_music_download(
                     wrap: Wrap.TextWrapNone
                 }}
             />;
-            nativeDeref(y) = nativeDeref(y) + AppScale(28n);
+            nativeSet(y, nativeDeref(y) + AppScale(28n));
             meditation_music_draw_download_progress(app, x, nativeDeref(y), w);
-            nativeDeref(y) = nativeDeref(y) + AppScale(22n);
+            nativeSet(y, nativeDeref(y) + AppScale(22n));
         } else if (app.meditation_audio.music_download.status === FileDownloadStatus.Error) {
             <Text
                 session={CurrentApp().ui.session}
@@ -623,7 +617,7 @@ export function draw_music_download(
                     wrap: Wrap.TextWrapNone
                 }}
             />;
-            nativeDeref(y) = nativeDeref(y) + AppScale(34n);
+            nativeSet(y, nativeDeref(y) + AppScale(34n));
         }
     }
 }
@@ -719,7 +713,7 @@ export function settings_audio_draw_music(
                 wrap: Wrap.TextWrapNone
             }}
         />;
-        nativeDeref(y) = nativeDeref(y) + AppScale(30n);
+        nativeSet(y, nativeDeref(y) + AppScale(30n));
     }
     let custom_count = settings_audio_clamp_count(
         app.audio_custom_music_count,

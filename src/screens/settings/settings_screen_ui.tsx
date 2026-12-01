@@ -3,7 +3,6 @@ import { SettingsScreenNewOptions } from "settings_screen";
 // Authored UI composition; native application state remains in settings_screen.zi.
 import * as NativeLayout from "kryon/layout";
 import * as NativeScroll from "kryon/scroll";
-import * as NativeTitleBar from "kryon/title_bar";
 import { app_block_current_click } from "app_modal_state";
 import { app_content_bottom_reserved, app_settings_back } from "app_nav_state";
 import {
@@ -53,9 +52,16 @@ export function SettingsScreenPanel(
     let column = NativeLayout.CenteredColumnFor(s32(bounds.width), AppScale(760n), padding);
     let content_height = settings_tab_content_height(app, tab, column.width) + AppScale(24n);
     let key = NativeLayout.KeyHash("inbe/settings/panel");
-    let props: NativeScroll.Props = {};
-    props.key = key;
-    props.bounds = bounds;
+    let metrics: NativeScroll.ScrollMetrics = {
+        scrollbar_width: 0n,
+        reserved_width: 0n,
+        safe_gap: 0n,
+        default_wheel_step: 0n,
+        drag_threshold: 0n,
+        visual_bleed: 0n,
+        thumb_min_height: 0n,
+        thumb_inset: 0n
+    };
     if (content_height > s32(bounds.height)) {
         let track = NativeScroll.ScrollFace(
             StyleKindScroll(),
@@ -71,19 +77,27 @@ export function SettingsScreenPanel(
             s32(s32(ButtonState.ButtonStateNormal)),
             10.0
         );
-        props.metrics = NativeScroll.ScrollMetricsFor(1.0, track, thumb);
-        let content = NativeScroll.ScrollContentBounds(bounds, true, props.metrics);
+        metrics = NativeScroll.ScrollMetricsFor(1.0, track, thumb);
+        let content = NativeScroll.ScrollContentBounds(bounds, true, metrics);
         column = NativeLayout.CenteredColumnFor(s32(content.width), AppScale(760n), padding);
         content_height = settings_tab_content_height(app, tab, column.width) + AppScale(24n);
     }
-    props.content_height = content_height;
-    props.scroll_offset = app.settings_scroll;
-    let device_state: SettingsDeviceState = {};
+    const scroll_offset = app.settings_scroll;
+    let device_state: SettingsDeviceState = {
+        language_menu_changed: 0n,
+        orientation_changed: 0n
+    };
     const device_state_ref = nativeRef(device_state);
-    let scrolled = Scroll({
-        session: app.ui.session,
-        props: props,
-        children: (scrolled: NativeScroll.ScrollResult): void => {
+    const scrolled = <Scroll
+        session={app.ui.session}
+        props={{
+            key: key,
+            bounds: bounds,
+            metrics: metrics,
+            content_height: content_height,
+            scroll_offset: scroll_offset
+        }}
+        children={(scrolled: NativeScroll.ScrollResult): void => {
             nativeDeref(app).settings_scroll = scrolled.scroll_offset;
 
             let x = s32(scrolled.content.x) + column.x;
@@ -102,8 +116,8 @@ export function SettingsScreenPanel(
             } else {
                 settings_about_draw(app, x, width, nativeRef(y));
             }
-        }
-    });
+        }}
+    />;
     if (!scrolled.opened) {
         app.settings_scroll = scrolled.scroll_offset;
         return;
@@ -122,18 +136,22 @@ export function SettingsScreenMobileHub(app: NativeRef<InnerBreeze>): void {
     let title_height = AppTitleBarHeight();
     let clicked_leading = false;
     {
-        let bar: NativeTitleBar.Props = {};
-        bar.bounds = SettingsScreenRect(0n, 0n, width, title_height);
-        bar.title = FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("settings_title"));
-        bar.height = title_height;
-        bar.has_leading_action = app.modal.active === 0n;
-        bar.leading_label = LocaleText("back_button");
+        const title_bounds = SettingsScreenRect(0n, 0n, width, title_height);
+        const title = FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("settings_title"));
+        const has_leading_action = app.modal.active === 0n;
+        const leading_label = LocaleText("back_button");
         let options = SettingsScreenNewOptions();
-        let result = TitleBar({
-            session: app.ui.session,
-            props: bar,
-            options: nativeSlice(options, 0n, 0n)
-        });
+        const result = <TitleBar
+            session={app.ui.session}
+            props={{
+                bounds: title_bounds,
+                title: title,
+                height: title_height,
+                has_leading_action: has_leading_action,
+                leading_label: leading_label
+            }}
+            options={nativeSlice(options, 0n, 0n)}
+        />;
         clicked_leading = result.clicked_leading;
     }
     if (clicked_leading) {
@@ -146,15 +164,15 @@ export function SettingsScreenMobileHub(app: NativeRef<InnerBreeze>): void {
     let content_height = SettingsScreenTabCount() * row_h + AppScale(12n);
     let viewport = SettingsScreenRect(column.x, top, column.width, height - top - AppScale(12n));
     let key = NativeLayout.KeyHash("inbe/settings/mobile-hub");
-    let props: NativeScroll.Props = {};
-    props.key = key;
-    props.bounds = viewport;
-    props.content_height = content_height;
-    props.scroll_offset = app.settings_scroll;
-    let scrolled = Scroll({
-        session: app.ui.session,
-        props: props,
-        children: (scrolled: NativeScroll.ScrollResult): void => {
+    const scrolled = <Scroll
+        session={app.ui.session}
+        props={{
+            key: key,
+            bounds: viewport,
+            content_height: content_height,
+            scroll_offset: app.settings_scroll,
+        }}
+        children={(scrolled: NativeScroll.ScrollResult): void => {
             nativeDeref(app).settings_scroll = scrolled.scroll_offset;
 
             let y = s32(scrolled.content.y);
@@ -202,7 +220,8 @@ export function SettingsScreenMobileHub(app: NativeRef<InnerBreeze>): void {
                     7510n + position
                 );
                 tab_props.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
-                if (Button({ session: app.ui.session, props: tab_props })) {
+                const clicked_tab = <Button session={app.ui.session} props={tab_props} />;
+                if (clicked_tab) {
                     nativeDeref(app).settings_tab = tab;
                     nativeDeref(app).settings_overview = 0n;
                     nativeDeref(app).settings_scroll = 0n;
@@ -210,8 +229,8 @@ export function SettingsScreenMobileHub(app: NativeRef<InnerBreeze>): void {
                 y = y + row_h;
                 position = position + 1n;
             }
-        }
-    });
+        }}
+    />;
     if (!scrolled.opened) {
         app.settings_scroll = scrolled.scroll_offset;
         return;
@@ -231,18 +250,22 @@ export function SettingsScreenDesktop(app: NativeRef<InnerBreeze>): void {
     let title_height = AppTitleBarHeight();
     let clicked_leading = false;
     {
-        let bar: NativeTitleBar.Props = {};
-        bar.bounds = SettingsScreenRect(0n, 0n, width, title_height);
-        bar.title = FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("settings_title"));
-        bar.height = title_height;
-        bar.has_leading_action = app.modal.active === 0n;
-        bar.leading_label = LocaleText("back_button");
+        const title_bounds = SettingsScreenRect(0n, 0n, width, title_height);
+        const title = FrameTextHold(nativeRef(app.ui.frame_text), LocaleText("settings_title"));
+        const has_leading_action = app.modal.active === 0n;
+        const leading_label = LocaleText("back_button");
         let options = SettingsScreenNewOptions();
-        let result = TitleBar({
-            session: app.ui.session,
-            props: bar,
-            options: nativeSlice(options, 0n, 0n)
-        });
+        const result = <TitleBar
+            session={app.ui.session}
+            props={{
+                bounds: title_bounds,
+                title: title,
+                height: title_height,
+                has_leading_action: has_leading_action,
+                leading_label: leading_label
+            }}
+            options={nativeSlice(options, 0n, 0n)}
+        />;
         clicked_leading = result.clicked_leading;
     }
     if (clicked_leading) {
@@ -267,7 +290,8 @@ export function SettingsScreenDesktop(app: NativeRef<InnerBreeze>): void {
         if (!tab_props.selected) {
             tab_props.emphasis = ButtonEmphasis.ButtonEmphasisGhost;
         }
-        if (Button({ session: app.ui.session, props: tab_props })) {
+        const clicked_tab = <Button session={app.ui.session} props={tab_props} />;
+        if (clicked_tab) {
             app.settings_tab = tab;
             app.settings_scroll = 0n;
         }
@@ -283,21 +307,25 @@ export function SettingsScreenMobileDetail(app: NativeRef<InnerBreeze>): void {
     let title_height = AppTitleBarHeight();
     let clicked_leading = false;
     {
-        let bar: NativeTitleBar.Props = {};
-        bar.bounds = SettingsScreenRect(0n, 0n, app.ui.view_width, title_height);
-        bar.title = FrameTextHold(
+        const title_bounds = SettingsScreenRect(0n, 0n, app.ui.view_width, title_height);
+        const title = FrameTextHold(
             nativeRef(app.ui.frame_text),
             settings_screen_tab_label(app.settings_tab)
         );
-        bar.height = title_height;
-        bar.has_leading_action = app.modal.active === 0n;
-        bar.leading_label = LocaleText("back_button");
+        const has_leading_action = app.modal.active === 0n;
+        const leading_label = LocaleText("back_button");
         let options = SettingsScreenNewOptions();
-        let result = TitleBar({
-            session: app.ui.session,
-            props: bar,
-            options: nativeSlice(options, 0n, 0n)
-        });
+        const result = <TitleBar
+            session={app.ui.session}
+            props={{
+                bounds: title_bounds,
+                title: title,
+                height: title_height,
+                has_leading_action: has_leading_action,
+                leading_label: leading_label
+            }}
+            options={nativeSlice(options, 0n, 0n)}
+        />;
         clicked_leading = result.clicked_leading;
     }
     if (clicked_leading) {

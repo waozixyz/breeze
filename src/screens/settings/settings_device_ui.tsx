@@ -2,7 +2,6 @@ import { SettingsDeviceNewCloseOptions } from "settings_device";
 import { SettingsDeviceNewStartupOptions } from "settings_device";
 import { SettingsDeviceNewOrientationOptions } from "settings_device";
 // Authored UI composition; native application state remains in settings_device.zi.
-import * as NativeDropdown from "kryon/dropdown";
 import { save_settings } from "app_settings";
 import { AppOrientationMode, InnerBreeze } from "app_types";
 import { app_desktop_set_fullscreen } from "device_preferences";
@@ -52,21 +51,21 @@ export function settings_device_draw_display(
     nativeAt(orientation_options, 1n).label = LocaleText("orientation_portrait");
     nativeAt(orientation_options, 2n).label = LocaleText("orientation_landscape");
     nativeAt(orientation_options, 3n).label = LocaleText("orientation_sensor");
-    let orientation: NativeDropdown.Props = {};
-    orientation.id = 103n;
-    orientation.bounds = settings_choice_row(
-        app,
-        section.inner_x,
-        section.inner_width,
-        y,
-        LocaleText("orientation_label")
-    );
-    orientation.selected_index = app.orientation_mode;
-    let orientation_settings_menu = Dropdown({
-        session: app.ui.session,
-        props: orientation,
-        options: nativeSlice(orientation_options, 0n, orientation_count)
-    });
+    const orientation_settings_menu = <Dropdown
+        session={app.ui.session}
+        props={{
+            id: 103n,
+            bounds: settings_choice_row(
+                app,
+                section.inner_x,
+                section.inner_width,
+                y,
+                LocaleText("orientation_label")
+            ),
+            selected_index: app.orientation_mode,
+        }}
+        options={nativeSlice(orientation_options, 0n, orientation_count)}
+    />;
     if (orientation_settings_menu.changed) {
         app.orientation_mode = orientation_settings_menu.selected_index;
         state.orientation_changed = 1n;
@@ -126,21 +125,21 @@ export function settings_device_draw_window(
     let startup_options = SettingsDeviceNewStartupOptions();
     nativeAt(startup_options, 0n).label = LocaleText("desktop_startup_mode_normal");
     nativeAt(startup_options, 1n).label = LocaleText("desktop_startup_mode_minimized");
-    let startup: NativeDropdown.Props = {};
-    startup.id = 104n;
-    startup.bounds = settings_choice_row(
-        app,
-        section.inner_x,
-        section.inner_width,
-        y,
-        LocaleText("desktop_startup_mode_label")
-    );
-    startup.selected_index = app.desktop_startup_mode;
-    let startup_settings_menu = Dropdown({
-        session: app.ui.session,
-        props: startup,
-        options: nativeSlice(startup_options)
-    });
+    const startup_settings_menu = <Dropdown
+        session={app.ui.session}
+        props={{
+            id: 104n,
+            bounds: settings_choice_row(
+                app,
+                section.inner_x,
+                section.inner_width,
+                y,
+                LocaleText("desktop_startup_mode_label")
+            ),
+            selected_index: app.desktop_startup_mode,
+        }}
+        options={nativeSlice(startup_options)}
+    />;
     if (startup_settings_menu.changed) {
         app.desktop_startup_mode = startup_settings_menu.selected_index;
         app.settings_dirty = 1n;
@@ -151,21 +150,21 @@ export function settings_device_draw_window(
     nativeAt(close_options, 0n).label = LocaleText("desktop_close_action_ask");
     nativeAt(close_options, 1n).label = LocaleText("desktop_close_action_keep_running");
     nativeAt(close_options, 2n).label = LocaleText("desktop_close_action_quit");
-    let close: NativeDropdown.Props = {};
-    close.id = 105n;
-    close.bounds = settings_choice_row(
-        app,
-        section.inner_x,
-        section.inner_width,
-        y,
-        LocaleText("desktop_close_action_label")
-    );
-    close.selected_index = app.desktop_close_action;
-    let close_settings_menu = Dropdown({
-        session: app.ui.session,
-        props: close,
-        options: nativeSlice(close_options)
-    });
+    const close_settings_menu = <Dropdown
+        session={app.ui.session}
+        props={{
+            id: 105n,
+            bounds: settings_choice_row(
+                app,
+                section.inner_x,
+                section.inner_width,
+                y,
+                LocaleText("desktop_close_action_label")
+            ),
+            selected_index: app.desktop_close_action,
+        }}
+        options={nativeSlice(close_options)}
+    />;
     if (close_settings_menu.changed) {
         app.desktop_close_action = close_settings_menu.selected_index;
         app.settings_dirty = 1n;

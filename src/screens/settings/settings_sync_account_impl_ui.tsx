@@ -1,11 +1,9 @@
 import { ResolvedModal } from "kryon/tsx/modal";
 // Authored UI composition; native application state remains in settings_sync_account_impl.zi.
 import * as AccountState from "settings_sync_account_impl";
-import * as NativeFieldset from "kryon/fieldset";
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
 import * as NativeText from "kryon/text";
-import * as NativeTextField from "kryon/text_field";
 import * as DeviceLinkState from "device_link_session";
 import { app_open_modal } from "app_modal_state";
 import { app_sync_loading, app_sync_status_key } from "app_sync";
@@ -77,7 +75,7 @@ import { SampleTextFieldInput, TextInputWriteClipboard } from "text_input_host";
 
 function SettingsSyncField(
     app: NativeRef<InnerBreeze>,
-    value: u8[],
+    value: NativeSlice<u8>,
     cursor: NativeRef<s32>,
     focused: NativeRef<s32>,
     anchor: NativeRef<s32>,
@@ -89,29 +87,32 @@ function SettingsSyncField(
     max_codepoints: s32
 ): boolean {
     let typed = NewTyped();
-    let field: NativeTextField.Props = {};
-    field.key = u64(id);
-    field.bounds = SettingsSyncRect(x, y, width, AppScale(38n));
-    field.value = FrameTextHold(
-        nativeRef(app.ui.frame_text),
-        AppTextFromCString(nativeRef(nativeAt(value, 0n)), s32(value.count))
-    );
-    field.cursor = nativeDeref(cursor);
-    field.anchor = nativeDeref(anchor);
-    field.scroll_x = nativeDeref(scroll_x);
-    field.focused = nativeDeref(focused) !== 0n;
-    field.focus_id = id;
-    field.max_bytes = s32(value.count) - 1n;
-    field.max_codepoints = max_codepoints;
-    field.input = SampleTextFieldInput(field.focused, nativeSlice(typed));
-    let result = ControlledTextField({ session: app.ui.session, props: field });
+    const result = <ControlledTextField
+        session={app.ui.session}
+        props={{
+            key: u64(id),
+            bounds: SettingsSyncRect(x, y, width, AppScale(38n)),
+            value: FrameTextHold(
+                nativeRef(app.ui.frame_text),
+                AppTextFromCString(nativeRef(nativeAt(value, 0n)), s32(value.count))
+            ),
+            cursor: nativeDeref(cursor),
+            anchor: nativeDeref(anchor),
+            scroll_x: nativeDeref(scroll_x),
+            focused: nativeDeref(focused) !== 0n,
+            focus_id: id,
+            max_bytes: s32(value.count) - 1n,
+            max_codepoints: max_codepoints,
+            input: SampleTextFieldInput(nativeDeref(focused) !== 0n, nativeSlice(typed))
+        }}
+    />;
     if (result.edit.changed) {
         AppReplaceText(value, result.edit.start, result.edit.end, result.edit.replacement);
     }
-    nativeDeref(cursor) = result.cursor;
-    nativeDeref(anchor) = result.anchor;
-    nativeDeref(scroll_x) = result.scroll_x;
-    nativeDeref(focused) = result.focused ? 1n : 0n;
+    nativeSet(cursor, result.cursor);
+    nativeSet(anchor, result.anchor);
+    nativeSet(scroll_x, result.scroll_x);
+    nativeSet(focused, result.focused ? 1n : 0n);
     if (result.clipboard_write) {
         TextInputWriteClipboard(result.clipboard_text);
     }
@@ -136,7 +137,7 @@ function SettingsDeviceLinkText(
     );
     props.wrap = Wrap.TextWrapAuto;
     <Text session={app.ui.session} props={props} />;
-    nativeDeref(y) = nativeDeref(y) + height;
+    nativeSet(y, nativeDeref(y) + height);
 }
 
 function SettingsDeviceLinkDraw(
@@ -160,7 +161,7 @@ function SettingsDeviceLinkDraw(
             false
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(30n);
+    nativeSet(y, nativeDeref(y) + AppScale(30n));
     let stage = DeviceLinkState.device_link.stage;
     if (stage === DeviceLinkStage.DeviceLinkShowing) {
         let hint = DeviceLinkState.device_link.sends
@@ -174,24 +175,23 @@ function SettingsDeviceLinkDraw(
             width: float32(width),
             height: float32(side)
         });
-        nativeDeref(y) = nativeDeref(y) + (side + AppScale(10n));
-        if (
-            Button({
-                session: app.ui.session,
-                props: SettingsSyncButtonProps(
-                    LocaleText("cancel_button"),
-                    x,
-                    nativeDeref(y),
-                    width,
-                    button_h,
-                    5280n,
-                    false
-                )
-            })
-        ) {
+        nativeSet(y, nativeDeref(y) + (side + AppScale(10n)));
+        const clicked_cancel = <Button
+            session={app.ui.session}
+            props={SettingsSyncButtonProps(
+                LocaleText("cancel_button"),
+                x,
+                nativeDeref(y),
+                width,
+                button_h,
+                5280n,
+                false
+            )}
+        />;
+        if (clicked_cancel) {
             DeviceLinkCancel();
         }
-        nativeDeref(y) = nativeDeref(y) + button_h;
+        nativeSet(y, nativeDeref(y) + button_h);
         return;
     }
     if (
@@ -214,96 +214,91 @@ function SettingsDeviceLinkDraw(
         );
         number.size = AppScale(40n);
         <Text session={app.ui.session} props={number} />;
-        nativeDeref(y) = nativeDeref(y) + AppScale(60n);
+        nativeSet(y, nativeDeref(y) + AppScale(60n));
         if (stage === DeviceLinkStage.DeviceLinkConfirm) {
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: SettingsSyncButtonProps(
-                        LocaleText("device_link_connect"),
-                        x,
-                        nativeDeref(y),
-                        half,
-                        button_h,
-                        5281n,
-                        true
-                    )
-                })
-            ) {
-                DeviceLinkAccept();
-            }
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: SettingsSyncButtonProps(
-                        LocaleText("cancel_button"),
-                        x + half + AppScale(10n),
-                        nativeDeref(y),
-                        half,
-                        button_h,
-                        5282n,
-                        false
-                    )
-                })
-            ) {
-                DeviceLinkCancel();
-            }
-        } else {
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: SettingsSyncButtonProps(
-                        LocaleText("cancel_button"),
-                        x,
-                        nativeDeref(y),
-                        width,
-                        button_h,
-                        5282n,
-                        false
-                    )
-                })
-            ) {
-                DeviceLinkCancel();
-            }
-        }
-        nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(10n));
-        return;
-    }
-    if (stage === DeviceLinkStage.DeviceLinkAsk) {
-        SettingsDeviceLinkText(app, LocaleText("device_link_ask"), x, y, width, AppScale(52n));
-        if (
-            Button({
-                session: app.ui.session,
-                props: SettingsSyncButtonProps(
+            const clicked_connect = <Button
+                session={app.ui.session}
+                props={SettingsSyncButtonProps(
                     LocaleText("device_link_connect"),
                     x,
                     nativeDeref(y),
                     half,
                     button_h,
-                    5283n,
+                    5281n,
                     true
-                )
-            })
-        ) {
-            DeviceLinkAccept();
-        }
-        if (
-            Button({
-                session: app.ui.session,
-                props: SettingsSyncButtonProps(
+                )}
+            />;
+            if (clicked_connect) {
+                DeviceLinkAccept();
+            }
+            const clicked_cancel = <Button
+                session={app.ui.session}
+                props={SettingsSyncButtonProps(
                     LocaleText("cancel_button"),
                     x + half + AppScale(10n),
                     nativeDeref(y),
                     half,
                     button_h,
-                    5284n,
+                    5282n,
                     false
-                )
-            })
-        ) {
+                )}
+            />;
+            if (clicked_cancel) {
+                DeviceLinkCancel();
+            }
+        } else {
+            const clicked_cancel = <Button
+                session={app.ui.session}
+                props={SettingsSyncButtonProps(
+                    LocaleText("cancel_button"),
+                    x,
+                    nativeDeref(y),
+                    width,
+                    button_h,
+                    5282n,
+                    false
+                )}
+            />;
+            if (clicked_cancel) {
+                DeviceLinkCancel();
+            }
+        }
+        nativeSet(y, nativeDeref(y) + (button_h + AppScale(10n)));
+        return;
+    }
+    if (stage === DeviceLinkStage.DeviceLinkAsk) {
+        SettingsDeviceLinkText(app, LocaleText("device_link_ask"), x, y, width, AppScale(52n));
+        const clicked_connect = <Button
+            session={app.ui.session}
+            props={SettingsSyncButtonProps(
+                LocaleText("device_link_connect"),
+                x,
+                nativeDeref(y),
+                half,
+                button_h,
+                5283n,
+                true
+            )}
+        />;
+        if (clicked_connect) {
+            DeviceLinkAccept();
+        }
+        const clicked_cancel = <Button
+            session={app.ui.session}
+            props={SettingsSyncButtonProps(
+                LocaleText("cancel_button"),
+                x + half + AppScale(10n),
+                nativeDeref(y),
+                half,
+                button_h,
+                5284n,
+                false
+            )}
+        />;
+        if (clicked_cancel) {
             DeviceLinkCancel();
         }
-        nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(10n));
+        nativeSet(y, nativeDeref(y) + (button_h + AppScale(10n)));
         return;
     }
     if (
@@ -324,85 +319,72 @@ function SettingsDeviceLinkDraw(
             stage === DeviceLinkStage.DeviceLinkWorking ||
             stage === DeviceLinkStage.DeviceLinkReceived
         ) {
-            nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(10n));
+            nativeSet(y, nativeDeref(y) + (button_h + AppScale(10n)));
             return;
         }
-        if (
-            Button({
-                session: app.ui.session,
-                props: SettingsSyncButtonProps(
-                    LocaleText("done_button"),
-                    x,
-                    nativeDeref(y),
-                    width,
-                    button_h,
-                    5285n,
-                    false
-                )
-            })
-        ) {
+        const clicked_done = <Button
+            session={app.ui.session}
+            props={SettingsSyncButtonProps(
+                LocaleText("done_button"),
+                x,
+                nativeDeref(y),
+                width,
+                button_h,
+                5285n,
+                false
+            )}
+        />;
+        if (clicked_done) {
             DeviceLinkCancel();
         }
-        nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(10n));
+        nativeSet(y, nativeDeref(y) + (button_h + AppScale(10n)));
         return;
     }
     let hint = has_account ? "device_link_intro_send" : "device_link_intro_receive";
     SettingsDeviceLinkText(app, LocaleText(hint), x, y, width, AppScale(52n));
     let scan_supported = AndroidPlatform() !== 0n;
     let show_width = scan_supported ? half : width;
-    if (
-        Button({
-            session: app.ui.session,
-            props: SettingsSyncButtonProps(
-                LocaleText("device_link_show"),
-                x,
-                nativeDeref(y),
-                show_width,
-                button_h,
-                5286n,
-                !scan_supported
-            )
-        })
-    ) {
+    const clicked_show = <Button
+        session={app.ui.session}
+        props={SettingsSyncButtonProps(
+            LocaleText("device_link_show"),
+            x,
+            nativeDeref(y),
+            show_width,
+            button_h,
+            5286n,
+            !scan_supported
+        )}
+    />;
+    if (clicked_show) {
         DeviceLinkShow();
     }
     if (scan_supported) {
-        if (
-            Button({
-                session: app.ui.session,
-                props: SettingsSyncButtonProps(
-                    LocaleText("device_link_scan"),
-                    x + half + AppScale(10n),
-                    nativeDeref(y),
-                    half,
-                    button_h,
-                    5287n,
-                    true
-                )
-            })
-        ) {
+        const clicked_scan = <Button
+            session={app.ui.session}
+            props={SettingsSyncButtonProps(
+                LocaleText("device_link_scan"),
+                x + half + AppScale(10n),
+                nativeDeref(y),
+                half,
+                button_h,
+                5287n,
+                true
+            )}
+        />;
+        if (clicked_scan) {
             SettingsDeviceLinkOpenScanner();
         }
     }
-    nativeDeref(y) = nativeDeref(y) + (button_h + AppScale(10n));
+    nativeSet(y, nativeDeref(y) + (button_h + AppScale(10n)));
 }
 
-function SettingsSyncModalProps(
-    app: NativeRef<InnerBreeze>,
-    key: string,
-    title: string,
-    height: s32
-): NativeModal.Props {
+function SettingsSyncModalWidth(app: NativeRef<InnerBreeze>): s32 {
     let width = app.ui.view_width - AppScale(32n);
     if (width > AppScale(400n)) {
         width = AppScale(400n);
     }
-    return {
-        key: NativeLayout.KeyHash(key),
-        title: title,
-        width: width,
-        height: height
-    };
+    return width;
 }
 
 export function SettingsSyncPublicIdModal(
@@ -422,15 +404,15 @@ export function SettingsSyncPublicIdModal(
     }
     let result: s32 = s32(0n);
     const result_ref = nativeRef(result);
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: SettingsSyncModalProps(
-            app,
-            "inbe/account/public-id",
-            LocaleText("sync_public_id_full_title"),
-            AppScale(300n)
-        ),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
+            title: LocaleText("sync_public_id_full_title"),
+            height: AppScale(300n),
+            width: SettingsSyncModalWidth(app),
+            key: NativeLayout.KeyHash("inbe/account/public-id")
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let content = frame.layout.content;
             let x = s32(content.x);
             let y = s32(content.y);
@@ -449,9 +431,12 @@ export function SettingsSyncPublicIdModal(
             y = y + AppScale(38n);
             let displayed_id = NewDisplayedId();
             let id = PublicIdDisplayGroups(account_id, nativeSlice(displayed_id));
-            let field: NativeFieldset.Props = {};
-            field.bounds = SettingsSyncRect(x, y, width, AppScale(70n));
-            <Fieldset session={app.ui.session} props={field} />;
+            <Fieldset
+                session={app.ui.session}
+                props={{
+                    bounds: SettingsSyncRect(x, y, width, AppScale(70n)),
+                }}
+            />;
             let id_props: NativeText.Props = SettingsSyncTextProps(
                 id,
                 x + AppScale(10n),
@@ -464,41 +449,39 @@ export function SettingsSyncPublicIdModal(
             id_props.wrap = Wrap.TextWrapAuto;
             <Text session={app.ui.session} props={id_props} />;
             y = y + AppScale(86n);
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: SettingsSyncButtonProps(
-                        LocaleText("sync_copy_id_button"),
-                        x,
-                        y,
-                        width,
-                        AppScale(38n),
-                        5250n,
-                        false
-                    )
-                })
-            ) {
+            const clicked_copy = <Button
+                session={app.ui.session}
+                props={SettingsSyncButtonProps(
+                    LocaleText("sync_copy_id_button"),
+                    x,
+                    y,
+                    width,
+                    AppScale(38n),
+                    5250n,
+                    false
+                )}
+            />;
+            if (clicked_copy) {
                 SettingsSyncCopyId(account_id);
             }
             y = y + AppScale(47n);
-            if (
-                Button({
-                    session: app.ui.session,
-                    props: SettingsSyncButtonProps(
-                        LocaleText("close_button"),
-                        x,
-                        y,
-                        width,
-                        AppScale(38n),
-                        5251n,
-                        false
-                    )
-                })
-            ) {
-                nativeDeref(result_ref) = 1n;
+            const clicked_close = <Button
+                session={app.ui.session}
+                props={SettingsSyncButtonProps(
+                    LocaleText("close_button"),
+                    x,
+                    y,
+                    width,
+                    AppScale(38n),
+                    5251n,
+                    false
+                )}
+            />;
+            if (clicked_close) {
+                nativeSet(result_ref, 1n);
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed) {
         return 1n;
     }
@@ -520,27 +503,26 @@ export function SettingsSyncAccountConfig(
     let accountId = NewAccountId();
     let hasAccount = SettingsSyncLoadAccountId(nativeSlice(accountId));
     if (!hasAccount) {
-        if (
-            Button({
-                session: session,
-                props: SettingsSyncButtonProps(
-                    LocaleText("sync_create_account_button"),
-                    x,
-                    nativeDeref(y),
-                    width,
-                    buttonHeight,
-                    5201n,
-                    true
-                )
-            })
-        ) {
+        const clicked_create = <Button
+            session={session}
+            props={SettingsSyncButtonProps(
+                LocaleText("sync_create_account_button"),
+                x,
+                nativeDeref(y),
+                width,
+                buttonHeight,
+                5201n,
+                true
+            )}
+        />;
+        if (clicked_create) {
             if (SettingsSyncCreate(app) !== 0n) {
                 hasAccount = SettingsSyncLoadAccountId(nativeSlice(accountId));
             }
         }
-        nativeDeref(y) = nativeDeref(y) + buttonHeight + gap;
+        nativeSet(y, nativeDeref(y) + buttonHeight + gap);
         if (!hasAccount) {
-            nativeDeref(y) = nativeDeref(y) + AppScale(8n);
+            nativeSet(y, nativeDeref(y) + AppScale(8n));
             SettingsDeviceLinkDraw(app, x, width, y, false);
             hasAccount = SettingsSyncLoadAccountId(nativeSlice(accountId));
         }
@@ -561,7 +543,7 @@ export function SettingsSyncAccountConfig(
             false
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(30n);
+    nativeSet(y, nativeDeref(y) + AppScale(30n));
     {
         const displayId = SettingsSyncDisplayId(
             app,
@@ -571,7 +553,7 @@ export function SettingsSyncAccountConfig(
             session={session}
             props={SettingsSyncTextProps(displayId, x, nativeDeref(y), width, AppScale(32n), false)}
         />;
-        nativeDeref(y) = nativeDeref(y) + AppScale(36n);
+        nativeSet(y, nativeDeref(y) + AppScale(36n));
     }
     const statusHeight = SettingsSyncStatusHeight(width);
     {
@@ -586,26 +568,25 @@ export function SettingsSyncAccountConfig(
         status.wrap = Wrap.TextWrapAuto;
         <Text session={session} props={status} />;
     }
-    nativeDeref(y) = nativeDeref(y) + statusHeight + AppScale(8n);
-    if (
-        Button({
-            session: session,
-            props: SettingsSyncButtonProps(
-                LocaleText("sync_now_button"),
-                x,
-                nativeDeref(y),
-                width,
-                buttonHeight,
-                5204n,
-                true
-            )
-        })
-    ) {
+    nativeSet(y, nativeDeref(y) + statusHeight + AppScale(8n));
+    const clicked_sync = <Button
+        session={session}
+        props={SettingsSyncButtonProps(
+            LocaleText("sync_now_button"),
+            x,
+            nativeDeref(y),
+            width,
+            buttonHeight,
+            5204n,
+            true
+        )}
+    />;
+    if (clicked_sync) {
         SettingsSyncNow(app);
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + gap + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + buttonHeight + gap + AppScale(8n));
     SettingsDeviceLinkDraw(app, x, width, y, true);
-    nativeDeref(y) = nativeDeref(y) + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + AppScale(8n));
     <Text
         session={session}
         props={SettingsSyncTextProps(
@@ -617,7 +598,7 @@ export function SettingsSyncAccountConfig(
             false
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(30n);
+    nativeSet(y, nativeDeref(y) + AppScale(30n));
     const hintHeight = SettingsSyncNodeHintHeight(width);
     {
         let hint = SettingsSyncTextProps(
@@ -631,7 +612,7 @@ export function SettingsSyncAccountConfig(
         hint.wrap = Wrap.TextWrapAuto;
         <Text session={session} props={hint} />;
     }
-    nativeDeref(y) = nativeDeref(y) + hintHeight + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + hintHeight + AppScale(8n));
     const preferred = SettingsSyncPreferredNode();
     const busy = app_sync_loading() !== 0n;
     const count = SyncNodeCount();
@@ -652,7 +633,8 @@ export function SettingsSyncAccountConfig(
         if (selected) {
             node.icon_shape = "S1.6rr:M12 3L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z";
         }
-        if (Button({ session: session, props: node }) && SyncNodePrefer(address)) {
+        const clicked_node = <Button session={session} props={node} />;
+        if (clicked_node && SyncNodePrefer(address)) {
             SettingsSyncNow(app);
         }
         let removeClicked = false;
@@ -669,14 +651,15 @@ export function SettingsSyncAccountConfig(
             remove.icon_only = true;
             remove.icon_shape = "S1.6rr:M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17";
             remove.disabled = busy || SyncNodeCount() <= 1n;
-            removeClicked = Button({ session: session, props: remove });
+            const clicked = <Button session={session} props={remove} />;
+            removeClicked = clicked;
         }
         PackageFree(address);
         if (removeClicked) {
             SyncNodeRemove(index);
             break;
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(60n);
+        nativeSet(y, nativeDeref(y) + AppScale(60n));
     }
     PackageFree(preferred);
     <Text
@@ -690,7 +673,7 @@ export function SettingsSyncAccountConfig(
             true
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(25n);
+    nativeSet(y, nativeDeref(y) + AppScale(25n));
     if (
         SettingsSyncField(
             app,
@@ -721,103 +704,99 @@ export function SettingsSyncAccountConfig(
             false
         );
         add.disabled = busy;
-        add_clicked = Button({ session: session, props: add });
+        const clicked = <Button session={session} props={add} />;
+        add_clicked = clicked;
     }
     if (add_clicked) {
         SettingsSyncServerSave(app);
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + AppScale(20n);
-    if (
-        Button({
-            session: session,
-            props: SettingsSyncButtonProps(
-                LocaleText("sync_account_options"),
-                x,
-                nativeDeref(y),
-                width,
-                buttonHeight,
-                5240n,
-                false
-            )
-        })
-    ) {
-        AccountState.sync_account_details = !AccountState.sync_account_details;
+    nativeSet(y, nativeDeref(y) + buttonHeight + AppScale(20n));
+    const clicked_options = <Button
+        session={session}
+        props={SettingsSyncButtonProps(
+            LocaleText("sync_account_options"),
+            x,
+            nativeDeref(y),
+            width,
+            buttonHeight,
+            5240n,
+            false
+        )}
+    />;
+    if (clicked_options) {
+        nativeSet(nativeRef(AccountState.sync_account_details), !AccountState.sync_account_details);
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + gap;
+    nativeSet(y, nativeDeref(y) + buttonHeight + gap);
     if (!AccountState.sync_account_details) {
         settings_screen_draw_status_reserved(x, y, AppScale(42n));
         return;
     }
-    if (
-        Button({
-            session: session,
-            props: SettingsSyncButtonProps(
-                LocaleText("sync_copy_id_button"),
-                x,
-                nativeDeref(y),
-                width,
-                buttonHeight,
-                5205n,
-                false
-            )
-        })
-    ) {
+    const clicked_copy = <Button
+        session={session}
+        props={SettingsSyncButtonProps(
+            LocaleText("sync_copy_id_button"),
+            x,
+            nativeDeref(y),
+            width,
+            buttonHeight,
+            5205n,
+            false
+        )}
+    />;
+    if (clicked_copy) {
         SettingsSyncCopyId(
             AppTextFromCString(nativeRef(nativeAt(accountId, 0n)), s32(accountId.count))
         );
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + gap;
-    if (
-        Button({
-            session: session,
-            props: SettingsSyncButtonProps(
-                LocaleText("sync_alias_button"),
-                x,
-                nativeDeref(y),
-                width,
-                buttonHeight,
-                5206n,
-                false
-            )
-        })
-    ) {
+    nativeSet(y, nativeDeref(y) + buttonHeight + gap);
+    const clicked_alias = <Button
+        session={session}
+        props={SettingsSyncButtonProps(
+            LocaleText("sync_alias_button"),
+            x,
+            nativeDeref(y),
+            width,
+            buttonHeight,
+            5206n,
+            false
+        )}
+    />;
+    if (clicked_alias) {
         SettingsSyncOpenAlias(app);
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + gap;
-    if (
-        Button({
-            session: session,
-            props: SettingsSyncButtonProps(
-                LocaleText("sync_logout_button"),
-                x,
-                nativeDeref(y),
-                width,
-                buttonHeight,
-                5209n,
-                false
-            )
-        })
-    ) {
+    nativeSet(y, nativeDeref(y) + buttonHeight + gap);
+    const clicked_logout = <Button
+        session={session}
+        props={SettingsSyncButtonProps(
+            LocaleText("sync_logout_button"),
+            x,
+            nativeDeref(y),
+            width,
+            buttonHeight,
+            5209n,
+            false
+        )}
+    />;
+    if (clicked_logout) {
         SettingsSyncLogout();
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + gap;
-    if (
-        Button({
-            session: session,
-            props: SettingsSyncButtonProps(
-                LocaleText("sync_clear_remote_data_button"),
-                x,
-                nativeDeref(y),
-                width,
-                buttonHeight,
-                5210n,
-                false
-            )
-        })
-    ) {
+    nativeSet(y, nativeDeref(y) + buttonHeight + gap);
+    const clicked_clear = <Button
+        session={session}
+        props={SettingsSyncButtonProps(
+            LocaleText("sync_clear_remote_data_button"),
+            x,
+            nativeDeref(y),
+            width,
+            buttonHeight,
+            5210n,
+            false
+        )}
+    />;
+    if (clicked_clear) {
         app_open_modal(app, ModalType.ModalConfirmDeleteSyncAccount);
     }
-    nativeDeref(y) = nativeDeref(y) + buttonHeight + gap;
+    nativeSet(y, nativeDeref(y) + buttonHeight + gap);
     settings_screen_draw_status_reserved(x, y, AppScale(42n));
 }
 
@@ -841,15 +820,15 @@ export function SettingsSyncAliasModal(app: NativeRef<InnerBreeze>): s32 {
     );
     let result: s32 = s32(0n);
     const result_ref = nativeRef(result);
-    const frame = ResolvedModal({
-        session: app.ui.session,
-        props: SettingsSyncModalProps(
-            app,
-            "inbe/account/alias",
-            FrameTextRead(nativeRef(app.ui.frame_text), title_range),
-            AppScale(280n)
-        ),
-        children: (frame: NativeModal.ModalFrameResult): void => {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
+            title: FrameTextRead(nativeRef(app.ui.frame_text), title_range),
+            height: AppScale(280n),
+            width: SettingsSyncModalWidth(app),
+            key: NativeLayout.KeyHash("inbe/account/alias")
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             const session = app.ui.session;
             const content = frame.layout.content;
             const x = s32(content.x);
@@ -894,21 +873,20 @@ export function SettingsSyncAliasModal(app: NativeRef<InnerBreeze>): s32 {
                 )}
             />;
             y += AppScale(46n);
-            if (
-                Button({
-                    session: session,
-                    props: SettingsSyncButtonProps(
-                        LocaleText("close_button"),
-                        x,
-                        y,
-                        width,
-                        AppScale(38n),
-                        5241n,
-                        false
-                    )
-                })
-            ) {
-                nativeDeref(result_ref) = 3n;
+            const clicked_close = <Button
+                session={session}
+                props={SettingsSyncButtonProps(
+                    LocaleText("close_button"),
+                    x,
+                    y,
+                    width,
+                    AppScale(38n),
+                    5241n,
+                    false
+                )}
+            />;
+            if (clicked_close) {
+                nativeSet(result_ref, 3n);
             }
             y += AppScale(47n);
             const saveLabel = LocaleText(
@@ -917,18 +895,19 @@ export function SettingsSyncAliasModal(app: NativeRef<InnerBreeze>): s32 {
             let save = SettingsSyncButtonProps(saveLabel, x, y, width, AppScale(38n), 5242n, true);
             save.disabled = SettingsSyncAliasBusy();
             const alias = AppTextFromCString(nativeRef(nativeAt(app.sync_alias_input, 0n)), 40n);
+            const clicked_save = <Button session={session} props={save} />;
             if (
-                (Button({ session: session, props: save }) || (committed && !save.disabled)) &&
+                (clicked_save || (committed && !save.disabled)) &&
                 SettingsSyncAliasValid(alias) &&
                 alias !== stored
             ) {
                 const saved = SettingsSyncSubmitAlias(app, alias);
                 if (saved !== 0n) {
-                    nativeDeref(result_ref) = saved;
+                    nativeSet(result_ref, saved);
                 }
             }
-        }
-    });
+        }}
+    />;
     PackageFree(stored);
     if (frame.dismissed) {
         return 3n;

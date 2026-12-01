@@ -6,7 +6,6 @@ import { ActionModal } from "kryon/tsx/action_modal";
 import { app_reload_after_import } from "application_init";
 import { app_open_modal } from "app_modal_state";
 import { SettingsReviewClearCachedText, SettingsReviewNoApp } from "settings_data_ui";
-import { AccountKeys } from "mesh_client/keys";
 // Authored UI composition; native application state remains in settings_data_ui.zi.
 import * as NativeLayout from "kryon/layout";
 import * as NativeModal from "kryon/modal";
@@ -53,7 +52,7 @@ import {
     settings_screen_set_status_success
 } from "settings_status";
 import { settings_screen_draw_status_reserved } from "settings_status_view";
-import { sync_account_load } from "sync_account";
+import { NewAccountId, SettingsSyncLoadAccountId } from "settings_sync_account_impl";
 import {
     storage_sync_review_clear_if_no_visible_diff,
     storage_sync_review_plan
@@ -78,7 +77,7 @@ export function settings_data_draw_actionsView(
     if (!NativePresent(app) || !NativePresent(y)) {
         return;
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(8n);
+    nativeSet(y, nativeDeref(y) + AppScale(8n));
     if (storage_database_damaged() !== 0n) {
         let props = SettingsDataTextProps(
             LocaleText("database_damaged_message"),
@@ -89,7 +88,7 @@ export function settings_data_draw_actionsView(
         );
         props.wrap = Wrap.TextWrapAuto;
         <Text session={app.ui.session} props={props} />;
-        nativeDeref(y) = nativeDeref(y) + AppScale(78n);
+        nativeSet(y, nativeDeref(y) + AppScale(78n));
     }
     {
         let restore_button = SettingsDataButtonProps(
@@ -101,12 +100,13 @@ export function settings_data_draw_actionsView(
             false
         );
         restore_button.disabled = State_settings_data_ui.restore_last_good_requested;
-        if (Button({ session: app.ui.session, props: restore_button })) {
-            State_settings_data_ui.restore_last_good_requested = true;
+        const clicked_restore = <Button session={app.ui.session} props={restore_button} />;
+        if (clicked_restore) {
+            nativeSet(nativeRef(State_settings_data_ui.restore_last_good_requested), true);
         }
     }
     if (State_settings_data_ui.restore_last_good_requested && app_sync_stop_for_restore(app)) {
-        State_settings_data_ui.restore_last_good_requested = false;
+        nativeSet(nativeRef(State_settings_data_ui.restore_last_good_requested), false);
         let restored = storage_restore_last_good() !== 0n;
         app_sync_resume_after_restore();
         if (restored) {
@@ -117,77 +117,73 @@ export function settings_data_draw_actionsView(
             settings_screen_set_status_error(LocaleText("restore_last_good_failed"));
         }
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(50n);
-    if (
-        Button({
-            session: app.ui.session,
-            props: SettingsDataButtonProps(
-                LocaleText("import_data_button"),
-                x,
-                nativeDeref(y),
-                width,
-                5301n,
-                true
-            )
-        })
-    ) {
+    nativeSet(y, nativeDeref(y) + AppScale(50n));
+    const clicked_import = <Button
+        session={app.ui.session}
+        props={SettingsDataButtonProps(
+            LocaleText("import_data_button"),
+            x,
+            nativeDeref(y),
+            width,
+            5301n,
+            true
+        )}
+    />;
+    if (clicked_import) {
         SettingsDataImport(app);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(50n);
-    if (
-        Button({
-            session: app.ui.session,
-            props: SettingsDataButtonProps(
-                LocaleText("export_data_button"),
-                x,
-                nativeDeref(y),
-                width,
-                5302n,
-                true
-            )
-        })
-    ) {
+    nativeSet(y, nativeDeref(y) + AppScale(50n));
+    const clicked_export = <Button
+        session={app.ui.session}
+        props={SettingsDataButtonProps(
+            LocaleText("export_data_button"),
+            x,
+            nativeDeref(y),
+            width,
+            5302n,
+            true
+        )}
+    />;
+    if (clicked_export) {
         SettingsDataExport(app);
     }
-    nativeDeref(y) = nativeDeref(y) + AppScale(50n);
-    if (
-        Button({
-            session: app.ui.session,
-            props: SettingsDataButtonProps(
-                LocaleText("export_csv_button"),
+    nativeSet(y, nativeDeref(y) + AppScale(50n));
+    const clicked_export_csv = <Button
+        session={app.ui.session}
+        props={SettingsDataButtonProps(
+            LocaleText("export_csv_button"),
+            x,
+            nativeDeref(y),
+            width,
+            5303n,
+            false
+        )}
+    />;
+    if (clicked_export_csv) {
+        SettingsDataExportCsv(app);
+    }
+    nativeSet(y, nativeDeref(y) + AppScale(50n));
+    let account_id = NewAccountId();
+    if (!SettingsSyncLoadAccountId(nativeSlice(account_id))) {
+        const clicked_clear = <Button
+            session={app.ui.session}
+            props={SettingsDataButtonProps(
+                LocaleText("clear_local_data_button"),
                 x,
                 nativeDeref(y),
                 width,
-                5303n,
+                5304n,
                 false
-            )
-        })
-    ) {
-        SettingsDataExportCsv(app);
-    }
-    nativeDeref(y) = nativeDeref(y) + AppScale(50n);
-    let account: AccountKeys = {};
-    if (sync_account_load(nativeRef(account)) === 0n) {
-        if (
-            Button({
-                session: app.ui.session,
-                props: SettingsDataButtonProps(
-                    LocaleText("clear_local_data_button"),
-                    x,
-                    nativeDeref(y),
-                    width,
-                    5304n,
-                    false
-                )
-            })
-        ) {
+            )}
+        />;
+        if (clicked_clear) {
             if (data_has_any() !== 0n) {
                 app_open_modal(app, ModalType.ModalConfirmDeleteData);
             } else {
                 settings_screen_set_status_error(LocaleText("no_data_to_delete"));
             }
         }
-        nativeDeref(y) = nativeDeref(y) + AppScale(50n);
+        nativeSet(y, nativeDeref(y) + AppScale(50n));
     }
     settings_screen_draw_status_reserved(x, y, AppScale(42n));
 }
@@ -197,7 +193,16 @@ export function settings_data_draw_sync_statusView(x: s32, width: s32, y: Native
     if (!NativePresent(app) || !NativePresent(y)) {
         return;
     }
-    let status: SyncStatus = {};
+    let status: SyncStatus = {
+        has_account: 0n,
+        enabled: 0n,
+        review_pending: 0n,
+        repair_pending: 0n,
+        full_upload_done: 0n,
+        server_version: 0n,
+        server_clock: 0n,
+        queued_changes: 0n
+    };
     if (storage_sync_status(nativeRef(status)) === 0n || status.has_account === 0n) {
         return;
     }
@@ -211,7 +216,7 @@ export function settings_data_draw_sync_statusView(x: s32, width: s32, y: Native
             AppScale(26n)
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(28n);
+    nativeSet(y, nativeDeref(y) + AppScale(28n));
     let queued = SettingsDataUiNewQueued();
     FormatNumberTemplate(
         LocaleText("sync_status_queued"),
@@ -231,7 +236,7 @@ export function settings_data_draw_sync_statusView(x: s32, width: s32, y: Native
             AppScale(24n)
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(28n);
+    nativeSet(y, nativeDeref(y) + AppScale(28n));
     <Text
         session={app.ui.session}
         props={SettingsDataTextProps(
@@ -242,7 +247,7 @@ export function settings_data_draw_sync_statusView(x: s32, width: s32, y: Native
             AppScale(48n)
         )}
     />;
-    nativeDeref(y) = nativeDeref(y) + AppScale(52n);
+    nativeSet(y, nativeDeref(y) + AppScale(52n));
 }
 
 export function SettingsDataPrompt(
@@ -250,11 +255,15 @@ export function SettingsDataPrompt(
     key: string,
     title_key: string,
     message_key: string,
-    label_keys: string[]
+    label_keys: NativeSlice<string>
 ): s32 {
     let title_range = FrameTextSave(nativeRef(app.ui.frame_text), LocaleText(title_key));
     let message_range = FrameTextSave(nativeRef(app.ui.frame_text), LocaleText(message_key));
-    let label_ranges: [FrameTextRange, FrameTextRange, FrameTextRange] = [{}, {}, {}];
+    let label_ranges: [FrameTextRange, FrameTextRange, FrameTextRange] = [
+        { start: 0n, count: 0n },
+        { start: 0n, count: 0n },
+        { start: 0n, count: 0n }
+    ];
     for (let i = s32(0n); i < s32(label_keys.count) && i < 3n; i += 1n) {
         nativeSet(
             label_ranges,
@@ -275,16 +284,16 @@ export function SettingsDataPrompt(
             index === 0n ? ButtonEmphasis.ButtonEmphasisSoft : ButtonEmphasis.ButtonEmphasisFilled;
         index = index + 1n;
     }
-    let props: NativeModal.ActionModalProps = {};
-    props.key = NativeLayout.KeyHash(key);
-    props.title = FrameTextRead(nativeRef(app.ui.frame_text), title_range);
-    props.message = FrameTextRead(nativeRef(app.ui.frame_text), message_range);
-    props.max_width = AppScale(440n);
-    let result = ActionModal({
-        session: app.ui.session,
-        props: props,
-        actions: nativeSlice(actions, 0n, label_keys.count)
-    });
+    const result = <ActionModal
+        session={app.ui.session}
+        props={{
+            key: NativeLayout.KeyHash(key),
+            title: FrameTextRead(nativeRef(app.ui.frame_text), title_range),
+            message: FrameTextRead(nativeRef(app.ui.frame_text), message_range),
+            max_width: AppScale(440n),
+        }}
+        actions={nativeSlice(actions, 0n, label_keys.count)}
+    />;
     return result.action === -1n ? 1n : result.action;
 }
 
@@ -414,17 +423,17 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
         nativeRef(app.ui.frame_text),
         LocaleText("review_replace_detail")
     );
-    let frame = ResolvedModal({
-        session: app.ui.session,
-        props: {
+    const frame = <ResolvedModal
+        session={app.ui.session}
+        props={{
             key: NativeLayout.KeyHash("inbe/data/sync-review"),
             title: FrameTextRead(nativeRef(app.ui.frame_text), review_title_range),
             width: width,
             height: height,
             has_right_action: true,
             right_label: FrameTextRead(nativeRef(app.ui.frame_text), review_cancel_range)
-        },
-        children: (frame: NativeModal.ModalFrameResult): void => {
+        }}
+        children={(frame: NativeModal.ModalFrameResult): void => {
             let content = frame.layout.content;
             let x = s32(content.x);
             let y = s32(content.y);
@@ -432,17 +441,24 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
             let revision = storage_data_revision();
             if (State_settings_data_ui.review_cached_revision !== revision) {
                 SettingsReviewClearCachedText();
-                State_settings_data_ui.review_cached_available =
+                nativeSet(
+                    nativeRef(State_settings_data_ui.review_cached_available),
                     storage_sync_review_plan(
-                        2n,
-                        nativeRef(State_settings_data_ui.review_cached_text)
-                    ) !== 0n;
-                State_settings_data_ui.review_cached_replace_available =
+                            2n,
+                            nativeRef(State_settings_data_ui.review_cached_text)
+                        ) !== 0n
+                );
+                nativeSet(
+                    nativeRef(State_settings_data_ui.review_cached_replace_available),
                     storage_sync_review_plan(
-                        1n,
-                        nativeRef(State_settings_data_ui.review_cached_replace_text)
-                    ) !== 0n;
-                State_settings_data_ui.review_cached_revision = storage_data_revision();
+                            1n,
+                            nativeRef(State_settings_data_ui.review_cached_replace_text)
+                        ) !== 0n
+                );
+                nativeSet(
+                    nativeRef(State_settings_data_ui.review_cached_revision),
+                    storage_data_revision()
+                );
             }
             let value = State_settings_data_ui.review_cached_available
                 ? AppTextFromCString(State_settings_data_ui.review_cached_text, 2147483647n)
@@ -480,9 +496,7 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                     line_height,
                     "review-detail"
                 ) + line_height;
-            let props: NativeScroll.Props = {};
-            props.key = NativeLayout.KeyHash("inbe/data/sync-review/details");
-            props.bounds = view;
+            const scroll_key = NativeLayout.KeyHash("inbe/data/sync-review/details");
             let merge_height = SettingsReviewLines(
                 SettingsReviewNoApp(),
                 value,
@@ -512,7 +526,7 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                         "review-removed"
                     ) + line_height;
             }
-            props.content_height =
+            const content_height =
                 explanation_height +
                 merge_height +
                 replacement_height +
@@ -525,12 +539,19 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                     line_height,
                     "review-removed"
                 );
-            props.scroll_offset = State_settings_data_ui.review_scroll;
-            let scrolled = Scroll({
-                session: app.ui.session,
-                props: props,
-                children: (scrolled: NativeScroll.ScrollResult): void => {
-                    State_settings_data_ui.review_scroll = scrolled.scroll_offset;
+            const scrolled = <Scroll
+                session={app.ui.session}
+                props={{
+                    key: scroll_key,
+                    bounds: view,
+                    content_height: content_height,
+                    scroll_offset: State_settings_data_ui.review_scroll
+                }}
+                children={(scrolled: NativeScroll.ScrollResult): void => {
+                    nativeSet(
+                        nativeRef(State_settings_data_ui.review_scroll),
+                        scrolled.scroll_offset
+                    );
                     SettingsReviewLines(
                         app,
                         explanation,
@@ -573,10 +594,10 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                             "review-removed"
                         );
                     }
-                }
-            });
+                }}
+            />;
             if (!scrolled.opened) {
-                State_settings_data_ui.review_scroll = scrolled.scroll_offset;
+                nativeSet(nativeRef(State_settings_data_ui.review_scroll), scrolled.scroll_offset);
             }
             let options: [string, string, string] = [
                 "review_merge",
@@ -601,14 +622,15 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                     button.disabled = !State_settings_data_ui.review_cached_replace_available;
                     button.tone = ButtonTone.ButtonToneDanger;
                 }
-                if (Button({ session: app.ui.session, props: button })) {
-                    nativeDeref(decision_ref) = nativeAt(modes, index) + 1n;
+                const clicked_review_action = <Button session={app.ui.session} props={button} />;
+                if (clicked_review_action) {
+                    nativeSet(decision_ref, nativeAt(modes, index) + 1n);
                 }
                 y = y + AppScale(44n);
                 index = index + 1n;
             }
-        }
-    });
+        }}
+    />;
     if (frame.dismissed || frame.right_clicked) {
         SettingsReviewReset();
         app_close_modal(app);
