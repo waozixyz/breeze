@@ -127,13 +127,12 @@ except OSError as error:
 PY
         trap - 0
     fi
-    # A concurrent caller can publish the entry between the checks above
-    # and the rename race; validate the physical entry again before using it.
     if [ -L "$tool_cache" ] || [ ! -d "$tool_cache" ]; then
         echo "packages: Ziran cache entry is not a checkout directory: $tool_cache" >&2
         exit 1
     fi
-    # Fail closed unless the entry is its own checkout of this exact pin from
+    # Read and build only under Ziran's own cache-entry lock, then fail
+    # closed unless the entry is its own checkout of this exact pin from
     # this lock's unique origin.
     if [ "$(git -C "$tool_cache" rev-parse --show-toplevel 9>&- 2>/dev/null || true)" \
         != "$(cd "$tool_cache" && pwd -P)" ]; then

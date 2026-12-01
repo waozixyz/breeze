@@ -146,7 +146,6 @@ jobs:
         run: sh scripts/test-shard.sh ${{ matrix.shard }} 3
 
   browser-addons-build:
-    # Package both add-ons from the same web build used by the smoke jobs.
     name: Build Web App and Add-ons
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -322,7 +321,6 @@ jobs:
         run: xvfb-run -a --server-args="-screen 0 1280x1024x24" make web-smoke-test-firefox
 
   browser-addons:
-    # Preserve the existing check name and require all three jobs.
     name: Build Browser Add-ons
     runs-on: ubuntu-latest
     timeout-minutes: 15

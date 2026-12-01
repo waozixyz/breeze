@@ -40,10 +40,6 @@ runs:
         git_candidate=$(git rev-parse HEAD 2>/dev/null || printf '%s' "${GITHUB_SHA:-unknown}")
         cache_root="$HOME/.cache/breeze-emscripten"
         mkdir -p "$cache_root/ccache" "$cache_root/tmp"
-        # The web build rewrites generated sources and headers with fresh
-        # mtimes on each run. Preprocessor mode hashes their content instead
-        # of trusting mtimes, so those rebuilds still hit without enabling
-        # any ccache sloppiness.
         cat > "$cache_root/ccache.conf" <<'EOF'
         compiler_check = content
         direct_mode = false

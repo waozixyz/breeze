@@ -77,8 +77,6 @@ runs:
         # stay hundreds of times above that rate.
         GIT_HTTP_LOW_SPEED_LIMIT: '1024'
         GIT_HTTP_LOW_SPEED_TIME: '60'
-      # On github.com, fetch Gitea packages and the pinned Ziran from their
-      # GitHub mirrors; Gitea runners keep the canonical transport.
       run: sh .github/scripts/github-git-mirrors.sh sh scripts/packages.sh --locked
 
     # Save the verified lock before tests and builds so other jobs can reuse it.

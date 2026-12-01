@@ -1,6 +1,5 @@
 build-essential
 cmake
-# The Emscripten setup action wraps clang calls in ccache.
 ccache
 zlib1g-dev
 zip
