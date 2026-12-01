@@ -7,7 +7,9 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +53,22 @@ def write_context(context, root_name, lock, app_id):
     return app
 
 
+def download_typescript_dependencies(compiler_root):
+    environment = dict(os.environ, GOTOOLCHAIN='local', GO111MODULE='on')
+    command = ['go', 'mod', 'download']
+    for attempt in range(1, 4):
+        result = subprocess.run(command, cwd=compiler_root / 'cmd/ts2zi',
+                                env=environment, stderr=subprocess.PIPE, text=True)
+        if result.returncode == 0:
+            return
+        sys.stderr.write(result.stderr)
+        if attempt == 3 or 'TLS handshake timeout' not in result.stderr:
+            result.check_returncode()
+        print(f'Apps TypeScript dependencies: retrying Go module download ({attempt}/3)',
+              file=sys.stderr, flush=True)
+        time.sleep(5 * attempt)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ziran', type=Path, required=True)
@@ -91,6 +109,8 @@ def main():
         compiler = compiler_root / 'build/bin/ziran'
         tools = ('ziran', 'zi2zir', 'zi2zx', 'zi-api', 'ts2zi')
         if any(not (compiler_root / 'build/bin' / name).is_file() for name in tools):
+            if not (compiler_root / 'build/bin/ts2zi').is_file():
+                download_typescript_dependencies(compiler_root)
             subprocess.run(['make', '-j1', *('build/bin/' + name for name in tools)],
                            cwd=compiler_root, check=True)
         expected = re.search(r'AppsControllerSha256\s*::\s*"([a-f0-9]{64})"',
