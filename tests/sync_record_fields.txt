@@ -1,4 +1,4 @@
-version 8
+version 9
 active
 activity
 after
@@ -19,6 +19,7 @@ color_r
 comment
 completed
 completed_at
+completion_minute
 content_hash
 count
 counter_enabled
@@ -77,6 +78,7 @@ span_goal
 span_high
 span_low
 start
+start_minute
 start_seconds
 started_at
 stress
