@@ -94,6 +94,6 @@ monocypher="$root/build/packages/monocypher/src"
     "$audio_dir/libopus/libopus.a" "$audio_dir/libziran_mp3.a" \
     "$audio_dir/libvorbisfile.a" "$audio_dir/libvorbis.a" "$audio_dir/libogg.a" \
     $(pkg-config --libs sdl2 cairo pangocairo fontconfig freetype2 gio-2.0 x11) \
-    -ldl -lpthread -lz -lm -o "$work/test"
+    -ldl -lpthread -lz -lm -latomic -o "$work/test"
 APP_DATA_ROOT=/tmp/inbe-lumi-feedback-test/data "$work/test"
 printf '%s\n' 'Lumi feedback approval, HTTP failure, receipt verification, retries, restart and older outbox upgrade checks passed'
