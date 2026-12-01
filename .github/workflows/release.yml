@@ -411,10 +411,12 @@ jobs:
           - arch: x86_64
             runner: ubuntu-22.04
             tool_arch: x86_64
+            runtime_asset: 657374641
             runtime_digest: 7950fe9649e8f2750db3b21243bbb8e7201b5f835070bc44c4c24c1f51e305bc277dce5c91eca5e2dbaf52078dcfc3fd792c99d32ffb7dd7ce30a9fc4a56c55c
           - arch: aarch64
             runner: ubuntu-22.04-arm
             tool_arch: aarch64
+            runtime_asset: 657373827
             runtime_digest: 3662b58254b218ad4d8fa110071f725b504af32cc8d6a6537fa0b0cbb32ed8843d72e538a29edc6d256e79f888110ac923f5fbd6755f419a339c7f5609c3933d
     env:
       APT_CACHE_DIR: /tmp/apt-cache
@@ -457,8 +459,10 @@ jobs:
           curl -L -o "$HOME/.local/bin/appimagetool" \
             https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-${{ matrix.tool_arch }}.AppImage
           chmod +x "$HOME/.local/bin/linuxdeploy" "$HOME/.local/bin/linuxdeploy-plugin-appimage" "$HOME/.local/bin/appimagetool"
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/appimage-runtime" \
-            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-${{ matrix.tool_arch }}
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --max-time 30 \
+            --header 'Accept: application/octet-stream' --header 'X-GitHub-Api-Version: 2022-11-28' \
+            --output "$RUNNER_TEMP/appimage-runtime" \
+            https://api.github.com/repos/AppImage/type2-runtime/releases/assets/${{ matrix.runtime_asset }}
           echo "${{ matrix.runtime_digest }}  $RUNNER_TEMP/appimage-runtime" | sha512sum --check -
           chmod +x "$RUNNER_TEMP/appimage-runtime"
           echo "LDAI_RUNTIME_FILE=$RUNNER_TEMP/appimage-runtime" >> "$GITHUB_ENV"
