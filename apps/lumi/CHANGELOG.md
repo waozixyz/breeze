@@ -9,6 +9,7 @@
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
 - Rebuild the chat, command menu and agreement views with Kryon’s TSX components.
+- Build Lumi with Ziran 0.10.5.
 
 - Answer simple conversation locally without spending AI tokens; notify about replies you have not seen.
 

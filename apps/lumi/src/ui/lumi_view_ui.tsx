@@ -45,7 +45,6 @@ import {
     LumiEditUpdate,
     LumiFeedbackChoiceHost,
     LumiFirstVisibleRowHost,
-    LumiFrameScalars,
     LumiLoadOlderHost,
     LumiRowOffsetHost,
     LumiViewLocaleHost,
@@ -65,7 +64,6 @@ import {
     RowSlot,
     RowText,
     Scale,
-    SelectedText,
     SelectionClear,
     SelectionSet,
     SetLumiOnlineHost,
@@ -78,8 +76,10 @@ import {
 } from "lumi_view";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
+import * as NativeButton from "kryon/button";
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Checkbox } from "kryon/tsx/checkbox";
+import * as NativeCheckbox from "kryon/checkbox";
 import { ContextMenu } from "kryon/tsx/context_menu";
 import { CosineDegrees, SineDegrees } from "std/math";
 import { Scroll } from "kryon/tsx/scroll";
@@ -100,6 +100,7 @@ import {
     LUMI_REOPEN_TODO,
     LUMI_SEND,
     LUMI_START_PRACTICE,
+    LumiAction,
     LumiCommands,
     LumiMessage
 } from "lumi_types";
@@ -121,7 +122,9 @@ import { Rectangle } from "kryon/geometry";
 import { Text } from "kryon/tsx/text";
 import { TextAlign } from "kryon/text_align";
 import { TextArea } from "kryon/tsx/text_area";
+import * as NativeTextArea from "kryon/text_area";
 import { TitleBar } from "kryon/tsx/title_bar";
+import * as NativeTitleBar from "kryon/title_bar";
 
 function SelectionBar(x: s32, top: s32, width: s32): void {
     let control = Scale(44n);
@@ -148,29 +151,29 @@ function SelectionBar(x: s32, top: s32, width: s32): void {
         if (
             Button({
                 session: State.frame.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     id: 30020n,
                     bounds: Bounds(x + width - Scale(208n), top, Scale(100n), control),
                     label: LumiViewLocaleHost("cancel_button"),
                     fit_content: true,
                     tone: ButtonTone.ButtonToneNeutral,
                     emphasis: ButtonEmphasis.ButtonEmphasisSoft
-                }
+                })
             })
         ) {
-            State.confirm_delete = false;
+            State.SetConfirmDelete(false);
         }
         if (
             Button({
                 session: State.frame.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     id: 30021n,
                     bounds: Bounds(x + width - Scale(100n), top, Scale(100n), control),
                     label: LumiViewLocaleHost("delete_button"),
                     fit_content: true,
                     tone: ButtonTone.ButtonToneDanger,
                     emphasis: ButtonEmphasis.ButtonEmphasisFilled
-                }
+                })
             })
         ) {
             let index = State.frame.chat_count - 1n;
@@ -187,7 +190,7 @@ function SelectionBar(x: s32, top: s32, width: s32): void {
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30022n,
                 bounds: Bounds(x, top, control, control),
                 label: LumiViewLocaleHost("lumi_cancel_selection"),
@@ -195,7 +198,7 @@ function SelectionBar(x: s32, top: s32, width: s32): void {
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         })
     ) {
         SelectionClear();
@@ -230,7 +233,7 @@ function SelectionBar(x: s32, top: s32, width: s32): void {
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30023n,
                 bounds: Bounds(x + width - 2n * control - Scale(4n), top, control, control),
                 label: LumiViewLocaleHost("lumi_copy"),
@@ -238,18 +241,17 @@ function SelectionBar(x: s32, top: s32, width: s32): void {
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         })
     ) {
-        State.pending_copy = SelectedText();
-        State.copy_pending = true;
+        State.QueueSelectionCopy();
         SelectionClear();
         return;
     }
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30024n,
                 bounds: Bounds(x + width - control, top, control, control),
                 label: LumiViewLocaleHost("delete_button"),
@@ -257,10 +259,10 @@ function SelectionBar(x: s32, top: s32, width: s32): void {
                 icon_only: true,
                 tone: ButtonTone.ButtonToneDanger,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         })
     ) {
-        State.confirm_delete = true;
+        State.SetConfirmDelete(true);
     }
 }
 
@@ -268,14 +270,14 @@ function Suggestion(id: s32, text: string, bounds: Rectangle, label: string = ""
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: id,
                 bounds: bounds,
                 label: label.count > 0n ? label : text,
                 pill: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
+            })
         })
     ) {
         QueueLumiDraft(text);
@@ -314,16 +316,15 @@ function ProgressCard(row: LumiChatRow, index: s32, x: s32, y: s32, width: s32):
         if (
             Button({
                 session: State.frame.session,
-                props: {
+                props: nativeInit<NativeButton.Props>({
                     id: 310000n + index * 32n + point,
                     bounds: Bounds(left, plot_y, s32(step), plot_height),
                     invisible: true
-                }
+                })
             })
         ) {
             selected = point;
-            State.chart_selected_key = selection_key;
-            State.chart_selected_point = point;
+            State.SetChartSelection(selection_key, point);
         }
         <Box
             session={State.frame.session}
@@ -480,7 +481,7 @@ function LumiAvatar(index: s32, x: s32, y: s32): void {
     if (State.swirl_row === index) {
         let t = (State.frame.now - State.swirl_started) / LUMI_SWIRL_SECONDS;
         if (t < 0.0 || t >= 1.0) {
-            State.swirl_row = -1n;
+            State.SetSwirlRow(-1n);
         } else {
             let eased = t * t * (3.0 - 2.0 * t);
             let angle = float32(eased * 720.0);
@@ -496,16 +497,15 @@ function LumiAvatar(index: s32, x: s32, y: s32): void {
     />;
     let press = Press({
         session: State.frame.session,
-        props: {
+        props: nativeInit<NativePress.Props>({
             key: u64(430000n + RowSlot(index) + 1n),
             bounds: Bounds(x, y, Scale(40n), Scale(40n)),
             label: "Lumi",
             now: State.frame.now
-        }
+        })
     });
     if (press.clicked) {
-        State.swirl_row = index;
-        State.swirl_started = State.frame.now;
+        State.StartSwirl(index);
         SmoothFramesHost(80n);
     }
 }
@@ -515,34 +515,28 @@ function RowPress(index: s32, bounds: Rectangle, content_y: float32): NativePres
     let key = index === 0n ? 0n : RowSlot(index) + 1n;
     let press = Press({
         session: State.frame.session,
-        props: {
+        props: nativeInit<NativePress.Props>({
             key: u64(410000n + key),
             bounds: bounds,
             label: LumiViewLocaleHost("lumi_message"),
             now: State.frame.now,
             capture: State.selecting
-        }
+        })
     });
     if (!State.selecting && press.held) {
-        State.selecting = true;
-        State.confirm_delete = false;
-        SweepStart(index, true);
+        State.StartRowSelection(index);
     } else if (State.selecting && press.down && !State.sweeping) {
         SweepStart(index, !IsSelected(index));
     }
     if (State.sweeping && press.down) {
-        State.sweep_seen = true;
-        State.sweep_pointer_y = press.y;
+        State.TrackSweepPointer(press.y);
         SweepTo(LumiFirstVisibleRowHost(s32(press.y - content_y)));
     }
     if (press.released) {
-        State.sweeping = false;
+        State.SetSweeping(false);
     }
     if (press.right_clicked && !State.selecting) {
-        State.row_menu_open = true;
-        State.row_menu_slot = RowSlot(index);
-        State.row_menu_x = press.x;
-        State.row_menu_y = press.y;
+        State.OpenRowMenu(index, press.x, press.y);
     }
     return press;
 }
@@ -554,25 +548,28 @@ function RowMenu(): s32 {
     }
     let index = SlotRow(State.row_menu_slot);
     if (State.selecting || index < 0n || index >= State.frame.chat_count) {
-        State.row_menu_open = false;
+        State.CloseRowMenu();
         return -1n;
     }
     let items: [NativeContextMenu.ContextMenuItem] = [
-        { id: LUMI_MENU_COPY, label: LumiViewLocaleHost("lumi_copy") }
+        nativeInit<NativeContextMenu.ContextMenuItem>({
+            id: LUMI_MENU_COPY,
+            label: LumiViewLocaleHost("lumi_copy")
+        })
     ];
     let menu = ContextMenu({
         session: State.frame.session,
-        props: {
+        props: nativeInit<NativeContextMenu.Props>({
             key: u64(380000n),
             open: true,
             x: State.row_menu_x,
             y: State.row_menu_y,
             scale: State.frame.scale
-        },
+        }),
         items: nativeSlice(items)
     });
     if (!menu.open) {
-        State.row_menu_open = false;
+        State.CloseRowMenu();
     }
     return menu.activated_id === LUMI_MENU_COPY ? index : -1n;
 }
@@ -585,14 +582,14 @@ function LumiTitleBar(): s32 {
     let options = NewOptions();
     let bar = TitleBar({
         session: State.frame.session,
-        props: {
+        props: nativeInit<NativeTitleBar.Props>({
             key: u64(300400n),
             title: "Lumi",
             bounds: Bounds(0n, 0n, State.frame.width, height),
             height: height,
             scale: State.frame.scale,
             trailing_width: trailing
-        },
+        }),
         options: nativeSlice(options, 0n, 0n)
     });
     if (!State.frame.connection || bar.trailing_bounds.width <= 0.0) {
@@ -605,7 +602,7 @@ function LumiTitleBar(): s32 {
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 key: u64(300401n),
                 id: 30040n,
                 bounds: {
@@ -622,7 +619,7 @@ function LumiTitleBar(): s32 {
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         })
     ) {
         SetLumiOnlineHost(!State.frame.online);
@@ -630,7 +627,7 @@ function LumiTitleBar(): s32 {
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 key: u64(300390n),
                 id: 30043n,
                 bounds: { x: area.x + area.width - size, y: top, width: size, height: size },
@@ -639,7 +636,7 @@ function LumiTitleBar(): s32 {
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         })
     ) {
         OpenLumiSettingsHost();
@@ -663,18 +660,18 @@ function LumiAgreementView(top: s32, agreement: string): void {
     let width = column.width;
     let panel = Scroll({
         session: State.frame.session,
-        props: {
+        props: nativeInit<NativeScroll.Props>({
             key: 300410n,
             bounds: Bounds(column.x, top, width, area_height),
             content_height: State.frame.agreement_height,
             scroll_offset: State.agreement_scroll,
             scale: State.frame.scale
-        },
+        }),
         children: (scroll: NativeScroll.ScrollResult): void => {
             LumiAgreementText(scroll, width, counts.count, counts.strong_count);
         }
     });
-    State.agreement_scroll = panel.scroll_offset;
+    State.SetAgreementScroll(panel.scroll_offset);
     let reading = State.frame.agreement === 2n;
     let half = (column.width - Scale(12n)) / 2n;
     let first = reading ? "lumi_agreement_withdraw" : "lumi_agreement_agree";
@@ -682,7 +679,7 @@ function LumiAgreementView(top: s32, agreement: string): void {
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30041n,
                 bounds: Bounds(column.x, buttons_top, half, Scale(48n)),
                 label: LumiViewLocaleHost(first),
@@ -690,25 +687,25 @@ function LumiAgreementView(top: s32, agreement: string): void {
                 emphasis: reading
                     ? ButtonEmphasis.ButtonEmphasisSoft
                     : ButtonEmphasis.ButtonEmphasisFilled
-            }
+            })
         })
     ) {
-        State.agreement_scroll = 0n;
+        State.SetAgreementScroll(0n);
         LumiAgreementHost(reading ? 3n : 1n);
     }
     if (
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30042n,
                 bounds: Bounds(column.x + half + Scale(12n), buttons_top, half, Scale(48n)),
                 label: LumiViewLocaleHost(second),
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisSoft
-            }
+            })
         })
     ) {
-        State.agreement_scroll = 0n;
+        State.SetAgreementScroll(0n);
         LumiAgreementHost(reading ? 4n : 2n);
     }
 }
@@ -719,7 +716,7 @@ function LumiAgreementText(
     count: s32,
     strong_count: s32
 ): void {
-    State.agreement_scroll = scroll.scroll_offset;
+    State.SetAgreementScroll(scroll.scroll_offset);
     <Text
         session={State.frame.session}
         props={{
@@ -774,7 +771,7 @@ function ChatHistory(
             let checked = IsSelected(index);
             let toggled = Checkbox({
                 session: State.frame.session,
-                props: {
+                props: nativeInit<NativeCheckbox.Props>({
                     key: u64(420000n + RowSlot(index) + 1n),
                     bounds: Bounds(
                         x + Scale(8n),
@@ -784,7 +781,7 @@ function ChatHistory(
                     ),
                     label: LumiViewLocaleHost("lumi_message"),
                     checked: checked
-                }
+                })
             });
             if (toggled.changed) {
                 SelectionSet(index, toggled.checked);
@@ -848,7 +845,7 @@ function ChatHistory(
             row.kind === LUMI_CHAT_PROGRESS ? 242n : row.kind === LUMI_CHAT_FEEDBACK ? 54n : 0n
         );
         let text_height = row_height - text_top - Scale(16n) - card_height;
-        let props: NativeText.Props = {
+        let props = nativeInit<NativeText.Props>({
             key: u64(300403n + index * 4n),
             bounds: Bounds(
                 left + Scale(14n),
@@ -860,7 +857,7 @@ function ChatHistory(
             size: State.frame.font,
             selectable: !State.selecting,
             wrap: NativeText.Wrap.TextWrapAuto
-        };
+        });
         let drawn = RowText(index, row.text, !row.user);
         props.text = MessageTextFromBytes(nativeSlice(drawn.text.bytes, 0n, drawn.text.count));
         props.strong = nativeSlice(drawn.text.strong, 0n, drawn.text.strong_count);
@@ -899,12 +896,12 @@ function ChatHistory(
             if (
                 Button({
                     session: State.frame.session,
-                    props: {
+                    props: nativeInit<NativeButton.Props>({
                         id: 351000n + index * 2n,
                         bounds: Bounds(left + Scale(14n), card_top, Scale(88n), Scale(44n)),
                         label: LumiViewLocaleHost("lumi_feedback_yes"),
                         disabled: !pending
-                    }
+                    })
                 })
             ) {
                 LumiFeedbackChoiceHost(row.payload, 1n);
@@ -912,12 +909,12 @@ function ChatHistory(
             if (
                 Button({
                     session: State.frame.session,
-                    props: {
+                    props: nativeInit<NativeButton.Props>({
                         id: 351001n + index * 2n,
                         bounds: Bounds(left + Scale(108n), card_top, Scale(88n), Scale(44n)),
                         label: LumiViewLocaleHost("lumi_feedback_no"),
                         disabled: !pending
-                    }
+                    })
                 })
             ) {
                 LumiFeedbackChoiceHost(row.payload, 2n);
@@ -1046,7 +1043,7 @@ function DraftSuggestions(
     let chip_width = (width - Scale(8n)) / 2n;
     let action = DraftIntent(typed, commands, revision);
     if (action.kind === 0n && State.frame.choosing_habit) {
-        action = { kind: LUMI_COMPLETE_HABIT, title: typed };
+        action = nativeInit<LumiAction>({ kind: LUMI_COMPLETE_HABIT, title: typed });
     }
     if (
         typed.count > 0n &&
@@ -1096,8 +1093,7 @@ function DraftSuggestions(
         }
     }
     if (revision !== State.candidate_revision) {
-        State.candidate_revision = revision;
-        State.candidate_ready = 0n;
+        State.ResetCandidates(revision);
     }
     if (typed.count > 0n) {
         let prepared: s32 = s32(0n);
@@ -1110,7 +1106,7 @@ function DraftSuggestions(
                 State.candidate_ready,
                 LumiIntent(nativeAt(candidates, State.candidate_ready), commands)
             );
-            State.candidate_ready = State.candidate_ready + 1n;
+            State.MarkCandidateReady();
             prepared += 1n;
         }
     }
@@ -1176,7 +1172,7 @@ export function LumiViewComposition(
     // global frame takes only scalars and the draft moves into model-owned
     // storage, so no host scratch view is ever retained across frames.
     let host = ReadLumiUiHost();
-    State.frame = LumiFrameScalars(host);
+    State.SetFrame(host);
     StoreLumiDraft(host.value);
     let title_height = LumiTitleBar();
     if (State.frame.agreement !== 0n) {
@@ -1237,7 +1233,7 @@ export function LumiViewComposition(
     if (menu_count > 0n) {
         suggestions_top = menu_top;
     } else {
-        State.menu_scroll = 0n;
+        State.SetMenuScroll(0n);
     }
     let chat_height = suggestions_top - history_top - Scale(8n);
     if (chat_height < Scale(60n)) {
@@ -1250,13 +1246,13 @@ export function LumiViewComposition(
     let typing_height = typing ? Scale(70n) : 0n;
     let history = Scroll({
         session: State.frame.session,
-        props: {
+        props: nativeInit<NativeScroll.Props>({
             key: 300100n,
             bounds: Bounds(x, history_top, width, chat_height),
             content_height: State.frame.history_height + typing_height,
             scroll_offset: State.frame.scroll,
             scale: State.frame.scale
-        },
+        }),
         children: (scroll: NativeScroll.ScrollResult): void => {
             ChatHistory(scroll, x, width, history_top + chat_height, typing);
         }
@@ -1289,7 +1285,7 @@ export function LumiViewComposition(
             State.frame.scroll = State.frame.scroll + step;
         }
     }
-    State.sweep_seen = false;
+    State.SetSweepSeen(false);
     if (State.selecting && State.selected_count <= 0n && !State.sweeping) {
         SelectionClear();
     }
@@ -1314,15 +1310,15 @@ export function LumiViewComposition(
         />;
         let menu_list = Scroll({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeScroll.Props>({
                 key: u64(360001n),
                 bounds: Bounds(x, menu_top, width, menu_height),
                 content_height: menu_count * menu_row,
                 scroll_offset: State.menu_scroll,
                 scale: State.frame.scale
-            },
+            }),
             children: (menu_list: NativeScroll.ScrollResult): void => {
-                State.menu_scroll = menu_list.scroll_offset;
+                State.SetMenuScroll(menu_list.scroll_offset);
                 let name_width = Scale(104n);
                 for (let row: s32 = s32(0n); row < menu_count; row += s32(1)) {
                     let top = s32(menu_list.content.y) + row * menu_row;
@@ -1346,12 +1342,12 @@ export function LumiViewComposition(
                     if (
                         Button({
                             session: State.frame.session,
-                            props: {
+                            props: nativeInit<NativeButton.Props>({
                                 id: 360200n + index,
                                 bounds: Bounds(x, top, width, menu_row),
                                 invisible: true,
                                 label: command.description
-                            }
+                            })
                         })
                     ) {
                         chosen = index;
@@ -1389,7 +1385,7 @@ export function LumiViewComposition(
             }
         });
         if (!menu_list.opened) {
-            State.menu_scroll = menu_list.scroll_offset;
+            State.SetMenuScroll(menu_list.scroll_offset);
         }
     }
     let show_commands = LumiTrim(DraftText()).count === 0n;
@@ -1397,7 +1393,7 @@ export function LumiViewComposition(
         show_commands &&
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30012n,
                 bounds: Bounds(x + width - Scale(48n), footer, Scale(48n), Scale(48n)),
                 label: LumiViewLocaleHost("lumi_commands"),
@@ -1405,31 +1401,31 @@ export function LumiViewComposition(
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         })
     ) {
         FillDraft("/");
         selected = true;
     }
     if (selected || chosen >= 0n) {
-        State.focus_request = 2n;
+        State.SetFocusRequest(2n);
     }
     let field_input = host.input;
     if (State.focus_request > 0n) {
         field_input.focus = true;
-        State.focus_request = State.focus_request - 1n;
+        State.SetFocusRequest(State.focus_request - 1n);
     }
     // Keep the area result inside this block: its owned snapshots are taken
     // here and applied after the block ends, so no view of the host's
     // per-frame text request scratch crosses the area's scope.
-    let edit_keep: LumiEditKeep = {};
-    let clipboard_keep: LumiClipboardKeep = {};
+    let edit_keep = nativeInit<LumiEditKeep>({});
+    let clipboard_keep = nativeInit<LumiClipboardKeep>({});
     let clipboard_write = false;
     let committed = false;
     {
         let field = TextArea({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeTextArea.Props>({
                 key: u64(300200n),
                 focus_id: 30010n,
                 bounds: Bounds(x, footer, width - Scale(56n), input_height),
@@ -1447,7 +1443,7 @@ export function LumiViewComposition(
                 input: field_input,
                 max_bytes: LUMI_INPUT_MAX - 1n,
                 max_codepoints: LUMI_INPUT_MAX - 1n
-            }
+            })
         });
         if (!selected) {
             if (
@@ -1488,7 +1484,7 @@ export function LumiViewComposition(
     if (State.copy_pending) {
         State.frame.clipboard_write = true;
         clipboard_text = State.pending_copy;
-        State.copy_pending = false;
+        State.SetCopyPending(false);
     }
     if (copy_row >= 0n) {
         State.frame.clipboard_write = true;
@@ -1498,7 +1494,7 @@ export function LumiViewComposition(
         !show_commands &&
         Button({
             session: State.frame.session,
-            props: {
+            props: nativeInit<NativeButton.Props>({
                 id: 30011n,
                 bounds: Bounds(x + width - Scale(48n), footer, Scale(48n), Scale(48n)),
                 label: LumiViewLocaleHost("lumi_send"),
@@ -1506,7 +1502,7 @@ export function LumiViewComposition(
                 icon_only: true,
                 tone: ButtonTone.ButtonToneNeutral,
                 emphasis: ButtonEmphasis.ButtonEmphasisGhost
-            }
+            })
         });
     if (chosen < 0n && committed && !send && menu_target >= 0n && !selected) {
         chosen = nativeAt(menu_matches, menu_target);
@@ -1532,7 +1528,7 @@ export function LumiViewComposition(
         State.frame.selecting = false;
         State.frame.preferred_x_valid = false;
         State.frame.focused = true;
-        State.focus_request = 2n;
+        State.SetFocusRequest(2n);
         State.frame.scroll = 1000000n;
         State.frame.follow_end = true;
     }

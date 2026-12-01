@@ -608,3 +608,85 @@ CopyChatRow :: (index: s32) -> string {
 }
 
 MessageTextFromBytes :: (bytes: []u8) -> string { return TextFromBytes(bytes) }
+
+SetFrame :: (host: LumiUiFrame) {
+    frame = LumiFrameScalars(host)
+}
+
+SetAgreementScroll :: (value: s32) {
+    agreement_scroll = value
+}
+
+SetChartSelection :: (key: u64, point: s32) {
+    chart_selected_key = key
+    chart_selected_point = point
+}
+
+ResetCandidates :: (revision: s64) {
+    candidate_revision = revision
+    candidate_ready = 0
+}
+
+MarkCandidateReady :: () {
+    candidate_ready += 1
+}
+
+SetMenuScroll :: (value: s32) {
+    menu_scroll = value
+}
+
+SetFocusRequest :: (value: s32) {
+    focus_request = value
+}
+
+StartRowSelection :: (index: s32) {
+    selecting = true
+    confirm_delete = false
+    SweepStart(index, true)
+}
+
+SetSweeping :: (value: bool) {
+    sweeping = value
+}
+
+TrackSweepPointer :: (y: float32) {
+    sweep_seen = true
+    sweep_pointer_y = y
+}
+
+SetSweepSeen :: (value: bool) {
+    sweep_seen = value
+}
+
+SetConfirmDelete :: (value: bool) {
+    confirm_delete = value
+}
+
+QueueSelectionCopy :: () {
+    pending_copy = SelectedText()
+    copy_pending = true
+}
+
+OpenRowMenu :: (index: s32, x: float32, y: float32) {
+    row_menu_open = true
+    row_menu_slot = RowSlot(index)
+    row_menu_x = x
+    row_menu_y = y
+}
+
+CloseRowMenu :: () {
+    row_menu_open = false
+}
+
+SetCopyPending :: (value: bool) {
+    copy_pending = value
+}
+
+SetSwirlRow :: (value: s32) {
+    swirl_row = value
+}
+
+StartSwirl :: (index: s32) {
+    swirl_row = index
+    swirl_started = frame.now
+}
