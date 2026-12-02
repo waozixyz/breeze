@@ -173,12 +173,13 @@ mutate $merge storage/habit_merge_laws.zi \
 
 # The real SQL must fail the same statements when it loses progress.
 fresh
-mkdir -p "$work/sql/src/storage"
-cp "$root"/src/storage/storage_habit_sync.zi "$root"/src/storage/habit_sync_sql.zi \
-    "$root"/src/storage/schema_sql.zi "$work/sql/src/storage/"
+habit_sql=build/packages/habits/src/host/habit_sync_sql.zi
+mkdir -p "$work/sql/src/storage" "$work/sql/$(dirname "$habit_sql")"
+cp "$root/$habit_sql" "$work/sql/$habit_sql"
+cp "$root/src/storage/schema_sql.zi" "$work/sql/src/storage/"
 HABIT_MERGE_ROOT="$work/sql" python3 "$root/tests/habit_merge_sql_test.py" > /dev/null
 sed -i 's/completed=MAX(completed,/completed=MIN(completed,/' \
-    "$work/sql/src/storage/storage_habit_sync.zi"
+    "$work/sql/$habit_sql"
 if HABIT_MERGE_ROOT="$work/sql" python3 "$root/tests/habit_merge_sql_test.py" \
     > /dev/null 2>&1; then
     echo "SQL merge test accepted a merge that loses progress" >&2

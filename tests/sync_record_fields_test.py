@@ -13,11 +13,14 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDED = ROOT / "tests/sync_record_fields.txt"
+HABIT_SYNC_SQL = ROOT / "build/packages/habits/src/host/habit_sync_sql.zi"
 
 
 def read_fields():
     fields = set()
-    for path in sorted((ROOT / "src/storage").glob("*.zi")):
+    sources = sorted((ROOT / "src/storage").glob("*.zi"))
+    sources.append(HABIT_SYNC_SQL)
+    for path in sources:
         fields.update(re.findall(r"json_extract\(value,\s*'\$\.([A-Za-z_][A-Za-z0-9_.]*)'\)", path.read_text()))
     return fields
 

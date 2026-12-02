@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_sql(module):
-    lines = (ROOT / "src/storage" / module).read_text().splitlines()
+    lines = (ROOT / module).read_text().splitlines()
     queries = {}
     index = 0
     while index < len(lines):
@@ -27,7 +27,8 @@ def load_sql(module):
     return queries
 
 
-sql = load_sql("sync_sql.zi") | load_sql("export_sql.zi") | load_sql("habit_sync_sql.zi")
+sql = (load_sql("src/storage/sync_sql.zi") | load_sql("src/storage/export_sql.zi") |
+       load_sql("build/packages/habits/src/host/habit_sync_sql.zi"))
 db = sqlite3.connect(":memory:")
 db.executescript(
     """

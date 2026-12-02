@@ -79,7 +79,7 @@ sync-review-zi-test: $(ZI2C_BIN) $(SQLITE_SRC) | build-laws
 
 # The real merge SQL must satisfy the laws stated for its model.
 .PHONY: habit-merge-sql-test sync-restore-sql-test
-habit-merge-sql-test:
+habit-merge-sql-test: $(PACKAGES_MK)
 	python3 tests/habit_merge_sql_test.py
 
 sync-restore-sql-test:
@@ -126,10 +126,11 @@ storage-state-zi-test: $(ZI2C_BIN)
 		sh tests/storage_state_zi_test.sh $(ZIRAN_BUILD_DIR)/bin
 
 .PHONY: storage-sql-zi-test
-storage-sql-zi-test: $(ZI2C_BIN)
+storage-sql-zi-test: $(ZI2C_BIN) $(PACKAGES_MK)
 	@env -u DISPLAY -u WAYLAND_DISPLAY $(ZI2ZIR_BIN) --check-only --root src \
-		src/storage/sync_sql.zi src/storage/export_sql.zi \
-		src/storage/habit_sync_sql.zi
+		src/storage/sync_sql.zi src/storage/export_sql.zi
+	@env -u DISPLAY -u WAYLAND_DISPLAY $(ZI2ZIR_BIN) --check-only --root $(HABITS_DIR)/src/host \
+		$(HABITS_DIR)/src/host/habit_sync_sql.zi
 	@env -u DISPLAY -u WAYLAND_DISPLAY python3 tests/storage_sql_behavior_test.py
 
 .PHONY: storage-json-builder-zi-test
@@ -213,7 +214,7 @@ sync-connection-test: $(ZIRAN_BIN) $(LIBOQS_A) $(SQLITE_SRC) $(SQLITE_AMALGAMATI
 	@sh tests/sync_connection_zi_test.sh $(ZIRAN_BIN) $(LIBOQS_A)
 
 .PHONY: sync-record-fields-test
-sync-record-fields-test:
+sync-record-fields-test: $(PACKAGES_MK)
 	python3 tests/sync_record_fields_test.py
 
 .PHONY: app-preferences-sync-test

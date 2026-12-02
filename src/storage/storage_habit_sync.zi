@@ -11,7 +11,8 @@ sqlite3_column_int :: (stmt: *void, col: s32) -> s32 #foreign c;
 #import, file "storage_json_sql.zi";
 #import, file "sqlite.zi";
 #import, file "meta.zi";
-#import, file "habit_sync_sql.zi";
+Queries :: #import "habits/habit_sync_sql";
+Habits :: #import "habits/habit_sync_apply";
 
 
 
@@ -46,108 +47,8 @@ storage_is_uuid :: (id: string) -> s32 {
     return 1
 }
 
-storage_ascii_equal_ci :: (a: string, b: string) -> s32 {
-    ca: u8
-    cb: u8
-    if a.count == 0 || b.count == 0 {
-        return 0
-    }
-    ia: s32 = 0
-    ib: s32 = 0
-    while ia < cast(s32)a.count && ib < cast(s32)b.count {
-        ca = a[ia]
-        ia += 1
-        cb = b[ib]
-        ib += 1
-        if ca >= #char "A" && ca <= #char "Z" {
-            ca = (ca - #char "A" + #char "a")
-        }
-        if cb >= #char "A" && cb <= #char "Z" {
-            cb = (cb - #char "A" + #char "a")
-        }
-        if ca != cb {
-            return 0
-        }
-    }
-    if ia != cast(s32)a.count || ib != cast(s32)b.count {
-        return 0
-    }
-    return 1
-}
-
-storage_same_habit_id :: (a: string, b: string) -> bool {
-    if a.count != b.count { return false }
-    index: s64 = 0
-    while index < a.count {
-        if a[index] != b[index] { return false }
-        index += 1
-    }
-    return true
-}
-
-storage_merge_habit_into_sqls: [4] string = .["UPDATE habit_days SET completed=MAX(completed,COALESCE((SELECT d.completed FROM habit_days d     WHERE d.habit_id=?2 AND d.local_date=habit_days.local_date),0)), count=MAX(count,COALESCE((SELECT d.count FROM habit_days d     WHERE d.habit_id=?2 AND d.local_date=habit_days.local_date),0)), session_count=MAX(session_count,COALESCE((SELECT d.session_count FROM habit_days d     WHERE d.habit_id=?2 AND d.local_date=habit_days.local_date),0)), completion_minute=COALESCE(NULLIF(completion_minute,0),(SELECT d.completion_minute FROM habit_days d WHERE d.habit_id=?2 AND d.local_date=habit_days.local_date AND d.completed!=0),0), updated_at=MAX(updated_at,COALESCE((SELECT d.updated_at FROM habit_days d     WHERE d.habit_id=?2 AND d.local_date=habit_days.local_date),0)) WHERE habit_id=?1 AND EXISTS (SELECT 1 FROM habit_days d     WHERE d.habit_id=?2 AND d.local_date=habit_days.local_date)", "INSERT INTO habit_days(habit_id,local_date,completed,count,session_count,completion_minute,updated_at) SELECT ?1,d.local_date,d.completed,d.count,d.session_count,d.completion_minute,d.updated_at FROM habit_days d WHERE d.habit_id=?2 AND NOT EXISTS (SELECT 1 FROM habit_days k     WHERE k.habit_id=?1 AND k.local_date=d.local_date)", "DELETE FROM habit_days WHERE habit_id=?2", "DELETE FROM habits WHERE id=?2"];
-
-// The duplicate's entries and changes go with its days to the habit that
-// keeps them.
-storage_merge_habit_entries_sqls: [4]string = .[
-"INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) SELECT 'habit_entry',id,0,CAST(strftime('%s','now') AS INTEGER) FROM habit_entries WHERE habit_id=?2 ON CONFLICT(entity_type,entity_id,local_date) DO UPDATE SET queued_at=excluded.queued_at",
-"UPDATE habit_entries SET habit_id=?1,updated_at=MAX(updated_at+1,CAST(strftime('%s','now') AS INTEGER)) WHERE habit_id=?2",
-"INSERT INTO sync_outbox(entity_type,entity_id,local_date,queued_at) SELECT 'habit_change',id,0,CAST(strftime('%s','now') AS INTEGER) FROM habit_changes WHERE habit_id=?2 ON CONFLICT(entity_type,entity_id,local_date) DO UPDATE SET queued_at=excluded.queued_at",
-"UPDATE habit_changes SET habit_id=?1,updated_at=MAX(updated_at+1,CAST(strftime('%s','now') AS INTEGER)) WHERE habit_id=?2"];
-
 storage_merge_habit_into :: (keeper_id: string, duplicate_id: string) -> s32 {
-    stmt: *void = null
-    ok: s32 = 1
-    if keeper_id.count == 0 || duplicate_id.count == 0 ||
-    storage_same_habit_id(keeper_id, duplicate_id) {
-        return 1
-    }
-    for statement: storage_merge_habit_entries_sqls {
-        if storage_exec_with_two_ids(statement, keeper_id, duplicate_id) == 0 {
-            return 0
-        }
-    }
-    {
-        i: s64 = 0
-        while i < size_of(type_of(storage_merge_habit_into_sqls)) / size_of(type_of(storage_merge_habit_into_sqls[0])) {
-            sql_buffer: [1024] u8
-            if !AppCopyText(storage_merge_habit_into_sqls[i], sql_buffer[:]) {
-                return 0
-            }
-            if SqlitePrepare(storage_db_handle(), *sql_buffer[0], -1, *stmt, null) != SQLITE_OK {
-                return 0
-            }
-            bind_text(stmt, 1, keeper_id)
-            bind_text(stmt, 2, duplicate_id)
-            if SqliteStep(stmt) == SQLITE_DONE {
-            ok = 1
-        } else {
-            ok = 0
-        }
-            SqliteFinalize(stmt)
-            stmt = null
-            if ok == 0 {
-                return 0
-            }
-            i += 1
-        }
-    }
-    return ok
-}
-
-
-// Runs one statement with ?1 and ?2 bound to ids.
-storage_exec_with_two_ids :: (statement: string, first: string,
-    second: string) -> s32 {
-    stmt: *void = null
-    if SqlitePrepareText(storage_db_handle(), statement, -1, *stmt, null) != SQLITE_OK {
-        return 0
-    }
-    bind_text(stmt, 1, first)
-    bind_text(stmt, 2, second)
-    done := SqliteStep(stmt) == SQLITE_DONE
-    SqliteFinalize(stmt)
-    return ifx done then 1 else 0
+    return ifx Habits.HabitSyncMergeInto(storage_db_handle(), keeper_id, duplicate_id) then 1 else 0
 }
 
 #program_export
@@ -158,16 +59,16 @@ storage_reconcile_remote_habit_ids :: (response_json: string) -> s32 {
     if exec_sql("DELETE FROM sync_remote_habit_map") == 0 {
         return 0
     }
-    if storage_exec_json_user_sql(SyncRemoteHabitMapSQL, response_json) == 0 {
+    if storage_exec_json_user_sql(Queries.SyncRemoteHabitMapSQL, response_json) == 0 {
         return 0
     }
-    if exec_sql(MergeRemoteHabitDaysSQL) == 0 {
+    if exec_sql(Queries.MergeRemoteHabitDaysSQL) == 0 {
         return 0
     }
-    if exec_sql(InsertRemoteHabitDaysSQL) == 0 {
+    if exec_sql(Queries.InsertRemoteHabitDaysSQL) == 0 {
         return 0
     }
-    if exec_sql(FinishRemoteHabitIDsSQL) == 0 {
+    if exec_sql(Queries.FinishRemoteHabitIDsSQL) == 0 {
         return 0
     }
     return exec_sql("DELETE FROM sync_remote_habit_map")
@@ -389,99 +290,47 @@ storage_migrate_habit_ids_to_uuid :: () -> s32 {
     return ok
 }
 
-StorageMergeDuplicateHabitNamesRows :: struct {
-    id: [STORAGE_ID_SIZE] u8
-    name: [HABIT_NAME_SIZE] u8
-    merged: s32
-}
-
 #program_export
 storage_merge_duplicate_habit_names :: () -> s32 {
-    stmt: *void = null
-    rows: [64] StorageMergeDuplicateHabitNamesRows
-    count: s32 = 0
-    ok: s32 = 1
-    if storage_db_handle() == null {
-        return 0
-    }
-    if SqlitePrepareText(storage_db_handle(), "SELECT id,name FROM habits WHERE user_id=?1 AND deleted_at=0 ORDER BY sort_order,id",
-    -1, *stmt, null) != SQLITE_OK {
-        return 0
-    }
-    bind_text(stmt, 1, AppTextFromCString(storage_user_id_buffer(), 128))
-    while count < cast(s32)(size_of(type_of(rows)) / size_of(type_of(rows[0]))) && SqliteStep(stmt) == SQLITE_ROW {
-        id: string = AppTextFromCString(SqliteColumnText(stmt, 0), 4096)
-        name: string = AppTextFromCString(SqliteColumnText(stmt, 1), 4096)
-        AppCopyText(ifx (id.count > 0) then (id) else (""), rows[count].id[:])
-        AppCopyText(ifx (name.count > 0) then (name) else (""), rows[count].name[:])
-        rows[count].merged = 0
-        count += 1
-    }
-    SqliteFinalize(stmt)
-    {
-        i: s32 = 0
-        while i < count && ok != 0 {
-            if rows[i].merged != 0 || rows[i].name[0] == #char "\0" {
-                i += 1; continue
-            }
-            {
-                j: s32 = i + 1
-                while j < count {
-                    if rows[j].merged != 0 {
-                        j += 1; continue
-                    }
-                    if storage_ascii_equal_ci(AppTextFromCString(*rows[i].name[0], 64), AppTextFromCString(*rows[j].name[0], 64)) == 0 {
-                        j += 1; continue
-                    }
-                    ok = storage_merge_habit_into(AppTextFromCString(*rows[i].id[0], 64), AppTextFromCString(*rows[j].id[0], 64))
-                    rows[j].merged = 1
-                    if ok == 0 {
-                        break
-                    }
-                    j += 1
-                }
-            }
-            i += 1
-        }
-    }
-    return ok
+    owner := AppTextFromCString(storage_user_id_buffer(), 128)
+    db := storage_db_handle()
+    return ifx db != null && Habits.HabitSyncMergeDuplicateNames(db, owner) then 1 else 0
 }
-
 
 #program_export
 storage_apply_sync_habits_json :: (response_json: string) -> s32 {
-    if storage_exec_json_user_sql(SyncHabitsSQL, response_json) == 0 {
+    if storage_exec_json_user_sql(Queries.SyncHabitsSQL, response_json) == 0 {
         return 0
     }
-    if storage_exec_json_user_sql(SyncHabitCoinsFromSQL, response_json) == 0 {
+    if storage_exec_json_user_sql(Queries.SyncHabitCoinsFromSQL, response_json) == 0 {
         return 0
     }
-    return exec_sql(SyncHabitCoinsFromTodaySQL)
+    return exec_sql(Queries.SyncHabitCoinsFromTodaySQL)
 }
 
 // Settings an older version didn't keep, filled from the account's records.
 storage_fill_sync_habits_json :: (response_json: string) -> s32 {
-    return storage_exec_json_user_sql(SyncHabitsFillMissingSQL, response_json)
+    return storage_exec_json_user_sql(Queries.SyncHabitsFillMissingSQL, response_json)
 }
 
 
 #program_export
 storage_apply_sync_habit_days_json :: (response_json: string) -> s32 {
-    return storage_exec_json_user_sql(SyncHabitDaysSQL, response_json)
+    return storage_exec_json_user_sql(Queries.SyncHabitDaysSQL, response_json)
 }
 
 storage_apply_sync_habit_entries_json :: (response_json: string) -> s32 {
-    return storage_exec_json_user_sql(SyncHabitEntriesSQL, response_json)
+    return storage_exec_json_user_sql(Queries.SyncHabitEntriesSQL, response_json)
 }
 
 storage_apply_sync_habit_changes_json :: (response_json: string) -> s32 {
-    return storage_exec_json_user_sql(SyncHabitChangesSQL, response_json)
+    return storage_exec_json_user_sql(Queries.SyncHabitChangesSQL, response_json)
 }
 
 storage_apply_sync_habit_rewards_json :: (response_json: string) -> s32 {
-    return storage_exec_json_user_sql(SyncHabitRewardsSQL, response_json)
+    return storage_exec_json_user_sql(Queries.SyncHabitRewardsSQL, response_json)
 }
 
 storage_apply_sync_habit_coins_json :: (response_json: string) -> s32 {
-    return storage_exec_json_user_sql(SyncHabitCoinsSQL, response_json)
+    return storage_exec_json_user_sql(Queries.SyncHabitCoinsSQL, response_json)
 }

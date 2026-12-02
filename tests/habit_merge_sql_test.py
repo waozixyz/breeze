@@ -17,8 +17,7 @@ import os
 
 ROOT = pathlib.Path(os.environ.get("HABIT_MERGE_ROOT") or
                     pathlib.Path(__file__).resolve().parent.parent)
-SYNC = (ROOT / "src/storage/storage_habit_sync.zi").read_text()
-SQLS = (ROOT / "src/storage/habit_sync_sql.zi").read_text()
+SQLS = (ROOT / "build/packages/habits/src/host/habit_sync_sql.zi").read_text()
 SCHEMA = (ROOT / "src/storage/schema_sql.zi").read_text()
 
 
@@ -30,7 +29,7 @@ def zi_string_block(text, name):
 
 def merge_statements():
     match = re.search(r"storage_merge_habit_into_sqls: \[4\] string = \.\[(.*?)\];",
-                      SYNC, re.S)
+                      SQLS, re.S)
     assert match, "storage_merge_habit_into_sqls"
     statements = re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(1))
     assert len(statements) == 4, statements
