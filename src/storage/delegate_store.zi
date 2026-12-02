@@ -58,7 +58,6 @@ DelegateMaterial :: struct {
     grant: GrantStorage
     session: DelegateSession
     lumi_key: [32]u8
-    scopes: [1]RequestedScope
     generation: s64
     installed: bool
 }
@@ -75,6 +74,7 @@ DelegateInstallExpectation :: struct {
     telegram_id: s64
 }
 
+delegate_scopes: [1]RequestedScope = .[RequestedScope.{LumiPrivateCollection, true, true}];
 stored_delegate: DelegateMaterial;
 delegate_generation: s64 = 1;
 delegate_environment: bool;
@@ -217,7 +217,6 @@ GenerateDelegateMaterial :: (material: *DelegateMaterial) -> bool {
     }
     Sha256Hex(*random[0], 32, *material.client_id[0])
     SecureWipe(*random[0], 32)
-    material.scopes[0] = RequestedScope.{LumiPrivateCollection, true, true}
     return LowerHex(TextUntilNul(material.client_id[:]), 64)
 }
 
@@ -228,7 +227,6 @@ DelegateClientFromMaterial :: (material: *DelegateMaterial,
         return false
     }
     output.* = DelegateClient.{}
-    material.scopes[0] = RequestedScope.{LumiPrivateCollection, true, true}
     output.server_url = TextUntilNul(material.server[:])
     output.account_id = TextUntilNul(material.grant.account_id[:])
     output.app_id = TextUntilNul(material.grant.app_id[:])
@@ -241,7 +239,7 @@ DelegateClientFromMaterial :: (material: *DelegateMaterial,
     output.bot_id = material.grant.bot_id
     output.telegram_id = material.grant.telegram_id
     output.clock = CurrentStoredDelegateTime
-    output.scopes = material.scopes[:]
+    output.scopes = delegate_scopes[:]
     output.grant = *material.grant
     output.signing_context = cast(*void)*material.signing
     output.signer = SignDeviceMessage
@@ -631,7 +629,6 @@ ReadDelegateCapsule :: (capsule: string, expected: DelegateInstallExpectation,
         !VerifiedDelegateIdentityCurrent(expected.bot_id, expected.telegram_id) {
         return false
     }
-    material.scopes[0] = RequestedScope.{LumiPrivateCollection, true, true}
     success = true
     return true
 }

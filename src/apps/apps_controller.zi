@@ -1,5 +1,5 @@
 // Trusted shared Apps UI reviewed for this host. Containers may carry these
 // bytes, but cannot select or replace the host's controller trust anchor.
-// Apps b2500fdc, built for the Inbe host with locked Ziran
-// a8a04f96 and Kryon e90355f1.
-AppsControllerSha256 :: "31e7da851d8d4e312d9a7fc4308602fa9f3a0184450f6cd1d7cb8f3758ed608e"
+// Apps fa1d41bf, built for the Inbe host with locked Ziran
+// f8e7d9c8 and Kryon e90355f1.
+AppsControllerSha256 :: "4630781e467f897b533a9f4393b70e59b89e45a5daef523628761a4411484431"

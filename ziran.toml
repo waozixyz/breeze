@@ -39,7 +39,7 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "a8a04f96106702245439e7088be59e61fac9d5b6"
+ref = "f8e7d9c86bead3a0f778bbff5c2b4b15fc5227f1"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
@@ -121,10 +121,10 @@ ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "b2500fdc16f4b3c43f069a8bde422fe3c28cb625"
+ref = "fa1d41bfe0618a170aaed0d5a5c13ef2a697849c"
 
 # Shared figures, pictures, course data, and recordings. The figure source
 # uses the app's Kryon instance, shared with its other native modules.
 [dependencies.practices]
 git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "0febe4623afb1b70d5f96bbc2c3fb5f3b0919bf4"
+ref = "a87b3a84d701386441a973af25b6878b77adc701"
