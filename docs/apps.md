@@ -1086,10 +1086,13 @@ pass stamp.
    The runner transfers missing Git objects without changing Alpha's refs or
    working files, and carries the selected Bun binary with a hash check. It
    copies a pass stamp back only after the full run succeeds and its commit
-   and content identities match. Provisioning uses standard Podman commands;
-   a failed recipe never becomes a reusable image. Reserve measured capacity
-   before starting; `RELEASE_READY_MEMORY`, `RELEASE_READY_CPU` and
-   `RELEASE_READY_CPUS` bound the Alpha scope (defaults: 6G, 200%, cores 2,3).
+   and content identities match. The Alpha scope waits up to 30 minutes to
+   acquire the native CI lock before reading candidate objects, then holds
+   it through setup and testing. Browser checks retain their own deadlines.
+   Provisioning uses standard Podman commands and reuses only successfully
+   provisioned images. Reserve measured capacity before starting.
+   `RELEASE_READY_MEMORY`, `RELEASE_READY_CPU` and `RELEASE_READY_CPUS` bound
+   the Alpha scope (defaults of 6G, 200% and cores 6,7).
 3. Build the Moto APK in the same fixed-source overlay and save its content
    identity and SHA-256 build receipt. Use `ANDROID_VERIFY_INSTANCE=1` for
    the separate `xyz.waozi.inbe.verification` debug instance when the owner's

@@ -37,7 +37,8 @@ def run_candidate(command, commit, base):
             result = subprocess.run([*SSH, shlex.join(command)], stdin=producer.stdout)
         finally:
             producer.stdout.close()
-        if producer.wait() != 0:
+        # Lease expiry closes the reader before it can consume the Git pack.
+        if producer.wait() != 0 and result.returncode != os.EX_TEMPFAIL:
             raise RuntimeError('Candidate object transfer failed')
     return result.returncode
 
@@ -130,11 +131,26 @@ with (tempfile.TemporaryDirectory(prefix='breeze-alpha-',dir=root/'build') as sc
  script=subprocess.check_output(['git','show',commit+':scripts/release-ready.sh'],text=True)
  os.environ['RELEASE_READY_CANDIDATE']=directory
  raise SystemExit(subprocess.call(['sh','-c',script,'scripts/release-ready.sh',*sys.argv[2:]]))'''
+    # Native CI takes a shared lease on this inode. Keep the exclusive FD
+    # inside the resource scope and open through candidate setup and testing.
+    lease = '''set -eu
+exec 9</run/lock/ziran-benchmark.lock
+echo 'release-ready: waiting for the Alpha native CI lease' >&2
+flock -x -w 1800 -E 75 9 || {
+    status=$?
+    if [ "$status" -eq 75 ]; then
+        echo 'release-ready: Alpha native CI lease wait expired' >&2
+    fi
+    exit "$status"
+}
+echo 'release-ready: acquired the Alpha native CI lease' >&2
+exec "$@"'''
     cpus = os.environ.get('RELEASE_READY_CPUS', '6,7')
     command = ['systemd-run', '--user', '--scope', '--quiet', '--expand-environment=no', '--unit=breeze-release-ready-alpha',
                '-p', 'MemoryMax=' + os.environ.get('RELEASE_READY_MEMORY', '6G'),
                '-p', 'MemorySwapMax=0', '-p', 'CPUQuota=' + os.environ.get('RELEASE_READY_CPU', '200%'),
-               '-p', 'AllowedCPUs=' + cpus, '-p', 'TasksMax=1024', 'taskset', '-c', cpus, 'python3', '-c', setup,
+               '-p', 'AllowedCPUs=' + cpus, '-p', 'TasksMax=1024',
+               'sh', '-c', lease, 'breeze-ci-lease', 'taskset', '-c', cpus, 'python3', '-c', setup,
                json.dumps(environment), *sys.argv[1:]]
     status = run_candidate(command, commit, base)
     if status:
