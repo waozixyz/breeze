@@ -1245,13 +1245,13 @@ export function WorkoutBuilderView(
         session={app.ui.session}
         props={viewport.props}
         children={(scroll: NativeScroll.ScrollResult): void => {
-            WorkoutBuilderScrollOffset(bounds, viewport.offset, scroll);
+            WorkoutBuilderScrollOffset(bounds, nativeRef(nativePtrDeref(viewport.offset!)), scroll);
 
             nativeSet(action_ref, WorkoutBuilderPage(app, scroll.content, bounds, ready));
         }}
     />;
     if (!scroll.opened) {
-        WorkoutBuilderScrollOffset(bounds, viewport.offset, scroll);
+        WorkoutBuilderScrollOffset(bounds, nativeRef(nativePtrDeref(viewport.offset!)), scroll);
         return WORKOUT_BUILDER_STAY;
     }
     return action;

@@ -80,7 +80,7 @@ export function profile_draw_hub_stat_card(
     let value_w = AppTextWidth(value, value_font);
     let label_w = AppTextWidth(label, label_font);
     <Box
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: { x: float32(x), y: float32(y), width: float32(w), height: float32(h) },
             fill: DarkenColor(StyleTokenColor("canvas"), 7n),
@@ -88,7 +88,7 @@ export function profile_draw_hub_stat_card(
         }}
     />;
     <Box
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(icon_x),
@@ -101,7 +101,7 @@ export function profile_draw_hub_stat_card(
         }}
     />;
     <Image
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={ImageForIcon(
             s32(icon_type),
             {
@@ -114,7 +114,7 @@ export function profile_draw_hub_stat_card(
         )}
     />;
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(center_x - label_w / 2n),
@@ -127,7 +127,7 @@ export function profile_draw_hub_stat_card(
         }}
     />;
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(center_x - value_w / 2n),
@@ -151,7 +151,7 @@ export function profile_draw_stat_row(
     let font = AppFontSize();
     let value_w: s32 = s32(0n);
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: { x: float32(x), y: float32(nativeDeref(y)), width: 0.0, height: 0.0 },
             text: label,
@@ -160,7 +160,7 @@ export function profile_draw_stat_row(
     />;
     value_w = AppTextWidth(value, font);
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(x + w - value_w),
@@ -177,7 +177,7 @@ export function profile_draw_stat_row(
 
 export function profile_draw_divider(x: s32, w: s32, y: s32): void {
     <Shape
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             start: { x: float32(x), y: float32(y) },
             end: { x: float32(x + w), y: float32(y) },
@@ -197,7 +197,7 @@ export function profile_draw_fitted_text(
         return;
     }
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: { x: float32(x), y: float32(y), width: float32(max_w), height: 0.0 },
             size: font,
@@ -240,7 +240,7 @@ export function profile_draw_habits(
             }
             if (
                 <Button
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         bounds: {
                             x: float32(stack_rows ? x : x + w - btn_w * 2n - gap),
@@ -262,7 +262,7 @@ export function profile_draw_habits(
             }
             if (
                 <Button
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         bounds: {
                             x: float32(stack_rows ? x + btn_w + gap : x + w - btn_w),
@@ -289,7 +289,7 @@ export function profile_draw_habits(
     }
     if (app.habits.count <= 0n) {
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(x),
@@ -380,7 +380,7 @@ export function profile_screen_draw(app: NativeRef<InnerBreeze>): s32 {
         };
         let scroll_1_key: u64 = NativeLayout.KeyHash("inbe/screens/profile_screen/scroll/1");
         const scroll_1_result = <Scroll
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 key: scroll_1_key,
                 bounds: scroll_1_bounds,

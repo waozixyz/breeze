@@ -182,8 +182,10 @@ export function MediaCompressionContent(app: NativeRef<InnerBreeze>, area: Recta
     }
     y = y + line * 2.0;
     let half = (w - float32(AppScale(12n))) / 2.0;
-    let work = State_media_compression_dialog.media_compression_work;
-    let ready =
+    const work_pointer = State_media_compression_dialog.media_compression_work;
+    const work = work_pointer === null ? null : nativeRef(nativePtrDeref(work_pointer));
+    const ready =
+        work !== null &&
         MediaCompressionWorkCurrent(
             work,
             State_media_compression_dialog.media_compression_owner,

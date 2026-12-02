@@ -858,7 +858,7 @@ function ChatHistory(
             selectable: !State.selecting,
             wrap: NativeText.Wrap.TextWrapAuto
         });
-        let drawn = RowText(index, row.text, !row.user);
+        let drawn = RowText(index, row.text, !row.user)!;
         props.text = MessageTextFromBytes(nativeSlice(drawn.text.bytes, 0n, drawn.text.count));
         props.strong = nativeSlice(drawn.text.strong, 0n, drawn.text.strong_count);
         let links = drawn.links;

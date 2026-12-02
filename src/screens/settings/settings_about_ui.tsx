@@ -149,7 +149,7 @@ export function about_draw_link_icons(
             let button_x: s32 = links_start_x + col * (icon_btn_w + icon_spacing);
             let button_y: s32 = nativeDeref(y) + row * (icon_btn_w + row_spacing);
             const clicked_social = <Button
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(button_x),
@@ -175,7 +175,7 @@ export function about_draw_link_icons(
             };
             if (i === ABOUT_SOCIAL_TELEGRAM) {
                 <SvgIcon
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         bounds: icon_bounds,
                         shape: TelegramIconShape,
@@ -184,7 +184,7 @@ export function about_draw_link_icons(
                 />;
             } else {
                 <Image
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         asset_path: about_social_icon_asset(app, i),
                         alt_text: about_social_icon_alt(i),
@@ -221,7 +221,7 @@ export function settings_about_draw(
         let text_w: s32 = s32(0n);
         nativeSet(y, nativeDeref(y) + AppScale(16n));
         <Image
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 asset_path: "assets/app/icon.webp",
                 alt_text: "Inner Breeze",
@@ -236,7 +236,7 @@ export function settings_about_draw(
         nativeSet(y, nativeDeref(y) + (logo_size + AppScale(12n)));
         text_w = AppTextWidth(title, title_font);
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(x + (w - text_w) / 2n),
@@ -281,7 +281,7 @@ export function settings_about_draw(
     if (update_available() !== 0n) {
         if (update_can_self_update() !== 0n) {
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(x),
@@ -312,7 +312,7 @@ export function settings_about_draw(
                     AppCopyText(LocaleText("update_downloading"), nativeSlice(progress_text));
                 }
                 <Text
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         bounds: {
                             x: float32(x),
@@ -330,7 +330,7 @@ export function settings_about_draw(
                 nativeSet(y, nativeDeref(y) + AppScale(22n));
             } else {
                 const clicked_update = <Button
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         id: 18420n,
                         bounds: {
@@ -353,7 +353,7 @@ export function settings_about_draw(
             let error_text = update_host_text(update_error_text_native());
             if (error_text.count !== 0n) {
                 <Text
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         bounds: {
                             x: float32(x),
@@ -371,7 +371,7 @@ export function settings_about_draw(
             let update_text = update_host_text(update_row_text_native());
             let update_w = AppTextWidth(update_text, font);
             const link_result = <Link
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(x + (w - update_w) / 2n),
@@ -409,7 +409,7 @@ export function settings_about_draw(
         description.line_gap
     );
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(x),

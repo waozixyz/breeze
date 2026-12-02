@@ -1,3 +1,4 @@
+import { nativePtrCast } from "ziran:contracts";
 import { AppLauncherNewSteps } from "app_launcher";
 import { AppLauncherNewPinnedSlots } from "app_launcher";
 import { AppLauncherNewMore } from "app_launcher";
@@ -46,7 +47,7 @@ import {
 } from "app_nav_state";
 import { AppPropertiesHidden } from "app_properties";
 import { save_settings } from "app_settings";
-import { GuideOverlayProps, InnerBreeze } from "app_types";
+import { GuideOverlayProps, GuideOverlayStep, InnerBreeze } from "app_types";
 import { app_nav_route_own_shape, app_nav_route_shape, bottom_nav_route_image } from "bottom_nav";
 import { app_draw_favorites_dockView as app_draw_favorites_dock } from "bottom_nav_ui";
 import { CssClass } from "css/Css";
@@ -684,9 +685,9 @@ export function app_draw_launcherView(app: NativeRef<InnerBreeze>, dock_drawn: b
         nativeSet(steps, 0n, GuideOverlayStepFor(layout.search_bounds, "launcher_guide_find"));
         app.launcher_guide_step = 0n;
         const guide: GuideOverlayProps = {
-            steps: nativeRef(nativeAt(steps, 0n)),
+            steps: nativePtrCast<GuideOverlayStep>(nativeRef(nativeAt(steps, 0n))),
             count: 1n,
-            step: nativeRef(app.launcher_guide_step),
+            step: nativePtrCast<s32>(nativeRef(app.launcher_guide_step)),
             view_width: app.ui.view_width,
             view_height: app.ui.view_height,
             reserved_top: 0n,

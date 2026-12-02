@@ -130,7 +130,7 @@ export function draw_attributionView(content_x: s32, content_w: s32, y: NativeRe
         paragraph.line_gap
     );
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(content_x),
@@ -184,7 +184,7 @@ export function meditation_music_draw_practice_settingsView(
         );
     }
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(content_x),
@@ -217,7 +217,7 @@ export function meditation_music_draw_practice_settingsView(
         selection = 0n;
     }
     const dropdown_pick = <Dropdown
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: s32(451n) + practice,
             bounds: {
@@ -268,7 +268,7 @@ export function meditation_music_draw_practice_settingsView(
             button_w = content_w;
         }
         const clicked_test = <Button
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(content_x),
@@ -300,7 +300,7 @@ export function meditation_music_draw_practice_settingsView(
             button_w = content_w;
         }
         const clicked_download = <Button
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(content_x),
@@ -330,7 +330,7 @@ export function meditation_music_draw_practice_settingsView(
                 nativeRef(app.meditation_audio.music_download)
             );
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(content_x),
@@ -350,7 +350,7 @@ export function meditation_music_draw_practice_settingsView(
             nativeSet(y, nativeDeref(y) + AppScale(22n));
         } else {
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(content_x),

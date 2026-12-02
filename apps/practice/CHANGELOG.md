@@ -14,7 +14,7 @@
 
 - Organize app sources under `src/` with a clear `main.zi` program entry.
 
-- Author the practice pages, guides, settings and workout editor with Kryon TSX components.
+- Author the practice pages, guides, settings and workout editor with Kryon TSX components, keeping workout editing compatible with the current toolchain.
 
 - Verify Mandarin Astral narration across Simplified and Traditional Chinese spellings.
 

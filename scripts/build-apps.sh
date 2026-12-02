@@ -35,7 +35,7 @@ rm -f "$output"/*.zx "$output"/*.zib
 rm -rf build/bundled-apps build/entity
 mkdir -p build/bundled-apps
 entity_dir=$(readlink -f "$root/build/packages/entity")
-habits_dir="$root/build/packages/habits"
+habits_dir=$(readlink -f "$root/build/packages/habits")
 mkdir -p build/entity
 bundle --root . --define KRYON_HOSTED_UI \
     --entry entity__entity_ui:main -o build/entity/entity.zx "$entity_dir/src/entity_ui.tsx"
@@ -47,7 +47,7 @@ for feature in lists habits practices diary lumi leaderboard; do
     entry="$source:Main"
     source_file="apps/$source/src/native/$source.zi"
     if [ "$feature" = habits ]; then
-        source_file="$habits_dir/src/embedded.zi"
+        source_file="$habits_dir/src/embedded.ts"
         entry=habits__embedded:main
     fi
     if [ "$feature" = practices ]; then

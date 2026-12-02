@@ -393,7 +393,7 @@ function draw_theme_picker(x: s32, y: s32, w: s32, theme_id: NativeRef<s32>): s3
         let i: s32 = s32(0n);
         while (i < ThemeCount) {
             const clicked_theme = <Button
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     id: s32(51000n) + i,
                     bounds: {
@@ -495,7 +495,7 @@ export function SettingsAppIconModal(app: NativeRef<InnerBreeze>): void {
             const contentWidth = s32(content.width);
             const gap = AppScale(12n);
             const choiceWidth = (contentWidth - gap) / 2n;
-            const session = CurrentApp().ui.session;
+            const session = CurrentApp()!.ui.session;
             for (let icon: s32 = s32(0n); icon < 2n; icon += 1n) {
                 const x = contentX + icon * (choiceWidth + gap);
                 const name = LocaleText(

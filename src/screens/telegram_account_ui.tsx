@@ -268,18 +268,21 @@ export function DrawTelegramAccount(
                             }}
                         />;
                         y = y + password_label_height;
-                        let password = view.password;
+                        const password_pointer = view.password;
+                        const password_ref = password_pointer === null
+                            ? null
+                            : nativeRef(nativePtrDeref(password_pointer));
                         let mask = TelegramAccountNewMask();
                         password_valid =
                             held_label.count === password_label.count &&
                             held_label.count > 0n &&
-                            TelegramAccountPasswordMask(password, nativeSlice(mask));
-                        if (password_valid) {
+                            TelegramAccountPasswordMask(password_ref, nativeSlice(mask));
+                        if (password_valid && password_ref !== null) {
                             let typed = TelegramAccountNewTyped();
                             let update = TelegramAccountNewPasswordUpdate();
                             {
                                 let input = SampleTextFieldInput(
-                                    password.focused && !view.busy,
+                                    password_ref.focused && !view.busy,
                                     nativeSlice(typed)
                                 );
                                 input.copy = false;
@@ -295,16 +298,16 @@ export function DrawTelegramAccount(
                                             height: float32(AppScale(48n))
                                         },
                                         value: AppTextFromCString(
-                                            nativeRef(nativeAt(password.value, 0n)),
+                                            nativeRef(nativeAt(password_ref.value, 0n)),
                                             257n
                                         ),
                                         display_value: TextUntilNul(nativeSlice(mask)),
                                         label: held_label,
-                                        cursor: password.cursor,
-                                        anchor: password.anchor,
-                                        scroll_x: password.scroll_x,
-                                        focused: password.focused,
-                                        composition: password.composition,
+                                        cursor: password_ref.cursor,
+                                        anchor: password_ref.anchor,
+                                        scroll_x: password_ref.scroll_x,
+                                        focused: password_ref.focused,
+                                        composition: password_ref.composition,
                                         focus_id: 76602n,
                                         max_bytes: 256n,
                                         max_codepoints: 256n,
@@ -319,12 +322,12 @@ export function DrawTelegramAccount(
                                 />;
                                 update = TelegramAccountObservePassword(field);
                             }
-                            TelegramAccountApplyPassword(password, nativeRef(update));
+                            TelegramAccountApplyPassword(password_ref, nativeRef(update));
                             SecureWipe(nativeSlice(update.replacement));
                             SecureWipe(nativeSlice(update.preedit));
                             SecureWipe(nativeSlice(typed));
                             if (update.escaped && cancel_allowed) {
-                                TelegramAccountClearPassword(password);
+                                TelegramAccountClearPassword(password_ref);
                                 nativeSet(result_ref, 4n);
                             }
                         }
@@ -342,7 +345,7 @@ export function DrawTelegramAccount(
                             NativePresent(view.password) &&
                             (action === 5n || action === 7n) &&
                             (!password_valid ||
-                                nativeAt(view.password.value, 0n) === u8(0n) ||
+                                nativeAt(nativePtrDeref(view.password!).value, 0n) === u8(0n) ||
                                 password_label.count === 0n)
                         ) {
                             disabled = true;
@@ -382,7 +385,9 @@ export function DrawTelegramAccount(
                         ) {
                             nativeSet(result_ref, action);
                             if (action === 4n) {
-                                TelegramAccountClearPassword(view.password);
+                                TelegramAccountClearPassword(
+                                    view.password === null ? null : nativeRef(nativePtrDeref(view.password))
+                                );
                             }
                         }
                         y = y + AppScale(56n);
@@ -399,7 +404,9 @@ export function DrawTelegramAccount(
     PackageFree(password_label);
     if (frame.dismissed || frame.right_clicked) {
         if (cancel_allowed) {
-            TelegramAccountClearPassword(view.password);
+            TelegramAccountClearPassword(
+                view.password === null ? null : nativeRef(nativePtrDeref(view.password))
+            );
             return 4n;
         }
         return 0n;

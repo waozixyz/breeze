@@ -63,7 +63,7 @@ export function practice_screen_handle_config_titleView(
             ? app_content_top_reserved(app)
             : AppTitleBarHeight();
     const title_result = <TitleBar
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             title: title,
             height: title_h,
@@ -97,7 +97,7 @@ export function practice_draw_card_banner(asset_path: string, dest: Rectangle): 
         TraceLog(3n, "APP PROBE: before banner Image");
     }
     <Image
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{ asset_path: asset_path, bounds: dest, fit: ImageFit.ImageFitCover }}
     />;
     if (first_banner) {
@@ -301,8 +301,8 @@ export function practice_screen_draw_modal(app: NativeRef<InnerBreeze>): void {
         }}
     />;
     if (app.modal.type === ModalType.ModalEditProgressiveStartSpeed) {
-        let practice = practice_get(app.exercise_type);
-        if (NativePresent(practice.draw_config)) {
+        let practice = practice_get(app.exercise_type)!;
+        if (practice.draw_config !== null) {
             practice.draw_config(app);
         }
         return;
@@ -311,9 +311,9 @@ export function practice_screen_draw_modal(app: NativeRef<InnerBreeze>): void {
         app.practice_tab = PRACTICE_TAB_MANUAL;
         manual_screen_draw(app);
     } else {
-        let practice = practice_get(app.exercise_type);
+        let practice = practice_get(app.exercise_type)!;
         app.practice_tab = PRACTICE_TAB_CONFIG;
-        if (NativePresent(practice.draw_config)) {
+        if (practice.draw_config !== null) {
             practice.draw_config(app);
         }
     }

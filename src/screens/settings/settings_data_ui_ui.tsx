@@ -190,7 +190,7 @@ export function settings_data_draw_actionsView(
 
 export function settings_data_draw_sync_statusView(x: s32, width: s32, y: NativeRef<s32>): void {
     let app = CurrentApp();
-    if (!NativePresent(app) || !NativePresent(y)) {
+    if (app === null || !NativePresent(y)) {
         return;
     }
     let status: SyncStatus = {
@@ -298,7 +298,7 @@ export function SettingsDataPrompt(
 }
 
 export function SettingsReviewLines(
-    app: NativeRef<InnerBreeze>,
+    app: NativeNullableRef<InnerBreeze>,
     value: string,
     bounds: Rectangle,
     offset: s32,
@@ -349,7 +349,7 @@ export function SettingsReviewLines(
                 "ui"
             );
             if (
-                NativePresent(app) &&
+                app !== null &&
                 y + line_height >= s32(bounds.y) &&
                 y < s32(bounds.y + bounds.height)
             ) {
@@ -461,7 +461,12 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                 );
             }
             let value = State_settings_data_ui.review_cached_available
-                ? AppTextFromCString(State_settings_data_ui.review_cached_text, 2147483647n)
+                ? AppTextFromCString(
+                    State_settings_data_ui.review_cached_text === null
+                        ? null
+                        : nativeRef(nativePtrDeref(State_settings_data_ui.review_cached_text)),
+                    2147483647n
+                )
                 : FrameTextRead(nativeRef(app.ui.frame_text), review_unavailable_range);
             let explanation = FrameTextRead(nativeRef(app.ui.frame_text), review_explanation_range);
             let font = AppScale(16n);
@@ -507,7 +512,12 @@ export function SettingsDataReviewModal(app: NativeRef<InnerBreeze>): s32 {
                 ""
             );
             let removals = SettingsReviewRemovals(
-                AppTextFromCString(State_settings_data_ui.review_cached_replace_text, 2147483647n)
+                AppTextFromCString(
+                    State_settings_data_ui.review_cached_replace_text === null
+                        ? null
+                        : nativeRef(nativePtrDeref(State_settings_data_ui.review_cached_replace_text)),
+                    2147483647n
+                )
             );
             let replacement =
                 removals.count > 0n

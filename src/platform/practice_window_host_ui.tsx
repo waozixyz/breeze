@@ -73,14 +73,14 @@ export function PracticeWindowControls(app: NativeRef<InnerBreeze>, bounds: Rect
         return action;
     }
     if (breathed) {
-        practice.breathe(app);
+        practice!.breathe!(app);
         return PRACTICE_WINDOW_STAY;
     }
     if (!tapped) {
         return PRACTICE_WINDOW_STAY;
     }
     if (double_tap) {
-        session_window_breathe_tap(app, practice);
+        session_window_breathe_tap(app, practice!);
         return PRACTICE_WINDOW_STAY;
     }
     return PRACTICE_WINDOW_RESTORE;

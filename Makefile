@@ -74,12 +74,13 @@ ZIRAN_TOOLS_BIN_DIR := $(if $(ZIRAN_HOST_BIN_DIR),$(ZIRAN_HOST_BIN_DIR),$(ZIRAN_
 ZI2C_BIN := $(ZIRAN_TOOLS_BIN_DIR)/zi2c
 ZIRAN_BIN := $(ZIRAN_TOOLS_BIN_DIR)/ziran
 ZI2ZIR_BIN := $(ZIRAN_TOOLS_BIN_DIR)/zi2zir
+ZIRAN_FRONTEND_BINS := $(addprefix $(ZIRAN_TOOLS_BIN_DIR)/,zi-api ts2zi)
 ZI_CHECK_STAMP := $(BUILD_DIR)/zi-check/native.fresh
 # Package commands are Ziran sources too. Changes there must rebuild the same
 # toolchain as compiler and runtime changes, including local package overrides.
 ZIRAN_SOURCES := $(shell find $(ZIRAN_DIR)/cmd $(ZIRAN_DIR)/bootstrap \
     $(ZIRAN_DIR)/include $(ZIRAN_DIR)/std -type f \
-    \( -name '*.zi' -o -name '*.c' -o -name '*.h' \) 2>/dev/null) \
+    \( -name '*.zi' -o -name '*.c' -o -name '*.h' -o -name '*.go' -o -name go.mod -o -name go.sum \) 2>/dev/null) \
     $(ZIRAN_DIR)/Makefile $(wildcard $(ZIRAN_DIR)/*.mk) $(ZIRAN_DIR)/VERSION
 BUILD_OBJ_DIR := $(BUILD_DIR)/obj
 BUILD_BIN_DIR := $(BUILD_DIR)/bin
@@ -100,15 +101,19 @@ LINUX_APPIMAGE_DESKTOP := $(LINUX_APPIMAGE_DIR)/$(APP_NAME).desktop
 LINUX_APPIMAGE_ICON := $(LINUX_APPIMAGE_DIR)/$(APP_NAME).png
 LINUX_APPIMAGE_APPDATA := $(LINUX_APPIMAGE_DIR)/$(APP_NAME).appdata.xml
 
-# Desktop install configuration for the kryon-provided install suite
+# Desktop install configuration
 # (mk/package-freebsd.mk: install / install-user / uninstall / stage).
 # Without these the install ships a bare binary -- no menu entry, no icon.
-# Everything the app needs ships inside the executable (UI_EMBEDDED_ONLY=1).
+# UI and assets are embedded; the desktop AVIF codec ships alongside them.
 APP_ID := $(ANDROID_APP_ID)
 APP_DESKTOP := $(LINUX_APPIMAGE_DESKTOP)
 APP_METAINFO := $(LINUX_APPIMAGE_APPDATA)
 APP_ICON := $(LINUX_APPIMAGE_ICON)
 APP_DESKTOP_EXEC := $(PREFIX)/bin/$(APP_EXECUTABLE)
+NATIVE_AVIF_LIBRARY := $(NATIVE_BIN_DIR)/libkryonavif.so
+ifeq ($(NATIVE_PLATFORM),linux)
+APP_SHARED_LIBRARIES := $(NATIVE_AVIF_LIBRARY)
+endif
 
 DEB_BUILD_DIR := $(BUILD_OBJ_DIR)/deb
 DEB_ROOT := $(DEB_BUILD_DIR)/root
@@ -656,7 +661,8 @@ all: native
 
 # Tests take the whole toolchain directory, so every tool rebuilds together;
 # mixing a new zi2zir with an old ziran fails on the ZIR version.
-ZIRAN_TOOLS := $(addprefix $(ZIRAN_BUILD_DIR)/bin/,zi2c zi2zir zi2zx ziran)
+# Native TypeScript imports also load the adjacent converter and API tool.
+ZIRAN_TOOLS := $(addprefix $(ZIRAN_BUILD_DIR)/bin/,zi2c zi2zir zi2zx ziran zi-api ts2zi)
 
 ifeq ($(strip $(ZIRAN_HOST_BIN_DIR)),)
 $(ZIRAN_TOOLS) $(ZIRAN_BUILD_DIR)/libziran.a &: $(ZIRAN_SOURCES) ziran.lock
@@ -673,7 +679,7 @@ endif
 
 zi-check: $(ZI_CHECK_STAMP) | build-laws
 
-$(ZI_CHECK_STAMP): $(PACKAGES_MK) ziran.lock $(wildcard ziran.local.toml build/packages/*/ziran.toml) Makefile scripts/check-zi-sources.py scripts/package-paths.sh $(KRYON_DIR)/ziran.toml $(ZIRAN_BIN) \
+$(ZI_CHECK_STAMP): $(PACKAGES_MK) ziran.lock $(wildcard ziran.local.toml build/packages/*/ziran.toml) Makefile scripts/check-zi-sources.py scripts/package-paths.sh $(KRYON_DIR)/ziran.toml $(ZIRAN_BIN) $(ZIRAN_FRONTEND_BINS) \
 	$(ZI_SRCS) $(PRACTICE_APP_SOURCES) $(PRACTICE_FIGURE_MODULES) $(MESH_CLIENT_MODULES) $(wildcard build/packages/entity/src/*.zi) $(ZIRAN_STD_MODULES) \
 	$(KRYON_UI_ZI) $(KRYON_CSS_ZI) $(GAME2D_MODULES) | build-laws
 	@ZI_CHECK_DEFINES="$(ZI_NATIVE_DEFINES)" python3 scripts/check-zi-sources.py $(ZIRAN_BIN)
@@ -690,7 +696,6 @@ $(KRYON_LIBRARY_BUILD_DIR)/libkryon.a: $(KRYON_UI_ZI) $(KRYON_DIR)/src/ui/module
 
 # Kryon's desktop decoder opens AVIF through libkryonavif.so beside the
 # program, from Kryon's pinned renderer-desktop artifact.
-NATIVE_AVIF_LIBRARY := $(NATIVE_BIN_DIR)/libkryonavif.so
 $(NATIVE_AVIF_LIBRARY): ziran.lock $(PACKAGES_MK) | $(ZIRAN_BIN)
 	mkdir -p $(dir $@)
 	@set -eu; descriptor=$$($(ZIRAN_BIN) pkg artifact kryon:renderer-desktop \

@@ -77,7 +77,7 @@ export function settings_audio_draw_status(x: s32, y: NativeRef<s32>, action: s3
         return;
     }
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: { x: float32(x), y: float32(nativeDeref(y)), width: 0.0, height: 0.0 },
             text: AppTextFromCString(
@@ -92,7 +92,7 @@ export function settings_audio_draw_status(x: s32, y: NativeRef<s32>, action: s3
 
 export function settings_audio_subheading(x: s32, w: s32, y: NativeRef<s32>, text: string): void {
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(x),
@@ -127,7 +127,7 @@ export function settings_audio_list_row(
     let label_w = w - play_w - remove_w - gap * 3n;
     if (detail === "") {
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(x),
@@ -142,7 +142,7 @@ export function settings_audio_list_row(
         />;
     } else {
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(x),
@@ -155,7 +155,7 @@ export function settings_audio_list_row(
             }}
         />;
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(x),
@@ -172,7 +172,7 @@ export function settings_audio_list_row(
     let control_y = nativeDeref(y) + (row_h - control_h) / 2n;
     let result: s32 = s32(0n);
     const clicked_play = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: id,
             bounds: {
@@ -191,7 +191,7 @@ export function settings_audio_list_row(
         result = 1n;
     }
     const clicked_remove = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: id + 1n,
             bounds: {
@@ -245,7 +245,7 @@ export function settings_audio_draw_output(
     let status_key = app.audio_ready !== 0n ? "audio_status_ready" : "audio_status_unavailable";
     let status_w = AppScale(140n);
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(ix),
@@ -259,7 +259,7 @@ export function settings_audio_draw_output(
         }}
     />;
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(ix + iw - status_w),
@@ -278,7 +278,7 @@ export function settings_audio_draw_output(
     let button_w = (iw - button_gap) / 2n;
     let clicked: s32 = s32(0n);
     const clicked_test = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: 3401n,
             bounds: {
@@ -296,7 +296,7 @@ export function settings_audio_draw_output(
         clicked = 1n;
     }
     const clicked_reinitialize = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: 3402n,
             bounds: {
@@ -399,7 +399,7 @@ export function draw_import_button(
     practice: s32
 ): void {
     const clicked_import = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(x),
@@ -461,7 +461,7 @@ export function draw_cue_selector(
             i = i + 1n;
         }
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(x),
@@ -474,7 +474,7 @@ export function draw_cue_selector(
             }}
         />;
         const menu = <Dropdown
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 id: s32(820n) + cue,
                 bounds: {
@@ -498,7 +498,7 @@ export function draw_cue_selector(
         save_settings(app);
     }
     const clicked_play = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: s32(830n) + cue,
             bounds: {
@@ -517,7 +517,7 @@ export function draw_cue_selector(
         settings_audio_toggle_cue_preview(app, cue);
     }
     const clicked_import = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             id: s32(840n) + cue,
             bounds: {
@@ -555,7 +555,7 @@ export function draw_music_download(
         download_label = LocaleText("meditation_music_download_button");
     }
     const clicked_download = <Button
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(x),
@@ -585,7 +585,7 @@ export function draw_music_download(
                 nativeRef(app.meditation_audio.music_download)
             );
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(x),
@@ -602,7 +602,7 @@ export function draw_music_download(
             nativeSet(y, nativeDeref(y) + AppScale(22n));
         } else if (app.meditation_audio.music_download.status === FileDownloadStatus.Error) {
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(x),
@@ -700,7 +700,7 @@ export function settings_audio_draw_music(
     }
     if (assigned === 0n) {
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(ix),

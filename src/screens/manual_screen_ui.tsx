@@ -71,7 +71,7 @@ export function manual_screen_draw_guide_headerView(
     content_w: s32
 ): void {
     let app = CurrentApp();
-    if (!NativePresent(app) || !NativePresent(y) || page_count <= 0n) {
+    if (app === null || !NativePresent(y) || page_count <= 0n) {
         return;
     }
     page = GuidePagerPageFor(page, page_count);

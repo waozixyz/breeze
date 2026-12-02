@@ -68,7 +68,7 @@ export function session_draw_start_previewView(
             practice_y = AppScale(8n);
         }
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(center_x - practice_w / 2n),
@@ -135,7 +135,7 @@ export function session_draw_results_screenView(
     title_font = AppTitleFontSize(LocaleText("results_title"), app.ui.view_width - AppScale(48n));
     title_w = AppTextWidth(LocaleText("results_title"), title_font);
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(center_x - title_w / 2n),
@@ -187,7 +187,7 @@ export function session_draw_results_screenView(
             );
         }
         <Box
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: float32(box_x),
@@ -204,7 +204,7 @@ export function session_draw_results_screenView(
                 let info_y = box_y + i * AppScale(29n);
                 if (i > 0n) {
                     <Shape
-                        session={CurrentApp().ui.session}
+                        session={CurrentApp()!.ui.session}
                         props={{
                             start: { x: float32(box_x), y: float32(info_y) },
                             end: { x: float32(box_x + box_w), y: float32(info_y) },
@@ -213,7 +213,7 @@ export function session_draw_results_screenView(
                     />;
                 }
                 <Text
-                    session={CurrentApp().ui.session}
+                    session={CurrentApp()!.ui.session}
                     props={{
                         bounds: {
                             x: float32(box_x + AppScale(10n)),
@@ -233,7 +233,7 @@ export function session_draw_results_screenView(
         }
     }
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: {
                 x: float32(box_x),
@@ -257,7 +257,7 @@ export function session_draw_results_screenView(
                 nativeSlice(row)
             );
             <Box
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(box_x),
@@ -269,7 +269,7 @@ export function session_draw_results_screenView(
                 }}
             />;
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: {
                         x: float32(box_x + AppScale(10n)),
@@ -300,7 +300,7 @@ export function session_draw_results_screenView(
             discard_w = AppScale(34n);
         }
         discard_clicked = <Button
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 label: discard_label,
                 bounds: {
@@ -326,7 +326,7 @@ export function session_draw_results_screenView(
             save_w = AppScale(34n);
         }
         save_clicked = <Button
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 label: save_label,
                 bounds: {

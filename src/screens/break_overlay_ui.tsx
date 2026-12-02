@@ -112,7 +112,7 @@ export function break_overlay_draw_practice_chips(
                     ? LocaleText("tab_habits")
                     : practice_label(nativeAt(ids, i));
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: r,
                     text: label,
@@ -178,11 +178,11 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
         height: 0.0
     };
     title_bounds.height = float32(BreakReminderTextHeight(
-        CurrentApp().ui.session, title, title_bounds, title_font,
+        CurrentApp()!.ui.session, title, title_bounds, title_font,
         TextAlign.TextAlignCenter, TextAlign.TextAlignCenter
     ));
     <Text
-        session={CurrentApp().ui.session}
+        session={CurrentApp()!.ui.session}
         props={{
             bounds: title_bounds,
             text: title,
@@ -223,7 +223,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
             height: 0.0
         };
         const reminder_height = BreakReminderTextHeight(
-            CurrentApp().ui.session, remaining_label, reminder_bounds, body_font,
+            CurrentApp()!.ui.session, remaining_label, reminder_bounds, body_font,
             TextAlign.TextAlignCenter, TextAlign.TextAlignCenter
         );
         let reminder_layout = BreakReminderLayout(
@@ -233,7 +233,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
         );
         let bar_height = AppScale(5n);
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: reminder_layout.text,
                 text: remaining_label,
@@ -266,7 +266,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
         height: 0.0
     };
     body_bounds.height = float32(BreakReminderTextHeight(
-        CurrentApp().ui.session, body, body_bounds, body_font,
+        CurrentApp()!.ui.session, body, body_bounds, body_font,
         TextAlign.TextAlignCenter, TextAlign.TextAlignStart
     ));
     <Text
@@ -281,7 +281,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
     />;
     if (activity) {
         <Text
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 bounds: {
                     x: body_bounds.x,
@@ -315,7 +315,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
                 AppTextFromCString(nativeRef(nativeAt(locked_label, 0n)), s32(locked_label.count))
             );
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     bounds: bounds,
                     text: lock_text,
@@ -326,7 +326,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
             />;
         } else {
             const postpone = <Button
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{
                     id: BREAK_OVERLAY_POSTPONE_ID,
                     label: LocaleText("break_postpone_button"),
@@ -343,7 +343,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
     }
     if (timer.show_skip !== 0n && !locked) {
         const skip = <Button
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 id: BREAK_OVERLAY_SKIP_ID,
                 label: LocaleText("break_skip_button"),
@@ -359,7 +359,7 @@ export function break_overlay_draw_sized(app: NativeRef<InnerBreeze>, w: s32, h:
     }
     if (t === BREAK_MICRO) {
         const rest = <Button
-            session={CurrentApp().ui.session}
+            session={CurrentApp()!.ui.session}
             props={{
                 id: BREAK_OVERLAY_REST_ID,
                 label: LocaleText("break_rest_now_button"),

@@ -18,6 +18,7 @@ APP_LICENSE ?=
 APP_DESKTOP ?=
 APP_METAINFO ?=
 APP_ICON ?=
+APP_SHARED_LIBRARIES ?=
 APP_ICON_SIZE ?= 512x512
 FREEBSD_PKG_DEPS ?=
 
@@ -39,6 +40,9 @@ install-user: $(TARGET)
 	@$(MAKE) stage PREFIX="$(HOME)/.local" DESTDIR=
 
 uninstall:
+	@for library in $(APP_SHARED_LIBRARIES); do \
+		rm -f "$(DESTDIR)$(PREFIX)/lib/$$(basename "$$library")"; \
+	done
 	rm -f "$(DESTDIR)$(PREFIX)/bin/$(APP_EXECUTABLE)"
 	rm -f "$(DESTDIR)$(PREFIX)/share/applications/$(APP_DESKTOP_ID).desktop"
 	rm -f "$(DESTDIR)$(PREFIX)/share/applications/$(APP_NAME).desktop"
@@ -46,13 +50,21 @@ uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/$(APP_ICON_SIZE)/apps/$(APP_NAME).png"
 	rm -f "$(DESTDIR)$(PREFIX)/share/metainfo/$(APP_ID).metainfo.xml"
 
-stage: $(TARGET)
+stage: $(TARGET) $(APP_SHARED_LIBRARIES)
 	@set -eu; \
 	bin_dir="$(DESTDIR)$(PREFIX)/bin"; \
 	app_dir="$(DESTDIR)$(PREFIX)/share/applications"; \
 	icon_dir="$(DESTDIR)$(PREFIX)/share/icons/hicolor/$(APP_ICON_SIZE)/apps"; \
 	meta_dir="$(DESTDIR)$(PREFIX)/share/metainfo"; \
 	mkdir -p "$$bin_dir"; \
+	for library in $(APP_SHARED_LIBRARIES); do \
+		lib_dir="$(DESTDIR)$(PREFIX)/lib"; \
+		lib_name=$$(basename "$$library"); \
+		mkdir -p "$$lib_dir"; \
+		cp "$$library" "$$lib_dir/$$lib_name.new"; \
+		chmod 755 "$$lib_dir/$$lib_name.new"; \
+		mv -f "$$lib_dir/$$lib_name.new" "$$lib_dir/$$lib_name"; \
+	done; \
 	cp "$(TARGET)" "$$bin_dir/$(APP_EXECUTABLE).new"; \
 	chmod 755 "$$bin_dir/$(APP_EXECUTABLE).new"; \
 	mv -f "$$bin_dir/$(APP_EXECUTABLE).new" "$$bin_dir/$(APP_EXECUTABLE)"; \

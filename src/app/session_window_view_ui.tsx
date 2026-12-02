@@ -279,7 +279,7 @@ export function app_session_window_draw(app: NativeRef<InnerBreeze>): void {
         app.breath_tap_last_time = 0.0;
     }
     if (can_breathe && !double_tap && session_window_breathe_button(app, bounds)) {
-        practice.breathe(app);
+        practice!.breathe!(app);
         return;
     }
     if (session_window_exit_prompt(app)) {
@@ -289,7 +289,7 @@ export function app_session_window_draw(app: NativeRef<InnerBreeze>): void {
         return;
     }
     if (double_tap) {
-        session_window_breathe_tap(app, practice);
+        session_window_breathe_tap(app, practice!);
         return;
     }
     app_session_window_restore(app);
@@ -316,7 +316,7 @@ export function app_session_window_picture(
     let status_text = SessionWindowViewNewStatusText();
     nativeSet(status_text, 0n, 0n);
     let status: string = "";
-    if (NativePresent(practice) && NativePresent(practice.draw_window)) {
+    if (practice !== null && practice.draw_window !== null) {
         status = practice.draw_window(app, picture, nativeSlice(status_text));
     }
     let name = practice_label(session_window_practice(screen));

@@ -36,7 +36,6 @@ import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { DarkenColor, StyleTokenColor, StyleTokenColorOr } from "kryon/drawing_props";
 import { OpenUri } from "kryon/open_uri";
 import {
-    PlayBillingProduct,
     PlayBillingProducts,
     PlayBillingRead,
     PlayBillingState
@@ -50,7 +49,6 @@ import { SegmentedControl } from "kryon/tsx/segmented_control";
 import { Text } from "kryon/tsx/text";
 import { LocaleText } from "locale";
 import { AppFontSize, AppParagraphHeight, AppScale, AppSmallFontSize, MetricsScale } from "metrics";
-import { NativePresent } from "native_flags";
 import {
     EmptyPlayBillingProduct,
     ProfileDewContent,
@@ -509,7 +507,7 @@ export function ProfileTopUpPlayContent(
     let shown: s32 = s32(0n);
     let savings_shown = false;
     for (const pack of packs) {
-        let product: NativeRef<PlayBillingProduct> = EmptyPlayBillingProduct();
+        let product = EmptyPlayBillingProduct();
         for (let index = s32(0n); index <= 7n; index += s32(1)) {
             if (index >= billing.product_count) {
                 break;
@@ -519,7 +517,7 @@ export function ProfileTopUpPlayContent(
                 product = candidate;
             }
         }
-        if (!NativePresent(product)) {
+        if (product === null) {
             continue;
         }
         let label = ProfileDewNewLabel();

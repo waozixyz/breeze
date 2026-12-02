@@ -137,7 +137,7 @@ export function app_breaks_hud_drawView(
             }
             let row_layout = BreakReminderLayout(label_bounds, label_height, scale);
             <Text
-                session={CurrentApp().ui.session}
+                session={CurrentApp()!.ui.session}
                 props={{ bounds: row_layout.text, text: label, size: font, wrap: Wrap.TextWrapAuto }}
             />;
             if (next < 0n) {

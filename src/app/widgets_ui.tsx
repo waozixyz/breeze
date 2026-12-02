@@ -58,7 +58,7 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     let result: GuideOverlayResult = { closed: 0n, finished: 0n, changed: 0n, step: 0n };
     let app = CurrentApp();
     if (
-        !NativePresent(app) ||
+        app === null ||
         !SessionValid(app.ui.session) ||
         !NativePresent(guide.steps) ||
         guide.count <= 0n ||
@@ -75,8 +75,8 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     if (height <= 0n) {
         height = app.ui.view_height;
     }
-    let step = GuideStepFor(nativeDeref(guide.step), guide.count);
-    const current = GuideOverlayStepAt(guide.steps, step);
+    let step = GuideStepFor(nativePtrDeref(guide.step!), guide.count);
+    const current = GuideOverlayStepAt(nativeRef(nativePtrDeref(guide.steps!)), step);
     const anchor = current.anchor;
     if (anchor.width <= 0.0 || anchor.height <= 0.0) {
         return result;
@@ -345,7 +345,7 @@ export function GuideOverlayView(guide: GuideOverlayProps): GuideOverlayResult {
     if (policy.closed || policy.finished) {
         LumiGuideStop();
     }
-    nativeSet(guide.step, policy.step);
+    nativePtrSet(guide.step!, policy.step);
     result.step = policy.step;
     result.changed = policy.changed ? 1n : 0n;
     result.closed = policy.closed ? 1n : 0n;
@@ -357,7 +357,7 @@ export function PracticeControlRowView(row: IconRowRequest): NativeToolbar.IconR
     let result: NativeToolbar.IconRowResult = { clicked_index: -1n, y: 0n, button_width: 0n };
     let app = CurrentApp();
     if (
-        !NativePresent(app) ||
+        app === null ||
         !SessionValid(app.ui.session) ||
         !NativePresent(row.items) ||
         row.count <= 0n
@@ -369,7 +369,7 @@ export function PracticeControlRowView(row: IconRowRequest): NativeToolbar.IconR
     result.button_width = layout.button_width;
     let index: s32 = s32(0n);
     while (index < row.count) {
-        const action = PracticeControlActionAt(row.items, index);
+        const action = PracticeControlActionAt(nativeRef(nativePtrDeref(row.items!)), index);
         const label = ActionLabel(action.icon);
         const clicked = <Button
             session={app.ui.session}
