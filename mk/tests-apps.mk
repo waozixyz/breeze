@@ -140,5 +140,5 @@ radio-test: radio-app-test radio-native-test radio-web-test radio-android-test
 test: radio-app-test radio-native-test radio-web-test
 
 .PHONY: library-reader-test
-library-reader-test: $(ZIRAN_BIN)
+library-reader-test: $(ZIRAN_BIN) $(ZI2ZIR_BIN) $(ZIRAN_TOOLS_BIN_DIR)/zi2zx
 	sh tests/library_reader_test.sh $(ZIRAN_BIN)

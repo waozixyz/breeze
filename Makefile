@@ -659,7 +659,7 @@ all: native
 ZIRAN_TOOLS := $(addprefix $(ZIRAN_BUILD_DIR)/bin/,zi2c zi2zir zi2zx ziran)
 
 ifeq ($(strip $(ZIRAN_HOST_BIN_DIR)),)
-$(ZI2C_BIN) $(ZIRAN_BUILD_DIR)/libziran.a &: $(ZIRAN_SOURCES) ziran.lock
+$(ZIRAN_TOOLS) $(ZIRAN_BUILD_DIR)/libziran.a &: $(ZIRAN_SOURCES) ziran.lock
 	$(MAKE) -C $(ZIRAN_DIR) BUILD_DIR=$(ZIRAN_BUILD_DIR) $(ZIRAN_TOOLS) $(ZIRAN_BUILD_DIR)/libziran.a
 
 $(ZIRAN_BUILD_DIR)/bin/zi2go: $(ZIRAN_SOURCES) ziran.lock
@@ -670,8 +670,6 @@ else
 $(ZIRAN_BUILD_DIR)/libziran.a: $(ZIRAN_SOURCES) ziran.lock
 	$(MAKE) -C $(ZIRAN_DIR) BUILD_DIR=$(ZIRAN_BUILD_DIR) $@
 endif
-
-$(ZIRAN_BIN): $(ZI2C_BIN)
 
 zi-check: $(ZI_CHECK_STAMP) | build-laws
 
