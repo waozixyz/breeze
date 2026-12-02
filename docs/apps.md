@@ -449,8 +449,11 @@ do not alter the full profile's saved content or practice records.
 `assets/practices/catalog.json` is built into the signed Practices harness and
 authenticates each resource pack's exact hash and size. Packs use the existing
 `inbe.practices` artifact endpoint and publisher, are restricted to their own
-practice/language prefix, and are never instantiated as programs. Publishing
-places verified content before the harness advertises its hashes. New content
+practice/language prefix, and use Ziran's resource-only reader. It verifies the
+current ZX container and identities without decoding unused executable IR.
+Prepared media therefore does not depend on the compiler's instruction schema.
+Packs cannot be instantiated as programs through this reader. Publishing places
+verified content before the harness advertises its hashes. New content
 requires a new Practices release; the wrapper is unchanged for data that fits
 the existing practice renderer and schema.
 

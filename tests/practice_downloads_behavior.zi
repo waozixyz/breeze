@@ -219,7 +219,7 @@ CheckPracticeDownloads :: () -> s32 {
         return 7
     }
 
-    base_bundle := practice_packs[PracticePackFind(4, "")].bundle
+    base_bundle := practice_packs[PracticePackFind(4, "")].bundle.handle
     english := PracticeNarrationPack(4, "en", "")
     spanish := PracticeNarrationPack(4, "es", "")
     guide := PracticeNarrationPack(PracticeGuide, "en", "")
@@ -237,13 +237,13 @@ CheckPracticeDownloads :: () -> s32 {
     // A session can start while its voice is queued. Its voice finishes and
     // mounts during the session without replacing the borrowed base pack.
     FixturePracticePump(4, true, false, true)
-    base_during_session := practice_packs[PracticePackFind(4, "")].bundle
+    base_during_session := practice_packs[PracticePackFind(4, "")].bundle.handle
     for step: cast(s32)0..cast(s32)4 {
         FixturePracticePump(4, true, false, false)
     }
     if FixtureStarts() != before + 1 || PracticeNarrationState(english) != 2 ||
     PracticeNarrationState(guide) != 0 ||
-    practice_packs[PracticePackFind(4, "")].bundle != base_during_session {
+    practice_packs[PracticePackFind(4, "")].bundle.handle != base_during_session {
         return 91
     }
     // Guide voice is independent: it can download and play with practice voice off.
@@ -320,7 +320,7 @@ CheckPracticeDownloads :: () -> s32 {
     PracticeDownloadsAsset("assets/practices/taichi/voice/en/test.ogg").found {
         return 43
     }
-    if practice_packs[PracticePackFind(4, "")].bundle != base_bundle {
+    if practice_packs[PracticePackFind(4, "")].bundle.handle != base_bundle {
         return 17
     }
     // It stays removed when the catalog loads again, until it is downloaded.

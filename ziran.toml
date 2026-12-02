@@ -39,7 +39,7 @@ module_roots = [
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "f8e7d9c86bead3a0f778bbff5c2b4b15fc5227f1"
+ref = "862d1ef6523a55c6b1f5257d2facfa4909d4825b"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"

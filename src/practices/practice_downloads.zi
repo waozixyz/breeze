@@ -1,5 +1,6 @@
 // Content is authenticated by the catalog in the signed Practices package.
-// Resource bundles are never instantiated. Download state is device-local.
+// Resource bundles use the resource-only reader, never the executable loader.
+// Download state is device-local.
 #import "bundle_host"
 #import "file_download"
 #import "file_linux"
@@ -43,7 +44,7 @@ PracticePack :: struct {
     voice: [8]u8
     hash: [65]u8
     size: s64
-    bundle: *void
+    bundle: ResourceBundle
     requested: bool
     // 0 not installed, 1 queued/downloading, 2 ready, 3 failed.
     status: s32
@@ -119,7 +120,7 @@ PracticeContentCacheBytes :: 64 * 1024 * 1024
 PracticeContentTrim :: () {
     cached: s64 = 0
     for pack: practice_packs[:practice_pack_count] {
-        if pack.bundle != null {
+        if pack.bundle.handle != null {
             cached += pack.size
         }
     }
@@ -127,7 +128,7 @@ PracticeContentTrim :: () {
         oldest: s32 = -1
         for index: cast(s32)0..practice_pack_count - 1 {
             pack := *practice_packs[index]
-            if pack.bundle == null || PracticePackWanted(pack) {
+            if pack.bundle.handle == null || PracticePackWanted(pack) {
                 continue
             }
             if oldest < 0 || practice_content_used[index] < practice_content_used[oldest] {
@@ -139,8 +140,7 @@ PracticeContentTrim :: () {
         }
         pack := *practice_packs[oldest]
         cached -= pack.size
-        CloseBundle(pack.bundle)
-        pack.bundle = null
+        CloseResourceBundle(*pack.bundle)
         pack.checked = false
         AssetNotifyAvailable()
     }
@@ -152,7 +152,7 @@ PracticeContentWork :: struct {
     pack: PracticePack
     path: string
     fallback: string
-    bundle: *void
+    bundle: ResourceBundle
     ready: bool
     next: *PracticeContentWork
     #if PRACTICE_CONTENT_THREADS {
@@ -180,7 +180,7 @@ PracticeContentWorkRun :: (argument: *void) {
     bytes := PackageRead(work.path, work.pack.size)
     work.bundle = PracticePackValidate(work.pack, bytes)
     PackageFree(bytes)
-    if work.bundle == null && work.fallback.count > 0 {
+    if work.bundle.handle == null && work.fallback.count > 0 {
         work.bundle = PracticePackValidate(work.pack, work.fallback)
     }
 }
@@ -198,7 +198,7 @@ PracticeContentWorkReady :: (work: *PracticeContentWork) -> bool {
 }
 
 PracticeContentWorkFree :: (work: *PracticeContentWork) {
-    CloseBundle(work.bundle)
+    CloseResourceBundle(*work.bundle)
     PackageFree(work.path)
     PackageFree(work.fallback)
     practice_content_jobs -= 1
@@ -243,7 +243,7 @@ PracticeContentWorkStart :: (pack: PracticePack, path: string, fallback: string 
     work.* = PracticeContentWork.{}
     practice_content_jobs += 1
     work.pack = pack
-    work.pack.bundle = null
+    work.pack.bundle = ResourceBundle.{}
     work.path = PackageText(path, "")
     work.fallback = PackageText(fallback, "")
     #if PRACTICE_CONTENT_THREADS {
@@ -546,34 +546,34 @@ PracticePackAcceptsPath :: (pack: PracticePack, path: string) -> bool {
     rest[directory.count + language.count] == cast(u8)47
 }
 
-// Pure validation also runs in the content worker. All strings used here
-// belong to the supplied bytes or copied pack, never the current account.
-PracticePackValidate :: (pack: PracticePack, bytes: string) -> *void {
+// Validation also runs in the content worker, using only supplied bytes and
+// copied metadata. The returned resource bundle owns its verified assets.
+PracticePackValidate :: (pack: PracticePack, bytes: string) -> ResourceBundle {
     if bytes.count != pack.size || bytes.count < 8 {
-        return null
+        return ResourceBundle.{}
     }
     descriptor := cast(*TextDescriptor)(*bytes)
     actual: [65]u8
     Sha256Hex(descriptor.data, bytes.count, *actual[0])
     if TextFromCString(*actual[0]) != TextFromCString(*pack.hash[0]) {
-        return null
+        return ResourceBundle.{}
     }
-    bundle := OpenBundleBytes(descriptor.data, cast(u64)bytes.count)
-    if bundle == null {
-        return null
+    bundle := OpenResourceBundleBytes(descriptor.data, cast(u64)bytes.count)
+    if bundle.handle == null {
+        return ResourceBundle.{}
     }
-    count := BundleAssets(bundle)
-    if BundleCapabilities(bundle) != cast(u64)0 || count == cast(u64)0 || count > cast(u64)10000 {
-        CloseBundle(bundle)
-        return null
+    count := ResourceBundleAssets(*bundle)
+    if ResourceBundleCapabilities(*bundle) != cast(u64)0 || count == cast(u64)0 || count > cast(u64)10000 {
+        CloseResourceBundle(*bundle)
+        return ResourceBundle.{}
     }
     previous: string = ""
     for asset: cast(u64)0..count - 1 {
-        path := TextFromCString(BundleAssetPath(bundle, asset))
+        path := TextFromCString(ResourceBundleAssetPath(*bundle, asset))
         if !PracticePackAcceptsPath(pack, path) ||
         (asset > cast(u64)0 && PackageCompare(previous, path) >= 0) {
-            CloseBundle(bundle)
-            return null
+            CloseResourceBundle(*bundle)
+            return ResourceBundle.{}
         }
         previous = path
     }
@@ -606,7 +606,7 @@ PracticeDownloadLog :: (index: s32, warning: bool, event: string, reason: string
 PracticeContentOnDevice :: (practice: s32) -> bool {
     for index: cast(s32)0..practice_pack_count - 1 {
         pack := *practice_packs[index]
-        if pack.practice == practice && (pack.bundle != null || pack.present) {
+        if pack.practice == practice && (pack.bundle.handle != null || pack.present) {
             return true
         }
     }
@@ -686,7 +686,7 @@ PracticeDownloadsClose :: () {
         practice_load_work[index] = null
         practice_content_used[index] = 0
         images = images || PracticePackServesImages(practice_packs[index], practice_packs[index].bundle)
-        CloseBundle(practice_packs[index].bundle)
+        CloseResourceBundle(*practice_packs[index].bundle)
         practice_packs[index] = PracticePack.{}
     }
     practice_pack_count = 0
@@ -966,7 +966,7 @@ PracticeNarrationState :: (index: s32) -> s32 {
     if pack.status == 1 || pack.status == 3 {
         return pack.status
     }
-    return ifx pack.bundle != null || pack.status == 2 || pack.present then 2 else 0
+    return ifx pack.bundle.handle != null || pack.status == 2 || pack.present then 2 else 0
 }
 
 // Existing free Opus clips ship independently of paid narration packs.
@@ -1188,7 +1188,7 @@ PracticeNarrationEnsure :: (content: s32) {
         return
     }
     pack := *practice_packs[index]
-    if pack.declined || pack.present || pack.bundle != null || pack.status != 0 {
+    if pack.declined || pack.present || pack.bundle.handle != null || pack.status != 0 {
         return
     }
     pack.requested = true
@@ -1217,8 +1217,7 @@ PracticePackRemove :: (index: s32) {
     }
     PracticePackCancel(index)
     images := PracticePackServesImages(practice_packs[index], practice_packs[index].bundle)
-    CloseBundle(practice_packs[index].bundle)
-    practice_packs[index].bundle = null
+    CloseResourceBundle(*practice_packs[index].bundle)
     practice_packs[index].status = 0
     practice_packs[index].checked = true
     practice_packs[index].cache_checked = true
@@ -1244,7 +1243,7 @@ PracticeContentReady :: (practice: s32) -> bool {
     index := PracticePackFind(practice, "")
     // Older signed packages remain usable with their bundled assets.
     return !practice_catalog_invalid && (practice_catalog.count == 0 ||
-        (index >= 0 && practice_packs[index].bundle != null &&
+        (index >= 0 && practice_packs[index].bundle.handle != null &&
         PracticePackWanted(*practice_packs[index])))
 }
 
@@ -1287,7 +1286,7 @@ PracticeInstalled :: (practice: s32) -> bool {
     if index < 0 || practice_packs[index].removed {
         return false
     }
-    return practice_packs[index].bundle != null || practice_packs[index].status == 2 ||
+    return practice_packs[index].bundle.handle != null || practice_packs[index].status == 2 ||
     practice_packs[index].present
 }
 
@@ -1334,7 +1333,7 @@ PracticeContentRequest :: (practice: s32) {
             sync_web_storage()
         }
     }
-    if pack.bundle == null && pack.status != 1 && pack.status != 2 {
+    if pack.bundle.handle == null && pack.status != 1 && pack.status != 2 {
         pack.requested = true
         pack.status = 1
         pack.attempts = 0
@@ -1354,8 +1353,7 @@ PracticeContentHide :: (practice: s32) {
             continue
         }
         PracticePackCancel(index)
-        CloseBundle(practice_packs[index].bundle)
-        practice_packs[index].bundle = null
+        CloseResourceBundle(*practice_packs[index].bundle)
     }
     pack := *practice_packs[base]
     pack.removed = true
@@ -1410,7 +1408,7 @@ PracticeContentReviewNext :: () {
         if pack.cache_checked || pack.declined || pack.status == 1 {
             continue
         }
-        if pack.bundle != null {
+        if pack.bundle.handle != null {
             pack.cache_checked = true
             continue
         }
@@ -1419,21 +1417,21 @@ PracticeContentReviewNext :: () {
         }
         work := practice_load_work[index]
         bundle := work.bundle
-        work.bundle = null
+        work.bundle = ResourceBundle.{}
         PracticeContentWorkFree(work)
         practice_load_work[index] = null
         pack.cache_checked = true
-        refreshed := bundle == null && PracticePackRefresh(index)
-        if bundle != null {
+        refreshed := bundle.handle == null && PracticePackRefresh(index)
+        if bundle.handle != null {
             pack.status = 2
         } else if !refreshed && pack.status == 2 {
             pack.status = 0
         }
         // A removed practice's copy stays on this device but off Practice.
         if !refreshed {
-            pack.present = bundle != null && !pack.removed
+            pack.present = bundle.handle != null && !pack.removed
         }
-        if bundle != null && !pack.removed {
+        if bundle.handle != null && !pack.removed {
             pack.bundle = bundle
             practice_content_clock += 1
             practice_content_used[index] = practice_content_clock
@@ -1441,7 +1439,7 @@ PracticeContentReviewNext :: () {
                 AssetNotifyAvailable()
             }
         } else {
-            CloseBundle(bundle)
+            CloseResourceBundle(*bundle)
         }
         PracticeContentTrim()
         return
@@ -1467,8 +1465,7 @@ PracticeContentRemove :: (practice: s32) {
             continue
         }
         PracticePackCancel(index)
-        CloseBundle(practice_packs[index].bundle)
-        practice_packs[index].bundle = null
+        CloseResourceBundle(*practice_packs[index].bundle)
         practice_packs[index].requested = false
         practice_packs[index].status = 0
         practice_packs[index].checked = true
@@ -1507,14 +1504,14 @@ PracticeImagePath :: (path: string) -> bool {
 
 // Whether a pack's bundle serves any picture. A narration pack serves only
 // its recordings.
-PracticePackServesImages :: (pack: PracticePack, bundle: *void) -> bool {
-    if bundle == null {
+PracticePackServesImages :: (pack: PracticePack, bundle: ResourceBundle) -> bool {
+    if bundle.handle == null {
         return false
     }
-    count := BundleAssets(bundle)
+    count := ResourceBundleAssets(*bundle)
     at: u64 = 0
     while at < count {
-        path := TextFromCString(BundleAssetPath(bundle, at))
+        path := TextFromCString(ResourceBundleAssetPath(*bundle, at))
         if PracticeImagePath(path) && PracticePackAcceptsPath(pack, path) {
             return true
         }
@@ -1537,24 +1534,24 @@ PracticePackContentChanged :: (images: bool) {
 PracticeDownloadsAsset :: (path: string) -> AssetView {
     for index: cast(s32)0..practice_pack_count - 1 {
         pack := practice_packs[index]
-        if pack.bundle == null || !PracticePackWanted(*practice_packs[index]) ||
+        if pack.bundle.handle == null || !PracticePackWanted(*practice_packs[index]) ||
         !PracticePackAcceptsPath(pack, path) {
             continue
         }
-        count := BundleAssets(pack.bundle)
+        count := ResourceBundleAssets(*pack.bundle)
         // The resource table is sorted; avoid scanning thousands of frames.
         low: u64 = 0
         high := count
         while low < high {
             middle := low + (high - low) / 2
-            order := PackageCompare(path, TextFromCString(BundleAssetPath(pack.bundle, middle)))
+            order := PackageCompare(path, TextFromCString(ResourceBundleAssetPath(*pack.bundle, middle)))
             if order < 0 {
                 high = middle
             } else if order > 0 {
                 low = middle + 1
             } else {
                 return AssetView.{.found = true, .data = TextFromBytes(BytesFromPointer(
-                        BundleAssetBytes(pack.bundle, middle), BundleAssetLength(pack.bundle, middle)))}
+                        ResourceBundleAssetBytes(*pack.bundle, middle), ResourceBundleAssetLength(*pack.bundle, middle)))}
             }
         }
     }
@@ -1641,9 +1638,8 @@ PracticeDownloadsPump :: (selected: s32, narration: bool, guide_narration: bool,
                     pack.status = 0
                 }
             }
-            if pack.bundle != null && DataTemporary() {
-                CloseBundle(pack.bundle)
-                pack.bundle = null
+            if pack.bundle.handle != null && DataTemporary() {
+                CloseResourceBundle(*pack.bundle)
                 pack.status = 0
                 pack.cache_checked = false
                 AssetNotifyAvailable()
@@ -1676,7 +1672,7 @@ PracticeAttachWantedPack :: (index: s32) {
         return
     }
     pack.cache_checked = true
-    if pack.bundle != null {
+    if pack.bundle.handle != null {
         pack.checked = true
         return
     }
@@ -1685,18 +1681,18 @@ PracticeAttachWantedPack :: (index: s32) {
     }
     work := practice_load_work[index]
     pack.bundle = work.bundle
-    work.bundle = null
+    work.bundle = ResourceBundle.{}
     PracticeContentWorkFree(work)
     practice_load_work[index] = null
     pack.checked = true
-    if pack.bundle != null {
+    if pack.bundle.handle != null {
         pack.status = 2
         AssetNotifyAvailable()
     } else if !PracticePackRefresh(index) && pack.status == 2 {
         pack.status = 0
     }
     if pack.status != 1 {
-        pack.present = pack.bundle != null
+        pack.present = pack.bundle.handle != null
     }
 }
 
@@ -1717,7 +1713,7 @@ PracticeTransfersPump :: (narration_only: bool) {
                 continue
             }
             practice_packs[index].requested = false
-            if practice_packs[index].bundle != null {
+            if practice_packs[index].bundle.handle != null {
                 practice_packs[index].status = 2
                 continue
             }
@@ -1792,17 +1788,17 @@ PracticeTransfersPump :: (narration_only: bool) {
         PackageFree(destination)
         return
     }
-    bundle: *void
+    bundle: ResourceBundle
     if practice_transfer_work != null {
         bundle = practice_transfer_work.bundle
-        practice_transfer_work.bundle = null
+        practice_transfer_work.bundle = ResourceBundle.{}
         PracticeContentWorkFree(practice_transfer_work)
         practice_transfer_work = null
     }
-    if bundle != null && (DataTemporary() || RenamePath(temporary, destination)) {
+    if bundle.handle != null && (DataTemporary() || RenamePath(temporary, destination)) {
         images := PracticePackServesImages(practice_packs[index], practice_packs[index].bundle) ||
         PracticePackServesImages(practice_packs[index], bundle)
-        CloseBundle(practice_packs[index].bundle)
+        CloseResourceBundle(*practice_packs[index].bundle)
         practice_packs[index].bundle = bundle
         practice_content_clock += 1
         practice_content_used[index] = practice_content_clock
@@ -1817,7 +1813,7 @@ PracticeTransfersPump :: (narration_only: bool) {
             sync_web_storage()
         }
     } else {
-        CloseBundle(bundle)
+        CloseResourceBundle(*bundle)
         PackageFree(temporary)
         PackageFree(destination)
         PracticeDownloadFailed(index, ifx state == FileDownloadStatus.Ready then

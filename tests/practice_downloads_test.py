@@ -53,7 +53,7 @@ voice = assets / 'practices/taichi/voice-male/en'
 voice.mkdir(parents=True)
 (voice / 'test.ogg').write_bytes(b'fixture male audio')
 bundle = work / 'en-male.zx'
-subprocess.run([str(compiler), 'bundle', '--project', '--offline', '--root', str(ROOT), '--entry', 'content:Main',
+subprocess.run([str(compiler), 'bundle', '--project', '--offline', '--root', str(ROOT), '--entry', 'practices/content:Main',
     '--asset-dir', 'assets=' + str(assets), '-o', str(bundle),
     str(MEDIA / 'app/src/native/content.zi')], check=True)
 data = bundle.read_bytes()
