@@ -398,13 +398,16 @@ function isTransientTargetNavigationError(error) {
   return /Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/.test(error?.message || '');
 }
 
-async function waitForHealthyPage(client) {
-  const start = Date.now();
+async function waitForHealthyPage(client, stage) {
+  const start = performance.now();
   let sawApp = false;
   let lastState = null;
   let healthySince = 0;
+  let firstHealthyMs = null;
+  let healthySamples = 0;
+  let slowestPollMs = 0;
 
-  while (Date.now() - start < timeoutMs) {
+  while (performance.now() - start < timeoutMs) {
     for (const event of client.events) {
       const fatal = fatalEvent(event);
       if (fatal) {
@@ -416,6 +419,7 @@ async function waitForHealthyPage(client) {
     }
 
     let result;
+    const pollStarted = performance.now();
     try {
       result = await client.send('Runtime.evaluate', {
         expression: `(() => {
@@ -437,6 +441,7 @@ async function waitForHealthyPage(client) {
             width,
             height,
             asyncifyState,
+            canvasContext: !!ctx,
             loadingClass: document.querySelector('#loading-screen')?.className || '',
             moduleLoaded: !!M,
             appReady: !!(M && M.__inbeAppReady),
@@ -444,7 +449,7 @@ async function waitForHealthyPage(client) {
             moduleRenderer: M && M.__inbeRenderer,
             moduleStatus: (M && M.setStatus && M.setStatus.last && M.setStatus.last.text) || '',
             mainStarted: !!(M && M.__inbeAppReady) || /Global app pointer set/.test((M && M.__inbeLastLog) || ''),
-            runDependencies: M && (typeof M.monitorRunDependencies === 'function') ? M.totalDependencies : undefined
+            peakRunDependencies: M && (typeof M.monitorRunDependencies === 'function') ? M.totalDependencies : undefined
           };
         }
         const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -463,7 +468,7 @@ async function waitForHealthyPage(client) {
           runtimeReady: !!(M && M.__inbeRuntimeReady),
           moduleStatus: (M && M.setStatus && M.setStatus.last && M.setStatus.last.text) || '',
           mainStarted: !!(M && M.__inbeAppReady) || !!(typeof Module !== 'undefined' && Module._main) || /Global app pointer set/.test((M && M.__inbeLastLog) || ''),
-          runDependencies: M && (typeof M.monitorRunDependencies === 'function') ? M.totalDependencies : undefined
+          peakRunDependencies: M && (typeof M.monitorRunDependencies === 'function') ? M.totalDependencies : undefined
         };
       })()`,
         returnByValue: true
@@ -476,12 +481,16 @@ async function waitForHealthyPage(client) {
       await delay(100);
       continue;
     }
+    const sampled = performance.now();
+    slowestPollMs = Math.max(slowestPollMs, sampled - pollStarted);
     const value = result.result?.value;
     lastState = value;
     if ((sawApp || value?.appReady || value?.mainStarted) && value?.ok && value?.runtimeReady) {
+      firstHealthyMs ??= Math.round(sampled - start);
+      healthySamples++;
       if (!healthySince)
-        healthySince = Date.now();
-      if (Date.now() - healthySince >= 1500)
+        healthySince = sampled;
+      if (sampled - healthySince >= 1500)
       return value;
     } else {
       healthySince = 0;
@@ -495,7 +504,7 @@ async function waitForHealthyPage(client) {
     .map(eventText)
     .filter(Boolean)
     .join(' | ');
-  throw new Error(`web app did not become healthy within ${timeoutMs}ms; state=${JSON.stringify(lastState)}; recent=${recent || '(none)'}; exceptions=${allExceptions || '(none)'}`);
+  throw new Error(`web app did not become healthy within ${timeoutMs}ms (${stage}); state=${JSON.stringify(lastState)}; first healthy=${firstHealthyMs ?? 'never'}ms; healthy samples=${healthySamples}; slowest poll=${Math.round(slowestPollMs)}ms; recent=${recent || '(none)'}; exceptions=${allExceptions || '(none)'}`);
 }
 
 async function waitForHealthyBidiPage(client, context) {
@@ -716,7 +725,7 @@ async function verifyReloadPersistence(client) {
     throw new Error('IDBFS flush failed before reload persistence check');
   await waitForStorageIdle(client);
   await client.send('Page.reload', { ignoreCache: true });
-  await waitForHealthyPage(client);
+  await waitForHealthyPage(client, 'IDBFS reload');
 
   const result = await client.send('Runtime.evaluate', {
     expression: `(() => {
@@ -739,7 +748,7 @@ async function verifyAppSettingsReloadPersistence(client) {
     throw new Error('failed to invoke app settings save test hook');
   await waitForStorageIdle(client);
   await client.send('Page.reload', { ignoreCache: true });
-  await waitForHealthyPage(client);
+  await waitForHealthyPage(client, 'settings reload');
 
   ok = await pageJson(client, "(() => typeof Module._app_web_test_onboarding_state === 'function' && Module._app_web_test_onboarding_state() === 1)()");
   if (!ok)
@@ -757,7 +766,7 @@ async function verifyBrowserStartupScale(client, url) {
     startupUrl.searchParams.set('startupScaleCase', String(++launch));
     await client.send('Emulation.setDeviceMetricsOverride', metrics);
     await client.send('Page.navigate', { url: startupUrl.href });
-    await waitForHealthyPage(client);
+    await waitForHealthyPage(client, `startup scale case ${launch}`);
     const state = await pageJson(client, `(() => {
       const canvas = Module.canvas;
       const rect = canvas.getBoundingClientRect();
@@ -815,7 +824,7 @@ async function verifyBrowserStartupScale(client, url) {
 async function verifySetupRouteDoesNotOverrideSavedOnboarding(client, port) {
   await waitForStorageIdle(client);
   await client.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#/audio_setup` });
-  await waitForHealthyPage(client);
+  await waitForHealthyPage(client, 'setup route');
   await waitForStorageIdle(client);
 
   const result = await client.send('Runtime.evaluate', {
@@ -1215,7 +1224,7 @@ async function verifyFirstRunGuideCanvasFlow(client) {
 
   await waitForStorageIdle(client);
   await client.send('Page.reload', { ignoreCache: true });
-  await waitForHealthyPage(client);
+  await waitForHealthyPage(client, 'first-run guide reload');
   await waitAnimationFrames(client, 3);
   state = await pageJson(client, `(() => ({
     active: Module._app_web_test_first_run_guide_active(),
@@ -1499,7 +1508,7 @@ async function verifyPracticeCompletionPersistence(client) {
     throw new Error('practice pause/resume/completion failed: ' + JSON.stringify(result));
   await waitForStorageIdle(client);
   await client.send('Page.reload', { ignoreCache: true });
-  await waitForHealthyPage(client);
+  await waitForHealthyPage(client, 'completed practice reload');
   const persisted = await pageJson(client,
     'Module._app_web_test_completed_practice_persisted() === 1');
   if (!persisted) throw new Error('completed practice mood did not survive reload');
@@ -2189,7 +2198,7 @@ try {
         rate: Number(process.env.WEB_SMOKE_CPU_THROTTLE)
       });
     await client.send('Page.navigate', { url });
-    await waitForHealthyPage(client);
+    await waitForHealthyPage(client, 'main smoke test startup');
     await traceChromeMusicChecks(client);
     if (process.env.WEB_SMOKE_CPU_THROTTLE)
       await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
