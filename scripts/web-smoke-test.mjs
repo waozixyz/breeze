@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { appendFileSync, createReadStream, mkdirSync, mkdtempSync, rmSync, existsSync, accessSync, constants, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, resolve, sep } from 'node:path';
@@ -150,6 +151,29 @@ function isInside(base, path) {
 
 const sunAssetsPage = '/__test_sun_assets__';
 
+const practiceContentFixtureRoute = '/__test_practice_content__/';
+const guideNarrationFixture = 'guide.en';
+const practiceContentFixtures = ['whm', 'meditation', 'sunsalutation', 'sunsalutation.es', 'sunsalutation.es.male',
+                                 'patterns', 'taichi', 'taichi.en'];
+const practiceContentFixtureFiles = new Set([...practiceContentFixtures, guideNarrationFixture]
+  .map(name => name + '.zx'));
+
+function guideNarrationInstrumentation() {
+  const name = guideNarrationFixture + '.zx';
+  const fixture = new URL('../build/practice-content/' + name, import.meta.url);
+  const digest = createHash('sha256').update(readFileSync(fixture)).digest('hex');
+  const remote = `https://api.waozi.xyz/api/v2/packages/inbe.practices/${digest}.zx`;
+  // A fresh profile can request guide narration on the first frame. Serve the
+  // pinned bytes from startup so the app downloads and verifies them locally.
+  return `(() => {
+    const fetch = globalThis.fetch.bind(globalThis);
+    globalThis.fetch = (url, options) => fetch(
+      url === ${JSON.stringify(remote)} ? ${JSON.stringify(practiceContentFixtureRoute + name)} : url,
+      options
+    );
+  })();`;
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
   if (url.pathname === sunAssetsPage) {
@@ -157,10 +181,9 @@ const server = createServer(async (req, res) => {
     res.end('<!doctype html><title>Sun Salutation asset checks</title>');
     return;
   }
-  const practiceFixture = url.pathname.replace('/__test_practice_content__/', '');
-  if (url.pathname.startsWith('/__test_practice_content__/') &&
-      ['whm.zx', 'meditation.zx', 'sunsalutation.zx', 'sunsalutation.es.zx', 'sunsalutation.es.male.zx',
-       'patterns.zx', 'taichi.zx', 'taichi.en.zx'].includes(practiceFixture)) {
+  const practiceFixture = url.pathname.slice(practiceContentFixtureRoute.length);
+  if (url.pathname.startsWith(practiceContentFixtureRoute) &&
+      practiceContentFixtureFiles.has(practiceFixture)) {
     const fixture = new URL('../build/practice-content/' + practiceFixture, import.meta.url);
     if (!existsSync(fixture)) {
       res.writeHead(404);
@@ -1741,9 +1764,8 @@ async function installPracticeContentFixtures(client) {
     // Sun Salutation's Spanish run plays both published voices. The Tai Chi
     // chooser uses its published English pack; incomplete narration is excluded
     // from the content catalog and must not become a required fixture.
-    for (const name of ['whm', 'meditation', 'sunsalutation', 'sunsalutation.es', 'sunsalutation.es.male',
-                        'patterns', 'taichi', 'taichi.en']) {
-      const response = await fetch('/__test_practice_content__/' + name + '.zx');
+    for (const name of ${JSON.stringify(practiceContentFixtures)}) {
+      const response = await fetch(${JSON.stringify(practiceContentFixtureRoute)} + name + '.zx');
       if (!response.ok) throw new Error('Missing practice fixture: ' + name);
       FS.writeFile('/home/inbe/packages/practice-' + name + '.zx', new Uint8Array(await response.arrayBuffer()));
     }
@@ -2027,7 +2049,7 @@ try {
     const created = await client.send('browsingContext.create', { type: 'tab' });
     const context = created.context;
     await client.send('script.addPreloadScript', {
-      functionDeclaration: `() => { ${canvasTextInstrumentation}; }`,
+      functionDeclaration: `() => { ${canvasTextInstrumentation}; ${guideNarrationInstrumentation()} }`,
       contexts: [context]
     });
     await client.send('browsingContext.activate', { context });
@@ -2148,6 +2170,7 @@ try {
     await client.send('Log.enable');
     await client.send('Page.enable');
     await client.send('Page.bringToFront');
+    await client.send('Page.addScriptToEvaluateOnNewDocument', { source: guideNarrationInstrumentation() });
     await client.send('Page.addScriptToEvaluateOnNewDocument', { source: musicAudioInstrumentation });
     await client.send('Page.addScriptToEvaluateOnNewDocument', { source: canvasTextInstrumentation });
     if (process.env.WEB_SMOKE_NO_WEBGL === '1') {
