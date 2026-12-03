@@ -197,8 +197,9 @@ for width in (411, 1100):
         reveal(driver, width, key=7610)
         driver.press(key=7610)
         wait_selected(driver, True, key=7610)
-        reveal(driver, width, key=7630)
-        driver.press(key=7630)
+        # Reopen the row for the Diary link selected above.
+        reveal(driver, width, label="Diary entry", role="button")
+        driver.press(label="Diary entry", role="button")
         driver.press(key=9120)
         driver.press(label="Done", role="button")
         driver.wait_gone(key=9120)

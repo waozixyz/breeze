@@ -77,13 +77,21 @@ with tempfile.TemporaryDirectory(prefix="profile-", dir=OUTPUT) as directory, co
     # A real private window manager is needed to reproduce clicks that focus
     # a window; a bare Xvfb server does not reproduce SDL's focus filtering.
     wm_log = stack.enter_context((OUTPUT / "window-manager.log").open("w"))
+    # Xfconf needs a session bus owned by this test.
+    bus = subprocess.Popen(["dbus-daemon", "--session", "--nofork", "--print-address=1"],
+                           env=env, stdout=subprocess.PIPE, stderr=wm_log)
+    stack.callback(stop, bus)
+    address = bus.stdout.readline().decode().strip()
+    bus.stdout.close()
+    assert address.startswith("unix:") and bus.poll() is None, "Private session bus did not start"
+    env["DBUS_SESSION_BUS_ADDRESS"] = address
     wm = subprocess.Popen(["xfwm4", "--compositor=off", "--replace"], env=env,
                           stdout=wm_log, stderr=wm_log)
     stack.callback(stop, wm)
     connection = xdisplay.Display(env["DISPLAY"])
     deadline = time.monotonic() + 10
     while not connection.get_selection_owner(connection.intern_atom("WM_S0")):
-        assert wm.poll() is None, "Private window manager exited"
+        assert wm.poll() is None, "Private window manager exited:\n" + (OUTPUT / "window-manager.log").read_text()
         assert time.monotonic() < deadline, "Private window manager did not become ready"
         time.sleep(.05)
     connection.close()
