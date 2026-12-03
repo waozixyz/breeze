@@ -173,7 +173,7 @@ mutate $merge storage/habit_merge_laws.zi \
 
 # The real SQL must fail the same statements when it loses progress.
 fresh
-habit_sql=build/packages/habits/src/host/habit_sync_sql.zi
+habit_sql=build/packages/habits/src/host/habit_sync_sql.ts
 mkdir -p "$work/sql/src/storage" "$work/sql/$(dirname "$habit_sql")"
 cp "$root/$habit_sql" "$work/sql/$habit_sql"
 cp "$root/src/storage/schema_sql.zi" "$work/sql/src/storage/"

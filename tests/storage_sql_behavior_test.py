@@ -2,6 +2,7 @@
 """Exercise checked Ziran sync and export SQL against a real SQLite database."""
 
 import json
+import re
 from pathlib import Path
 import sqlite3
 
@@ -10,7 +11,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_sql(module):
-    lines = (ROOT / module).read_text().splitlines()
+    source = (ROOT / module).read_text()
+    if module.endswith(".ts"):
+        queries = dict(re.findall(
+            r"^export const (\w+) = `([^`\\]*)`;", source, re.M))
+        assert queries, f"no SQL template literals: {module}"
+        assert all("${" not in sql for sql in queries.values()), module
+        return queries
+    lines = source.splitlines()
     queries = {}
     index = 0
     while index < len(lines):
@@ -28,7 +36,7 @@ def load_sql(module):
 
 
 sql = (load_sql("src/storage/sync_sql.zi") | load_sql("src/storage/export_sql.zi") |
-       load_sql("build/packages/habits/src/host/habit_sync_sql.zi"))
+       load_sql("build/packages/habits/src/host/habit_sync_sql.ts"))
 db = sqlite3.connect(":memory:")
 db.executescript(
     """

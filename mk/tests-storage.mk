@@ -129,8 +129,8 @@ storage-state-zi-test: $(ZI2C_BIN)
 storage-sql-zi-test: $(ZI2C_BIN) $(PACKAGES_MK)
 	@env -u DISPLAY -u WAYLAND_DISPLAY $(ZI2ZIR_BIN) --check-only --root src \
 		src/storage/sync_sql.zi src/storage/export_sql.zi
-	@env -u DISPLAY -u WAYLAND_DISPLAY $(ZI2ZIR_BIN) --check-only --root $(HABITS_DIR)/src/host \
-		$(HABITS_DIR)/src/host/habit_sync_sql.zi
+	@env -u DISPLAY -u WAYLAND_DISPLAY $(ZIRAN_BIN) check --project --offline $(PACKAGE_FLAGS) --root $(HABITS_DIR)/src/host \
+		$(HABITS_DIR)/src/host/habit_sync_sql.ts
 	@env -u DISPLAY -u WAYLAND_DISPLAY python3 tests/storage_sql_behavior_test.py
 
 .PHONY: storage-json-builder-zi-test

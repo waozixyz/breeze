@@ -8,6 +8,7 @@ the behavior the laws state: the larger value for every day, nothing lost and
 nothing invented, for both merge paths.
 """
 import itertools
+import json
 import pathlib
 import re
 import sqlite3
@@ -17,21 +18,22 @@ import os
 
 ROOT = pathlib.Path(os.environ.get("HABIT_MERGE_ROOT") or
                     pathlib.Path(__file__).resolve().parent.parent)
-SQLS = (ROOT / "build/packages/habits/src/host/habit_sync_sql.zi").read_text()
+SQLS = (ROOT / "build/packages/habits/src/host/habit_sync_sql.ts").read_text()
 SCHEMA = (ROOT / "src/storage/schema_sql.zi").read_text()
 
 
-def zi_string_block(text, name):
-    match = re.search(name + r" :: #string SQL\n(.*?)\nSQL\n", text, re.S)
+def sql_template(text, name):
+    match = re.search(r"^export const " + name + r" = `([^`\\]*)`;", text, re.M)
     assert match, name
+    assert "${" not in match.group(1), name
     return match.group(1)
 
 
 def merge_statements():
-    match = re.search(r"storage_merge_habit_into_sqls: \[4\] string = \.\[(.*?)\];",
+    match = re.search(r"storage_merge_habit_into_sqls: NativeArray<string, 4n> = (\[.*?\]);",
                       SQLS, re.S)
     assert match, "storage_merge_habit_into_sqls"
-    statements = re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(1))
+    statements = json.loads(match.group(1))
     assert len(statements) == 4, statements
     return statements
 
@@ -89,8 +91,8 @@ def merge_into(statements, database):
 
 def merge_remote(database):
     database.execute("INSERT INTO sync_remote_habit_map VALUES ('dupe','keeper')")
-    database.execute(zi_string_block(SQLS, "MergeRemoteHabitDaysSQL"))
-    database.execute(zi_string_block(SQLS, "InsertRemoteHabitDaysSQL"))
+    database.execute(sql_template(SQLS, "MergeRemoteHabitDaysSQL"))
+    database.execute(sql_template(SQLS, "InsertRemoteHabitDaysSQL"))
 
 
 def main():

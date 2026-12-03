@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDED = ROOT / "tests/sync_record_fields.txt"
-HABIT_SYNC_SQL = ROOT / "build/packages/habits/src/host/habit_sync_sql.zi"
+HABIT_SYNC_SQL = ROOT / "build/packages/habits/src/host/habit_sync_sql.ts"
 
 
 def read_fields():

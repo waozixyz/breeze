@@ -879,6 +879,9 @@ BUILD_MAKEFILES := $(filter-out mk/tests-%.mk,$(MAKEFILE_LIST)) mk/native-object
 $(TARGET) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(WIN64_TARGET) $(WEB_LINK_OUTPUTS) $(WEB_TARGET) $(WEB_CANVAS_TARGET) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) $(APP_BUNDLES): $(BUILD_MAKEFILES)
 $(ZI_CHECK_STAMP) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(CLICK_GEN_STAMP): $(HABITS_SOURCES)
 
+# TypeScript project settings affect checks and generated native and bundle code.
+$(ZI_CHECK_STAMP) $(KRY_GEN_STAMP) $(WINDOWS_GEN_STAMP) $(WEB_GEN_STAMP) $(CLICK_GEN_STAMP) $(INBE_BUNDLE) $(INBE_FULL_BUNDLE) $(APP_BUNDLES) $(NODE_APP_BUNDLES): tsconfig.json
+
 # UI prerequisites are expanded only after all artifact paths are defined.
 include mk/tests-lumi.mk
 include mk/tests-checks.mk

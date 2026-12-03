@@ -6,7 +6,8 @@
     "jsx": "preserve",
     "lib": ["ES2022"],
     "types": [],
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["apps/**/*.ts", "apps/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["build", "dist", "vendor", "vendor-builds", "backup", "node_modules"]
