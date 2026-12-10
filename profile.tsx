@@ -1,6 +1,6 @@
 // The shared Entity account tab.
 
-import { AccountSection } from "waozi-apps/entity/profile";
+import { AccountSection } from "waozi/entity/profile";
 
 export function Profile(props: { locale: () => number }) {
   return (

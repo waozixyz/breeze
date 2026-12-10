@@ -16,9 +16,9 @@
         "./modules/ziran/*.zx.d.ts",
         "./modules/ziran/*"
       ],
-      "waozi-apps/*": [
-        "./modules/waozi-apps/*.zx.d.ts",
-        "./modules/waozi-apps/*"
+      "waozi/*": [
+        "./modules/waozi/*.zx.d.ts",
+        "./modules/waozi/*"
       ]
     }
   },

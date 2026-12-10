@@ -7,14 +7,14 @@ import { sign as mldsaSign } from "ziran/mldsa44/keys";
 import type { AccountScope } from "ziran/storage/accounts";
 import { documents } from "ziran/storage/documents";
 import { now } from "ziran/time/time";
-import type { InstalledHabitsScope } from "waozi-apps/habits/embedded";
+import type { InstalledHabitsScope } from "waozi/habits/embedded";
 import {
   accountOwner,
   accountSession,
   accountStatus,
   refreshAccount,
   startStandaloneAccounts
-} from "waozi-apps/entity/profile";
+} from "waozi/entity/profile";
 
 // The tabs of the shell. Practice, Diary and Habits embed their published
 // panels over one shared account.

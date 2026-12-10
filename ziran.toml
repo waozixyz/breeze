@@ -9,10 +9,10 @@ ui = true
 "alarms" = "ziran/host/alarms/service.json"
 
 [dependencies]
-"waozi-apps/diary" = "latest"
-"waozi-apps/entity" = "latest"
-"waozi-apps/habits" = "latest"
-"waozi-apps/practice" = "latest"
+"waozi/diary" = "latest"
+"waozi/entity" = "latest"
+"waozi/habits" = "latest"
+"waozi/practice" = "latest"
 "ziran/app" = "latest"
 "ziran/i18n" = "latest"
 "ziran/json" = "latest"

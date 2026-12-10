@@ -3,9 +3,9 @@
 
 import { readData, signal } from "ziran";
 import { systemTheme } from "ziran/mui/system";
-import { App as DiaryPanel, createDiaryTab } from "waozi-apps/diary/embedded";
-import { App as HabitsPanel, createHabitsTab } from "waozi-apps/habits/embedded";
-import { App as PracticePanel, createPracticeTab } from "waozi-apps/practice/embedded";
+import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
+import { App as HabitsPanel, createHabitsTab } from "waozi/habits/embedded";
+import { App as PracticePanel, createPracticeTab } from "waozi/practice/embedded";
 import { habitsScope, selectTab, selectedScope, startBreeze, tab } from "./state";
 import type { Tab } from "./state";
 import { Guide } from "./guide";
