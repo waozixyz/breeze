@@ -15,6 +15,7 @@ import {
   refreshAccount,
   startStandaloneAccounts
 } from "waozi/entity/profile";
+import { legacySetting, startLegacyImport } from "./legacy";
 
 // The tabs of the shell. Practice, Diary and Habits embed their published
 // panels over one shared account.
@@ -43,6 +44,7 @@ export const guide = signal<GuideProgress>({ step: 0, done: false });
 export const guideStoreFailed = signal(false);
 
 const storage = documents("breeze");
+let hasGuide = false;
 
 function validProgress(value: unknown): GuideProgress | undefined {
   if (!isObject(value) || value.version !== 1) {
@@ -63,6 +65,7 @@ function validProgress(value: unknown): GuideProgress | undefined {
 }
 
 function save(): void {
+  hasGuide = true;
   const progress = guide.value;
   const result = storage.write(
     "guide",
@@ -80,9 +83,9 @@ function load(): void {
   }
   const saved = storage.read("guide");
   if (saved.missing) {
-    save();
     return;
   }
+  hasGuide = true;
   if (!saved.ok) {
     guideStoreFailed.value = true;
     return;
@@ -189,8 +192,10 @@ export function startBreeze(): () => boolean {
   if (accounts === undefined) {
     accounts = startStandaloneAccounts();
   }
+  const migrate = startLegacyImport();
   return () => {
     const changed = accounts !== undefined ? accounts() : false;
+    const migrated = migrate();
     const at = now();
     let refreshed = false;
     if (at >= nextRefresh) {
@@ -203,6 +208,13 @@ export function startBreeze(): () => boolean {
       load();
       return true;
     }
-    return changed || refreshed;
+    if (loaded && !hasGuide) {
+      const done = legacySetting("launcher_guide_seen") === "1";
+      if (done !== guide.value.done) {
+        guide.value = { step: done ? guideSteps - 1 : 0, done };
+        return true;
+      }
+    }
+    return changed || refreshed || migrated;
   };
 }

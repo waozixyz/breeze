@@ -5,6 +5,9 @@ api = 1
 sequence = 10
 ui = true
 
+[services]
+"breeze-legacy" = "android"
+
 [entries.android]
 "alarms" = "ziran/host/alarms/service.json"
 
@@ -14,10 +17,14 @@ ui = true
 "waozi/habits" = "latest"
 "waozi/practice" = "latest"
 "ziran/app" = "latest"
+"ziran/bytes" = "latest"
 "ziran/i18n" = "latest"
 "ziran/json" = "latest"
+"ziran/mesh" = "latest"
 "ziran/mldsa44" = "latest"
 "ziran/mui" = "latest"
+"ziran/sqlite" = "latest"
 "ziran/storage" = "latest"
+"ziran/sync" = "latest"
 "ziran/text" = "latest"
 "ziran/time" = "latest"

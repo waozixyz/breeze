@@ -1,0 +1,568 @@
+import { parseJson, signal } from "ziran";
+import { isHex } from "ziran/bytes/hex";
+import { languageCodes } from "ziran/i18n/languages";
+import { isObject } from "ziran/json/json";
+import { validId } from "ziran/mesh/inbe-cursor";
+import { validate } from "ziran/mesh/keys";
+import { nodeOrigin } from "ziran/mesh/origin";
+import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
+import { documents } from "ziran/storage/documents";
+import type { DocumentWrite } from "ziran/storage/documents";
+import { now } from "ziran/time/time";
+import {
+  accountOwner,
+  accountSession,
+  accountStatus,
+  migrateProfileLanguage,
+  refreshAccount
+} from "waozi/entity/profile";
+import { importPracticeHistory } from "waozi/practice/legacy";
+import type { LegacyPracticeOperation } from "waozi/practice/legacy";
+import { readLegacySource } from "./legacy-source";
+import {
+  contains,
+  isLegacyPreference,
+  legacyBatchBytes,
+  legacyRowBytes
+} from "./legacy-records";
+import type { LegacyOrigin, LegacyPractice, LegacyRecords } from "./legacy-records";
+
+type Progress =
+  | "loading"
+  | "missing"
+  | "waiting-account"
+  | "waiting-practice"
+  | "importing"
+  | "partial"
+  | "done"
+  | "failed";
+type ReceiptStatus = "pending" | "done" | "failed";
+type LegacyReceipt = () => ReceiptStatus;
+
+interface HistoryImport {
+  poll: () => ReceiptStatus | "unavailable";
+  cancel: () => void;
+}
+
+const storage = documents("breeze");
+const accountReceipt = "legacy-android-v1.account.json";
+const historyReceipt = "legacy-android-v1.history.json";
+const marker = '{"version":1}';
+export const legacyMigration = signal<Progress>("loading");
+let origin: LegacyOrigin | undefined;
+let preferences: Record<string, string> | undefined;
+let languageSettled = false;
+
+export function legacyLocalUser(): string {
+  return accountStatus.value === "ok" &&
+    accountOwner.value === "" &&
+    origin?.owner === ""
+    ? origin.user
+    : "";
+}
+
+export function legacySetting(name: string): string | undefined {
+  return origin !== undefined && currentOrigin(origin)
+    ? preferences?.["$" + name]
+    : undefined;
+}
+
+const practiceKeys: Record<string, string> = {
+  whm_rounds: "max_rounds",
+  whm_breaths: "max_breaths",
+  whm_speed: "speed",
+  whm_pause: "pause_seconds",
+  whm_progressive: "progressive_speed",
+  whm_start_speed: "progressive_start_speed",
+  whm_in_out: "breath_animation",
+  whm_double_tap: "double_tap_to_breathe",
+  patterns_preset: "patterns_preset",
+  patterns_custom_0: "patterns_custom_in",
+  patterns_custom_1: "patterns_custom_hold_in",
+  patterns_custom_2: "patterns_custom_exhale",
+  patterns_custom_3: "patterns_custom_hold_out",
+  patterns_minutes: "patterns_duration_minutes",
+  meditation_overtime: "meditation_overtime_enabled",
+  meditation_extend: "meditation_show_extend_controls",
+  meditation_bell: "meditation_interval_bell",
+  sun_rounds: "sun_salutation_repetitions",
+  sun_start: "sun_salutation_start_seconds",
+  sun_end: "sun_salutation_end_seconds",
+  taichi_view: "tai_chi_view",
+  taichi_item: "tai_chi_item",
+  taichi_progress: "tai_chi_progress",
+  astral_practice: "astral_projection_exercise",
+  exercise_type: "exercise_type",
+  workout_routine: "workout_routine",
+  sound_volume: "sound_volume",
+  music_volume: "music_volume",
+  practice_music_mask: "practice_music_mask",
+  practice_music_track_wim_hof: "practice_music_track_wim_hof",
+  practice_music_track_meditation: "practice_music_track_meditation",
+  practice_music_track_sun_salutation: "practice_music_track_sun_salutation",
+  practice_music_track_tai_chi: "practice_music_track_tai_chi",
+  practice_music_track_3: "practice_music_track_3",
+  practice_music_track_5: "practice_music_track_5",
+  practice_music_track_6: "practice_music_track_6",
+  voice_narration_enabled: "voice_narration_enabled"
+};
+const narrationLanguages: Record<string, string> = {
+  voice_language_sunsalutation: "sun_salutation_narration_language",
+  voice_language_taichi: "tai_chi_narration_language",
+  voice_language_astral_projection: "astral_projection_narration_language"
+};
+const meditationPresets: Record<string, string> = {
+  "0": "5",
+  "1": "15",
+  "2": "30",
+  "3": "60",
+  "4": "120"
+};
+
+export function legacyPracticeSetting(name: string): string | undefined {
+  const narrationLanguage = narrationLanguages[name];
+  if (narrationLanguage !== undefined) {
+    const saved = legacySetting(narrationLanguage);
+    if (saved === undefined || saved === "") {
+      return undefined;
+    }
+    return contains(languageCodes, saved) ? saved : "en";
+  }
+  if (name === "voice_sunsalutation" || name === "voice_taichi") {
+    const sun = name === "voice_sunsalutation";
+    const voice = legacySetting(sun ? "sun_salutation_voice" : "tai_chi_voice");
+    if (voice === "1" || voice === "0") {
+      return voice === "1" ? "male" : "";
+    }
+    const character = legacyPracticeSetting(sun ? "sun_character" : "taichi_character");
+    return character === undefined ? undefined : character === "1" ? "male" : "";
+  }
+  if (name === "whm_reminder") {
+    const halfMinute = legacySetting("retention_marker_enabled");
+    const minute = legacySetting("minute_bell_enabled");
+    if (halfMinute === "1") {
+      return "30";
+    }
+    if (minute === "1") {
+      return "60";
+    }
+    return halfMinute === "0" || minute === "0" ? "0" : undefined;
+  }
+  if (name === "meditation_minutes") {
+    const mode = legacySetting("meditation_duration_mode");
+    if (mode === undefined) {
+      return undefined;
+    }
+    return mode === "5"
+      ? legacySetting("meditation_custom_minutes")
+      : meditationPresets[mode];
+  }
+  if (name === "sun_character") {
+    const value = legacySetting("sun_salutation_character");
+    if (
+      value === undefined ||
+      legacySetting("sun_salutation_flat_characters") === "1"
+    ) {
+      return value;
+    }
+    if (value === "0" || value === "1") {
+      return "0";
+    }
+    return value === "2" || value === "3" ? "1" : undefined;
+  }
+  if (name === "taichi_character") {
+    const value = legacySetting("tai_chi_character");
+    if (value === "2" || value === "3") {
+      return value === "2" ? "0" : "1";
+    }
+    return value === "0" || value === "1" ? value : undefined;
+  }
+  const previous = practiceKeys[name];
+  return previous === undefined ? undefined : legacySetting(previous);
+}
+
+export function applyLegacyLanguage(): void {
+  const code = legacySetting("language");
+  if (languageSettled || code === undefined || !contains(languageCodes, code)) {
+    return;
+  }
+  const session = accountSession();
+  if (session === undefined) {
+    return;
+  }
+  const selected = session.store.profile(session.owner).read();
+  if (!selected.ok) {
+    return;
+  }
+  if (selected.value.language !== "" || selected.value.language_changed !== 0) {
+    languageSettled = true;
+    return;
+  }
+  const result = migrateProfileLanguage(code);
+  languageSettled = result === "ok" || result === "kept";
+}
+
+export function legacyDisplayLanguage(): string {
+  const saved = legacySetting("language");
+  if (saved === undefined || !contains(languageCodes, saved)) {
+    return "";
+  }
+  const account = accountSession();
+  if (account === undefined) {
+    return "";
+  }
+  const profile = account.store.profile(account.owner).read();
+  if (!profile.ok) {
+    return "";
+  }
+  return profile.value.language === "" && profile.value.language_changed === 0
+    ? saved
+    : profile.value.language;
+}
+
+function currentOrigin(scope: LegacyOrigin): boolean {
+  if (accountStatus.value !== "ok" || accountOwner.value !== scope.owner) {
+    return false;
+  }
+  if (scope.owner === "") {
+    return true;
+  }
+  const session = accountSession();
+  if (session === undefined || scope.node === "") {
+    return false;
+  }
+  const selected = session.store.profile(scope.owner).read();
+  return selected.ok && selected.value.nodes[selected.value.preferred] === scope.node;
+}
+
+function storeOnce(name: string, text: string): LegacyReceipt {
+  const previous = storage.read(name);
+  if (!previous.ok) {
+    return () => "failed";
+  }
+  if (!previous.missing) {
+    return () => (previous.text === text ? "done" : "failed");
+  }
+  const write = storage.writeIf(name, text, { missing: true });
+  return () => {
+    if (write === undefined || write.failed()) {
+      return "failed";
+    }
+    if (write.conflict()) {
+      const settled = storage.read(name);
+      return settled.ok && !settled.missing && settled.text === text
+        ? "done"
+        : "failed";
+    }
+    return write.done() ? "done" : "pending";
+  };
+}
+
+function loadHistoryReceipt(text: string): boolean {
+  const parsed = parseJson(text);
+  if (!parsed.ok || !isObject(parsed.value)) {
+    return false;
+  }
+  const row = parsed.value;
+  const { user, owner, node, syncEnabled, settings } = row;
+  if (
+    row.version !== 1 ||
+    typeof user !== "string" ||
+    !validId(user) ||
+    typeof owner !== "string" ||
+    typeof node !== "string" ||
+    (owner === ""
+      ? node !== ""
+      : !isHex(owner, 64) || node === "" || nodeOrigin(node) !== node) ||
+    typeof syncEnabled !== "boolean" ||
+    !isObject(settings)
+  ) {
+    return false;
+  }
+  const values: Record<string, string> = {};
+  const names = Object.keys(settings);
+  for (let index = 0; index < names.length; index++) {
+    const name = names[index];
+    const value = settings[name];
+    if (!isLegacyPreference(name) || typeof value !== "string" || value.length > 8192) {
+      return false;
+    }
+    values["$" + name] = value;
+  }
+  origin = { user, owner, node, syncEnabled };
+  preferences = values;
+  return true;
+}
+
+function restoreAccount(source: LegacyRecords): LegacyReceipt {
+  const { owner, node, syncEnabled } = source.practice;
+  const keys = source.keys;
+  source.keys = undefined;
+  const session = accountSession();
+  if (
+    session === undefined ||
+    session.owner !== "" ||
+    keys === undefined ||
+    node === "" ||
+    !syncEnabled
+  ) {
+    // Entity selection starts online sync. Retain disabled or signed-out legacy
+    // credentials in the original database until the owner signs in explicitly.
+    return storeOnce(accountReceipt, marker);
+  }
+  const verified = validate(keys, { generate, publicKey, sign, verify });
+  if (!verified.ok || verified.keys.accountId !== owner) {
+    // A damaged backup key must not prevent an explicit sign-in to the
+    // verified owner and node from enabling its history import.
+    return storeOnce(accountReceipt, marker);
+  }
+  const target = session.store.profile(owner);
+  const stored = target.read();
+  if (!stored.ok) {
+    return () => "failed";
+  }
+  let profile: DocumentWrite | undefined;
+  if (stored.missing) {
+    stored.value.nodes = source.nodes;
+    stored.value.preferred = 0;
+    const savedLanguage = source.practice.settings.language;
+    if (savedLanguage !== undefined && contains(languageCodes, savedLanguage)) {
+      stored.value.language = savedLanguage;
+      stored.value.language_changed = 1;
+    }
+    const write = target.write(stored.value, stored.version);
+    if (!write.ok) {
+      return () => "failed";
+    }
+    profile = write.write;
+  }
+  let operation: (() => { ok: boolean } | undefined) | undefined;
+  let receipt: LegacyReceipt | undefined;
+  function settle(state: { ok: boolean } | undefined): ReceiptStatus {
+    if (state === undefined) {
+      return "pending";
+    }
+    if (!state.ok) {
+      return "failed";
+    }
+    refreshAccount();
+    const saved = storeOnce(accountReceipt, marker);
+    receipt = saved;
+    return saved();
+  }
+  return () => {
+    if (receipt !== undefined) {
+      return receipt();
+    }
+    if (profile !== undefined) {
+      if (profile.failed() || profile.conflict()) {
+        return "failed";
+      }
+      if (!profile.done()) {
+        return "pending";
+      }
+    }
+    if (operation !== undefined) {
+      return settle(operation());
+    }
+    if (!session.current()) {
+      return "failed";
+    }
+    const selected = session.store.select(verified.keys, {
+      expectedOwner: "",
+      keepProfile: false,
+      created: false
+    });
+    operation = selected.poll;
+    return settle(selected.poll());
+  };
+}
+
+// Drive migration before publishing the Practice panel's account scope. The
+// provider owns the write receipt and merges against its current durable rows.
+export function startLegacyImport(): () => boolean {
+  let source: LegacyRecords | undefined;
+  let account: LegacyReceipt | undefined;
+  let history: HistoryImport | undefined;
+  let finish: LegacyReceipt | undefined;
+  let nextAttempt = 0;
+
+  function update(status: Progress): boolean {
+    if (legacyMigration.value === status) {
+      return false;
+    }
+    if (status === "done" || status === "partial" || status === "failed") {
+      history?.cancel();
+      history = undefined;
+      source = undefined;
+      account = undefined;
+      finish = undefined;
+    }
+    legacyMigration.value = status;
+    return true;
+  }
+
+  function load(): LegacyRecords | undefined {
+    const previous = storage.read(historyReceipt);
+    if (!previous.ok) {
+      update("failed");
+      return;
+    }
+    if (!previous.missing) {
+      update(loadHistoryReceipt(previous.text) ? "done" : "failed");
+      return;
+    }
+    const loaded = readLegacySource();
+    if (loaded.status !== "ready") {
+      update(loaded.status);
+      return;
+    }
+    const { user, owner, node, syncEnabled, settings } = loaded.records.practice;
+    origin = { user, owner, node, syncEnabled };
+    const values: Record<string, string> = {};
+    const names = Object.keys(settings);
+    for (let index = 0; index < names.length; index++) {
+      values["$" + names[index]] = settings[names[index]];
+    }
+    preferences = values;
+    return loaded.records;
+  }
+
+  function accountImport(records: LegacyRecords): LegacyReceipt {
+    const saved = storage.read(accountReceipt);
+    if (!saved.ok || (!saved.missing && saved.text !== marker)) {
+      return () => "failed";
+    }
+    return saved.missing ? restoreAccount(records) : () => "done";
+  }
+
+  return () => {
+    const status = legacyMigration.value;
+    if (
+      status === "done" ||
+      status === "missing" ||
+      status === "failed" ||
+      status === "partial"
+    ) {
+      return false;
+    }
+    if (storage.failed()) {
+      return update("failed");
+    }
+    if (!storage.ready() || accountStatus.value !== "ok") {
+      return false;
+    }
+    const records = source ?? load();
+    if (records === undefined) {
+      return legacyMigration.value !== status;
+    }
+    source = records;
+    const accountWrite = account ?? accountImport(records);
+    account = accountWrite;
+    records.keys = undefined;
+    const identity = accountWrite();
+    if (identity === "pending") {
+      return update("importing");
+    }
+    if (identity === "failed") {
+      return update("failed");
+    }
+    const data = records.practice;
+    if (!currentOrigin(data)) {
+      history?.cancel();
+      history = undefined;
+      return update("waiting-account");
+    }
+    if (now() < nextAttempt) {
+      return update("waiting-practice");
+    }
+    const importHistory = history ?? mergeHistory(data);
+    history = importHistory;
+    const merged = importHistory.poll();
+    if (merged === "unavailable") {
+      nextAttempt = now() + 3;
+      return update("waiting-practice");
+    }
+    if (merged === "pending") {
+      return update("importing");
+    }
+    if (merged === "failed") {
+      return update("failed");
+    }
+    if (data.partial) {
+      return update("partial");
+    }
+    const writtenHistory =
+      finish ??
+      storeOnce(
+        historyReceipt,
+        JSON.stringify({
+          version: 1,
+          user: data.user,
+          owner: data.owner,
+          node: data.node,
+          syncEnabled: data.syncEnabled,
+          settings: data.settings
+        })
+      );
+    finish = writtenHistory;
+    const written = writtenHistory();
+    if (written === "pending") {
+      return update("importing");
+    }
+    return written === "done" ? update("done") : update("failed");
+  };
+}
+
+function mergeHistory(source: LegacyPractice): HistoryImport {
+  let offset = 0;
+  let batchLength = 0;
+  let change: LegacyPracticeOperation | undefined;
+  let complete = false;
+  function startBatch(): LegacyPracticeOperation {
+    const rows: LegacyPractice["rows"] = [];
+    const end = Math.min(offset + 16, source.rows.length);
+    let bytes = 0;
+    for (let index = offset; index < end; index++) {
+      const row = source.rows[index];
+      bytes += legacyRowBytes(row);
+      if (bytes > legacyBatchBytes) {
+        break;
+      }
+      rows.push(row);
+    }
+    batchLength = rows.length;
+    return importPracticeHistory({
+      user: source.user,
+      owner: source.owner,
+      node: source.node,
+      syncEnabled: source.syncEnabled,
+      partial: source.partial,
+      rows
+    });
+  }
+  return {
+    cancel: () => change?.cancel(),
+    poll: () => {
+      if (complete) {
+        return "done";
+      }
+      const active = change ?? startBatch();
+      change = active;
+      const receipt = active.poll();
+      if (receipt.status === "pending") {
+        return "pending";
+      }
+      change = undefined;
+      if (receipt.status === "unavailable" || receipt.status === "retry") {
+        return "unavailable";
+      }
+      if (receipt.status !== "ok") {
+        return "failed";
+      }
+      offset += batchLength;
+      complete = offset >= source.rows.length;
+      return complete ? "done" : "pending";
+    }
+  };
+}

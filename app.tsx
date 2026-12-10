@@ -1,11 +1,20 @@
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
-import { readData, signal } from "ziran";
+import { bounds, focus, readData, signal } from "ziran";
+import { languageCodes } from "ziran/i18n/languages";
 import { systemTheme } from "ziran/mui/system";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
+import { accountSession, profileLanguage } from "waozi/entity/profile";
 import { App as HabitsPanel, createHabitsTab } from "waozi/habits/embedded";
 import { App as PracticePanel, createPracticeTab } from "waozi/practice/embedded";
+import {
+  applyLegacyLanguage,
+  legacyDisplayLanguage,
+  legacyLocalUser,
+  legacyMigration,
+  legacyPracticeSetting
+} from "./legacy";
 import { habitsScope, selectTab, selectedScope, startBreeze, tab } from "./state";
 import type { Tab } from "./state";
 import { Guide } from "./guide";
@@ -16,18 +25,88 @@ import "./app.css";
 export const appearance = systemTheme();
 
 const language = signal(0);
+let deviceLanguage = 0;
 let frame: (() => boolean) | undefined;
-const practiceSession = createPracticeTab(selectedScope);
+const practiceSession = createPracticeTab(
+  () => {
+    if (legacyMigration.value === "loading" || legacyMigration.value === "importing") {
+      return undefined;
+    }
+    const scope = selectedScope();
+    const account = accountSession();
+    if (account === undefined) {
+      return undefined;
+    }
+    if (scope !== undefined) {
+      return { owner: scope.owner, node: scope.node, current: account.current };
+    }
+    const localUser = legacyLocalUser();
+    return localUser === ""
+      ? undefined
+      : { owner: "", node: "", localUser, current: account.current };
+  },
+  { legacySetting: legacyPracticeSetting }
+);
 const diarySession = createDiaryTab(selectedScope);
-const habitsSession = createHabitsTab(habitsScope);
+let archiveOpened = false;
+let restoreArchiveFocus = false;
+const habitsSession = createHabitsTab(habitsScope, {
+  picture: () => undefined,
+  open: () => {
+    restoreArchiveFocus = archiveOpened;
+    archiveOpened = false;
+    selectTab("profile");
+    return "queued";
+  }
+});
+
+function openHabitsArchive(): void {
+  if (habitsSession.archive.open()) {
+    archiveOpened = true;
+    selectTab("habits");
+  }
+}
+
+function profileHabitsFrame(time: number): boolean {
+  if (tab.value !== "profile") {
+    return false;
+  }
+  const changed = habitsSession.frame(time);
+  if (
+    restoreArchiveFocus &&
+    habitsSession.archive.scope() !== undefined &&
+    bounds("habits-archive")
+  ) {
+    restoreArchiveFocus = false;
+    focus("habits-archive");
+    return true;
+  }
+  return changed;
+}
 
 function runFrame(): boolean {
   if (frame === undefined) {
-    language.value = readData("entity", "language", 0);
+    deviceLanguage = readData("entity", "language", 0);
+    language.value = deviceLanguage;
     frame = startBreeze();
     return true;
   }
-  return frame();
+  const changed = frame();
+  applyLegacyLanguage();
+  const code = profileLanguage() || legacyDisplayLanguage();
+  let index = deviceLanguage;
+  // Entity owns explicit profile language. The scalar stores device language.
+  for (let candidate = 0; candidate < languageCodes.length; candidate++) {
+    if (languageCodes[candidate] === code) {
+      index = candidate;
+      break;
+    }
+  }
+  if (language.value !== index) {
+    language.value = index;
+    return true;
+  }
+  return changed;
 }
 
 function TabButton(props: { value: Tab }) {
@@ -37,7 +116,13 @@ function TabButton(props: { value: Tab }) {
       id={"breeze-tab-" + props.value}
       role="tab"
       aria-selected={tab.value === props.value}
-      onClick={() => selectTab(props.value)}
+      onClick={() => {
+        if (props.value !== tab.value) {
+          archiveOpened = false;
+          restoreArchiveFocus = false;
+        }
+        selectTab(props.value);
+      }}
     >
       {t(language.value, "breeze_tab_" + props.value)}
     </button>
@@ -52,7 +137,8 @@ export function App() {
       onFrame={(time) => {
         const themeChanged = appearance.frame(time);
         const dataChanged = runFrame();
-        return themeChanged || dataChanged;
+        const habitsChanged = profileHabitsFrame(time);
+        return themeChanged || dataChanged || habitsChanged;
       }}
     >
       <nav
@@ -79,7 +165,11 @@ export function App() {
             locale={() => languageCode(language.value)}
           />
         ) : (
-          <Profile locale={() => language.value} />
+          <Profile
+            locale={() => language.value}
+            habits={habitsSession}
+            openArchive={openHabitsArchive}
+          />
         )}
       </div>
     </main>

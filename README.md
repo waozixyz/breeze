@@ -1,23 +1,22 @@
 # Breeze
 
-Breeze keeps the Waozi apps in one place: one Entity account, one storage
-identity, every app in its own title-area tab. The shell is a new Tao app;
-it embeds each sub-app through its published public contract and never
-copies app state.
+Breeze is the Ziran shell for Practice, Diary, and Habits. Its tabs use the
+published app interfaces and share the selected Entity account and node.
 
 ## Tabs
 
 - Guide: Lumi onboards the shell. Her progress persists in the app-scoped
   `documents("breeze")` store.
-- Practice and Diary: the published embedded panels of the installed apps,
-  bound through the `xyz.waozi.habits.links` contract only, never private
-  copies.
+- Practice, Diary, and Habits mount their published embedded panels.
 - Profile: the Entity account section, shared with every embedded app.
-- Habits: opens when its embedded package publishes.
+
+The Android upgrade reads Inner Breeze data through the installed app's
+private, read-only migration provider. Breeze scopes imported preferences
+and history to the matching account or local profile.
 
 ## Development
 
-Run `./ziran run apps/waozi/breeze/app.tsx` from the Tao root. Build the
+Run `./ziran run apps/waozi/breeze/app.tsx` from the Ziran root. Build the
 Android app with `sh apps/waozi/breeze/android/build.sh build`. Run local
 source checks with `node_modules/.bin/tsc -p apps/waozi/breeze/tsconfig.json`
 and `./ziran check apps/waozi/breeze/app.tsx`.
@@ -25,5 +24,5 @@ and `./ziran check apps/waozi/breeze/app.tsx`.
 ## History
 
 This repository carries the original Inner Breeze application history. The
-Tao shell replaces its tree and keeps the import as the first commit; the
-legacy sources stay read-only references for behavior ports.
+Ziran shell follows the imported Inner Breeze history. Its older sources
+remain the reference for migrating data and behavior.
