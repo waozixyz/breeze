@@ -1,4 +1,4 @@
 {
   "prepare": "zx_breeze_legacy_prepare",
-  "android": { "sources": ["legacy.c"] }
+  "android": { "sources": ["legacy.c", "legacy_text.c"] }
 }

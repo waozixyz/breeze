@@ -15,6 +15,8 @@
 static const char stage_name[] = ".breeze-legacy-import";
 static const char snapshot_name[] = "snapshot.db";
 
+int zx_breeze_copy_legacy_text(int root, const char *destination);
+
 typedef struct {
   int directory;
   char root[PATH_MAX];
@@ -154,35 +156,40 @@ static int stage(LegacySnapshot *state, const char *base) {
 
   char source[PATH_MAX];
   int found = source_path(root, base, source);
-  close(root);
-  if (found != 1) {
+  if (found < 0) {
+    close(root);
     clear_snapshot(state);
     return found;
   }
   char destination[PATH_MAX];
   int length = snprintf(state->root, sizeof state->root, "%s/%s", base, stage_name);
   if (length < 0 || length >= (int)sizeof state->root) {
+    close(root);
     clear_snapshot(state);
     return -1;
   }
   length =
       snprintf(destination, sizeof destination, "%s/%s", state->root, snapshot_name);
   if (length < 0 || length >= (int)sizeof destination) {
+    close(root);
     clear_snapshot(state);
     return -1;
   }
   int file = openat(directory, snapshot_name,
                     O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
   if (file < 0) {
+    close(root);
     clear_snapshot(state);
     return -1;
   }
   close(file);
-  if (!copy_sqlite(source, destination)) {
+  int copied = found == 1 ? (copy_sqlite(source, destination) ? 1 : -1)
+                          : zx_breeze_copy_legacy_text(root, destination);
+  close(root);
+  if (copied != 1) {
     clear_snapshot(state);
-    return -1;
   }
-  return 1;
+  return copied;
 }
 
 static ZxValue request(ZxRuntime *runtime, void *data, ZxValue input) {

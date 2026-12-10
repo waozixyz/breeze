@@ -30,6 +30,7 @@ const settingNames = [
   "breath_animation",
   "double_tap_to_breathe",
   "advanced_session_controls",
+  "hold_display_mode",
   "retention_marker_enabled",
   "minute_bell_enabled",
   "sound_volume",
@@ -404,7 +405,12 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
   );
   const rows: RemoteWrite[] = [];
   let nextRound = 0;
-  let partial = users.length > 1 || (owner !== "" && node === "");
+  const incompleteText = db.query(
+    "SELECT 1 AS incomplete FROM meta WHERE key='breeze_legacy_text_partial' AND value='1'",
+    []
+  );
+  let partial =
+    users.length > 1 || (owner !== "" && node === "") || incompleteText.length > 0;
   for (let index = 0; index < sessions.length; index++) {
     const session = sessions[index];
     const rounds: SqlRow[] = [];
