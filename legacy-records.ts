@@ -12,6 +12,14 @@ import { formatUtc } from "ziran/time/utc";
 
 const collection = "private.inbe.v1.sessions";
 const lastSecond = 253402300799;
+// Leave room for the installed contract's JSON envelope and Android's UTF-16
+// Binder overhead, including quotes and backslashes in archived notes.
+export const legacyBatchBytes = 240 * 1024;
+
+export function legacyRowBytes(row: RemoteWrite): number {
+  return byteLength(JSON.stringify(JSON.stringify(row))) + 1;
+}
+
 const settingNames = [
   "language",
   "language_setup_done",
@@ -319,7 +327,14 @@ function sessionRecord(row: SqlRow, rounds: SqlRow[]): RemoteWrite | undefined {
     updated_at: formatUtc(updated * 1000),
     rounds: recorded
   });
-  return { collection, id, updated_at: updated * 1000, deleted_at: 0, document };
+  const record = {
+    collection,
+    id,
+    updated_at: updated * 1000,
+    deleted_at: 0,
+    document
+  };
+  return legacyRowBytes(record) <= legacyBatchBytes ? record : undefined;
 }
 
 export function readLegacyRecords(db: Database): LegacyRecords | undefined {

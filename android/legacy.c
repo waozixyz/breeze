@@ -22,7 +22,7 @@ typedef struct {
   char root[PATH_MAX];
 } LegacySnapshot;
 
-static int exists(int directory, const char *name, int type) {
+static int exists(int directory, const char *name, mode_t type) {
   struct stat file;
   if (fstatat(directory, name, &file, AT_SYMLINK_NOFOLLOW) != 0) {
     return errno == ENOENT ? 0 : -1;
