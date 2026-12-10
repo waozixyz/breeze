@@ -151,9 +151,9 @@ function columns(db: Database, table: string): string[] {
 
 function preferenceNodes(settings: Record<string, string>): string[] {
   const nodes: string[] = [];
-  const preferred = nodeOrigin(settings["$sync_server_url"] ?? "");
-  if (preferred !== "") {
-    nodes.push(preferred);
+  const active = nodeOrigin(settings["$sync_server_url"] ?? "");
+  if (active !== "") {
+    nodes.push(active);
   }
   const count = Number(settings["$sync_node_count"] ?? "0");
   if (count >= 1 && count <= 8 && Math.floor(count) === count) {
@@ -163,6 +163,18 @@ function preferenceNodes(settings: Record<string, string>): string[] {
         nodes.push(node);
       }
     }
+  }
+  // A failed connection could move the active node without changing the
+  // account's preferred node. Keep the preference when it is still configured.
+  const preferred = nodeOrigin(settings["$sync_preferred_node"] ?? "");
+  if (preferred !== "" && preferred !== active && contains(nodes, preferred)) {
+    const ordered = [preferred];
+    for (let index = 0; index < nodes.length; index++) {
+      if (nodes[index] !== preferred) {
+        ordered.push(nodes[index]);
+      }
+    }
+    return ordered;
   }
   return nodes;
 }
@@ -345,7 +357,7 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
   }
   const stored = db.query(
     "SELECT key,value FROM settings WHERE user_id=? AND length(value)<=8192 " +
-      "AND (key IN ('sync_enabled','sync_server_url','sync_node_count'" +
+      "AND (key IN ('sync_enabled','sync_server_url','sync_preferred_node','sync_node_count'" +
       slots +
       ") OR key GLOB 'sync_node_[0-7]')",
     names
@@ -369,7 +381,8 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
 
   const sessionColumns = columns(db, "sessions");
   const meditationColumns = columns(db, "meditation_logs");
-  const meditation = contains(meditationColumns, "duration_seconds")
+  const hasMeditationLogs = contains(meditationColumns, "duration_seconds");
+  const meditation = hasMeditationLogs
     ? "(SELECT MAX(duration_seconds) FROM meditation_logs m WHERE m.user_id=s.user_id AND m.session_id=s.id)"
     : "NULL";
   const fields = [
@@ -425,6 +438,32 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
       partial = true;
     } else {
       rows.push(record);
+    }
+  }
+  // Released statistics also counted meditation logs with no session row.
+  // Keep their completion day and duration, without reviving deleted sessions.
+  if (hasMeditationLogs) {
+    const updated = contains(meditationColumns, "updated_at")
+      ? "m.updated_at"
+      : "m.completed_at";
+    const logs = db.query(
+      "SELECT 'legacy-meditation-' || m.id AS id,m.completed_at AS started_at," +
+        "CAST(strftime('%Y%m%d',m.completed_at,'unixepoch','localtime') AS INTEGER) AS local_date," +
+        updated +
+        " AS updated_at,0 AS deleted_at,1 AS activity,0 AS topic,0 AS rounds_hash," +
+        "0 AS mood_before,0 AS mood_after,0 AS energy,0 AS stress,'' AS note,'' AS tags," +
+        "'legacy-meditation-log' AS source,'{}' AS details,m.duration_seconds AS meditation_seconds " +
+        "FROM meditation_logs m WHERE m.user_id=? AND m.duration_seconds>0 AND NOT EXISTS " +
+        "(SELECT 1 FROM sessions s WHERE s.id=m.session_id) ORDER BY m.id",
+      [user]
+    );
+    for (let index = 0; index < logs.length; index++) {
+      const record = sessionRecord(logs[index], []);
+      if (record === undefined) {
+        partial = true;
+      } else {
+        rows.push(record);
+      }
     }
   }
   return {
