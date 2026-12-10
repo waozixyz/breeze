@@ -1,0 +1,27 @@
+.breeze {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.breeze-panel {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+.breeze-guide-text {
+  margin: 12px 0;
+}
+
+.breeze-guide-count {
+  color: var(--mui-tone, #666666);
+  font-size: 13px;
+}
+
+.breeze-guide-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

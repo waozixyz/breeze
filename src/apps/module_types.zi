@@ -1,9 +1,0 @@
-// Inner Breeze's bundled feature modules. The module ABI they speak and its
-// identify action come from the Apps package's node types.
-MODULE_LISTS :: 1
-MODULE_HABITS :: 2
-MODULE_PRACTICE :: 3
-MODULE_INBE :: 4
-MODULE_DIARY :: 5
-MODULE_LUMI :: 6
-MODULE_LEADERBOARD :: 7

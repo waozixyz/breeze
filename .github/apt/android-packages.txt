@@ -1,7 +1,0 @@
-python3-fonttools
-nasm
-# dav1d (the AVIF decoder) builds with Meson and Ninja.
-meson
-ninja-build
-# The app build decodes every guide narration clip with ffmpeg to check it.
-ffmpeg

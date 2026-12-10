@@ -1,4 +1,0 @@
-Fixed
----
-- Repair habit-day sync for zero-count completions.
-- Require liboqs at build time for every sync-enabled target.

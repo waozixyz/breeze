@@ -1,9 +1,0 @@
-#ifndef APP_VERSION_H
-#define APP_VERSION_H
-
-#define APP_VERSION_MAJOR 2
-#define APP_VERSION_MINOR 1
-#define APP_VERSION_PATCH 64
-#define APP_VERSION_STRING "2.1.64"
-
-#endif

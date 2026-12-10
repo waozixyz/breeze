@@ -1,5 +1,0 @@
-#!/bin/sh
-set -eu
-
-scripts/check-secrets.py --staged
-scripts/check-file-size.py --staged

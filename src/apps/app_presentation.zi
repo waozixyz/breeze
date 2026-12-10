@@ -1,6 +1,0 @@
-// Optional node/2 query. A package answers succeeded with presentation flags
-// in screen. Packages without this query keep their ordinary host layout.
-APP_PRESENTATION :: 4
-APP_PRESENTATION_IMMERSIVE :: 1
-// The app draws its own return control and header inside its themed canvas.
-APP_PRESENTATION_OWN_HEADER :: 2

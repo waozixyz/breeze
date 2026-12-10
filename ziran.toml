@@ -1,130 +1,19 @@
-[package]
-name = "Inbe"
-entry = "src/main.zi"
-module_roots = [
-    "apps/diary/src/native",
-    "apps/diary/src/ui",
-    "apps/inbe/src/native",
-    "apps/inbe/src/ui",
-    "apps/leaderboard/src/native",
-    "apps/library/src/native",
-    "apps/library/src/ui",
-    "apps/lists/src/native",
-    "apps/lists/src/ui",
-    "apps/lumi/src/native",
-    "apps/lumi/src/ui",
-    "apps/practice/src/native",
-    "apps/practice/src/ui",
-    "apps/radio/src/native",
-    "apps/radio/src/ui",
-    "src",
-    "src/app",
-    "src/apps",
-    "src/breaks",
-    "src/core",
-    "src/platform",
-    "src/platform/android",
-    "src/practices",
-    "src/practices/meditation",
-    "src/practices/patterns",
-    "src/practices/sun_salutation",
-    "src/practices/tai_chi",
-    "src/practices/whm",
-    "src/screens",
-    "src/screens/settings",
-    "src/social",
-    "src/storage",
-    "src/widgets",
-]
+[app]
+id = "breeze"
+source = "app.tsx"
+api = 1
+sequence = 9
+ui = true
 
-[toolchain]
-git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "ad5d36a38e4a2b70a09e0aa8fdefef278e1e9162"
+[capabilities]
+xyz.waozi.habits.links = 1
 
-[dependencies.kryon]
-git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "b079748e437290a704efb71f13a89b8e6a983399"
-
-# Ogg Opus for Ziran's std audio, at the commit Kryon locks.
-[dependencies.audio]
-git = "https://git.waozi.xyz/ziranlang/audio.git"
-ref = "b5c6b56b71172c4361ae01e3afdd2118bdac0975"
-
-[dependencies.css]
-git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "c13a05149078a2c53f0b0e711880b2b5aa760f81"
-
-[dependencies.avif]
-git = "https://git.waozi.xyz/ziranlang/avif.git"
-ref = "441fa7c91222f0cd639560576120c7079d6c606d"
-
-[dependencies.oqs]
-git = "https://git.waozi.xyz/ziranlang/oqs.git"
-ref = "1b46c469a469ad0f4f331e0de11c4524f44526ef"
-
-[dependencies.game2d]
-git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "20920a0cddf8189537e49ba382ab8e181fdc3821"
-
-[dependencies.mesh_client]
-git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
-ref = "490dd3045692711d9cf9dbcd469078f470f4c6d6"
-
-[dependencies.sqlite]
-git = "https://github.com/sqlite/sqlite.git"
-ref = "master"
-source = true
-
-[dependencies.curl]
-git = "https://github.com/curl/curl.git"
-ref = "19b299005fbe2d895f4ad525cfdae62a2220c3ea"
-source = true
-
-[dependencies.liboqs]
-git = "https://github.com/open-quantum-safe/liboqs.git"
-ref = "3ad27a398f00c7066585aca4c5d2f210991f119b"
-source = true
-
-[dependencies.monocypher]
-git = "https://github.com/LoupVaillant/Monocypher.git"
-ref = "e65d27722a43e9ed88da1987f3ad5675503c8cad"
-source = true
-
-[dependencies.rini]
-git = "https://github.com/raysan5/rini.git"
-ref = "main"
-source = true
-
-[dependencies.qrcode]
-git = "https://git.waozi.xyz/ziranlang/qrcode.git"
-ref = "2944b2e668e735438d8ce24e47a39be3f5c36af5"
-
-[dependencies.plot]
-git = "https://git.waozi.xyz/kryonlabs/plot.git"
-ref = "79bf518b82d38c3f711bec06f09449f4e780c0bb"
-
-[dependencies.mingcute]
-git = "https://github.com/kryonlabs/mingcute.git"
-ref = "master"
-
-[dependencies.entity]
-git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "1b90ec3e56e23856687ba43023842a81eb43999e"
-
-[dependencies.habits]
-git = "https://git.waozi.xyz/waozi/habits.git"
-ref = "d5e88135dcff12ce2a6ab4c9c014660e72874fa3"
-
-[dependencies.crypto]
-git = "https://git.waozi.xyz/ziranlang/crypto.git"
-ref = "b650c1444b99a672d78b5c1a54f7026b345c1dfe"
-
-[dependencies.apps]
-git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "cc061ca9d5f220fe88a6c6c573a8df006211bd02"
-
-# Shared figures, pictures, course data, and recordings. The figure source
-# uses the app's Kryon instance, shared with its other native modules.
-[dependencies.practices]
-git = "https://git.waozi.xyz/waozi/practices.git"
-ref = "642bb6fefe20349fa97a57c01463a705b65f19d4"
+[dependencies]
+"waozi-apps/entity" = "latest"
+"waozi-apps/habits" = "latest"
+"ziran/app" = "latest"
+"ziran/i18n" = "latest"
+"ziran/json" = "latest"
+"ziran/mui" = "latest"
+"ziran/storage" = "latest"
+"ziran/text" = "latest"
