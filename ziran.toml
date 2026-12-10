@@ -2,18 +2,22 @@
 id = "breeze"
 source = "app.tsx"
 api = 1
-sequence = 9
+sequence = 10
 ui = true
 
-[capabilities]
-xyz.waozi.habits.links = 1
+[entries.android]
+"alarms" = "ziran/host/alarms/service.json"
 
 [dependencies]
+"waozi-apps/diary" = "latest"
 "waozi-apps/entity" = "latest"
 "waozi-apps/habits" = "latest"
+"waozi-apps/practice" = "latest"
 "ziran/app" = "latest"
 "ziran/i18n" = "latest"
 "ziran/json" = "latest"
+"ziran/mldsa44" = "latest"
 "ziran/mui" = "latest"
 "ziran/storage" = "latest"
 "ziran/text" = "latest"
+"ziran/time" = "latest"

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="xyz.waozi.breeze">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+    <application android:label="Breeze" android:allowBackup="false" android:extractNativeLibs="true"
+        android:networkSecurityConfig="@xml/ziran_mesh_network_security">
+        <activity android:name="com.ziran.app.ZxActivity" android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+    <queries>
+        <provider android:authorities="org.ziranlang.installedapp.habits" />
+        <provider android:authorities="org.ziranlang.installedapp.practice" />
+        <provider android:authorities="org.ziranlang.installedapp.diary" />
+    </queries>
+</manifest>

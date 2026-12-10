@@ -9,10 +9,11 @@ copies app state.
 
 - Guide: Lumi onboards the shell. Her progress persists in the app-scoped
   `documents("breeze")` store.
+- Practice and Diary: the published embedded panels of the installed apps,
+  bound through the `xyz.waozi.habits.links` contract only, never private
+  copies.
 - Profile: the Entity account section, shared with every embedded app.
-- Practice, Diary and Habits: open when each app package publishes its
-  embedded entry. The tabs bind the published panels through the installed
-  links contract only, never private copies.
+- Habits: opens when its embedded package publishes.
 
 ## Development
 

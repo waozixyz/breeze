@@ -1,0 +1,208 @@
+// The shell state: the open tab, the shared Entity account scope and the
+// Lumi guide progress kept in the app-scoped breeze document store.
+
+import { parseJson, signal } from "ziran";
+import { isObject } from "ziran/json/json";
+import { sign as mldsaSign } from "ziran/mldsa44/keys";
+import type { AccountScope } from "ziran/storage/accounts";
+import { documents } from "ziran/storage/documents";
+import { now } from "ziran/time/time";
+import type { InstalledHabitsScope } from "waozi-apps/habits/embedded";
+import {
+  accountOwner,
+  accountSession,
+  accountStatus,
+  refreshAccount,
+  startStandaloneAccounts
+} from "waozi-apps/entity/profile";
+
+// The tabs of the shell. Practice, Diary and Habits embed their published
+// panels over one shared account.
+export type Tab = "guide" | "practice" | "diary" | "habits" | "profile";
+
+export const tab = signal<Tab>("guide");
+
+/** Switch the open tab; false keeps the current frame unchanged. */
+export function selectTab(value: Tab): boolean {
+  if (tab.value === value) {
+    return false;
+  }
+  tab.value = value;
+  return true;
+}
+
+// The Lumi guide: four steps, persisted in the breeze document store.
+export const guideSteps = 4;
+
+export interface GuideProgress {
+  step: number;
+  done: boolean;
+}
+
+export const guide = signal<GuideProgress>({ step: 0, done: false });
+export const guideStoreFailed = signal(false);
+
+const storage = documents("breeze");
+
+function validProgress(value: unknown): GuideProgress | undefined {
+  if (!isObject(value) || value.version !== 1) {
+    return undefined;
+  }
+  const step = value.step,
+    done = value.done;
+  if (
+    typeof step !== "number" ||
+    Math.floor(step) !== step ||
+    step < 0 ||
+    step >= guideSteps ||
+    typeof done !== "boolean"
+  ) {
+    return undefined;
+  }
+  return { step: step, done: done };
+}
+
+function save(): void {
+  const progress = guide.value;
+  const result = storage.write(
+    "guide",
+    JSON.stringify({ version: 1, step: progress.step, done: progress.done })
+  );
+  if (result === undefined || result.failed()) {
+    guideStoreFailed.value = true;
+  }
+}
+
+function load(): void {
+  if (storage.failed()) {
+    guideStoreFailed.value = true;
+    return;
+  }
+  const saved = storage.read("guide");
+  if (saved.missing) {
+    save();
+    return;
+  }
+  if (!saved.ok) {
+    guideStoreFailed.value = true;
+    return;
+  }
+  const parsed = parseJson(saved.text);
+  if (parsed.ok) {
+    const progress = validProgress(parsed.value);
+    if (progress !== undefined) {
+      guide.value = progress;
+    }
+  }
+}
+
+/** Move the guide one step back; false stays on the first step. */
+export function guideBack(): boolean {
+  if (guide.value.step === 0) {
+    return false;
+  }
+  guide.value = { step: guide.value.step - 1, done: guide.value.done };
+  save();
+  return true;
+}
+
+/** Advance the guide; the last step finishes the tour. */
+export function guideNext(): boolean {
+  if (guide.value.step + 1 >= guideSteps) {
+    return guideFinish();
+  }
+  guide.value = { step: guide.value.step + 1, done: guide.value.done };
+  save();
+  return true;
+}
+
+/** Finish the tour; false when it already finished. */
+export function guideFinish(): boolean {
+  if (guide.value.done) {
+    return false;
+  }
+  guide.value = { step: guide.value.step, done: true };
+  save();
+  return true;
+}
+
+/** Replay the guide from its first step. */
+export function guideReplay(): boolean {
+  guide.value = { step: 0, done: false };
+  save();
+  return true;
+}
+
+// The shared account identity: every embedded panel receives this scope,
+// derived from the Entity active account exactly like the standalone apps.
+export function selectedScope(): AccountScope | undefined {
+  if (accountStatus.value !== "ok" || accountOwner.value === "") {
+    return undefined;
+  }
+  const account = accountSession();
+  if (account === undefined) {
+    return undefined;
+  }
+  const profile = account.store.profile(accountOwner.value).read();
+  if (!profile.ok) {
+    return undefined;
+  }
+  const node = profile.value.nodes[profile.value.preferred];
+  if (node === undefined || node === "") {
+    return undefined;
+  }
+  return { owner: accountOwner.value, node: node };
+}
+
+let accounts: (() => boolean) | undefined,
+  loaded = false,
+  nextRefresh = 0;
+
+/** Sign one installed-contract request with the selected Entity account's
+    private key; undefined while the account keys are not available. */
+function accountSign(message: string): string | undefined {
+  const session = accountSession();
+  if (session === undefined) {
+    return undefined;
+  }
+  const read = session.store.read();
+  if (!read.ok || read.keys === undefined) {
+    return undefined;
+  }
+  const signature = mldsaSign(read.keys.privateKey, message);
+  return signature.ok ? signature.signature : undefined;
+}
+
+/** The installed-Habits scope: the shared account identity plus its signer,
+    exactly what the embedded Habits panel needs. */
+export function habitsScope(): InstalledHabitsScope | undefined {
+  const scope = selectedScope();
+  if (scope === undefined) {
+    return undefined;
+  }
+  return { owner: scope.owner, node: scope.node, sign: accountSign };
+}
+
+/** Connect the shared Entity account poll and the breeze document store,
+    and return the shell frame driver. */
+export function startBreeze(): () => boolean {
+  if (accounts === undefined) {
+    accounts = startStandaloneAccounts();
+  }
+  return () => {
+    const changed = accounts !== undefined ? accounts() : false;
+    const at = now();
+    let refreshed = false;
+    if (at >= nextRefresh) {
+      nextRefresh = at + (storage.ready() ? 5 : 1);
+      refreshAccount();
+      refreshed = true;
+    }
+    if (!loaded && storage.ready()) {
+      loaded = true;
+      load();
+      return true;
+    }
+    return changed || refreshed;
+  };
+}
