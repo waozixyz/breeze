@@ -47,6 +47,7 @@ interface HistoryImport {
 const storage = documents("breeze");
 const accountReceipt = "legacy-android-v1.account.json";
 const historyReceipt = "legacy-android-v1.history.json";
+const awardsReceipt = "legacy-android-v1.practice-awards.json";
 const marker = '{"version":1}';
 export const legacyMigration = signal<Progress>("loading");
 let origin: LegacyOrigin | undefined;
@@ -386,6 +387,9 @@ export function startLegacyImport(): () => boolean {
   let history: HistoryImport | undefined;
   let finish: LegacyReceipt | undefined;
   let nextAttempt = 0;
+  let historySaved = false;
+  let historyMerged = false;
+  let finishAwards: LegacyReceipt | undefined;
 
   function update(status: Progress): boolean {
     if (legacyMigration.value === status) {
@@ -397,6 +401,7 @@ export function startLegacyImport(): () => boolean {
       source = undefined;
       account = undefined;
       finish = undefined;
+      finishAwards = undefined;
     }
     legacyMigration.value = status;
     return true;
@@ -408,16 +413,43 @@ export function startLegacyImport(): () => boolean {
       update("failed");
       return;
     }
-    if (!previous.missing) {
-      update(loadHistoryReceipt(previous.text) ? "done" : "failed");
+    historySaved = !previous.missing;
+    if (historySaved && !loadHistoryReceipt(previous.text)) {
+      update("failed");
+      return;
+    }
+    const awardImport = storage.read(awardsReceipt);
+    if (!awardImport.ok || (!awardImport.missing && awardImport.text !== marker)) {
+      update("failed");
+      return;
+    }
+    if (historySaved && !awardImport.missing) {
+      update("done");
       return;
     }
     const loaded = readLegacySource();
     if (loaded.status !== "ready") {
-      update(loaded.status);
+      update(historySaved && loaded.status === "missing" ? "done" : loaded.status);
       return;
     }
     const { user, owner, node, syncEnabled, settings } = loaded.records.practice;
+    if (historySaved) {
+      if (
+        origin === undefined ||
+        origin.user !== user ||
+        origin.owner !== owner ||
+        origin.node !== node ||
+        origin.syncEnabled !== syncEnabled
+      ) {
+        update("done");
+        return;
+      }
+      // The original receipt already covers sessions, settings and identity.
+      loaded.records.practice.rows = [];
+      loaded.records.practice.partial = false;
+      loaded.records.keys = undefined;
+      return loaded.records;
+    }
     origin = { user, owner, node, syncEnabled };
     const values: Record<string, string> = {};
     const names = Object.keys(settings);
@@ -457,15 +489,17 @@ export function startLegacyImport(): () => boolean {
       return legacyMigration.value !== status;
     }
     source = records;
-    const accountWrite = account ?? accountImport(records);
-    account = accountWrite;
-    records.keys = undefined;
-    const identity = accountWrite();
-    if (identity === "pending") {
-      return update("importing");
-    }
-    if (identity === "failed") {
-      return update("failed");
+    if (!historySaved) {
+      const accountWrite = account ?? accountImport(records);
+      account = accountWrite;
+      records.keys = undefined;
+      const identity = accountWrite();
+      if (identity === "pending") {
+        return update("importing");
+      }
+      if (identity === "failed") {
+        return update("failed");
+      }
     }
     const data = records.practice;
     if (!currentOrigin(data)) {
@@ -476,55 +510,79 @@ export function startLegacyImport(): () => boolean {
     if (now() < nextAttempt) {
       return update("waiting-practice");
     }
-    const importHistory = history ?? mergeHistory(data);
-    history = importHistory;
-    const merged = importHistory.poll();
-    if (merged === "unavailable") {
-      nextAttempt = now() + 3;
-      return update("waiting-practice");
+    if (!historySaved && !historyMerged) {
+      const importHistory = history ?? mergeHistory(data, data.rows);
+      history = importHistory;
+      const merged = importHistory.poll();
+      if (merged === "unavailable") {
+        nextAttempt = now() + 3;
+        return update("waiting-practice");
+      }
+      if (merged === "pending" || merged === "failed") {
+        return update(merged === "pending" ? "importing" : "failed");
+      }
+      historyMerged = true;
+      history = undefined;
     }
-    if (merged === "pending") {
-      return update("importing");
+    if (!historySaved && !data.partial) {
+      const writtenHistory =
+        finish ??
+        storeOnce(
+          historyReceipt,
+          JSON.stringify({
+            version: 1,
+            user: data.user,
+            owner: data.owner,
+            node: data.node,
+            syncEnabled: data.syncEnabled,
+            settings: data.settings
+          })
+        );
+      finish = writtenHistory;
+      const written = writtenHistory();
+      if (written !== "done") {
+        return update(written === "pending" ? "importing" : "failed");
+      }
+      historySaved = true;
     }
-    if (merged === "failed") {
-      return update("failed");
+    if (data.awards.length > 0) {
+      const importAwards = history ?? mergeHistory(data, data.awards);
+      history = importAwards;
+      const merged = importAwards.poll();
+      if (merged === "unavailable") {
+        nextAttempt = now() + 3;
+        return update("waiting-practice");
+      }
+      if (merged === "pending" || merged === "failed") {
+        return update(merged === "pending" ? "importing" : "partial");
+      }
     }
-    if (data.partial) {
+    if (data.partial || data.partialAwards) {
       return update("partial");
     }
-    const writtenHistory =
-      finish ??
-      storeOnce(
-        historyReceipt,
-        JSON.stringify({
-          version: 1,
-          user: data.user,
-          owner: data.owner,
-          node: data.node,
-          syncEnabled: data.syncEnabled,
-          settings: data.settings
-        })
-      );
-    finish = writtenHistory;
-    const written = writtenHistory();
-    if (written === "pending") {
-      return update("importing");
-    }
-    return written === "done" ? update("done") : update("failed");
+    const durableAwards = finishAwards ?? storeOnce(awardsReceipt, marker);
+    finishAwards = durableAwards;
+    const written = durableAwards();
+    return update(
+      written === "done" ? "done" : written === "pending" ? "importing" : "failed"
+    );
   };
 }
 
-function mergeHistory(source: LegacyPractice): HistoryImport {
+function mergeHistory(
+  source: LegacyPractice,
+  input: LegacyPractice["rows"]
+): HistoryImport {
   let offset = 0;
   let batchLength = 0;
   let change: LegacyPracticeOperation | undefined;
   let complete = false;
   function startBatch(): LegacyPracticeOperation {
     const rows: LegacyPractice["rows"] = [];
-    const end = Math.min(offset + 16, source.rows.length);
+    const end = Math.min(offset + 16, input.length);
     let bytes = 0;
     for (let index = offset; index < end; index++) {
-      const row = source.rows[index];
+      const row = input[index];
       bytes += legacyRowBytes(row);
       if (bytes > legacyBatchBytes) {
         break;
@@ -561,7 +619,7 @@ function mergeHistory(source: LegacyPractice): HistoryImport {
         return "failed";
       }
       offset += batchLength;
-      complete = offset >= source.rows.length;
+      complete = offset >= input.length;
       return complete ? "done" : "pending";
     }
   };

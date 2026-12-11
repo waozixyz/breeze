@@ -119,6 +119,8 @@ export interface LegacyOrigin {
 
 export interface LegacyPractice extends LegacyOrigin {
   rows: RemoteWrite[];
+  awards: RemoteWrite[];
+  partialAwards: boolean;
   settings: Record<string, string>;
   partial: boolean;
 }
@@ -341,6 +343,62 @@ function sessionRecord(row: SqlRow, rounds: SqlRow[]): RemoteWrite | undefined {
   return legacyRowBytes(record) <= legacyBatchBytes ? record : undefined;
 }
 
+// Released settings share a global award namespace across bundled apps.
+const practiceAwardGroup = [
+  "practices",
+  "whm",
+  "meditation",
+  "patterns",
+  "sunsalutation",
+  "taichi"
+];
+const awardPrefix = "cell.achievement.award.";
+
+function readPracticeAwards(
+  db: Database,
+  user: string
+): { rows: RemoteWrite[]; partial: boolean } {
+  const source = db.query(
+    "SELECT key,value,updated_at FROM settings WHERE user_id=? AND key GLOB 'cell.achievement.award.*' ORDER BY key",
+    [user]
+  );
+  const rows: RemoteWrite[] = [];
+  let partial = false;
+  for (let index = 0; index < source.length; index++) {
+    const row = source[index];
+    const key = text(row.key);
+    if (!contains(practiceAwardGroup, key.slice(awardPrefix.length).split(".")[0])) {
+      continue;
+    }
+    const value = text(row.value);
+    const parsed = value.length <= 2048 ? parseJson(value) : undefined;
+    const award = parsed !== undefined && parsed.ok ? parsed.value : undefined;
+    const stamp = row.updated_at;
+    if (
+      !validId(key) ||
+      !integer(stamp, 1, lastSecond) ||
+      !isObject(award) ||
+      award.version !== 1 ||
+      award.rule !== 1 ||
+      !integer(award.earned, 0, lastSecond) ||
+      (award.day !== 0 &&
+        (!integer(award.day, 10101, 99991231) ||
+          calendarDate(dayOrdinal(award.day)) !== award.day))
+    ) {
+      partial = true;
+      continue;
+    }
+    rows.push({
+      collection: "private.inbe.v1.achievements",
+      id: key,
+      updated_at: stamp * 1000,
+      deleted_at: 0,
+      document: JSON.stringify({ key, value, updated_at: formatUtc(stamp * 1000) })
+    });
+  }
+  return { rows, partial };
+}
+
 export function readLegacyRecords(db: Database): LegacyRecords | undefined {
   db.exec("PRAGMA trusted_schema=OFF");
   const checked = db.query("PRAGMA quick_check(1)", []);
@@ -485,6 +543,7 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
       }
     }
   }
+  const awards = readPracticeAwards(db, user);
   return {
     practice: {
       user,
@@ -492,6 +551,8 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
       node,
       syncEnabled,
       rows,
+      awards: awards.rows,
+      partialAwards: awards.partial,
       settings,
       partial
     },
