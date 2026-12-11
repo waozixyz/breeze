@@ -13,7 +13,7 @@ const destinations: { tab: Tab; icon: string }[] = [
   { tab: "habits", icon: "M5 19C2 10 10 5 20 4C19 14 12 21 5 19ZM5 19L16 8" },
   {
     tab: "profile",
-    icon: "M12 12C15 12 17 10 17 7C17 4 15 2 12 2C9 2 7 4 7 7C7 10 9 12 12 12ZM3 22V20C3 15 7 14 12 14C17 14 21 15 21 20V22"
+    icon: "M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14"
   }
 ];
 
