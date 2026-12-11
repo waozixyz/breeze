@@ -164,13 +164,13 @@ export function App() {
             session={habitsSession}
             locale={() => languageCode(language.value)}
           />
-        ) : (
-          <Profile
-            locale={() => language.value}
-            habits={habitsSession}
-            openArchive={openHabitsArchive}
-          />
-        )}
+        ) : undefined}
+        <Profile
+          active={() => tab.value === "profile"}
+          locale={() => language.value}
+          habits={habitsSession}
+          openArchive={openHabitsArchive}
+        />
       </div>
     </main>
   );

@@ -8,7 +8,8 @@ published app interfaces and share the selected Entity account and node.
 - Guide: Lumi onboards the shell. Her progress persists in the app-scoped
   `documents("breeze")` store.
 - Practice, Diary, and Habits mount their published embedded panels.
-- Profile: the Entity account section, shared with every embedded app.
+- Profile: the shared Entity profile, including account, picture, language, and
+  nodes. The Habits archive remains available for the active Habits account.
 
 The Android upgrade reads Inner Breeze data through the installed app's
 private, read-only migration provider. Breeze scopes imported preferences
