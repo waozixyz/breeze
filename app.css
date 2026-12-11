@@ -4,24 +4,56 @@
   height: 100%;
 }
 
-.breeze-panel {
+.breeze-content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  min-height: 0;
   overflow: auto;
-  padding: 16px;
 }
 
-.breeze-guide-text {
-  margin: 12px 0;
+.breeze-bottom-nav {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  min-height: 64px;
+  border-top: 1px solid var(--mui-divider);
+  background: var(--mui-surface);
+}
+
+.breeze button.breeze-nav-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  padding: 6px 2px;
+  appearance: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mui-text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.breeze button.breeze-nav-item[aria-current="page"] {
+  color: var(--mui-on-tone);
+  background: var(--mui-tone);
+}
+
+.breeze button.breeze-nav-item:not([aria-current="page"]):hover {
+  background: var(--mui-hover);
+}
+
+.breeze button.breeze-nav-item:focus-visible {
+  outline: var(--mui-focus-width) solid currentColor;
+  outline-offset: var(--mui-focus-inset);
 }
 
 .breeze-guide-count {
   color: var(--mui-tone, #666666);
   font-size: 13px;
-}
-
-.breeze-guide-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
 }

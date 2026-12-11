@@ -1,12 +1,14 @@
-// The Lumi onboarding tab: a four-step tour over the shell.
+// Lumi's onboarding tour for the Breeze shell.
 
+import { viewport } from "ziran";
 import { filled } from "ziran/text/format";
+import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import {
   guide,
   guideBack,
   guideFinish,
   guideNext,
-  guideReplay,
+  guideOpen,
   guideSteps,
   guideStoreFailed
 } from "./state";
@@ -20,43 +22,38 @@ const stepKeys = [
 ];
 
 export function Guide(props: { locale: () => number }) {
-  const progress = () => guide.value;
-  const locale = props.locale;
+  const text = (key: string) => t(props.locale(), key);
+  const step = guide.value.step;
   return (
-    <section className="breeze-panel">
-      <p when={guideStoreFailed.value} role="alert">
-        {t(locale(), "breeze_guide_unavailable")}
-      </p>
-      <div when={!progress().done}>
-        <h1>{t(locale(), "breeze_guide_title")}</h1>
-        <p className="breeze-guide-text">{t(locale(), stepKeys[progress().step])}</p>
-        <p className="breeze-guide-count">
-          {filled(t(locale(), "breeze_guide_step"), progress().step + 1, guideSteps)}
+    <Dialog
+      id="breeze-guide"
+      open={() => guideOpen.value}
+      label={() => text("breeze_guide_title")}
+      width={() => Math.min(440, Math.max(0, viewport().width - 32))}
+      onCancel={guideFinish}
+      scrollable={true}
+    >
+      <DialogBody>
+        <h2>{text("breeze_guide_title")}</h2>
+        <p when={guideStoreFailed.value} role="alert">
+          {text("breeze_guide_unavailable")}
         </p>
-        <div className="breeze-guide-actions">
-          <button
-            className="mui-text"
-            disabled={progress().step === 0}
-            onClick={guideBack}
-          >
-            {t(locale(), "breeze_guide_back")}
-          </button>
-          <button className="mui-filled" id="breeze-guide-next" onClick={guideNext}>
-            {progress().step + 1 >= guideSteps
-              ? t(locale(), "breeze_guide_finish")
-              : t(locale(), "breeze_guide_next")}
-          </button>
-        </div>
-      </div>
-      <div when={progress().done}>
-        <h1>{t(locale(), "breeze_guide_title")}</h1>
-        <p className="breeze-guide-text">{t(locale(), "breeze_guide_done")}</p>
-        <div className="breeze-guide-actions">
-          <button className="mui-text" id="breeze-guide-again" onClick={guideReplay}>
-            {t(locale(), "breeze_guide_again")}
-          </button>
-        </div>
-      </div>
-    </section>
+        <p>{text(stepKeys[step])}</p>
+        <p className="breeze-guide-count">
+          {filled(text("breeze_guide_step"), step + 1, guideSteps)}
+        </p>
+      </DialogBody>
+      <DialogActions>
+        <button className="mui-text" id="breeze-guide-skip" onClick={guideFinish}>
+          {text("breeze_guide_skip")}
+        </button>
+        <button className="mui-text" disabled={step === 0} onClick={guideBack}>
+          {text("breeze_guide_back")}
+        </button>
+        <button className="mui-filled" id="breeze-guide-next" onClick={guideNext}>
+          {text(step + 1 >= guideSteps ? "breeze_guide_finish" : "breeze_guide_next")}
+        </button>
+      </DialogActions>
+    </Dialog>
   );
 }

@@ -18,9 +18,10 @@ import {
 } from "./legacy";
 import { habitsScope, selectTab, selectedScope, startBreeze, tab } from "./state";
 import type { Tab } from "./state";
+import { BottomNav } from "./bottom-nav";
 import { Guide } from "./guide";
 import { Profile } from "./profile";
-import { languageCode, t } from "./locale";
+import { languageCode } from "./locale";
 import "./app.css";
 
 export const appearance = systemTheme();
@@ -137,24 +138,13 @@ function runFrame(): boolean {
   return changed;
 }
 
-function TabButton(props: { value: Tab }) {
-  return (
-    <button
-      className="mui-tab"
-      id={"breeze-tab-" + props.value}
-      role="tab"
-      aria-selected={tab.value === props.value}
-      onClick={() => {
-        if (props.value !== tab.value) {
-          archiveOpened = false;
-          restoreArchiveFocus = false;
-        }
-        selectTab(props.value);
-      }}
-    >
-      {t(language.value, "breeze_tab_" + props.value)}
-    </button>
-  );
+function navigate(value: Tab): boolean {
+  if (value === tab.value) {
+    return false;
+  }
+  archiveOpened = false;
+  restoreArchiveFocus = false;
+  return selectTab(value);
 }
 
 export function App() {
@@ -181,22 +171,8 @@ export function App() {
       }}
     >
       {picture ? undefined : practiceAlerts?.notice(() => language.value)}
-      <nav
-        className="mui-tabs"
-        role="tablist"
-        when={!picture}
-        aria-label={t(language.value, "breeze_tabs_label")}
-      >
-        <TabButton value="guide" />
-        <TabButton value="practice" />
-        <TabButton value="diary" />
-        <TabButton value="habits" />
-        <TabButton value="profile" />
-      </nav>
-      <div role="tabpanel" aria-labelledby={"breeze-tab-" + tab.value}>
-        {tab.value === "guide" ? (
-          <Guide locale={() => language.value} />
-        ) : tab.value === "practice" ? (
+      <div className="breeze-content">
+        {tab.value === "practice" ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
           <DiaryPanel session={diarySession} locale={() => language.value} />
@@ -222,6 +198,10 @@ export function App() {
           />
         )}
       </div>
+      {picture ? undefined : (
+        <BottomNav active={tab.value} locale={language.value} onSelect={navigate} />
+      )}
+      {picture ? undefined : <Guide locale={() => language.value} />}
     </main>
   );
 }

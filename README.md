@@ -3,13 +3,12 @@
 Breeze is the Ziran shell for Practice, Diary, and Habits. Its tabs use the
 published app interfaces and share the selected Entity account and node.
 
-## Tabs
+## Navigation
 
-- Guide: Lumi onboards the shell. Her progress persists in the app-scoped
-  `documents("breeze")` store.
-- Practice, Diary, and Habits mount their published embedded panels.
-- Profile: the shared Entity profile, including account, picture, language, and
-  nodes. The Habits archive remains available for the active Habits account.
+The bottom navigation opens Practice, Diary, Habits, and the shared Entity
+Profile. Profile includes the Habits archive for the active Habits account.
+Lumi's onboarding guide can be skipped and reopened from Profile. Its progress
+persists in the app-scoped `documents("breeze")` store.
 
 ## Upgrading from Inner Breeze
 

@@ -3,7 +3,8 @@
 import type { Element } from "ziran";
 import { ProfileAction, ProfileScreen } from "waozi/entity/profile";
 import { HabitsArchiveIcon, type HabitsTabSession } from "waozi/habits/embedded";
-import { languageCode } from "./locale";
+import { languageCode, t } from "./locale";
+import { guideReplay } from "./state";
 
 export function Profile(props: {
   active: () => boolean;
@@ -31,6 +32,11 @@ export function Profile(props: {
             onActivate={props.openArchive}
           />
           {props.practicePreference}
+          <ProfileAction
+            id="breeze-guide-again"
+            label={() => t(props.locale(), "breeze_guide_again")}
+            onActivate={guideReplay}
+          />
         </div>
       }
     />

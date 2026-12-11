@@ -15,13 +15,13 @@ import {
   refreshAccount,
   startStandaloneAccounts
 } from "waozi/entity/profile";
-import { legacySetting, startLegacyImport } from "./legacy";
+import { legacyMigration, startLegacyImport } from "./legacy";
 
 // The tabs of the shell. Practice, Diary and Habits embed their published
 // panels over one shared account.
-export type Tab = "guide" | "practice" | "diary" | "habits" | "profile";
+export type Tab = "practice" | "diary" | "habits" | "profile";
 
-export const tab = signal<Tab>("guide");
+export const tab = signal<Tab>("practice");
 
 /** Switch the open tab; false keeps the current frame unchanged. */
 export function selectTab(value: Tab): boolean {
@@ -41,10 +41,12 @@ export interface GuideProgress {
 }
 
 export const guide = signal<GuideProgress>({ step: 0, done: false });
+export const guideOpen = signal(false);
 export const guideStoreFailed = signal(false);
 
 const storage = documents("breeze");
 let hasGuide = false;
+let offeredGuide = false;
 
 function validProgress(value: unknown): GuideProgress | undefined {
   if (!isObject(value) || value.version !== 1) {
@@ -65,7 +67,6 @@ function validProgress(value: unknown): GuideProgress | undefined {
 }
 
 function save(): void {
-  hasGuide = true;
   const progress = guide.value;
   const result = storage.write(
     "guide",
@@ -85,7 +86,6 @@ function load(): void {
   if (saved.missing) {
     return;
   }
-  hasGuide = true;
   if (!saved.ok) {
     guideStoreFailed.value = true;
     return;
@@ -95,6 +95,7 @@ function load(): void {
     const progress = validProgress(parsed.value);
     if (progress !== undefined) {
       guide.value = progress;
+      hasGuide = true;
     }
   }
 }
@@ -121,6 +122,7 @@ export function guideNext(): boolean {
 
 /** Finish the tour; false when it already finished. */
 export function guideFinish(): boolean {
+  guideOpen.value = false;
   if (guide.value.done) {
     return false;
   }
@@ -131,6 +133,8 @@ export function guideFinish(): boolean {
 
 /** Replay the guide from its first step. */
 export function guideReplay(): boolean {
+  offeredGuide = true;
+  guideOpen.value = true;
   guide.value = { step: 0, done: false };
   save();
   return true;
@@ -208,12 +212,14 @@ export function startBreeze(): () => boolean {
       load();
       return true;
     }
-    if (loaded && !hasGuide) {
-      const done = legacySetting("launcher_guide_seen") === "1";
-      if (done !== guide.value.done) {
-        guide.value = { step: done ? guideSteps - 1 : 0, done };
-        return true;
+    if (loaded && !offeredGuide && legacyMigration.value !== "loading") {
+      offeredGuide = true;
+      if (!hasGuide && legacyMigration.value !== "missing") {
+        guide.value = { step: guideSteps - 1, done: true };
+        save();
       }
+      guideOpen.value = !guide.value.done;
+      return true;
     }
     return changed || refreshed || migrated;
   };
