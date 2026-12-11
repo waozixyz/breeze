@@ -171,7 +171,7 @@ export function App() {
       }}
     >
       {picture ? undefined : practiceAlerts?.notice(() => language.value)}
-      <div className="breeze-content">
+      <div key={tab.value} className="breeze-content">
         {tab.value === "practice" ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
