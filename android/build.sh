@@ -12,6 +12,7 @@ case "$signing:$mode" in
             *) echo 'Choose the Breeze debug or private verification package' >&2; exit 1 ;;
         esac
         apk=breeze.apk
+        sh "$app/android/current-tree.sh"
         ;;
     unsigned:build)
         # Play shipped 199. The Inner Breeze version files already assign 200

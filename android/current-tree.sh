@@ -1,0 +1,31 @@
+#!/bin/sh
+# Development builds embed the current sibling apps and portable UI modules.
+# A published chart or icon image can still contain retired native UI bindings.
+set -eu
+sdk=$(CDPATH= cd -- "$(dirname -- "$0")/../../../.." && pwd)
+
+link_source() {
+    (
+        cd "$sdk/apps/waozi/$1"
+        "$sdk/ziran" link "$2" "$sdk/$3"
+    )
+}
+
+for app in habits diary practice entity lumi; do
+    link_source breeze "waozi/$app" "apps/waozi/$app"
+done
+for module in audio files scroll ui zip mesh mui charts icons; do
+    link_source breeze "ziran/$module" "modules/$module"
+done
+for app in habits diary practice entity; do
+    link_source "$app" ziran/icons modules/icons
+    link_source "$app" ziran/ui modules/ui
+done
+link_source habits ziran/charts modules/charts
+link_source habits ziran/scroll modules/scroll
+link_source habits waozi/entity apps/waozi/entity
+link_source diary ziran/mesh modules/mesh
+link_source practice ziran/mui modules/mui
+for module in audio files zip; do
+    link_source practice "ziran/$module" "modules/$module"
+done

@@ -188,6 +188,12 @@ export function App() {
             locale={() => language.value}
             habits={habitsSession}
             openArchive={openHabitsArchive}
+            openPractice={() => {
+              const open = practiceSession.openHome;
+              if (open !== undefined) {
+                open();
+              }
+            }}
             practicePreference={
               <div>
                 {practiceAlerts?.preference(() => language.value)}

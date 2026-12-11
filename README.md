@@ -41,7 +41,9 @@ this migration path.
 ## Development
 
 Run `./ziran run apps/waozi/breeze/app.tsx` from the Ziran root. Build the
-Android app with `sh apps/waozi/breeze/android/build.sh build`. Run local
+Android app with `sh apps/waozi/breeze/android/build.sh build`. Debug builds link
+the sibling apps and their portable UI dependencies from this checkout before
+compiling, so the installed app includes current source changes. Run local
 source checks with `node_modules/.bin/tsc -p apps/waozi/breeze/tsconfig.json`
 and `./ziran check apps/waozi/breeze/app.tsx`.
 

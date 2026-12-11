@@ -11,6 +11,7 @@ export function Profile(props: {
   locale: () => number;
   habits: HabitsTabSession;
   openArchive: () => void;
+  openPractice: () => void;
   practicePreference?: Element;
 }) {
   return (
@@ -36,6 +37,7 @@ export function Profile(props: {
             id="breeze-guide-again"
             label={() => t(props.locale(), "breeze_guide_again")}
             onActivate={() => {
+              props.openPractice();
               selectTab("practice");
               return guideReplay();
             }}
