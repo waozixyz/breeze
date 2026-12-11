@@ -1,9 +1,10 @@
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
-import { bounds, focus, readData, signal } from "ziran";
+import { bounds, focus, readData, signal, type Element } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { systemTheme } from "ziran/mui/system";
+import { now } from "ziran/time/time";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
 import { App as HabitsPanel, createHabitsTab } from "waozi/habits/embedded";
@@ -27,26 +28,35 @@ export const appearance = systemTheme();
 const language = signal(0);
 let deviceLanguage = 0;
 let frame: (() => boolean) | undefined;
-const practiceSession = createPracticeTab(
-  () => {
-    if (legacyMigration.value === "loading" || legacyMigration.value === "importing") {
-      return undefined;
-    }
-    const scope = selectedScope();
-    const account = accountSession();
-    if (account === undefined) {
-      return undefined;
-    }
-    if (scope !== undefined) {
-      return { owner: scope.owner, node: scope.node, current: account.current };
-    }
-    const localUser = legacyLocalUser();
-    return localUser === ""
-      ? undefined
-      : { owner: "", node: "", localUser, current: account.current };
-  },
-  { legacySetting: legacyPracticeSetting }
-);
+const practicePreferences = {
+  legacySetting: legacyPracticeSetting,
+  externalAchievementAlerts: true
+};
+const practiceSession = createPracticeTab(() => {
+  if (legacyMigration.value === "loading" || legacyMigration.value === "importing") {
+    return undefined;
+  }
+  const scope = selectedScope();
+  const account = accountSession();
+  if (account === undefined) {
+    return undefined;
+  }
+  if (scope !== undefined) {
+    return { owner: scope.owner, node: scope.node, current: account.current };
+  }
+  const localUser = legacyLocalUser();
+  return localUser === ""
+    ? undefined
+    : { owner: "", node: "", localUser, current: account.current };
+}, practicePreferences);
+
+interface PracticeAlertUI {
+  preference: (locale: () => number) => Element;
+  notice: (locale: () => number) => Element;
+}
+
+const practiceAlerts = (practiceSession as { achievementAlertUI?: PracticeAlertUI })
+  .achievementAlertUI;
 const diarySession = createDiaryTab(selectedScope);
 let archiveOpened = false;
 let restoreArchiveFocus = false;
@@ -138,9 +148,16 @@ export function App() {
         const themeChanged = appearance.frame(time);
         const dataChanged = runFrame();
         const habitsChanged = profileHabitsFrame(time);
-        return themeChanged || dataChanged || habitsChanged;
+        const practiceChanged =
+          practiceAlerts !== undefined &&
+          tab.value !== "practice" &&
+          practiceSession.frame(now() * 1000);
+        return themeChanged || dataChanged || habitsChanged || practiceChanged;
       }}
     >
+      {practiceAlerts === undefined
+        ? undefined
+        : practiceAlerts.notice(() => language.value)}
       <nav
         className="mui-tabs"
         role="tablist"
@@ -170,6 +187,11 @@ export function App() {
           locale={() => language.value}
           habits={habitsSession}
           openArchive={openHabitsArchive}
+          practicePreference={
+            practiceAlerts === undefined
+              ? undefined
+              : practiceAlerts.preference(() => language.value)
+          }
         />
       </div>
     </main>

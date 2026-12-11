@@ -1,4 +1,6 @@
 import { parseJson, signal } from "ziran";
+import { invokeInstalledContract, listInstalledApps } from "ziran/app/installed";
+import type { InstalledInvocation } from "ziran/app/installed";
 import { isHex } from "ziran/bytes/hex";
 import { languageCodes } from "ziran/i18n/languages";
 import { isObject } from "ziran/json/json";
@@ -48,6 +50,7 @@ const storage = documents("breeze");
 const accountReceipt = "legacy-android-v1.account.json";
 const historyReceipt = "legacy-android-v1.history.json";
 const awardsReceipt = "legacy-android-v1.practice-awards.json";
+const alertsReceipt = "legacy-android-v1.practice-alerts.json";
 const marker = '{"version":1}';
 export const legacyMigration = signal<Progress>("loading");
 let origin: LegacyOrigin | undefined;
@@ -390,6 +393,11 @@ export function startLegacyImport(): () => boolean {
   let historySaved = false;
   let historyMerged = false;
   let finishAwards: LegacyReceipt | undefined;
+  let awardsSaved = false;
+  let alertsSaved = false;
+  let finishAlerts: LegacyReceipt | undefined;
+  let probe: InstalledInvocation | undefined;
+  let supportsAlerts = false;
 
   function update(status: Progress): boolean {
     if (legacyMigration.value === status) {
@@ -402,6 +410,8 @@ export function startLegacyImport(): () => boolean {
       account = undefined;
       finish = undefined;
       finishAwards = undefined;
+      finishAlerts = undefined;
+      probe = undefined;
     }
     legacyMigration.value = status;
     return true;
@@ -419,11 +429,19 @@ export function startLegacyImport(): () => boolean {
       return;
     }
     const awardImport = storage.read(awardsReceipt);
-    if (!awardImport.ok || (!awardImport.missing && awardImport.text !== marker)) {
+    const alertsImport = storage.read(alertsReceipt);
+    if (
+      !awardImport.ok ||
+      (!awardImport.missing && awardImport.text !== marker) ||
+      !alertsImport.ok ||
+      (!alertsImport.missing && alertsImport.text !== marker)
+    ) {
       update("failed");
       return;
     }
-    if (historySaved && !awardImport.missing) {
+    awardsSaved = !awardImport.missing;
+    alertsSaved = !alertsImport.missing;
+    if (historySaved && awardsSaved && alertsSaved) {
       update("done");
       return;
     }
@@ -505,6 +523,8 @@ export function startLegacyImport(): () => boolean {
     if (!currentOrigin(data)) {
       history?.cancel();
       history = undefined;
+      probe = undefined;
+      supportsAlerts = false;
       return update("waiting-account");
     }
     if (now() < nextAttempt) {
@@ -545,7 +565,7 @@ export function startLegacyImport(): () => boolean {
       }
       historySaved = true;
     }
-    if (data.awards.length > 0) {
+    if (!awardsSaved && data.awards.length > 0) {
       const importAwards = history ?? mergeHistory(data, data.awards);
       history = importAwards;
       const merged = importAwards.poll();
@@ -560,13 +580,97 @@ export function startLegacyImport(): () => boolean {
     if (data.partial || data.partialAwards) {
       return update("partial");
     }
-    const durableAwards = finishAwards ?? storeOnce(awardsReceipt, marker);
-    finishAwards = durableAwards;
-    const written = durableAwards();
+    if (!awardsSaved) {
+      const durableAwards = finishAwards ?? storeOnce(awardsReceipt, marker);
+      finishAwards = durableAwards;
+      const written = durableAwards();
+      if (written !== "done") {
+        return update(written === "pending" ? "importing" : "failed");
+      }
+      awardsSaved = true;
+      history = undefined;
+    }
+    if (alertsSaved) {
+      return update("done");
+    }
+    if (data.partialAlerts) {
+      return update("partial");
+    }
+    if (data.alerts !== undefined) {
+      if (!supportsAlerts) {
+        const invocation = probe ?? probePracticeAlerts(data);
+        if (invocation === undefined) {
+          nextAttempt = now() + 3;
+          return update("waiting-practice");
+        }
+        probe = invocation;
+        const result = invocation.poll();
+        if (result.state === "pending") {
+          return update("importing");
+        }
+        probe = undefined;
+        const parsed = result.reply === undefined ? undefined : parseJson(result.reply);
+        const response = parsed !== undefined && parsed.ok ? parsed.value : undefined;
+        if (isObject(response) && response.status === "unavailable") {
+          nextAttempt = now() + 3;
+          return update("waiting-practice");
+        }
+        if (
+          !isObject(response) ||
+          response.status !== "ok" ||
+          !isObject(response.data) ||
+          typeof response.data.enabled !== "boolean"
+        ) {
+          return update("partial");
+        }
+        supportsAlerts = true;
+      }
+      const preferences = history ?? mergeHistory(data, [data.alerts]);
+      history = preferences;
+      const merged = preferences.poll();
+      if (merged === "unavailable") {
+        nextAttempt = now() + 3;
+        return update("waiting-practice");
+      }
+      if (merged !== "done") {
+        return update(merged === "pending" ? "importing" : "partial");
+      }
+    }
+    const durableAlerts = finishAlerts ?? storeOnce(alertsReceipt, marker);
+    finishAlerts = durableAlerts;
+    const written = durableAlerts();
     return update(
       written === "done" ? "done" : written === "pending" ? "importing" : "failed"
     );
   };
+}
+
+function probePracticeAlerts(data: LegacyOrigin): InstalledInvocation | undefined {
+  const contract = "xyz.waozi.practice.sessions";
+  const providers = listInstalledApps(contract, 1);
+  if (providers !== undefined) {
+    for (let index = 0; index < providers.length; index++) {
+      const app = providers[index];
+      if (app.id === "practice") {
+        return invokeInstalledContract(
+          app,
+          contract,
+          1,
+          JSON.stringify({
+            endpoint: "practice.v1.achievement-alerts",
+            scope: {
+              owner: data.owner,
+              node: data.node,
+              localUser: data.owner === "" ? data.user : undefined
+            },
+            request: "{}"
+          }),
+          false
+        );
+      }
+    }
+  }
+  return undefined;
 }
 
 function mergeHistory(

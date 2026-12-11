@@ -1,5 +1,6 @@
 // The shared Entity account tab.
 
+import type { Element } from "ziran";
 import { ProfileAction, ProfileScreen } from "waozi/entity/profile";
 import { HabitsArchiveIcon, type HabitsTabSession } from "waozi/habits/embedded";
 import { languageCode } from "./locale";
@@ -9,6 +10,7 @@ export function Profile(props: {
   locale: () => number;
   habits: HabitsTabSession;
   openArchive: () => void;
+  practicePreference?: Element;
 }) {
   return (
     <ProfileScreen
@@ -20,13 +22,16 @@ export function Profile(props: {
         (app === "habits" && props.habits.archive.scope() !== undefined)
       }
       actions={
-        <ProfileAction
-          id="habits-archive"
-          label={() => props.habits.archive.label(languageCode(props.locale()))}
-          when={() => props.habits.archive.scope() !== undefined}
-          icon={<HabitsArchiveIcon />}
-          onActivate={props.openArchive}
-        />
+        <div>
+          <ProfileAction
+            id="habits-archive"
+            label={() => props.habits.archive.label(languageCode(props.locale()))}
+            when={() => props.habits.archive.scope() !== undefined}
+            icon={<HabitsArchiveIcon />}
+            onActivate={props.openArchive}
+          />
+          {props.practicePreference}
+        </div>
       }
     />
   );

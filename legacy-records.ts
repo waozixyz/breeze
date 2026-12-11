@@ -121,6 +121,8 @@ export interface LegacyPractice extends LegacyOrigin {
   rows: RemoteWrite[];
   awards: RemoteWrite[];
   partialAwards: boolean;
+  alerts?: RemoteWrite;
+  partialAlerts: boolean;
   settings: Record<string, string>;
   partial: boolean;
 }
@@ -353,27 +355,49 @@ const practiceAwardGroup = [
   "taichi"
 ];
 const awardPrefix = "cell.achievement.award.";
+const alertsKey = "notification_achievements";
 
 function readPracticeAwards(
   db: Database,
   user: string
-): { rows: RemoteWrite[]; partial: boolean } {
+): {
+  rows: RemoteWrite[];
+  partial: boolean;
+  alerts?: RemoteWrite;
+  partialAlerts: boolean;
+} {
   const source = db.query(
-    "SELECT key,value,updated_at FROM settings WHERE user_id=? AND key GLOB 'cell.achievement.award.*' ORDER BY key",
-    [user]
+    "SELECT key,value,updated_at FROM settings WHERE user_id=? AND (key GLOB 'cell.achievement.award.*' OR key=?) ORDER BY key",
+    [user, alertsKey]
   );
   const rows: RemoteWrite[] = [];
   let partial = false;
+  let alerts: RemoteWrite | undefined;
+  let partialAlerts = false;
   for (let index = 0; index < source.length; index++) {
     const row = source[index];
     const key = text(row.key);
+    const value = text(row.value);
+    const stamp = row.updated_at;
+    if (key === alertsKey) {
+      if ((value === "0" || value === "1") && integer(stamp, 1, lastSecond)) {
+        alerts = {
+          collection: "private.inbe.v1.achievements",
+          id: key,
+          updated_at: stamp * 1000,
+          deleted_at: 0,
+          document: JSON.stringify({ key, value, updated_at: formatUtc(stamp * 1000) })
+        };
+      } else {
+        partialAlerts = true;
+      }
+      continue;
+    }
     if (!contains(practiceAwardGroup, key.slice(awardPrefix.length).split(".")[0])) {
       continue;
     }
-    const value = text(row.value);
     const parsed = value.length <= 2048 ? parseJson(value) : undefined;
     const award = parsed !== undefined && parsed.ok ? parsed.value : undefined;
-    const stamp = row.updated_at;
     if (
       !validId(key) ||
       !integer(stamp, 1, lastSecond) ||
@@ -396,7 +420,7 @@ function readPracticeAwards(
       document: JSON.stringify({ key, value, updated_at: formatUtc(stamp * 1000) })
     });
   }
-  return { rows, partial };
+  return { rows, partial, alerts, partialAlerts };
 }
 
 export function readLegacyRecords(db: Database): LegacyRecords | undefined {
@@ -553,6 +577,8 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
       rows,
       awards: awards.rows,
       partialAwards: awards.partial,
+      alerts: awards.alerts,
+      partialAlerts: awards.partialAlerts,
       settings,
       partial
     },
