@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="xyz.waozi.inbe">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application android:label="Inner Breeze" android:allowBackup="false" android:extractNativeLibs="true"
         android:networkSecurityConfig="@xml/ziran_mesh_network_security">
+        <service android:name="com.ziran.app.SessionPlaybackService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <activity android:name="com.ziran.app.ZxActivity" android:exported="true"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"

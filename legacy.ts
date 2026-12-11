@@ -72,6 +72,8 @@ export function legacySetting(name: string): string | undefined {
 }
 
 const practiceKeys: Record<string, string> = {
+  play_in_background: "play_in_background",
+  picture_in_picture: "picture_in_picture",
   whm_rounds: "max_rounds",
   whm_breaths: "max_breaths",
   whm_speed: "speed",

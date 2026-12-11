@@ -65,6 +65,12 @@ interface PracticePictureUI {
 
 const practicePicture = (practiceSession as { pictureInPictureUI?: PracticePictureUI })
   .pictureInPictureUI;
+interface PracticeBackgroundUI {
+  hide: () => void;
+  preference: (locale: () => number, android: boolean) => Element | undefined;
+}
+const practiceBackground = (practiceSession as { backgroundPlaybackUI?: PracticeBackgroundUI })
+  .backgroundPlaybackUI;
 const diarySession = createDiaryTab(selectedScope);
 let archiveOpened = false;
 let restoreArchiveFocus = false;
@@ -160,6 +166,7 @@ export function App() {
         const dataChanged = runFrame();
         if (tab.value !== "practice") {
           practicePicture?.hide();
+          practiceBackground?.hide();
         }
         const habitsChanged = profileHabitsFrame(time);
         const practiceChanged =
@@ -205,6 +212,7 @@ export function App() {
               <div>
                 {practiceAlerts?.preference(() => language.value)}
                 {practicePicture?.preference(() => language.value, android)}
+                {practiceBackground?.preference(() => language.value, android)}
               </div>
             }
           />
