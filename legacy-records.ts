@@ -129,8 +129,23 @@ export interface LegacyPractice extends LegacyOrigin {
 
 export interface LegacyRecords {
   practice: LegacyPractice;
+  diary: {
+    rows: RemoteWrite[];
+    entityRows: RemoteWrite[];
+    photos: LegacyPhoto[];
+    partial: boolean;
+  };
   keys: AccountKeys | undefined;
   nodes: string[];
+}
+
+export interface LegacyPhoto {
+  kind: "diary" | "media";
+  name: string;
+  hash: string;
+  size: number;
+  updatedAt: number;
+  remote: boolean;
 }
 
 function integer(value: unknown, low: number, high: number): value is number {
@@ -359,7 +374,8 @@ const alertsKey = "notification_achievements";
 
 function readPracticeAwards(
   db: Database,
-  user: string
+  user: string,
+  stampColumn: string
 ): {
   rows: RemoteWrite[];
   partial: boolean;
@@ -367,7 +383,9 @@ function readPracticeAwards(
   partialAlerts: boolean;
 } {
   const source = db.query(
-    "SELECT key,value,updated_at FROM settings WHERE user_id=? AND (key GLOB 'cell.achievement.award.*' OR key=?) ORDER BY key",
+    "SELECT key,value," +
+      stampColumn +
+      " FROM settings WHERE user_id=? AND (key GLOB 'cell.achievement.award.*' OR key=?) ORDER BY key",
     [user, alertsKey]
   );
   const rows: RemoteWrite[] = [];
@@ -421,6 +439,109 @@ function readPracticeAwards(
     });
   }
   return { rows, partial, alerts, partialAlerts };
+}
+
+function readDiaryRecords(
+  db: Database,
+  user: string,
+  stampColumn: string
+): LegacyRecords["diary"] {
+  const rows: RemoteWrite[] = [];
+  const entityRows: RemoteWrite[] = [];
+  const photos: LegacyPhoto[] = [];
+  let partial = false;
+  // The cell payload is the released wire format. Keep the setting value as
+  // text so day manifests, Markdown chunks and media metadata keep their bytes.
+  const cells = db.query(
+    "SELECT key,value," +
+      stampColumn +
+      " FROM settings WHERE user_id=? AND " +
+      "(key GLOB 'cell.diary.chunk.*' OR key GLOB 'cell.diary.file.*' OR " +
+      "(key GLOB 'cell.media.*' AND length(key)=75) OR " +
+      "(key GLOB 'entity.photos.*' AND length(key)=78)) ORDER BY key",
+    [user]
+  );
+  for (let index = 0; index < cells.length; index++) {
+    const { key, value, updated_at } = cells[index];
+    if (
+      typeof key !== "string" ||
+      !validId(key) ||
+      typeof value !== "string" ||
+      byteLength(value) >= 65536 ||
+      !integer(updated_at, 1, lastSecond)
+    ) {
+      partial = true;
+      continue;
+    }
+    const media = key.startsWith("cell.media.");
+    const entity = key.startsWith("entity.photos.");
+    const hashId = entity ? key.slice(14) : media ? key.slice(11) : "";
+    if ((entity || media) && !isHex(hashId, 64)) {
+      partial = true;
+      continue;
+    }
+    const row = {
+      collection: entity
+        ? "private.entity.v1.photos"
+        : media
+          ? "private.inbe.v1.media"
+          : "private.inbe.v1.cells",
+      id: entity ? hashId : key,
+      updated_at: updated_at * 1000,
+      deleted_at: value === "" ? updated_at : 0,
+      document:
+        entity || value === ""
+          ? value
+          : JSON.stringify({ key, value, updated_at: formatUtc(updated_at * 1000) })
+    };
+    if (legacyRowBytes(row) > legacyBatchBytes) {
+      partial = true;
+    } else if (entity) {
+      entityRows.push(row);
+    } else {
+      rows.push(row);
+    }
+    const file = key.startsWith("cell.diary.file.") ? key.slice(16) : "";
+    if (
+      value === "" ||
+      (!entity && !media && (file === "" || file.endsWith(".json")))
+    ) {
+      continue;
+    }
+    const parsed = parseJson(value);
+    if (!parsed.ok || !isObject(parsed.value)) {
+      partial = true;
+      continue;
+    }
+    const { hash, size, count, photo, blob, blobs } = parsed.value;
+    if (
+      typeof hash !== "string" ||
+      !isHex(hash, 64) ||
+      !integer(size, 1, 16 * 1024 * 1024) ||
+      ((media || entity) && hashId !== hash)
+    ) {
+      partial = true;
+      continue;
+    }
+    if (count === Math.ceil(size / 1024)) {
+      continue;
+    }
+    photos.push({
+      kind: media || entity ? "media" : "diary",
+      name: media || entity ? hash : file,
+      hash,
+      size,
+      updatedAt: updated_at * 1000,
+      remote:
+        photo === hash ||
+        (typeof blob === "string" &&
+          isHex(blob, 64) &&
+          typeof parsed.value.key === "string" &&
+          isHex(parsed.value.key, 64)) ||
+        (entity && Array.isArray(blobs) && blobs.length > 0)
+    });
+  }
+  return { rows, entityRows, photos, partial };
 }
 
 export function readLegacyRecords(db: Database): LegacyRecords | undefined {
@@ -567,8 +688,14 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
       }
     }
   }
-  const awards = readPracticeAwards(db, user);
+  // Text snapshots and early databases can have untimestamped preferences.
+  // Such a snapshot is still valid even when it has no award or Diary rows.
+  const stampColumn = contains(columns(db, "settings"), "updated_at")
+    ? "updated_at"
+    : "0 AS updated_at";
+  const awards = readPracticeAwards(db, user, stampColumn);
   return {
+    diary: readDiaryRecords(db, user, stampColumn),
     practice: {
       user,
       owner,

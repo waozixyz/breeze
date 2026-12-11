@@ -71,7 +71,11 @@ interface PracticeBackgroundUI {
 }
 const practiceBackground = (practiceSession as { backgroundPlaybackUI?: PracticeBackgroundUI })
   .backgroundPlaybackUI;
-const diarySession = createDiaryTab(selectedScope);
+const diarySession = createDiaryTab(() => {
+  const scope = selectedScope();
+  const localUser = legacyLocalUser();
+  return scope ?? (localUser === "" ? undefined : { owner: "", node: "", localUser });
+});
 let archiveOpened = false;
 let restoreArchiveFocus = false;
 const habitsSession = createHabitsTab(habitsScope, {

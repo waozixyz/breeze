@@ -19,8 +19,15 @@ import {
   refreshAccount
 } from "waozi/entity/profile";
 import { importPracticeHistory } from "waozi/practice/legacy";
-import type { LegacyPracticeOperation } from "waozi/practice/legacy";
-import { readLegacySource } from "./legacy-source";
+import type { RemoteWrite } from "ziran/sync/inbox";
+import { importDiaryBatch } from "./legacy-diary";
+import type { BatchOperation } from "./legacy-diary";
+import {
+  closeLegacyPhoto,
+  openLegacyPhoto,
+  readLegacyPhotoBatch,
+  readLegacySource
+} from "./legacy-source";
 import {
   contains,
   isLegacyPreference,
@@ -34,12 +41,14 @@ type Progress =
   | "missing"
   | "waiting-account"
   | "waiting-practice"
+  | "waiting-diary"
   | "importing"
   | "partial"
   | "done"
   | "failed";
 type ReceiptStatus = "pending" | "done" | "failed";
 type LegacyReceipt = () => ReceiptStatus;
+type DiaryStatus = "pending" | "unavailable" | "done" | "partial";
 
 interface HistoryImport {
   poll: () => ReceiptStatus | "unavailable";
@@ -51,6 +60,7 @@ const accountReceipt = "legacy-android-v1.account.json";
 const historyReceipt = "legacy-android-v1.history.json";
 const awardsReceipt = "legacy-android-v1.practice-awards.json";
 const alertsReceipt = "legacy-android-v1.practice-alerts.json";
+const diaryReceipt = "legacy-v1.diary.json";
 const marker = '{"version":1}';
 export const legacyMigration = signal<Progress>("loading");
 let origin: LegacyOrigin | undefined;
@@ -384,6 +394,120 @@ function restoreAccount(source: LegacyRecords): LegacyReceipt {
   };
 }
 
+function restoreDiary(
+  data: LegacyOrigin,
+  diary: LegacyRecords["diary"]
+): () => DiaryStatus {
+  let transfer: HistoryImport | undefined;
+  let receipt: LegacyReceipt | undefined;
+  let nextAttempt = 0;
+  let metadata = diary.rows.length === 0;
+  let entityMetadata = diary.entityRows.length === 0;
+  let partial = diary.partial;
+  let photoIndex = 0;
+  let offset = 0;
+  let open = false;
+  let batch: RemoteWrite[] = [];
+  const copied: Record<string, boolean> = {};
+  const missing: Record<string, boolean> = {};
+  let missingCount = 0;
+  function advancePhoto(): void {
+    closeLegacyPhoto();
+    photoIndex++;
+    offset = 0;
+    open = false;
+  }
+  return () => {
+    if (!currentOrigin(data)) {
+      transfer?.cancel();
+      transfer = undefined;
+      closeLegacyPhoto();
+      open = false;
+      return "pending";
+    }
+    if (now() < nextAttempt) {
+      return "unavailable";
+    }
+    const photo = diary.photos[photoIndex];
+    if (metadata && entityMetadata && photo !== undefined && transfer === undefined) {
+      if (!open) {
+        if (copied[photo.hash]) {
+          advancePhoto();
+          return "pending";
+        }
+        const status = openLegacyPhoto(data.user, photo);
+        if (status !== "ready") {
+          if ((status !== "missing" || !photo.remote) && !missing[photo.hash]) {
+            missing[photo.hash] = true;
+            missingCount++;
+          }
+          advancePhoto();
+          return "pending";
+        }
+        open = true;
+      }
+      batch = readLegacyPhotoBatch(photo, offset);
+      if (batch.length === 0) {
+        partial = true;
+        advancePhoto();
+        return "pending";
+      }
+    }
+    if (!metadata || !entityMetadata || photo !== undefined) {
+      const rows = !metadata ? diary.rows : !entityMetadata ? diary.entityRows : batch;
+      const importing =
+        transfer ??
+        mergeBatches(
+          rows,
+          (rows) =>
+            importDiaryBatch(
+              data,
+              rows,
+              !metadata && data.owner !== "" && data.syncEnabled
+            ),
+          true
+        );
+      transfer = importing;
+      const imported = importing.poll();
+      if (imported === "unavailable") {
+        nextAttempt = now() + 3;
+        return "unavailable";
+      }
+      if (imported === "pending") {
+        return "pending";
+      }
+      transfer = undefined;
+      if (imported === "failed") {
+        closeLegacyPhoto();
+        return "partial";
+      }
+      if (!metadata) {
+        metadata = true;
+      } else if (!entityMetadata) {
+        entityMetadata = true;
+      } else if (photo !== undefined) {
+        offset += batch.length;
+        if (offset * 1024 >= photo.size) {
+          copied[photo.hash] = true;
+          if (missing[photo.hash]) {
+            missing[photo.hash] = false;
+            missingCount--;
+          }
+          advancePhoto();
+        }
+      }
+      return "pending";
+    }
+    if (partial || missingCount !== 0) {
+      return "partial";
+    }
+    const saved = receipt ?? storeOnce(diaryReceipt, marker);
+    receipt = saved;
+    const written = saved();
+    return written === "done" ? "done" : written === "pending" ? "pending" : "partial";
+  };
+}
+
 // Drive migration before publishing the Practice panel's account scope. The
 // provider owns the write receipt and merges against its current durable rows.
 export function startLegacyImport(): () => boolean {
@@ -400,9 +524,12 @@ export function startLegacyImport(): () => boolean {
   let finishAlerts: LegacyReceipt | undefined;
   let probe: InstalledInvocation | undefined;
   let supportsAlerts = false;
+  let diaryImport: (() => DiaryStatus) | undefined;
+  let diaryStatus: DiaryStatus = "done";
+  let practiceStatus: Progress = "loading";
 
   function update(status: Progress): boolean {
-    if (legacyMigration.value === status) {
+    if (practiceStatus === status) {
       return false;
     }
     if (status === "done" || status === "partial" || status === "failed") {
@@ -415,7 +542,7 @@ export function startLegacyImport(): () => boolean {
       finishAlerts = undefined;
       probe = undefined;
     }
-    legacyMigration.value = status;
+    practiceStatus = status;
     return true;
   }
 
@@ -432,24 +559,27 @@ export function startLegacyImport(): () => boolean {
     }
     const awardImport = storage.read(awardsReceipt);
     const alertsImport = storage.read(alertsReceipt);
+    const savedDiary = storage.read(diaryReceipt);
     if (
       !awardImport.ok ||
       (!awardImport.missing && awardImport.text !== marker) ||
       !alertsImport.ok ||
-      (!alertsImport.missing && alertsImport.text !== marker)
+      (!alertsImport.missing && alertsImport.text !== marker) ||
+      !savedDiary.ok ||
+      (!savedDiary.missing && savedDiary.text !== marker)
     ) {
       update("failed");
       return;
     }
     awardsSaved = !awardImport.missing;
     alertsSaved = !alertsImport.missing;
-    if (historySaved && awardsSaved && alertsSaved) {
+    if (historySaved && awardsSaved && alertsSaved && !savedDiary.missing) {
       update("done");
       return;
     }
     const loaded = readLegacySource();
     if (loaded.status !== "ready") {
-      update(historySaved && loaded.status === "missing" ? "done" : loaded.status);
+      update(historySaved && loaded.status === "missing" ? "partial" : loaded.status);
       return;
     }
     const { user, owner, node, syncEnabled, settings } = loaded.records.practice;
@@ -461,13 +591,16 @@ export function startLegacyImport(): () => boolean {
         origin.node !== node ||
         origin.syncEnabled !== syncEnabled
       ) {
-        update("done");
+        update("partial");
         return;
       }
       // The original receipt already covers sessions, settings and identity.
       loaded.records.practice.rows = [];
       loaded.records.practice.partial = false;
       loaded.records.keys = undefined;
+      if (savedDiary.missing) {
+        diaryImport = restoreDiary(origin, loaded.records.diary);
+      }
       return loaded.records;
     }
     origin = { user, owner, node, syncEnabled };
@@ -477,6 +610,9 @@ export function startLegacyImport(): () => boolean {
       values["$" + names[index]] = settings[names[index]];
     }
     preferences = values;
+    if (savedDiary.missing) {
+      diaryImport = restoreDiary(origin, loaded.records.diary);
+    }
     return loaded.records;
   }
 
@@ -488,8 +624,8 @@ export function startLegacyImport(): () => boolean {
     return saved.missing ? restoreAccount(records) : () => "done";
   }
 
-  return () => {
-    const status = legacyMigration.value;
+  function practiceFrame(): boolean {
+    const status = practiceStatus;
     if (
       status === "done" ||
       status === "missing" ||
@@ -506,7 +642,7 @@ export function startLegacyImport(): () => boolean {
     }
     const records = source ?? load();
     if (records === undefined) {
-      return legacyMigration.value !== status;
+      return practiceStatus !== status;
     }
     source = records;
     if (!historySaved) {
@@ -644,6 +780,33 @@ export function startLegacyImport(): () => boolean {
     return update(
       written === "done" ? "done" : written === "pending" ? "importing" : "failed"
     );
+  }
+
+  return () => {
+    practiceFrame();
+    const importing = diaryImport;
+    if (importing !== undefined) {
+      diaryStatus = importing();
+      if (diaryStatus === "done" || diaryStatus === "partial") {
+        diaryImport = undefined;
+      }
+    }
+    let status: Progress = practiceStatus;
+    if (status === "done") {
+      status =
+        diaryStatus === "pending"
+          ? "importing"
+          : diaryStatus === "unavailable"
+            ? "waiting-diary"
+            : diaryStatus === "partial"
+              ? "partial"
+              : "done";
+    }
+    if (legacyMigration.value === status) {
+      return false;
+    }
+    legacyMigration.value = status;
+    return true;
   };
 }
 
@@ -679,12 +842,29 @@ function mergeHistory(
   source: LegacyPractice,
   input: LegacyPractice["rows"]
 ): HistoryImport {
+  return mergeBatches(input, (rows) =>
+    importPracticeHistory({
+      user: source.user,
+      owner: source.owner,
+      node: source.node,
+      syncEnabled: source.syncEnabled,
+      partial: source.partial,
+      rows
+    })
+  );
+}
+
+function mergeBatches(
+  input: RemoteWrite[],
+  submit: (rows: RemoteWrite[]) => BatchOperation,
+  retrySameBatch: boolean = false
+): HistoryImport {
   let offset = 0;
   let batchLength = 0;
-  let change: LegacyPracticeOperation | undefined;
-  let complete = false;
-  function startBatch(): LegacyPracticeOperation {
-    const rows: LegacyPractice["rows"] = [];
+  let change: BatchOperation | undefined;
+  let complete = input.length === 0;
+  function startBatch(): BatchOperation {
+    const rows: RemoteWrite[] = [];
     const end = Math.min(offset + 16, input.length);
     let bytes = 0;
     for (let index = offset; index < end; index++) {
@@ -696,14 +876,7 @@ function mergeHistory(
       rows.push(row);
     }
     batchLength = rows.length;
-    return importPracticeHistory({
-      user: source.user,
-      owner: source.owner,
-      node: source.node,
-      syncEnabled: source.syncEnabled,
-      partial: source.partial,
-      rows
-    });
+    return submit(rows);
   }
   return {
     cancel: () => change?.cancel(),
@@ -717,10 +890,13 @@ function mergeHistory(
       if (receipt.status === "pending") {
         return "pending";
       }
-      change = undefined;
       if (receipt.status === "unavailable" || receipt.status === "retry") {
+        if (!retrySameBatch) {
+          change = undefined;
+        }
         return "unavailable";
       }
+      change = undefined;
       if (receipt.status !== "ok") {
         return "failed";
       }

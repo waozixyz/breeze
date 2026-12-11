@@ -1,6 +1,6 @@
 {
   "prepare": "zx_breeze_legacy_prepare",
-  "native": null,
+  "native": { "sources": ["legacy.c", "legacy_text.c"], "packages": ["sqlite3"] },
   "web": null,
   "android": { "sources": ["legacy.c", "legacy_text.c"] }
 }
