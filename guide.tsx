@@ -1,8 +1,7 @@
 // Lumi's onboarding tour for the Breeze shell.
 
-import { viewport } from "ziran";
+import { Guide as LumiGuide } from "waozi/lumi/guide-view";
 import { filled } from "ziran/text/format";
-import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import {
   guide,
   guideBack,
@@ -23,37 +22,38 @@ const stepKeys = [
 
 export function Guide(props: { locale: () => number }) {
   const text = (key: string) => t(props.locale(), key);
-  const step = guide.value.step;
   return (
-    <Dialog
+    <LumiGuide
       id="breeze-guide"
       open={() => guideOpen.value}
-      label={() => text("breeze_guide_title")}
-      width={() => Math.min(440, Math.max(0, viewport().width - 32))}
-      onCancel={guideFinish}
-      scrollable={true}
-    >
-      <DialogBody>
-        <h2>{text("breeze_guide_title")}</h2>
-        <p when={guideStoreFailed.value} role="alert">
-          {text("breeze_guide_unavailable")}
-        </p>
-        <p>{text(stepKeys[step])}</p>
-        <p className="breeze-guide-count">
-          {filled(text("breeze_guide_step"), step + 1, guideSteps)}
-        </p>
-      </DialogBody>
-      <DialogActions>
-        <button className="mui-text" id="breeze-guide-skip" onClick={guideFinish}>
-          {text("breeze_guide_skip")}
-        </button>
-        <button className="mui-text" disabled={step === 0} onClick={guideBack}>
-          {text("breeze_guide_back")}
-        </button>
-        <button className="mui-filled" id="breeze-guide-next" onClick={guideNext}>
-          {text(step + 1 >= guideSteps ? "breeze_guide_finish" : "breeze_guide_next")}
-        </button>
-      </DialogActions>
-    </Dialog>
+      anchor={() =>
+        [
+          "practice-home-carousel",
+          "breeze-bottom-nav",
+          "breeze-tab-profile",
+          "practice-kinds"
+        ][guide.value.step]
+      }
+      index={() => guide.value.step}
+      count={guideSteps}
+      text={() =>
+        text(
+          guideStoreFailed.value
+            ? "breeze_guide_unavailable"
+            : stepKeys[guide.value.step]
+        )
+      }
+      labels={{
+        title: () => text("breeze_guide_title"),
+        previous: () => text("breeze_guide_back"),
+        next: () => text("breeze_guide_next"),
+        finish: () => text("breeze_guide_finish"),
+        close: () => text("breeze_guide_skip"),
+        progress: (current, total) => filled(text("breeze_guide_step"), current, total)
+      }}
+      onPrevious={guideBack}
+      onNext={guideNext}
+      onClose={guideFinish}
+    />
   );
 }

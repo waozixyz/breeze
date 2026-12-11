@@ -8,7 +8,9 @@ account and node. The linked activities in Habits open inside Breeze.
 
 The bottom navigation opens Practice, Diary, Habits, and the shared Entity
 Apps tab. Apps includes the Habits archive for the active Habits account.
-Lumi's onboarding guide can be skipped and reopened from Apps. Its progress
+Practice opens with category tabs above its session carousel. Breeze uses the
+same anchored Lumi spotlight guide as Habits. The guide can be skipped and
+reopened from Apps. Its progress
 persists in the app-scoped `documents("breeze")` store.
 
 ## Upgrading from Inner Breeze
