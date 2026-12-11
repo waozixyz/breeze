@@ -57,6 +57,14 @@ interface PracticeAlertUI {
 
 const practiceAlerts = (practiceSession as { achievementAlertUI?: PracticeAlertUI })
   .achievementAlertUI;
+interface PracticePictureUI {
+  active: () => boolean;
+  hide: () => void;
+  preference: (locale: () => number, android: boolean) => Element | undefined;
+}
+
+const practicePicture = (practiceSession as { pictureInPictureUI?: PracticePictureUI })
+  .pictureInPictureUI;
 const diarySession = createDiaryTab(selectedScope);
 let archiveOpened = false;
 let restoreArchiveFocus = false;
@@ -140,6 +148,9 @@ function TabButton(props: { value: Tab }) {
 }
 
 export function App() {
+  const picture = practicePicture?.active() === true;
+  const system = appearance.result.value;
+  const android = system.state === "ready" && system.theme.source === "android";
   return (
     <main
       className={appearance.className() + " breeze"}
@@ -147,6 +158,9 @@ export function App() {
       onFrame={(time) => {
         const themeChanged = appearance.frame(time);
         const dataChanged = runFrame();
+        if (tab.value !== "practice") {
+          practicePicture?.hide();
+        }
         const habitsChanged = profileHabitsFrame(time);
         const practiceChanged =
           practiceAlerts !== undefined &&
@@ -155,12 +169,11 @@ export function App() {
         return themeChanged || dataChanged || habitsChanged || practiceChanged;
       }}
     >
-      {practiceAlerts === undefined
-        ? undefined
-        : practiceAlerts.notice(() => language.value)}
+      {picture ? undefined : practiceAlerts?.notice(() => language.value)}
       <nav
         className="mui-tabs"
         role="tablist"
+        when={!picture}
         aria-label={t(language.value, "breeze_tabs_label")}
       >
         <TabButton value="guide" />
@@ -182,17 +195,20 @@ export function App() {
             locale={() => languageCode(language.value)}
           />
         ) : undefined}
-        <Profile
-          active={() => tab.value === "profile"}
-          locale={() => language.value}
-          habits={habitsSession}
-          openArchive={openHabitsArchive}
-          practicePreference={
-            practiceAlerts === undefined
-              ? undefined
-              : practiceAlerts.preference(() => language.value)
-          }
-        />
+        {picture ? undefined : (
+          <Profile
+            active={() => tab.value === "profile"}
+            locale={() => language.value}
+            habits={habitsSession}
+            openArchive={openHabitsArchive}
+            practicePreference={
+              <div>
+                {practiceAlerts?.preference(() => language.value)}
+                {practicePicture?.preference(() => language.value, android)}
+              </div>
+            }
+          />
+        )}
       </div>
     </main>
   );

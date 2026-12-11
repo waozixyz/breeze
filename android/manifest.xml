@@ -5,7 +5,8 @@
         android:networkSecurityConfig="@xml/ziran_mesh_network_security">
         <activity android:name="com.ziran.app.ZxActivity" android:exported="true"
             android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout|uiMode"
             android:windowSoftInputMode="adjustResize" />
         <activity-alias android:name="xyz.waozi.inbe.SkyCradleLauncher"
             android:targetActivity="com.ziran.app.ZxActivity" android:exported="true">
