@@ -1,13 +1,14 @@
 # Breeze
 
-Breeze is the Ziran shell for Practice, Diary, and Habits. Its tabs use the
-published app interfaces and share the selected Entity account and node.
+Breeze runs the Practice, Diary, and Habits panels and their data providers in
+one process. They use their ordinary stores and share the selected Entity
+account and node. The linked activities in Habits open inside Breeze.
 
 ## Navigation
 
 The bottom navigation opens Practice, Diary, Habits, and the shared Entity
-Profile. Profile includes the Habits archive for the active Habits account.
-Lumi's onboarding guide can be skipped and reopened from Profile. Its progress
+Apps tab. Apps includes the Habits archive for the active Habits account.
+Lumi's onboarding guide can be skipped and reopened from Apps. Its progress
 persists in the app-scoped `documents("breeze")` store.
 
 ## Upgrading from Inner Breeze
@@ -19,24 +20,21 @@ private SQLite snapshot, including committed WAL data, or the earlier
 plain-text breathing sessions when there is no database.
 
 Breeze imports the oldest local user's Practice sessions, including
-tombstones and meditation totals, through the installed Practice provider.
+tombstones and meditation totals, through Practice's embedded provider.
 The import requires the matching Entity owner and node for synced history,
 or the original device-local user while signed out. Practice also receives
-available awards and preferences through its installed contract and the
-embedded settings interface. Diary day manifests, chunks and legacy media
-metadata are sent through the installed Diary import contract. Breeze verifies
-the length and SHA-256 of original Diary and media files before sending their
-bytes in local-only batches. Diary needs a migration-capable provider. Each
-import receipt follows durable acceptance by the corresponding provider.
+available awards and preferences. Diary imports day manifests, chunks and
+legacy media metadata. Breeze verifies the length and SHA-256 of original
+Diary and media files before sending their bytes in local-only batches.
+Habits imports definitions, days, entries, changes, rewards, wallet records,
+and supported settings from the same database. Each import receipt follows
+durable acceptance by the corresponding provider.
 
-The tabs use the installed providers for durable records. Habits can import
-an exported Breeze backup from its own profile. Synced Diary and Habits
-history can also load through their matching Entity accounts. Automatic Habits
-migration still requires the matching reader and installed provider package.
-Ambiguous databases, unsupported rows or missing local-only photo originals
-leave the import incomplete. Other local profiles, preview caches, server-only
-photo objects, and older web or Windows stores need separate verification
-before replacing an install.
+Ambiguous databases, unsupported schemas or rows, and missing local-only photo
+originals leave the import incomplete. Breeze reads one legacy profile per
+installation. Photos available only on the server depend on the selected
+account's sync. Preview caches and older web or Windows stores are outside
+this migration path.
 
 ## Development
 
