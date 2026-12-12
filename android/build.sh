@@ -36,6 +36,24 @@ case "$signing:$mode" in
     *) echo 'Choose a debug build/install/run or an unsigned production build' >&2; exit 1 ;;
 esac
 
+# Keep the offline packs in the APK. Play bundles use Gradle packaging.
+if [ "${ZIRAN_ANDROID_EDITION:-standard}" != gplay ]; then
+    export ZIRAN_ANDROID_COMPRESSION=${ZIRAN_ANDROID_COMPRESSION:-maximum}
+fi
+# A direct development install needs just the selected phone's native code.
+if [ "$mode" != build ]; then
+    : "${ANDROID_SERIAL:?Set ANDROID_SERIAL to the selected Android device}"
+    abi=$(adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abi | tr -d '\r')
+    case "$abi" in
+        armeabi-v7a|arm64-v8a|x86_64) ;;
+        *) echo "unsupported Android ABI: $abi" >&2; exit 1 ;;
+    esac
+    case " ${ZIRAN_ANDROID_ABIS:-armeabi-v7a arm64-v8a} " in
+        *" $abi "*) export ZIRAN_ANDROID_ABIS="$abi" ;;
+        *) echo "device ABI $abi is not in ZIRAN_ANDROID_ABIS" >&2; exit 1 ;;
+    esac
+fi
+
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/ziran/waozi/breeze
 mkdir -p "$cache" "$app/build"
 cache=$(cd "$cache" && pwd -P)
