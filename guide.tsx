@@ -21,6 +21,9 @@ const stepKeys = [
 ];
 
 export function Guide(props: { locale: () => number }) {
+  if (!guideOpen.value) {
+    return null;
+  }
   const text = (key: string) => t(props.locale(), key);
   return (
     <LumiGuide
