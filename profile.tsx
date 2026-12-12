@@ -4,14 +4,28 @@ import { Library } from "./library/view";
 import { Lists } from "./lists/view";
 
 import { viewport, type Element } from "ziran";
-import { openPracticeSection } from "waozi/practice/embedded";
+import { openPracticeSection, practiceBack } from "waozi/practice/embedded";
 import { Launcher } from "./launcher";
 import { openPage, page, title, word } from "./launcher-state";
 import { Lumi } from "./lumi";
-import { ProfileAction, ProfileScreen } from "waozi/entity/profile";
+import { cancelAccount, ProfileAction, ProfileScreen } from "waozi/entity/profile";
 import { HabitsArchiveIcon, type HabitsTabSession } from "waozi/habits/embedded";
 import { languageCode, t } from "./locale";
 import { guideReplay } from "./state";
+
+export function pageBack(tab: string): boolean {
+  if (tab === "practice") {
+    return practiceBack();
+  }
+  if (tab !== "profile" || page.value === "apps") {
+    return false;
+  }
+  if (page.value === "account") {
+    cancelAccount();
+  }
+  openPage("apps");
+  return true;
+}
 
 export function Profile(props: {
   active: () => boolean;

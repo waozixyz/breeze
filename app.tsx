@@ -20,7 +20,7 @@ import { habitsScope, selectTab, selectedScope, startBreeze, tab } from "./state
 import type { Tab } from "./state";
 import { BottomNav } from "./bottom-nav";
 import { Guide } from "./guide";
-import { Profile } from "./profile";
+import { pageBack, Profile } from "./profile";
 import { languageCode } from "./locale";
 import "./app.css";
 
@@ -155,6 +155,7 @@ export function App() {
     <main
       className={appearance.className() + " breeze"}
       style={appearance.style()}
+      onKeyDown={(event) => event.key === "Escape" && pageBack(tab.value)}
       onFrame={(time) => {
         const themeChanged = appearance.frame(time);
         const dataChanged = runFrame();
