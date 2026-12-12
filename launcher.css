@@ -38,40 +38,6 @@
   justify-content: center;
   gap: 0;
 }
-.breeze-hub .breeze-glyph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mui-tone);
-  border-radius: 15px;
-  width: 44px;
-  height: 44px;
-  background: var(--mui-tone-container);
-}
-.breeze-hub .breeze-glyph-diary {
-  background: #f5e7d6;
-  color: #845126;
-}
-.breeze-hub .breeze-glyph-lumi {
-  background: #fff1ce;
-  color: #865600;
-}
-.breeze-hub .breeze-glyph-practice {
-  background: #e6eaff;
-  color: #4355a4;
-}
-.breeze-hub .breeze-glyph-lists {
-  background: #d9f3f3;
-  color: #156367;
-}
-.breeze-hub .breeze-glyph-library {
-  background: #f5e4f2;
-  color: #8b457a;
-}
-.breeze-hub .breeze-glyph-habits {
-  background: #def3e4;
-  color: #266b46;
-}
 .breeze-hub .breeze-links button,
 .breeze-hub button.hub-button,
 .breeze-hub button.hub-icon {

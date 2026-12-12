@@ -1,11 +1,25 @@
 # Lumi in Breeze
 
-The Lumi tab currently searches app names. In [the tab](lumi.tsx), typing
-filters `appSections` and Enter opens the first result. The field has no Send
-action. [Profile](profile.tsx) supplies only a locale and a callback for
-replaying the guide. The [shared Lumi package](https://git.waozi.xyz/waozi/lumi/src/commit/a061775cf02b6d29fe2bfb1e1563c20012ace77e/zx-package.json)
-exports the tour, spotlight view and translations. It has no conversation API.
-The guide and Apps search can stay independent of the assistant.
+The [Lumi tab](lumi.tsx) embeds the same conversation as standalone Lumi.
+It opens directly in chat. [Apps](launcher.tsx) owns launcher search. The
+[spotlight guide](guide.tsx) remains a separate module for onboarding and replay.
+
+## Using chat
+
+- Try `hello`, `/help`, `theme forest`, `/dark` or `open diary` offline.
+  The appearance commands change the conversation palette.
+- `Start meditation` starts the embedded timer. Other local patterns cover
+  WHM, Sun Salutation, breathing patterns and Tai Chi.
+- `Add todo Read`, `Complete todo Read` and `Reopen todo Read` use the selected
+  list and wait for its document write. An ambiguous title needs clarification.
+- `Complete habit` lists eligible habits. Reply with one name or `/cancel`.
+  A check-in uses the active Habits session and its own persistence rules.
+- Lumi keeps chat history for the selected account. It reads the latest 20
+  messages on entry and loads older messages on request.
+- To enable AI replies for unrecognized conversation, open the wrench, supply
+  a compatible provider, review what will be sent and agree. A request carries
+  up to four messages. Going offline clears the in-memory key. Recognized app
+  actions stay local even when the operation fails.
 
 ## What the original did
 
@@ -21,26 +35,13 @@ selected a habit or cancelled the request. Breeze checked the selected account,
 performed the action and returned the outcome. A request it understood but
 couldn't carry out stayed local.
 
-| Area | Behavior missing from the current tab |
-| --- | --- |
-| [Conversation](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/apps/lumi/src/ui/lumi_view_ui.tsx) | The mascot, greeting, scrollable messages, message selection, typing indicator, command suggestions and multiline composer with Send. |
-| [History](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_store.zi) | Per-user messages, 20 at a time, with older messages loaded on scroll. The Breeze importer reads `lumi_guides_seen` but does not import `cell.lumi.message.*`. A missing conversation in the new app says nothing about whether the original records still exist. |
-| [App actions](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/screens/lumi_screen.zi) | Add, complete and reopen tasks, update habits, write Diary entries, start specific practices, change appearance and ask for clarification. Habit deletion and feedback submission have separate confirmation steps. |
-| [Progress](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_progress.zi) | `/progress habits 7` and similar requests produce charts from the selected user's recorded data, including linked sessions. |
-| [Connection](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_connection.zi) | Local conversation works offline. Online use has an agreement, a switch, and settings for the Breeze service or a user-chosen provider. The chosen provider and its credentials stay on the device. |
-| [Replies](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_online.zi) | Requests that local commands cannot interpret can go online after agreement. Replies can carry tool results and reviewed feedback. Unseen new replies can trigger a notification. The original also handled connected private Telegram conversations. |
+## Remaining differences
 
-## Integration boundary
-
-The reusable Lumi app should own the chat view, conversation state, command
-interpretation and pending choices. Breeze should supply the active account,
-message store and only the actions supported by its embedded apps. A reply
-claiming success needs the result of the app's own operation. Navigating to a
-page cannot establish that a task was saved or a habit completed.
-
-A useful end-to-end check starts offline with two accounts. Complete a habit
-from chat, check the same day in Habits, then reopen Lumi and check the saved
-exchange. Switch accounts halfway through a follow-up and verify that neither
-the draft nor the pending operation crosses accounts. Cancel a deletion and
-check that the habit survives. Compare a seven-day progress card with the
-history shown by Habits, including a day with a linked practice.
+The original [history store](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_store.zi)
+uses `cell.lumi.message.*`. The importer does not migrate those messages yet.
+The original [action handlers](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/screens/lumi_screen.zi)
+also supported Diary writes, habit deletion with confirmation and changes to
+appearance throughout Breeze. [Progress charts](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_progress.zi)
+are still missing. The current provider option does not include the original
+[hosted service](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_connection.zi),
+Telegram, feedback submission, online tool results or reply notifications.

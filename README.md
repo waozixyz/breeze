@@ -13,9 +13,8 @@ pin or unpin. Drag a handle or use its arrow keys to reorder pins. Layout and
 pins belong to the selected Entity identity or local user. Profile and Settings
 sit above search in Apps. Profile contains the Habits archive and Practice
 history and achievements. Settings exposes Practice preferences. The Lumi
-spotlight can be replayed from either page. The current Lumi tab offers guide
-replay and app search. [Lumi in Breeze](LUMI.md) compares it with the original
-assistant.
+spotlight can be replayed from either page. The [Lumi tab](LUMI.md) opens chat with offline commands and optional
+online responses. App search stays in Apps.
 
 Lists reads live lists and tasks from the original local SQLite snapshot on
 first use. It retains order, comments, completion and todo.txt priority. Edits
@@ -56,8 +55,13 @@ Run `./ziran run apps/waozi/breeze/app.tsx` from the Ziran root. Build the
 Android app with `sh apps/waozi/breeze/android/build.sh build`. Debug builds link
 the sibling apps and their portable UI dependencies from this checkout before
 compiling, so the installed app includes current source changes. Run local
-source checks with `node_modules/.bin/tsc -p apps/waozi/breeze/tsconfig.json`
-and `./ziran check apps/waozi/breeze/app.tsx`.
+source checks against those links from the SDK root.
+
+```sh
+sh apps/waozi/breeze/android/current-tree.sh
+PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/waozi/breeze/tsconfig.json
+./ziran check apps/waozi/breeze/app.tsx
+```
 
 ## History
 

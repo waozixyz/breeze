@@ -106,3 +106,15 @@ export function save(next: TaskList[], deleting: boolean): boolean {
   lists.value = next;
   return true;
 }
+
+/** Resolve a host request only after its document write settles. */
+export function listWriteResult(key: string, success: string): string {
+  if (key !== accountKey() || key !== scope.value) {
+    return "unavailable";
+  }
+  pollLists();
+  if (failed.value) {
+    return "failed";
+  }
+  return pending.length ? "" : success;
+}

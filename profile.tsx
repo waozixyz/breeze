@@ -23,6 +23,9 @@ export function Profile(props: {
 }) {
   const locale = props.locale();
   const current = page.value;
+  if (props.active() && current === "lumi") {
+    return <Lumi locale={locale} habits={props.habits} />;
+  }
   const text = (key: string) => word(locale, key);
   function guide() {
     props.openPractice();
@@ -69,52 +72,53 @@ export function Profile(props: {
               {current === "radio" ? <Radio locale={locale} /> : undefined}
               {current === "library" ? <Library locale={locale} /> : undefined}
               {current === "lists" ? <Lists locale={locale} /> : undefined}
-              {current === "lumi" ? <Lumi locale={locale} guide={guide} /> : undefined}
             </div>
           )}
         </section>
       ) : undefined}
-      <ProfileScreen
-        active={() => props.active() && page.value === "account"}
-        onBack={() => openPage("apps")}
-        locale={props.locale}
-        pictureApp="breeze"
-        unlocked={(app) =>
-          app === "breeze" ||
-          (app === "habits" && props.habits.archive.scope() !== undefined)
-        }
-        actions={
-          <div>
-            <ProfileAction
-              id="habits-archive"
-              label={() => props.habits.archive.label(languageCode(props.locale()))}
-              when={() => props.habits.archive.scope() !== undefined}
-              icon={<HabitsArchiveIcon />}
-              onActivate={props.openArchive}
-            />
-            <ProfileAction
-              id="breeze-history"
-              label={() => text("practice_history")}
-              onActivate={() => section("history")}
-            />
-            <ProfileAction
-              id="breeze-achievements"
-              label={() => text("achievements_title")}
-              onActivate={() => section("achievements")}
-            />
-            <ProfileAction
-              id="breeze-settings"
-              label={() => text("settings_title")}
-              onActivate={() => openPage("settings")}
-            />
-            <ProfileAction
-              id="breeze-guide-again"
-              label={() => t(props.locale(), "breeze_guide_again")}
-              onActivate={guide}
-            />
-          </div>
-        }
-      />
+      {props.active() && current === "account" ? (
+        <ProfileScreen
+          active={() => props.active() && page.value === "account"}
+          onBack={() => openPage("apps")}
+          locale={props.locale}
+          pictureApp="breeze"
+          unlocked={(app) =>
+            app === "breeze" ||
+            (app === "habits" && props.habits.archive.scope() !== undefined)
+          }
+          actions={
+            <div>
+              <ProfileAction
+                id="habits-archive"
+                label={() => props.habits.archive.label(languageCode(props.locale()))}
+                when={() => props.habits.archive.scope() !== undefined}
+                icon={<HabitsArchiveIcon />}
+                onActivate={props.openArchive}
+              />
+              <ProfileAction
+                id="breeze-history"
+                label={() => text("practice_history")}
+                onActivate={() => section("history")}
+              />
+              <ProfileAction
+                id="breeze-achievements"
+                label={() => text("achievements_title")}
+                onActivate={() => section("achievements")}
+              />
+              <ProfileAction
+                id="breeze-settings"
+                label={() => text("settings_title")}
+                onActivate={() => openPage("settings")}
+              />
+              <ProfileAction
+                id="breeze-guide-again"
+                label={() => t(props.locale(), "breeze_guide_again")}
+                onActivate={guide}
+              />
+            </div>
+          }
+        />
+      ) : undefined}
     </div>
   );
 }

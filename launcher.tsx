@@ -1,6 +1,11 @@
 import { bounds, viewport } from "ziran";
 import { dragGesture } from "ziran/ui/drag";
 import { ProfilePicture, profilePicture } from "waozi/entity/profile";
+import { artwork, companionIcons } from "../apps/artwork";
+import type { Resource } from "ziran";
+import lists from "./lists/tile.png";
+import radio from "./radio/tile.png";
+import library from "./library/tile.png";
 import { Apps } from "../apps/launcher";
 import { appIcon } from "./bottom-nav";
 import {
@@ -17,6 +22,8 @@ import {
   word
 } from "./launcher-state";
 import "./launcher.css";
+
+const icons: Record<string, Resource> = { ...companionIcons, lists, library, radio };
 
 const drag = dragGesture({
   tap: () => {},
@@ -70,11 +77,7 @@ export function Launcher(props: { locale: number }) {
       }}
       pins={pins.value}
       open={(id) => openPage(id)}
-      icon={(id) => (
-        <div className={"breeze-glyph breeze-glyph-" + id}>
-          {appIcon(id, grid.value ? 30 : 24)}
-        </div>
-      )}
+      icon={(id) => artwork(icons[id], grid.value ? 52 : 44)}
       header={
         <div className="breeze-row breeze-links">
           <button id="breeze-account" onClick={() => openPage("account")}>

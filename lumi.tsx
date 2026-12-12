@@ -1,59 +1,90 @@
-import { signal } from "ziran";
-import { t } from "./locale";
-import { appSections } from "../apps/catalog";
-import { appIcon } from "./bottom-nav";
-import { installed, openPage, title, word } from "./launcher-state";
+import { randomId } from "ziran";
+import { Chat, createChat } from "waozi/lumi/chat";
+import { startExercise } from "waozi/practice/embedded";
+import { accountKey, installed, openPage, owner } from "./launcher-state";
+import {
+  checkInToday,
+  todayChoices,
+  type HabitsTabSession
+} from "waozi/habits/embedded";
+import {
+  listWriteResult,
+  failed,
+  lists,
+  pollLists,
+  save,
+  scope,
+  selected
+} from "./lists/store";
 
-const command = signal("");
-
-export function Lumi(props: { locale: number; guide: () => void }) {
-  const locale = props.locale;
-  const results = appSections(
-    [...installed.filter((id) => id !== "lumi"), "account", "settings"].map((id) => ({
-      id,
-      name: title(locale, id)
-    })),
-    undefined,
-    command.value
-  );
-  const matches = results.length ? results[0].items : [];
-  function launch(id: string) {
-    command.value = "";
-    openPage(id);
+function task(action: string, title: string): () => string {
+  pollLists();
+  if (failed.value || !scope.value || scope.value !== accountKey()) {
+    return () => "unavailable";
   }
-  return (
-    <section className="breeze-column">
-      <div className="hub-panel">
-        {appIcon("lumi", 36)}
-        <h2>{t(locale, "breeze_guide_title")}</h2>
-        <p>{t(locale, "breeze_guide_tabs")}</p>
-        <button className="hub-button hub-primary" onClick={props.guide}>
-          {t(locale, "breeze_guide_again")}
-        </button>
-      </div>
-      <input
-        className="hub-input"
-        aria-label={word(locale, "command")}
-        placeholder={word(locale, "command")}
-        value={command.value}
-        onInput={(value) => {
-          command.value = value;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && matches.length) {
-            launch(matches[0].id);
-            return true;
-          }
-          return false;
-        }}
-      />
-      {matches.map((entry) => (
-        <button key={entry.id} className="hub-button" onClick={() => launch(entry.id)}>
-          {appIcon(entry.id, 20)}
-          {entry.name}
-        </button>
-      ))}
-      {matches.length ? undefined : <p>{word(locale, "no_results")}</p>}
-    </section>
+  const list =
+    lists.value.find((entry) => entry.id === selected.value) ?? lists.value[0];
+  if (!list || !title) {
+    return () => "not_found";
+  }
+  let tasks = list.tasks;
+  if (action === "add") {
+    tasks = [...tasks, { id: randomId(), title, note: "", done: false }];
+  } else {
+    const found = tasks.filter(
+      (entry) =>
+        entry.title.toLowerCase() === title.toLowerCase() &&
+        entry.done === (action === "reopen")
+    );
+    if (found.length !== 1) {
+      return () => (found.length ? "ambiguous" : "not_found");
+    }
+    tasks = tasks.map((entry) =>
+      entry.id === found[0].id ? { ...entry, done: action === "complete" } : entry
+    );
+  }
+  const next = lists.value.map((entry) =>
+    entry.id === list.id ? { ...entry, tasks } : entry
   );
+  if (!save(next, false)) {
+    return () => "failed";
+  }
+  const key = scope.value;
+  const success =
+    action === "add" ? "added" : action === "complete" ? "completed" : "reopened";
+  return () => listWriteResult(key, success);
+}
+
+let active: HabitsTabSession | undefined;
+const chat = createChat({
+  habits: () => (active ? todayChoices(active) : undefined),
+  checkIn: (name: string) =>
+    active ? checkInToday(active, name) : () => "unavailable",
+  scope: () => (owner.value === accountKey() ? owner.value : ""),
+  open: (id: string) => {
+    const page = id === "entity" ? "account" : id;
+    if (
+      !installed.includes(page) &&
+      page !== "account" &&
+      page !== "apps" &&
+      page !== "settings"
+    ) {
+      return false;
+    }
+    openPage(page);
+    return true;
+  },
+  practice: (key: string) => {
+    if (!startExercise(key)) {
+      return false;
+    }
+    openPage("practice");
+    return true;
+  },
+  task
+});
+
+export function Lumi(props: { locale: number; habits: HabitsTabSession }) {
+  active = props.habits;
+  return <Chat session={chat} locale={props.locale} back={() => openPage("apps")} />;
 }
