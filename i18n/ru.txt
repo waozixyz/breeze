@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|Приложения
 breeze_guide_title|Добро пожаловать в Breeze
 breeze_guide_welcome|Смахните баннер или используйте стрелки, чтобы выбрать занятие, затем нажмите «Начать».
-breeze_guide_tabs|Открывайте Practice, Diary, Habits или «Приложения» с нижней панели.
-breeze_guide_account|В разделе «Приложения» находятся аккаунт, узел хранения, язык и настройки. Каждое приложение хранит свои записи. История и достижения относятся к выбранному аккаунту.
+breeze_guide_tabs|Закреплённые приложения находятся на нижней панели. Откройте «Приложения», чтобы найти дневник и списки. Нажмите на карандаш, чтобы изменить набор приложений.
+breeze_guide_account|В разделе «Приложения» откройте профиль для управления аккаунтом, узлом хранения и языком. Параметры практик находятся в настройках.
 breeze_guide_done|Эти вкладки над каруселью выбирают категорию практики.
 breeze_guide_back|Назад
 breeze_guide_skip|Пропустить
@@ -15,3 +15,64 @@ breeze_guide_finish|Завершить
 breeze_guide_again|Показать обучение снова
 breeze_guide_step|Шаг %d из %d
 breeze_guide_unavailable|Хранилище обучения недоступно, поэтому сейчас нельзя сохранить прогресс.
+apps_search|Поиск приложений
+apps_clear_search|Очистить поиск
+apps_list_view|Список
+apps_grid_view|Сетка
+apps_favorites|Избранное
+apps_no_results|Подходящие приложения не найдены
+apps_pin|Закрепить
+apps_unpin|Открепить
+apps_move_app|Переместить приложение
+apps_previous|Назад
+apps_next|Далее
+apps_tab_profile|Профиль
+apps_tab_habits|Привычки
+apps_tab_practice|Практика
+apps_tab_diary|Дневник
+apps_tab_elist|Списки
+apps_achievement_group_lumi|Луми
+apps_app_name_library|Библиотека
+apps_app_name_radio|Радио
+apps_launcher_title|Приложения
+apps_settings_title|Настройки
+apps_launcher_edit_apps|Изменить приложения
+apps_done_button|Готово
+apps_back_button|Назад
+apps_cancel_button|Отмена
+apps_save_button|Сохранить
+apps_delete_button|Удалить
+apps_clear_button|Очистить
+apps_achievements_title|Достижения
+apps_elist_default_list|Входящие
+apps_elist_new_list|Новый список
+apps_elist_create_list|Создать список
+apps_elist_add_item|Добавить
+apps_elist_delete_list|Удалить список
+apps_elist_settings|Настройки списка
+apps_elist_delete_question|Удалить этот список?
+apps_elist_undo|Отменить удаление
+apps_elist_add_item_placeholder|Добавьте задачу…
+apps_elist_item_name_placeholder|Название задачи
+apps_elist_new_list_placeholder|Назовите новый список
+apps_elist_list_name_placeholder|Название списка
+apps_elist_priority_label|Приоритет
+apps_elist_edit_task|Изменить
+apps_elist_check_task|Отметить
+apps_review_note|Заметка
+apps_review_completed|Завершено
+apps_library_contents|Содержание
+apps_library_font_size|Размер шрифта
+apps_library_note|Заметка к этому отрывку
+apps_radio_stop|Остановить радио
+apps_radio_stopped|Остановлено
+apps_radio_connecting|Подключение…
+apps_radio_playing|Прямой эфир
+apps_radio_error|Не удалось начать воспроизведение. Нажмите «Воспроизвести» ещё раз.
+apps_music_volume_label|Громкость музыки
+apps_more|Другие приложения
+apps_practice_history|История практик
+apps_local_lists|Сохранено на этом устройстве
+apps_write_error|Не удалось сохранить изменения.
+apps_command|Что вы хотите открыть?
+apps_play_button|СТАРТ

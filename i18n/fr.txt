@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|Applis
 breeze_guide_title|Bienvenue dans Breeze
 breeze_guide_welcome|Faites glisser la bannière ou utilisez les flèches pour choisir une séance, puis appuyez sur Démarrer.
-breeze_guide_tabs|Ouvrez Practice, Diary, Habits ou Applis depuis la barre du bas.
-breeze_guide_account|Apps contient le compte, le nœud de stockage, la langue et les préférences. Chaque application garde ses données. Historique et succès appartiennent au compte sélectionné.
+breeze_guide_tabs|La barre du bas affiche les applications épinglées. Ouvrez Applications pour accéder au Journal et aux Listes. Touchez le crayon pour modifier la sélection.
+breeze_guide_account|Dans Applications, ouvrez Profil pour gérer votre compte, le nœud de stockage et la langue. Les préférences de pratique se trouvent dans Réglages.
 breeze_guide_done|Utilisez ces onglets au-dessus du carrousel pour choisir une catégorie de pratique.
 breeze_guide_back|Retour
 breeze_guide_skip|Passer
@@ -15,3 +15,64 @@ breeze_guide_finish|Terminer
 breeze_guide_again|Revoir le guide
 breeze_guide_step|Étape %d sur %d
 breeze_guide_unavailable|Le stockage du guide est indisponible, il est donc impossible d'enregistrer la progression pour le moment.
+apps_search|Rechercher des applications
+apps_clear_search|Effacer la recherche
+apps_list_view|Vue en liste
+apps_grid_view|Vue en grille
+apps_favorites|Favoris
+apps_no_results|Aucune application correspondante
+apps_pin|Épingler
+apps_unpin|Désépingler
+apps_move_app|Déplacer l’application
+apps_previous|Précédent
+apps_next|Suivant
+apps_tab_profile|Profil
+apps_tab_habits|Habitudes
+apps_tab_practice|Pratique
+apps_tab_diary|Journal
+apps_tab_elist|Listes
+apps_achievement_group_lumi|Lumi
+apps_app_name_library|Bibliothèque
+apps_app_name_radio|Radio
+apps_launcher_title|Applications
+apps_settings_title|Réglages
+apps_launcher_edit_apps|Modifier les apps
+apps_done_button|Terminé
+apps_back_button|Retour
+apps_cancel_button|Annuler
+apps_save_button|Enregistrer
+apps_delete_button|Supprimer
+apps_clear_button|Effacer
+apps_achievements_title|Réussites
+apps_elist_default_list|Boite de reception
+apps_elist_new_list|Nouvelle liste
+apps_elist_create_list|Creer la liste
+apps_elist_add_item|Ajouter
+apps_elist_delete_list|Supprimer la liste
+apps_elist_settings|Paramètres de la liste
+apps_elist_delete_question|Supprimer cette liste ?
+apps_elist_undo|Annuler la suppression
+apps_elist_add_item_placeholder|Ajouter une tâche…
+apps_elist_item_name_placeholder|Nom de la tâche
+apps_elist_new_list_placeholder|Nommez votre nouvelle liste
+apps_elist_list_name_placeholder|Nom de la liste
+apps_elist_priority_label|Priorité
+apps_elist_edit_task|Modifier
+apps_elist_check_task|Cocher
+apps_review_note|Remarque
+apps_review_completed|Terminé
+apps_library_contents|Sommaire
+apps_library_font_size|Taille du texte
+apps_library_note|Note sur ce passage
+apps_radio_stop|Arrêter la radio
+apps_radio_stopped|À l’arrêt
+apps_radio_connecting|Connexion…
+apps_radio_playing|Lecture en direct
+apps_radio_error|Lecture impossible. Appuyez sur Lecture pour réessayer.
+apps_music_volume_label|Volume de la musique
+apps_more|Autres applications
+apps_practice_history|Historique des exercices
+apps_local_lists|Enregistrées sur cet appareil
+apps_write_error|Impossible d’enregistrer les modifications.
+apps_command|Que souhaites-tu ouvrir ?
+apps_play_button|DÉMARRER

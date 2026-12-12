@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|앱
 breeze_guide_title|Breeze에 오신 것을 환영합니다
 breeze_guide_welcome|배너를 밀거나 화살표로 세션을 선택한 뒤 시작을 누르세요.
-breeze_guide_tabs|아래쪽 표시줄에서 Practice, Diary, Habits 또는 앱을 여세요.
-breeze_guide_account|앱에서 계정, 저장 노드, 언어 및 환경 설정을 관리합니다. 각 앱은 자체 기록을 보관합니다. 기록과 업적은 선택한 계정에 속합니다.
+breeze_guide_tabs|고정한 앱은 하단 표시줄에 있습니다. 앱에서 일기와 목록을 찾고 연필을 눌러 고정한 앱을 변경하세요.
+breeze_guide_account|앱에서 프로필을 열어 계정, 저장소 노드와 언어를 관리하세요. 연습 환경설정은 설정에서 변경할 수 있습니다.
 breeze_guide_done|캐러셀 위의 탭에서 연습 카테고리를 선택하세요.
 breeze_guide_back|이전
 breeze_guide_skip|건너뛰기
@@ -15,3 +15,64 @@ breeze_guide_finish|마침
 breeze_guide_again|가이드 다시 보기
 breeze_guide_step|단계 %d / %d
 breeze_guide_unavailable|가이드 저장 공간을 사용할 수 없어 지금은 진행 상황을 저장할 수 없습니다.
+apps_search|앱 검색
+apps_clear_search|검색 지우기
+apps_list_view|목록 보기
+apps_grid_view|격자 보기
+apps_favorites|즐겨찾기
+apps_no_results|일치하는 앱이 없습니다
+apps_pin|고정
+apps_unpin|고정 해제
+apps_move_app|앱 이동
+apps_previous|이전
+apps_next|다음
+apps_tab_profile|프로필
+apps_tab_habits|습관
+apps_tab_practice|연습
+apps_tab_diary|일기
+apps_tab_elist|목록
+apps_achievement_group_lumi|루미
+apps_app_name_library|서재
+apps_app_name_radio|라디오
+apps_launcher_title|앱
+apps_settings_title|설정
+apps_launcher_edit_apps|앱 편집
+apps_done_button|완료
+apps_back_button|뒤로
+apps_cancel_button|취소
+apps_save_button|저장
+apps_delete_button|삭제
+apps_clear_button|지우기
+apps_achievements_title|업적
+apps_elist_default_list|받은 편지함
+apps_elist_new_list|새 목록
+apps_elist_create_list|목록 만들기
+apps_elist_add_item|추가
+apps_elist_delete_list|목록 삭제
+apps_elist_settings|목록 설정
+apps_elist_delete_question|이 목록을 삭제할까요?
+apps_elist_undo|삭제 취소
+apps_elist_add_item_placeholder|할 일 추가…
+apps_elist_item_name_placeholder|할 일 이름
+apps_elist_new_list_placeholder|새 목록 이름
+apps_elist_list_name_placeholder|목록 이름
+apps_elist_priority_label|우선순위
+apps_elist_edit_task|편집
+apps_elist_check_task|완료
+apps_review_note|메모
+apps_review_completed|완료
+apps_library_contents|목차
+apps_library_font_size|글자 크기
+apps_library_note|이 구절에 대한 메모
+apps_radio_stop|라디오 정지
+apps_radio_stopped|정지됨
+apps_radio_connecting|연결 중…
+apps_radio_playing|실시간 재생 중
+apps_radio_error|재생할 수 없습니다. 재생을 눌러 다시 시도하세요.
+apps_music_volume_label|음악 음량
+apps_more|더 많은 앱
+apps_practice_history|수련 기록
+apps_local_lists|이 기기에 저장됨
+apps_write_error|변경 사항을 저장할 수 없습니다.
+apps_command|무엇을 열까요?
+apps_play_button|시작

@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|Apps
 breeze_guide_title|Willkommen bei Breeze
 breeze_guide_welcome|Wische über das Übungsbanner oder nutze die Pfeile, um eine Einheit zu wählen. Wähle dann Start.
-breeze_guide_tabs|Practice, Diary, Habits und Apps findest du in der Leiste unten.
-breeze_guide_account|Apps enthält Konto, Speicherknoten, Sprache und Einstellungen. Jede App führt eigene Daten. Verlauf und Erfolge gehören zum gewählten Konto.
+breeze_guide_tabs|Die untere Leiste zeigt angeheftete Apps. Unter Apps findest du Tagebuch und Listen. Mit dem Stift änderst du die Auswahl.
+breeze_guide_account|Öffne unter Apps dein Profil, um Konto, Speicherknoten und Sprache zu verwalten. Die Übungsoptionen findest du unter Einstellungen.
 breeze_guide_done|Wähle mit diesen Tabs über dem Karussell eine Übungskategorie.
 breeze_guide_back|Zurück
 breeze_guide_skip|Überspringen
@@ -15,3 +15,64 @@ breeze_guide_finish|Fertig
 breeze_guide_again|Anleitung noch einmal zeigen
 breeze_guide_step|Schritt %d von %d
 breeze_guide_unavailable|Der Anleitungsspeicher ist nicht verfügbar, deshalb kann der Fortschritt gerade nicht gespeichert werden.
+apps_search|Apps suchen
+apps_clear_search|Suche löschen
+apps_list_view|Listenansicht
+apps_grid_view|Rasteransicht
+apps_favorites|Favoriten
+apps_no_results|Keine passenden Apps
+apps_pin|Anheften
+apps_unpin|Lösen
+apps_move_app|App verschieben
+apps_previous|Zurück
+apps_next|Weiter
+apps_tab_profile|Profil
+apps_tab_habits|Gewohnheiten
+apps_tab_practice|Praxis
+apps_tab_diary|Tagebuch
+apps_tab_elist|Listen
+apps_achievement_group_lumi|Lumi
+apps_app_name_library|Bibliothek
+apps_app_name_radio|Radio
+apps_launcher_title|Apps
+apps_settings_title|Einstellungen
+apps_launcher_edit_apps|Apps bearbeiten
+apps_done_button|Fertig
+apps_back_button|Zurück
+apps_cancel_button|Abbrechen
+apps_save_button|Speichern
+apps_delete_button|Löschen
+apps_clear_button|Löschen
+apps_achievements_title|Erfolge
+apps_elist_default_list|Eingang
+apps_elist_new_list|Neue Liste
+apps_elist_create_list|Liste erstellen
+apps_elist_add_item|Hinzufugen
+apps_elist_delete_list|Liste löschen
+apps_elist_settings|Listeneinstellungen
+apps_elist_delete_question|Diese Liste löschen?
+apps_elist_undo|Löschen rückgängig
+apps_elist_add_item_placeholder|Aufgabe hinzufügen…
+apps_elist_item_name_placeholder|Name der Aufgabe
+apps_elist_new_list_placeholder|Neue Liste benennen
+apps_elist_list_name_placeholder|Name der Liste
+apps_elist_priority_label|Priorität
+apps_elist_edit_task|Bearbeiten
+apps_elist_check_task|Abhaken
+apps_review_note|Notiz
+apps_review_completed|Abgeschlossen
+apps_library_contents|Inhalt
+apps_library_font_size|Schriftgröße
+apps_library_note|Notiz zu dieser Textstelle
+apps_radio_stop|Radio stoppen
+apps_radio_stopped|Gestoppt
+apps_radio_connecting|Verbindung wird hergestellt…
+apps_radio_playing|Live-Wiedergabe
+apps_radio_error|Wiedergabe fehlgeschlagen. Zum Wiederholen auf Wiedergabe tippen.
+apps_music_volume_label|Musiklautstärke
+apps_more|Weitere Apps
+apps_practice_history|Übungsverlauf
+apps_local_lists|Auf diesem Gerät gespeichert
+apps_write_error|Änderungen konnten nicht gespeichert werden.
+apps_command|Was möchtest du öffnen?
+apps_play_button|START

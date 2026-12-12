@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|Aplikace
 breeze_guide_title|Vítá vás Breeze
 breeze_guide_welcome|Přejetím po banneru nebo šipkami vyberte cvičení a zvolte Spustit.
-breeze_guide_tabs|Practice, Diary, Habits nebo Aplikace otevřete z dolní lišty.
-breeze_guide_account|Apps obsahuje účet, úložný uzel, jazyk a nastavení. Každá aplikace vede vlastní záznamy. Historie a úspěchy patří vybranému účtu.
+breeze_guide_tabs|Připnuté aplikace jsou na spodní liště. V nabídce Aplikace najdete Deník a Seznamy. Tužkou změníte připnuté aplikace.
+breeze_guide_account|V nabídce Aplikace otevřete Profil a spravujte účet, úložný uzel a jazyk. Předvolby cvičení najdete v Nastavení.
 breeze_guide_done|Těmito kartami nad karuselem vyberete kategorii cvičení.
 breeze_guide_back|Zpět
 breeze_guide_skip|Přeskočit
@@ -15,3 +15,64 @@ breeze_guide_finish|Dokončit
 breeze_guide_again|Zobrazit průvodce znovu
 breeze_guide_step|Krok %d z %d
 breeze_guide_unavailable|Úložiště průvodce není k dispozici, takže pokrok teď nelze uložit.
+apps_search|Hledat aplikace
+apps_clear_search|Vymazat hledání
+apps_list_view|Zobrazení seznamu
+apps_grid_view|Zobrazení mřížky
+apps_favorites|Oblíbené
+apps_no_results|Žádné odpovídající aplikace
+apps_pin|Připnout
+apps_unpin|Odepnout
+apps_move_app|Přesunout aplikaci
+apps_previous|Předchozí
+apps_next|Další
+apps_tab_profile|Profil
+apps_tab_habits|Návyky
+apps_tab_practice|Cvičení
+apps_tab_diary|Deník
+apps_tab_elist|Seznamy
+apps_achievement_group_lumi|Lumi
+apps_app_name_library|Knihovna
+apps_app_name_radio|Rádio
+apps_launcher_title|Aplikace
+apps_settings_title|Nastavení
+apps_launcher_edit_apps|Upravit aplikace
+apps_done_button|Hotovo
+apps_back_button|Zpět
+apps_cancel_button|Zrušit
+apps_save_button|Uložit
+apps_delete_button|Smazat
+apps_clear_button|Vymazat
+apps_achievements_title|Úspěchy
+apps_elist_default_list|Dorucene
+apps_elist_new_list|Novy seznam
+apps_elist_create_list|Vytvorit seznam
+apps_elist_add_item|Pridat
+apps_elist_delete_list|Smazat seznam
+apps_elist_settings|Nastavení seznamu
+apps_elist_delete_question|Smazat tento seznam?
+apps_elist_undo|Vrátit smazání
+apps_elist_add_item_placeholder|Přidat úkol…
+apps_elist_item_name_placeholder|Název úkolu
+apps_elist_new_list_placeholder|Pojmenujte nový seznam
+apps_elist_list_name_placeholder|Název seznamu
+apps_elist_priority_label|Priorita
+apps_elist_edit_task|Upravit
+apps_elist_check_task|Zaškrtnout
+apps_review_note|Poznámka
+apps_review_completed|Dokončeno
+apps_library_contents|Obsah
+apps_library_font_size|Velikost písma
+apps_library_note|Poznámka k této pasáži
+apps_radio_stop|Zastavit rádio
+apps_radio_stopped|Zastaveno
+apps_radio_connecting|Připojování…
+apps_radio_playing|Živé vysílání
+apps_radio_error|Přehrávání se nezdařilo. Zkus to znovu tlačítkem Přehrát.
+apps_music_volume_label|Hlasitost hudby
+apps_more|Další aplikace
+apps_practice_history|Historie cvičení
+apps_local_lists|Uloženo v tomto zařízení
+apps_write_error|Změny nelze uložit.
+apps_command|Co chcete otevřít?
+apps_play_button|SPUSTIT

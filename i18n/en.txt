@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|Apps
 breeze_guide_title|Welcome to Breeze
 breeze_guide_welcome|Swipe the practice banner or use the arrows to choose a session, then select Start.
-breeze_guide_tabs|Open Practice, Diary, Habits or Apps below. In Practice, swipe the banner or use its arrows, then choose Start.
-breeze_guide_account|Apps contains your account, storage node, language and preferences. Each app keeps its own records. History and achievements belong to the selected account.
+breeze_guide_tabs|Use the bottom bar for pinned apps. Open Apps to find Diary and Lists, then tap the pencil to change your pins.
+breeze_guide_account|Open Profile in Apps to manage your account, storage node and language. Open Settings for practice preferences.
 breeze_guide_done|Use these tabs above the carousel to choose a practice category.
 breeze_guide_back|Back
 breeze_guide_skip|Skip
@@ -15,3 +15,64 @@ breeze_guide_finish|Finish
 breeze_guide_again|Show the guide again
 breeze_guide_step|Step %d of %d
 breeze_guide_unavailable|The guide storage is unavailable, so progress cannot be saved right now.
+apps_search|Find an app
+apps_clear_search|Clear search
+apps_list_view|List view
+apps_grid_view|Grid view
+apps_favorites|Pinned
+apps_no_results|No apps found
+apps_pin|Pin
+apps_unpin|Unpin
+apps_move_app|Move app
+apps_previous|Previous
+apps_next|Next
+apps_tab_profile|Profile
+apps_tab_habits|Habits
+apps_tab_practice|Practice
+apps_tab_diary|Diary
+apps_tab_elist|Lists
+apps_achievement_group_lumi|Lumi
+apps_app_name_library|Library
+apps_app_name_radio|Radio
+apps_launcher_title|Apps
+apps_settings_title|Settings
+apps_launcher_edit_apps|Edit apps
+apps_done_button|Done
+apps_back_button|Back
+apps_cancel_button|Cancel
+apps_save_button|Save
+apps_delete_button|Delete
+apps_clear_button|Clear
+apps_achievements_title|Achievements
+apps_elist_default_list|Inbox
+apps_elist_new_list|New list
+apps_elist_create_list|Create list
+apps_elist_add_item|Add
+apps_elist_delete_list|Delete list
+apps_elist_settings|List settings
+apps_elist_delete_question|Delete this list?
+apps_elist_undo|Undo delete
+apps_elist_add_item_placeholder|Add a task…
+apps_elist_item_name_placeholder|Task name
+apps_elist_new_list_placeholder|Name your new list
+apps_elist_list_name_placeholder|List name
+apps_elist_priority_label|Priority
+apps_elist_edit_task|Edit
+apps_elist_check_task|Check
+apps_review_note|Note
+apps_review_completed|Completed
+apps_library_contents|Contents
+apps_library_font_size|Font size
+apps_library_note|Note on this passage
+apps_radio_stop|Stop radio
+apps_radio_stopped|Stopped
+apps_radio_connecting|Connecting…
+apps_radio_playing|Playing live
+apps_radio_error|Unable to play. Tap Play to retry.
+apps_music_volume_label|Music volume
+apps_more|More apps
+apps_practice_history|Practice history
+apps_local_lists|Saved on this device
+apps_write_error|Could not save changes.
+apps_command|What would you like to open?
+apps_play_button|PLAY

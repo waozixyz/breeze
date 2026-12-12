@@ -1,0 +1,17 @@
+.breeze-hub .library-book img {
+  border-radius: 6px;
+}
+.breeze-hub .library-book h2 {
+  font-size: 19px;
+}
+.breeze-hub .library-chapter {
+  padding: 20px;
+  gap: 20px;
+}
+.breeze-hub .library-chapter h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.breeze-hub .library-chapter p {
+  white-space: pre-wrap;
+}

@@ -5,8 +5,8 @@ breeze_tab_habits|Habits
 breeze_tab_profile|Apps
 breeze_guide_title|Bienvenido a Breeze
 breeze_guide_welcome|Desliza el banner de práctica o usa las flechas para elegir una sesión y pulsa Iniciar.
-breeze_guide_tabs|Abre Practice, Diary, Habits o Apps desde la barra inferior.
-breeze_guide_account|Apps contiene tu cuenta, nodo de almacenamiento, idioma y preferencias. Cada app guarda sus registros. El historial y los logros corresponden a la cuenta seleccionada.
+breeze_guide_tabs|Usa la barra inferior para las aplicaciones fijadas. Abre Aplicaciones para buscar Diario y Listas. Toca el lápiz para cambiar las aplicaciones fijadas.
+breeze_guide_account|Abre Perfil en Aplicaciones para gestionar tu cuenta, nodo de almacenamiento e idioma. En Configuración encontrarás las preferencias de práctica.
 breeze_guide_done|Usa estas pestañas sobre el carrusel para elegir una categoría de práctica.
 breeze_guide_back|Atrás
 breeze_guide_skip|Omitir
@@ -15,3 +15,64 @@ breeze_guide_finish|Terminar
 breeze_guide_again|Ver la guía otra vez
 breeze_guide_step|Paso %d de %d
 breeze_guide_unavailable|El almacenamiento de la guía no está disponible, así que no se puede guardar el progreso ahora mismo.
+apps_search|Buscar aplicaciones
+apps_clear_search|Borrar búsqueda
+apps_list_view|Vista de lista
+apps_grid_view|Vista de cuadrícula
+apps_favorites|Favoritas
+apps_no_results|No hay aplicaciones coincidentes
+apps_pin|Fijar
+apps_unpin|Desfijar
+apps_move_app|Mover aplicación
+apps_previous|Anterior
+apps_next|Siguiente
+apps_tab_profile|Perfil
+apps_tab_habits|Hábitos
+apps_tab_practice|Práctica
+apps_tab_diary|Diario
+apps_tab_elist|Listas
+apps_achievement_group_lumi|Lumi
+apps_app_name_library|Biblioteca
+apps_app_name_radio|Radio
+apps_launcher_title|Aplicaciones
+apps_settings_title|Configuración
+apps_launcher_edit_apps|Editar apps
+apps_done_button|Listo
+apps_back_button|Atrás
+apps_cancel_button|Cancelar
+apps_save_button|Guardar
+apps_delete_button|Eliminar
+apps_clear_button|Borrar
+apps_achievements_title|Logros
+apps_elist_default_list|Bandeja de entrada
+apps_elist_new_list|Nueva lista
+apps_elist_create_list|Crear lista
+apps_elist_add_item|Agregar
+apps_elist_delete_list|Eliminar lista
+apps_elist_settings|Ajustes de la lista
+apps_elist_delete_question|¿Eliminar esta lista?
+apps_elist_undo|Deshacer
+apps_elist_add_item_placeholder|Añade una tarea…
+apps_elist_item_name_placeholder|Nombre de la tarea
+apps_elist_new_list_placeholder|Pon nombre a tu lista nueva
+apps_elist_list_name_placeholder|Nombre de la lista
+apps_elist_priority_label|Prioridad
+apps_elist_edit_task|Editar
+apps_elist_check_task|Marcar
+apps_review_note|Nota
+apps_review_completed|Completado
+apps_library_contents|Índice
+apps_library_font_size|Tamaño de letra
+apps_library_note|Nota sobre este pasaje
+apps_radio_stop|Detener radio
+apps_radio_stopped|Detenida
+apps_radio_connecting|Conectando…
+apps_radio_playing|Reproduciendo en directo
+apps_radio_error|No se puede reproducir. Pulsa Reproducir para reintentar.
+apps_music_volume_label|Volumen de música
+apps_more|Más aplicaciones
+apps_practice_history|Historial de prácticas
+apps_local_lists|Guardadas en este dispositivo
+apps_write_error|No se pudieron guardar los cambios.
+apps_command|¿Qué quieres abrir?
+apps_play_button|REPRODUCIR

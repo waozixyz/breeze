@@ -1,0 +1,10 @@
+{
+  "prepare": "zx_breeze_radio_prepare",
+  "native": null,
+  "web": null,
+  "android": {
+    "sources": ["android.c"],
+    "java": ["BreezeRadio.java"],
+    "permissions": ["android.permission.INTERNET"]
+  }
+}

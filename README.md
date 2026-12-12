@@ -6,12 +6,24 @@ account and node. The linked activities in Habits open inside Breeze.
 
 ## Navigation
 
-The bottom navigation opens Practice, Diary, Habits, and the shared Entity
-Apps tab. Apps includes the Habits archive for the active Habits account.
-Practice opens with category tabs above its session carousel. Breeze uses the
-same anchored Lumi spotlight guide as Habits. The guide can be skipped and
-reopened from Apps. Its progress
-persists in the app-scoped `documents("breeze")` store.
+Breeze uses the [shared Apps launcher](../apps/README.md). New home bars pin
+Lumi, Habits and Practice. Apps stays accessible with any number of pins,
+including zero. Search by name, choose a list or grid, and use the pencil to
+pin or unpin. Drag a handle or use its arrow keys to reorder pins. Layout and
+pins belong to the selected Entity identity or local user. Profile and Settings
+sit above search in Apps. Profile contains the Habits archive and Practice
+history and achievements. Settings exposes Practice preferences. The Lumi
+spotlight can be replayed from either page. The current Lumi tab offers guide
+replay and app search. [Lumi in Breeze](LUMI.md) compares it with the original
+assistant.
+
+Lists reads live lists and tasks from the original local SQLite snapshot on
+first use. It retains order, comments, completion and todo.txt priority. Edits
+are stored locally per user with version-checked writes. The Library includes
+all 81 chapters of the original English Tao Te Ching edition. Reading position,
+type size and chapter notes are local to the selected user. On Android, Radio
+uses a single native player for the three original stations. It stops on loss
+of audio focus, account change or host shutdown.
 
 ## Upgrading from Inner Breeze
 

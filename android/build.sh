@@ -11,6 +11,8 @@ case "$signing:$mode" in
             xyz.waozi.inbe.debug|xyz.waozi.inbe.gplay.debug|xyz.waozi.inbe.verification) ;;
             *) echo 'Choose the Breeze debug or private verification package' >&2; exit 1 ;;
         esac
+        export ZIRAN_ANDROID_VERSION_CODE=${ZIRAN_ANDROID_VERSION_CODE:-5}
+        export ZIRAN_ANDROID_VERSION_NAME=${ZIRAN_ANDROID_VERSION_NAME:-0.1.4}
         apk=breeze.apk
         sh "$app/android/current-tree.sh"
         ;;
