@@ -126,12 +126,12 @@ export function Launcher(props: { locale: number }) {
         </div>
       }
       actions={(item, pinned) => {
-        const id = item.id;
-        const at = pins.value.indexOf(id);
-        const toggle = text(pinned ? "unpin" : "pin");
         if (!edit) {
           return <span when={false} />;
         }
+        const id = item.id;
+        const at = pins.value.indexOf(id);
+        const toggle = text(pinned ? "unpin" : "pin");
         return (
           <div className="breeze-edit breeze-row" onFrame={(time) => drag.frame(time)}>
             {pinned && !search.value.trim() ? (

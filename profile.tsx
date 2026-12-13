@@ -43,7 +43,7 @@ export function Profile(props: {
   openArchive: () => void;
   openPractice: () => void;
   achievements: AchievementRegistry;
-  practicePreference?: Element;
+  practicePreference: () => Element;
 }) {
   const locale = props.locale();
   const current = page.value;
@@ -127,7 +127,7 @@ export function Profile(props: {
                 <button className="hub-button" onClick={() => openPage("account")}>
                   {title(locale, "account")}
                 </button>
-                {props.practicePreference}
+                {props.practicePreference()}
                 <button className="hub-button" onClick={guide}>
                   {t(locale, "breeze_guide_again")}
                 </button>

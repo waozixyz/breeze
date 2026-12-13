@@ -154,6 +154,7 @@ function navigate(value: Tab): boolean {
 export function App() {
   // The shell stays mounted when Android enters or leaves picture-in-picture.
   const picture = () => practicePicture?.active() === true;
+  const notice = practiceAlerts?.notice(() => language.value);
   const system = appearance.result.value;
   const android = system.state === "ready" && system.theme.source === "android";
   return (
@@ -176,7 +177,7 @@ export function App() {
         return themeChanged || dataChanged || habitsChanged || practiceChanged;
       }}
     >
-      {picture() ? undefined : practiceAlerts?.notice(() => language.value)}
+      {picture() ? undefined : notice}
       <div key={tab.value} className="breeze-content">
         {tab.value === "practice" ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
@@ -201,13 +202,13 @@ export function App() {
                 open();
               }
             }}
-            practicePreference={
+            practicePreference={() => (
               <div>
                 {practiceAlerts?.preference(() => language.value)}
                 {practicePicture?.preference(() => language.value, android)}
                 {practiceBackground?.preference(() => language.value, android)}
               </div>
-            }
+            )}
           />
         )}
       </div>
