@@ -8,6 +8,9 @@ the sibling apps and their portable UI dependencies from this checkout before
 compiling, so the installed app includes current source changes. Run local
 source checks against those links from the SDK root.
 
+The development links include Practice's `assets`, `gltf` and `three` modules
+for loading and rendering its VRM figures in both Practice and Breeze.
+
 ```sh
 sh apps/waozi/breeze/android/current-tree.sh
 PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/waozi/breeze/tsconfig.json
