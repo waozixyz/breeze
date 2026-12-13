@@ -4,6 +4,7 @@
 import { bounds, focus, readData, signal, type Element } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
+import { breezeTheme } from "./theme";
 import { now } from "ziran/time/time";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
@@ -30,7 +31,7 @@ import { achievements, registerAchievements } from "./achievements";
 import { languageCode } from "./locale";
 import "./app.css";
 
-export const appearance = profileTheme();
+export const appearance = profileTheme(breezeTheme);
 
 const language = signal(0);
 let deviceLanguage = 0;

@@ -1,3 +1,14 @@
+import {
+  Button,
+  Card,
+  IconButton,
+  Typography,
+  TextField,
+  Checkbox,
+  ListItemButton,
+  Alert,
+  LinearProgress
+} from "ziran/mui/material";
 import { randomId } from "ziran";
 import { owner, word } from "../launcher-state";
 import {
@@ -36,7 +47,15 @@ export function Lists(props: { locale: number }) {
   const data = lists.value;
   const active = data.find((item) => item.id === selected.value) ?? data[0];
   if (!owner.value || owner.value !== scope.value || !active) {
-    return <div onFrame={pollLists}>{failed.value ? text("write_error") : "…"}</div>;
+    return (
+      <div onFrame={pollLists}>
+        {failed.value ? (
+          <Alert severity="error">{text("write_error")}</Alert>
+        ) : (
+          <LinearProgress aria-label={text("tab_elist")} />
+        )}
+      </div>
+    );
   }
   const tasks = active.tasks;
   const completed = tasks.filter((item) => item.done);
@@ -98,47 +117,49 @@ export function Lists(props: { locale: number }) {
   function row(task: Task) {
     if (mode.value === "edit-" + task.id) {
       return (
-        <div key={task.id} className="hub-panel">
-          <input
-            className="hub-input"
+        <Card variant="outlined" key={task.id} className="mui-stack">
+          <TextField
+            id="lists-edit-title"
             value={name.value}
-            aria-label={text("elist_item_name_placeholder")}
-            onInput={(value) => {
-              name.value = value;
+            label={text("elist_item_name_placeholder")}
+            onChange={(event) => {
+              name.value = event.target.value;
             }}
           />
-          <input
-            className="hub-input"
+          <TextField
+            id="lists-edit-note"
             value={note.value}
-            placeholder={text("review_note")}
-            aria-label={text("review_note")}
-            onInput={(value) => {
-              note.value = value;
+
+            label={text("review_note")}
+            onChange={(event) => {
+              note.value = event.target.value;
             }}
           />
-          <div className="breeze-row">
-            <span className="hub-expand">{text("elist_priority_label")}</span>
-            <button
-              className="hub-button"
+          <div className="mui-row">
+            <Typography component="span" variant="body2" className="breeze-expand">
+              {text("elist_priority_label")}
+            </Typography>
+            <Button
+              variant="outlined"
               onClick={() => {
                 priority.value = alphabet[alphabet.indexOf(priority.value) + 1] ?? "";
               }}
             >
               {priority.value || "–"}
-            </button>
-            <button
-              className="hub-icon"
+            </Button>
+            <IconButton
               aria-label={text("clear_button")}
               onClick={() => {
                 priority.value = "";
               }}
             >
               ×
-            </button>
+            </IconButton>
           </div>
-          <div className="breeze-row">
-            <button
-              className="hub-icon"
+          <div className="mui-row">
+            <IconButton
+              className="mui-error"
+
               aria-label={text("delete_button")}
               onClick={() => {
                 if (
@@ -152,77 +173,72 @@ export function Lists(props: { locale: number }) {
               }}
             >
               −
-            </button>
-            <button
-              className="hub-button hub-expand"
+            </IconButton>
+            <Button
+              variant="outlined"
+              className="breeze-expand"
               onClick={() => {
                 mode.value = "";
               }}
             >
               {text("cancel_button")}
-            </button>
-            <button
-              className="hub-button hub-primary hub-expand"
+            </Button>
+            <Button
+              variant="contained"
+              className="breeze-expand"
               onClick={() => apply(task)}
             >
               {text("save_button")}
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       );
     }
     return (
-      <div key={task.id} className="breeze-row lists-task">
-        <button
-          className="hub-icon"
+      <div key={task.id} className="mui-row lists-task">
+        <Checkbox
+          id={"lists-check-" + task.id}
           aria-label={text("elist_check_task") + " " + task.title}
-          aria-pressed={task.done}
-          onClick={() =>
+          checked={task.done}
+          onChange={(_, done: boolean) =>
             replace(
-              tasks.map((item) =>
-                item.id === task.id ? { ...item, done: !item.done } : item
-              ),
+              tasks.map((item) => (item.id === task.id ? { ...item, done } : item)),
               false
             )
           }
-        >
-          <svg viewBox="0 0 24 24" width={24} height={24}>
-            <path
-              d="M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12Z"
-              stroke="currentColor"
-              stroke-width={1.6}
-              fill={task.done ? "currentColor" : "none"}
-            />
-            {task.done ? (
-              <path d="M8 12L11 15L16 9" stroke="#fff" fill="none" stroke-width={2} />
-            ) : undefined}
-          </svg>
-        </button>
-        <button
+        />
+        <ListItemButton
+          component="button"
           className={task.done ? "lists-title lists-done" : "lists-title"}
           aria-label={text("elist_edit_task") + " " + task.title}
           onClick={() => edit(task)}
         >
-          <span>{task.title}</span>
-          {task.note ? <span className="hub-muted">{task.note}</span> : undefined}
-        </button>
+          <Typography component="span" variant="body1">
+            {task.title}
+          </Typography>
+          {task.note ? (
+            <Typography className="mui-text-secondary" variant="caption">
+              {task.note}
+            </Typography>
+          ) : undefined}
+        </ListItemButton>
       </div>
     );
   }
   return (
-    <section className="breeze-column" onFrame={pollLists}>
-      <div className="breeze-row lists-tabs">
+    <section className="mui-stack" onFrame={pollLists}>
+      <div className="mui-row lists-tabs">
         {data.map((item) => (
-          <button
+          <Button
             key={item.id}
-            className={item.id === active.id ? "hub-button hub-primary" : "hub-button"}
+            variant={item.id === active.id ? "contained" : "outlined"}
+            aria-pressed={item.id === active.id}
             onClick={() => choose(item.id)}
           >
             {label(item.name)}
-          </button>
+          </Button>
         ))}
-        <button
-          className="hub-icon"
+        <IconButton
           aria-label={text("elist_new_list")}
           onClick={() => {
             name.value = "";
@@ -230,19 +246,21 @@ export function Lists(props: { locale: number }) {
           }}
         >
           +
-        </button>
+        </IconButton>
       </div>
-      {failed.value ? <p role="alert">{text("write_error")}</p> : undefined}
+      {failed.value ? <Alert severity="error">{text("write_error")}</Alert> : undefined}
       {adding || settings ? (
-        <div className="hub-panel">
-          <h2>{text(adding ? "elist_new_list" : "elist_settings")}</h2>
-          <input
-            className="hub-input"
-            aria-label={text("elist_list_name_placeholder")}
+        <Card variant="outlined" className="mui-stack">
+          <Typography component="h2" variant="h6">
+            {text(adding ? "elist_new_list" : "elist_settings")}
+          </Typography>
+          <TextField
+            id="lists-name"
+            label={text("elist_list_name_placeholder")}
             placeholder={text("elist_new_list_placeholder")}
             value={name.value}
-            onInput={(value) => {
-              name.value = value;
+            onChange={(event) => {
+              name.value = event.target.value;
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -252,42 +270,46 @@ export function Lists(props: { locale: number }) {
               return false;
             }}
           />
-          <div className="breeze-row breeze-links">
-            <button
+          <div className="mui-row breeze-links">
+            <Button
               onClick={() => {
                 mode.value = "";
               }}
             >
               {text("cancel_button")}
-            </button>
-            <button className="hub-primary" onClick={rename}>
+            </Button>
+            <Button variant="contained" onClick={rename}>
               {text(adding ? "elist_create_list" : "save_button")}
-            </button>
+            </Button>
           </div>
           {settings ? (
-            <button
-              className="hub-button"
+            <Button
+              color="error"
+
               onClick={() => {
                 mode.value = "delete";
               }}
             >
               {text("elist_delete_list")}
-            </button>
+            </Button>
           ) : undefined}
-        </div>
+        </Card>
       ) : mode.value === "delete" ? (
-        <div className="hub-panel">
-          <h2>{text("elist_delete_question")}</h2>
-          <span>{label(active.name)}</span>
-          <div className="breeze-row breeze-links">
-            <button
+        <Card variant="outlined" className="mui-stack">
+          <Typography component="h2" variant="h6">
+            {text("elist_delete_question")}
+          </Typography>
+          <Typography>{label(active.name)}</Typography>
+          <div className="mui-row breeze-links">
+            <Button
               onClick={() => {
                 mode.value = "";
               }}
             >
               {text("cancel_button")}
-            </button>
-            <button
+            </Button>
+            <Button
+              color="error"
               onClick={() => {
                 const keep = data.filter((item) => item.id !== active.id);
                 if (
@@ -301,16 +323,19 @@ export function Lists(props: { locale: number }) {
               }}
             >
               {text("delete_button")}
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       ) : (
-        <div className="breeze-column">
-          <div className="breeze-row">
-            <h2 className="hub-expand">{label(active.name)}</h2>
-            <span className="hub-muted">{completed.length + " / " + tasks.length}</span>
-            <button
-              className="hub-icon"
+        <div className="mui-stack">
+          <div className="mui-row">
+            <Typography component="h2" variant="h6" className="breeze-expand">
+              {label(active.name)}
+            </Typography>
+            <Typography className="mui-text-secondary" variant="caption">
+              {completed.length + " / " + tasks.length}
+            </Typography>
+            <IconButton
               aria-label={text("elist_settings")}
               onClick={() => {
                 name.value = label(active.name);
@@ -318,17 +343,16 @@ export function Lists(props: { locale: number }) {
               }}
             >
               •••
-            </button>
+            </IconButton>
           </div>
-          <div className="breeze-row">
-            <input
+          <div className="mui-row lists-add">
+            <TextField
               id="lists-add"
-              className="hub-input hub-expand"
               value={draft.value}
-              aria-label={text("elist_add_item_placeholder")}
-              placeholder={text("elist_add_item_placeholder")}
-              onInput={(value) => {
-                draft.value = value;
+              label={text("elist_add_item_placeholder")}
+
+              onChange={(event) => {
+                draft.value = event.target.value;
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -338,14 +362,14 @@ export function Lists(props: { locale: number }) {
                 return false;
               }}
             />
-            <button className="hub-button hub-primary" onClick={add}>
+            <Button variant="contained" onClick={add}>
               {text("elist_add_item")}
-            </button>
+            </Button>
           </div>
           {pending.map(row)}
           {completed.length ? (
-            <button
-              className="hub-button"
+            <Button
+              variant="outlined"
               aria-expanded={expanded.value}
               onClick={() => {
                 expanded.value = !expanded.value;
@@ -356,14 +380,14 @@ export function Lists(props: { locale: number }) {
                 " (" +
                 completed.length +
                 ")"}
-            </button>
+            </Button>
           ) : undefined}
           {expanded.value ? completed.map(row) : undefined}
         </div>
       )}
       {undo.value ? (
-        <button
-          className="hub-button"
+        <Button
+          variant="outlined"
           onClick={() => {
             const before = undo.value;
             if (before) {
@@ -372,9 +396,11 @@ export function Lists(props: { locale: number }) {
           }}
         >
           {text("elist_undo")}
-        </button>
+        </Button>
       ) : undefined}
-      <span className="hub-muted">{text("local_lists")}</span>
+      <Typography className="mui-text-secondary" variant="caption">
+        {text("local_lists")}
+      </Typography>
     </section>
   );
 }

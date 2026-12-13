@@ -13,10 +13,12 @@ pin or unpin. Drag a handle or use its arrow keys to reorder pins. Layout and
 pins belong to the selected Entity identity or local user. Profile and Settings
 sit above search in Apps. Profile contains the Habits archive and one achievement
 tab per app. Open a linked habit’s day to view or edit its practice sessions.
-Open Profile → Appearance to choose the color scheme, accent, text size,
-contrast and motion for Breeze and its embedded screens. Move the navigation
-bar to the top or bottom in the same dialog. Its position is saved alongside
-the launcher layout on this device. Settings exposes Practice preferences. The Lumi
+Open Profile → Appearance to choose light, dark or system colors. Use a preset
+accent or enter a hex color, set corner rounding from 0 to 24 px and choose
+compact, standard or comfortable spacing. The same Material theme applies to
+Breeze and its embedded screens. Text size, contrast, motion and navigation
+placement are in the same dialog. Breeze saves the layout and custom theme
+per account on this device. Settings exposes Practice preferences. The Lumi
 spotlight can be replayed from either page. The [Lumi tab](LUMI.md) opens chat with offline commands and optional
 online responses. App search stays in Apps.
 

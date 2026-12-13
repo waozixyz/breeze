@@ -1,4 +1,5 @@
 .breeze {
+  --mui-primary-ink: var(--mui-primary-main);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -20,7 +21,12 @@
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
-  min-height: 80px;
+}
+
+.breeze .breeze-navigation {
+  flex: 1;
+  min-width: 0;
+  min-height: 72px;
   background: var(--mui-surface-container);
 }
 
@@ -33,8 +39,6 @@
   min-width: 0;
   gap: 4px;
   padding: 12px 2px 16px;
-  appearance: none;
-  border: none;
   border-radius: 0;
   background: transparent;
   color: var(--mui-text-secondary);
@@ -92,6 +96,34 @@
 }
 
 .breeze-guide-count {
-  color: var(--mui-tone, #666666);
-  font-size: 13px;
+  color: var(--mui-text-secondary);
+  font-size: var(--mui-font-13);
+}
+
+.breeze-touch .breeze-hub button,
+.breeze-touch .breeze-appearance button,
+.breeze-touch .lumi-chat button:not(.mui-small) {
+  min-height: 48px;
+}
+.breeze-touch .mui-field-control {
+  min-height: 56px;
+}
+.breeze button.mui-primary.mui-text:enabled,
+.breeze button.mui-primary.mui-outlined:enabled {
+  color: var(--mui-primary-ink);
+}
+
+.breeze .practice-group,
+.breeze .practice-card,
+.breeze .custom-card,
+.breeze .habits .habit-table,
+.breeze .habits .archive-list,
+.breeze .habits .row {
+  border-radius: var(--mui-radius-card);
+}
+.breeze .practice-home .practice-offer-row button {
+  border-radius: var(--mui-radius-button);
+}
+.breeze .diary-entry-editor .ziran-rich-editor {
+  border-radius: var(--mui-radius);
 }

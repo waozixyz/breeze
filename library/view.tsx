@@ -1,3 +1,11 @@
+import {
+  Button,
+  Card,
+  IconButton,
+  Typography,
+  TextField,
+  LinearProgress
+} from "ziran/mui/material";
 // Original Breeze English edition, based on J. H. McDonald's 1996 public-domain
 // translation and checked against James Legge (1891) and the Wang Bi text.
 import { readData, signal, writeData } from "ziran";
@@ -79,7 +87,11 @@ function resize(change: number) {
 
 export function Library(props: { locale: number }) {
   if (!owner.value || scope.value !== owner.value || !chapters.length) {
-    return <div onFrame={frame}>…</div>;
+    return (
+      <div onFrame={frame}>
+        <LinearProgress aria-label={word(props.locale, "app_name_library")} />
+      </div>
+    );
   }
   const text = (id: string) => word(props.locale, id);
   const index = chapter.value;
@@ -89,90 +101,95 @@ export function Library(props: { locale: number }) {
   const query = search.value.trim().toLowerCase();
   function controls() {
     return (
-      <div className="breeze-row">
-        <button
-          className="hub-icon"
+      <div className="mui-row">
+        <IconButton
           aria-label={text("previous")}
           disabled={index === 0}
           onClick={() => turn(index - 1)}
         >
           ←
-        </button>
-        <button
-          className="hub-button hub-expand"
+        </IconButton>
+        <Button
+          variant="outlined"
+          className="breeze-expand"
           onClick={() => {
             showing.value = contents ? "read" : "contents";
           }}
         >
           {text("library_contents") + "  ·  " + (index + 1) + " / " + chapters.length}
-        </button>
-        <button
-          className="hub-icon"
+        </Button>
+        <IconButton
           aria-label={text("next")}
           disabled={index + 1 === chapters.length}
           onClick={() => turn(index + 1)}
         >
           →
-        </button>
+        </IconButton>
       </div>
     );
   }
   return (
     <section
       key={scope.value + "-" + index + "-" + showing.value}
-      className="breeze-column"
+      className="mui-stack"
       onFrame={frame}
     >
-      <div className="breeze-row library-book">
+      <div className="mui-row library-book">
         <img src={cover} alt="" width={56} height={84} />
-        <h2 className="hub-expand">Tao Te Ching</h2>
-        <button
-          className="hub-icon"
+        <Typography component="h2" variant="h6" className="breeze-expand">
+          Tao Te Ching
+        </Typography>
+        <IconButton
           aria-label={text("library_font_size") + " −"}
+          disabled={size.value <= 14}
           onClick={() => resize(-2)}
         >
           A−
-        </button>
-        <button
-          className="hub-icon"
+        </IconButton>
+        <IconButton
           aria-label={text("library_font_size") + " +"}
+          disabled={size.value >= 28}
           onClick={() => resize(2)}
         >
           A+
-        </button>
+        </IconButton>
       </div>
       {controls()}
       {contents ? (
-        <div className="breeze-column">
-          <input
-            className="hub-input"
-            aria-label={text("library_contents")}
-            placeholder={text("library_contents")}
+        <div className="mui-stack">
+          <TextField
+            id="library-search"
+            label={text("library_contents")}
+
             value={search.value}
-            onInput={(value) => {
-              search.value = value;
+            onChange={(event) => {
+              search.value = event.target.value;
             }}
           />
           {chapters.map((item, at) =>
             !query || item.toLowerCase().includes(query) ? (
-              <button
-                className={at === index ? "hub-button hub-primary" : "hub-button"}
+              <Button
+                variant={at === index ? "contained" : "outlined"}
+                aria-pressed={at === index}
                 key={String(at)}
                 onClick={() => turn(at)}
               >
                 {at + 1 + ". " + item.slice(0, item.indexOf("\n"))}
-              </button>
+              </Button>
             ) : undefined
           )}
         </div>
       ) : (
-        <div className="hub-panel library-chapter">
-          <h2>{section.slice(0, split)}</h2>
+        <Card variant="outlined" className="mui-stack library-chapter">
+          <Typography component="h2" variant="h6">
+            {section.slice(0, split)}
+          </Typography>
           {section
             .slice(split + 1)
             .split("\n\n")
             .map((para, at) => (
-              <p
+              <Typography
+                variant="body1"
                 key={String(at)}
                 style={
                   "font-size:" +
@@ -183,15 +200,15 @@ export function Library(props: { locale: number }) {
                 }
               >
                 {para}
-              </p>
+              </Typography>
             ))}
-          <input
-            className="hub-input"
+          <TextField
+            id="library-note"
             value={note.value}
-            aria-label={text("library_note")}
-            placeholder={text("library_note")}
-            onInput={(value) => {
-              note.value = value;
+            label={text("library_note")}
+
+            onChange={(event) => {
+              note.value = event.target.value;
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -202,12 +219,12 @@ export function Library(props: { locale: number }) {
             }}
           />
           {note.value !== saved.value ? (
-            <button className="hub-button hub-primary" onClick={saveNote}>
+            <Button variant="contained" onClick={saveNote}>
               {text("save_button")}
-            </button>
+            </Button>
           ) : undefined}
           {controls()}
-        </div>
+        </Card>
       )}
     </section>
   );

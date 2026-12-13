@@ -1,21 +1,21 @@
-import { Radio } from "./radio/view";
 // Composes the Breeze launcher and the selected embedded page.
+import {
+  Button,
+  Card,
+  IconButton,
+  Stack,
+  Toolbar,
+  Typography
+} from "ziran/mui/material";
+import { Appearance, customAccent, resetDesign } from "./appearance";
+import { Radio } from "./radio/view";
 import { Library } from "./library/view";
 import { Lists } from "./lists/view";
 
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
 import { Launcher } from "./launcher";
-import {
-  openPage,
-  page,
-  title,
-  word,
-  navigationTop,
-  grid,
-  pins,
-  updateLayout
-} from "./launcher-state";
+import { openPage, page, title, word } from "./launcher-state";
 import { Lumi } from "./lumi";
 import {
   cancelAccount,
@@ -80,6 +80,8 @@ export function Profile(props: {
   }
   if (current === "account") {
     if (accountPage === undefined) {
+      // Re-evaluate appearance controls inside the cached profile so controlled
+      // Material inputs receive the current selection on every change.
       accountPage = (
         <ProfileScreen
           active={() => props.active() && page.value === "account"}
@@ -87,30 +89,9 @@ export function Profile(props: {
           locale={props.locale}
           achievements={props.achievements}
           pictureApp="breeze"
-          onAppearanceReset={() => updateLayout(pins.value, grid.value, false)}
-          appearanceOptions={
-            <div className="breeze-placement">
-              <h3>{t(props.locale(), "navigation_placement")}</h3>
-              <div className="entity-look-options">
-                <button
-                  id="breeze-nav-bottom"
-                  type="button"
-                  aria-pressed={!navigationTop.value}
-                  onClick={() => updateLayout(pins.value, grid.value, false)}
-                >
-                  {t(props.locale(), "navigation_bottom")}
-                </button>
-                <button
-                  id="breeze-nav-top"
-                  type="button"
-                  aria-pressed={navigationTop.value}
-                  onClick={() => updateLayout(pins.value, grid.value, true)}
-                >
-                  {t(props.locale(), "navigation_top")}
-                </button>
-              </div>
-            </div>
-          }
+          onAppearanceReset={resetDesign}
+          customAccent={customAccent}
+          appearanceOptions={<div>{Appearance({ locale: props.locale })}</div>}
           unlocked={(app) =>
             app === "breeze" ||
             (app === "habits" && props.habits.archive.scope() !== undefined)
@@ -151,32 +132,31 @@ export function Profile(props: {
         {current === "apps" ? (
           <Launcher locale={locale} />
         ) : (
-          <div className="breeze-column">
-            <header className="breeze-row">
-              <button
-                className="hub-icon"
+          <Stack spacing={2}>
+            <Toolbar component="header" variant="dense" disableGutters>
+              <IconButton
                 aria-label={text("back_button")}
                 onClick={() => openPage("apps")}
               >
                 ←
-              </button>
-              <h1>{title(locale, current)}</h1>
-            </header>
+              </IconButton>
+              <Typography component="h1" variant="h5">
+                {title(locale, current)}
+              </Typography>
+            </Toolbar>
             {current === "settings" ? (
-              <section className="breeze-column">
-                <button className="hub-button" onClick={() => openPage("account")}>
+              <Card variant="outlined" className="mui-stack">
+                <Button variant="outlined" onClick={() => openPage("account")}>
                   {title(locale, "account")}
-                </button>
+                </Button>
                 {props.practicePreference()}
-                <button className="hub-button" onClick={guide}>
-                  {t(locale, "breeze_guide_again")}
-                </button>
-              </section>
+                <Button onClick={guide}>{t(locale, "breeze_guide_again")}</Button>
+              </Card>
             ) : undefined}
             {current === "radio" ? <Radio locale={locale} /> : undefined}
             {current === "library" ? <Library locale={locale} /> : undefined}
             {current === "lists" ? <Lists locale={locale} /> : undefined}
-          </div>
+          </Stack>
         )}
       </section>
     </div>

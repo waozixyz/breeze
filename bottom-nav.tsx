@@ -1,4 +1,5 @@
 import { viewport, type Element } from "ziran";
+import { BottomNavigation, BottomNavigationAction } from "ziran/mui/material";
 import { t } from "./locale";
 import { loadLauncher, page, pins, title, openPage } from "./launcher-state";
 import type { Tab } from "./state";
@@ -66,24 +67,29 @@ export function BottomNav(props: {
       aria-label={t(props.locale, "breeze_nav_label")}
       onFrame={loadLauncher}
     >
-      {tabs.map((id) => {
-        const label = title(props.locale, id);
-        return (
-          <button
-            key={id}
-            type="button"
-            className="breeze-nav-item"
-            id={"breeze-tab-" + (id === "apps" ? "profile" : id)}
-            aria-current={current === id ? "page" : undefined}
-            aria-label={label}
-            title={label}
-            onClick={() => openPage(id, props.onSelect)}
-          >
-            <span className="breeze-nav-indicator">{appIcon(id, 24)}</span>
-            {compact ? undefined : <span className="breeze-nav-label">{label}</span>}
-          </button>
-        );
-      })}
+      <BottomNavigation
+        value={current}
+        className="breeze-navigation"
+        onChange={(_, id: string) => openPage(id, props.onSelect)}
+      >
+        {tabs.map((id) => {
+          const label = title(props.locale, id);
+          return (
+            <BottomNavigationAction
+              key={id}
+              value={id}
+              className="mui-text breeze-nav-item"
+              id={"breeze-tab-" + (id === "apps" ? "profile" : id)}
+              aria-label={label}
+              title={label}
+              icon={<span className="breeze-nav-indicator">{appIcon(id, 24)}</span>}
+              label={
+                compact ? undefined : <span className="breeze-nav-label">{label}</span>
+              }
+            />
+          );
+        })}
+      </BottomNavigation>
     </nav>
   );
 }

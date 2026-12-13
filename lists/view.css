@@ -4,32 +4,32 @@
 .breeze-hub .lists-tabs button {
   flex-shrink: 0;
 }
+.breeze-hub .lists-add {
+  align-items: flex-end;
+}
+.lists-add .mui-field {
+  flex: 1;
+  min-width: 0;
+}
 .breeze-hub .lists-task {
   border-bottom: 1px solid var(--mui-divider);
   gap: 4px;
 }
-.breeze-hub .lists-task .hub-icon {
-  color: var(--mui-tone);
+.lists-task .mui-choice {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
 }
-.breeze-hub button.lists-title {
-  appearance: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--mui-text);
-  padding: 10px 4px;
-  background: transparent;
-  min-height: 48px;
+.breeze-hub .lists-title {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   gap: 5px;
-  font-size: 16px;
   text-align: left;
 }
-.breeze-hub button.lists-done {
+.breeze-hub .lists-done {
   color: var(--mui-text-secondary);
   text-decoration: line-through;
 }

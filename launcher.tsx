@@ -1,4 +1,5 @@
 import { bounds, viewport } from "ziran";
+import { Button, IconButton } from "ziran/mui/material";
 import { dragGesture } from "ziran/ui/drag";
 import { ProfilePicture, profilePicture } from "waozi/entity/profile";
 import { artwork, companionIcons } from "../apps/artwork";
@@ -43,7 +44,12 @@ const drag = dragGesture({
       }
     }
   },
-  edge: () => ({ top: 0, bottom: bounds("breeze-bottom-nav")?.y ?? viewport().height })
+  edge: () => {
+    const bar = bounds("breeze-bottom-nav");
+    return bar && bar.y === 0
+      ? { top: bar.height, bottom: viewport().height }
+      : { top: 0, bottom: bar?.y ?? viewport().height };
+  }
 });
 
 export function Launcher(props: { locale: number }) {
@@ -79,8 +85,12 @@ export function Launcher(props: { locale: number }) {
       open={(id) => openPage(id)}
       icon={(id) => artwork(icons[id], grid.value ? 52 : 44)}
       header={
-        <div className="breeze-row breeze-links">
-          <button id="breeze-account" onClick={() => openPage("account")}>
+        <div className="mui-row breeze-links">
+          <Button
+            variant="outlined"
+            id="breeze-account"
+            onClick={() => openPage("account")}
+          >
             {picture ? (
               <ProfilePicture
                 choice={() => picture}
@@ -92,17 +102,21 @@ export function Launcher(props: { locale: number }) {
               appIcon("account", 20)
             )}
             <span>{title(locale, "account")}</span>
-          </button>
-          <button id="breeze-settings" onClick={() => openPage("settings")}>
+          </Button>
+          <Button
+            variant="outlined"
+            id="breeze-settings"
+            onClick={() => openPage("settings")}
+          >
             {appIcon("settings", 20)}
             <span>{title(locale, "settings")}</span>
-          </button>
+          </Button>
         </div>
       }
       toolbar={
-        <div className="breeze-row">
-          <button
-            className="apps-icon"
+        <div className="mui-row">
+          <IconButton
+            className="breeze-edit-action"
             disabled={!owner.value}
             title={editText}
             aria-label={editText}
@@ -122,7 +136,7 @@ export function Launcher(props: { locale: number }) {
                 d={edit ? "M4 12L10 18L20 6" : "M4 16L17 3L21 7L8 20L3 21ZM14 6L18 10"}
               />
             </svg>
-          </button>
+          </IconButton>
         </div>
       }
       actions={(item, pinned) => {
@@ -133,10 +147,10 @@ export function Launcher(props: { locale: number }) {
         const at = pins.value.indexOf(id);
         const toggle = text(pinned ? "unpin" : "pin");
         return (
-          <div className="breeze-edit breeze-row" onFrame={(time) => drag.frame(time)}>
+          <div className="breeze-edit mui-row" onFrame={(time) => drag.frame(time)}>
             {pinned && !search.value.trim() ? (
-              <button
-                className="apps-icon"
+              <IconButton
+                className="breeze-edit-action"
                 title={text("move_app")}
                 aria-label={text("move_app") + " " + item.name}
                 onPointerDown={(event) => drag.start(id, event)}
@@ -164,10 +178,10 @@ export function Launcher(props: { locale: number }) {
                     stroke-linecap="round"
                   />
                 </svg>
-              </button>
+              </IconButton>
             ) : undefined}
-            <button
-              className="apps-icon"
+            <IconButton
+              className="breeze-edit-action"
               id={"breeze-pin-" + id}
               aria-label={toggle + " " + item.name}
               title={toggle}
@@ -181,7 +195,7 @@ export function Launcher(props: { locale: number }) {
               }
             >
               {pinned ? "−" : "+"}
-            </button>
+            </IconButton>
           </div>
         );
       }}

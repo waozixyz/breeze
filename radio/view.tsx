@@ -1,3 +1,5 @@
+import { Button, Card, IconButton, Typography } from "ziran/mui/material";
+import { Slider } from "ziran/mui/slider";
 import { viewport } from "ziran";
 import { word } from "../launcher-state";
 import {
@@ -17,25 +19,26 @@ export function Radio(props: { locale: number }) {
   const text = (key: string) => word(props.locale, key);
   const edge = Math.min(255, Math.max(130, Math.floor(viewport().height * 0.29)));
   return (
-    <section className="breeze-column" onFrame={pollRadio}>
-      <div className="hub-panel" style="align-items:center">
+    <section className="mui-stack" onFrame={pollRadio}>
+      <Card variant="outlined" className="mui-stack breeze-player">
         <img src={cabinet} alt="" width={edge} height={edge} />
-        <h2>{stations[station.value]}</h2>
-        <span className="hub-muted" role="status">
+        <Typography component="h2" variant="h6">
+          {stations[station.value]}
+        </Typography>
+        <Typography className="mui-text-secondary" variant="caption" role="status">
           {text("radio_" + status.value)}
-        </span>
-        <div className="breeze-row">
-          <button
-            className="hub-icon"
+        </Typography>
+        <div className="mui-row">
+          <IconButton
             aria-label={text("previous")}
             onClick={() =>
               tune((station.value + stations.length - 1) % stations.length)
             }
           >
             ←
-          </button>
-          <button
-            className="hub-button hub-primary"
+          </IconButton>
+          <Button
+            variant="contained"
             onClick={() => {
               if (busy) {
                 stopRadio();
@@ -45,41 +48,51 @@ export function Radio(props: { locale: number }) {
             }}
           >
             {text(busy ? "radio_stop" : "play_button")}
-          </button>
-          <button
-            className="hub-icon"
+          </Button>
+          <IconButton
             aria-label={text("next")}
             onClick={() => tune((station.value + 1) % stations.length)}
           >
             →
-          </button>
+          </IconButton>
         </div>
-        <div className="breeze-row">
-          <button
-            className="hub-icon"
+        <Typography variant="body2">
+          {text("music_volume_label") + " · " + volume.value + "%"}
+        </Typography>
+        <div className="mui-row mui-full-width">
+          <IconButton
             aria-label={text("music_volume_label") + " −"}
             onClick={() => setVolume(volume.value - 5)}
           >
             −
-          </button>
-          <span>{text("music_volume_label") + "  " + volume.value + "%"}</span>
-          <button
-            className="hub-icon"
+          </IconButton>
+          <Slider
+            id="radio-volume"
+            label={() => text("music_volume_label")}
+            value={() => volume.value}
+            step={5}
+            min={0}
+            max={100}
+            valueText={() => volume.value + "%"}
+            onChange={(value) => setVolume(Number(value))}
+          />
+          <IconButton
             aria-label={text("music_volume_label") + " +"}
             onClick={() => setVolume(volume.value + 5)}
           >
             +
-          </button>
+          </IconButton>
         </div>
-      </div>
+      </Card>
       {stations.map((name, at) => (
-        <button
+        <Button
           key={name}
-          className={at === station.value ? "hub-button hub-primary" : "hub-button"}
+          variant={at === station.value ? "contained" : "outlined"}
+          aria-pressed={at === station.value}
           onClick={() => tune(at)}
         >
           {name}
-        </button>
+        </Button>
       ))}
     </section>
   );

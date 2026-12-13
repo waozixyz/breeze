@@ -4,6 +4,7 @@ import { accountOwner, accountStatus } from "waozi/entity/profile";
 import { legacyLocalUser, legacyMigration, legacySetting } from "./legacy";
 import { selectTab, type Tab } from "./state";
 import { loadRadio } from "./radio/player";
+import { design, restoreDesign, type Design } from "./theme";
 import { t } from "./locale";
 
 const titles: Record<string, string> = {
@@ -101,6 +102,7 @@ export function loadLauncher(): boolean {
   pins.value = defaults;
   grid.value = false;
   navigationTop.value = false;
+  restoreDesign(undefined);
   if (key) {
     const saved = readData("breeze", "launcher-" + key, "");
     const value = saved ? parseJson(saved).value : undefined;
@@ -112,6 +114,7 @@ export function loadLauncher(): boolean {
       pins.value = clean(value.pins);
       grid.value = value.grid;
       navigationTop.value = value.navigationTop === true;
+      restoreDesign(value.design);
     } else {
       pins.value = importedPins();
       grid.value = legacySetting("launcher_grid_view") === "1";
@@ -123,7 +126,8 @@ export function loadLauncher(): boolean {
 export function updateLayout(
   order: string[],
   tiles: boolean,
-  top = navigationTop.value
+  top = navigationTop.value,
+  appearance = design.value
 ) {
   if (!owner.value || owner.value !== accountKey()) {
     return;
@@ -131,11 +135,21 @@ export function updateLayout(
   pins.value = clean(order);
   grid.value = tiles;
   navigationTop.value = top;
+  design.value = appearance;
   writeData(
     "breeze",
     "launcher-" + owner.value,
-    JSON.stringify({ pins: pins.value, grid: tiles, navigationTop: top })
+    JSON.stringify({
+      pins: pins.value,
+      grid: tiles,
+      navigationTop: top,
+      design: appearance
+    })
   );
+}
+
+export function updateDesign(appearance: Design) {
+  updateLayout(pins.value, grid.value, navigationTop.value, appearance);
 }
 
 export function movePin(id: string, delta: number) {
