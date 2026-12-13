@@ -54,6 +54,12 @@ if [ "$mode" != build ]; then
     esac
 fi
 
+# For a direct ARM64 build, keep the entire offline library and compact
+# the generated code. Preserve an explicit optimization level from the caller.
+if [ "${ZIRAN_ANDROID_ABIS:-}" = arm64-v8a ] && [ "${ZIRAN_ANDROID_COMPRESSION:-}" = maximum ]; then
+    export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--Oz}
+fi
+
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/ziran/waozi/breeze
 mkdir -p "$cache" "$app/build"
 cache=$(cd "$cache" && pwd -P)

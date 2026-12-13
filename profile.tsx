@@ -14,11 +14,18 @@ import {
   ProfileScreen,
   type AchievementRegistry
 } from "waozi/entity/profile";
-import { HabitsArchiveIcon, type HabitsTabSession } from "waozi/habits/embedded";
+import {
+  HabitsArchiveIcon,
+  habitsBack,
+  type HabitsTabSession
+} from "waozi/habits/embedded";
 import { languageCode, t } from "./locale";
 import { guideReplay } from "./state";
 
 export function pageBack(tab: string): boolean {
+  if (tab === "habits") {
+    return habitsBack();
+  }
   if (tab === "practice") {
     return practiceBack();
   }
