@@ -4,6 +4,11 @@ Breeze runs the Practice, Diary, and Habits panels and their data providers in
 one process. They use their ordinary stores and share the selected Entity
 account and node. The linked activities in Habits open inside Breeze.
 
+Practice's Tai Chi and Workout figures open `assets/figure/woman.vrm` and
+`man.vrm` from the running app, so Breeze carries the same two CC0 models
+([licence and source](../../practice/assets/figure/MODELS.md)) and its Android
+build packages them.
+
 ## Navigation
 
 Breeze uses the [shared Apps launcher](../../apps/README.md). New home bars pin
