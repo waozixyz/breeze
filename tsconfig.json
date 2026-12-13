@@ -12,14 +12,21 @@
     ],
     "types": [],
     "paths": {
-      "ziran/*": [
-        "./modules/ziran/*.zx.d.ts",
-        "./modules/ziran/*"
-      ],
-      "waozi/*": [
-        "./modules/waozi/*.zx.d.ts",
-        "./modules/waozi/*"
-      ]
+      "ziran/*": ["../../../modules/*"],
+      "waozi/diary/embedded": ["../diary/embedded.tsx"],
+      "waozi/entity/hosted": ["../entity/hosted.tsx"],
+      "waozi/entity/profile": ["../entity/profile/api.ts"],
+      "waozi/grants/grants": ["../grants/grants.ts"],
+      "waozi/grants/node": ["../grants/node.ts"],
+      "waozi/habits/embedded": ["../habits/embedded.tsx"],
+      "waozi/habits/legacy": ["../habits/imports/breeze-snapshot.ts"],
+      "waozi/habits/links": ["../habits/links/service.ts"],
+      "waozi/lumi/chat": ["../lumi/chat/view.tsx"],
+      "waozi/lumi/guide-tour": ["../lumi/guide/tour.ts"],
+      "waozi/lumi/guide-view": ["../lumi/guide/view.tsx"],
+      "waozi/lumi/locale": ["../lumi/locale.ts"],
+      "waozi/practice/embedded": ["../practice/embedded.tsx"],
+      "waozi/practice/legacy": ["../practice/legacy.ts"]
     }
   },
   "include": [
