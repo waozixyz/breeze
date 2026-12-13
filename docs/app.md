@@ -29,9 +29,18 @@ online responses. App search stays in Apps.
 
 Lists reads live lists and tasks from the original local SQLite snapshot on
 first use. It retains order, comments, completion and todo.txt priority. Edits
-are stored locally per user with version-checked writes. The Library includes
-all 81 chapters of the original English Tao Te Ching edition. Reading position,
-type size and chapter notes are local to the selected user. On Android, Radio
+are stored locally per user with version-checked writes. The Library shows its
+books on wooden shelves. Opening the Tao Te Ching plays a short cover animation
+and continues at the saved page in a full-window reader on warm paper, with its
+own light or dark mode. All 81 chapters of the original English edition are
+split into pages that fit the window. Swipe, the arrow keys or the buttons
+beside the page number turn pages. Each chapter opens on its illustration and
+title; the image switch in the top bar hides or shows the 81 illustrations and
+keeps the reading position. The other tools are contents, font size and
+typeface, margins and line spacing, and notes or highlights on a selected
+passage. Position, settings and notes are local to the selected user;
+chapter notes from earlier versions appear as notes on the whole chapter.
+On Android, Radio
 uses a single native player for the three original stations. It stops on loss
 of audio focus, account change or host shutdown.
 
