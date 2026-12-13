@@ -16,9 +16,8 @@
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
-  min-height: 64px;
-  border-top: 1px solid var(--mui-divider);
-  background: var(--mui-surface);
+  min-height: 80px;
+  background: var(--mui-surface-container);
 }
 
 .breeze button.breeze-nav-item {
@@ -29,23 +28,58 @@
   flex: 1;
   min-width: 0;
   gap: 4px;
-  padding: 6px 2px;
+  padding: 12px 2px 16px;
   appearance: none;
   border: none;
   border-radius: 0;
   background: transparent;
   color: var(--mui-text-secondary);
-  font-size: 12px;
+  box-shadow: none;
+  font-size: var(--mui-font-12);
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
   text-align: center;
 }
 
-.breeze button.breeze-nav-item[aria-current="page"] {
-  color: var(--mui-on-tone);
-  background: var(--mui-tone);
+.breeze-nav-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  max-width: 100%;
+  height: 32px;
+  border-radius: 16px;
 }
 
-.breeze button.breeze-nav-item:not([aria-current="page"]):hover {
+.breeze-nav-label {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breeze button.breeze-nav-item[aria-current="page"] {
+  color: var(--mui-text);
+  font-weight: 700;
+}
+
+.breeze-nav-item[aria-current="page"] .breeze-nav-indicator {
+  color: var(--mui-primary-on-container);
+  background: var(--mui-primary-container);
+}
+
+.breeze button.breeze-nav-item:enabled:hover,
+.breeze button.breeze-nav-item:enabled:active {
+  background: transparent;
+}
+
+.breeze-nav-item:not([aria-current="page"]):hover .breeze-nav-indicator {
   background: var(--mui-hover);
+}
+
+.breeze-nav-item:not([aria-current="page"]):active .breeze-nav-indicator {
+  background: var(--mui-pressed);
 }
 
 .breeze button.breeze-nav-item:focus-visible {

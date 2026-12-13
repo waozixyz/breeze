@@ -58,7 +58,7 @@ interface HistoryImport {
 const storage = documents("breeze");
 const accountReceipt = "legacy-android-v1.account.json";
 const historyReceipt = "legacy-android-v1.history.json";
-const awardsReceipt = "legacy-android-v1.practice-awards.json";
+const awardsReceipt = "legacy-android-v2.profile-awards.json";
 const alertsReceipt = "legacy-android-v1.practice-alerts.json";
 const diaryReceipt = "legacy-v1.diary.json";
 const marker = '{"version":1}';

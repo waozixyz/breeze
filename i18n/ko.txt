@@ -76,3 +76,83 @@ apps_local_lists|이 기기에 저장됨
 apps_write_error|변경 사항을 저장할 수 없습니다.
 apps_command|무엇을 열까요?
 apps_play_button|시작
+badge.habits.created.1.title|습관 · 1 개 결과
+badge.habits.created.1.description|서로 다른 결과를 1개 기록하세요: 유효하게 저장한 습관.
+badge.habits.days.1.title|습관 · 1 일
+badge.habits.days.1.description|서로 다른 1일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.3.title|습관 · 3 일
+badge.habits.days.3.description|서로 다른 3일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.7.title|습관 · 7 일
+badge.habits.days.7.description|서로 다른 7일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.14.title|습관 · 14 일
+badge.habits.days.14.description|서로 다른 14일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.30.title|습관 · 30 일
+badge.habits.days.30.description|서로 다른 30일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.60.title|습관 · 60 일
+badge.habits.days.60.description|서로 다른 60일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.100.title|습관 · 100 일
+badge.habits.days.100.description|서로 다른 100일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.180.title|습관 · 180 일
+badge.habits.days.180.description|서로 다른 180일에 수행하세요: 습관을 완료한 날.
+badge.habits.days.365.title|습관 · 365 일
+badge.habits.days.365.description|서로 다른 365일에 수행하세요: 습관을 완료한 날.
+badge.habits.completions.10.title|습관 · 10 개 결과
+badge.habits.completions.10.description|서로 다른 결과를 10개 기록하세요: 습관을 완료한 날.
+badge.habits.completions.50.title|습관 · 50 개 결과
+badge.habits.completions.50.description|서로 다른 결과를 50개 기록하세요: 습관을 완료한 날.
+badge.habits.completions.100.title|습관 · 100 개 결과
+badge.habits.completions.100.description|서로 다른 결과를 100개 기록하세요: 습관을 완료한 날.
+badge.habits.completions.500.title|습관 · 500 개 결과
+badge.habits.completions.500.description|서로 다른 결과를 500개 기록하세요: 습관을 완료한 날.
+badge.habits.single_scheduled_days.7.title|습관 · 7 예정일
+badge.habits.single_scheduled_days.7.description|같은 습관에서 예정된 7일을 완료하세요: 예정된 날짜에 완료한 습관.
+badge.habits.single_scheduled_days.30.title|습관 · 30 예정일
+badge.habits.single_scheduled_days.30.description|같은 습관에서 예정된 30일을 완료하세요: 예정된 날짜에 완료한 습관.
+badge.habits.single_scheduled_days.100.title|습관 · 100 예정일
+badge.habits.single_scheduled_days.100.description|같은 습관에서 예정된 100일을 완료하세요: 예정된 날짜에 완료한 습관.
+badge.habits.counter_target.1.title|습관 · 1 개 결과
+badge.habits.counter_target.1.description|서로 다른 결과를 1개 기록하세요: 횟수를 세는 습관에서 달성한 자신의 목표.
+badge.habits.question_answer.1.title|습관 · 1 개 결과
+badge.habits.question_answer.1.description|서로 다른 결과를 1개 기록하세요: 습관 질문에 저장한 실제 답변.
+badge.habits.ended_span.1.title|습관 · 1 개 결과
+badge.habits.ended_span.1.description|서로 다른 결과를 1개 기록하세요: 유효한 시작과 종료가 있는 저장된 습관 시간 기록.
+badge.diary.days.1.title|일기 · 1 일
+badge.diary.days.1.description|서로 다른 1일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.3.title|일기 · 3 일
+badge.diary.days.3.description|서로 다른 3일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.7.title|일기 · 7 일
+badge.diary.days.7.description|서로 다른 7일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.14.title|일기 · 14 일
+badge.diary.days.14.description|서로 다른 14일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.30.title|일기 · 30 일
+badge.diary.days.30.description|서로 다른 30일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.60.title|일기 · 60 일
+badge.diary.days.60.description|서로 다른 60일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.100.title|일기 · 100 일
+badge.diary.days.100.description|서로 다른 100일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.180.title|일기 · 180 일
+badge.diary.days.180.description|서로 다른 180일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.days.365.title|일기 · 365 일
+badge.diary.days.365.description|서로 다른 365일에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.weeks.2.title|일기 · 2 주
+badge.diary.weeks.2.description|월요일부터 일요일까지의 서로 다른 2개 달력 주에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.weeks.4.title|일기 · 4 주
+badge.diary.weeks.4.description|월요일부터 일요일까지의 서로 다른 4개 달력 주에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.weeks.12.title|일기 · 12 주
+badge.diary.weeks.12.description|월요일부터 일요일까지의 서로 다른 12개 달력 주에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.weeks.26.title|일기 · 26 주
+badge.diary.weeks.26.description|월요일부터 일요일까지의 서로 다른 26개 달력 주에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.months.3.title|일기 · 3 개월
+badge.diary.months.3.description|서로 다른 3개 달력 월에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.months.6.title|일기 · 6 개월
+badge.diary.months.6.description|서로 다른 6개 달력 월에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.months.12.title|일기 · 12 개월
+badge.diary.months.12.description|서로 다른 12개 달력 월에 수행하세요: 내용이 있는 저장된 일기.
+badge.diary.photo_days.1.title|일기 · 1 일
+badge.diary.photo_days.1.description|서로 다른 1일에 수행하세요: 유효한 사진이 포함된 저장된 일기.
+badge.diary.photo_days.5.title|일기 · 5 일
+badge.diary.photo_days.5.description|서로 다른 5일에 수행하세요: 유효한 사진이 포함된 저장된 일기.
+badge.diary.photo_days.20.title|일기 · 20 일
+badge.diary.photo_days.20.description|서로 다른 20일에 수행하세요: 유효한 사진이 포함된 저장된 일기.
+badge.diary.return.14.title|일기 · 14 일의 휴식
+badge.diary.return.14.description|이 활동 없이 온전히 14일 이상 지난 뒤 돌아오세요: 내용이 있는 저장된 일기.

@@ -1,3 +1,4 @@
+import { registeredAward } from "waozi/entity/profile";
 import { parseJson } from "ziran";
 import { isHex } from "ziran/bytes/hex";
 import { isObject } from "ziran/json/json";
@@ -433,7 +434,10 @@ function readPracticeAwards(
       }
       continue;
     }
-    if (!contains(practiceAwardGroup, key.slice(awardPrefix.length).split(".")[0])) {
+    if (
+      !registeredAward(key.slice(awardPrefix.length)) &&
+      !contains(practiceAwardGroup, key.slice(awardPrefix.length).split(".")[0])
+    ) {
       continue;
     }
     const parsed = value.length <= 2048 ? parseJson(value) : undefined;

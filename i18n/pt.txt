@@ -76,3 +76,83 @@ apps_local_lists|Salvas neste dispositivo
 apps_write_error|Não foi possível salvar as alterações.
 apps_command|O que você quer abrir?
 apps_play_button|INICIAR
+badge.habits.created.1.title|Hábitos · 1 resultados
+badge.habits.created.1.description|Registe 1 resultados distintos: um hábito válido guardado.
+badge.habits.days.1.title|Hábitos · 1 dias
+badge.habits.days.1.description|Faça isto em 1 datas distintas: um dia de hábito concluído.
+badge.habits.days.3.title|Hábitos · 3 dias
+badge.habits.days.3.description|Faça isto em 3 datas distintas: um dia de hábito concluído.
+badge.habits.days.7.title|Hábitos · 7 dias
+badge.habits.days.7.description|Faça isto em 7 datas distintas: um dia de hábito concluído.
+badge.habits.days.14.title|Hábitos · 14 dias
+badge.habits.days.14.description|Faça isto em 14 datas distintas: um dia de hábito concluído.
+badge.habits.days.30.title|Hábitos · 30 dias
+badge.habits.days.30.description|Faça isto em 30 datas distintas: um dia de hábito concluído.
+badge.habits.days.60.title|Hábitos · 60 dias
+badge.habits.days.60.description|Faça isto em 60 datas distintas: um dia de hábito concluído.
+badge.habits.days.100.title|Hábitos · 100 dias
+badge.habits.days.100.description|Faça isto em 100 datas distintas: um dia de hábito concluído.
+badge.habits.days.180.title|Hábitos · 180 dias
+badge.habits.days.180.description|Faça isto em 180 datas distintas: um dia de hábito concluído.
+badge.habits.days.365.title|Hábitos · 365 dias
+badge.habits.days.365.description|Faça isto em 365 datas distintas: um dia de hábito concluído.
+badge.habits.completions.10.title|Hábitos · 10 resultados
+badge.habits.completions.10.description|Registe 10 resultados distintos: um dia de hábito concluído.
+badge.habits.completions.50.title|Hábitos · 50 resultados
+badge.habits.completions.50.description|Registe 50 resultados distintos: um dia de hábito concluído.
+badge.habits.completions.100.title|Hábitos · 100 resultados
+badge.habits.completions.100.description|Registe 100 resultados distintos: um dia de hábito concluído.
+badge.habits.completions.500.title|Hábitos · 500 resultados
+badge.habits.completions.500.description|Registe 500 resultados distintos: um dia de hábito concluído.
+badge.habits.single_scheduled_days.7.title|Hábitos · 7 datas programadas
+badge.habits.single_scheduled_days.7.description|Para um mesmo hábito, conclua 7 datas programadas: um dia programado de hábito concluído.
+badge.habits.single_scheduled_days.30.title|Hábitos · 30 datas programadas
+badge.habits.single_scheduled_days.30.description|Para um mesmo hábito, conclua 30 datas programadas: um dia programado de hábito concluído.
+badge.habits.single_scheduled_days.100.title|Hábitos · 100 datas programadas
+badge.habits.single_scheduled_days.100.description|Para um mesmo hábito, conclua 100 datas programadas: um dia programado de hábito concluído.
+badge.habits.counter_target.1.title|Hábitos · 1 resultados
+badge.habits.counter_target.1.description|Registe 1 resultados distintos: a meta de um hábito de contagem atingida.
+badge.habits.question_answer.1.title|Hábitos · 1 resultados
+badge.habits.question_answer.1.description|Registe 1 resultados distintos: uma resposta real guardada a uma pergunta de hábito.
+badge.habits.ended_span.1.title|Hábitos · 1 resultados
+badge.habits.ended_span.1.description|Registe 1 resultados distintos: um intervalo de hábito guardado com início e fim válidos.
+badge.diary.days.1.title|Diário · 1 dias
+badge.diary.days.1.description|Faça isto em 1 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.3.title|Diário · 3 dias
+badge.diary.days.3.description|Faça isto em 3 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.7.title|Diário · 7 dias
+badge.diary.days.7.description|Faça isto em 7 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.14.title|Diário · 14 dias
+badge.diary.days.14.description|Faça isto em 14 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.30.title|Diário · 30 dias
+badge.diary.days.30.description|Faça isto em 30 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.60.title|Diário · 60 dias
+badge.diary.days.60.description|Faça isto em 60 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.100.title|Diário · 100 dias
+badge.diary.days.100.description|Faça isto em 100 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.180.title|Diário · 180 dias
+badge.diary.days.180.description|Faça isto em 180 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.days.365.title|Diário · 365 dias
+badge.diary.days.365.description|Faça isto em 365 datas distintas: uma entrada de diário guardada com conteúdo.
+badge.diary.weeks.2.title|Diário · 2 semanas
+badge.diary.weeks.2.description|Faça isto em 2 semanas de calendário distintas, de segunda a domingo: uma entrada de diário guardada com conteúdo.
+badge.diary.weeks.4.title|Diário · 4 semanas
+badge.diary.weeks.4.description|Faça isto em 4 semanas de calendário distintas, de segunda a domingo: uma entrada de diário guardada com conteúdo.
+badge.diary.weeks.12.title|Diário · 12 semanas
+badge.diary.weeks.12.description|Faça isto em 12 semanas de calendário distintas, de segunda a domingo: uma entrada de diário guardada com conteúdo.
+badge.diary.weeks.26.title|Diário · 26 semanas
+badge.diary.weeks.26.description|Faça isto em 26 semanas de calendário distintas, de segunda a domingo: uma entrada de diário guardada com conteúdo.
+badge.diary.months.3.title|Diário · 3 meses
+badge.diary.months.3.description|Faça isto em 3 meses de calendário distintos: uma entrada de diário guardada com conteúdo.
+badge.diary.months.6.title|Diário · 6 meses
+badge.diary.months.6.description|Faça isto em 6 meses de calendário distintos: uma entrada de diário guardada com conteúdo.
+badge.diary.months.12.title|Diário · 12 meses
+badge.diary.months.12.description|Faça isto em 12 meses de calendário distintos: uma entrada de diário guardada com conteúdo.
+badge.diary.photo_days.1.title|Diário · 1 dias
+badge.diary.photo_days.1.description|Faça isto em 1 datas distintas: uma entrada guardada do diário com uma fotografia válida.
+badge.diary.photo_days.5.title|Diário · 5 dias
+badge.diary.photo_days.5.description|Faça isto em 5 datas distintas: uma entrada guardada do diário com uma fotografia válida.
+badge.diary.photo_days.20.title|Diário · 20 dias
+badge.diary.photo_days.20.description|Faça isto em 20 datas distintas: uma entrada guardada do diário com uma fotografia válida.
+badge.diary.return.14.title|Diário · 14 dias de pausa
+badge.diary.return.14.description|Regresse após pelo menos 14 dias completos sem esta atividade: uma entrada de diário guardada com conteúdo.

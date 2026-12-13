@@ -76,3 +76,83 @@ apps_local_lists|Enregistrées sur cet appareil
 apps_write_error|Impossible d’enregistrer les modifications.
 apps_command|Que souhaites-tu ouvrir ?
 apps_play_button|DÉMARRER
+badge.habits.created.1.title|Habitudes · 1 résultats
+badge.habits.created.1.description|Enregistrez 1 résultats distincts : une habitude valide enregistrée.
+badge.habits.days.1.title|Habitudes · 1 jours
+badge.habits.days.1.description|Faites ceci à 1 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.3.title|Habitudes · 3 jours
+badge.habits.days.3.description|Faites ceci à 3 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.7.title|Habitudes · 7 jours
+badge.habits.days.7.description|Faites ceci à 7 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.14.title|Habitudes · 14 jours
+badge.habits.days.14.description|Faites ceci à 14 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.30.title|Habitudes · 30 jours
+badge.habits.days.30.description|Faites ceci à 30 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.60.title|Habitudes · 60 jours
+badge.habits.days.60.description|Faites ceci à 60 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.100.title|Habitudes · 100 jours
+badge.habits.days.100.description|Faites ceci à 100 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.180.title|Habitudes · 180 jours
+badge.habits.days.180.description|Faites ceci à 180 dates distinctes : une journée d’habitude accomplie.
+badge.habits.days.365.title|Habitudes · 365 jours
+badge.habits.days.365.description|Faites ceci à 365 dates distinctes : une journée d’habitude accomplie.
+badge.habits.completions.10.title|Habitudes · 10 résultats
+badge.habits.completions.10.description|Enregistrez 10 résultats distincts : une journée d’habitude accomplie.
+badge.habits.completions.50.title|Habitudes · 50 résultats
+badge.habits.completions.50.description|Enregistrez 50 résultats distincts : une journée d’habitude accomplie.
+badge.habits.completions.100.title|Habitudes · 100 résultats
+badge.habits.completions.100.description|Enregistrez 100 résultats distincts : une journée d’habitude accomplie.
+badge.habits.completions.500.title|Habitudes · 500 résultats
+badge.habits.completions.500.description|Enregistrez 500 résultats distincts : une journée d’habitude accomplie.
+badge.habits.single_scheduled_days.7.title|Habitudes · 7 dates prévues
+badge.habits.single_scheduled_days.7.description|Pour une même habitude, accomplissez 7 dates prévues : une journée prévue d’habitude accomplie.
+badge.habits.single_scheduled_days.30.title|Habitudes · 30 dates prévues
+badge.habits.single_scheduled_days.30.description|Pour une même habitude, accomplissez 30 dates prévues : une journée prévue d’habitude accomplie.
+badge.habits.single_scheduled_days.100.title|Habitudes · 100 dates prévues
+badge.habits.single_scheduled_days.100.description|Pour une même habitude, accomplissez 100 dates prévues : une journée prévue d’habitude accomplie.
+badge.habits.counter_target.1.title|Habitudes · 1 résultats
+badge.habits.counter_target.1.description|Enregistrez 1 résultats distincts : l’objectif atteint d’une habitude comptée.
+badge.habits.question_answer.1.title|Habitudes · 1 résultats
+badge.habits.question_answer.1.description|Enregistrez 1 résultats distincts : une vraie réponse enregistrée à une question d’habitude.
+badge.habits.ended_span.1.title|Habitudes · 1 résultats
+badge.habits.ended_span.1.description|Enregistrez 1 résultats distincts : une durée d’habitude enregistrée avec début et fin valides.
+badge.diary.days.1.title|Journal · 1 jours
+badge.diary.days.1.description|Faites ceci à 1 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.3.title|Journal · 3 jours
+badge.diary.days.3.description|Faites ceci à 3 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.7.title|Journal · 7 jours
+badge.diary.days.7.description|Faites ceci à 7 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.14.title|Journal · 14 jours
+badge.diary.days.14.description|Faites ceci à 14 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.30.title|Journal · 30 jours
+badge.diary.days.30.description|Faites ceci à 30 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.60.title|Journal · 60 jours
+badge.diary.days.60.description|Faites ceci à 60 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.100.title|Journal · 100 jours
+badge.diary.days.100.description|Faites ceci à 100 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.180.title|Journal · 180 jours
+badge.diary.days.180.description|Faites ceci à 180 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.days.365.title|Journal · 365 jours
+badge.diary.days.365.description|Faites ceci à 365 dates distinctes : une entrée de journal enregistrée avec du contenu.
+badge.diary.weeks.2.title|Journal · 2 semaines
+badge.diary.weeks.2.description|Faites ceci au cours de 2 semaines civiles distinctes, du lundi au dimanche : une entrée de journal enregistrée avec du contenu.
+badge.diary.weeks.4.title|Journal · 4 semaines
+badge.diary.weeks.4.description|Faites ceci au cours de 4 semaines civiles distinctes, du lundi au dimanche : une entrée de journal enregistrée avec du contenu.
+badge.diary.weeks.12.title|Journal · 12 semaines
+badge.diary.weeks.12.description|Faites ceci au cours de 12 semaines civiles distinctes, du lundi au dimanche : une entrée de journal enregistrée avec du contenu.
+badge.diary.weeks.26.title|Journal · 26 semaines
+badge.diary.weeks.26.description|Faites ceci au cours de 26 semaines civiles distinctes, du lundi au dimanche : une entrée de journal enregistrée avec du contenu.
+badge.diary.months.3.title|Journal · 3 mois
+badge.diary.months.3.description|Faites ceci au cours de 3 mois civils distincts : une entrée de journal enregistrée avec du contenu.
+badge.diary.months.6.title|Journal · 6 mois
+badge.diary.months.6.description|Faites ceci au cours de 6 mois civils distincts : une entrée de journal enregistrée avec du contenu.
+badge.diary.months.12.title|Journal · 12 mois
+badge.diary.months.12.description|Faites ceci au cours de 12 mois civils distincts : une entrée de journal enregistrée avec du contenu.
+badge.diary.photo_days.1.title|Journal · 1 jours
+badge.diary.photo_days.1.description|Faites ceci à 1 dates distinctes : une entrée de journal enregistrée contenant une photo valide.
+badge.diary.photo_days.5.title|Journal · 5 jours
+badge.diary.photo_days.5.description|Faites ceci à 5 dates distinctes : une entrée de journal enregistrée contenant une photo valide.
+badge.diary.photo_days.20.title|Journal · 20 jours
+badge.diary.photo_days.20.description|Faites ceci à 20 dates distinctes : une entrée de journal enregistrée contenant une photo valide.
+badge.diary.return.14.title|Journal · 14 jours de pause
+badge.diary.return.14.description|Revenez après au moins 14 journées entières sans cette activité : une entrée de journal enregistrée avec du contenu.

@@ -43,7 +43,7 @@ const drag = dragGesture({
       }
     }
   },
-  edge: () => ({ top: 0, bottom: viewport().height - 64 })
+  edge: () => ({ top: 0, bottom: bounds("breeze-bottom-nav")?.y ?? viewport().height })
 });
 
 export function Launcher(props: { locale: number }) {

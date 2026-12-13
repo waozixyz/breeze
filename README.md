@@ -11,8 +11,9 @@ Lumi, Habits and Practice. Apps stays accessible with any number of pins,
 including zero. Search by name, choose a list or grid, and use the pencil to
 pin or unpin. Drag a handle or use its arrow keys to reorder pins. Layout and
 pins belong to the selected Entity identity or local user. Profile and Settings
-sit above search in Apps. Profile contains the Habits archive and Practice
-history and achievements. Settings exposes Practice preferences. The Lumi
+sit above search in Apps. Profile contains the Habits archive and one achievement
+tab per app. Open a linked habit’s day to view or edit its practice sessions.
+Settings exposes Practice preferences. The Lumi
 spotlight can be replayed from either page. The [Lumi tab](LUMI.md) opens chat with offline commands and optional
 online responses. App search stays in Apps.
 

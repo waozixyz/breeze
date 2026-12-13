@@ -76,3 +76,83 @@ apps_local_lists|保存在此设备上
 apps_write_error|无法保存更改。
 apps_command|你想打开什么？
 apps_play_button|开始
+badge.habits.created.1.title|习惯 · 1 个结果
+badge.habits.created.1.description|记录1个不同的结果：有效且已保存的习惯。
+badge.habits.days.1.title|习惯 · 1 天
+badge.habits.days.1.description|在1个不同日期进行：已完成习惯的日期。
+badge.habits.days.3.title|习惯 · 3 天
+badge.habits.days.3.description|在3个不同日期进行：已完成习惯的日期。
+badge.habits.days.7.title|习惯 · 7 天
+badge.habits.days.7.description|在7个不同日期进行：已完成习惯的日期。
+badge.habits.days.14.title|习惯 · 14 天
+badge.habits.days.14.description|在14个不同日期进行：已完成习惯的日期。
+badge.habits.days.30.title|习惯 · 30 天
+badge.habits.days.30.description|在30个不同日期进行：已完成习惯的日期。
+badge.habits.days.60.title|习惯 · 60 天
+badge.habits.days.60.description|在60个不同日期进行：已完成习惯的日期。
+badge.habits.days.100.title|习惯 · 100 天
+badge.habits.days.100.description|在100个不同日期进行：已完成习惯的日期。
+badge.habits.days.180.title|习惯 · 180 天
+badge.habits.days.180.description|在180个不同日期进行：已完成习惯的日期。
+badge.habits.days.365.title|习惯 · 365 天
+badge.habits.days.365.description|在365个不同日期进行：已完成习惯的日期。
+badge.habits.completions.10.title|习惯 · 10 个结果
+badge.habits.completions.10.description|记录10个不同的结果：已完成习惯的日期。
+badge.habits.completions.50.title|习惯 · 50 个结果
+badge.habits.completions.50.description|记录50个不同的结果：已完成习惯的日期。
+badge.habits.completions.100.title|习惯 · 100 个结果
+badge.habits.completions.100.description|记录100个不同的结果：已完成习惯的日期。
+badge.habits.completions.500.title|习惯 · 500 个结果
+badge.habits.completions.500.description|记录500个不同的结果：已完成习惯的日期。
+badge.habits.single_scheduled_days.7.title|习惯 · 7 个计划日期
+badge.habits.single_scheduled_days.7.description|同一习惯在7个计划日期完成：在计划日期完成的习惯。
+badge.habits.single_scheduled_days.30.title|习惯 · 30 个计划日期
+badge.habits.single_scheduled_days.30.description|同一习惯在30个计划日期完成：在计划日期完成的习惯。
+badge.habits.single_scheduled_days.100.title|习惯 · 100 个计划日期
+badge.habits.single_scheduled_days.100.description|同一习惯在100个计划日期完成：在计划日期完成的习惯。
+badge.habits.counter_target.1.title|习惯 · 1 个结果
+badge.habits.counter_target.1.description|记录1个不同的结果：计数习惯中已达到的个人目标。
+badge.habits.question_answer.1.title|习惯 · 1 个结果
+badge.habits.question_answer.1.description|记录1个不同的结果：已保存的习惯问题真实回答。
+badge.habits.ended_span.1.title|习惯 · 1 个结果
+badge.habits.ended_span.1.description|记录1个不同的结果：开始与结束均有效的已保存习惯时间记录。
+badge.diary.days.1.title|日记 · 1 天
+badge.diary.days.1.description|在1个不同日期进行：已保存且有内容的日记。
+badge.diary.days.3.title|日记 · 3 天
+badge.diary.days.3.description|在3个不同日期进行：已保存且有内容的日记。
+badge.diary.days.7.title|日记 · 7 天
+badge.diary.days.7.description|在7个不同日期进行：已保存且有内容的日记。
+badge.diary.days.14.title|日记 · 14 天
+badge.diary.days.14.description|在14个不同日期进行：已保存且有内容的日记。
+badge.diary.days.30.title|日记 · 30 天
+badge.diary.days.30.description|在30个不同日期进行：已保存且有内容的日记。
+badge.diary.days.60.title|日记 · 60 天
+badge.diary.days.60.description|在60个不同日期进行：已保存且有内容的日记。
+badge.diary.days.100.title|日记 · 100 天
+badge.diary.days.100.description|在100个不同日期进行：已保存且有内容的日记。
+badge.diary.days.180.title|日记 · 180 天
+badge.diary.days.180.description|在180个不同日期进行：已保存且有内容的日记。
+badge.diary.days.365.title|日记 · 365 天
+badge.diary.days.365.description|在365个不同日期进行：已保存且有内容的日记。
+badge.diary.weeks.2.title|日记 · 2 周
+badge.diary.weeks.2.description|在2个不同的周一至周日自然周进行：已保存且有内容的日记。
+badge.diary.weeks.4.title|日记 · 4 周
+badge.diary.weeks.4.description|在4个不同的周一至周日自然周进行：已保存且有内容的日记。
+badge.diary.weeks.12.title|日记 · 12 周
+badge.diary.weeks.12.description|在12个不同的周一至周日自然周进行：已保存且有内容的日记。
+badge.diary.weeks.26.title|日记 · 26 周
+badge.diary.weeks.26.description|在26个不同的周一至周日自然周进行：已保存且有内容的日记。
+badge.diary.months.3.title|日记 · 3 个月
+badge.diary.months.3.description|在3个不同自然月进行：已保存且有内容的日记。
+badge.diary.months.6.title|日记 · 6 个月
+badge.diary.months.6.description|在6个不同自然月进行：已保存且有内容的日记。
+badge.diary.months.12.title|日记 · 12 个月
+badge.diary.months.12.description|在12个不同自然月进行：已保存且有内容的日记。
+badge.diary.photo_days.1.title|日记 · 1 天
+badge.diary.photo_days.1.description|在1个不同日期进行：包含有效照片且已保存的日记。
+badge.diary.photo_days.5.title|日记 · 5 天
+badge.diary.photo_days.5.description|在5个不同日期进行：包含有效照片且已保存的日记。
+badge.diary.photo_days.20.title|日记 · 20 天
+badge.diary.photo_days.20.description|在20个不同日期进行：包含有效照片且已保存的日记。
+badge.diary.return.14.title|日记 · 14 天间隔
+badge.diary.return.14.description|至少有连续14个完整日期未进行此活动后再次进行：已保存且有内容的日记。

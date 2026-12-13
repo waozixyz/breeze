@@ -21,6 +21,7 @@ import type { Tab } from "./state";
 import { BottomNav } from "./bottom-nav";
 import { Guide } from "./guide";
 import { pageBack, Profile } from "./profile";
+import { achievements, registerAchievements } from "./achievements";
 import { languageCode } from "./locale";
 import "./app.css";
 
@@ -31,6 +32,7 @@ let deviceLanguage = 0;
 let frame: (() => boolean) | undefined;
 const practicePreferences = {
   legacySetting: legacyPracticeSetting,
+  ledger: achievements.ledger,
   externalAchievementAlerts: true
 };
 const practiceSession = createPracticeTab(() => {
@@ -88,6 +90,8 @@ const habitsSession = createHabitsTab(habitsScope, {
     return "queued";
   }
 });
+
+registerAchievements(practiceSession, habitsSession, diarySession);
 
 function openHabitsArchive(): void {
   if (habitsSession.archive.open()) {
@@ -148,7 +152,8 @@ function navigate(value: Tab): boolean {
 }
 
 export function App() {
-  const picture = practicePicture?.active() === true;
+  // The shell stays mounted when Android enters or leaves picture-in-picture.
+  const picture = () => practicePicture?.active() === true;
   const system = appearance.result.value;
   const android = system.state === "ready" && system.theme.source === "android";
   return (
@@ -171,7 +176,7 @@ export function App() {
         return themeChanged || dataChanged || habitsChanged || practiceChanged;
       }}
     >
-      {picture ? undefined : practiceAlerts?.notice(() => language.value)}
+      {picture() ? undefined : practiceAlerts?.notice(() => language.value)}
       <div key={tab.value} className="breeze-content">
         {tab.value === "practice" ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
@@ -183,11 +188,12 @@ export function App() {
             locale={() => languageCode(language.value)}
           />
         ) : undefined}
-        {picture ? undefined : (
+        {picture() ? undefined : (
           <Profile
             active={() => tab.value === "profile"}
             locale={() => language.value}
             habits={habitsSession}
+            achievements={achievements}
             openArchive={openHabitsArchive}
             openPractice={() => {
               const open = practiceSession.openHome;
@@ -205,10 +211,10 @@ export function App() {
           />
         )}
       </div>
-      {picture ? undefined : (
+      {picture() ? undefined : (
         <BottomNav active={tab.value} locale={language.value} onSelect={navigate} />
       )}
-      {picture ? undefined : <Guide locale={() => language.value} />}
+      {picture() ? undefined : <Guide locale={() => language.value} />}
     </main>
   );
 }

@@ -76,3 +76,83 @@ apps_local_lists|このデバイスに保存
 apps_write_error|変更を保存できませんでした。
 apps_command|何を開きますか？
 apps_play_button|開始
+badge.habits.created.1.title|習慣 · 1 件の結果
+badge.habits.created.1.description|異なる結果を1件記録する：有効な保存済みの習慣。
+badge.habits.days.1.title|習慣 · 1 日
+badge.habits.days.1.description|異なる1日で行う：習慣を達成した日。
+badge.habits.days.3.title|習慣 · 3 日
+badge.habits.days.3.description|異なる3日で行う：習慣を達成した日。
+badge.habits.days.7.title|習慣 · 7 日
+badge.habits.days.7.description|異なる7日で行う：習慣を達成した日。
+badge.habits.days.14.title|習慣 · 14 日
+badge.habits.days.14.description|異なる14日で行う：習慣を達成した日。
+badge.habits.days.30.title|習慣 · 30 日
+badge.habits.days.30.description|異なる30日で行う：習慣を達成した日。
+badge.habits.days.60.title|習慣 · 60 日
+badge.habits.days.60.description|異なる60日で行う：習慣を達成した日。
+badge.habits.days.100.title|習慣 · 100 日
+badge.habits.days.100.description|異なる100日で行う：習慣を達成した日。
+badge.habits.days.180.title|習慣 · 180 日
+badge.habits.days.180.description|異なる180日で行う：習慣を達成した日。
+badge.habits.days.365.title|習慣 · 365 日
+badge.habits.days.365.description|異なる365日で行う：習慣を達成した日。
+badge.habits.completions.10.title|習慣 · 10 件の結果
+badge.habits.completions.10.description|異なる結果を10件記録する：習慣を達成した日。
+badge.habits.completions.50.title|習慣 · 50 件の結果
+badge.habits.completions.50.description|異なる結果を50件記録する：習慣を達成した日。
+badge.habits.completions.100.title|習慣 · 100 件の結果
+badge.habits.completions.100.description|異なる結果を100件記録する：習慣を達成した日。
+badge.habits.completions.500.title|習慣 · 500 件の結果
+badge.habits.completions.500.description|異なる結果を500件記録する：習慣を達成した日。
+badge.habits.single_scheduled_days.7.title|習慣 · 7 予定日
+badge.habits.single_scheduled_days.7.description|同じ習慣で予定された7日を達成する：予定された日に達成した習慣。
+badge.habits.single_scheduled_days.30.title|習慣 · 30 予定日
+badge.habits.single_scheduled_days.30.description|同じ習慣で予定された30日を達成する：予定された日に達成した習慣。
+badge.habits.single_scheduled_days.100.title|習慣 · 100 予定日
+badge.habits.single_scheduled_days.100.description|同じ習慣で予定された100日を達成する：予定された日に達成した習慣。
+badge.habits.counter_target.1.title|習慣 · 1 件の結果
+badge.habits.counter_target.1.description|異なる結果を1件記録する：回数を数える習慣で達成した自分の目標。
+badge.habits.question_answer.1.title|習慣 · 1 件の結果
+badge.habits.question_answer.1.description|異なる結果を1件記録する：習慣の質問に保存した実際の回答。
+badge.habits.ended_span.1.title|習慣 · 1 件の結果
+badge.habits.ended_span.1.description|異なる結果を1件記録する：開始と終了が有効な保存済みの習慣の時間記録。
+badge.diary.days.1.title|日記 · 1 日
+badge.diary.days.1.description|異なる1日で行う：内容のある保存済みの日記。
+badge.diary.days.3.title|日記 · 3 日
+badge.diary.days.3.description|異なる3日で行う：内容のある保存済みの日記。
+badge.diary.days.7.title|日記 · 7 日
+badge.diary.days.7.description|異なる7日で行う：内容のある保存済みの日記。
+badge.diary.days.14.title|日記 · 14 日
+badge.diary.days.14.description|異なる14日で行う：内容のある保存済みの日記。
+badge.diary.days.30.title|日記 · 30 日
+badge.diary.days.30.description|異なる30日で行う：内容のある保存済みの日記。
+badge.diary.days.60.title|日記 · 60 日
+badge.diary.days.60.description|異なる60日で行う：内容のある保存済みの日記。
+badge.diary.days.100.title|日記 · 100 日
+badge.diary.days.100.description|異なる100日で行う：内容のある保存済みの日記。
+badge.diary.days.180.title|日記 · 180 日
+badge.diary.days.180.description|異なる180日で行う：内容のある保存済みの日記。
+badge.diary.days.365.title|日記 · 365 日
+badge.diary.days.365.description|異なる365日で行う：内容のある保存済みの日記。
+badge.diary.weeks.2.title|日記 · 2 週間
+badge.diary.weeks.2.description|月曜から日曜までの異なる2暦週で行う：内容のある保存済みの日記。
+badge.diary.weeks.4.title|日記 · 4 週間
+badge.diary.weeks.4.description|月曜から日曜までの異なる4暦週で行う：内容のある保存済みの日記。
+badge.diary.weeks.12.title|日記 · 12 週間
+badge.diary.weeks.12.description|月曜から日曜までの異なる12暦週で行う：内容のある保存済みの日記。
+badge.diary.weeks.26.title|日記 · 26 週間
+badge.diary.weeks.26.description|月曜から日曜までの異なる26暦週で行う：内容のある保存済みの日記。
+badge.diary.months.3.title|日記 · 3 か月
+badge.diary.months.3.description|異なる3暦月で行う：内容のある保存済みの日記。
+badge.diary.months.6.title|日記 · 6 か月
+badge.diary.months.6.description|異なる6暦月で行う：内容のある保存済みの日記。
+badge.diary.months.12.title|日記 · 12 か月
+badge.diary.months.12.description|異なる12暦月で行う：内容のある保存済みの日記。
+badge.diary.photo_days.1.title|日記 · 1 日
+badge.diary.photo_days.1.description|異なる1日で行う：有効な写真を含む保存済みの日記。
+badge.diary.photo_days.5.title|日記 · 5 日
+badge.diary.photo_days.5.description|異なる5日で行う：有効な写真を含む保存済みの日記。
+badge.diary.photo_days.20.title|日記 · 20 日
+badge.diary.photo_days.20.description|異なる20日で行う：有効な写真を含む保存済みの日記。
+badge.diary.return.14.title|日記 · 14 日間の休止
+badge.diary.return.14.description|この活動をしない日が丸14日以上続いた後に再開する：内容のある保存済みの日記。

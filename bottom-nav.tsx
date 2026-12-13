@@ -75,21 +75,24 @@ export function BottomNav(props: {
       aria-label={t(props.locale, "breeze_nav_label")}
       onFrame={loadLauncher}
     >
-      {tabs.map((id) => (
-        <button
-          key={id}
-          type="button"
-          className="breeze-nav-item"
-          id={"breeze-tab-" + (id === "apps" ? "profile" : id)}
-          aria-current={current === id ? "page" : undefined}
-          aria-label={title(props.locale, id)}
-          title={title(props.locale, id)}
-          onClick={() => openPage(id, props.onSelect)}
-        >
-          {appIcon(id, 24)}
-          {compact ? undefined : <span>{title(props.locale, id)}</span>}
-        </button>
-      ))}
+      {tabs.map((id) => {
+        const label = title(props.locale, id);
+        return (
+          <button
+            key={id}
+            type="button"
+            className="breeze-nav-item"
+            id={"breeze-tab-" + (id === "apps" ? "profile" : id)}
+            aria-current={current === id ? "page" : undefined}
+            aria-label={label}
+            title={label}
+            onClick={() => openPage(id, props.onSelect)}
+          >
+            <span className="breeze-nav-indicator">{appIcon(id, 24)}</span>
+            {compact ? undefined : <span className="breeze-nav-label">{label}</span>}
+          </button>
+        );
+      })}
     </nav>
   );
 }

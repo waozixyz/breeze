@@ -76,3 +76,83 @@ apps_local_lists|Auf diesem Gerät gespeichert
 apps_write_error|Änderungen konnten nicht gespeichert werden.
 apps_command|Was möchtest du öffnen?
 apps_play_button|START
+badge.habits.created.1.title|Gewohnheiten · 1 Ergebnisse
+badge.habits.created.1.description|Erfasse 1 unterschiedliche Ergebnisse: eine gültige gespeicherte Gewohnheit.
+badge.habits.days.1.title|Gewohnheiten · 1 Tage
+badge.habits.days.1.description|Führe dies an 1 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.3.title|Gewohnheiten · 3 Tage
+badge.habits.days.3.description|Führe dies an 3 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.7.title|Gewohnheiten · 7 Tage
+badge.habits.days.7.description|Führe dies an 7 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.14.title|Gewohnheiten · 14 Tage
+badge.habits.days.14.description|Führe dies an 14 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.30.title|Gewohnheiten · 30 Tage
+badge.habits.days.30.description|Führe dies an 30 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.60.title|Gewohnheiten · 60 Tage
+badge.habits.days.60.description|Führe dies an 60 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.100.title|Gewohnheiten · 100 Tage
+badge.habits.days.100.description|Führe dies an 100 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.180.title|Gewohnheiten · 180 Tage
+badge.habits.days.180.description|Führe dies an 180 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.days.365.title|Gewohnheiten · 365 Tage
+badge.habits.days.365.description|Führe dies an 365 unterschiedlichen Tagen aus: ein erfüllter Gewohnheitstag.
+badge.habits.completions.10.title|Gewohnheiten · 10 Ergebnisse
+badge.habits.completions.10.description|Erfasse 10 unterschiedliche Ergebnisse: ein erfüllter Gewohnheitstag.
+badge.habits.completions.50.title|Gewohnheiten · 50 Ergebnisse
+badge.habits.completions.50.description|Erfasse 50 unterschiedliche Ergebnisse: ein erfüllter Gewohnheitstag.
+badge.habits.completions.100.title|Gewohnheiten · 100 Ergebnisse
+badge.habits.completions.100.description|Erfasse 100 unterschiedliche Ergebnisse: ein erfüllter Gewohnheitstag.
+badge.habits.completions.500.title|Gewohnheiten · 500 Ergebnisse
+badge.habits.completions.500.description|Erfasse 500 unterschiedliche Ergebnisse: ein erfüllter Gewohnheitstag.
+badge.habits.single_scheduled_days.7.title|Gewohnheiten · 7 geplante Tage
+badge.habits.single_scheduled_days.7.description|Erfülle für eine Gewohnheit 7 geplante Tage: ein erfüllter geplanter Gewohnheitstag.
+badge.habits.single_scheduled_days.30.title|Gewohnheiten · 30 geplante Tage
+badge.habits.single_scheduled_days.30.description|Erfülle für eine Gewohnheit 30 geplante Tage: ein erfüllter geplanter Gewohnheitstag.
+badge.habits.single_scheduled_days.100.title|Gewohnheiten · 100 geplante Tage
+badge.habits.single_scheduled_days.100.description|Erfülle für eine Gewohnheit 100 geplante Tage: ein erfüllter geplanter Gewohnheitstag.
+badge.habits.counter_target.1.title|Gewohnheiten · 1 Ergebnisse
+badge.habits.counter_target.1.description|Erfasse 1 unterschiedliche Ergebnisse: ein erreichtes Zählziel einer Gewohnheit.
+badge.habits.question_answer.1.title|Gewohnheiten · 1 Ergebnisse
+badge.habits.question_answer.1.description|Erfasse 1 unterschiedliche Ergebnisse: eine echte gespeicherte Antwort auf eine Gewohnheitsfrage.
+badge.habits.ended_span.1.title|Gewohnheiten · 1 Ergebnisse
+badge.habits.ended_span.1.description|Erfasse 1 unterschiedliche Ergebnisse: eine gespeicherte Gewohnheitszeitspanne mit gültigem Beginn und Ende.
+badge.diary.days.1.title|Tagebuch · 1 Tage
+badge.diary.days.1.description|Führe dies an 1 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.3.title|Tagebuch · 3 Tage
+badge.diary.days.3.description|Führe dies an 3 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.7.title|Tagebuch · 7 Tage
+badge.diary.days.7.description|Führe dies an 7 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.14.title|Tagebuch · 14 Tage
+badge.diary.days.14.description|Führe dies an 14 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.30.title|Tagebuch · 30 Tage
+badge.diary.days.30.description|Führe dies an 30 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.60.title|Tagebuch · 60 Tage
+badge.diary.days.60.description|Führe dies an 60 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.100.title|Tagebuch · 100 Tage
+badge.diary.days.100.description|Führe dies an 100 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.180.title|Tagebuch · 180 Tage
+badge.diary.days.180.description|Führe dies an 180 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.days.365.title|Tagebuch · 365 Tage
+badge.diary.days.365.description|Führe dies an 365 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.weeks.2.title|Tagebuch · 2 Wochen
+badge.diary.weeks.2.description|Führe dies in 2 unterschiedlichen Kalenderwochen von Montag bis Sonntag aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.weeks.4.title|Tagebuch · 4 Wochen
+badge.diary.weeks.4.description|Führe dies in 4 unterschiedlichen Kalenderwochen von Montag bis Sonntag aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.weeks.12.title|Tagebuch · 12 Wochen
+badge.diary.weeks.12.description|Führe dies in 12 unterschiedlichen Kalenderwochen von Montag bis Sonntag aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.weeks.26.title|Tagebuch · 26 Wochen
+badge.diary.weeks.26.description|Führe dies in 26 unterschiedlichen Kalenderwochen von Montag bis Sonntag aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.months.3.title|Tagebuch · 3 Monate
+badge.diary.months.3.description|Führe dies in 3 unterschiedlichen Kalendermonaten aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.months.6.title|Tagebuch · 6 Monate
+badge.diary.months.6.description|Führe dies in 6 unterschiedlichen Kalendermonaten aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.months.12.title|Tagebuch · 12 Monate
+badge.diary.months.12.description|Führe dies in 12 unterschiedlichen Kalendermonaten aus: ein gespeicherter Tagebucheintrag mit Inhalt.
+badge.diary.photo_days.1.title|Tagebuch · 1 Tage
+badge.diary.photo_days.1.description|Führe dies an 1 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit gültigem Foto.
+badge.diary.photo_days.5.title|Tagebuch · 5 Tage
+badge.diary.photo_days.5.description|Führe dies an 5 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit gültigem Foto.
+badge.diary.photo_days.20.title|Tagebuch · 20 Tage
+badge.diary.photo_days.20.description|Führe dies an 20 unterschiedlichen Tagen aus: ein gespeicherter Tagebucheintrag mit gültigem Foto.
+badge.diary.return.14.title|Tagebuch · 14 Tage Pause
+badge.diary.return.14.description|Kehre nach mindestens 14 ganzen Tagen ohne diese Aktivität zurück: ein gespeicherter Tagebucheintrag mit Inhalt.
