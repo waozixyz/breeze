@@ -4,6 +4,10 @@
   height: 100%;
 }
 
+.breeze.breeze-nav-top {
+  flex-direction: column-reverse;
+}
+
 .breeze-content {
   display: flex;
   flex-direction: column;

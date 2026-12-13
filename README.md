@@ -13,7 +13,10 @@ pin or unpin. Drag a handle or use its arrow keys to reorder pins. Layout and
 pins belong to the selected Entity identity or local user. Profile and Settings
 sit above search in Apps. Profile contains the Habits archive and one achievement
 tab per app. Open a linked habit’s day to view or edit its practice sessions.
-Settings exposes Practice preferences. The Lumi
+Open Profile → Appearance to choose the color scheme, accent, text size,
+contrast and motion for Breeze and its embedded screens. Move the navigation
+bar to the top or bottom in the same dialog. Its position is saved alongside
+the launcher layout on this device. Settings exposes Practice preferences. The Lumi
 spotlight can be replayed from either page. The [Lumi tab](LUMI.md) opens chat with offline commands and optional
 online responses. App search stays in Apps.
 

@@ -3,7 +3,7 @@
 
 import { bounds, focus, readData, signal, type Element } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
-import { systemTheme } from "ziran/mui/system";
+import { profileTheme } from "waozi/entity/profile";
 import { now } from "ziran/time/time";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
@@ -22,6 +22,7 @@ import {
 } from "./legacy";
 import { habitsScope, selectTab, selectedScope, startBreeze, tab } from "./state";
 import type { Tab } from "./state";
+import { navigationTop } from "./launcher-state";
 import { BottomNav } from "./bottom-nav";
 import { Guide } from "./guide";
 import { pageBack, Profile } from "./profile";
@@ -29,7 +30,7 @@ import { achievements, registerAchievements } from "./achievements";
 import { languageCode } from "./locale";
 import "./app.css";
 
-export const appearance = systemTheme();
+export const appearance = profileTheme();
 
 const language = signal(0);
 let deviceLanguage = 0;
@@ -163,7 +164,9 @@ export function App() {
   const android = system.state === "ready" && system.theme.source === "android";
   return (
     <main
-      className={appearance.className() + " breeze"}
+      className={
+        appearance.className() + (navigationTop.value ? " breeze breeze-nav-top" : " breeze")
+      }
       style={appearance.style()}
       onKeyDown={(event) => event.key === "Escape" && pageBack(tab.value)}
       onFrame={(time) => {

@@ -6,7 +6,16 @@ import { Lists } from "./lists/view";
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
 import { Launcher } from "./launcher";
-import { openPage, page, title, word } from "./launcher-state";
+import {
+  openPage,
+  page,
+  title,
+  word,
+  navigationTop,
+  grid,
+  pins,
+  updateLayout
+} from "./launcher-state";
 import { Lumi } from "./lumi";
 import {
   cancelAccount,
@@ -78,6 +87,30 @@ export function Profile(props: {
           locale={props.locale}
           achievements={props.achievements}
           pictureApp="breeze"
+          onAppearanceReset={() => updateLayout(pins.value, grid.value, false)}
+          appearanceOptions={
+            <div className="breeze-placement">
+              <h3>{t(props.locale(), "navigation_placement")}</h3>
+              <div className="entity-look-options">
+                <button
+                  id="breeze-nav-bottom"
+                  type="button"
+                  aria-pressed={!navigationTop.value}
+                  onClick={() => updateLayout(pins.value, grid.value, false)}
+                >
+                  {t(props.locale(), "navigation_bottom")}
+                </button>
+                <button
+                  id="breeze-nav-top"
+                  type="button"
+                  aria-pressed={navigationTop.value}
+                  onClick={() => updateLayout(pins.value, grid.value, true)}
+                >
+                  {t(props.locale(), "navigation_top")}
+                </button>
+              </div>
+            </div>
+          }
           unlocked={(app) =>
             app === "breeze" ||
             (app === "habits" && props.habits.archive.scope() !== undefined)

@@ -32,6 +32,7 @@ export const pins = signal(defaults);
 export const grid = signal(false);
 export const search = signal("");
 export const editing = signal(false);
+export const navigationTop = signal(false);
 export const owner = signal("");
 
 export function word(locale: number, key: string) {
@@ -99,6 +100,7 @@ export function loadLauncher(): boolean {
   }
   pins.value = defaults;
   grid.value = false;
+  navigationTop.value = false;
   if (key) {
     const saved = readData("breeze", "launcher-" + key, "");
     const value = saved ? parseJson(saved).value : undefined;
@@ -109,6 +111,7 @@ export function loadLauncher(): boolean {
     ) {
       pins.value = clean(value.pins);
       grid.value = value.grid;
+      navigationTop.value = value.navigationTop === true;
     } else {
       pins.value = importedPins();
       grid.value = legacySetting("launcher_grid_view") === "1";
@@ -117,16 +120,21 @@ export function loadLauncher(): boolean {
   return true;
 }
 
-export function updateLayout(order: string[], tiles: boolean) {
+export function updateLayout(
+  order: string[],
+  tiles: boolean,
+  top = navigationTop.value
+) {
   if (!owner.value || owner.value !== accountKey()) {
     return;
   }
   pins.value = clean(order);
   grid.value = tiles;
+  navigationTop.value = top;
   writeData(
     "breeze",
     "launcher-" + owner.value,
-    JSON.stringify({ pins: pins.value, grid: tiles })
+    JSON.stringify({ pins: pins.value, grid: tiles, navigationTop: top })
   );
 }
 
