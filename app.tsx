@@ -8,7 +8,11 @@ import { now } from "ziran/time/time";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
 import { App as HabitsPanel, createHabitsTab } from "waozi/habits/embedded";
-import { App as PracticePanel, createPracticeTab } from "waozi/practice/embedded";
+import {
+  App as PracticePanel,
+  createPracticeTab,
+  practiceScrollKey
+} from "waozi/practice/embedded";
 import {
   applyLegacyLanguage,
   legacyDisplayLanguage,
@@ -178,7 +182,10 @@ export function App() {
       }}
     >
       {picture() ? undefined : notice}
-      <div key={tab.value} className="breeze-content">
+      <div
+        key={tab.value === "practice" ? practiceScrollKey() : tab.value}
+        className="breeze-content"
+      >
         {tab.value === "practice" ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
