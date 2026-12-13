@@ -18,7 +18,11 @@ const lastSecond = 253402300799;
 export const legacyBatchBytes = 240 * 1024;
 
 export function legacyRowBytes(row: RemoteWrite): number {
-  return byteLength(JSON.stringify(JSON.stringify(row))) + 1;
+  const encoded = JSON.stringify(JSON.stringify(row));
+  // There are at most 16 rows per batch. If even the largest UTF-8
+  // representation fits its share, skip the per-character scan.
+  const bound = encoded.length * 3 + 1;
+  return bound <= legacyBatchBytes / 16 ? bound : byteLength(encoded) + 1;
 }
 
 const settingNames = [
@@ -493,7 +497,7 @@ function readDiaryRecords(
       typeof key !== "string" ||
       !validId(key) ||
       typeof value !== "string" ||
-      byteLength(value) >= 65536 ||
+      (value.length * 3 >= 65536 && byteLength(value) >= 65536) ||
       !integer(updated_at, 1, lastSecond)
     ) {
       partial = true;

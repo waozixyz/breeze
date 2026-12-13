@@ -6,13 +6,11 @@ import { isObject } from "ziran/json/json";
 import { sign as mldsaSign } from "ziran/mldsa44/keys";
 import type { AccountScope } from "ziran/storage/accounts";
 import { documents } from "ziran/storage/documents";
-import { now } from "ziran/time/time";
 import type { InstalledHabitsScope } from "waozi/habits/embedded";
 import {
   accountOwner,
   accountSession,
   accountStatus,
-  refreshAccount,
   startStandaloneAccounts
 } from "waozi/entity/profile";
 import { legacyMigration, startLegacyImport } from "./legacy";
@@ -162,8 +160,7 @@ export function selectedScope(): AccountScope | undefined {
 }
 
 let accounts: (() => boolean) | undefined,
-  loaded = false,
-  nextRefresh = 0;
+  loaded = false;
 
 /** Sign one installed-contract request with the selected Entity account's
     private key; undefined while the account keys are not available. */
@@ -200,13 +197,6 @@ export function startBreeze(): () => boolean {
   return () => {
     const changed = accounts !== undefined ? accounts() : false;
     const migrated = migrate();
-    const at = now();
-    let refreshed = false;
-    if (at >= nextRefresh) {
-      nextRefresh = at + (storage.ready() ? 5 : 1);
-      refreshAccount();
-      refreshed = true;
-    }
     if (!loaded && storage.ready()) {
       loaded = true;
       load();
@@ -221,6 +211,6 @@ export function startBreeze(): () => boolean {
       guideOpen.value = !guide.value.done;
       return true;
     }
-    return changed || refreshed || migrated;
+    return changed || migrated;
   };
 }
