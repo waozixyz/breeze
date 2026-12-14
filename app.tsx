@@ -240,7 +240,7 @@ export function App() {
           // Practice owns the live clock, media and pending session writes.
           // Resume offscreen panels when the user returns to the shell.
           (fullscreen() ||
-            ((active === "practice" || active === "diary") &&
+            ((floating() || active === "practice" || active === "diary") &&
               time >= lastShellPoll &&
               time - lastShellPoll < 100)) &&
           legacyMigration.value !== "loading" &&

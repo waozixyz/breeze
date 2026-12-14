@@ -211,18 +211,8 @@
   height: auto;
 }
 .breeze-mini-bar {
-  display: flex;
-  padding-right: 88px;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
   height: 44px;
-}
-.breeze-mini-grip {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--mui-text-secondary);
 }
 .breeze-mini button.breeze-mini-expand,
 .breeze-mini button.breeze-mini-hide {

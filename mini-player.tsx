@@ -58,9 +58,7 @@ export function MiniPlayer(props: {
         "px"
       }
     >
-      <div className="breeze-mini-bar" aria-hidden={true}>
-        <div className="breeze-mini-grip" />
-      </div>
+      <div className="breeze-mini-bar" aria-hidden={true} />
       {props.children}
       <button
         id="breeze-drag-practice"
