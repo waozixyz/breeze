@@ -23,7 +23,13 @@ import {
   legacyMigration,
   legacyPracticeSetting
 } from "./legacy";
-import { habitsScope, selectTab, selectedScope, startBreeze, tab } from "./state";
+import {
+  habitsScope as resolveHabitsScope,
+  selectTab,
+  selectedScope,
+  startBreeze,
+  tab
+} from "./state";
 import type { Tab } from "./state";
 import { navigationTop } from "./launcher-state";
 import { BottomNav } from "./bottom-nav";
@@ -35,6 +41,28 @@ import "./app.css";
 
 export const appearance = profileTheme(breezeTheme);
 
+// All embedded clients ask for the current scope while polling and rendering.
+// Keep one signed-in selection for the lifetime of its Entity session. Guest
+// selection can change independently while importing local data.
+let sharedScope: ReturnType<typeof resolveHabitsScope>;
+let scopeCurrent: (() => boolean) | undefined;
+
+function habitsScope() {
+  const held = sharedScope;
+  if (held !== undefined && scopeCurrent?.()) {
+    const selected = selectedScope();
+    if (selected?.owner === held.owner && selected.node === held.node) {
+      return held;
+    }
+  }
+  const next = resolveHabitsScope();
+  sharedScope = next !== undefined && next.owner !== "" ? next : undefined;
+  scopeCurrent = sharedScope === undefined ? undefined : accountSession()?.current;
+  return next;
+}
+
+let lastShellPoll = -1;
+let polledTab: Tab | undefined;
 const language = signal(0);
 let deviceLanguage = 0;
 let frame: (() => boolean) | undefined;
@@ -175,6 +203,21 @@ export function App() {
       style={appearance.style()}
       onKeyDown={(event) => event.key === "Escape" && pageBack(tab.value)}
       onFrame={(time) => {
+        // Runners, audio and text input have their own callbacks. Once the
+        // shell is ready, poll its background services independently of vsync.
+        const active = tab.value;
+        if (
+          (active === "practice" || active === "diary") &&
+          active === polledTab &&
+          time >= lastShellPoll &&
+          time - lastShellPoll < 100 &&
+          legacyMigration.value !== "loading" &&
+          legacyMigration.value !== "importing"
+        ) {
+          return false;
+        }
+        lastShellPoll = time;
+        polledTab = active;
         // Resolve colors after the account poll so the palette and selected
         // appearance controls change in the same frame.
         const dataChanged = runFrame();

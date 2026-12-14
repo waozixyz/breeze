@@ -11,6 +11,7 @@ import {
   accountOwner,
   accountSession,
   accountStatus,
+  profile,
   startStandaloneAccounts
 } from "waozi/entity/profile";
 import { legacyMigration, startLegacyImport } from "./legacy";
@@ -144,15 +145,13 @@ export function selectedScope(): AccountScope | undefined {
   if (accountStatus.value !== "ok" || accountOwner.value === "") {
     return undefined;
   }
-  const account = accountSession();
-  if (account === undefined) {
+  // Entity refreshes this signal on account changes, writes and peer polls.
+  // Resolving the active node must not reopen the profile for every consumer.
+  const value = profile.value;
+  if (value.owner_id !== accountOwner.value) {
     return undefined;
   }
-  const profile = account.store.profile(accountOwner.value).read();
-  if (!profile.ok) {
-    return undefined;
-  }
-  const node = profile.value.nodes[profile.value.preferred];
+  const node = value.nodes[value.preferred];
   if (node === undefined || node === "") {
     return undefined;
   }

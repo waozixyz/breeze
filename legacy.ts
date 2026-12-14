@@ -16,6 +16,7 @@ import {
   accountSession,
   accountStatus,
   migrateProfileLanguage,
+  profile,
   refreshAccount
 } from "waozi/entity/profile";
 import { importPracticeHistory } from "waozi/practice/legacy";
@@ -76,9 +77,26 @@ export function legacyLocalUser(): string {
 }
 
 export function legacySetting(name: string): string | undefined {
-  return origin !== undefined && currentOrigin(origin)
-    ? preferences?.["$" + name]
-    : undefined;
+  const source = origin;
+  if (
+    source === undefined ||
+    accountStatus.value !== "ok" ||
+    source.owner !== accountOwner.value
+  ) {
+    return undefined;
+  }
+  // Settings are read while animating. The account poll already tracks node
+  // changes. Import writes still recheck the durable origin before committing.
+  const current = profile.value;
+  if (
+    source.owner !== "" &&
+    (current.owner_id !== source.owner ||
+      source.node === "" ||
+      current.nodes[current.preferred] !== source.node)
+  ) {
+    return undefined;
+  }
+  return preferences?.["$" + name];
 }
 
 const practiceKeys: Record<string, string> = {
