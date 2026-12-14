@@ -21,9 +21,15 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 
 `site/` holds the pages of [innerbreeze.org](https://innerbreeze.org).
 `site/index.html` is the landing page, `site/css/` its styles and
-`site/static/` the files served unchanged. Publishing fills in the release
-version, the Android download and a cache key for `${version}`,
-`${android_apk_asset}`, `${android_apk_label}` and `${asset_version}`.
+`site/static/` its public assets and supporting pages. To prepare a website-only
+update, use the verified production Pages snapshot as the first argument and
+a new directory outside the checkout as the second. The script takes the
+release version and APK link from the published homepage and generates a
+cache key from the new website files.
+
+```sh
+python3 site/prepare.py "$PUBLISHED_PAGES" "$STAGING_DIR/pages"
+```
 
 The same site serves the released web app at `/build/web/`, the Telegram
 variant at `/build/telegram/` and the package repository at `/apt/`. A page

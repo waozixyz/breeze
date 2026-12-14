@@ -15,14 +15,15 @@ Take a quiet moment now and build a routine at your own pace.
 · [Windows, Linux and more](https://github.com/waozixyz/breeze/releases/latest)
 
 - **Breathe** in guided rounds with breath holds, Box, 4-7-8 or your own rhythm.
-- **Meditate and move** with an interval bell, music and a painted Sun Salutation.
+- **Meditate and move** with an interval bell, music and a guided Sun Salutation.
 - **Build habits** with daily check-ins, streaks and links to your practice.
 - **Write, plan and ask:** keep a Diary and Lists, or ask Lumi to start a practice.
 
+<p align="center"><strong>Preview of the next release</strong></p>
 <p align="center">
-  <img src="site/static/images/screens/practice.webp" alt="Practice: Wim Hof breathing" width="30%">
-  <img src="site/static/images/screens/habits.webp" alt="Habits: your week at a glance" width="30%">
-  <img src="site/static/images/screens/sun-salutation.webp" alt="Sun Salutation, breath by breath" width="30%">
+  <img src="site/static/images/screens/practice.webp" alt="Sun Salutation practice options" width="30%">
+  <img src="site/static/images/screens/sun-salutation.webp" alt="The 3D guide demonstrating Upward salute" width="30%">
+  <img src="site/static/images/screens/results.png" alt="Session results and mood check-in" width="30%">
 </p>
 
 Free, open source, no ads and no account needed for local practice.

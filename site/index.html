@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Inner Breeze — breathing, meditation, and habits</title>
-	<meta name="description" content="Inner Breeze is a free, open-source app for guided breathing, meditation, Sun Salutation, habits, a diary and lists. It works offline on the web, Android, Windows and Linux.">
+	<meta name="description" content="Try guided breathing, meditate, follow a Sun Salutation and track daily habits. Inner Breeze is free and open source for the web, Android, Windows and Linux.">
 	<link rel="canonical" href="https://innerbreeze.org/">
 	<link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="/images/hero-landscape.jpg?v=${asset_version}" as="image" media="(min-width: 42.001rem)" fetchpriority="high">
@@ -65,31 +65,44 @@
       <div>
         <p class="label">Breathe, meditate, move</p>
         <h2 id="practices-title"><em>Breathe in.</em> Slow down.</h2>
-        <p class="copy">Guided breathing, a meditation timer and a painted Sun Salutation. Take a quiet moment now and build a routine at your own pace.</p>
+        <p class="copy">Start with a few slow breaths, sit for a quiet minute or stretch through a Sun Salutation. Choose a pace that feels comfortable today.</p>
         <dl>
-          <div><dt>Breathe</dt><dd>Wim Hof rounds, Box, 4-7-8, Coherent or your own rhythm.</dd></div>
-          <div><dt>Meditate</dt><dd>A timer with an interval bell and your own music.</dd></div>
-          <div><dt>Move</dt><dd>Twelve Sun Salutation poses, breath by breath.</dd></div>
+          <div><dt>Breathe</dt><dd>Follow a box breathing or 4-7-8 pattern, try Wim Hof rounds or set your own rhythm.</dd></div>
+          <div><dt>Meditate</dt><dd>Set a timer, choose an interval bell and add your own music.</dd></div>
+          <div><dt>Move</dt><dd>Match each inhale and exhale to a pose in the 12-step Sun Salutation.</dd></div>
         </dl>
-        <p class="safety">Practice seated. Never while driving, swimming or in water.</p>
+        <p class="safety">Sit down for breathing exercises. Never do them while driving or in water.</p>
       </div>
-      <figure class="phones">
-        <img loading="lazy" src="/images/screens/sun-salutation.webp" width="540" height="960" alt="Sun Salutation guide showing the upward salute pose">
-        <img loading="lazy" src="/images/screens/practice.webp" width="540" height="960" alt="Practice screen with the Wim Hof breathing banner">
-      </figure>
+      <fieldset class="tour">
+        <legend>Preview the next release</legend>
+        <input type="radio" name="preview" id="guide" checked><label for="guide">3D guide</label>
+        <input type="radio" name="preview" id="customize"><label for="customize">Customize</label>
+        <input type="radio" name="preview" id="results"><label for="results">Results</label>
+        <p class="caption" aria-live="polite">
+          <span class="guide">Follow the 3D guide and listen for each breath cue.</span>
+          <span class="customize">Choose your music, set the pace and adjust the rounds.</span>
+          <span class="results">Record how you felt and turn your practice into a habit.</span>
+        </p>
+        <div class="phones">
+          <img loading="lazy" src="/images/screens/practice.webp?v=${asset_version}" width="360" height="780" alt="Sun Salutation with Start Practice and Customize buttons">
+          <img class="guide" loading="lazy" src="/images/screens/sun-salutation.webp?v=${asset_version}" width="360" height="780" alt="The 3D Sun Salutation guide raises her arms for Upward salute as you breathe in">
+          <img class="customize" loading="lazy" src="/images/screens/customize.webp?v=${asset_version}" width="360" height="780" alt="Customize the bell, music, number of rounds and breathing pace">
+          <img class="results" loading="lazy" src="/images/screens/results.png?v=${asset_version}" width="360" height="780" alt="After Sun Salutation, choose a mood from five faces or add the practice to Habits">
+        </div>
+      </fieldset>
     </section>
     <section class="tint" id="habits" aria-labelledby="habits-title">
       <div class="wrap chapter">
         <div>
           <p class="label">Habits, diary, Lumi</p>
           <h2 id="habits-title">Build a routine <em>that lasts.</em></h2>
-          <p class="copy">Check in each day, link a habit to a practice and watch your streaks grow. Keep a diary and lists beside it, or ask Lumi to start a session for you.</p>
-          <p class="copy">Everything stays on your device. Sync is optional. <a href="/privacy">Privacy policy</a></p>
+          <p class="copy">Link a habit to a practice and each session counts toward your streak. Check your week at a glance, write in your diary or ask Lumi to start a practice.</p>
+          <p class="copy">You can practice without an account. Your history stays on your device unless you choose to sync or export it. <a href="/privacy">Privacy policy</a></p>
           <a class="action" href="/build/web/">Open Inner Breeze <span aria-hidden="true">→</span></a>
         </div>
         <figure class="phones">
-          <img loading="lazy" src="/images/screens/lumi.webp" width="540" height="960" alt="Lumi chat changing the app theme">
-          <img loading="lazy" src="/images/screens/habits.webp" width="540" height="960" alt="Habits week with daily check-ins">
+          <img loading="lazy" src="/images/screens/lumi.webp?v=${asset_version}" width="540" height="960" alt="Lumi chat changing the app theme">
+          <img loading="lazy" src="/images/screens/habits.webp?v=${asset_version}" width="540" height="960" alt="Habits week with daily check-ins">
         </figure>
       </div>
     </section>
@@ -97,25 +110,35 @@
       <div class="wrap">
         <div>
           <h2 id="downloads-title">Take Inner Breeze with you.</h2>
-          <p class="copy">Version ${version} for Android, Windows, Linux and your browser. Free, no ads, no account needed.</p>
-          <p class="stores">
+          <p class="copy">Version ${version} · Free and open source. No ads. No account needed.</p>
+        </div>
+        <a class="action" href="https://github.com/waozixyz/breeze/releases/tag/v${version}" target="_blank" rel="noopener">See all downloads<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <div class="stores">
+          <section aria-labelledby="android">
+            <h3 id="android"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>Android</h3>
             <a href="https://play.google.com/store/apps/details?id=xyz.waozi.inbe" target="_blank" rel="noopener">Google Play</a>
             <a href="https://f-droid.org/packages/xyz.waozi.inbe/" target="_blank" rel="noopener">F-Droid</a>
             <a href="https://github.com/waozixyz/breeze/releases/download/v${version}/${android_apk_asset}" target="_blank" rel="noopener">${android_apk_label}</a>
-            <a href="https://github.com/waozixyz/breeze/releases/download/v${version}/inbe-windows-setup-${version}.exe" target="_blank" rel="noopener">Windows</a>
+          </section>
+          <section aria-labelledby="desktop">
+            <h3 id="desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</h3>
+            <a href="https://github.com/waozixyz/breeze/releases/download/v${version}/inbe-windows-setup-${version}.exe" target="_blank" rel="noopener">Windows installer</a>
             <a href="https://github.com/waozixyz/breeze/releases/download/v${version}/inbe-linux-x86_64.AppImage" target="_blank" rel="noopener">Linux AppImage</a>
-            <a href="/install-apt">APT</a>
-            <a href="https://chromewebstore.google.com/detail/inner-breeze/lballhghblaenelehneigekpofgcaifa" target="_blank" rel="noopener">Chrome</a>
-            <a href="https://github.com/waozixyz/breeze/releases/download/v${version}/inbe-firefox-addons.zip" target="_blank" rel="noopener">Firefox</a>
-          </p>
+            <a href="/install-apt">Linux APT</a>
+          </section>
+          <section aria-labelledby="browser">
+            <h3 id="browser"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20Z"/></svg>Browser</h3>
+            <a href="/build/web/">Open web app</a>
+            <a href="https://chromewebstore.google.com/detail/inner-breeze/lballhghblaenelehneigekpofgcaifa" target="_blank" rel="noopener">Chrome extension</a>
+            <a href="https://github.com/waozixyz/breeze/releases/download/v${version}/inbe-firefox-addons.zip" target="_blank" rel="noopener">Firefox add-on</a>
+          </section>
         </div>
-        <a class="action" href="https://github.com/waozixyz/breeze/releases/tag/v${version}" target="_blank" rel="noopener">See all downloads<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
     </section>
   </main>
   <footer><div class="wrap">
     <span>Inner Breeze by <a href="https://waozi.xyz/">Waozi Studio</a></span>
-    <span class="links"><a href="https://dew.waozi.xyz/">Dew</a><a href="https://git.waozi.xyz/waozi/breeze">Source</a><a href="/privacy">Privacy policy</a></span>
+    <span class="links"><a href="/legacy-converter/">Convert older exports</a><a href="https://dew.waozi.xyz/">Dew</a><a href="https://git.waozi.xyz/waozi/breeze">Source</a><a href="/privacy">Privacy policy</a></span>
   </div></footer>
 </body>
 </html>
