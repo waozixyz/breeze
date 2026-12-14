@@ -21,6 +21,10 @@ jobs:
           ./update_version.sh
           git diff --exit-code -- android/version.properties
           python3 android/release.py fetch-signed
+      - name: Check the candidate with F-Droid before publication
+        env:
+          ANDROID_HOME: /usr/local/lib/gitea-native/android-sdk
+        run: python3 android/check-fdroid.py --candidate
       - name: Publish the checked APKs with their release notes
         env:
           BREEZE_RELEASE_TOKEN: ${{ github.token }}

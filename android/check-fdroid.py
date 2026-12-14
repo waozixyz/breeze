@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run fdroidserver on the tagged sources and the precise Android release pair."""
+"""Run fdroidserver on release sources and the precise Android release pair."""
 from argparse import ArgumentParser
 from hashlib import file_digest
 from pathlib import Path
@@ -64,6 +64,7 @@ def align_202(unsigned):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--apk-dir', type=Path, help='Use the locally built and signed APKs')
+    parser.add_argument('--candidate', action='store_true', help='Verify HEAD before creating its release tag')
     common.setup_global_opts(parser)
     args = common.parse_args(parser)
     local = args.apk_dir.resolve() if args.apk_dir else None
@@ -71,7 +72,8 @@ def main():
     name, code = version['versionName'], version['versionCode']
     if not re.fullmatch(r'\d+\.\d+\.\d+', name) or not code.isdecimal():
         raise ValueError('Invalid release version')
-    revision = git('rev-parse', '--verify', f'refs/tags/v{name}^{{commit}}')
+    ref = 'HEAD' if args.candidate else f'refs/tags/v{name}'
+    revision = git('rev-parse', '--verify', ref + '^{commit}')
     sdk = Path(os.environ['ANDROID_HOME']).resolve(strict=True)
     tools = sdk / 'build-tools/36.0.0'
     os.environ['PATH'] = str(tools) + os.pathsep + os.environ['PATH']
