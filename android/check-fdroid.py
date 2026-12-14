@@ -10,7 +10,8 @@ import tarfile
 import tempfile
 from urllib.request import Request, urlopen
 import yaml
-from fdroidserver import common, metadata, scanner
+from fdroidserver import apksigcopier, common, metadata, scanner
+import sys
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +41,24 @@ def package(source, version, stage, local):
         if file_digest(handle, 'sha256').hexdigest() != digest:
             raise ValueError(f'{name} differs from the release manifest')
     return str(path)
+
+
+def align_202(unsigned):
+    # Build 202 was archived with explicit library directories. Android's signer
+    # strips them and writes a 0xd935 alignment field on the shifted resources.
+    # Reproduce that packaging from the unsigned input alone, before verification.
+    revision = '9401d827a2404827ec3de6cb90a879d9fbd3f60d'
+    checksum = 'a6ab434128cf796d8eb9c1b9e143249e56b35ddca5f5302e61e43d592ab549c9'
+    url = f'https://raw.githubusercontent.com/obfusk/reproducible-apk-tools/{revision}/zipalign.py'
+    subprocess.run(['curl', '-fsSL', '--retry', '3', url, '-o', 'zipalign.py'], check=True)
+    with open('zipalign.py', 'rb') as tool:
+        if file_digest(tool, 'sha256').hexdigest() != checksum:
+            raise ValueError('Unverified APK alignment tool')
+    apksigcopier.copy_apk(unsigned, 'files.apk', realign=False)
+    subprocess.run([sys.executable, 'zipalign.py', '--pad-like-apksigner', '--replace',
+                    '4', 'files.apk', 'aligned.apk'], check=True)
+    subprocess.run(['zipalign', '-c', '-P', '16', '4', 'aligned.apk'], check=True)
+    return str(Path.cwd() / 'aligned.apk')
 
 
 def main():
@@ -89,6 +108,8 @@ def main():
             if not info.startswith(f"package: name='xyz.waozi.inbe' versionCode='{code}' versionName='{name}'"):
                 raise ValueError('Wrong package or version')
             subprocess.run(['fdroid', 'scanner', '--exit-code', apk], check=True)
+        if code == '202':
+            unsigned = align_202(unsigned)
         error = common.verify_apks(signed, unsigned, work)
         if error:
             raise RuntimeError(error)
