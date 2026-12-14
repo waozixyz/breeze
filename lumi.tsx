@@ -66,8 +66,7 @@ const chat = createChat({
     if (
       !installed.includes(page) &&
       page !== "account" &&
-      page !== "apps" &&
-      page !== "settings"
+      page !== "apps"
     ) {
       return false;
     }

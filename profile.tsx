@@ -1,5 +1,5 @@
 // Composes the Breeze launcher and the selected embedded page.
-import { Button, Card, IconButton, Stack } from "ziran/mui/material";
+import { IconButton, Stack } from "ziran/mui/material";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "./radio/view";
 import { Library } from "./library/view";
@@ -12,13 +12,10 @@ import { openPage, page, pins, title, word } from "./launcher-state";
 import { Lumi } from "./lumi";
 import {
   cancelAccount,
-  ProfileAction,
   ProfileScreen,
   type AchievementRegistry
 } from "waozi/entity/profile";
 import { habitsBack, type HabitsTabSession } from "waozi/habits/embedded";
-import { t } from "./locale";
-import { guideReplay } from "./state";
 
 export function pageBack(tab: string): boolean {
   if (tab === "habits") {
@@ -48,9 +45,7 @@ export function Profile(props: {
   active: () => boolean;
   locale: () => number;
   habits: HabitsTabSession;
-  openPractice: () => void;
   achievements: AchievementRegistry;
-  practicePreference: () => Element;
 }) {
   const locale = props.locale();
   const current = page.value;
@@ -64,11 +59,6 @@ export function Profile(props: {
     return <Lumi locale={locale} habits={props.habits} />;
   }
   const text = (key: string) => word(props.locale(), key);
-  function guide() {
-    props.openPractice();
-    openPage("practice");
-    guideReplay();
-  }
   if (current === "account") {
     if (accountPage === undefined) {
       // Re-evaluate appearance controls inside the cached profile so controlled
@@ -85,20 +75,6 @@ export function Profile(props: {
           unlocked={(app) =>
             app === "practice" ||
             (app === "habits" && props.habits.archive.scope() !== undefined)
-          }
-          actions={
-            <div className="breeze-profile-actions">
-              <ProfileAction
-                id="breeze-settings"
-                label={() => text("settings_title")}
-                onActivate={() => openPage("settings")}
-              />
-              <ProfileAction
-                id="breeze-guide-again"
-                label={() => t(props.locale(), "breeze_guide_again")}
-                onActivate={guide}
-              />
-            </div>
           }
         />
       );
@@ -137,15 +113,6 @@ export function Profile(props: {
               )}
               <h1>{title(locale, current)}</h1>
             </header>
-            {current === "settings" ? (
-              <Card variant="outlined" className="mui-stack breeze-settings-card">
-                <Button variant="outlined" onClick={() => openPage("account")}>
-                  {title(locale, "account")}
-                </Button>
-                {props.practicePreference()}
-                <Button onClick={guide}>{t(locale, "breeze_guide_again")}</Button>
-              </Card>
-            ) : undefined}
             {current === "radio" ? <Radio locale={locale} /> : undefined}
             {current === "library" ? <Library locale={locale} /> : undefined}
             {current === "lists" ? <Lists locale={locale} /> : undefined}

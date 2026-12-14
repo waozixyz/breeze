@@ -4,7 +4,7 @@ import type { InstalledInvocation } from "ziran/app/installed";
 import { isHex } from "ziran/bytes/hex";
 import { languageCodes } from "ziran/i18n/languages";
 import { isObject } from "ziran/json/json";
-import { validId } from "ziran/mesh/inbe-cursor";
+import { validId } from "waozi/entity/inbe-cursor";
 import { validate } from "ziran/mesh/keys";
 import { nodeOrigin } from "ziran/mesh/origin";
 import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";

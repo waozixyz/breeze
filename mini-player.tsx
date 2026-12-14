@@ -1,7 +1,6 @@
 import { signal, viewport, type Element, type PointerEvent } from "ziran";
 import { miniHidden, miniSize, pictureAction } from "waozi/practice/embedded";
 import { t } from "./locale";
-import { navigationTop } from "./launcher-state";
 
 const position = signal({ x: 1, y: 1 });
 let start: { x: number; y: number; left: number; top: number } | undefined;
@@ -20,7 +19,7 @@ export function MiniPlayer(props: {
   const expand = t(props.locale, "breeze_expand_practice");
   const hide = t(props.locale, "breeze_hide_practice");
   const screen = viewport();
-  const inset = navigationTop.value ? 84 : 12;
+  const inset = 12;
   const dx = Math.max(1, screen.width - size - 24);
   const dy = Math.max(1, screen.height - size - 160);
   const left = Math.round(position.value.x * dx);

@@ -16,8 +16,7 @@ const titles: Record<string, string> = {
   library: "app_name_library",
   radio: "app_name_radio",
   apps: "launcher_title",
-  account: "tab_profile",
-  settings: "settings_title"
+  account: "tab_profile"
 };
 export const installed = ["lumi", "habits", "practice", "lists", "diary", "library"];
 const defaults = ["lumi", "habits", "practice"];
@@ -33,7 +32,6 @@ export const pins = signal(defaults);
 export const grid = signal(false);
 export const search = signal("");
 export const editing = signal(false);
-export const navigationTop = signal(false);
 export const owner = signal("");
 
 export function word(locale: number, key: string) {
@@ -101,7 +99,6 @@ export function loadLauncher(): boolean {
   }
   pins.value = defaults;
   grid.value = false;
-  navigationTop.value = false;
   restoreDesign(undefined);
   if (key) {
     const saved = readData("breeze", "launcher-" + key, "");
@@ -113,7 +110,6 @@ export function loadLauncher(): boolean {
     ) {
       pins.value = clean(value.pins);
       grid.value = value.grid;
-      navigationTop.value = value.navigationTop === true;
       restoreDesign(value.design);
     } else {
       pins.value = importedPins();
@@ -126,7 +122,6 @@ export function loadLauncher(): boolean {
 export function updateLayout(
   order: string[],
   tiles: boolean,
-  top = navigationTop.value,
   appearance = design.value
 ) {
   if (!owner.value || owner.value !== accountKey()) {
@@ -134,7 +129,6 @@ export function updateLayout(
   }
   pins.value = clean(order);
   grid.value = tiles;
-  navigationTop.value = top;
   design.value = appearance;
   writeData(
     "breeze",
@@ -142,14 +136,13 @@ export function updateLayout(
     JSON.stringify({
       pins: pins.value,
       grid: tiles,
-      navigationTop: top,
       design: appearance
     })
   );
 }
 
 export function updateDesign(appearance: Design) {
-  updateLayout(pins.value, grid.value, navigationTop.value, appearance);
+  updateLayout(pins.value, grid.value, appearance);
 }
 
 export function movePin(id: string, delta: number) {

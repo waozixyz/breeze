@@ -93,9 +93,7 @@ const drag = dragGesture({
   },
   edge: () => {
     const bar = bounds("breeze-bottom-nav");
-    return bar && bar.y === 0
-      ? { top: bar.height, bottom: viewport().height }
-      : { top: 0, bottom: bar?.y ?? viewport().height };
+    return { top: 0, bottom: bar?.y ?? viewport().height };
   }
 });
 

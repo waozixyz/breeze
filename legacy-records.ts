@@ -2,7 +2,7 @@ import { registeredAward } from "waozi/entity/profile";
 import { parseJson } from "ziran";
 import { isHex } from "ziran/bytes/hex";
 import { isObject } from "ziran/json/json";
-import { validId } from "ziran/mesh/inbe-cursor";
+import { validId } from "waozi/entity/inbe-cursor";
 import type { AccountKeys } from "ziran/mesh/keys";
 import { nodeOrigin } from "ziran/mesh/origin";
 import type { Database, SqlRow, SqlValue } from "ziran/sqlite/sqlite";

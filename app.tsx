@@ -35,7 +35,7 @@ import {
   tab
 } from "./state";
 import type { Tab } from "./state";
-import { navigationTop } from "./launcher-state";
+import { openPage } from "./launcher-state";
 import { BottomNav } from "./bottom-nav";
 import { Guide } from "./guide";
 import { pageBack, Profile } from "./profile";
@@ -176,6 +176,15 @@ function navigate(value: Tab): boolean {
   return selectTab(value);
 }
 
+function back(): boolean {
+  if (pageBack(tab.value)) return true;
+  if (tab.value === "diary" || tab.value === "habits") {
+    openPage("apps", navigate);
+    return true;
+  }
+  return tab.value === "profile" && navigate("practice");
+}
+
 export function App() {
   // The shell stays mounted when Android enters or leaves picture-in-picture.
   const picture = () => practicePicture?.active() === true;
@@ -184,18 +193,13 @@ export function App() {
   const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
   const hideNavigation = () =>
     fullscreen() ||
-    (tab.value === "habits" && !navigationTop.value && habitArchiveDropVisible());
+    (tab.value === "habits" && habitArchiveDropVisible());
   const notice = practiceAlerts?.notice(() => language.value);
-  const system = appearance.result.value;
-  const android = system.state === "ready" && system.theme.source === "android";
   return (
     <main
-      className={
-        appearance.className() +
-        (navigationTop.value ? " breeze breeze-nav-top" : " breeze")
-      }
+      className={appearance.className() + " breeze"}
       style={appearance.style()}
-      onKeyDown={(event) => event.key === "Escape" && pageBack(tab.value)}
+      onKeyDown={(event) => event.key === "Escape" && back()}
       onFrame={(time) => {
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
@@ -258,23 +262,6 @@ export function App() {
             locale={() => language.value}
             habits={habitsSession}
             achievements={achievements}
-            openPractice={() => {
-              if (miniPlayer.value) {
-                expandPractice();
-                return;
-              }
-              const open = practiceSession.openHome;
-              if (open !== undefined) {
-                open();
-              }
-            }}
-            practicePreference={() => (
-              <div className="breeze-preferences">
-                {practiceAlerts?.preference(() => language.value)}
-                {practicePicture?.preference(() => language.value, android)}
-                {practiceBackground?.preference(() => language.value, android)}
-              </div>
-            )}
           />
         )}
       </div>

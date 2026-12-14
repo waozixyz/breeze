@@ -142,15 +142,6 @@ export function guideFinish(): boolean {
   return true;
 }
 
-/** Replay the guide from its first step. */
-export function guideReplay(): boolean {
-  offeredGuide = true;
-  guideOpen.value = true;
-  guide.value = { step: 0, done: false };
-  save();
-  return true;
-}
-
 // The shared account identity: every embedded panel receives this scope,
 // derived from the Entity active account exactly like the standalone apps.
 export function selectedScope(): AccountScope | undefined {

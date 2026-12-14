@@ -72,6 +72,7 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
     mode: night ? "dark" : "light",
     palette: color ? { primary: color } : undefined,
     density,
+    spacing: density === "compact" ? 5 : density === "comfortable" ? 11 : 8,
     radius,
     buttonRadius: radius
   })!;

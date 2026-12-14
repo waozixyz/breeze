@@ -10,8 +10,54 @@
   min-height: 0;
 }
 
-.breeze.breeze-nav-top {
-  flex-direction: column-reverse;
+/* Keep touch targets usable while adjusting the surrounding space. */
+.breeze.mui-compact .breeze-navigation {
+  min-height: 56px;
+}
+.breeze.mui-compact button.breeze-nav-item {
+  padding: 4px 2px;
+  gap: 0;
+}
+.breeze.mui-comfortable .breeze-navigation {
+  min-height: 84px;
+}
+.breeze.mui-comfortable button.breeze-nav-item {
+  padding: 14px 2px 18px;
+  gap: 8px;
+}
+.breeze .entity-look-body,
+.breeze .breeze-appearance,
+.breeze .entity-profile-actions,
+.breeze .entity-profile .entity-account-actions {
+  gap: var(--mui-space-1);
+}
+.breeze.mui-compact .entity-profile button.mui-setting-row,
+.breeze.mui-compact .entity-account-actions button.entity-account-action {
+  min-height: 48px;
+  padding-block: 6px;
+}
+.breeze.mui-comfortable .entity-profile button.mui-setting-row,
+.breeze.mui-comfortable .entity-account-actions button.entity-account-action {
+  min-height: 68px;
+  padding-block: 16px;
+}
+.breeze.mui-compact .entity-look-body h3 {
+  margin-top: 2px;
+}
+.breeze.mui-comfortable .entity-look-body h3 {
+  margin-top: 14px;
+}
+.breeze.mui-comfortable .entity-look-options button,
+.breeze.mui-comfortable .entity-look-row button {
+  min-height: 52px;
+}
+.breeze.mui-compact .practice-home-content,
+.breeze.mui-compact .custom-card {
+  gap: 6px;
+}
+.breeze.mui-comfortable .practice-home-content,
+.breeze.mui-comfortable .custom-card {
+  gap: 18px;
 }
 
 .breeze-content {
@@ -159,17 +205,6 @@
 }
 .breeze .runner-toolbar-balance {
   display: none;
-}
-
-.breeze-profile-actions,
-.breeze-preferences,
-.breeze-hub .breeze-settings-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.breeze-hub .breeze-settings-card {
-  padding: 16px;
 }
 
 .breeze-guide-count {

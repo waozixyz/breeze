@@ -5,7 +5,6 @@ import { normalizeColor } from "ziran/mui/colors";
 import { design, defaults, hex, type Design } from "./theme";
 import {
   grid,
-  navigationTop,
   pins,
   updateDesign,
   updateLayout,
@@ -31,7 +30,7 @@ export const customAccent = {
 
 export function resetDesign() {
   hex.value = "";
-  updateLayout(pins.value, grid.value, false, defaults);
+  updateLayout(pins.value, grid.value, defaults);
 }
 
 export function Appearance(props: { locale: () => number }) {
@@ -105,25 +104,6 @@ export function Appearance(props: { locale: () => number }) {
             {text("theme_" + density)}
           </ToggleButton>
         ))}
-      </ToggleButtonGroup>
-      <h3>{text("navigation_placement")}</h3>
-      <ToggleButtonGroup
-        exclusive
-        value={navigationTop.value ? "top" : "bottom"}
-        aria-label={text("navigation_placement")}
-        className="breeze-options"
-        onChange={(_, placement: string | null) => {
-          if (placement) {
-            updateLayout(pins.value, grid.value, placement === "top");
-          }
-        }}
-      >
-        <ToggleButton id="breeze-nav-bottom" value="bottom">
-          {text("navigation_bottom")}
-        </ToggleButton>
-        <ToggleButton id="breeze-nav-top" value="top">
-          {text("navigation_top")}
-        </ToggleButton>
       </ToggleButtonGroup>
     </div>
   );
