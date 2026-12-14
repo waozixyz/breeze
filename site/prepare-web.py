@@ -75,8 +75,10 @@ def main():
     for path in files:
         if path.name not in ('index.js', 'index-web.zx'):
             shutil.copyfile(path, runtime / path.name)
-    preloads = [link for link in preloads if 'index-web.zx' not in link]
-    preloads.extend(f'<link rel="preload" as="fetch" crossorigin href="./{part}">' for part in parts)
+    # Early Hints run before the base tag. Preload the modules by absolute URL,
+    # and consume the large binary responses directly in the loader.
+    preloads = [f'<link rel="modulepreload" href="/build/web/{runtime.name}/{name}">'
+                for name in ('index.js', 'bundle.js', 'index-native-module.mjs')]
     shell = (SOURCE / 'web.html').read_text()
     shell = shell.replace('${runtime}', runtime.name).replace('${preloads}', '\n    '.join(preloads))
     (web / 'index.html').write_text(shell)

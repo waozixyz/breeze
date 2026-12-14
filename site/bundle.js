@@ -7,15 +7,15 @@ export async function fetchBundle(parts, options) {
       if (!response.ok) {
         throw new Error(`Could not load ${name} (${response.status})`);
       }
-      return response.blob();
+      return response.arrayBuffer();
     })
   );
   const stream = new Blob(chunks).stream().pipeThrough(new DecompressionStream("gzip"));
-  const url = URL.createObjectURL(await new Response(stream).blob());
-  try {
-    // Keep the compiler's integrity check on the entire uncompressed image.
-    return await fetch(url, options);
-  } finally {
-    URL.revokeObjectURL(url);
+  const image = await new Response(stream).arrayBuffer();
+  // Check the complete image against the compiler digest before execution.
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", image));
+  if (options.integrity !== "sha256-" + btoa(String.fromCharCode(...hash))) {
+    throw new Error("Inner Breeze failed its integrity check");
   }
+  return new Response(image);
 }
