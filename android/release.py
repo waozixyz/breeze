@@ -1,5 +1,7 @@
 """Transfer hash-pinned APKs between the release builder, signer and publisher."""
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+from uuid import uuid4
 import json
 import os
 from pathlib import Path
@@ -37,28 +39,34 @@ def transfer(stage, upload=False, verify_only=False):
             checksums[name] = digest
         if set(checksums) != {p.name for p in editions(stage)}:
             raise ValueError('Expected exactly the three APKs for this release')
-    for path in editions(stage):
+    def verify_file(path):
         digest = checksums[path.name]
         if verify_only:
             data = path.read_bytes()
         else:
             url = f'{SERVER}/api/packages/waozi/generic/breeze-android/{digest}/{path.name}'
-            request = Request(url, headers={'User-Agent': 'Mozilla/5.0 Breeze release'})
+            # The public CDN caches a missing .apk for hours, including the
+            # existence check immediately before an upload.
+            def download():
+                request = Request(url + '?verify=' + uuid4().hex,
+                                  headers={'User-Agent': 'Mozilla/5.0 Breeze release'})
+                with urlopen(request, timeout=240) as response:
+                    return response.read()
             try:
-                with urlopen(request, timeout=180) as response:
-                    data = response.read()
+                data = download()
             except HTTPError as error:
                 if not upload or error.code != 404:
                     raise
                 registry.put_file('waozi', 'breeze-android', digest, path.name, path.read_bytes())
-                with urlopen(request, timeout=180) as response:
-                    data = response.read()
+                data = download()
         if sha256(data).hexdigest() != digest:
             raise ValueError(f'Wrong digest for {path.name}')
         if not upload and not verify_only:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         print(digest, path.name, flush=True)
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        list(workers.map(verify_file, editions(stage)))
     if upload:
         manifest.write_text(''.join(f'{digest}  {name}\n' for name, digest in checksums.items()))
 
