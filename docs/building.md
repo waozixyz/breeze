@@ -45,14 +45,17 @@ deployment. From the Ziran root, use fresh staging directories for these steps.
 ```sh
 app=apps/waozi/breeze
 sh "$app/android/current-tree.sh"
-python3 apps/waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web-assets/assets/figure"
-ZIRAN_WEB_ASSETS="$STAGING_DIR/web-assets" ./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
+unset ZIRAN_WEB_ASSETS
+python3 apps/waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
+./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
 python3 "$app/site/prepare-web.py" "$PUBLISHED_PAGES" "$STAGING_DIR/web" "$STAGING_DIR/pages"
 ```
 
 The assembler places the runtime under a content-specific URL. The browser
 downloads the compressed app in static parts and verifies the complete image
-against the compiler digest. The existing
+against the compiler digest. The browser loads each VRM directly from the
+runtime's `assets/figure/` directory when a practice needs it. Verify that
+Sun Salutation displays the moving figure on its mat. The existing
 `/build/web/?legacy-origin=1` entry remains available for exporting old data.
 Test the staging deployment and compare the deployed runtime files with
 `build/web/source-build.sha256` before updating production. Keep the complete
