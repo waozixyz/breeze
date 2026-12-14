@@ -1,4 +1,5 @@
 import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
+import { profileTheme } from "waozi/entity/profile";
 import { accountKey, owner } from "../launcher-state";
 import {
   chapters,
@@ -24,7 +25,7 @@ const pagePadding = 8;
 const widestColumn = 680;
 const openingTime = 320;
 
-export const fontSizes = { minimum: 14, maximum: 36, step: 1, standard: 20 };
+export const fontSizes = { minimum: 14, maximum: 36, step: 1, standard: 21 };
 export const margins = { minimum: 12, maximum: 56, step: 4, standard: 24 };
 export const spacings = { minimum: 2, maximum: 20, step: 2, standard: 8 };
 
@@ -129,7 +130,9 @@ function load() {
     spacings,
     spacings.standard
   );
-  reader.dark = readData("breeze", key("dark"), 0) === 1;
+  const appearance = profileTheme().result.value;
+  const night = appearance.state === "ready" && appearance.theme.mode === "dark";
+  reader.dark = readData("breeze", key("dark"), night ? 1 : 0) === 1;
   reader.images = readData("breeze", key("images"), 1) !== 0;
   readPosition();
   reader.layoutKey = "";
@@ -225,6 +228,11 @@ function anchor(page: Page) {
 }
 
 export function ensurePages(): boolean {
+  // Keep selection offsets relative to the same passage while the keyboard
+  // changes the viewport. Reflow when the annotation editor closes.
+  if (reader.panel === "notes" && reader.pages.length > 0) {
+    return true;
+  }
   const found = bookMetrics();
   if (found === undefined) {
     return false;
