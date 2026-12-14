@@ -95,6 +95,67 @@
   outline-offset: var(--mui-focus-inset);
 }
 
+/* One title bar on every page: 56 px high inside the 16 px page margins,
+   Back at the left, the title beside it, actions at the right and a divider
+   below. The embedded apps draw their own bars; inside Breeze they follow
+   the same measure. */
+.breeze .breeze-title-bar,
+.breeze .apps-launcher .apps-heading,
+.breeze .lumi-chat .lumi-toolbar,
+.breeze .entity-profile .entity-profile-top,
+.breeze .diary-date-heading,
+.breeze .habits .summary-heading,
+.breeze .habits .screen-titlebar,
+.breeze .habits .statistics-heading,
+.breeze .habits .editor-titlebar,
+.breeze .runner-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  height: auto;
+  border-bottom: 1px solid var(--mui-divider);
+}
+.breeze .breeze-title-bar h1,
+.breeze .apps-launcher .apps-heading h1,
+.breeze .lumi-chat .lumi-toolbar h1,
+.breeze .entity-profile-top .entity-profile-title,
+.breeze .diary-date-heading h1,
+.breeze .habits .summary-heading h1,
+.breeze .habits .screen-titlebar h1,
+.breeze .habits .statistics-heading h1,
+.breeze .habits .editor-titlebar .title,
+.breeze .runner-toolbar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--mui-font-20);
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: 0;
+  text-align: left;
+}
+.breeze .breeze-title-bar button,
+.breeze .lumi-chat .lumi-toolbar button,
+.breeze .entity-profile .entity-profile-top button,
+.breeze .runner-toolbar button {
+  color: var(--mui-text);
+}
+.breeze .lumi-chat .lumi-toolbar,
+.breeze .entity-profile .entity-profile-top {
+  width: auto;
+  align-self: stretch;
+  margin: 0 16px;
+  padding: 0;
+}
+.breeze .lumi-chat .lumi-tools {
+  width: auto;
+}
+.breeze .runner-toolbar-balance {
+  display: none;
+}
+
 .breeze-guide-count {
   color: var(--mui-text-secondary);
   font-size: var(--mui-font-13);

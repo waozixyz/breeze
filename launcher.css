@@ -7,31 +7,86 @@
 .breeze-hub {
   align-self: center;
   gap: var(--mui-space-2);
-  padding: 14px 0 24px;
+  padding: 0 0 24px;
 }
 .breeze-hub .mui-row,
 .breeze-appearance .mui-row {
   min-width: 0;
   gap: var(--mui-space-1);
 }
-.breeze-hub .breeze-edit {
+.breeze-hub button.breeze-account {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 0;
-}
-.breeze-hub .breeze-edit-action {
-  flex-shrink: 0;
   padding: 4px;
-  min-width: 32px;
-  width: 32px;
+  color: var(--mui-text);
 }
-.breeze-links button,
+/* Editing: every card shows whether it is pinned, and can be carried. */
+.breeze-hub .breeze-card-editing {
+  border-color: var(--mui-outline);
+}
+.breeze-hub .breeze-card-carried {
+  border-style: dashed;
+  border-color: var(--mui-primary-main);
+  background: transparent;
+}
+.breeze-hub .breeze-card-carried button.apps-open {
+  opacity: 0.25;
+}
+.breeze-hub button.breeze-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: var(--mui-radius-pill);
+  background: var(--mui-primary-main);
+  color: var(--mui-primary-contrast);
+  box-shadow: var(--mui-elevation-2);
+}
+.breeze-hub button.breeze-pin-remove {
+  background: var(--mui-surface-container);
+  color: var(--mui-text);
+}
+.breeze-hub .apps-list button.breeze-pin {
+  top: 17px;
+  right: 12px;
+}
+.breeze-hub .breeze-card-carried button.breeze-pin {
+  opacity: 0;
+}
+.breeze-carried-face {
+  border: 1px solid var(--mui-primary-main);
+  border-radius: var(--mui-radius-card);
+  background: var(--mui-surface);
+  box-shadow: var(--mui-elevation-8);
+  pointer-events: none;
+}
+.breeze-carried {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 13px;
+}
+.breeze-carried-grid {
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 13px 7px;
+}
 .breeze-expand,
 .breeze-color-field .mui-field,
 .breeze-options button {
   flex: 1;
   min-width: 0;
 }
-.breeze-links button,
 .breeze-swatches button {
   display: flex;
   align-items: center;

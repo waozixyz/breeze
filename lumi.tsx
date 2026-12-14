@@ -1,7 +1,7 @@
 import { randomId } from "ziran";
 import { Chat, createChat } from "waozi/lumi/chat";
 import { startExercise } from "waozi/practice/embedded";
-import { accountKey, installed, openPage, owner } from "./launcher-state";
+import { accountKey, installed, openPage, owner, pins } from "./launcher-state";
 import {
   checkInToday,
   todayChoices,
@@ -86,5 +86,11 @@ const chat = createChat({
 
 export function Lumi(props: { locale: number; habits: HabitsTabSession }) {
   active = props.habits;
-  return <Chat session={chat} locale={props.locale} back={() => openPage("apps")} />;
+  return (
+    <Chat
+      session={chat}
+      locale={props.locale}
+      back={pins.value.includes("lumi") ? undefined : () => openPage("apps")}
+    />
+  );
 }

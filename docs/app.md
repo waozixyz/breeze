@@ -13,10 +13,12 @@ build packages them.
 
 Breeze uses the [shared Apps launcher](../../apps/README.md). New home bars pin
 Lumi, Habits and Practice. Apps stays accessible with any number of pins,
-including zero. Search by name, choose a list or grid, and use the pencil to
-pin or unpin. Drag a handle or use its arrow keys to reorder pins. Layout and
-pins belong to the selected Entity identity or local user. Profile and Settings
-sit above search in Apps. Profile contains the Habits archive and one achievement
+including zero. Search by name or switch between list and grid. Hold an app
+or press F2 to edit. Drag a card to rearrange pins or move it between groups.
+Use the plus and minus buttons to pin or unpin, or the arrow keys to move a
+pinned card. Choose Done or press Back to finish. Layout and pins belong to
+the selected Entity identity or local user. The top-right picture opens
+Profile, which contains Settings, the Habits archive and one achievement
 tab per app. Open a linked habit’s day to view or edit its practice sessions.
 Open Profile → Appearance to choose light, dark or system colors. Use a preset
 accent or enter a hex color, set corner rounding from 0 to 24 px and choose

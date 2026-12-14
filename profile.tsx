@@ -1,12 +1,5 @@
 // Composes the Breeze launcher and the selected embedded page.
-import {
-  Button,
-  Card,
-  IconButton,
-  Stack,
-  Toolbar,
-  Typography
-} from "ziran/mui/material";
+import { Button, Card, IconButton, Stack } from "ziran/mui/material";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "./radio/view";
 import { Library } from "./library/view";
@@ -14,8 +7,8 @@ import { Lists } from "./lists/view";
 
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
-import { Launcher } from "./launcher";
-import { openPage, page, title, word } from "./launcher-state";
+import { Launcher, leaveEditing } from "./launcher";
+import { openPage, page, pins, title, word } from "./launcher-state";
 import { Lumi } from "./lumi";
 import {
   cancelAccount,
@@ -38,8 +31,11 @@ export function pageBack(tab: string): boolean {
   if (tab === "practice") {
     return practiceBack();
   }
-  if (tab !== "profile" || page.value === "apps") {
+  if (tab !== "profile") {
     return false;
+  }
+  if (page.value === "apps") {
+    return leaveEditing();
   }
   if (page.value === "account") {
     cancelAccount();
@@ -133,17 +129,27 @@ export function Profile(props: {
           <Launcher locale={locale} />
         ) : (
           <Stack spacing={2}>
-            <Toolbar component="header" variant="dense" disableGutters>
-              <IconButton
-                aria-label={text("back_button")}
-                onClick={() => openPage("apps")}
-              >
-                ←
-              </IconButton>
-              <Typography component="h1" variant="h5">
-                {title(locale, current)}
-              </Typography>
-            </Toolbar>
+            <header className="breeze-title-bar">
+              {pins.value.includes(current) ? undefined : (
+                <IconButton
+                  aria-label={text("back_button")}
+                  title={text("back_button")}
+                  onClick={() => openPage("apps")}
+                >
+                  <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden={true}>
+                    <path
+                      d="M20 12H4M11 5L4 12L11 19"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width={2}
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </IconButton>
+              )}
+              <h1>{title(locale, current)}</h1>
+            </header>
             {current === "settings" ? (
               <Card variant="outlined" className="mui-stack">
                 <Button variant="outlined" onClick={() => openPage("account")}>
