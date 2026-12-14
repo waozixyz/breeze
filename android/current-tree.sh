@@ -40,6 +40,6 @@ link_source practice waozi/grants apps/waozi/grants
 link_source practice waozi/entity apps/waozi/entity
 link_source practice ziran/mesh modules/mesh
 link_source practice ziran/mui modules/mui
-for module in assets audio files gltf three zip; do
+for module in assets audio charts files gltf three zip; do
     link_source practice "ziran/$module" "modules/$module"
 done

@@ -15,9 +15,9 @@ ui = true
 [dependencies]
 "waozi/diary" = "f5f635dc73f2ff7b318828e1995be395bf2b0305"
 "waozi/entity" = "c6aead6f156004723397f562b280ce8c3fc5d247"
-"waozi/habits" = "3a44f776832e847bce44627692221e669af7a5ee"
+"waozi/habits" = "b7c0bdc62fc86fa9ee206756af7ed7fc19e240ee"
 "waozi/lumi" = "a46266088f566059ffa681c1ce20d3da8417b8b5"
-"waozi/practice" = "aa363d265532e4d9ec31ed67c936ff82c116d638"
+"waozi/practice" = "4380ea349686642fedb2c1b3da9f83f4f9772946"
 "ziran/app" = "a52b91a1947ab7090572605fe5f14c700bce4d56"
 "ziran/assets" = "1af4e1cf9039bebd613b22421e950e245253cf59"
 "ziran/bytes" = "9cdb6f86deddfe995193bb40107d3535408a4f2f"

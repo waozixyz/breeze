@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Tap the chart on a practice banner to review sessions, correct hold times or delete an accidental round.
+- Tilt your phone or move the pointer over a banner to see the foreground and landscape move independently. Reduced motion keeps them still.
+
 ## [2.1.65] - 2026-12-14
 
 - Keep breathing and workout sessions running while adjusting settings or using another tab. Drag, expand or dismiss the mini player.
