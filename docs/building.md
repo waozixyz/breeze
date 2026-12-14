@@ -50,10 +50,11 @@ ZIRAN_WEB_ASSETS="$STAGING_DIR/web-assets" ./ziran build "$app/app.tsx" --target
 python3 "$app/site/prepare-web.py" "$PUBLISHED_PAGES" "$STAGING_DIR/web" "$STAGING_DIR/pages"
 ```
 
-The assembler places the runtime under a content-specific URL. It splits the
-compressed app and model data for the Pages worker to stream. The existing
+The assembler places the runtime under a content-specific URL. The browser
+downloads the compressed app in static parts and verifies the complete image
+against the compiler digest. The existing
 `/build/web/?legacy-origin=1` entry remains available for exporting old data.
-Test the staging deployment and compare the decoded runtime files with
+Test the staging deployment and compare the deployed runtime files with
 `build/web/source-build.sha256` before updating production. Keep the complete
 verified Pages snapshot as the input to the next website or app update.
 

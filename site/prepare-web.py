@@ -19,16 +19,26 @@ def digest(path):
 
 
 def pack(path, output):
-    # The Pages worker serves the parts as one gzip stream. Integrity and the
-    # ETag refer to the original, uncompressed bytes fetched by the compiler.
     data = gzip.compress(path.read_bytes(), compresslevel=6, mtime=0)
     names = []
     for offset in range(0, len(data), PART_SIZE):
         part = f'{path.name}.gz.{len(names):03d}'
         (output / part).write_bytes(data[offset:offset + PART_SIZE])
         names.append(part)
-    manifest = {'sha256': digest(path), 'parts': names}
-    (output / (path.name + '.parts.json')).write_text(json.dumps(manifest) + '\n')
+    return names
+
+
+def write_loader(compiled, runtime, parts):
+    # Adapt only the generated image request, keeping its original integrity
+    # option and all other runtime and worker URLs intact.
+    script = (compiled / 'index.js').read_text()
+    request = 'fetch(new URL("./index-web.zx",import.meta.url),'
+    if script.count(request) != 1:
+        raise ValueError('Expected exactly one Ziran web image request')
+    loader = 'import { fetchBundle } from "./bundle.js";\n'
+    script = script.replace(request, 'fetchBundle(' + json.dumps(parts) + ',')
+    (runtime / 'index.js').write_text(loader + script)
+    shutil.copyfile(SOURCE / 'bundle.js', runtime / 'bundle.js')
 
 
 def main():
@@ -43,7 +53,7 @@ def main():
     files = [compiled / name for name in ('index.js', 'index.wasm', 'index-native-module.mjs',
              'index-native-derive-worker.js', 'index-web.zx', 'index-native-module.data')]
     sums = ''.join(f'{digest(p)}  {p.name}\n' for p in files)
-    version = hashlib.sha256(sums.encode()).hexdigest()[:16]
+    version = hashlib.sha256(sums.encode() + (SOURCE / 'bundle.js').read_bytes()).hexdigest()[:16]
     entry = (compiled / 'index.html').read_text()
     preloads = re.findall(r'<link rel="(?:module)?preload"[^>]*>', entry)
     if not any('index-web.zx' in link and 'integrity=' in link for link in preloads):
@@ -60,11 +70,13 @@ def main():
             shutil.rmtree(path)
     runtime = web / f'app-{version}'
     runtime.mkdir()
+    parts = pack(compiled / 'index-web.zx', runtime)
+    write_loader(compiled, runtime, parts)
     for path in files:
-        if path.suffix in ('.zx', '.data'):
-            pack(path, runtime)
-        else:
+        if path.name not in ('index.js', 'index-web.zx'):
             shutil.copyfile(path, runtime / path.name)
+    preloads = [link for link in preloads if 'index-web.zx' not in link]
+    preloads.extend(f'<link rel="preload" as="fetch" crossorigin href="./{part}">' for part in parts)
     shell = (SOURCE / 'web.html').read_text()
     shell = shell.replace('${runtime}', runtime.name).replace('${preloads}', '\n    '.join(preloads))
     (web / 'index.html').write_text(shell)
@@ -73,7 +85,9 @@ def main():
     settings.update(start_url='/build/web/#/start', scope='/build/web/')
     manifest.write_text(json.dumps(settings, indent=2) + '\n')
     (web / 'source-build.txt').write_text(version + '\n')
-    (web / 'source-build.sha256').write_text(sums)
+    (web / 'source-build.sha256').write_text(''.join(
+        f'{digest(p)}  {p.name}\n' for p in sorted(runtime.iterdir())
+    ))
     print(f'Prepared {output} with browser runtime {runtime.name}')
 
 

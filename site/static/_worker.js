@@ -159,20 +159,6 @@ export default {
     }
     if (
       retrieval &&
-      /^\/build\/web\/app-[a-f0-9]{16}\/(index-web\.zx|index-native-module\.data)$/.test(
-        url.pathname
-      )
-    ) {
-      const parts = new URL(url);
-      parts.pathname += ".parts.json";
-      const manifest = await env.ASSETS.fetch(assetRequest(parts, request));
-      if (!manifest.ok) {
-        return new Response("Missing app manifest", { status: 502 });
-      }
-      return multipartAsset(url, request, env, manifest, "gzip");
-    }
-    if (
-      retrieval &&
       /^\/build\/(web|telegram)\/index\.(data|wasm)$/.test(url.pathname)
     ) {
       const wasm = url.pathname.endsWith(".wasm");
