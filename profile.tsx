@@ -84,12 +84,11 @@ export function Profile(props: {
           onBack={() => openPage("apps")}
           locale={props.locale}
           achievements={props.achievements}
-          pictureApp="breeze"
           onAppearanceReset={resetDesign}
           customAccent={customAccent}
           appearanceOptions={<div>{Appearance({ locale: props.locale })}</div>}
           unlocked={(app) =>
-            app === "breeze" ||
+            app === "practice" ||
             (app === "habits" && props.habits.archive.scope() !== undefined)
           }
           actions={

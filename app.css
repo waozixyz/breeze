@@ -193,3 +193,71 @@
 .breeze .diary-entry-editor .ziran-rich-editor {
   border-radius: var(--mui-radius);
 }
+
+.breeze-mini {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--mui-surface-container);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  z-index: 8;
+}
+
+.breeze-mini > main.mui {
+  min-height: 0;
+  flex: 1;
+  height: auto;
+}
+.breeze-mini-bar {
+  display: flex;
+  padding-right: 88px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 44px;
+}
+.breeze-mini-grip {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--mui-text-secondary);
+}
+.breeze-mini button.breeze-mini-expand,
+.breeze-mini button.breeze-mini-hide {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 0;
+  right: 0;
+  width: 44px;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  color: var(--mui-text);
+}
+.breeze-mini button.breeze-mini-expand {
+  right: 44px;
+}
+.breeze-mini button.breeze-mini-action {
+  flex-shrink: 0;
+  align-self: stretch;
+  margin: 0 6px 4px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+.breeze-mini button.breeze-mini-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}

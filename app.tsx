@@ -14,6 +14,10 @@ import { App as HabitsPanel, createHabitsTab } from "waozi/habits/embedded";
 import {
   App as PracticePanel,
   createPracticeTab,
+  miniPlayer,
+  expandMiniPlayer,
+  practiceRunning,
+  setMiniPlayerHost,
   practiceScrollKey
 } from "waozi/practice/embedded";
 import {
@@ -37,6 +41,7 @@ import { Guide } from "./guide";
 import { pageBack, Profile } from "./profile";
 import { achievements, registerAchievements } from "./achievements";
 import { languageCode } from "./locale";
+import { MiniPlayer } from "./mini-player";
 import "./app.css";
 
 export const appearance = profileTheme(breezeTheme);
@@ -110,8 +115,9 @@ interface PracticeBackgroundUI {
   hide: () => void;
   preference: (locale: () => number, android: boolean) => Element | undefined;
 }
-const practiceBackground = (practiceSession as { backgroundPlaybackUI?: PracticeBackgroundUI })
-  .backgroundPlaybackUI;
+const practiceBackground = (
+  practiceSession as { backgroundPlaybackUI?: PracticeBackgroundUI }
+).backgroundPlaybackUI;
 const diarySession = createDiaryTab(() => {
   const scope = selectedScope();
   const localUser = legacyLocalUser();
@@ -180,7 +186,18 @@ function runFrame(): boolean {
   return changed;
 }
 
+setMiniPlayerHost(() => navigate("habits"));
+
+function expandPractice(): void {
+  expandMiniPlayer();
+  selectTab("practice");
+}
+
 function navigate(value: Tab): boolean {
+  if (value === "practice" && miniPlayer.value) {
+    expandPractice();
+    return true;
+  }
   if (value === tab.value) {
     return false;
   }
@@ -192,13 +209,17 @@ function navigate(value: Tab): boolean {
 export function App() {
   // The shell stays mounted when Android enters or leaves picture-in-picture.
   const picture = () => practicePicture?.active() === true;
+  const floating = () => miniPlayer.value && !picture() && tab.value !== "practice";
+  const player = () => picture() || tab.value === "practice";
+  const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
   const notice = practiceAlerts?.notice(() => language.value);
   const system = appearance.result.value;
   const android = system.state === "ready" && system.theme.source === "android";
   return (
     <main
       className={
-        appearance.className() + (navigationTop.value ? " breeze breeze-nav-top" : " breeze")
+        appearance.className() +
+        (navigationTop.value ? " breeze breeze-nav-top" : " breeze")
       }
       style={appearance.style()}
       onKeyDown={(event) => event.key === "Escape" && pageBack(tab.value)}
@@ -207,10 +228,21 @@ export function App() {
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
         if (
-          (active === "practice" || active === "diary") &&
+          miniPlayer.value &&
+          !picture() &&
+          (active === "practice" || !practiceRunning())
+        ) {
+          expandPractice();
+          return true;
+        }
+        if (
           active === polledTab &&
-          // Resume hidden screen refreshes as soon as the player returns.
-          (picture() || (time >= lastShellPoll && time - lastShellPoll < 100)) &&
+          // Practice owns the live clock, media and pending session writes.
+          // Resume offscreen panels when the user returns to the shell.
+          (fullscreen() ||
+            ((active === "practice" || active === "diary") &&
+              time >= lastShellPoll &&
+              time - lastShellPoll < 100)) &&
           legacyMigration.value !== "loading" &&
           legacyMigration.value !== "importing"
         ) {
@@ -222,24 +254,22 @@ export function App() {
         // appearance controls change in the same frame.
         const dataChanged = runFrame();
         const themeChanged = appearance.frame(time);
-        if (tab.value !== "practice") {
+        if (!player() && !floating()) {
           practicePicture?.hide();
           practiceBackground?.hide();
         }
         const habitsChanged = profileHabitsFrame(time);
         const practiceChanged =
           practiceAlerts !== undefined &&
-          tab.value !== "practice" &&
+          !player() &&
+          !floating() &&
           practiceSession.frame(now() * 1000);
         return themeChanged || dataChanged || habitsChanged || practiceChanged;
       }}
     >
       {picture() ? undefined : notice}
-      <div
-        key={tab.value === "practice" ? practiceScrollKey() : tab.value}
-        className="breeze-content"
-      >
-        {tab.value === "practice" ? (
+      <div key={player() ? practiceScrollKey() : tab.value} className="breeze-content">
+        {player() ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
           <DiaryPanel session={diarySession} locale={() => language.value} />
@@ -257,6 +287,10 @@ export function App() {
             achievements={achievements}
             openArchive={openHabitsArchive}
             openPractice={() => {
+              if (miniPlayer.value) {
+                expandPractice();
+                return;
+              }
               const open = practiceSession.openHome;
               if (open !== undefined) {
                 open();
@@ -272,10 +306,15 @@ export function App() {
           />
         )}
       </div>
-      {picture() ? undefined : (
+      {fullscreen() ? undefined : (
         <BottomNav active={tab.value} locale={language.value} onSelect={navigate} />
       )}
-      {picture() ? undefined : <Guide locale={() => language.value} />}
+      {fullscreen() ? undefined : <Guide locale={() => language.value} />}
+      {floating() ? (
+        <MiniPlayer locale={language.value} expand={expandPractice}>
+          <PracticePanel session={practiceSession} locale={() => language.value} />
+        </MiniPlayer>
+      ) : undefined}
     </main>
   );
 }

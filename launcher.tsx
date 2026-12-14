@@ -174,7 +174,7 @@ export function Launcher(props: { locale: number }) {
   const text = (key: string) => word(locale, key);
   const width = Math.max(1, Math.min(840, viewport().width - 32));
   const edit = editing.value;
-  const picture = profilePicture("breeze");
+  const picture = profilePicture("entity");
   const moving = drag.moving.value ? drag.active.value : "";
   const order = carried.value ?? pins.value;
   const size = grid.value ? 52 : 44;
