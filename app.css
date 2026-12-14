@@ -168,9 +168,6 @@
   flex-direction: column;
   gap: 12px;
 }
-.breeze-profile-actions {
-  padding-top: 12px;
-}
 .breeze-hub .breeze-settings-card {
   padding: 16px;
 }

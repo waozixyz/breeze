@@ -30,7 +30,7 @@ export function Guide(props: { locale: () => number }) {
     <LumiGuide
       id="breeze-guide"
       iconActions
-      centerPanel={() => guide.value.step === 0}
+      topLeftPanel={() => guide.value.step === 0}
       open={() => guideOpen.value}
       anchor={() =>
         guide.value.step === 0

@@ -16,6 +16,13 @@ import {
 } from "waozi/entity/profile";
 import { legacyMigration, startLegacyImport } from "./legacy";
 
+import {
+  practiceRunning,
+  minimizePractice,
+  miniPlayer,
+  expandMiniPlayer
+} from "waozi/practice/embedded";
+
 // The tabs of the shell. Practice, Diary and Habits embed their published
 // panels over one shared account.
 export type Tab = "practice" | "diary" | "habits" | "profile";
@@ -26,6 +33,11 @@ export const tab = signal<Tab>("practice");
 export function selectTab(value: Tab): boolean {
   if (tab.value === value) {
     return false;
+  }
+  if (value === "practice" && miniPlayer.value) {
+    expandMiniPlayer();
+  } else if (tab.value === "practice" && practiceRunning() && !miniPlayer.value) {
+    minimizePractice();
   }
   tab.value = value;
   return true;
