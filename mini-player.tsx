@@ -90,7 +90,7 @@ export function MiniPlayer(props: {
         <button
           id="breeze-practice-action"
           style={"width:" + Math.max(1, size - 12) + "px"}
-          className="mui-filled breeze-mini-action"
+          className="mui-outlined practice-breath-button breeze-mini-action"
           onClick={action.run}
         >
           {action.label}
