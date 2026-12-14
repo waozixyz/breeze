@@ -119,7 +119,7 @@ function load() {
     fontSizes,
     fontSizes.standard
   );
-  reader.face = readData("breeze", key("face"), 0) === 1 ? 1 : 0;
+  reader.face = readData<number>("breeze", key("face"), 0) === 1 ? 1 : 0;
   reader.margin = bounded(
     readData("breeze", key("margin"), margins.standard),
     margins,
@@ -133,7 +133,7 @@ function load() {
   const appearance = profileTheme().result.value;
   const night = appearance.state === "ready" && appearance.theme.mode === "dark";
   reader.dark = readData("breeze", key("dark"), night ? 1 : 0) === 1;
-  reader.images = readData("breeze", key("images"), 1) !== 0;
+  reader.images = readData<number>("breeze", key("images"), 1) !== 0;
   readPosition();
   reader.layoutKey = "";
   reader.pages = [];
