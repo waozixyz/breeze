@@ -1,0 +1,26 @@
+name: F-Droid release verification
+on:
+  push:
+    branches: [master]
+    paths:
+      - .gitea/workflows/fdroid.yml
+      - android/check-fdroid.py
+jobs:
+  verify:
+    runs-on: build-native-breeze
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: https://github.com/actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Verify the released source, binaries and F-Droid signature copy
+        env:
+          ANDROID_HOME: /usr/local/lib/gitea-native/android-sdk
+        run: |
+          set -eu
+          . android/version.properties
+          git fetch --no-tags --depth=1 origin "refs/tags/v$versionName:refs/tags/v$versionName"
+          fdroid --version
+          python3 android/check-fdroid.py
