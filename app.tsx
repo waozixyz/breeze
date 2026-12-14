@@ -1,11 +1,11 @@
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
-import { bounds, focus, readData, signal, type Element } from "ziran";
+import { readData, signal, type Element } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./theme";
-import { offerPracticeHabit } from "waozi/habits/embedded";
+import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "waozi/habits/links";
 import { now } from "ziran/time/time";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
@@ -123,43 +123,15 @@ const diarySession = createDiaryTab(() => {
   const localUser = legacyLocalUser();
   return scope ?? (localUser === "" ? undefined : { owner: "", node: "", localUser });
 });
-let archiveOpened = false;
-let restoreArchiveFocus = false;
 const habitsSession = createHabitsTab(habitsScope, {
   picture: () => undefined,
   open: () => {
-    restoreArchiveFocus = archiveOpened;
-    archiveOpened = false;
     selectTab("profile");
     return "queued";
   }
 });
 
 registerAchievements(practiceSession, habitsSession, diarySession);
-
-function openHabitsArchive(): void {
-  if (habitsSession.archive.open()) {
-    archiveOpened = true;
-    selectTab("habits");
-  }
-}
-
-function profileHabitsFrame(time: number): boolean {
-  if (tab.value !== "profile") {
-    return false;
-  }
-  const changed = habitsSession.frame(time);
-  if (
-    restoreArchiveFocus &&
-    habitsSession.archive.scope() !== undefined &&
-    bounds("habits-archive")
-  ) {
-    restoreArchiveFocus = false;
-    focus("habits-archive");
-    return true;
-  }
-  return changed;
-}
 
 function runFrame(): boolean {
   if (frame === undefined) {
@@ -201,8 +173,6 @@ function navigate(value: Tab): boolean {
   if (value === tab.value) {
     return false;
   }
-  archiveOpened = false;
-  restoreArchiveFocus = false;
   return selectTab(value);
 }
 
@@ -212,6 +182,9 @@ export function App() {
   const floating = () => miniPlayer.value && !picture() && tab.value !== "practice";
   const player = () => picture() || tab.value === "practice";
   const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
+  const hideNavigation = () =>
+    fullscreen() ||
+    (tab.value === "habits" && !navigationTop.value && habitArchiveDropVisible());
   const notice = practiceAlerts?.notice(() => language.value);
   const system = appearance.result.value;
   const android = system.state === "ready" && system.theme.source === "android";
@@ -258,7 +231,7 @@ export function App() {
           practicePicture?.hide();
           practiceBackground?.hide();
         }
-        const habitsChanged = profileHabitsFrame(time);
+        const habitsChanged = tab.value === "profile" && habitsSession.frame(time);
         const practiceChanged =
           practiceAlerts !== undefined &&
           !player() &&
@@ -285,7 +258,6 @@ export function App() {
             locale={() => language.value}
             habits={habitsSession}
             achievements={achievements}
-            openArchive={openHabitsArchive}
             openPractice={() => {
               if (miniPlayer.value) {
                 expandPractice();
@@ -297,7 +269,7 @@ export function App() {
               }
             }}
             practicePreference={() => (
-              <div>
+              <div className="breeze-preferences">
                 {practiceAlerts?.preference(() => language.value)}
                 {practicePicture?.preference(() => language.value, android)}
                 {practiceBackground?.preference(() => language.value, android)}
@@ -306,7 +278,7 @@ export function App() {
           />
         )}
       </div>
-      {fullscreen() ? undefined : (
+      {hideNavigation() ? undefined : (
         <BottomNav active={tab.value} locale={language.value} onSelect={navigate} />
       )}
       {fullscreen() ? undefined : <Guide locale={() => language.value} />}

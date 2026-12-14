@@ -161,6 +161,20 @@
   display: none;
 }
 
+.breeze-profile-actions,
+.breeze-preferences,
+.breeze-hub .breeze-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.breeze-profile-actions {
+  padding-top: 12px;
+}
+.breeze-hub .breeze-settings-card {
+  padding: 16px;
+}
+
 .breeze-guide-count {
   color: var(--mui-text-secondary);
   font-size: var(--mui-font-13);

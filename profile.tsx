@@ -16,12 +16,8 @@ import {
   ProfileScreen,
   type AchievementRegistry
 } from "waozi/entity/profile";
-import {
-  HabitsArchiveIcon,
-  habitsBack,
-  type HabitsTabSession
-} from "waozi/habits/embedded";
-import { languageCode, t } from "./locale";
+import { habitsBack, type HabitsTabSession } from "waozi/habits/embedded";
+import { t } from "./locale";
 import { guideReplay } from "./state";
 
 export function pageBack(tab: string): boolean {
@@ -52,7 +48,6 @@ export function Profile(props: {
   active: () => boolean;
   locale: () => number;
   habits: HabitsTabSession;
-  openArchive: () => void;
   openPractice: () => void;
   achievements: AchievementRegistry;
   practicePreference: () => Element;
@@ -92,14 +87,7 @@ export function Profile(props: {
             (app === "habits" && props.habits.archive.scope() !== undefined)
           }
           actions={
-            <div>
-              <ProfileAction
-                id="habits-archive"
-                label={() => props.habits.archive.label(languageCode(props.locale()))}
-                when={() => props.habits.archive.scope() !== undefined}
-                icon={<HabitsArchiveIcon />}
-                onActivate={props.openArchive}
-              />
+            <div className="breeze-profile-actions">
               <ProfileAction
                 id="breeze-settings"
                 label={() => text("settings_title")}
@@ -150,7 +138,7 @@ export function Profile(props: {
               <h1>{title(locale, current)}</h1>
             </header>
             {current === "settings" ? (
-              <Card variant="outlined" className="mui-stack">
+              <Card variant="outlined" className="mui-stack breeze-settings-card">
                 <Button variant="outlined" onClick={() => openPage("account")}>
                   {title(locale, "account")}
                 </Button>
