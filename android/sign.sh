@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+. android/version.properties
+sdk=${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/36.0.0
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+printf '%s' "${KEYSTORE_BASE64:?}" | base64 -d > "$dir/keystore"
+unset KEYSTORE_BASE64
+mkdir -p build/signed
+for suffix in '' -fdroid -gplay; do
+    name="inbe-$versionName$suffix"
+    apk="build/signed/$name.apk"
+    "$sdk/apksigner" sign --ks "$dir/keystore" --ks-key-alias "${KEY_ALIAS:?}" \
+        --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false \
+        --out "$apk" "build/$name-unsigned.apk"
+    "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$dir/signer"
+    grep -Fx 'Signer #1 certificate SHA-256 digest: 47648dc7665db12a97c3077a4892ce29072c756bb31b5c331b8924493c888475' "$dir/signer"
+    grep -Fx 'Number of signers: 1' "$dir/signer"
+    "$sdk/zipalign" -c -P 16 4 "$apk"
+    "$sdk/aapt" dump badging "$apk" > "$dir/package"
+    grep -F "package: name='xyz.waozi.inbe' versionCode='$versionCode' versionName='$versionName'" "$dir/package"
+    unzip -tq "$apk" assets/app.zx classes.dex lib/arm64-v8a/libziran.so lib/armeabi-v7a/libziran.so
+    sha256sum "$apk"
+done

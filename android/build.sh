@@ -20,8 +20,9 @@ case "$signing:$mode" in
         # Play shipped 199. The Inner Breeze version files already assign 200
         # and 201. Hand an unsigned candidate to the established edition signer.
         package=xyz.waozi.inbe
-        : "${ZIRAN_ANDROID_VERSION_CODE:?Set the next available Inner Breeze version code}"
-        : "${ZIRAN_ANDROID_VERSION_NAME:?Set the intended Inner Breeze version name}"
+        . "$app/android/version.properties"
+        export ZIRAN_ANDROID_VERSION_CODE=${ZIRAN_ANDROID_VERSION_CODE:-$versionCode}
+        export ZIRAN_ANDROID_VERSION_NAME=${ZIRAN_ANDROID_VERSION_NAME:-$versionName}
         case "$ZIRAN_ANDROID_VERSION_CODE" in
             ''|0*|*[!0-9]*) echo 'Expected a positive decimal version code' >&2; exit 1 ;;
         esac
