@@ -171,8 +171,10 @@ export function App() {
       style={appearance.style()}
       onKeyDown={(event) => event.key === "Escape" && pageBack(tab.value)}
       onFrame={(time) => {
-        const themeChanged = appearance.frame(time);
+        // Resolve colors after the account poll so the palette and selected
+        // appearance controls change in the same frame.
         const dataChanged = runFrame();
+        const themeChanged = appearance.frame(time);
         if (tab.value !== "practice") {
           practicePicture?.hide();
           practiceBackground?.hide();
