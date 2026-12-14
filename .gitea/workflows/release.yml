@@ -3,18 +3,17 @@ on:
   push:
     branches: [master]
     paths: [android/signed.sha256]
-  workflow_dispatch:
 concurrency:
   group: breeze-release
   cancel-in-progress: false
 jobs:
   release:
     if: github.ref == 'refs/heads/master' && github.repository == 'waozi/breeze'
-    runs-on: build-native
+    runs-on: build-native-breeze
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: https://github.com/actions/checkout@v4
         with:
           persist-credentials: false
       - name: Verify version and fetch the three signed editions

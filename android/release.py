@@ -12,6 +12,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 SERVER = 'https://git.waozi.xyz'
+# The repository-scoped Build runner uses Gitea's local endpoint.
+BUILD_SERVER = 'http://127.0.0.1:3000'
 REPO = 'waozi/breeze'
 VERSION = dict(line.split('=', 1) for line in Path('android/version.properties').read_text().splitlines())['versionName']
 if not re.fullmatch(r'\d+\.\d+\.\d+', VERSION):
@@ -26,6 +28,7 @@ def editions(stage):
 
 def transfer(stage, upload=False, verify_only=False):
     manifest = Path(f'android/{stage}.sha256')
+    server = BUILD_SERVER if os.getenv('GITHUB_SERVER_URL', '').rstrip('/') == BUILD_SERVER and not upload else SERVER
     if upload:
         from registry import Registry
         registry = Registry(SERVER, timeout=180)
@@ -44,7 +47,7 @@ def transfer(stage, upload=False, verify_only=False):
         if verify_only:
             data = path.read_bytes()
         else:
-            url = f'{SERVER}/api/packages/waozi/generic/breeze-android/{digest}/{path.name}'
+            url = f'{server}/api/packages/waozi/generic/breeze-android/{digest}/{path.name}'
             # The public CDN caches a missing .apk for hours, including the
             # existence check immediately before an upload.
             def download():
@@ -72,7 +75,8 @@ def transfer(stage, upload=False, verify_only=False):
 
 
 def publish():
-    if (os.environ['GITHUB_SERVER_URL'].rstrip('/') != SERVER or os.environ['GITHUB_REPOSITORY'] != REPO
+    server = os.environ['GITHUB_SERVER_URL'].rstrip('/')
+    if (server not in (SERVER, BUILD_SERVER) or os.environ['GITHUB_REPOSITORY'] != REPO
             or os.environ['GITHUB_REF'] != 'refs/heads/master'):
         raise ValueError('Run the Gitea release workflow on master')
     revision = os.environ['GITHUB_SHA']
@@ -85,7 +89,7 @@ def publish():
 
     def api(method, path, payload=None, attachment=None):
         cmd = ['curl', '--silent', '--show-error', '--fail', '--config', '-', '--request', method,
-               f'{SERVER}/api/v1/repos/{REPO}{path}']
+               f'{server}/api/v1/repos/{REPO}{path}']
         if payload is not None:
             cmd.extend(['--header', 'Content-Type: application/json', '--data-binary', json.dumps(payload)])
         if attachment:
