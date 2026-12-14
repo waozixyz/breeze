@@ -2,9 +2,11 @@
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 from pathlib import Path
+from urllib.request import urlopen
 
 
 def main():
@@ -17,15 +19,30 @@ def main():
     if output.is_relative_to(source.parent) or output.is_relative_to(published):
         parser.error('Choose an output directory outside the checkout and the snapshot.')
 
-    # The website can move ahead of the app. Keep the actual released APK link.
-    apk = re.search(
-        r'href="https://github\.com/waozixyz/breeze/releases/download/v([\d.]+)/'
-        r'([\w.-]+\.apk)"[^>]*>([\w -]+)</a>',
-        (published / 'index.html').read_text(),
-    )
-    if not apk:
-        parser.error('Cannot identify the released APK in the published homepage.')
-    version, asset, label = apk.groups()
+    # Android, desktop and extension releases can ship independently.
+    homepage = (published / 'index.html').read_text()
+    def existing_version(prefix):
+        match = re.search(r'/releases/download/v([\d.]+)/' + prefix, homepage)
+        if not match:
+            parser.error(f'Missing published download for {prefix}')
+        return match[1]
+
+    android = source.parent / 'android'
+    version = dict(line.split('=') for line in (android / 'version.properties').read_text().splitlines())['versionName']
+    if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+        parser.error('Invalid Android version')
+    asset = f'inbe-{version}.apk'
+    digest, = [line.split()[0] for line in (android / 'signed.sha256').read_text().splitlines()
+               if line.endswith('  ' + asset)]
+    with urlopen(f'https://api.github.com/repos/waozixyz/breeze/releases/tags/v{version}', timeout=30) as response:
+        release = json.load(response)
+    if release['draft'] or release['prerelease'] or not any(
+            item['name'] == asset and item['digest'] == 'sha256:' + digest for item in release['assets']):
+        parser.error('Published Android APK does not match the signed release')
+    desktop = existing_version('inbe-windows-setup-')
+    if existing_version('inbe-linux-') != desktop:
+        parser.error('Desktop downloads have different release versions')
+    extension = existing_version('inbe-firefox-')
     output.mkdir()
     shutil.copytree(source / 'static', output, dirs_exist_ok=True)
     shutil.copyfile(source / 'index.html', output / 'index.html')
@@ -41,7 +58,9 @@ def main():
         'asset_version': digest.hexdigest()[:16],
         'version': version,
         'android_apk_asset': asset,
-        'android_apk_label': label,
+        'android_apk_label': 'Download APK',
+        'desktop_version': desktop,
+        'extension_version': extension,
         'app_host': 'innerbreeze.org',
     }
     for path in [*output.rglob('*.html'), output / 'manifest.json', output / '_worker.js']:

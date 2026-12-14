@@ -23,9 +23,8 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 `site/index.html` is the landing page, `site/css/` its styles and
 `site/static/` its public assets and supporting pages. To prepare a website-only
 update, use the verified production Pages snapshot as the first argument and
-a new directory outside the checkout as the second. The script takes the
-release version and APK link from the published homepage and generates a
-cache key from the new website files.
+a new directory outside the checkout as the second. The script verifies the Android APK against the signed checksums and the
+public GitHub release. Desktop and Firefox retain their published versions.
 
 ```sh
 python3 site/prepare.py "$PUBLISHED_PAGES" "$STAGING_DIR/pages"
@@ -48,7 +47,8 @@ sh "$app/android/current-tree.sh"
 unset ZIRAN_WEB_ASSETS
 python3 apps/waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
 ./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
-python3 "$app/site/prepare-web.py" "$PUBLISHED_PAGES" "$STAGING_DIR/web" "$STAGING_DIR/pages"
+python3 "$app/site/prepare.py" "$PUBLISHED_PAGES" "$STAGING_DIR/site"
+python3 "$app/site/prepare-web.py" "$STAGING_DIR/site" "$STAGING_DIR/web" "$STAGING_DIR/pages"
 ```
 
 The assembler places the runtime under a content-specific URL. The browser
