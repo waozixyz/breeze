@@ -1,0 +1,81 @@
+"""Publish the Ziran browser build without changing the other distributions."""
+
+import argparse
+import gzip
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path
+
+
+SOURCE = Path(__file__).resolve().parent
+PART_SIZE = 20 * 1024 * 1024  # Cloudflare Pages limits individual files to 25 MiB.
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def pack(path, output):
+    # The Pages worker serves the parts as one gzip stream. Integrity and the
+    # ETag refer to the original, uncompressed bytes fetched by the compiler.
+    data = gzip.compress(path.read_bytes(), compresslevel=6, mtime=0)
+    names = []
+    for offset in range(0, len(data), PART_SIZE):
+        part = f'{path.name}.gz.{len(names):03d}'
+        (output / part).write_bytes(data[offset:offset + PART_SIZE])
+        names.append(part)
+    manifest = {'sha256': digest(path), 'parts': names}
+    (output / (path.name + '.parts.json')).write_text(json.dumps(manifest) + '\n')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('published', type=Path, help='verified production Pages snapshot')
+    parser.add_argument('compiled', type=Path, help='Ziran browser output with basename index')
+    parser.add_argument('output', type=Path, help='new staging directory outside the checkout')
+    args = parser.parse_args()
+    published, compiled, output = (p.resolve() for p in (args.published, args.compiled, args.output))
+    if any(output.is_relative_to(p) for p in (SOURCE.parent, published, compiled)):
+        parser.error('Choose a separate output directory outside the checkout.')
+    files = [compiled / name for name in ('index.js', 'index.wasm', 'index-native-module.mjs',
+             'index-native-derive-worker.js', 'index-web.zx', 'index-native-module.data')]
+    sums = ''.join(f'{digest(p)}  {p.name}\n' for p in files)
+    version = hashlib.sha256(sums.encode()).hexdigest()[:16]
+    entry = (compiled / 'index.html').read_text()
+    preloads = re.findall(r'<link rel="(?:module)?preload"[^>]*>', entry)
+    if not any('index-web.zx' in link and 'integrity=' in link for link in preloads):
+        parser.error('Expected a Ziran build with browser bundle integrity metadata.')
+    shutil.copytree(published, output)
+    worker = (SOURCE / 'static/_worker.js').read_text().replace('${app_host}', 'innerbreeze.org')
+    (output / '_worker.js').write_text(worker)
+    web = output / 'build/web'
+    # Keep the explicit, origin-bound export route for users with old sessions.
+    if not (web / 'legacy-export.html').exists():
+        (web / 'index.html').rename(web / 'legacy-export.html')
+    for path in web.iterdir():
+        if path.is_dir() and re.fullmatch(r'app-[a-f0-9]{16}', path.name):
+            shutil.rmtree(path)
+    runtime = web / f'app-{version}'
+    runtime.mkdir()
+    for path in files:
+        if path.suffix in ('.zx', '.data'):
+            pack(path, runtime)
+        else:
+            shutil.copyfile(path, runtime / path.name)
+    shell = (SOURCE / 'web.html').read_text()
+    shell = shell.replace('${runtime}', runtime.name).replace('${preloads}', '\n    '.join(preloads))
+    (web / 'index.html').write_text(shell)
+    manifest = web / 'webmanifest.json'
+    settings = json.loads(manifest.read_text())
+    settings.update(start_url='/build/web/#/start', scope='/build/web/')
+    manifest.write_text(json.dumps(settings, indent=2) + '\n')
+    (web / 'source-build.txt').write_text(version + '\n')
+    (web / 'source-build.sha256').write_text(sums)
+    print(f'Prepared {output} with browser runtime {runtime.name}')
+
+
+if __name__ == '__main__':
+    main()

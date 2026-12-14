@@ -36,6 +36,27 @@ variant at `/build/telegram/` and the package repository at `/apt/`. A page
 update keeps those published files byte for byte. Compare every file with the
 live site before and after publishing.
 
+### Web app update
+
+To update the browser app, compile from the current source and stage the full
+site outside the checkout. Start with a verified snapshot of the live Pages
+deployment. From the Ziran root, use fresh staging directories for these steps.
+
+```sh
+app=apps/waozi/breeze
+sh "$app/android/current-tree.sh"
+python3 apps/waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web-assets/assets/figure"
+ZIRAN_WEB_ASSETS="$STAGING_DIR/web-assets" ./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
+python3 "$app/site/prepare-web.py" "$PUBLISHED_PAGES" "$STAGING_DIR/web" "$STAGING_DIR/pages"
+```
+
+The assembler places the runtime under a content-specific URL. It splits the
+compressed app and model data for the Pages worker to stream. The existing
+`/build/web/?legacy-origin=1` entry remains available for exporting old data.
+Test the staging deployment and compare the decoded runtime files with
+`build/web/source-build.sha256` before updating production. Keep the complete
+verified Pages snapshot as the input to the next website or app update.
+
 ## History
 
 This repository carries the original Inner Breeze application history. The

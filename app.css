@@ -2,7 +2,12 @@
   --mui-primary-ink: var(--mui-primary-main);
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: 100vh;
+  min-height: 0;
+}
+
+.breeze-content > main.mui {
+  min-height: 0;
 }
 
 .breeze.breeze-nav-top {

@@ -173,7 +173,7 @@ function Jacket(props: { width: number; height: number; label: number }) {
 
 function Measurements() {
   if (!measuring(0) && !measuring(1)) {
-    return undefined;
+    return null;
   }
   const faces: number[] = [];
   for (let face = 0; face < 2; face++) {
@@ -485,6 +485,7 @@ function Stepper(props: {
 }
 
 function Choice(props: {
+  key?: string;
   label: string;
   selected: boolean;
   onClick: () => void;
@@ -492,6 +493,7 @@ function Choice(props: {
 }) {
   return (
     <button
+      key={props.key}
       id={props.id}
       className={props.selected ? "library-choice library-selected" : "library-choice"}
       style={fill()}

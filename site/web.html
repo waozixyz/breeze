@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Inner Breeze</title>
+    <base href="/build/web/${runtime}/">
+    <link rel="icon" href="/site-icons/favicon-32x32.png">
+    <link rel="manifest" href="/build/web/webmanifest.json">
+    ${preloads}
+    <style>
+      body { margin: 0; font: 16px sans-serif; color: white; background: #101c2c; }
+      p { margin: 8px 0; }
+      button { padding: 6px; background: #333; color: inherit; border: 0; }
+      #breeze-loading {
+        position: fixed; inset: 0; z-index: 10000; display: grid; place-content: center;
+        justify-items: center; gap: 18px; background: #101c2c; color: #ecf7ff;
+        font: 500 22px system-ui, sans-serif; text-align: center;
+      }
+      #breeze-loading img { border-radius: 24px; }
+      #breeze-loading progress { width: 164px; height: 5px; accent-color: #71dfce; }
+      #breeze-loading button { padding: 10px 22px; border-radius: 24px; background: #286762; }
+    </style>
+  </head>
+  <body>
+    <div id="breeze-loading" role="status">
+      <img alt="" src="/site-icons/icon-192x192.png" width="92" height="92">
+      Inner Breeze
+      <progress aria-label="Loading Inner Breeze"></progress>
+      <button hidden>Try again</button>
+    </div>
+    <script type="module">
+      const loading = document.getElementById('breeze-loading');
+      const ready = new MutationObserver(() => {
+        if (document.querySelector('.breeze')) {
+          ready.disconnect();
+          loading.remove();
+        }
+      });
+      ready.observe(document.body, { childList: true, subtree: true });
+      try {
+        await import('./index.js');
+      } catch (error) {
+        ready.disconnect();
+        console.error(error);
+        loading.querySelector('progress').replaceWith('Could not load the app.');
+        const retry = loading.querySelector('button');
+        retry.hidden = false;
+        retry.onclick = () => location.reload();
+      }
+    </script>
+  </body>
+</html>
