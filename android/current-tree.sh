@@ -7,6 +7,13 @@ sdk=$(CDPATH= cd -- "$(dirname -- "$0")/../../../.." && pwd)
 link_source() {
     (
         cd "$sdk/apps/waozi/$1"
+        # An unchanged link already points at live source. Avoid taking the
+        # package writer lock while another target compiles the same tree.
+        if [ -f ziran.local.toml ] && [ -f ziran.lock ] &&
+           grep -Fxq "\"$2\" = \"$sdk/$3\"" ziran.local.toml &&
+           grep -Fq "\"$2\":{" ziran.lock; then
+            exit 0
+        fi
         "$sdk/ziran" link "$2" "$sdk/$3"
     )
 }
@@ -14,7 +21,7 @@ link_source() {
 for app in habits diary practice entity lumi; do
     link_source breeze "waozi/$app" "apps/waozi/$app"
 done
-for module in app assets audio files gltf scroll ui zip mesh mui charts icons text three; do
+for module in app assets audio files gltf scroll ui zip mesh mui charts icons text three tray; do
     link_source breeze "ziran/$module" "modules/$module"
 done
 for app in habits diary practice entity; do
