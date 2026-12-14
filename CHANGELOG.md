@@ -2,8 +2,10 @@
 
 ## [Unreleased]
 
+- See the graph scale before saving a first session and the first result as a single point.
+- Use the full customization area and choose a bell interval in minutes without repeated units. Selected durations keep their original case.
 - Find Statistics and Settings together at the top right of each practice banner. Tap the chart to review sessions, correct hold times or delete an accidental round.
-- Tilt your phone or move the pointer over a banner to see the foreground and landscape move independently. Reduced motion keeps them still.
+- Pan the banner gently from side to side. The person and ground stay together beneath a sharper sun or moon. Reduced motion keeps the scene still.
 
 ## [2.1.65] - 2026-12-14
 

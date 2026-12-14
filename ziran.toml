@@ -2,7 +2,7 @@
 id = "breeze"
 source = "app.tsx"
 api = 1
-sequence = 14
+sequence = 15
 ui = true
 
 [services]
@@ -17,7 +17,7 @@ ui = true
 "waozi/entity" = "c6aead6f156004723397f562b280ce8c3fc5d247"
 "waozi/habits" = "b7c0bdc62fc86fa9ee206756af7ed7fc19e240ee"
 "waozi/lumi" = "a46266088f566059ffa681c1ce20d3da8417b8b5"
-"waozi/practice" = "63acf0c452353efa2238ef65e2c147f856ab113b"
+"waozi/practice" = "170ee416f4dbcba9732a424642ff2a3231da05ce"
 "ziran/app" = "a52b91a1947ab7090572605fe5f14c700bce4d56"
 "ziran/assets" = "1af4e1cf9039bebd613b22421e950e245253cf59"
 "ziran/bytes" = "9cdb6f86deddfe995193bb40107d3535408a4f2f"
