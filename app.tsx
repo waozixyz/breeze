@@ -5,6 +5,8 @@ import { bounds, focus, readData, signal, type Element } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./theme";
+import { offerPracticeHabit } from "waozi/habits/embedded";
+import type { LinkTarget } from "waozi/habits/links";
 import { now } from "ziran/time/time";
 import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
@@ -37,6 +39,8 @@ const language = signal(0);
 let deviceLanguage = 0;
 let frame: (() => boolean) | undefined;
 const practicePreferences = {
+  offerHabit: (target: LinkTarget, name: string) =>
+    offerPracticeHabit(habitsSession, target, name),
   legacySetting: legacyPracticeSetting,
   ledger: achievements.ledger,
   externalAchievementAlerts: true
