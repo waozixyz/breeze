@@ -42,7 +42,6 @@ import {
   libraryBack as readerBack,
   libraryFrame,
   margins,
-  measuring,
   noteIndex,
   notePage,
   openBook,
@@ -171,43 +170,32 @@ function Jacket(props: { width: number; height: number; label: number }) {
   );
 }
 
-function Measurements() {
-  if (!measuring(0) && !measuring(1)) {
-    return null;
-  }
-  const faces: number[] = [];
-  for (let face = 0; face < 2; face++) {
-    if (measuring(face)) {
-      faces.push(face);
-    }
-  }
+function Measurements(props: { face: number }) {
+  const face = props.face;
   return (
     <div className="library-measure" aria-hidden={true}>
-      {faces.map((face) => (
-        <div
-          key={"face-" + face}
-          className={
-            face === 1 ? "library-measure-face library-serif" : "library-measure-face"
+      <div
+        className={
+          face === 1 ? "library-measure-face library-serif" : "library-measure-face"
+        }
+      >
+        {glyphs.map((glyph, index) => {
+          let sample = "";
+          for (let count = 0; count < sampleRepeat; count++) {
+            sample += glyph;
           }
-        >
-          {glyphs.map((glyph, index) => {
-            let sample = "";
-            for (let count = 0; count < sampleRepeat; count++) {
-              sample += glyph;
-            }
-            return (
-              <span
-                key={String(index)}
-                id={glyphId(face, index)}
-                data-ziran-measure="retain"
-                style={"font-size:" + sampleSize + "px"}
-              >
-                {sample}
-              </span>
-            );
-          })}
-        </div>
-      ))}
+          return (
+            <span
+              key={String(index)}
+              id={glyphId(face, index)}
+              data-ziran-measure="retain"
+              style={"font-size:" + sampleSize + "px"}
+            >
+              {sample}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -415,12 +403,14 @@ function PageView() {
   } else {
     content = (
       <div className="library-words">
-        <p
-          className="library-heading"
-          style={textStyle + ";margin-bottom:" + headingGap + "px"}
-        >
-          {book.title}
-        </p>
+        {!reader.images && target.start === 0 ? (
+          <p
+            className="library-heading"
+            style={textStyle + ";margin-bottom:" + headingGap + "px"}
+          >
+            {book.title}
+          </p>
+        ) : undefined}
         <PageText target={target} style={textStyle} />
       </div>
     );
@@ -853,7 +843,9 @@ export function Library(props: { locale: number }) {
       ) : (
         <LinearProgress aria-label={text("app_name_library")} />
       )}
-      <Measurements />
+      {current() && bookMetrics() === undefined ? (
+        <Measurements face={reader.face} />
+      ) : undefined}
       {readerOpen.value && current() ? <Reader text={text} /> : undefined}
     </section>
   );

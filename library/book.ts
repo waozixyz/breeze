@@ -268,48 +268,38 @@ function readGlyphs(): string[] {
 
 export const glyphs = readGlyphs();
 
-function advance(word: string, widths: number[], fallback: number): number {
-  let total = 0;
-  for (let index = 0; index < word.length; index++) {
-    const code = word.charCodeAt(index);
-    const width = code < widths.length ? widths[code] : 0;
-    total += width > 0 ? width : fallback;
-  }
-  return total;
-}
-
-function wordAdvances(line: string, widths: number[], fallback: number): number[] {
+// Accumulate widths directly from the line. Splitting all 81 chapters into
+// temporary word strings adds work before the first page can be shown.
+function wordAdvances(line: string, widths: number[]): number[] {
   const result: number[] = [];
-  const words = line.split(" ");
-  for (let index = 0; index < words.length; index++) {
-    if (words[index].length > 0) {
-      result.push(advance(words[index], widths, fallback));
+  let width = 0;
+  for (let index = 0; index < line.length; index++) {
+    const code = line.charCodeAt(index);
+    if (code !== 32) {
+      width += widths[code];
+    } else if (width > 0) {
+      result.push(width);
+      width = 0;
     }
+  }
+  if (width > 0) {
+    result.push(width);
   }
   return result;
 }
 
 export function measureBook(widths: number[]): Metrics {
-  let sum = 0;
-  let count = 0;
-  for (let index = 0; index < widths.length; index++) {
-    if (widths[index] > 0) {
-      sum += widths[index];
-      count++;
-    }
-  }
-  const fallback = count > 0 ? sum / count : sampleSize * 0.6;
   const words: number[][][] = [];
   const titles: number[][] = [];
   for (let chapter = 0; chapter < chapters.length; chapter++) {
     const lines: number[][] = [];
     for (let line = 0; line < chapters[chapter].lines.length; line++) {
-      lines.push(wordAdvances(chapters[chapter].lines[line], widths, fallback));
+      lines.push(wordAdvances(chapters[chapter].lines[line], widths));
     }
     words.push(lines);
-    titles.push(wordAdvances(chapters[chapter].title, widths, fallback));
+    titles.push(wordAdvances(chapters[chapter].title, widths));
   }
-  return { space: advance(" ", widths, fallback), words: words, titles: titles };
+  return { space: widths[32], words: words, titles: titles };
 }
 
 export function wrappedLines(words: number[], space: number, limit: number): number {
@@ -359,11 +349,7 @@ export function headingLines(
   );
 }
 
-export function headingHeight(
-  metrics: Metrics,
-  chapter: number,
-  layout: Layout
-): number {
+function headingHeight(metrics: Metrics, chapter: number, layout: Layout): number {
   const lines = headingLines(metrics, chapter, layout, layout.size);
   return lines * lineHeight(layout.size, layout.spacing) + headingGap;
 }
@@ -372,13 +358,19 @@ export function paginate(metrics: Metrics, layout: Layout): Page[] {
   const pages: Page[] = [];
   const line = lineHeight(layout.size, layout.spacing);
   const limit = sampleLimit(layout.width, layout.size, layout.safety);
+  const fullCapacity = Math.max(1, Math.floor(layout.height / line));
   for (let chapter = 0; chapter < chapters.length; chapter++) {
     const book = chapters[chapter];
     if (layout.images) {
       pages.push({ chapter: chapter, start: 0, end: 0, picture: true });
     }
-    const room = layout.height - headingHeight(metrics, chapter, layout);
-    const capacity = Math.max(1, Math.floor(room / line));
+    // In text-only mode the first page also serves as the chapter opener.
+    let capacity = layout.images
+      ? fullCapacity
+      : Math.max(
+          1,
+          Math.floor((layout.height - headingHeight(metrics, chapter, layout)) / line)
+        );
     let start = -1;
     let end = 0;
     let used = 0;
@@ -396,6 +388,7 @@ export function paginate(metrics: Metrics, layout: Layout): Page[] {
         : wrappedLines(metrics.words[chapter][index], metrics.space, limit);
       if (used > 0 && used + need > capacity) {
         pages.push({ chapter: chapter, start: start, end: end, picture: false });
+        capacity = fullCapacity;
         if (blank) {
           start = -1;
           continue;

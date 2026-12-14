@@ -23,7 +23,7 @@ export const toolbarHeight = 56;
 const footerHeight = 48;
 const pagePadding = 8;
 const widestColumn = 680;
-const openingTime = 320;
+const openingTime = 150;
 
 export const fontSizes = { minimum: 14, maximum: 36, step: 1, standard: 21 };
 export const margins = { minimum: 12, maximum: 56, step: 4, standard: 24 };
@@ -62,8 +62,7 @@ export const reader = {
   swipeY: 0
 };
 
-const metrics: Metrics[] = [];
-const measured: boolean[] = [false, false];
+const metrics: (Metrics | undefined)[] = [undefined, undefined];
 
 function changed() {
   revision.value = revision.value + 1;
@@ -177,11 +176,7 @@ export function layout(): Layout {
 }
 
 export function bookMetrics(): Metrics | undefined {
-  return measured[reader.face] ? metrics[reader.face] : undefined;
-}
-
-export function measuring(face: number): boolean {
-  return !measured[face];
+  return metrics[reader.face];
 }
 
 export function glyphId(face: number, index: number): string {
@@ -189,36 +184,24 @@ export function glyphId(face: number, index: number): string {
 }
 
 function readMeasurements(): boolean {
-  let done = false;
-  for (let face = 0; face < 2; face++) {
-    if (measured[face]) {
-      continue;
-    }
-    const widths: number[] = [];
-    let complete = true;
-    for (let index = 0; index < glyphs.length; index++) {
-      const box = bounds(glyphId(face, index));
-      if (box === undefined || !(box.width > 0)) {
-        complete = false;
-        break;
-      }
-      const code = glyphs[index].charCodeAt(0);
-      while (widths.length <= code) {
-        widths.push(0);
-      }
-      widths[code] = box.width / sampleRepeat;
-    }
-    if (complete) {
-      const found = measureBook(widths);
-      while (metrics.length <= face) {
-        metrics.push(found);
-      }
-      metrics[face] = found;
-      measured[face] = true;
-      done = true;
-    }
+  const face = reader.face;
+  if (metrics[face] !== undefined || !current()) {
+    return false;
   }
-  return done;
+  const widths: number[] = [];
+  for (let index = 0; index < glyphs.length; index++) {
+    const box = bounds(glyphId(face, index));
+    if (box === undefined || !(box.width > 0)) {
+      return false;
+    }
+    const code = glyphs[index].charCodeAt(0);
+    while (widths.length <= code) {
+      widths.push(0);
+    }
+    widths[code] = box.width / sampleRepeat;
+  }
+  metrics[face] = measureBook(widths);
+  return true;
 }
 
 function anchor(page: Page) {
@@ -373,7 +356,7 @@ export function openBook(
   reader.fromX = from !== undefined ? from.x : (shape.width - reader.fromWidth) / 2;
   reader.fromY = from !== undefined ? from.y : shape.height / 2;
   reader.opening = true;
-  reader.openStart = -1;
+  reader.openStart = Date.now();
   reader.progress = 0;
   reader.panel = "";
   reader.swiping = false;
@@ -612,7 +595,7 @@ function fitPage(): boolean {
   return true;
 }
 
-export function libraryFrame(time: number): boolean {
+export function libraryFrame(): boolean {
   if (owner.value && owner.value !== reader.scope && owner.value === accountKey()) {
     load();
     return true;
@@ -624,11 +607,9 @@ export function libraryFrame(time: number): boolean {
     return false;
   }
   if (reader.opening) {
-    if (reader.openStart < 0) {
-      reader.openStart = time;
-    }
-    reader.progress = (time - reader.openStart) / openingTime;
-    if (reader.progress >= 1) {
+    // Count the first render and any pending font measurement toward the animation.
+    reader.progress = (Date.now() - reader.openStart) / openingTime;
+    if (reader.progress >= 1 || reader.progress < 0) {
       reader.opening = false;
       focus("library-reader-keys");
     }
