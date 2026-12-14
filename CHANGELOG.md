@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- See which narration voice is selected when customizing a practice.
 - See the graph scale before saving a first session and the first result as a single point.
 - Use the full customization area and choose a bell interval in minutes without repeated units. Selected durations keep their original case.
 - Find Statistics and Settings together at the top right of each practice banner. Tap the chart to review sessions, correct hold times or delete an accidental round.
