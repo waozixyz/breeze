@@ -209,9 +209,8 @@ export function App() {
         if (
           (active === "practice" || active === "diary") &&
           active === polledTab &&
-          time >= lastShellPoll &&
-          // The compact player has no visible shell, diary or habits UI.
-          time - lastShellPoll < (picture() ? 1000 : 100) &&
+          // Resume hidden screen refreshes as soon as the player returns.
+          (picture() || (time >= lastShellPoll && time - lastShellPoll < 100)) &&
           legacyMigration.value !== "loading" &&
           legacyMigration.value !== "importing"
         ) {
