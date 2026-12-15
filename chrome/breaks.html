@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break reminders · Inner Breeze</title>
+<style>
+  :root { color-scheme: light dark; font: 17px/1.6 system-ui, sans-serif; }
+  body { max-width: 32rem; padding: 1rem; margin: 8vh auto; }
+  h1 { font-size: 1.5rem; }
+  label { display: flex; gap: .75rem; align-items: center; margin: 1rem 0; }
+  input,button { font: inherit; padding: .25rem; }
+  input[type=number] { width: 5rem; margin-left: auto; }
+  button { padding: .4rem 1.5rem; margin-right: 1rem; }
+</style>
+<h1>Break reminders</h1>
+<form>
+  <label><input type="checkbox" id="enabled"> Remind me while Inner Breeze is open</label>
+  <div id="timers"></div>
+  <button>Save</button><output></output>
+</form>
+<script type="module" src="breaks.js"></script>
+</html>
