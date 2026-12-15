@@ -16,6 +16,7 @@ sdk = Path(sys.argv[1])
 packages = json.loads(Path('ziran.lock').read_text())['packages']
 paths = [('modules/' if name.startswith('ziran/') else 'apps/waozi/') + name.split('/')[1]
          for name in packages]
+paths.append('apps/waozi/apps')
 paths += ['modules/' + name for name in ('math', 'avif', 'namespace', 'gdx', 'terminal', 'react', 'ed25519', 'websocket', 'x25519')]
 subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=6', '--', *sorted(set(paths))], check=True)
 # The SDK pins working trees. The package installer also reads the exact

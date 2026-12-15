@@ -79,7 +79,7 @@ Depends: libc6 (>= 2.39), libegl1, libgles2
 Description: Inner Breeze breathing, meditation and habit tracking
 CONTROL
 dpkg-deb --root-owner-group --build tree "$out/inbe_${versionName}_$deb.deb"
-mkdir -p flat/files flat/export
+mkdir -p flat/files
 cp -a "$prefix/." flat/files/
 cat > flat/metadata <<META
 [Application]
