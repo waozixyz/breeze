@@ -26,7 +26,7 @@ compact, standard or comfortable spacing. The same Material theme applies to
 Breeze and its embedded screens. Text size, contrast, motion and navigation
 placement are in the same dialog. Breeze saves the layout and custom theme
 per account on this device. Settings exposes Practice preferences. The Lumi
-spotlight can be replayed from either page. The [Lumi tab](../LUMI.md) opens chat with offline commands and optional
+spotlight can be replayed from either page. The [Lumi tab](lumi.md) opens chat with offline commands and optional
 online responses. App search stays in Apps.
 
 Lists reads live lists and tasks from the original local SQLite snapshot on

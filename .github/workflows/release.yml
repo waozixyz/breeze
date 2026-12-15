@@ -23,7 +23,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ./update_version.sh
+          ./release/update-version.sh
           . android/version.properties
           gh api 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
           if ! grep -Fxq "v$versionName" "$RUNNER_TEMP/tags"; then echo build=yes >> "$GITHUB_OUTPUT"; fi
@@ -86,7 +86,7 @@ jobs:
           merge-multiple: true
           path: build
       - run: |
-          ./update_version.sh
+          ./release/update-version.sh
           python3 android/check-bundle.py --splits
       - uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
         with:
@@ -167,7 +167,7 @@ jobs:
         with:
           name: dist-web
           path: web
-      - run: bash ./update_version.sh
+      - run: bash ./release/update-version.sh
       - run: choco install nsis --no-progress -y
       - run: ./release/windows/build.ps1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

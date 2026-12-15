@@ -1,8 +1,8 @@
 import { parseJson, service } from "ziran";
 import { isObject } from "ziran/json/json";
 import { openReadOnly } from "ziran/sqlite/sqlite";
-import { accountKey } from "../launcher-state";
-import { legacyLocalUser } from "../legacy";
+import { accountKey } from "../navigation/launcher-state";
+import { legacyLocalUser } from "../migration/legacy";
 
 export interface Task {
   id: string;

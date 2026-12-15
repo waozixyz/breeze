@@ -1,5 +1,19 @@
 # Building Breeze
 
+## Repository layout
+
+`app.tsx` is the Ziran entry point. It connects the app shell to the embedded
+Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`.
+
+- `src/shell` holds shared state, the guide, the mini player and tray integration.
+- `src/navigation` contains the launcher, pins and bottom bar.
+- `src/profile` contains appearance, themes and achievements.
+- `src/library`, `src/lists` and `src/radio` each keep their views, data and artwork together.
+- `src/i18n` holds the locale selector and translations. `src/migration` imports existing data.
+- `assets` contains shared artwork and practice models.
+- `android`, `extensions` and `site` contain platform integrations.
+- `release` builds and verifies the distribution packages. GitHub and Gitea workflows live in their respective workflow directories.
+
 ## Development
 
 Run `./ziran run apps/waozi/breeze/app.tsx` from the Ziran root. Build the
@@ -20,7 +34,7 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 ## GitHub releases
 
 To request a release, replace the `## [Unreleased]` heading in `CHANGELOG.md`
-with a new `## [X.Y.Z] - YYYY-MM-DD` heading, run `./update_version.sh` and push
+with a new `## [X.Y.Z] - YYYY-MM-DD` heading, run `./release/update-version.sh` and push
 on `master` from Omega. Keep work in progress under `Unreleased`. A new dated
 version starts the release automatically. Edits to notes for the current version
 and undated entries do not publish another APK.

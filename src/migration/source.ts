@@ -4,8 +4,8 @@ import type { RemoteWrite } from "ziran/sync/inbox";
 import { formatUtc } from "ziran/time/utc";
 import { readBreezeSnapshot } from "waozi/habits/legacy";
 import type { LegacyHabitsBatch } from "waozi/habits/legacy";
-import { readLegacyRecords } from "./legacy-records";
-import type { LegacyPhoto, LegacyRecords } from "./legacy-records";
+import { readLegacyRecords } from "./records";
+import type { LegacyPhoto, LegacyRecords } from "./records";
 
 const source = service("breeze-legacy");
 

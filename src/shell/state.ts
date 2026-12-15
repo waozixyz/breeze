@@ -13,8 +13,8 @@ import {
   profile,
   startStandaloneAccounts
 } from "waozi/entity/profile";
-import { legacyLocalUser, legacyMigration, startLegacyImport } from "./legacy";
-import type { LegacyProviders } from "./legacy";
+import { legacyLocalUser, legacyMigration, startLegacyImport } from "../migration/legacy";
+import type { LegacyProviders } from "../migration/legacy";
 
 import {
   practiceRunning,

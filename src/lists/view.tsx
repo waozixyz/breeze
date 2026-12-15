@@ -10,7 +10,7 @@ import {
   LinearProgress
 } from "ziran/mui/material";
 import { randomId } from "ziran";
-import { owner, word } from "../launcher-state";
+import { owner, word } from "../navigation/launcher-state";
 import {
   choose,
   draft,

@@ -12,7 +12,7 @@ import {
   guideSteps,
   guideStoreFailed
 } from "./state";
-import { t } from "./locale";
+import { t } from "../i18n/locale";
 
 const stepKeys = [
   "breeze_guide_welcome",

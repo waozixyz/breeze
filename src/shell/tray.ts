@@ -14,8 +14,8 @@ import type { TrayEvent, TrayIndicator, TrayItem } from "ziran/tray/tray";
 import { checkInToday, todayHabits } from "waozi/habits/embedded";
 import type { HabitsTabSession, TodayHabit } from "waozi/habits/embedded";
 import { practiceName, runningPractice, startExercise } from "waozi/practice/embedded";
-import icon from "./icon.png";
-import { t } from "./locale";
+import icon from "../../assets/tray.png";
+import { t } from "../i18n/locale";
 import type { Tab } from "./state";
 
 const practiceKeys = [

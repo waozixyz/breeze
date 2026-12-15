@@ -33,7 +33,8 @@ cat > "$prefix/bin/inbe" <<'SH'
 #!/bin/sh
 set -eu
 app=$(dirname "$(readlink -f "$0")")/../lib/inbe
-export ZIRAN_INSTALLED_APP=1 LD_LIBRARY_PATH="$app/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+unset ZIRAN_INSTALLED_APP
+export LD_LIBRARY_PATH="$app/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$app/breeze" "$@"
 SH
 chmod +x "$prefix/bin/inbe"

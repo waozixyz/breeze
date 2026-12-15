@@ -1,7 +1,7 @@
 import { randomId } from "ziran";
 import { Chat, createChat } from "waozi/lumi/chat";
 import { startExercise } from "waozi/practice/embedded";
-import { accountKey, installed, openPage, owner, pins } from "./launcher-state";
+import { accountKey, installed, openPage, owner, pins } from "../navigation/launcher-state";
 import {
   checkInToday,
   todayChoices,
@@ -15,7 +15,7 @@ import {
   save,
   scope,
   selected
-} from "./lists/store";
+} from "../lists/store";
 
 function task(action: string, title: string): () => string {
   pollLists();

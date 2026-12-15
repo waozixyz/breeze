@@ -1,8 +1,8 @@
 import { viewport, type Element } from "ziran";
 import { BottomNavigation, BottomNavigationAction } from "ziran/mui/material";
-import { t } from "./locale";
+import { t } from "../i18n/locale";
 import { loadLauncher, page, pins, title, openPage } from "./launcher-state";
-import type { Tab } from "./state";
+import type { Tab } from "../shell/state";
 
 const paths: Record<string, string> = {
   practice:

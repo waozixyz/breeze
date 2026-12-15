@@ -9,8 +9,8 @@ import {
   updateDesign,
   updateLayout,
   word
-} from "./launcher-state";
-import { t } from "./locale";
+} from "../navigation/launcher-state";
+import { t } from "../i18n/locale";
 
 const densities: Design["density"][] = ["compact", "standard", "comfortable"];
 const swatches = ["#1976d2", "#7043c9", "#bc3267", "#bb4d12", "#00806c"];

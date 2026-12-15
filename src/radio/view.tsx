@@ -1,7 +1,7 @@
 import { Button, Card, IconButton, Typography } from "ziran/mui/material";
 import { Slider } from "ziran/mui/slider";
 import { viewport } from "ziran";
-import { word } from "../launcher-state";
+import { word } from "../navigation/launcher-state";
 import {
   stations,
   station,

@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /android/
-            /chrome/
+            /extensions/
           sparse-checkout-cone-mode: false
       - name: Verify the release and selected store package
         env:
@@ -66,4 +66,4 @@ jobs:
           CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
           CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
           CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
-        run: python3 chrome/publish.py
+        run: python3 extensions/publish.py

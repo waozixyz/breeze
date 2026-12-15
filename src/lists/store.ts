@@ -4,7 +4,7 @@ import {
   type DocumentWrite,
   type DocumentVersion
 } from "ziran/storage/documents";
-import { accountKey, owner } from "../launcher-state";
+import { accountKey, owner } from "../navigation/launcher-state";
 import { decodeLists, originalLists, type TaskList } from "./model";
 
 const local = documents("breeze-lists");

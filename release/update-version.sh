@@ -1,7 +1,7 @@
 #!/bin/sh
 # Continue the Android version sequence from the last Gradle release.
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import pathlib, re
 root = pathlib.Path('.')

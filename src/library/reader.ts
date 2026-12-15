@@ -1,6 +1,6 @@
 import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
 import { profileTheme } from "waozi/entity/profile";
-import { accountKey, owner } from "../launcher-state";
+import { accountKey, owner } from "../navigation/launcher-state";
 import {
   chapters,
   decodeNotes,

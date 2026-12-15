@@ -1,11 +1,11 @@
 import { parseJson, readData, signal, writeData } from "ziran";
 import { isObject } from "ziran/json/json";
 import { accountOwner, accountStatus } from "waozi/entity/profile";
-import { legacyLocalUser, legacyMigration, legacySetting } from "./legacy";
-import { selectTab, type Tab } from "./state";
-import { loadRadio } from "./radio/player";
-import { design, restoreDesign, type Design } from "./theme";
-import { t } from "./locale";
+import { legacyLocalUser, legacyMigration, legacySetting } from "../migration/legacy";
+import { selectTab, type Tab } from "../shell/state";
+import { loadRadio } from "../radio/player";
+import { design, restoreDesign, type Design } from "../profile/theme";
+import { t } from "../i18n/locale";
 
 const titles: Record<string, string> = {
   lumi: "achievement_group_lumi",

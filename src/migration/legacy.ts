@@ -19,21 +19,21 @@ import {
 } from "waozi/entity/profile";
 import type { LegacyHabitsBatch, LegacyHabitsScope } from "waozi/habits/legacy";
 import type { RemoteWrite } from "ziran/sync/inbox";
-import { importBatch } from "./legacy-batch";
-import type { BatchOperation } from "./legacy-batch";
+import { importBatch } from "./batch";
+import type { BatchOperation } from "./batch";
 import {
   closeLegacyPhoto,
   openLegacyPhoto,
   readLegacyPhotoBatch,
   readLegacySource
-} from "./legacy-source";
+} from "./source";
 import {
   contains,
   isLegacyPreference,
   legacyBatchBytes,
   legacyRowBytes
-} from "./legacy-records";
-import type { LegacyOrigin, LegacyPractice, LegacyRecords } from "./legacy-records";
+} from "./records";
+import type { LegacyOrigin, LegacyPractice, LegacyRecords } from "./records";
 
 type Progress =
   | "loading"

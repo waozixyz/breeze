@@ -14,7 +14,7 @@ import {
   practiceAchievementApp,
   type PracticeTabSession
 } from "waozi/practice/embedded";
-import { t } from "./locale";
+import { t } from "../i18n/locale";
 import catalog from "./achievement-rules.txt";
 
 export const achievements = createAchievements((locale) =>

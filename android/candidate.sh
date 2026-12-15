@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/../../../.."
 app=apps/waozi/breeze
-"$app/update_version.sh"
+"$app/release/update-version.sh"
 . "$app/android/version.properties"
 sh "$app/android/current-tree.sh"
 export ZIRAN_ANDROID_SIGNING=unsigned

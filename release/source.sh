@@ -40,6 +40,6 @@ test "$(git -C "$sdk" rev-parse HEAD)" = "$revision"
 mkdir -p "$sdk/apps/waozi/breeze"
 git archive HEAD | tar -x -C "$sdk/apps/waozi/breeze"
 cd "$sdk"
-apps/waozi/breeze/update_version.sh
+apps/waozi/breeze/release/update-version.sh
 tar -czf "$RUNNER_TEMP/source.tar.gz" .
 rm -rf -- "$sdk/apps/waozi/breeze"

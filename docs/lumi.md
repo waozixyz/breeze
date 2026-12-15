@@ -1,8 +1,8 @@
 # Lumi in Breeze
 
-The [Lumi tab](lumi.tsx) embeds the same conversation as standalone Lumi.
-It opens directly in chat. [Apps](launcher.tsx) owns launcher search. The
-[spotlight guide](guide.tsx) remains a separate module for onboarding and replay.
+The [Lumi tab](../src/shell/lumi.tsx) embeds the same conversation as standalone Lumi.
+It opens directly in chat. [Apps](../src/navigation/launcher.tsx) owns launcher search. The
+[spotlight guide](../src/shell/guide.tsx) remains a separate module for onboarding and replay.
 
 ## Using chat
 

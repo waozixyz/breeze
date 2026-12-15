@@ -6,7 +6,7 @@ sequence = 20
 ui = true
 
 [services]
-"breeze-radio" = "radio"
+"breeze-radio" = "src/radio"
 "breeze-legacy" = "android"
 
 [entries.android]

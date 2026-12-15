@@ -6,7 +6,7 @@ import {
   miniSize,
   pictureAction
 } from "waozi/practice/embedded";
-import { t } from "./locale";
+import { t } from "../i18n/locale";
 
 const position = signal({ x: 1, y: 1 });
 let start: { x: number; y: number; left: number; top: number } | undefined;

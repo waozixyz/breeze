@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - name: Verify version and fetch the three signed editions
         run: |
-          ./update_version.sh
+          ./release/update-version.sh
           git diff --exit-code -- android/version.properties
           python3 android/release.py fetch-signed
       - name: Check the candidate with F-Droid before publication

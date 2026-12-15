@@ -7,7 +7,7 @@ import {
   type KeyEvent,
   type PointerEvent
 } from "ziran";
-import { owner, word } from "../launcher-state";
+import { owner, word } from "../navigation/launcher-state";
 import cover from "./tao-te-ching.png";
 import {
   artwork,

@@ -1,15 +1,15 @@
 // Composes the Breeze launcher and the selected embedded page.
 import { IconButton, Stack } from "ziran/mui/material";
 import { Appearance, customAccent, resetDesign } from "./appearance";
-import { Radio } from "./radio/view";
-import { Library } from "./library/view";
-import { Lists } from "./lists/view";
+import { Radio } from "../radio/view";
+import { Library } from "../library/view";
+import { Lists } from "../lists/view";
 
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
-import { Launcher, leaveEditing } from "./launcher";
-import { openPage, page, pins, title, word } from "./launcher-state";
-import { Lumi } from "./lumi";
+import { Launcher, leaveEditing } from "../navigation/launcher";
+import { openPage, page, pins, title, word } from "../navigation/launcher-state";
+import { Lumi } from "../shell/lumi";
 import {
   cancelAccount,
   ProfileScreen,

@@ -4,7 +4,7 @@
 import { readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
-import { breezeTheme } from "./theme";
+import { breezeTheme } from "./src/profile/theme";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "waozi/habits/links";
 import type { Status } from "ziran/rpc/reply";
@@ -28,24 +28,24 @@ import {
   legacyLocalUser,
   legacyMigration,
   legacyPracticeSetting
-} from "./legacy";
+} from "./src/migration/legacy";
 import {
   habitsScope as resolveHabitsScope,
   selectTab,
   selectedScope,
   startBreeze,
   tab
-} from "./state";
-import type { Tab } from "./state";
-import { openPage } from "./launcher-state";
-import { BottomNav } from "./bottom-nav";
-import { Guide } from "./guide";
-import { pageBack, Profile } from "./profile";
-import { achievements, registerAchievements } from "./achievements";
-import { languageCode } from "./locale";
-import { createTray } from "./tray";
-import { MiniPlayer } from "./mini-player";
-import "./app.css";
+} from "./src/shell/state";
+import type { Tab } from "./src/shell/state";
+import { openPage } from "./src/navigation/launcher-state";
+import { BottomNav } from "./src/navigation/bottom-nav";
+import { Guide } from "./src/shell/guide";
+import { pageBack, Profile } from "./src/profile/profile";
+import { achievements, registerAchievements } from "./src/profile/achievements";
+import { languageCode } from "./src/i18n/locale";
+import { createTray } from "./src/shell/tray";
+import { MiniPlayer } from "./src/shell/mini-player";
+import "./src/shell/app.css";
 
 export const appearance = profileTheme(breezeTheme);
 
