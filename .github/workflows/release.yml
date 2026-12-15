@@ -1,0 +1,107 @@
+name: Build Inner Breeze release
+on:
+  push:
+    branches: [master]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: breeze-release-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.repository == 'waozixyz/breeze' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./update_version.sh
+          . android/version.properties
+          gh api 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
+          if ! grep -Fxq "v$versionName" "$RUNNER_TEMP/tags"; then echo build=yes >> "$GITHUB_OUTPUT"; fi
+      - if: steps.version.outputs.build == 'yes'
+        run: bash release/source.sh
+      - if: steps.version.outputs.build == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: source
+          path: ${{ runner.temp }}/source.tar.gz
+          compression-level: 0
+          retention-days: 3
+  android:
+    needs: source
+    if: needs.source.outputs.build == 'yes'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [fdroid, gplay, arm64-v8a, armeabi-v7a, x86, x86_64]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.edition == 'gplay'
+        with:
+          gradle-version: '8.13'
+      - run: |
+          tar -xzf source.tar.gz
+          bash apps/waozi/breeze/release/prepare.sh
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          bash apps/waozi/breeze/release/android.sh '${{ matrix.edition }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-${{ matrix.edition }}
+          path: apps/waozi/breeze/build/inbe-*-unsigned.*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  sign:
+    needs: android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: unsigned-*
+          merge-multiple: true
+          path: build
+      - run: |
+          ./update_version.sh
+          python3 android/check-bundle.py
+      - uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
+        with:
+          source: ''
+          packages: build/inbe-*[0-9]-unsigned.apk build/inbe-*-fdroid-unsigned.apk
+      - uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
+        with:
+          source: ''
+          packages: build/inbe-*-gplay-unsigned.apk
+          expect-google: 'true'
+      - name: Sign with the existing Inner Breeze certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: bash android/sign.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dist-android
+          path: build/signed/*
+          if-no-files-found: error
+          retention-days: 7

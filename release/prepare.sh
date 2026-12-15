@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+sudo apt-get update -qq
+sudo apt-get install -y --no-install-recommends build-essential clang cmake pkg-config libtool autoconf automake libsqlite3-dev libxml2-dev libx11-dev libxft-dev libxrandr-dev libpango1.0-dev libcairo2-dev libpng-dev libwebp-dev libegl-dev libgles-dev libssl-dev libgdk-pixbuf-2.0-dev python3-pil python3-numpy p7zip-full "$@"
+# Mount only the source revisions from the pinned SDK, including the native
+# providers. No machine-local link or compiled cache is shipped to another job.
+python3 - <<'PY'
+from pathlib import Path
+import json
+root = Path.cwd()
+packages = json.loads(Path('apps/waozi/breeze/ziran.lock').read_text())['packages']
+for app in Path('apps/waozi').glob('*/ziran.toml'):
+    rows = ['[links]']
+    for name in sorted(packages):
+        source = root / ('modules' if name.startswith('ziran/') else 'apps/waozi') / name.split('/')[1]
+        if not source.is_dir():
+            raise ValueError(name)
+        if source != app.parent.resolve():
+            rows.append(f'"{name}" = "{source}"')
+    app.with_name('ziran.local.toml').write_text('\n'.join(rows) + '\n')
+PY
+(cd apps/waozi/breeze && ../../../ziran install)

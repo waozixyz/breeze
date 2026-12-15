@@ -8,7 +8,7 @@ trap 'rm -rf "$dir"' EXIT
 printf '%s' "${KEYSTORE_BASE64:?}" | base64 -d > "$dir/keystore"
 unset KEYSTORE_BASE64
 mkdir -p build/signed
-for suffix in '' -fdroid -gplay; do
+for suffix in '' -fdroid -gplay -arm64-v8a -armeabi-v7a -x86 -x86_64; do
     name="inbe-$versionName$suffix"
     apk="build/signed/$name.apk"
     "$sdk/apksigner" sign --ks "$dir/keystore" --ks-key-alias "${KEY_ALIAS:?}" \
@@ -25,7 +25,12 @@ for suffix in '' -fdroid -gplay; do
         echo "Missing launcher artwork in $name" >&2
         exit 1
     fi
-    unzip -tq "$apk" assets/app.zx classes.dex lib/arm64-v8a/libziran.so lib/armeabi-v7a/libziran.so
+    case "$suffix" in
+        ''|-fdroid|-gplay) expected=$'arm64-v8a\narmeabi-v7a' ;;
+        *) expected=${suffix#-} ;;
+    esac
+    test "$(unzip -Z1 "$apk" | awk -F/ '/^lib\/[^/]+\/libziran.so$/ {print $2}' | LC_ALL=C sort)" = "$expected"
+    unzip -tq "$apk" assets/app.zx classes.dex
     if grep -Fq 'android.permission.QUERY_ALL_PACKAGES' "$dir/package"; then
         echo "Unexpected unrestricted package visibility in $name" >&2
         exit 1
