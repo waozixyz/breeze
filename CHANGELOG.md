@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.66] - 2026-12-14
 
+- Keep saved breathing rounds when session history finishes loading.
 - Confirm before ending a session with the mini-player close button. Cancel keeps it running.
 - Pause, resume, go back or skip ahead in every practice. Hide the controls in Practice settings.
 - See which narration voice is selected and switch bundled voices while other audio downloads.
