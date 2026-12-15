@@ -9,7 +9,7 @@ import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
 import { Launcher, leaveEditing } from "../navigation/launcher";
 import { openPage, page, pins, title } from "../navigation/launcher-state";
-import { Lumi } from "../shell/lumi";
+import { leaveLumi, Lumi } from "../shell/lumi";
 import {
   cancelAccount,
   ProfileScreen,
@@ -49,6 +49,9 @@ export function Profile(props: {
 }) {
   const locale = props.locale();
   const current = page.value;
+  if (!props.active() || current !== "lumi") {
+    leaveLumi();
+  }
   if (!props.active() || current !== "account") {
     accountPage = undefined;
   }

@@ -13,11 +13,12 @@ ui = true
 "alarms" = "ziran/host/alarms/service.json"
 
 [dependencies]
-"waozi/diary" = "18ab5c36df19d2d625ae8f030d5658f4df8ae5b6"
-"waozi/entity" = "c6aead6f156004723397f562b280ce8c3fc5d247"
-"waozi/habits" = "a7c53b69dcf5e7e8ee0dc36e071a9d3da07673ac"
-"waozi/lumi" = "6f17453026811cd2496fd28d341d9efedea7ae60"
-"waozi/practice" = "36bbe2e2fc5bc95db8212b042127d4c654e3c6c5"
+"ziran/audio" = "0095c81151f1b305203f19e9252944bc162156f3"
+"waozi/diary" = "d0eca3f5b124b5f99616de5cf10cc24691c08c98"
+"waozi/entity" = "e2659eff4919325da5fd7b357bb6f5f8d3f0c105"
+"waozi/habits" = "0d6e1131d47ae3c048a0596d19a8b7f557546b28"
+"waozi/lumi" = "1f36e886e54c918506a1bc283a49f7ab8a70d4d8"
+"waozi/practice" = "3b9084aaf4c4abf41124beb062f0bc1b97f9d6d8"
 "ziran/app" = "a52b91a1947ab7090572605fe5f14c700bce4d56"
 "ziran/assets" = "1af4e1cf9039bebd613b22421e950e245253cf59"
 "ziran/bytes" = "9cdb6f86deddfe995193bb40107d3535408a4f2f"
@@ -53,6 +54,7 @@ ui = true
 "ziran/graphics" = "26835acdf469544c92ab2a57949c3c410a01ddaa"
 
 [sources]
+"ziran/audio" = "../../../modules/audio"
 "ziran/gltf" = "../../../modules/gltf"
 "ziran/tray" = "../../../modules/tray"
 "waozi/entity" = "../entity"

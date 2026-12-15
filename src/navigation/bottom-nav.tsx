@@ -96,7 +96,11 @@ export function BottomNav(props: {
   const current = pins.value.includes(selected) ? selected : "apps";
   return (
     <nav
-      className="breeze-bottom-nav"
+      className={
+        props.active === "practice"
+          ? "breeze-bottom-nav breeze-practice-nav"
+          : "breeze-bottom-nav"
+      }
       id="breeze-bottom-nav"
       aria-label={t(props.locale, "breeze_nav_label")}
       onFrame={loadLauncher}

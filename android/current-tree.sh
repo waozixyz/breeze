@@ -29,6 +29,7 @@ for app in habits diary practice entity; do
     link_source "$app" ziran/ui modules/ui
 done
 link_source lumi ziran/files modules/files
+link_source lumi ziran/audio modules/audio
 link_source lumi ziran/http modules/http
 link_source habits ziran/app modules/app
 link_source habits ziran/mui modules/mui
@@ -42,6 +43,7 @@ link_source practice waozi/grants apps/waozi/grants
 link_source practice waozi/entity apps/waozi/entity
 link_source practice ziran/mesh modules/mesh
 link_source practice ziran/mui modules/mui
+link_source practice ziran/scroll modules/scroll
 for module in assets audio charts files gltf three zip; do
     link_source practice "ziran/$module" "modules/$module"
 done

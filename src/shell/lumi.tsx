@@ -1,7 +1,14 @@
+import { canTranscribeVoice, transcribeVoice } from "waozi/entity/profile";
 import { randomId } from "ziran";
 import { Chat, createChat } from "waozi/lumi/chat";
 import { startExercise } from "waozi/practice/embedded";
-import { accountKey, installed, openPage, owner, pins } from "../navigation/launcher-state";
+import {
+  accountKey,
+  installed,
+  openPage,
+  owner,
+  pins
+} from "../navigation/launcher-state";
 import {
   checkInToday,
   todayChoices,
@@ -57,17 +64,15 @@ function task(action: string, title: string): () => string {
 
 let active: HabitsTabSession | undefined;
 const chat = createChat({
+  canTranscribe: canTranscribeVoice,
+  transcribe: transcribeVoice,
   habits: () => (active ? todayChoices(active) : undefined),
   checkIn: (name: string) =>
     active ? checkInToday(active, name) : () => "unavailable",
   scope: () => (owner.value === accountKey() ? owner.value : ""),
   open: (id: string) => {
     const page = id === "entity" ? "account" : id;
-    if (
-      !installed.includes(page) &&
-      page !== "account" &&
-      page !== "apps"
-    ) {
+    if (!installed.includes(page) && page !== "account" && page !== "apps") {
       return false;
     }
     openPage(page);
@@ -82,6 +87,13 @@ const chat = createChat({
   },
   task
 });
+
+export function leaveLumi() {
+  if (active) {
+    chat.cancelVoice();
+    active = undefined;
+  }
+}
 
 export function Lumi(props: { locale: number; habits: HabitsTabSession }) {
   active = props.habits;

@@ -13,7 +13,11 @@ import {
   profile,
   startStandaloneAccounts
 } from "waozi/entity/profile";
-import { legacyLocalUser, legacyMigration, startLegacyImport } from "../migration/legacy";
+import {
+  legacyLocalUser,
+  legacyMigration,
+  startLegacyImport
+} from "../migration/legacy";
 import type { LegacyProviders } from "../migration/legacy";
 
 import {
@@ -200,7 +204,7 @@ export function habitsScope(): HabitsModuleScope | undefined {
     and return the shell frame driver. */
 export function startBreeze(providers: LegacyProviders): () => boolean {
   if (accounts === undefined) {
-    accounts = startStandaloneAccounts();
+    accounts = startStandaloneAccounts(undefined, undefined, undefined, "breeze");
   }
   const migrate = startLegacyImport(providers);
   return () => {

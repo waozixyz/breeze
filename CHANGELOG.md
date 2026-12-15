@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Swipe Practice banners with the mouse on the web. See workout duration, exercise count and equipment over new day and night scenery.
+- Build a custom workout by tapping or dragging exercise blocks, reordering them and repeating groups. Custom workouts have their own banner.
+- Keep display preferences on this device, separately for each app and account.
+- React to Lumi messages from the context menu. Record, preview and play voice messages or transcribe drafts on a connected node with speech recognition enabled.
 - Return to Apps from an unpinned app using the back arrow in its title bar.
 - Right-click an app or press Shift+F10 to open it, pin or unpin it, or edit the layout.
 - Keep the desktop Diary editor visible beside the calendar and show the book cover in Library on the web.
