@@ -5,8 +5,10 @@ app=apps/waozi/breeze
 out="$PWD/dist"
 mkdir -p "$out"
 npm ci --ignore-scripts
-./ziran build "$app/app.tsx" --target zx03 -o "$out/inbe.zx"
-test "$(head -c4 "$out/inbe.zx")" = ZX03
+# The compiler also emits TypeScript declarations beside the image.
+./ziran build "$app/app.tsx" --target zx03 -o "$RUNNER_TEMP/inbe.zx"
+test "$(head -c4 "$RUNNER_TEMP/inbe.zx")" = ZX03
+cp "$RUNNER_TEMP/inbe.zx" "$out/inbe.zx"
 for target in web extension; do
     if [ "$target" = extension ]; then export EMCC_CFLAGS=-DWAOZI_PACKAGED_EXTENSION; fi
     dir="$RUNNER_TEMP/$target"
