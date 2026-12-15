@@ -2,6 +2,9 @@
 
 ## [2.1.68] - 2026-12-15
 
+- Restore clicks, text editing and calendar navigation in Diary on the web. Use the full desktop workspace and slimmer scrollbars.
+- Attach images in Lumi, discover OpenAI and Anthropic models, and clear chat history.
+- Let the Habits shop use the available width and prevent dragging Practice banners with a mouse.
 - Show Inner Breeze in the Android launcher and a pencil for editing practice results.
 - Restore the Inner Breeze launcher icon and package the Android app in ZX03 format.
 - Stop using the phone’s motion sensors for Practice banners.

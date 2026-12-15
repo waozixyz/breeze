@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+umask 022
 app=apps/waozi/breeze
 . "$app/android/version.properties"
 arch=$(uname -m)
@@ -20,6 +21,7 @@ tar -xzf "$work/ssl.tar.gz" --strip-components=1 -C "$work/ssl"
 export PKG_CONFIG_PATH="$work/crypto/lib/pkgconfig"
 export LD_LIBRARY_PATH="$work/crypto/lib"
 ./ziran build "$app/app.tsx" --target native -o "$bin/breeze"
+chmod 755 "$bin/breeze"
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$bin/assets/figure"
 ldd "$bin/breeze" > "$work/deps"
 if grep 'not found' "$work/deps"; then exit 1; fi
@@ -60,7 +62,8 @@ Requires: mesa-libEGL, libglvnd-gles
 %description
 Breathing, meditation, workouts and habit tracking.
 %install
-cp -a "$work/tree" %{buildroot}
+mkdir -p "%{buildroot}"
+cp -a "$work/tree/." "%{buildroot}/"
 %files
 /usr/bin/inbe
 /usr/lib/inbe
@@ -89,7 +92,7 @@ sdk=org.freedesktop.Sdk/$arch/25.08
 command=inbe
 META
 flatpak build-finish --share=network --share=ipc --socket=x11 --socket=pulseaudio --device=dri flat
-flatpak build-export repo flat stable
+flatpak build-export --disable-sandbox repo flat stable
 flatpak build-bundle repo "$out/inbe-$versionName-$arch.flatpak" "$id" stable
 mkdir -p snap/meta/gui
 cp -a "$prefix" snap/

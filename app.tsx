@@ -1,19 +1,21 @@
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
-import { readData, signal, type Element } from "ziran";
+import { readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./theme";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "waozi/habits/links";
-import { now } from "ziran/time/time";
-import { App as DiaryPanel, createDiaryTab } from "waozi/diary/embedded";
+import type { Status } from "ziran/rpc/reply";
+import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
-import { App as HabitsPanel, createHabitsTab } from "waozi/habits/embedded";
+import { App as HabitsPanel, createHabitsModule } from "waozi/habits/embedded";
+import { createLinkRegistry } from "waozi/habits/links";
+import type { LinkOpen } from "waozi/habits/links";
 import {
   App as PracticePanel,
-  createPracticeTab,
+  createPracticeRuntime,
   miniPlayer,
   expandMiniPlayer,
   practiceRunning,
@@ -41,6 +43,7 @@ import { Guide } from "./guide";
 import { pageBack, Profile } from "./profile";
 import { achievements, registerAchievements } from "./achievements";
 import { languageCode } from "./locale";
+import { createTray } from "./tray";
 import { MiniPlayer } from "./mini-player";
 import "./app.css";
 
@@ -78,66 +81,82 @@ const practicePreferences = {
   ledger: achievements.ledger,
   externalAchievementAlerts: true
 };
-const practiceSession = createPracticeTab(() => {
-  if (legacyMigration.value === "loading" || legacyMigration.value === "importing") {
-    return undefined;
+const guestUser = "breeze.guest";
+const practice = createPracticeRuntime(() => {
+  const scope = habitsScope();
+  if (scope === undefined || scope.owner !== "") {
+    return scope;
   }
-  const scope = selectedScope();
-  const account = accountSession();
-  if (account === undefined) {
-    return undefined;
-  }
-  if (scope !== undefined) {
-    return { owner: scope.owner, node: scope.node, current: account.current };
-  }
-  const localUser = legacyLocalUser();
-  return localUser === ""
-    ? undefined
-    : { owner: "", node: "", localUser, current: account.current };
+  return { ...scope, localUser: scope.localUser ?? guestUser };
 }, practicePreferences);
-
-interface PracticeAlertUI {
-  preference: (locale: () => number) => Element;
-  notice: (locale: () => number) => Element;
-}
-
-const practiceAlerts = (practiceSession as { achievementAlertUI?: PracticeAlertUI })
-  .achievementAlertUI;
-interface PracticePictureUI {
-  active: () => boolean;
-  hide: () => void;
-  preference: (locale: () => number, android: boolean) => Element | undefined;
-}
-
-const practicePicture = (practiceSession as { pictureInPictureUI?: PracticePictureUI })
-  .pictureInPictureUI;
-interface PracticeBackgroundUI {
-  hide: () => void;
-  preference: (locale: () => number, android: boolean) => Element | undefined;
-}
-const practiceBackground = (
-  practiceSession as { backgroundPlaybackUI?: PracticeBackgroundUI }
-).backgroundPlaybackUI;
-const diarySession = createDiaryTab(() => {
-  const scope = selectedScope();
-  const localUser = legacyLocalUser();
-  return scope ?? (localUser === "" ? undefined : { owner: "", node: "", localUser });
+const practiceSession = practice.session;
+const practiceAlerts = practiceSession.achievementAlertUI;
+const practicePicture = practiceSession.pictureInPictureUI;
+const practiceBackground = practiceSession.backgroundPlaybackUI;
+const diarySession = createEmbeddedDiary(
+  () => {
+    const scope = selectedScope();
+    if (scope !== undefined) {
+      return scope;
+    }
+    if (accountSession()?.owner !== "" || legacyMigration.value === "loading") {
+      return undefined;
+    }
+    return { owner: "", node: "", localUser: legacyLocalUser() || guestUser };
+  },
+  () => {
+    selectTab("diary");
+  }
+);
+const links = createLinkRegistry(
+  () => habitsScope()?.current() === true,
+  () => habitsSession.linksChanged()
+);
+const habitsSession = createHabitsModule(habitsScope, {
+  links: links.store,
+  profile: {
+    picture: () => undefined,
+    open: () => {
+      selectTab("profile");
+      return "queued";
+    }
+  }
 });
-const habitsSession = createHabitsTab(habitsScope, {
-  picture: () => undefined,
-  open: () => {
-    selectTab("profile");
-    return "queued";
+links.register(diarySession.links);
+links.register({
+  ...practice.links,
+  open: (link: LinkOpen): Status => {
+    const open = practice.links.open;
+    if (open === undefined) {
+      return "unavailable";
+    }
+    const result = open(link);
+    if (result === "ok") {
+      selectTab("practice");
+    }
+    return result as Status;
   }
 });
 
 registerAchievements(practiceSession, habitsSession, diarySession);
 
+const tray = createTray({
+  locale: () => language.value,
+  habits: habitsSession,
+  open: (value) => {
+    navigate(value);
+  }
+});
+
 function runFrame(): boolean {
   if (frame === undefined) {
     deviceLanguage = readData("entity", "language", 0);
     language.value = deviceLanguage;
-    frame = startBreeze();
+    frame = startBreeze({
+      diary: diarySession.service,
+      habits: habitsSession.importBatch,
+      practice: practice.request
+    });
     return true;
   }
   const changed = frame();
@@ -172,6 +191,9 @@ function navigate(value: Tab): boolean {
   }
   if (value === tab.value) {
     return false;
+  }
+  if (value === "habits") {
+    habitsSession.linksChanged();
   }
   return selectTab(value);
 }
@@ -235,13 +257,21 @@ export function App() {
           practicePicture?.hide();
           practiceBackground?.hide();
         }
-        const habitsChanged = tab.value === "profile" && habitsSession.frame(time);
-        const practiceChanged =
-          practiceAlerts !== undefined &&
-          !player() &&
-          !floating() &&
-          practiceSession.frame(now() * 1000);
-        return themeChanged || dataChanged || habitsChanged || practiceChanged;
+        const practiceChanged = !player() && !floating() && practice.frame();
+        const diaryChanged = diarySession.frame();
+        if (dataChanged || practiceChanged || diaryChanged) {
+          habitsSession.linksChanged();
+        }
+        const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
+        const trayChanged = tray.frame(time);
+        return (
+          trayChanged ||
+          themeChanged ||
+          dataChanged ||
+          habitsChanged ||
+          practiceChanged ||
+          diaryChanged
+        );
       }}
     >
       {picture() ? undefined : notice}
@@ -249,7 +279,7 @@ export function App() {
         {player() ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
-          <DiaryPanel session={diarySession} locale={() => language.value} />
+          <EmbeddedDiary session={diarySession} locale={() => language.value} />
         ) : tab.value === "habits" ? (
           <HabitsPanel
             session={habitsSession}
@@ -280,9 +310,10 @@ export function App() {
 
 export default (
   <window
-    title="Breeze"
-    w={720}
-    h={760}
+    title="Inner Breeze"
+    onCloseRequest={() => tray.closeRequest()}
+    w={1120}
+    h={800}
     bg={
       appearance.result.value.state === "ready"
         ? appearance.result.value.theme.colors.window

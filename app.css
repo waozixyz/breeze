@@ -297,3 +297,39 @@
   border: 0;
   box-shadow: none;
 }
+
+/* A desktop panel shares the shell's width. Keep reading lines and individual
+   controls bounded independently of the scrolling workspace. */
+@media (min-width: 768px) {
+  .breeze .lumi-chat,
+  .breeze .entity-profile-body,
+  .breeze .practice-customize,
+  .breeze .practice-setup,
+  .breeze .result-body,
+  .breeze .result-actions {
+    max-width: 100%;
+  }
+  .breeze .lumi-history .lumi-row {
+    max-width: 78%;
+  }
+  .breeze .lumi-history .lumi-user {
+    align-self: flex-end;
+    margin-left: 0;
+  }
+  .breeze .lumi-history,
+  .breeze .lumi-settings,
+  .breeze .lumi-composer {
+    padding-inline: 24px;
+  }
+  .breeze .diary-date-heading h1 {
+    text-align: center;
+  }
+  .breeze .entity-profile-avatar {
+    max-width: 360px;
+  }
+}
+
+/* The embedded Habits page already provides the outer gutters. */
+.breeze .habits .shop-screen {
+  padding-inline: 0;
+}

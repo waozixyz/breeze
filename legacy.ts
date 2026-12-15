@@ -1,6 +1,4 @@
-import { parseJson, signal } from "ziran";
-import { invokeInstalledContract, listInstalledApps } from "ziran/app/installed";
-import type { InstalledInvocation } from "ziran/app/installed";
+import { parseJson, randomId, signal } from "ziran";
 import { isHex } from "ziran/bytes/hex";
 import { languageCodes } from "ziran/i18n/languages";
 import { isObject } from "ziran/json/json";
@@ -19,10 +17,10 @@ import {
   profile,
   refreshAccount
 } from "waozi/entity/profile";
-import { importPracticeHistory } from "waozi/practice/legacy";
+import type { LegacyHabitsBatch, LegacyHabitsScope } from "waozi/habits/legacy";
 import type { RemoteWrite } from "ziran/sync/inbox";
-import { importDiaryBatch } from "./legacy-diary";
-import type { BatchOperation } from "./legacy-diary";
+import { importBatch } from "./legacy-batch";
+import type { BatchOperation } from "./legacy-batch";
 import {
   closeLegacyPhoto,
   openLegacyPhoto,
@@ -43,13 +41,23 @@ type Progress =
   | "waiting-account"
   | "waiting-practice"
   | "waiting-diary"
+  | "waiting-habits"
   | "importing"
   | "partial"
   | "done"
   | "failed";
 type ReceiptStatus = "pending" | "done" | "failed";
 type LegacyReceipt = () => ReceiptStatus;
-type DiaryStatus = "pending" | "unavailable" | "done" | "partial";
+type TransferStatus = "pending" | "unavailable" | "done" | "partial";
+
+export interface LegacyProviders {
+  diary: (envelope: string) => string;
+  practice: (envelope: string) => string;
+  habits: (
+    scope: LegacyHabitsScope,
+    batch: LegacyHabitsBatch
+  ) => { status: string; revision?: string };
+}
 
 interface HistoryImport {
   poll: () => ReceiptStatus | "unavailable";
@@ -62,6 +70,7 @@ const historyReceipt = "legacy-android-v1.history.json";
 const awardsReceipt = "legacy-android-v2.profile-awards.json";
 const alertsReceipt = "legacy-android-v1.practice-alerts.json";
 const diaryReceipt = "legacy-v1.diary.json";
+const habitsReceipt = "legacy-v1.habits.json";
 const marker = '{"version":1}';
 export const legacyMigration = signal<Progress>("loading");
 let origin: LegacyOrigin | undefined;
@@ -414,8 +423,9 @@ function restoreAccount(source: LegacyRecords): LegacyReceipt {
 
 function restoreDiary(
   data: LegacyOrigin,
-  diary: LegacyRecords["diary"]
-): () => DiaryStatus {
+  diary: LegacyRecords["diary"],
+  send: LegacyProviders["diary"]
+): () => TransferStatus {
   let transfer: HistoryImport | undefined;
   let receipt: LegacyReceipt | undefined;
   let nextAttempt = 0;
@@ -429,6 +439,11 @@ function restoreDiary(
   const copied: Record<string, boolean> = {};
   const missing: Record<string, boolean> = {};
   let missingCount = 0;
+  const scope = {
+    owner: data.owner,
+    node: data.node,
+    localUser: data.owner === "" ? data.user : undefined
+  };
   function advancePhoto(): void {
     closeLegacyPhoto();
     photoIndex++;
@@ -475,16 +490,23 @@ function restoreDiary(
       const rows = !metadata ? diary.rows : !entityMetadata ? diary.entityRows : batch;
       const importing =
         transfer ??
-        mergeBatches(
-          rows,
-          (rows) =>
-            importDiaryBatch(
-              data,
-              rows,
-              !metadata && data.owner !== "" && data.syncEnabled
-            ),
-          true
-        );
+        mergeBatches(rows, (values) => {
+          const id = "breeze-legacy-" + randomId();
+          const syncEnabled = !metadata && data.owner !== "" && data.syncEnabled;
+          return importBatch(
+            send,
+            JSON.stringify({
+              endpoint: "diary.v1.import",
+              scope,
+              request: JSON.stringify({ id, rows: values, syncEnabled })
+            }),
+            JSON.stringify({
+              endpoint: "diary.v1.import-result",
+              scope,
+              request: JSON.stringify({ id })
+            })
+          );
+        });
       transfer = importing;
       const imported = importing.poll();
       if (imported === "unavailable") {
@@ -526,9 +548,55 @@ function restoreDiary(
   };
 }
 
+function restoreHabits(
+  data: LegacyOrigin,
+  batches: LegacyHabitsBatch[] | undefined,
+  importBatch: LegacyProviders["habits"]
+): () => TransferStatus {
+  const scope = {
+    owner: data.owner,
+    node: data.node,
+    localUser: data.owner === "" ? data.user : undefined
+  };
+  let offset = 0;
+  let nextAttempt = 0;
+  let receipt: LegacyReceipt | undefined;
+  return () => {
+    if (batches === undefined) {
+      return "partial";
+    }
+    if (!currentOrigin(data)) {
+      return "pending";
+    }
+    if (now() < nextAttempt) {
+      return "unavailable";
+    }
+    const batch = batches[offset];
+    if (batch !== undefined) {
+      const result = importBatch(scope, batch);
+      if (result.status === "pending" || result.status === "conflict") {
+        return "pending";
+      }
+      if (result.status === "unavailable") {
+        nextAttempt = now() + 3;
+        return "unavailable";
+      }
+      if (result.status !== "ok" || result.revision !== batch.id) {
+        return "partial";
+      }
+      offset++;
+      return "pending";
+    }
+    const saved = receipt ?? storeOnce(habitsReceipt, marker);
+    receipt = saved;
+    const written = saved();
+    return written === "done" ? "done" : written === "pending" ? "pending" : "partial";
+  };
+}
+
 // Drive migration before publishing the Practice panel's account scope. The
 // provider owns the write receipt and merges against its current durable rows.
-export function startLegacyImport(): () => boolean {
+export function startLegacyImport(providers: LegacyProviders): () => boolean {
   let source: LegacyRecords | undefined;
   let account: LegacyReceipt | undefined;
   let history: HistoryImport | undefined;
@@ -540,10 +608,11 @@ export function startLegacyImport(): () => boolean {
   let awardsSaved = false;
   let alertsSaved = false;
   let finishAlerts: LegacyReceipt | undefined;
-  let probe: InstalledInvocation | undefined;
   let supportsAlerts = false;
-  let diaryImport: (() => DiaryStatus) | undefined;
-  let diaryStatus: DiaryStatus = "done";
+  let diaryImport: (() => TransferStatus) | undefined;
+  let habitsImport: (() => TransferStatus) | undefined;
+  let diaryStatus: TransferStatus = "done";
+  let habitsStatus: TransferStatus = "done";
   let practiceStatus: Progress = "loading";
 
   function update(status: Progress): boolean {
@@ -558,7 +627,6 @@ export function startLegacyImport(): () => boolean {
       finish = undefined;
       finishAwards = undefined;
       finishAlerts = undefined;
-      probe = undefined;
     }
     practiceStatus = status;
     return true;
@@ -578,20 +646,29 @@ export function startLegacyImport(): () => boolean {
     const awardImport = storage.read(awardsReceipt);
     const alertsImport = storage.read(alertsReceipt);
     const savedDiary = storage.read(diaryReceipt);
+    const savedHabits = storage.read(habitsReceipt);
     if (
       !awardImport.ok ||
       (!awardImport.missing && awardImport.text !== marker) ||
       !alertsImport.ok ||
       (!alertsImport.missing && alertsImport.text !== marker) ||
       !savedDiary.ok ||
-      (!savedDiary.missing && savedDiary.text !== marker)
+      (!savedDiary.missing && savedDiary.text !== marker) ||
+      !savedHabits.ok ||
+      (!savedHabits.missing && savedHabits.text !== marker)
     ) {
       update("failed");
       return;
     }
     awardsSaved = !awardImport.missing;
     alertsSaved = !alertsImport.missing;
-    if (historySaved && awardsSaved && alertsSaved && !savedDiary.missing) {
+    if (
+      historySaved &&
+      awardsSaved &&
+      alertsSaved &&
+      !savedDiary.missing &&
+      !savedHabits.missing
+    ) {
       update("done");
       return;
     }
@@ -601,6 +678,7 @@ export function startLegacyImport(): () => boolean {
       return;
     }
     const { user, owner, node, syncEnabled, settings } = loaded.records.practice;
+    const scope = { user, owner, node, syncEnabled };
     if (historySaved) {
       if (
         origin === undefined ||
@@ -616,20 +694,20 @@ export function startLegacyImport(): () => boolean {
       loaded.records.practice.rows = [];
       loaded.records.practice.partial = false;
       loaded.records.keys = undefined;
-      if (savedDiary.missing) {
-        diaryImport = restoreDiary(origin, loaded.records.diary);
+    } else {
+      origin = scope;
+      const values: Record<string, string> = {};
+      const names = Object.keys(settings);
+      for (let index = 0; index < names.length; index++) {
+        values["$" + names[index]] = settings[names[index]];
       }
-      return loaded.records;
+      preferences = values;
     }
-    origin = { user, owner, node, syncEnabled };
-    const values: Record<string, string> = {};
-    const names = Object.keys(settings);
-    for (let index = 0; index < names.length; index++) {
-      values["$" + names[index]] = settings[names[index]];
-    }
-    preferences = values;
     if (savedDiary.missing) {
-      diaryImport = restoreDiary(origin, loaded.records.diary);
+      diaryImport = restoreDiary(scope, loaded.records.diary, providers.diary);
+    }
+    if (savedHabits.missing) {
+      habitsImport = restoreHabits(scope, loaded.habits, providers.habits);
     }
     return loaded.records;
   }
@@ -679,7 +757,6 @@ export function startLegacyImport(): () => boolean {
     if (!currentOrigin(data)) {
       history?.cancel();
       history = undefined;
-      probe = undefined;
       supportsAlerts = false;
       return update("waiting-account");
     }
@@ -687,7 +764,8 @@ export function startLegacyImport(): () => boolean {
       return update("waiting-practice");
     }
     if (!historySaved && !historyMerged) {
-      const importHistory = history ?? mergeHistory(data, data.rows);
+      const importHistory =
+        history ?? mergeHistory(providers.practice, data, data.rows);
       history = importHistory;
       const merged = importHistory.poll();
       if (merged === "unavailable") {
@@ -722,7 +800,8 @@ export function startLegacyImport(): () => boolean {
       historySaved = true;
     }
     if (!awardsSaved && data.awards.length > 0) {
-      const importAwards = history ?? mergeHistory(data, data.awards);
+      const importAwards =
+        history ?? mergeHistory(providers.practice, data, data.awards);
       history = importAwards;
       const merged = importAwards.poll();
       if (merged === "unavailable") {
@@ -754,19 +833,23 @@ export function startLegacyImport(): () => boolean {
     }
     if (data.alerts !== undefined) {
       if (!supportsAlerts) {
-        const invocation = probe ?? probePracticeAlerts(data);
-        if (invocation === undefined) {
-          nextAttempt = now() + 3;
-          return update("waiting-practice");
-        }
-        probe = invocation;
-        const result = invocation.poll();
-        if (result.state === "pending") {
+        const parsed = parseJson(
+          providers.practice(
+            JSON.stringify({
+              endpoint: "practice.v1.achievement-alerts",
+              scope: {
+                owner: data.owner,
+                node: data.node,
+                localUser: data.owner === "" ? data.user : undefined
+              },
+              request: "{}"
+            })
+          )
+        );
+        const response = parsed.ok ? parsed.value : undefined;
+        if (isObject(response) && response.status === "pending") {
           return update("importing");
         }
-        probe = undefined;
-        const parsed = result.reply === undefined ? undefined : parseJson(result.reply);
-        const response = parsed !== undefined && parsed.ok ? parsed.value : undefined;
         if (isObject(response) && response.status === "unavailable") {
           nextAttempt = now() + 3;
           return update("waiting-practice");
@@ -781,7 +864,8 @@ export function startLegacyImport(): () => boolean {
         }
         supportsAlerts = true;
       }
-      const preferences = history ?? mergeHistory(data, [data.alerts]);
+      const preferences =
+        history ?? mergeHistory(providers.practice, data, [data.alerts]);
       history = preferences;
       const merged = preferences.poll();
       if (merged === "unavailable") {
@@ -809,16 +893,24 @@ export function startLegacyImport(): () => boolean {
         diaryImport = undefined;
       }
     }
+    const importingHabits = habitsImport;
+    if (importingHabits !== undefined) {
+      habitsStatus = importingHabits();
+      if (habitsStatus === "done" || habitsStatus === "partial") {
+        habitsImport = undefined;
+      }
+    }
     let status: Progress = practiceStatus;
     if (status === "done") {
-      status =
-        diaryStatus === "pending"
-          ? "importing"
-          : diaryStatus === "unavailable"
-            ? "waiting-diary"
-            : diaryStatus === "partial"
-              ? "partial"
-              : "done";
+      if (diaryStatus === "unavailable") {
+        status = "waiting-diary";
+      } else if (habitsStatus === "unavailable") {
+        status = "waiting-habits";
+      } else if (diaryStatus === "pending" || habitsStatus === "pending") {
+        status = "importing";
+      } else if (diaryStatus === "partial" || habitsStatus === "partial") {
+        status = "partial";
+      }
     }
     if (legacyMigration.value === status) {
       return false;
@@ -828,54 +920,38 @@ export function startLegacyImport(): () => boolean {
   };
 }
 
-function probePracticeAlerts(data: LegacyOrigin): InstalledInvocation | undefined {
-  const contract = "xyz.waozi.practice.sessions";
-  const providers = listInstalledApps(contract, 1);
-  if (providers !== undefined) {
-    for (let index = 0; index < providers.length; index++) {
-      const app = providers[index];
-      if (app.id === "practice") {
-        return invokeInstalledContract(
-          app,
-          contract,
-          1,
-          JSON.stringify({
-            endpoint: "practice.v1.achievement-alerts",
-            scope: {
-              owner: data.owner,
-              node: data.node,
-              localUser: data.owner === "" ? data.user : undefined
-            },
-            request: "{}"
-          }),
-          false
-        );
-      }
-    }
-  }
-  return undefined;
-}
-
 function mergeHistory(
+  send: LegacyProviders["practice"],
   source: LegacyPractice,
   input: LegacyPractice["rows"]
 ): HistoryImport {
-  return mergeBatches(input, (rows) =>
-    importPracticeHistory({
-      user: source.user,
-      owner: source.owner,
-      node: source.node,
-      syncEnabled: source.syncEnabled,
-      partial: source.partial,
-      rows
-    })
-  );
+  return mergeBatches(input, (rows) => {
+    const id = "legacy-" + randomId();
+    return importBatch(
+      send,
+      JSON.stringify({
+        endpoint: "practice.v1.import",
+        request: JSON.stringify({
+          id,
+          user: source.user,
+          owner: source.owner,
+          node: source.node,
+          syncEnabled: source.syncEnabled,
+          partial: source.partial,
+          rows
+        })
+      }),
+      JSON.stringify({
+        endpoint: "practice.v1.import-result",
+        request: JSON.stringify({ id })
+      })
+    );
+  });
 }
 
 function mergeBatches(
   input: RemoteWrite[],
-  submit: (rows: RemoteWrite[]) => BatchOperation,
-  retrySameBatch: boolean = false
+  submit: (rows: RemoteWrite[]) => BatchOperation
 ): HistoryImport {
   let offset = 0;
   let batchLength = 0;
@@ -905,17 +981,18 @@ function mergeBatches(
       const active = change ?? startBatch();
       change = active;
       const receipt = active.poll();
-      if (receipt.status === "pending") {
+      if (receipt === "pending") {
         return "pending";
       }
-      if (receipt.status === "unavailable" || receipt.status === "retry") {
-        if (!retrySameBatch) {
-          change = undefined;
-        }
+      if (receipt === "retry") {
+        change = undefined;
+        return "unavailable";
+      }
+      if (receipt === "unavailable") {
         return "unavailable";
       }
       change = undefined;
-      if (receipt.status !== "ok") {
+      if (receipt !== "ok") {
         return "failed";
       }
       offset += batchLength;

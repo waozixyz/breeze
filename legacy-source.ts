@@ -2,6 +2,8 @@ import { service } from "ziran";
 import { openReadOnly } from "ziran/sqlite/sqlite";
 import type { RemoteWrite } from "ziran/sync/inbox";
 import { formatUtc } from "ziran/time/utc";
+import { readBreezeSnapshot } from "waozi/habits/legacy";
+import type { LegacyHabitsBatch } from "waozi/habits/legacy";
 import { readLegacyRecords } from "./legacy-records";
 import type { LegacyPhoto, LegacyRecords } from "./legacy-records";
 
@@ -45,7 +47,8 @@ export function readLegacyPhotoBatch(
 }
 
 export type LegacySource =
-  { status: "missing" | "failed" } | { status: "ready"; records: LegacyRecords };
+  | { status: "missing" | "failed" }
+  | { status: "ready"; records: LegacyRecords; habits?: LegacyHabitsBatch[] };
 
 export function readLegacySource(): LegacySource {
   const root = source("snapshot");
@@ -59,9 +62,27 @@ export function readLegacySource(): LegacySource {
     const db = openReadOnly(root, "snapshot.db");
     try {
       const records = db.ready() ? readLegacyRecords(db) : undefined;
-      return records === undefined
-        ? { status: "failed" }
-        : { status: "ready", records };
+      if (records === undefined) {
+        return { status: "failed" };
+      }
+      const habits = db.query("SELECT 1 FROM sqlite_master WHERE name='habits'", []);
+      if (habits.length === 0) {
+        return { status: "ready", records, habits: [] };
+      }
+      try {
+        return {
+          status: "ready",
+          records,
+          habits: readBreezeSnapshot(
+            root,
+            "snapshot.db",
+            records.practice.user,
+            records.practice.syncEnabled
+          )
+        };
+      } catch {
+        return { status: "ready", records };
+      }
     } finally {
       db.close();
     }

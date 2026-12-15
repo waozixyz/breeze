@@ -3,10 +3,9 @@
 
 import { parseJson, signal } from "ziran";
 import { isObject } from "ziran/json/json";
-import { sign as mldsaSign } from "ziran/mldsa44/keys";
 import type { AccountScope } from "ziran/storage/accounts";
 import { documents } from "ziran/storage/documents";
-import type { InstalledHabitsScope } from "waozi/habits/embedded";
+import type { HabitsModuleScope } from "waozi/habits/embedded";
 import {
   accountOwner,
   accountSession,
@@ -14,7 +13,8 @@ import {
   profile,
   startStandaloneAccounts
 } from "waozi/entity/profile";
-import { legacyMigration, startLegacyImport } from "./legacy";
+import { legacyLocalUser, legacyMigration, startLegacyImport } from "./legacy";
+import type { LegacyProviders } from "./legacy";
 
 import {
   practiceRunning,
@@ -164,38 +164,45 @@ export function selectedScope(): AccountScope | undefined {
 let accounts: (() => boolean) | undefined,
   loaded = false;
 
-/** Sign one installed-contract request with the selected Entity account's
-    private key; undefined while the account keys are not available. */
-function accountSign(message: string): string | undefined {
+export function habitsScope(): HabitsModuleScope | undefined {
   const session = accountSession();
-  if (session === undefined) {
+  if (session === undefined || accountStatus.value !== "ok") {
     return undefined;
   }
-  const read = session.store.read();
-  if (!read.ok || read.keys === undefined) {
-    return undefined;
-  }
-  const signature = mldsaSign(read.keys.privateKey, message);
-  return signature.ok ? signature.signature : undefined;
-}
-
-/** The installed-Habits scope: the shared account identity plus its signer,
-    exactly what the embedded Habits panel needs. */
-export function habitsScope(): InstalledHabitsScope | undefined {
   const scope = selectedScope();
   if (scope === undefined) {
+    if (session.owner !== "" || legacyMigration.value === "loading") {
+      return undefined;
+    }
+    const legacyUser = legacyLocalUser();
+    return {
+      owner: "",
+      node: "",
+      localUser: legacyUser === "" ? undefined : legacyUser,
+      current: session.current,
+      syncEnabled: false
+    };
+  }
+  const account = session.store.read();
+  if (!account.ok || account.keys?.accountId !== scope.owner) {
     return undefined;
   }
-  return { owner: scope.owner, node: scope.node, sign: accountSign };
+  return {
+    owner: scope.owner,
+    node: scope.node,
+    keys: account.keys,
+    current: session.current,
+    syncEnabled: true
+  };
 }
 
 /** Connect the shared Entity account poll and the breeze document store,
     and return the shell frame driver. */
-export function startBreeze(): () => boolean {
+export function startBreeze(providers: LegacyProviders): () => boolean {
   if (accounts === undefined) {
     accounts = startStandaloneAccounts();
   }
-  const migrate = startLegacyImport();
+  const migrate = startLegacyImport(providers);
   return () => {
     const changed = accounts !== undefined ? accounts() : false;
     const migrated = migrate();
