@@ -1,5 +1,5 @@
 // Composes the Breeze launcher and the selected embedded page.
-import { IconButton, Stack } from "ziran/mui/material";
+import { Stack } from "ziran/mui/material";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "../radio/view";
 import { Library } from "../library/view";
@@ -8,7 +8,7 @@ import { Lists } from "../lists/view";
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
 import { Launcher, leaveEditing } from "../navigation/launcher";
-import { openPage, page, pins, title, word } from "../navigation/launcher-state";
+import { openPage, page, pins, title } from "../navigation/launcher-state";
 import { Lumi } from "../shell/lumi";
 import {
   cancelAccount,
@@ -58,7 +58,6 @@ export function Profile(props: {
   if (current === "lumi") {
     return <Lumi locale={locale} habits={props.habits} />;
   }
-  const text = (key: string) => word(props.locale(), key);
   if (current === "account") {
     if (accountPage === undefined) {
       // Re-evaluate appearance controls inside the cached profile so controlled
@@ -92,27 +91,11 @@ export function Profile(props: {
           <Launcher locale={locale} />
         ) : (
           <Stack spacing={2}>
-            <header className="breeze-title-bar">
-              {pins.value.includes(current) ? undefined : (
-                <IconButton
-                  aria-label={text("back_button")}
-                  title={text("back_button")}
-                  onClick={() => openPage("apps")}
-                >
-                  <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden={true}>
-                    <path
-                      d="M20 12H4M11 5L4 12L11 19"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width={2}
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </IconButton>
-              )}
-              <h1>{title(locale, current)}</h1>
-            </header>
+            {pins.value.includes(current) ? (
+              <header className="breeze-title-bar">
+                <h1>{title(locale, current)}</h1>
+              </header>
+            ) : undefined}
             {current === "radio" ? <Radio locale={locale} /> : undefined}
             {current === "library" ? <Library locale={locale} /> : undefined}
             {current === "lists" ? <Lists locale={locale} /> : undefined}

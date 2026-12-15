@@ -120,3 +120,25 @@
   padding: 6px;
   white-space: normal;
 }
+
+.breeze-app-bar {
+  flex-shrink: 0;
+  margin: 0 16px;
+}
+.breeze-app-menu {
+  padding: 6px;
+  border-radius: var(--mui-radius-card);
+  background: var(--mui-surface-container);
+  color: var(--mui-text);
+  box-shadow: var(--mui-elevation-8);
+}
+.breeze-app-menu button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  text-align: left;
+  text-transform: none;
+  color: var(--mui-text);
+}

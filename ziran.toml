@@ -13,7 +13,7 @@ ui = true
 "alarms" = "ziran/host/alarms/service.json"
 
 [dependencies]
-"waozi/diary" = "425a19c98021fab337491e33578b1d63b9c04b29"
+"waozi/diary" = "18ab5c36df19d2d625ae8f030d5658f4df8ae5b6"
 "waozi/entity" = "c6aead6f156004723397f562b280ce8c3fc5d247"
 "waozi/habits" = "a7c53b69dcf5e7e8ee0dc36e071a9d3da07673ac"
 "waozi/lumi" = "6f17453026811cd2496fd28d341d9efedea7ae60"

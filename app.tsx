@@ -38,6 +38,7 @@ import {
 } from "./src/shell/state";
 import type { Tab } from "./src/shell/state";
 import { openPage } from "./src/navigation/launcher-state";
+import { AppBar } from "./src/navigation/app-bar";
 import { BottomNav } from "./src/navigation/bottom-nav";
 import { Guide } from "./src/shell/guide";
 import { pageBack, Profile } from "./src/profile/profile";
@@ -275,6 +276,7 @@ export function App() {
       }}
     >
       {picture() ? undefined : notice}
+      {hideNavigation() ? undefined : <AppBar active={tab.value} locale={language.value} />}
       <div key={player() ? practiceScrollKey() : tab.value} className="breeze-content">
         {player() ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Return to Apps from an unpinned app using the back arrow in its title bar.
+- Right-click an app or press Shift+F10 to open it, pin or unpin it, or edit the layout.
+- Keep the desktop Diary editor visible beside the calendar and show the book cover in Library on the web.
+
 ## [2.1.68] - 2026-12-15
 
 - Restore clicks, text editing and calendar navigation in Diary on the web. Use the full desktop workspace and slimmer scrollbars.

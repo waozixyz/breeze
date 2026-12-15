@@ -1,4 +1,4 @@
-import { bounds, signal, viewport } from "ziran";
+import { bounds, focus, signal, viewport } from "ziran";
 import type { KeyEvent, PointerEvent, Resource } from "ziran";
 import { Button, IconButton } from "ziran/mui/material";
 import { dragGesture } from "ziran/ui/drag";
@@ -102,7 +102,108 @@ function release(): void {
   carried.value = undefined;
 }
 
+const menu = signal({ id: "", x: 0, y: 0 });
+let focusMenu = false;
+
+function dismissMenu() {
+  focusMenu = false;
+  menu.value = { id: "", x: 0, y: 0 };
+}
+
+function showMenu(id: string, event?: PointerEvent): boolean {
+  if (event?.pointerType === "touch") return true;
+  release();
+  const box = bounds("breeze-open-" + id);
+  const point = event && event.button === 2 ? event : undefined;
+  menu.value = {
+    id,
+    x: point?.clientX ?? (box?.x ?? 0) + 12,
+    y: point?.clientY ?? (box?.y ?? 0) + (box?.height ?? 0)
+  };
+  focusMenu = true;
+  return true;
+}
+
+function togglePin(id: string) {
+  const order = pins.value;
+  updateLayout(
+    order.includes(id) ? order.filter((item) => item !== id) : [...order, id],
+    grid.value
+  );
+}
+
+function AppMenu(props: { locale: number }) {
+  const { id, x, y } = menu.value;
+  const width = Math.min(224, viewport().width - 16);
+  const items = owner.value
+    ? [
+        "open",
+        pins.value.includes(id) ? "unpin" : "pin",
+        editing.value ? "done_button" : "launcher_edit_apps"
+      ]
+    : ["open"];
+  function choose(action: string) {
+    dismissMenu();
+    if (action === "open") openPage(id);
+    else if (action === "pin" || action === "unpin") togglePin(id);
+    else editing.value = !editing.value;
+  }
+  return (
+    <Popover
+      id="breeze-app-menu"
+      open={() => id !== ""}
+      width={width}
+      position={() => ({
+        x: Math.max(8, Math.min(x, viewport().width - width - 8)),
+        y: Math.max(8, Math.min(y, viewport().height - items.length * 44 - 20))
+      })}
+      className="breeze-app-menu"
+      onClose={dismissMenu}
+    >
+      <div
+        role="menu"
+        aria-label={id ? title(props.locale, id) : ""}
+        onFrame={() => {
+          if (!focusMenu || !id) return false;
+          focusMenu = false;
+          focus("breeze-menu-open");
+          return true;
+        }}
+      >
+        {items.map((action, index) => (
+          <button
+            key={action}
+            id={"breeze-menu-" + action}
+            className="mui-text"
+            role="menuitem"
+            onClick={() => choose(action)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                dismissMenu();
+                focus("breeze-open-" + id);
+                return true;
+              }
+              if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false;
+              const next =
+                (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) %
+                items.length;
+              focus("breeze-menu-" + items[next]);
+              return true;
+            }}
+          >
+            {word(props.locale, action)}
+          </button>
+        ))}
+      </div>
+    </Popover>
+  );
+}
+
 export function leaveEditing(): boolean {
+  if (menu.value.id) {
+    dismissMenu();
+    return true;
+  }
   if (!editing.value) {
     return false;
   }
@@ -112,6 +213,7 @@ export function leaveEditing(): boolean {
 }
 
 function press(id: string, event: PointerEvent): void {
+  if (event.button !== 0) return;
   const box = bounds("breeze-open-card-" + id);
   if (!box) {
     return;
@@ -147,7 +249,9 @@ function frame(time: number): boolean {
 }
 
 function key(id: string, event: KeyEvent): boolean {
-  if (event.key === "F2" || event.key === "ContextMenu") {
+  if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
+    return showMenu(id);
+  if (event.key === "F2") {
     if (!leaveEditing() && owner.value !== "") {
       editing.value = true;
     }
@@ -204,6 +308,7 @@ export function Launcher(props: { locale: number }) {
       icon={(id) => artwork(icons[id], size)}
       gesture={(item: AppEntry) => ({
         onPointerDown: (event: PointerEvent) => press(item.id, event),
+        onContextMenu: (event: PointerEvent) => showMenu(item.id, event),
         onPointerMove: drag.move,
         onPointerUp: drag.release,
         onPointerCancel: release,
@@ -228,12 +333,7 @@ export function Launcher(props: { locale: number }) {
             onClick={() => openPage("account")}
           >
             {picture ? (
-              <ProfilePicture
-                choice={() => picture}
-                label={() => ""}
-                size={32}
-                avatar
-              />
+              <ProfilePicture choice={() => picture} label={() => ""} size={32} avatar />
             ) : (
               appIcon("account", 24)
             )}
@@ -242,6 +342,7 @@ export function Launcher(props: { locale: number }) {
       }
       footer={
         <div>
+          {menu.value.id ? <AppMenu locale={locale} /> : undefined}
           <div when={drag.active.value !== ""} onFrame={frame} />
           <Popover
             id="breeze-carried-card"
@@ -249,10 +350,7 @@ export function Launcher(props: { locale: number }) {
             position={() => ({
               x: Math.max(
                 0,
-                Math.min(
-                  drag.point.value.x - grabX,
-                  viewport().width - face.value.width
-                )
+                Math.min(drag.point.value.x - grabX, viewport().width - face.value.width)
               ),
               y: Math.max(
                 0,
@@ -293,14 +391,7 @@ export function Launcher(props: { locale: number }) {
             id={"breeze-pin-" + id}
             aria-label={toggle + " " + item.name}
             title={toggle}
-            onClick={() =>
-              updateLayout(
-                pinned
-                  ? pins.value.filter((entry) => entry !== id)
-                  : [...pins.value, id],
-                grid.value
-              )
-            }
+            onClick={() => togglePin(id)}
           >
             <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden={true}>
               <path

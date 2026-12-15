@@ -26,15 +26,20 @@ jobs:
           ./release/update-version.sh
           . android/version.properties
           gh api 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
-          if ! grep -Fxq "v$versionName" "$RUNNER_TEMP/tags"; then echo build=yes >> "$GITHUB_OUTPUT"; fi
-      - if: steps.version.outputs.build == 'yes'
+          if ! grep -Fxq "v$versionName" "$RUNNER_TEMP/tags"; then
+            echo build=yes >> "$GITHUB_OUTPUT"
+          elif grep -Fxq '## [Unreleased]' CHANGELOG.md; then
+            # Build the current web app between releases. Never change a published tag.
+            echo build=web >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.build != ''
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/sdk
           key: pinned-sdk-${{ hashFiles('release/source.sh', 'ziran.lock') }}
-      - if: steps.version.outputs.build == 'yes'
+      - if: steps.version.outputs.build != ''
         run: bash release/source.sh
-      - if: steps.version.outputs.build == 'yes'
+      - if: steps.version.outputs.build != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: source
@@ -134,7 +139,7 @@ jobs:
           compression-level: 0
   web:
     needs: source
-    if: needs.source.outputs.build == 'yes'
+    if: needs.source.outputs.build != ''
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
@@ -149,7 +154,7 @@ jobs:
       - run: |
           tar -xzf source.tar.gz
           bash apps/waozi/breeze/release/prepare.sh meson ninja-build nasm zip
-          bash apps/waozi/breeze/release/web.sh
+          bash apps/waozi/breeze/release/web.sh '${{ needs.source.outputs.build }}'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dist-web
@@ -157,7 +162,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
   windows:
-    needs: web
+    needs: [source, web]
+    if: needs.source.outputs.build == 'yes'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955

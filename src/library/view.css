@@ -89,6 +89,7 @@
   background: rgba(255, 243, 192, 0.3);
 }
 .library-jacket {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;

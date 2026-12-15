@@ -9,7 +9,9 @@ npm ci --ignore-scripts
 ./ziran build "$app/app.tsx" --target zx03 -o "$RUNNER_TEMP/inbe.zx"
 test "$(head -c4 "$RUNNER_TEMP/inbe.zx")" = ZX03
 cp "$RUNNER_TEMP/inbe.zx" "$out/inbe.zx"
-for target in web extension; do
+targets=(web extension)
+if [ "${1:-}" = web ]; then targets=(web); fi
+for target in "${targets[@]}"; do
     if [ "$target" = extension ]; then export EMCC_CFLAGS=-DWAOZI_PACKAGED_EXTENSION; fi
     dir="$RUNNER_TEMP/$target"
     python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$dir/compiled/assets/figure"
@@ -17,6 +19,7 @@ for target in web extension; do
     python3 "$app/site/prepare-web.py" "$dir/compiled" "$dir/pages"
 done
 (cd "$RUNNER_TEMP/web/pages" && zip -qr "$out/inbe-web.zip" build/web site-icons)
+if [ "${1:-}" = web ]; then exit 0; fi
 python3 "$app/extensions/package.py" "$RUNNER_TEMP/extension/pages"
 cp "$app/build/inbe-$versionName-chrome.zip" "$out/inbe-chrome-web-store.zip"
 cp "$app/build/inbe-$versionName-firefox.zip" "$out/inbe-firefox-addons.zip"
