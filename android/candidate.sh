@@ -9,17 +9,18 @@ sh "$app/android/current-tree.sh"
 export ZIRAN_ANDROID_SIGNING=unsigned
 unset ZIRAN_ANDROID_PACKAGE ZIRAN_ANDROID_VERSION_CODE ZIRAN_ANDROID_VERSION_NAME ZIRAN_ANDROID_BUNDLE
 export ZIRAN_ANDROID_ABIS='armeabi-v7a arm64-v8a'
-for edition in gplay fdroid standard; do
-    suffix=-$edition
-    if [ "$edition" = standard ]; then suffix=''; fi
-    base="$PWD/$app/build/inbe-$versionName$suffix"
+output="$PWD/$app/build/inbe-$versionName"
+for edition in gplay fdroid; do
+    base="$output-$edition"
     export ZIRAN_ANDROID_SYMBOLS="$base.symbols.zip"
     if [ "$edition" = gplay ]; then
         BREEZE_GRADLE=${ZIRAN_ANDROID_GRADLE:-gradle} BREEZE_BUNDLE="$base-unsigned.aab" \
             ZIRAN_ANDROID_GRADLE="$PWD/$app/android/gradle-release.sh" \
             ZIRAN_ANDROID_EDITION=gplay sh "$app/android/build.sh" build
     else
-        ZIRAN_ANDROID_EDITION=$edition sh "$app/android/build.sh" build
+        ZIRAN_ANDROID_STANDARD_APK="$output-unsigned.apk" \
+            ZIRAN_ANDROID_EDITION=fdroid sh "$app/android/build.sh" build
+        cp "$ZIRAN_ANDROID_SYMBOLS" "$output.symbols.zip"
     fi
     mv "$app/build/breeze-unsigned.apk" "$base-unsigned.apk"
 done

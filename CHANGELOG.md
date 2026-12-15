@@ -2,7 +2,8 @@
 
 ## [2.1.68] - 2026-12-15
 
-- Restore the Breeze launcher icon on Android.
+- Show Inner Breeze in the Android launcher and a pencil for editing practice results.
+- Restore the Inner Breeze launcher icon and package the Android app in ZX03 format.
 - Stop using the phone’s motion sensors for Practice banners.
 - Pick individual Wim Hof holds from a list below the chart, edit the duration in a dialog or confirm deletion.
 - Show best and total holds for the selected period separately from overall practice time.

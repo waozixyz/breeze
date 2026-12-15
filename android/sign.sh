@@ -20,6 +20,7 @@ for suffix in '' -fdroid -gplay; do
     "$sdk/zipalign" -c -P 16 4 "$apk"
     "$sdk/aapt" dump badging "$apk" > "$dir/package"
     grep -F "package: name='xyz.waozi.inbe' versionCode='$versionCode' versionName='$versionName'" "$dir/package"
+    grep -Fx "application-label:'Inner Breeze'" "$dir/package"
     if ! grep -q '^application-icon-.*:.*res/' "$dir/package"; then
         echo "Missing launcher artwork in $name" >&2
         exit 1
