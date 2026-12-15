@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="xyz.waozi.inbe">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" package="xyz.waozi.inbe">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <queries>
+        <!-- The habit shortcut picker lists activities that appear in the launcher. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <provider android:authorities="org.ziranlang.installedapp.habits" />
+        <provider android:authorities="org.ziranlang.installedapp.practice" />
+        <provider android:authorities="org.ziranlang.installedapp.diary" />
+        <provider android:authorities="org.ziranlang.installedapp.entity" />
+    </queries>
     <application android:label="Breeze" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:extractNativeLibs="true"
         android:networkSecurityConfig="@xml/ziran_mesh_network_security">
         <service android:name="com.ziran.app.SessionPlaybackService" android:exported="false"
@@ -30,9 +43,4 @@
             </intent-filter>
         </activity-alias>
     </application>
-    <queries>
-        <provider android:authorities="org.ziranlang.installedapp.habits" />
-        <provider android:authorities="org.ziranlang.installedapp.practice" />
-        <provider android:authorities="org.ziranlang.installedapp.diary" />
-    </queries>
 </manifest>

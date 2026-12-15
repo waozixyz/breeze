@@ -23,9 +23,10 @@ if not re.fullmatch(r'\d+\.\d+\.\d+', VERSION):
 def editions(stage):
     if stage == 'bundle':
         return [Path('build') / f'inbe-{VERSION}-gplay-unsigned.aab']
-    if stage == 'stores':
-        return [Path('build/signed') / f'inbe-{VERSION}-gplay.aab',
-                Path('build') / f'inbe-{VERSION}-chrome.zip']
+    if stage == 'play':
+        return [Path('build/signed') / f'inbe-{VERSION}-gplay.aab']
+    if stage == 'chrome':
+        return [Path('build') / f'inbe-{VERSION}-chrome.zip']
     suffix = '-unsigned' if stage == 'unsigned' else ''
     directory = Path('build') if suffix else Path('build/signed')
     return [directory / f'inbe-{VERSION}{edition}{suffix}.apk' for edition in ('', '-fdroid', '-gplay')]
@@ -134,7 +135,8 @@ if __name__ == '__main__':
     if task == 'publish':
         publish()
     elif task in ('stage-signed', 'stage-unsigned', 'fetch-signed', 'fetch-unsigned',
-                 'stage-bundle', 'fetch-bundle', 'stage-stores', 'fetch-stores'):
+                 'stage-bundle', 'fetch-bundle', 'stage-play', 'fetch-play',
+                 'stage-chrome', 'fetch-chrome'):
         action, stage = task.split('-')
         transfer(stage, upload=action == 'stage')
     else:

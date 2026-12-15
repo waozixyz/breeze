@@ -18,6 +18,9 @@ with ZipFile(str(base) + '.apk') as apk, ZipFile(str(base) + '.aab') as bundle:
     for name in files:
         if apk.read(name) != bundle.read(packaged[name]):
             raise ValueError('Play payload differs at ' + name)
-    if not bundle.getinfo('base/dex/classes.dex').file_size or not bundle.getinfo('base/manifest/AndroidManifest.xml').file_size:
+    manifest = bundle.read('base/manifest/AndroidManifest.xml')
+    if b'android.permission.QUERY_ALL_PACKAGES' in manifest:
+        raise ValueError('Breeze must use scoped package visibility in the Play bundle')
+    if not bundle.getinfo('base/dex/classes.dex').file_size or not manifest:
         raise ValueError('Incomplete Play base module')
 print('Play bundle and APK assets and native code match')

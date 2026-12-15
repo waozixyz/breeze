@@ -28,9 +28,10 @@ jobs:
             /android/
             /chrome/
           sparse-checkout-cone-mode: false
-      - name: Verify the release and pinned store artifacts
+      - name: Verify the release and selected store package
         env:
           VERSION: ${{ inputs.version }}
+          STORE: ${{ inputs.store }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -39,9 +40,17 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$versionName" | \
             jq -e --arg apk "inbe-$versionName-gplay.apk" --arg digest "sha256:$(awk '/-gplay.apk$/ {print $1}' android/signed.sha256)" \
             '(.draft == false and .prerelease == false) and any(.assets[]; .name == $apk and .digest == $digest)'
-          python3 android/release.py fetch-stores
-          jarsigner -verify "build/signed/inbe-$versionName-gplay.aab" | grep -Fx 'jar verified.'
-          unzip -p "build/inbe-$versionName-chrome.zip" manifest.json | jq -e --arg version "$versionName" '.version == $version and .manifest_version == 3'
+          case "$STORE" in
+            play)
+              python3 android/release.py fetch-play
+              jarsigner -verify "build/signed/inbe-$versionName-gplay.aab" | grep -Fx 'jar verified.'
+              ;;
+            chrome)
+              python3 android/release.py fetch-chrome
+              unzip -p "build/inbe-$versionName-chrome.zip" manifest.json | jq -e --arg version "$versionName" '.version == $version and .manifest_version == 3'
+              ;;
+            *) exit 1 ;;
+          esac
       - name: Submit the signed bundle to Google Play production
         if: inputs.store == 'play'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
@@ -49,7 +58,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
           packageName: xyz.waozi.inbe
           releaseFiles: build/signed/inbe-${{ inputs.version }}-gplay.aab
-          track: production
+          tracks: production
           status: completed
       - name: Submit to the existing Chrome Web Store listing
         if: inputs.store == 'chrome'

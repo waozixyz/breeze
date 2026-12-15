@@ -21,7 +21,7 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 
 The release number comes from the dated changelog and `./update_version.sh`.
 From the Ziran root, build the three Android editions, the Play bundle and
-the Chrome package with the same current source links. Use a clean staging
+the Chrome package when updating the extension. Use the same current source links. Use a clean staging
 directory and the verified production Pages snapshot.
 
 ```sh
@@ -44,7 +44,9 @@ From Breeze, run `python3 android/check-bundle.py`. With `tools/packages` on
 `PYTHONPATH`, run `python3 android/release.py` with `stage-unsigned` and then
 `stage-bundle`. Commit the two checksum files and version changes. Once the
 mirror matches, run **Sign Inner Breeze Android release** on master. Download
-`signed-android` into `build/signed/` and stage `stage-stores` and `stage-signed`.
+`signed-android` into `build/signed/`. Run `stage-play` for Play, `stage-chrome`
+for Chrome and `stage-signed` for the three APKs. Each store has its own
+checksum file, so an Android-only release can keep the existing extension.
 Commit the checksums locally and run `python3 android/check-fdroid.py --candidate
 --apk-dir build` with `ANDROID_HOME` set. Pushing `android/signed.sha256` starts
 the Gitea release workflow, including its F-Droid verification and tag creation.

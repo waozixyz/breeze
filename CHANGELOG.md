@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.1.67] - 2026-12-14
+
+- Choose apps for habit shortcuts without giving Breeze permission to see every installed package.
+
 ## [2.1.66] - 2026-12-14
 
 - Keep saved breathing rounds when session history finishes loading.
