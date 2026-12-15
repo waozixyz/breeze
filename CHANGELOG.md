@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.68] - 2026-12-15
 
 - Restore the Breeze launcher icon on Android.
 - Stop using the phone’s motion sensors for Practice banners.

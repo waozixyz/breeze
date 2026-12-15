@@ -17,44 +17,28 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 ./ziran check apps/waozi/breeze/app.tsx
 ```
 
-## Store releases
+## Android releases
 
-The release number comes from the dated changelog and `./update_version.sh`.
-From the Ziran root, build the three Android editions, the Play bundle and
-the Chrome package when updating the extension. Use the same current source links. Use a clean staging
-directory and the verified production Pages snapshot.
+To request a release, replace the `## [Unreleased]` heading in `CHANGELOG.md`
+with a new `## [X.Y.Z] - YYYY-MM-DD` heading, run `./update_version.sh` and push
+on `master` from Omega. Keep work in progress under `Unreleased`. A new dated
+version starts the release automatically. Edits to notes for the current version
+and undated entries do not publish another APK.
 
-```sh
-app=apps/waozi/breeze
-sh "$app/android/current-tree.sh"
-. "$app/android/version.properties"
-export ZIRAN_ANDROID_SIGNING=unsigned
-for edition in standard fdroid gplay; do
-    suffix=-$edition
-    if [ "$edition" = standard ]; then suffix=''; fi
-    ZIRAN_ANDROID_EDITION=$edition sh "$app/android/build.sh" build
-    mv "$app/build/breeze-unsigned.apk" "$app/build/inbe-$versionName$suffix-unsigned.apk"
-done
-ZIRAN_ANDROID_EDITION=gplay ZIRAN_ANDROID_BUNDLE="$PWD/$app/build/inbe-$versionName-gplay-unsigned.aab" \
-    sh "$app/android/build.sh" build
-sh "$app/chrome/build.sh" "$PUBLISHED_PAGES"
-```
+The Breeze release timer on Omega compares the pushed changelog with the
+signed version. It runs `sh android/candidate.sh` to generate the version,
+build the three Android editions and make the bundle from the same Gradle
+inputs as the Google-enabled APK. It stages the files with `android/release.py`
+and pushes the verified unsigned and bundle checksums. GitHub signs that
+revision when `android/unsigned.sha256` changes. The timer verifies the
+returned artifact and tests the F-Droid candidate locally before pushing the
+signed checksums. Gitea rechecks the candidate, publishes the APKs and creates
+the tag. The mirror verifies the GitHub tag and download digests.
 
-From Breeze, run `python3 android/check-bundle.py`. With `tools/packages` on
-`PYTHONPATH`, run `python3 android/release.py` with `stage-unsigned` and then
-`stage-bundle`. Commit the two checksum files and version changes. Once the
-mirror matches, run **Sign Inner Breeze Android release** on master. Download
-`signed-android` into `build/signed/`. Run `stage-play` for Play, `stage-chrome`
-for Chrome and `stage-signed` for the three APKs. Each store has its own
-checksum file, so an Android-only release can keep the existing extension.
-Commit the checksums locally and run `python3 android/check-fdroid.py --candidate
---apk-dir build` with `ANDROID_HOME` set. Pushing `android/signed.sha256` starts
-the Gitea release workflow, including its F-Droid verification and tag creation.
-
-After verifying the mirrored public release, run **Publish Inner Breeze to
-stores** once per destination with that version. The workflow uses the store accounts already
-configured in Actions. Verify the
-submission status and public listing separately before retrying any upload.
+Store submission is separate. Only run **Publish Inner Breeze to stores** for
+an explicitly requested destination after checking the public release. For a
+Chrome update, build with `sh chrome/build.sh "$PUBLISHED_PAGES"` and stage
+its checksum with `python3 android/release.py stage-chrome` first.
 
 ## Website
 

@@ -1,6 +1,12 @@
 name: Sign Inner Breeze Android release
 on:
+  push:
+    branches: [master]
+    paths: [android/unsigned.sha256]
   workflow_dispatch:
+concurrency:
+  group: android-sign-${{ github.sha }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
