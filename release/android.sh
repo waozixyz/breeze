@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-app=apps/waozi/breeze
+app=../waozi/breeze
 . "$app/android/version.properties"
 export ZIRAN_ANDROID_SIGNING=unsigned ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
 output="$PWD/$app/build/inbe-$versionName"

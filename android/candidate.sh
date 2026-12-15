@@ -1,8 +1,8 @@
 #!/bin/sh
 # Build one complete, versioned Android candidate from the current Ziran tree.
 set -eu
-cd "$(dirname "$0")/../../../.."
-app=apps/waozi/breeze
+cd "$(dirname "$0")/../../../ziran"
+app=../waozi/breeze
 "$app/release/update-version.sh"
 . "$app/android/version.properties"
 sh "$app/android/current-tree.sh"

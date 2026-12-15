@@ -16,8 +16,8 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 
 ## Development
 
-Run `./ziran run apps/waozi/breeze/app.tsx` from the Ziran root. Build the
-Android app with `sh apps/waozi/breeze/android/build.sh build`. Debug builds link
+Run `./ziran run ../waozi/breeze/app.tsx` from the Ziran root. Build the
+Android app with `sh ../waozi/breeze/android/build.sh build`. Debug builds link
 the sibling apps and their portable UI dependencies from this checkout before
 compiling, so the installed app includes current source changes. Run local
 source checks against those links from the SDK root.
@@ -26,9 +26,9 @@ The development links include Practice's `assets`, `gltf` and `three` modules
 for loading and rendering its VRM figures in both Practice and Breeze.
 
 ```sh
-sh apps/waozi/breeze/android/current-tree.sh
-PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/waozi/breeze/tsconfig.json
-./ziran check apps/waozi/breeze/app.tsx
+sh ../waozi/breeze/android/current-tree.sh
+PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py ../waozi/breeze/tsconfig.json
+./ziran check ../waozi/breeze/app.tsx
 ```
 
 ## GitHub releases
@@ -82,10 +82,10 @@ site outside the checkout. Start with a verified snapshot of the live Pages
 deployment. From the Ziran root, use fresh staging directories for these steps.
 
 ```sh
-app=apps/waozi/breeze
+app=../waozi/breeze
 sh "$app/android/current-tree.sh"
 unset ZIRAN_WEB_ASSETS
-python3 apps/waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
+python3 ../waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
 ./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
 python3 "$app/site/prepare.py" "$PUBLISHED_PAGES" "$STAGING_DIR/site"
 python3 "$app/site/prepare-web.py" "$STAGING_DIR/site" "$STAGING_DIR/web" "$STAGING_DIR/pages"

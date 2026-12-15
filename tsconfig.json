@@ -12,7 +12,7 @@
     ],
     "types": [],
     "paths": {
-      "ziran/*": ["../../../modules/*"],
+      "ziran/*": ["../../ziran/modules/*"],
       "waozi/diary/embedded": ["../diary/embedded.tsx"],
       "waozi/entity/hosted": ["../entity/hosted.tsx"],
       "waozi/entity/inbe-*": ["../entity/profile/inbe-*.ts"],
@@ -33,7 +33,7 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    "../../../types/ziran-core.d.ts"
+    "../../ziran/types/ziran-core.d.ts"
   ],
   "exclude": [
     "modules",

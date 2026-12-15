@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 022
-app=apps/waozi/breeze
+app=../waozi/breeze
 . "$app/android/version.properties"
 arch=$(uname -m)
 deb=$(dpkg --print-architecture)

@@ -54,11 +54,11 @@ ui = true
 "ziran/graphics" = "26835acdf469544c92ab2a57949c3c410a01ddaa"
 
 [sources]
-"ziran/audio" = "../../../modules/audio"
-"ziran/gltf" = "../../../modules/gltf"
-"ziran/tray" = "../../../modules/tray"
+"ziran/audio" = "../../ziran/modules/audio"
+"ziran/gltf" = "../../ziran/modules/gltf"
+"ziran/tray" = "../../ziran/modules/tray"
 "waozi/entity" = "../entity"
-"ziran/mesh" = "../../../modules/mesh"
+"ziran/mesh" = "../../ziran/modules/mesh"
 "waozi/grants" = "../grants"
 "waozi/habits" = "../habits"
 "waozi/lumi" = "../lumi"

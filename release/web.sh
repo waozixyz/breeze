@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-app=apps/waozi/breeze
+app=../waozi/breeze
 . "$app/android/version.properties"
 out="$PWD/dist"
 mkdir -p "$out"
