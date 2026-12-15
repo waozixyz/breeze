@@ -10,7 +10,6 @@ test "$(head -c4 "$out/inbe.zx")" = ZX03
 for target in web extension; do
     if [ "$target" = extension ]; then export EMCC_CFLAGS=-DWAOZI_PACKAGED_EXTENSION; fi
     dir="$RUNNER_TEMP/$target"
-    export XDG_CACHE_HOME="$dir/cache"
     python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$dir/compiled/assets/figure"
     ./ziran build "$app/app.tsx" --target web -o "$dir/compiled/index"
     python3 "$app/site/prepare-web.py" "$dir/compiled" "$dir/pages"

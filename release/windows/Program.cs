@@ -4,6 +4,8 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
+namespace InnerBreeze;
+
 internal static class Program
 {
     [STAThread]

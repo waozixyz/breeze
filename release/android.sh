@@ -9,6 +9,7 @@ case $1 in
     x86|x86_64|armeabi-v7a|arm64-v8a) export ZIRAN_ANDROID_ABIS="$1" ;;
     *) exit 2 ;;
 esac
+./ziran check "$app/app.tsx"
 sh modules/audio/prepare-android.sh
 case $1 in
     fdroid) export ZIRAN_ANDROID_EDITION=fdroid ZIRAN_ANDROID_STANDARD_APK="$output-unsigned.apk" ;;

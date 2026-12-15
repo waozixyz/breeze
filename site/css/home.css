@@ -484,6 +484,16 @@ footer .wrap {
   color: #ffd585;
   stroke-width: 1.75;
 }
+.stores details {
+  width: 100%;
+}
+.stores summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+}
+.stores details a {
+  margin: 0 0.3rem 0.5rem 0;
+}
 .stores a {
   display: inline-flex;
   align-items: center;

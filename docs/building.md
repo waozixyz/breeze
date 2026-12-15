@@ -17,7 +17,7 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 ./ziran check apps/waozi/breeze/app.tsx
 ```
 
-## Android releases
+## GitHub releases
 
 To request a release, replace the `## [Unreleased]` heading in `CHANGELOG.md`
 with a new `## [X.Y.Z] - YYYY-MM-DD` heading, run `./update_version.sh` and push
@@ -25,20 +25,22 @@ on `master` from Omega. Keep work in progress under `Unreleased`. A new dated
 version starts the release automatically. Edits to notes for the current version
 and undated entries do not publish another APK.
 
-The Breeze release timer on Omega compares the pushed changelog with the
-signed version. It runs `sh android/candidate.sh` to generate the version,
-build the three Android editions and make the bundle from the same Gradle
-inputs as the Google-enabled APK. It stages the files with `android/release.py`
-and pushes the verified unsigned and bundle checksums. GitHub signs that
-revision when `android/unsigned.sha256` changes. The timer verifies the
-returned artifact and tests the F-Droid candidate locally before pushing the
-signed checksums. Gitea rechecks the candidate, publishes the APKs and creates
-the tag. The mirror verifies the GitHub tag and download digests.
+The Breeze release timer mirrors the pushed changelog to GitHub. The
+`release.yml` workflow checks out the pinned Ziran SDK and compiles all seven
+APKs, the Play AAB, both architectures of AppImage, Flatpak, RPM, Snap and DEB,
+the web app, Chrome and Firefox packages and the ZX03 image. The Windows job
+packages the compiled app and its assets locally with a WebView2 host. Windows
+requires the WebView2 runtime. The catalog job verifies the file list and writes
+`appcast.json` and the SHA-256 manifest.
 
-Store submission is separate. Only run **Publish Inner Breeze to stores** for
-an explicitly requested destination after checking the public release. For a
-Chrome update, build with `sh chrome/build.sh "$PUBLISHED_PAGES"` and stage
-its checksum with `python3 android/release.py stage-chrome` first.
+The timer checks the successful build revision and artifact digests, stages
+the Android release inputs and runs F-Droid locally. The Gitea release workflow
+rechecks the candidate before it creates the version tag. The mirrored tag
+triggers `publish.yml`, which verifies every file against the approved catalog
+before publishing the GitHub draft. Retrying reuses matching attachments.
+
+Store submission is separate. Only run **Publish Inner Breeze to stores**
+for an explicitly requested destination after checking the public release.
 
 ## Website
 
@@ -46,8 +48,9 @@ its checksum with `python3 android/release.py stage-chrome` first.
 `site/index.html` is the landing page, `site/css/` its styles and
 `site/static/` its public assets and supporting pages. To prepare a website-only
 update, use the verified production Pages snapshot as the first argument and
-a new directory outside the checkout as the second. The script verifies the Android APK against the signed checksums and the
-public GitHub release. Desktop and Firefox retain their published versions.
+a new directory outside the checkout as the second. The script compares the latest stable GitHub release
+with `release/assets.sha256` and verifies each direct download. Pass
+`--web PATH/TO/inbe-web.zip` to deploy that release’s browser app as well.
 
 ```sh
 python3 site/prepare.py "$PUBLISHED_PAGES" "$STAGING_DIR/pages"

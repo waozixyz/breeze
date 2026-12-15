@@ -1,10 +1,10 @@
 """Match the Play bundle to the actual Google-enabled APK before signing."""
 from pathlib import Path
 from zipfile import ZipFile
+import sys
 
 version = dict(line.split('=') for line in Path('android/version.properties').read_text().splitlines())['versionName']
 base = Path('build') / f'inbe-{version}-gplay-unsigned'
-import sys
 
 suffixes = ['', '-fdroid', '-gplay']
 if '--splits' in sys.argv:

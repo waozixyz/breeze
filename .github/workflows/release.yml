@@ -28,6 +28,11 @@ jobs:
           gh api 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
           if ! grep -Fxq "v$versionName" "$RUNNER_TEMP/tags"; then echo build=yes >> "$GITHUB_OUTPUT"; fi
       - if: steps.version.outputs.build == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sdk
+          key: pinned-sdk-${{ hashFiles('release/source.sh', 'ziran.lock') }}
+      - if: steps.version.outputs.build == 'yes'
         run: bash release/source.sh
       - if: steps.version.outputs.build == 'yes'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -59,7 +64,7 @@ jobs:
       - run: |
           tar -xzf source.tar.gz
           bash apps/waozi/breeze/release/prepare.sh
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
           bash apps/waozi/breeze/release/android.sh '${{ matrix.edition }}'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

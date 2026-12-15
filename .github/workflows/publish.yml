@@ -1,0 +1,42 @@
+name: Publish verified Inner Breeze packages
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-breeze-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'waozixyz/breeze' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          . android/version.properties
+          test "$GITHUB_REF_NAME" = "v$versionName"
+          id=$(jq -er '.run | numbers' release/receipt.json)
+          revision=$(git rev-parse HEAD^)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e --arg revision "$revision" --arg repo "$GITHUB_REPOSITORY" '
+            .head_sha == $revision and .head_repository.full_name == $repo and .head_branch == "master" and
+            .path == ".github/workflows/release.yml" and .conclusion == "success"'
+          echo "run=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.receipt.outputs.run }}
+          name: release-files
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 release/publish.py
