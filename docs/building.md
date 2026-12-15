@@ -17,6 +17,43 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py apps/
 ./ziran check apps/waozi/breeze/app.tsx
 ```
 
+## Store releases
+
+The release number comes from the dated changelog and `./update_version.sh`.
+From the Ziran root, build the three Android editions, the Play bundle and
+the Chrome package with the same current source links. Use a clean staging
+directory and the verified production Pages snapshot.
+
+```sh
+app=apps/waozi/breeze
+sh "$app/android/current-tree.sh"
+. "$app/android/version.properties"
+export ZIRAN_ANDROID_SIGNING=unsigned
+for edition in standard fdroid gplay; do
+    suffix=-$edition
+    if [ "$edition" = standard ]; then suffix=''; fi
+    ZIRAN_ANDROID_EDITION=$edition sh "$app/android/build.sh" build
+    mv "$app/build/breeze-unsigned.apk" "$app/build/inbe-$versionName$suffix-unsigned.apk"
+done
+ZIRAN_ANDROID_EDITION=gplay ZIRAN_ANDROID_BUNDLE="$PWD/$app/build/inbe-$versionName-gplay-unsigned.aab" \
+    sh "$app/android/build.sh" build
+sh "$app/chrome/build.sh" "$PUBLISHED_PAGES"
+```
+
+From Breeze, run `python3 android/check-bundle.py`. With `tools/packages` on
+`PYTHONPATH`, run `python3 android/release.py` with `stage-unsigned` and then
+`stage-bundle`. Commit the two checksum files and version changes. Once the
+mirror matches, run **Sign Inner Breeze Android release** on master. Download
+`signed-android` into `build/signed/` and stage `stage-stores` and `stage-signed`.
+Commit the checksums locally and run `python3 android/check-fdroid.py --candidate
+--apk-dir build` with `ANDROID_HOME` set. Pushing `android/signed.sha256` starts
+the Gitea release workflow, including its F-Droid verification and tag creation.
+
+After verifying the mirrored public release, run **Publish Inner Breeze to
+stores** once per destination with that version. The workflow uses the store accounts already
+configured in Actions. Verify the
+submission status and public listing separately before retrying any upload.
+
 ## Website
 
 `site/` holds the pages of [innerbreeze.org](https://innerbreeze.org).

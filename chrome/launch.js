@@ -23,20 +23,50 @@ if (
   (action === "start-practice" && ["whm", "meditation", "sunsalutation"].includes(id))
 ) {
   history.replaceState(null, "", location.pathname);
-  const deadline = performance.now() + 60000;
+  // Storage and the guide can finish loading after the first practice card.
+  // Keep the request pending until navigation actually leaves the carousel.
+  let requested = false;
+  let openedAt = 0;
+  let cancelled = false;
+  const cancel = () => {
+    cancelled = true;
+  };
+  document.addEventListener("pointerdown", cancel, { once: true });
+  document.addEventListener("keydown", cancel, { once: true });
+  const deadline = performance.now() + 30000;
   function launch() {
-    if (performance.now() > deadline) {
+    if (cancelled || performance.now() > deadline) {
       return;
     }
     if (get("breeze-guide-close")) {
       get("breeze-guide-close").click();
-    } else if (action === "habits" && get("breeze-tab-habits")) {
-      return get("breeze-tab-habits").click();
-    } else if (get(`practice-start-${id}`)) {
-      return get(`practice-start-${id}`).click();
+      requested = false;
+    } else if (requested && !get("practice-kinds")) {
+      // Initial storage hydration can remount the home page once.
+      if (!openedAt) {
+        openedAt = performance.now();
+      }
+      if (performance.now() - openedAt >= 2500) {
+        return;
+      }
+    } else if (openedAt) {
+      openedAt = 0;
+      requested = false;
+    } else if (action === "habits") {
+      if (get("breeze-tab-habits")) {
+        get("breeze-tab-habits").click();
+        requested = true;
+      }
     } else if (!get("practice-kinds")) {
       get("breeze-tab-practice")?.click();
+    } else if (get(`practice-start-${id}`)) {
+      const start = get(`practice-start-${id}`);
+      if (!start.disabled && !requested) {
+        start.click();
+        requested = true;
+      }
     } else {
+      requested = false;
       const tab = get(
         id === "sunsalutation" ? "practice-kinds-tab-2" : "practice-kinds-tab-1"
       );

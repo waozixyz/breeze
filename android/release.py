@@ -1,4 +1,4 @@
-"""Transfer hash-pinned APKs between the release builder, signer and publisher."""
+"""Transfer hash-pinned release files between the release builder, signer and publisher."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from uuid import uuid4
@@ -21,6 +21,11 @@ if not re.fullmatch(r'\d+\.\d+\.\d+', VERSION):
 
 
 def editions(stage):
+    if stage == 'bundle':
+        return [Path('build') / f'inbe-{VERSION}-gplay-unsigned.aab']
+    if stage == 'stores':
+        return [Path('build/signed') / f'inbe-{VERSION}-gplay.aab',
+                Path('build') / f'inbe-{VERSION}-chrome.zip']
     suffix = '-unsigned' if stage == 'unsigned' else ''
     directory = Path('build') if suffix else Path('build/signed')
     return [directory / f'inbe-{VERSION}{edition}{suffix}.apk' for edition in ('', '-fdroid', '-gplay')]
@@ -41,7 +46,7 @@ def transfer(stage, upload=False, verify_only=False):
                 raise ValueError('Invalid release checksum')
             checksums[name] = digest
         if set(checksums) != {p.name for p in editions(stage)}:
-            raise ValueError('Expected exactly the three APKs for this release')
+            raise ValueError('Unexpected release artifacts for this stage')
     def verify_file(path):
         digest = checksums[path.name]
         if verify_only:
@@ -128,7 +133,8 @@ if __name__ == '__main__':
     task = sys.argv[1]
     if task == 'publish':
         publish()
-    elif task in ('stage-signed', 'stage-unsigned', 'fetch-signed', 'fetch-unsigned'):
+    elif task in ('stage-signed', 'stage-unsigned', 'fetch-signed', 'fetch-unsigned',
+                 'stage-bundle', 'fetch-bundle', 'stage-stores', 'fetch-stores'):
         action, stage = task.split('-')
         transfer(stage, upload=action == 'stage')
     else:

@@ -22,6 +22,8 @@ jobs:
           ./update_version.sh
           git diff --exit-code -- android/version.properties
           python3 android/release.py fetch-unsigned
+          python3 android/release.py fetch-bundle
+          python3 android/check-bundle.py
       - uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
         with:
           source: ''
@@ -41,6 +43,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: signed-android
-          path: build/signed/*.apk
+          path: build/signed/*
           if-no-files-found: error
           retention-days: 7

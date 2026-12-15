@@ -85,5 +85,10 @@ export ZIRAN_ANDROID_TARGET_SDK=36
 export ZIRAN_ANDROID_APK="$work/breeze.apk"
 android/build.sh "$mode" "$app/app.tsx"
 
+# The SDK writes a requested Play bundle directly to its final path.
+if [ -n "${ZIRAN_ANDROID_BUNDLE:-}" ]; then
+    test -s "$ZIRAN_ANDROID_BUNDLE"
+    exit 0
+fi
 mv -f "$work/breeze.apk" "$app/build/$apk"
 echo built "$app/build/$apk"

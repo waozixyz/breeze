@@ -1,16 +1,12 @@
-"""Submit the reviewed extension using the Chrome Web Store v2 API."""
+"""Submit the reviewed extension to the existing Chrome Web Store item."""
 import json
 import os
 from pathlib import Path
-import re
 from time import sleep
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-publisher = os.environ['CHROME_PUBLISHER_ID']
-if not re.fullmatch('[a-zA-Z0-9_-]+', publisher):
-    raise SystemExit('Configure CHROME_PUBLISHER_ID from the Chrome Web Store developer dashboard')
 item = 'lballhghblaenelehneigekpofgcaifa'
 version = dict(line.split('=') for line in Path('android/version.properties').read_text().splitlines())['versionName']
 package = Path('build') / f'inbe-{version}-chrome.zip'
@@ -22,42 +18,32 @@ with urlopen('https://oauth2.googleapis.com/token', data=credentials, timeout=30
     token = json.load(response)['access_token']
 
 
-def request(method, data=None):
-    base = 'https://chromewebstore.googleapis.com/'
-    if method == 'upload':
-        base += 'upload/'
-    url = f'{base}v2/publishers/{publisher}/items/{item}:{method}'
-    headers = {'Authorization': 'Bearer ' + token,
-               'Content-Type': 'application/zip' if method == 'upload' else 'application/json'}
+def request(method, path, data=None):
+    headers = {'Authorization': 'Bearer ' + token, 'x-goog-api-version': '2'}
+    if method == 'PUT':
+        headers['Content-Type'] = 'application/zip'
+    req = Request('https://www.googleapis.com/' + path, data=data, headers=headers, method=method)
     try:
-        with urlopen(Request(url, data=data, headers=headers), timeout=240) as response:
-            result = json.load(response)
+        with urlopen(req, timeout=240) as response:
+            return json.load(response)
     except HTTPError as error:
-        raise SystemExit(f'{method} failed with HTTP {error.code}') from None
-    if result.get('itemId') != item:
-        raise SystemExit('Unexpected Chrome Web Store item')
-    return result
+        raise SystemExit(f'Chrome Web Store {method} failed with HTTP {error.code}') from None
 
 
-status = request('fetchStatus')
-for field in ('publishedItemRevisionStatus', 'submittedItemRevisionStatus'):
-    revision = status.get(field, {})
-    versions = [channel['crxVersion'] for channel in revision.get('distributionChannels', [])]
-    print(field, revision.get('state'), versions)
-    if version in versions or revision.get('state') in ('PENDING_REVIEW', 'STAGED'):
-        raise SystemExit('Check the existing submission before continuing')
-if status.get('lastAsyncUploadState') == 'IN_PROGRESS':
-    raise SystemExit('An upload is already in progress')
-result = request('upload', package.read_bytes())
-state = result['uploadState']
+path = 'chromewebstore/v1.1/items/' + item
+status = request('GET', path + '?projection=DRAFT')
+if status.get('id') != item or status.get('uploadState') == 'IN_PROGRESS':
+    raise SystemExit('Verify the current listing and draft before uploading')
+print('Verified existing Chrome Web Store item', item)
+result = request('PUT', 'upload/' + path, package.read_bytes())
 for _ in range(30):
-    if state != 'IN_PROGRESS':
+    if result.get('uploadState') != 'IN_PROGRESS':
         break
     sleep(5)
-    state = request('fetchStatus')['lastAsyncUploadState']
-if state != 'SUCCEEDED' or result.get('crxVersion', version) != version:
-    raise SystemExit(f'Check the package upload before publishing ({state})')
-result = request('publish', b'{}')
-print('Chrome submission', version, result['state'])
-if result['state'] not in ('PUBLISHED', 'PENDING_REVIEW'):
-    raise SystemExit('Chrome has not accepted the public release')
+    result = request('GET', path + '?projection=DRAFT')
+if result.get('id') != item or result.get('uploadState') != 'SUCCESS':
+    raise SystemExit('Chrome upload was not accepted: ' + str(result.get('uploadState')))
+result = request('POST', path + '/publish', b'')
+print('Chrome submission', version, result.get('status'))
+if 'OK' not in result.get('status', []):
+    raise SystemExit('Check the Chrome submission in the dashboard before retrying')

@@ -8,6 +8,7 @@ cache=${XDG_CACHE_HOME:-$HOME/.cache}/ziran/waozi/breeze
 mkdir -p "$cache"
 work=$(mktemp -d "$cache/extension.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
+sh "$app/android/current-tree.sh"
 unset ZIRAN_WEB_ASSETS
 export EMCC_CFLAGS="${EMCC_CFLAGS:-} -DWAOZI_PACKAGED_EXTENSION"
 python3 apps/waozi/practice/figure/pack-models.py "$app/assets/figure" "$work/web/assets/figure"

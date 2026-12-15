@@ -23,3 +23,12 @@ for suffix in '' -fdroid -gplay; do
     unzip -tq "$apk" assets/app.zx classes.dex lib/arm64-v8a/libziran.so lib/armeabi-v7a/libziran.so
     sha256sum "$apk"
 done
+
+bundle="build/signed/inbe-$versionName-gplay.aab"
+jarsigner -keystore "$dir/keystore" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+    -signedjar "$bundle" "build/inbe-$versionName-gplay-unsigned.aab" "$KEY_ALIAS"
+jarsigner -verify "$bundle" > "$dir/verification"
+grep -Fx 'jar verified.' "$dir/verification"
+keytool -printcert -jarfile "$bundle" > "$dir/certificate"
+grep 'SHA256:' "$dir/certificate" | tr -d ':' | grep -iF '47648dc7665db12a97c3077a4892ce29072c756bb31b5c331b8924493c888475'
+sha256sum "$bundle"
