@@ -10,8 +10,10 @@ import json
 root = Path.cwd()
 packages = json.loads(Path('apps/waozi/breeze/ziran.lock').read_text())['packages']
 for app in Path('apps/waozi').glob('*/ziran.toml'):
+    if not app.with_name('ziran.lock').is_file():
+        continue
     rows = ['[links]']
-    for name in sorted(packages):
+    for name in sorted(packages.keys() & json.loads(app.with_name('ziran.lock').read_text())['packages'].keys()):
         source = root / ('modules' if name.startswith('ziran/') else 'apps/waozi') / name.split('/')[1]
         if not source.is_dir():
             raise ValueError(name)

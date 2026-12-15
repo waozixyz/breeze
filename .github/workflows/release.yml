@@ -82,7 +82,7 @@ jobs:
           path: build
       - run: |
           ./update_version.sh
-          python3 android/check-bundle.py
+          python3 android/check-bundle.py --splits
       - uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
         with:
           source: ''
@@ -105,3 +105,94 @@ jobs:
           path: build/signed/*
           if-no-files-found: error
           retention-days: 7
+  linux:
+    needs: source
+    if: needs.source.outputs.build == 'yes'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+      - run: |
+          tar -xzf source.tar.gz
+          bash apps/waozi/breeze/release/prepare.sh libavif-dev libcurl4-openssl-dev libgtk-3-dev libopusfile-dev libogg-dev libvorbis-dev libsamplerate0-dev libpulse-dev libsndfile1-dev libasound2-dev rpm flatpak squashfs-tools desktop-file-utils libfuse2t64
+          bash apps/waozi/breeze/release/linux.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dist-linux-${{ runner.arch }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+  web:
+    needs: source
+    if: needs.source.outputs.build == 'yes'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '6.0.6'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          tar -xzf source.tar.gz
+          bash apps/waozi/breeze/release/prepare.sh meson ninja-build nasm zip
+          bash apps/waozi/breeze/release/web.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dist-web
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+  windows:
+    needs: web
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-web
+          path: web
+      - run: bash ./update_version.sh
+      - run: choco install nsis --no-progress -y
+      - run: ./release/windows/build.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dist-windows
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+  collect:
+    needs: [sign, linux, windows, web]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - run: python3 release/assets.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-files
+          path: dist/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: catalog
+          path: assets.sha256
+          retention-days: 30

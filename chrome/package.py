@@ -49,3 +49,18 @@ with ZipFile(output, 'w') as archive:
     for name, data in sorted(files.items()):
         archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
 print(output, runtime, sha256(output.read_bytes()).hexdigest())
+
+# Firefox runs a background event page and exposes promise APIs via browser.
+manifest['background'] = {'scripts': ['service_worker.js']}
+manifest['browser_specific_settings'] = {'gecko': {
+    'id': 'inbe@waozi.xyz',
+    'data_collection_permissions': {'required': ['authenticationInfo', 'healthInfo']},
+}}
+files['manifest.json'] = json.dumps(manifest, indent=2).encode()
+for name in ('launch.js', 'service_worker.js', 'breaks.js'):
+    files[name] = files[name].replace(b'chrome.', b'browser.')
+output = root / 'build' / f'inbe-{version}-firefox.zip'
+with ZipFile(output, 'w') as archive:
+    for name, data in sorted(files.items()):
+        archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+print(output, runtime, sha256(output.read_bytes()).hexdigest())

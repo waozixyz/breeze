@@ -16,6 +16,16 @@ paths = [('modules/' if name.startswith('ziran/') else 'apps/waozi/') + name.spl
          for name in packages]
 paths += ['modules/' + name for name in ('math', 'avif', 'namespace', 'gdx', 'terminal')]
 subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=4', '--', *sorted(set(paths))], check=True)
+# The SDK pins working trees. The package installer also reads the exact
+# historical blobs referenced by each [sources] entry in the app lock.
+for name, record in packages.items():
+    if 'source' in record:
+        repo = (sdk / 'apps/waozi/breeze' / record['source']).resolve()
+        if not repo.is_relative_to(sdk):
+            raise ValueError(name)
+        commit = record['commit']
+        if subprocess.run(['git', '-C', repo, 'cat-file', '-e', commit]).returncode:
+            subprocess.run(['git', '-C', repo, 'fetch', '--depth=1', 'origin', commit], check=True)
 for name in ('practice', 'habits', 'lumi', 'diary', 'grants'):
     ref = subprocess.check_output(['git', '-C', sdk / 'apps/waozi' / name, 'rev-parse', 'HEAD'], text=True).strip()
     if packages['waozi/' + name]['commit'] != ref:
@@ -24,4 +34,4 @@ PY
 git archive HEAD | tar -x -C "$sdk/apps/waozi/breeze"
 cd "$sdk"
 apps/waozi/breeze/update_version.sh
-tar --exclude=.git -czf "$RUNNER_TEMP/source.tar.gz" .
+tar -czf "$RUNNER_TEMP/source.tar.gz" .

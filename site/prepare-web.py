@@ -43,12 +43,13 @@ def write_loader(compiled, runtime, parts):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('published', type=Path, help='verified production Pages snapshot')
+    parser.add_argument('published', type=Path, nargs='?', help='verified production Pages snapshot')
     parser.add_argument('compiled', type=Path, help='Ziran browser output with basename index')
     parser.add_argument('output', type=Path, help='new staging directory outside the checkout')
     args = parser.parse_args()
-    published, compiled, output = (p.resolve() for p in (args.published, args.compiled, args.output))
-    if any(output.is_relative_to(p) for p in (SOURCE.parent, published, compiled)):
+    published = args.published.resolve() if args.published else None
+    compiled, output = args.compiled.resolve(), args.output.resolve()
+    if any(output.is_relative_to(p) for p in (SOURCE.parent, published, compiled) if p):
         parser.error('Choose a separate output directory outside the checkout.')
     # The web host for ziran/assets reads these URLs on demand. Preloading
     # them into Emscripten's private filesystem would also charge every
@@ -64,12 +65,24 @@ def main():
     preloads = re.findall(r'<link rel="(?:module)?preload"[^>]*>', entry)
     if not any('index-web.zx' in link and 'integrity=' in link for link in preloads):
         parser.error('Expected a Ziran build with browser bundle integrity metadata.')
-    shutil.copytree(published, output)
+    if published:
+        shutil.copytree(published, output)
+    else:
+        from PIL import Image
+        (output / 'build/web').mkdir(parents=True)
+        (output / 'site-icons').mkdir()
+        with Image.open(SOURCE.parent / 'assets/icon.png') as icon:
+            for size in (32, 192, 512):
+                name = 'favicon' if size == 32 else 'icon'
+                icon.resize((size, size), Image.Resampling.LANCZOS).save(
+                    output / f'site-icons/{name}-{size}x{size}.png')
+        manifest = (SOURCE / 'static/manifest.json').read_text().replace('${asset_version}', version)
+        (output / 'build/web/webmanifest.json').write_text(manifest)
     worker = (SOURCE / 'static/_worker.js').read_text().replace('${app_host}', 'innerbreeze.org')
     (output / '_worker.js').write_text(worker)
     web = output / 'build/web'
     # Keep the explicit, origin-bound export route for users with old sessions.
-    if not (web / 'legacy-export.html').exists():
+    if published and not (web / 'legacy-export.html').exists():
         (web / 'index.html').rename(web / 'legacy-export.html')
     for path in web.iterdir():
         if path.is_dir() and re.fullmatch(r'app-[a-f0-9]{16}', path.name):

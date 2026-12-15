@@ -395,7 +395,7 @@ function createContextMenus(contexts) {
 }
 
 function rebuildContextMenus() {
-  chrome.contextMenus.removeAll(() => createContextMenus(["action"]));
+  chrome.contextMenus.removeAll().then(() => createContextMenus(["action"]));
 }
 
 chrome.action.onClicked.addListener(() => {
@@ -467,7 +467,7 @@ chrome.notifications.onClicked.addListener((notificationId) => {
   }
 });
 
-chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) => {
+chrome.notifications.onButtonClicked?.addListener((notificationId, buttonIndex) => {
   applyNotificationAction(notificationId, buttonIndex).catch((error) =>
     console.error("Inner Breeze notification action failed:", error)
   );

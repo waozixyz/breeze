@@ -4,7 +4,12 @@ from zipfile import ZipFile
 
 version = dict(line.split('=') for line in Path('android/version.properties').read_text().splitlines())['versionName']
 base = Path('build') / f'inbe-{version}-gplay-unsigned'
-for suffix in ('', '-fdroid', '-gplay', '-arm64-v8a', '-armeabi-v7a', '-x86', '-x86_64'):
+import sys
+
+suffixes = ['', '-fdroid', '-gplay']
+if '--splits' in sys.argv:
+    suffixes.extend(['-arm64-v8a', '-armeabi-v7a', '-x86', '-x86_64'])
+for suffix in suffixes:
     with ZipFile(Path('build') / f'inbe-{version}{suffix}-unsigned.apk') as package:
         with package.open('assets/app.zx') as image:
             if image.read(8) != b'ZX03\x03\x00\x00\x00':
