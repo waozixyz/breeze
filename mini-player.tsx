@@ -1,5 +1,11 @@
 import { signal, viewport, type Element, type PointerEvent } from "ziran";
-import { miniHidden, miniSize, pictureAction } from "waozi/practice/embedded";
+import {
+  miniHidden,
+  miniExitLabel,
+  miniExitOpen,
+  miniSize,
+  pictureAction
+} from "waozi/practice/embedded";
 import { t } from "./locale";
 
 const position = signal({ x: 1, y: 1 });
@@ -17,7 +23,7 @@ export function MiniPlayer(props: {
   const size = miniSize();
   const action = pictureAction(props.locale);
   const expand = t(props.locale, "breeze_expand_practice");
-  const hide = t(props.locale, "breeze_hide_practice");
+  const end = miniExitLabel(props.locale);
   const screen = viewport();
   const inset = 12;
   const dx = Math.max(1, screen.width - size - 24);
@@ -116,10 +122,10 @@ export function MiniPlayer(props: {
       <button
         id="breeze-hide-practice"
         className="breeze-mini-hide mui-icon-button"
-        title={hide}
-        aria-label={hide}
+        title={end}
+        aria-label={end}
         onClick={() => {
-          miniHidden.value = true;
+          miniExitOpen.value = true;
           start = undefined;
         }}
       >

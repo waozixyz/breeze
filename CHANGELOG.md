@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Confirm before ending a session with the mini-player close button. Cancel keeps it running.
+- Pause, resume, go back or skip ahead in every practice. Hide the controls in Practice settings.
 - See which narration voice is selected and switch bundled voices while other audio downloads.
 - See the graph scale before saving a first session and the first result as a single point.
 - Use the full customization area and choose a bell interval in minutes without repeated units. Selected durations keep their original case.
