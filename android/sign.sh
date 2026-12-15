@@ -20,6 +20,10 @@ for suffix in '' -fdroid -gplay; do
     "$sdk/zipalign" -c -P 16 4 "$apk"
     "$sdk/aapt" dump badging "$apk" > "$dir/package"
     grep -F "package: name='xyz.waozi.inbe' versionCode='$versionCode' versionName='$versionName'" "$dir/package"
+    if ! grep -q '^application-icon-.*:.*res/' "$dir/package"; then
+        echo "Missing launcher artwork in $name" >&2
+        exit 1
+    fi
     unzip -tq "$apk" assets/app.zx classes.dex lib/arm64-v8a/libziran.so lib/armeabi-v7a/libziran.so
     if grep -Fq 'android.permission.QUERY_ALL_PACKAGES' "$dir/package"; then
         echo "Unexpected unrestricted package visibility in $name" >&2

@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- Restore the Breeze launcher icon on Android.
+- Stop using the phone’s motion sensors for Practice banners.
+- Pick individual Wim Hof holds from a list below the chart, edit the duration in a dialog or confirm deletion.
+- Show best and total holds for the selected period separately from overall practice time.
+
 ## [2.1.67] - 2026-12-14
 
 - Choose apps for habit shortcuts without giving Breeze permission to see every installed package.
