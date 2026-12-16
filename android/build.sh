@@ -82,7 +82,7 @@ export ZIRAN_ANDROID_BUILD="$work"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
 export ZIRAN_ANDROID_PACKAGE="$package"
 export ZIRAN_ANDROID_TARGET_SDK=36
-export ZIRAN_ANDROID_IMAGE_TARGET=zx03
+export ZIRAN_ANDROID_IMAGE_TARGET=zx04
 export ZIRAN_ANDROID_APK="$work/breeze.apk"
 android/build.sh "$mode" "$app/app.tsx"
 

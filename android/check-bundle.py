@@ -12,8 +12,8 @@ if '--splits' in sys.argv:
 for suffix in suffixes:
     with ZipFile(Path('build') / f'inbe-{version}{suffix}-unsigned.apk') as package:
         with package.open('assets/app.zx') as image:
-            if image.read(8) != b'ZX03\x03\x00\x00\x00':
-                raise ValueError(f'Expected ZX03 in {package.filename}')
+            if image.read(8) != b'ZX04\x04\x00\x00\x00':
+                raise ValueError(f'Expected ZX04 in {package.filename}')
 with ZipFile(str(base) + '.apk') as apk, ZipFile(str(base) + '.aab') as bundle:
     required = {'assets/app.zx', 'lib/arm64-v8a/libziran.so', 'lib/armeabi-v7a/libziran.so'}
     files = {p for p in apk.namelist() if p.startswith(('assets/', 'lib/')) and not p.endswith('/')}

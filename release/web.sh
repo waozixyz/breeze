@@ -6,8 +6,8 @@ out="$PWD/dist"
 mkdir -p "$out"
 npm ci --ignore-scripts
 # The compiler also emits TypeScript declarations beside the image.
-./ziran build "$app/app.tsx" --target zx03 -o "$RUNNER_TEMP/inbe.zx"
-test "$(head -c4 "$RUNNER_TEMP/inbe.zx")" = ZX03
+./ziran build "$app/app.tsx" --target zx04 -o "$RUNNER_TEMP/inbe.zx"
+python3 -c 'import sys; assert open(sys.argv[1], "rb").read(8) == b"ZX04\x04\x00\x00\x00", "Expected ZX04 (revision 4, flags 0)"' "$RUNNER_TEMP/inbe.zx"
 cp "$RUNNER_TEMP/inbe.zx" "$out/inbe.zx"
 targets=(web extension)
 if [ "${1:-}" = web ]; then targets=(web); fi
