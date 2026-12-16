@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Use Ziran's neutral app-link ABI to connect provider-owned journal and practice
+  data to Habits. Pin independent app revisions without Diary/Practices depending
+  on Habits, preserving existing records and installed v1 protocol bytes.
 - Simplify website downloads: label AppImage directly and remove Chrome and web ZIP links.
 - Add optional Walt checkout with exact BTC quotes, explicit Lumi account linking,
   saved payment attempts and recovery of the same issuer-confirmed order.

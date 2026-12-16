@@ -21,7 +21,6 @@
       "waozi/grants/node": ["../grants/node.ts"],
       "waozi/habits/embedded": ["../habits/embedded.tsx"],
       "waozi/habits/legacy": ["../habits/imports/breeze-snapshot.ts"],
-      "waozi/habits/links": ["../habits/links/service.ts"],
       "waozi/lumi/chat": ["../lumi/chat/view.tsx"],
       "waozi/lumi/guide-tour": ["../lumi/guide/tour.ts"],
       "waozi/lumi/guide-view": ["../lumi/guide/view.tsx"],

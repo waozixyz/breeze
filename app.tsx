@@ -6,13 +6,13 @@ import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
-import type { LinkTarget } from "waozi/habits/links";
+import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
 import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
 import { App as HabitsPanel, createHabitsModule } from "waozi/habits/embedded";
-import { createLinkRegistry } from "waozi/habits/links";
-import type { LinkOpen } from "waozi/habits/links";
+import { createLinkRegistry } from "ziran/app/links";
+import type { LinkOpen } from "ziran/app/links";
 import {
   App as PracticePanel,
   createPracticeRuntime,
