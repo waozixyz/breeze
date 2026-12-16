@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Load Tai Chi figures from the installed Linux package and use the system Wayland client with Mesa.
+- Deliver Linux habit reminders while Breeze is hidden in its tray.
+- Keep Linux tray controls and window recovery active during fullscreen practice.
+
 - Make the Profile button outlined and visibly labelled so account setup is easy to find.
 - Keep Guest Apps and catalog refresh in explicit debugging sessions and Android debug builds.
 - Open Dew from Profile, create an account directly from its signed-out page and return through the account screens. Keep the existing store-specific purchase flow.
