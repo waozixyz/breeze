@@ -26,8 +26,14 @@ export interface GuestRecord {
   revoked?: boolean;
 }
 
+interface InstallTiming {
+  downloadMs: number;
+  stagingMs: number;
+}
+
 export interface GuestMetrics {
   id: string;
+  install?: InstallTiming;
   openMs: number;
   viewMs: number;
   mountedMs: number;
@@ -150,7 +156,8 @@ function confirmInput(): void {
   if (metrics === undefined || metrics.inputMs >= 0) {
     return;
   }
-  metrics.inputMs = pendingInputAt >= 0 ? pendingInputAt - startAt : Date.now() - startAt;
+  metrics.inputMs =
+    pendingInputAt >= 0 ? pendingInputAt - startAt : Date.now() - startAt;
   flushMetrics();
 }
 
@@ -223,7 +230,10 @@ export function closeGuest(): void {
 
 /** Open the installed image from the private library and check its identity
     against the authenticated record before anything else may run. */
-export function openGuest(record: GuestRecord): string | undefined {
+export function openGuest(
+  record: GuestRecord,
+  install?: { timing: InstallTiming; commit: () => void }
+): string | undefined {
   if (record.revoked === true) {
     return "guest is revoked";
   }
@@ -237,6 +247,7 @@ export function openGuest(record: GuestRecord): string | undefined {
   startAt = Date.now();
   metrics = {
     id: record.id,
+    install: install?.timing,
     openMs: -1,
     viewMs: -1,
     mountedMs: -1,
@@ -248,7 +259,6 @@ export function openGuest(record: GuestRecord): string | undefined {
   pendingInputAt = -1;
   declinedNames = [];
   guestDeclined.value = [];
-  flushMetrics();
   let opened: ExternalApp | undefined;
   try {
     opened = openPinnedEmbeddedFile(
@@ -283,11 +293,22 @@ export function openGuest(record: GuestRecord): string | undefined {
     metrics = undefined;
     return "identity name does not match the record";
   }
+  // Keep the verified instance private until every fallible write succeeds.
+  // In particular, a failed install must never expose an unrecorded instance.
+  metrics.openMs = Date.now() - startAt;
+  try {
+    flushMetrics();
+    if (install !== undefined) {
+      install.commit();
+    }
+  } catch (error) {
+    opened.close();
+    metrics = undefined;
+    return String(error);
+  }
   instance = opened;
   openedId = record.id;
   guestOpen.value = true;
   guestFailure.value = undefined;
-  metrics.openMs = Date.now() - startAt;
-  flushMetrics();
   return undefined;
 }

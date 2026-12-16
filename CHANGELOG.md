@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Keep the last verified Guest App and saved rounds when an update fails.
+  Check the downloaded image and its identity before switching the install
+  record. Cancel downloads when a signed catalog removes or changes the entry.
+  Show download and staging times separately from opening the guest.
+
 - Use Ziran's neutral app-link ABI to connect provider-owned journal and practice
   data to Habits. Pin independent app revisions without Diary/Practices depending
   on Habits, preserving existing records and installed v1 protocol bytes.

@@ -7,7 +7,6 @@
 import { parseJson, readData, signal, writeData } from "ziran";
 import { isObject } from "ziran/json/json";
 import { cancel, pollBytes, readBytes, startBytes } from "ziran/http/text";
-import { createHash } from "ziran/crypto/node";
 import {
   fileLibrary,
   workspace,
@@ -37,7 +36,7 @@ const TEMP_NAME = "download.zx";
 const CHUNK = 65536;
 const DOWNLOAD_TIMEOUT = 120000;
 
-export type InstallStage = "download" | "sha256" | "size" | "publish" | "record";
+export type InstallStage = "download" | "verify" | "size" | "publish" | "record";
 
 export const installState = signal<
   | {
@@ -50,6 +49,7 @@ export const installState = signal<
 >(undefined);
 
 interface ActiveDownload {
+  startedAt: number;
   entry: GuestEntry;
   ticket: number;
   received: number;
@@ -139,9 +139,24 @@ function fail(id: string, stage: InstallStage, reason: string): void {
   noteFailure(id, text);
 }
 
+// A verified refresh can replace the pin or grants while a download is active.
+function stillListed(entry: GuestEntry): boolean {
+  const listed = guestById(entry.id);
+  return listed !== undefined && JSON.stringify(listed) === JSON.stringify(entry);
+}
+
 /** Explicit user action: start the download for one catalog entry. */
 export function startInstall(entry: GuestEntry): boolean {
   if (active !== undefined) {
+    return false;
+  }
+  if (!stillListed(entry)) {
+    noteFailure(entry.id, "catalog entry changed");
+    return false;
+  }
+  reconcileImages();
+  if (readData("breeze", "guest-pending", "") !== "") {
+    noteFailure(entry.id, "pending image cleanup failed");
     return false;
   }
   clearFailure(entry.id);
@@ -161,6 +176,7 @@ export function startInstall(entry: GuestEntry): boolean {
     noteFailure(entry.id, "staging: " + String(error));
     return false;
   }
+  const startedAt = Date.now();
   const request = startBytes({
     url: imageUrl(entry),
     headers: [],
@@ -181,6 +197,7 @@ export function startInstall(entry: GuestEntry): boolean {
     return false;
   }
   active = {
+    startedAt,
     entry,
     ticket: request.id,
     received: 0,
@@ -188,100 +205,65 @@ export function startInstall(entry: GuestEntry): boolean {
     files,
     writer
   };
-  installState.value = { id: entry.id, stage: "download", received: 0, error: "" };
+  installState.value = {
+    id: entry.id,
+    stage: "download",
+    received: 0,
+    error: ""
+  };
   return true;
 }
 
-/** Finish the download: hash the staged bytes, publish the digest-named
-    image, update the record, then drop the replaced image and the temp. */
+// Write a candidate distinct from the current install even for a metadata-only
+// update. The native pinned loader hashes the exact bytes it decodes. Avoid
+// retaining a second copy of the entire download in the JS-compatible Hash.
+function copyCandidate(
+  files: Workspace,
+  library: Workspace,
+  name: string,
+  size: number
+): void {
+  const staged = files.open(TEMP_NAME, size);
+  try {
+    const writer = library.create(name, size);
+    try {
+      let at = 0;
+      while (at < size) {
+        const chunk = staged.read(at, CHUNK);
+        if (chunk.length === 0) {
+          throw Error("incomplete staged image");
+        }
+        writer.write(chunk);
+        at += chunk.length;
+      }
+      writer.finish();
+    } catch (error) {
+      writer.abort();
+      throw error;
+    }
+  } finally {
+    staged.close();
+  }
+}
+
+/** The record is the commit point. Reconcile both successful and rejected
+    candidates against that record, including after a process restart. */
 function complete(): void {
   const download = active;
   if (download === undefined) {
     return;
   }
   const entry = download.entry;
-  const files = download.files;
   const received = download.received;
-  active = undefined;
-  installState.value = { id: entry.id, stage: "sha256", received, error: "" };
-  /* The workspace writer publishes its bytes only on finish(); the staged
-     name exists for hashing and publishing from that point on. */
-  try {
-    download.writer.finish();
-  } catch (error) {
-    files.close();
-    fail(entry.id, "sha256", "staging: " + String(error));
-    return;
-  }
-  let reader;
-  try {
-    reader = files.open(TEMP_NAME, entry.size);
-  } catch (error) {
-    files.close();
-    fail(entry.id, "sha256", String(error));
-    return;
-  }
-  const hash = createHash("sha256");
-  let offset = 0;
-  for (;;) {
-    const chunk = reader.read(offset, CHUNK);
-    if (chunk.length === 0) {
-      break;
-    }
-    hash.update(new Uint8Array(chunk));
-    offset += chunk.length;
-  }
-  const digest = hash.digest("hex");
-  const actual = reader.size();
-  reader.close();
-  if (digest !== entry.sha256) {
-    files.close();
-    fail(entry.id, "sha256", "image digest does not match the catalog");
-    return;
-  }
-  if (actual !== entry.size) {
-    files.close();
+  if (received !== entry.size) {
     fail(entry.id, "size", "image length does not match the catalog");
     return;
   }
+  const receivedAt = Date.now();
+  active = undefined;
   const previous = installRecord()?.file ?? "";
-  const name = entry.id + "-" + entry.sha256 + ".zx";
-  let library;
-  try {
-    library = fileLibrary(LIBRARY);
-  } catch (error) {
-    files.close();
-    fail(entry.id, "publish", String(error));
-    return;
-  }
-  installState.value = { id: entry.id, stage: "publish", received, error: "" };
-  writeData("breeze", "guest-pending", JSON.stringify({ file: name, previous }));
-  try {
-    const writer = library.create(name, entry.size);
-    const staged = files.open(TEMP_NAME, entry.size);
-    let at = 0;
-    for (;;) {
-      const chunk = staged.read(at, CHUNK);
-      if (chunk.length === 0) {
-        break;
-      }
-      writer.write(chunk);
-      at += chunk.length;
-    }
-    staged.close();
-    writer.finish();
-  } catch (error) {
-    files.close();
-    fail(entry.id, "publish", String(error));
-    return;
-  }
-  try {
-    files.remove(TEMP_NAME);
-  } catch {
-    // A failed temp cleanup must not block the record.
-  }
-  files.close();
-  installState.value = { id: entry.id, stage: "record", received, error: "" };
+  const stem = entry.id + "-" + entry.sha256;
+  const name = previous === stem + ".zx" ? stem + "-update.zx" : stem + ".zx";
   const record: GuestRecord = {
     id: entry.id,
     name: entry.name,
@@ -292,20 +274,37 @@ function complete(): void {
     file: name,
     installedAt: now()
   };
-  writeRecord(record);
-  if (previous !== "" && previous !== name) {
+  let stage: InstallStage = "publish";
+  try {
+    download.writer.finish();
+    writeData("breeze", "guest-pending", JSON.stringify({ file: name, previous }));
+    const library = fileLibrary(LIBRARY);
     try {
-      library.remove(previous);
-    } catch {
-      // The startup sweep removes it when a removal failed here.
+      copyCandidate(download.files, library, name, entry.size);
+    } finally {
+      library.close();
     }
-  }
-  writeData("breeze", "guest-pending", "");
-  library.close();
-  installState.value = undefined;
-  const opened = openGuest(record);
-  if (opened !== undefined) {
-    noteFailure(entry.id, opened);
+    stage = "verify";
+    const error = openGuest(record, {
+      timing: {
+        downloadMs: receivedAt - download.startedAt,
+        stagingMs: Date.now() - receivedAt
+      },
+      commit: () => {
+        stage = "record";
+        writeRecord(record);
+      }
+    });
+    if (error !== undefined) {
+      fail(entry.id, stage, error);
+      return;
+    }
+    installState.value = undefined;
+  } catch (error) {
+    fail(entry.id, stage, String(error));
+  } finally {
+    download.files.close();
+    reconcileImages();
   }
 }
 
@@ -364,55 +363,51 @@ function downloadFrame(): boolean {
   return false;
 }
 
-/** One startup sweep: drop the temp images a crash left behind and clear
-    the pending marker when the record already names its image. Persistent
-    libraries offer no directory listing, so the pending marker names the
-    files this install could have touched. */
-function sweepOrphans(): void {
-  try {
-    const files = workspace(DOWNLOAD);
-    files.remove(TEMP_NAME);
-    files.close();
-  } catch {
-    // No staging folder or already clean.
-  }
+function reconcileImages(): void {
   try {
     const marker = readData("breeze", "guest-pending", "");
     if (marker === "") {
       return;
     }
     const parsed = parseJson(marker);
-    const record = installRecord();
-    if (parsed.ok && isObject(parsed.value) && record !== undefined) {
+    if (parsed.ok && isObject(parsed.value)) {
       const value = parsed.value as Record<string, unknown>;
+      const keep = installRecord()?.file ?? "";
       const library = fileLibrary(LIBRARY);
-      const published = typeof value.file === "string" ? value.file : "";
-      const previous = typeof value.previous === "string" ? value.previous : "";
-      if (published !== "" && published !== record.file) {
-        library.remove(published);
+      try {
+        for (const file of [value.file, value.previous]) {
+          if (typeof file === "string" && file !== "" && file !== keep) {
+            library.remove(file);
+          }
+        }
+      } finally {
+        library.close();
       }
-      if (previous !== "" && previous !== record.file) {
-        library.remove(previous);
-      }
-      library.close();
     }
     writeData("breeze", "guest-pending", "");
   } catch {
-    // Web hosts or a broken marker: never block startup.
+    // Keep the marker for another cleanup attempt on startup.
   }
 }
 
 /** Close an installed guest and erase its image, data and record. */
 export function removeGuest(id: string): void {
+  if (active?.entry.id === id) {
+    fail(id, "download", "cancelled");
+  }
   closeGuest();
   const record = installRecord();
   if (record !== undefined && record.id === id) {
     try {
       const library = fileLibrary(LIBRARY);
-      library.remove(record.file);
-      library.close();
+      try {
+        library.remove(record.file);
+      } finally {
+        library.close();
+      }
     } catch (error) {
       noteFailure(id, "remove: " + String(error));
+      return;
     }
     try {
       writeData("breeze", "guest-data-" + id, "");
@@ -420,7 +415,7 @@ export function removeGuest(id: string): void {
       // Data storage may not exist; the record still clears.
     }
     writeRecord(undefined);
-    writeData("breeze", "guest-pending", "");
+    reconcileImages();
   }
   clearFailure(id);
   installState.value = undefined;
@@ -430,6 +425,9 @@ export function removeGuest(id: string): void {
     publisher dropped is revoked (kept but disabled); a returned guest is
     enabled again. Called only after a catalog passed its signature. */
 function applyCatalog(): void {
+  if (active !== undefined && !stillListed(active.entry)) {
+    fail(active.entry.id, "download", "catalog entry changed");
+  }
   const record = installRecord();
   if (record === undefined) {
     return;
@@ -448,7 +446,13 @@ function applyCatalog(): void {
 export function frame(): boolean {
   if (!swept) {
     swept = true;
-    sweepOrphans();
+    // Opening a workspace sweeps abandoned staging directories.
+    try {
+      workspace(DOWNLOAD).close();
+    } catch {
+      // Persistent guests are unavailable on web hosts.
+    }
+    reconcileImages();
   }
   const changed = catalogFrame();
   // A repaint can also mean a network failure or an outstanding signature.
