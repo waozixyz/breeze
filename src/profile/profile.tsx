@@ -1,5 +1,6 @@
 // Composes the Breeze launcher and the selected embedded page.
 import { Stack } from "ziran/mui/material";
+import { service } from "ziran/host/host";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "../radio/view";
 import { Library } from "../library/view";
@@ -32,6 +33,9 @@ export function pageBack(tab: string): boolean {
     return leaveEditing();
   }
   if (page.value === "account") {
+    if (accountBack?.()) {
+      return true;
+    }
     cancelAccount();
   }
   openPage("apps");
@@ -41,6 +45,8 @@ export function pageBack(tab: string): boolean {
 // A profile visit owns its nested dialogs. Recreating them on the next frame
 // discards the username tap before the public ID can be displayed.
 let accountPage: Element | undefined;
+let accountBack: (() => boolean) | undefined;
+const playBilling = service("play-billing");
 
 export function Profile(props: {
   active: () => boolean;
@@ -55,6 +61,7 @@ export function Profile(props: {
   }
   if (!props.active() || current !== "account") {
     accountPage = undefined;
+    accountBack = undefined;
   }
   if (!props.active()) {
     return <div className="breeze-pages" />;
@@ -72,6 +79,16 @@ export function Profile(props: {
           onBack={() => openPage("apps")}
           locale={props.locale}
           achievements={props.achievements}
+          dew={{
+            app: "breeze",
+            // A registered Play provider stays on Play even if it reports an
+            // error. Offline hosts use the shared direct purchase controls.
+            edition: playBilling("state") === undefined ? "direct" : "gplay",
+            storage: true,
+            registerBack: (back) => {
+              accountBack = back;
+            }
+          }}
           onAppearanceReset={resetDesign}
           customAccent={customAccent}
           appearanceOptions={<div>{Appearance({ locale: props.locale })}</div>}
@@ -90,7 +107,11 @@ export function Profile(props: {
   );
   return (
     <div className="breeze-pages">
-      <section key={current} className="breeze-hub" style={"width:" + width + "px"}>
+      <section
+        key={current}
+        className="breeze-hub"
+        style={"width:" + width + "px"}
+      >
         {current === "apps" ? (
           <Launcher locale={locale} />
         ) : (
