@@ -46,6 +46,7 @@ import { achievements, registerAchievements } from "./src/profile/achievements";
 import { languageCode } from "./src/i18n/locale";
 import { createTray } from "./src/shell/tray";
 import { refreshCatalog } from "./src/guests/catalog";
+import { guestsDebugEnabled } from "./src/guests/debug";
 import { catalogGuests } from "./src/guests/catalog";
 import {
   frame as guestsFrame,
@@ -170,7 +171,9 @@ function runFrame(): boolean {
     });
     // One background catalog refresh after start feeds the revocation sweep;
     // trust still comes only from the pinned publisher signature.
-    refreshCatalog();
+    if (guestsDebugEnabled()) {
+      refreshCatalog();
+    }
     // TEST-ONLY (BREEZE_GUEST_AUTOPEN=1): private-display end-to-end runs
     // open the Guests page and start the pinned install instead of driving
     // the launcher by hand. Never set this in a real environment.

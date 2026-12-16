@@ -6,6 +6,7 @@ import { selectTab, type Tab } from "../shell/state";
 import { loadRadio } from "../radio/player";
 import { design, restoreDesign, type Design } from "../profile/theme";
 import { t } from "../i18n/locale";
+import { guestsDebugEnabled } from "../guests/debug";
 
 const titles: Record<string, string> = {
   lumi: "achievement_group_lumi",
@@ -25,9 +26,11 @@ export const installed = [
   "practice",
   "lists",
   "diary",
-  "library",
-  "guests"
+  "library"
 ];
+if (guestsDebugEnabled()) {
+  installed.push("guests");
+}
 const defaults = ["lumi", "habits", "practice"];
 const routes: Record<string, string> = {
   "1": "habits",
@@ -169,6 +172,9 @@ export function openPage(
   id: string,
   navigate: (destination: Tab) => boolean = selectTab
 ) {
+  if (id === "guests" && !guestsDebugEnabled()) {
+    return;
+  }
   editing.value = false;
   if (id === "practice" || id === "diary" || id === "habits") {
     page.value = "account";

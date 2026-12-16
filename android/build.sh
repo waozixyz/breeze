@@ -79,6 +79,9 @@ python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$work/fil
 
 # Android apps do not inherit the build shell's environment. Only a debug
 # APK can carry the explicit development catalog location, never its key.
+if [ "$signing" = debug ]; then
+    printf '1' > "$work/files/guest-debug.txt"
+fi
 if [ -n "${BREEZE_GUEST_CATALOG_URL:-}" ]; then
     if [ "$signing" != debug ]; then
         echo 'BREEZE_GUEST_CATALOG_URL requires a debug build' >&2

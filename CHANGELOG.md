@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Make the Profile button outlined and visibly labelled so account setup is easy to find.
+- Keep Guest Apps and catalog refresh in explicit debugging sessions and Android debug builds.
+- Open Dew from Profile, create an account directly from its signed-out page and return through the account screens. Keep the existing store-specific purchase flow.
+- Explain Lumi’s AI provider setup separately from the app account and Dew balance.
+- Show that custom breathing settings save automatically and keep inhale/exhale durations valid in both editors.
+
 - Verify signed guest catalogs on Android and keep installed guests available offline. Show open errors and report timings in milliseconds.
 
 - Name the breathing patterns section consistently across languages so its heading covers all available rhythms.

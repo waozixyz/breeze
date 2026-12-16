@@ -144,7 +144,12 @@ BREEZE_GUEST_CATALOG_URL=http://127.0.0.1:18417/catalog.json \
   sh android/build.sh build
 ```
 
-Open Apps → Guests and install Breeze Pacer. Check that Complete round updates
+Guest Apps are available only in debug builds. On Linux, start Breeze with
+`BREEZE_GUEST_DEBUG=1` (the explicit `BREEZE_GUEST_AUTOPEN=1` test also enables
+the page). Android debug APKs include `guest-debug.txt`; unsigned distribution
+builds omit it. Normal builds do not show the tile or fetch its catalog.
+
+Open Apps → Guests in a debug build and install Breeze Pacer. Check that Complete round updates
 the count and that Close followed by Open preserves it. Remove the test port
 mapping with `adb -s "$ANDROID_SERIAL" reverse --remove tcp:18417` when done.
 Guest diagnostics show elapsed milliseconds from the start of an open.

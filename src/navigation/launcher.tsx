@@ -348,9 +348,10 @@ export function Launcher(props: { locale: number }) {
             {text("done_button")}
           </Button>
         ) : (
-          <IconButton
+          <Button
             id="breeze-account"
             className="breeze-account"
+            variant="outlined"
             title={title(locale, "account")}
             aria-label={title(locale, "account")}
             onClick={() => openPage("account")}
@@ -359,13 +360,14 @@ export function Launcher(props: { locale: number }) {
               <ProfilePicture
                 choice={() => picture}
                 label={() => ""}
-                size={32}
+                size={24}
                 avatar
               />
             ) : (
               appIcon("account", 24)
             )}
-          </IconButton>
+            <span>{title(locale, "account")}</span>
+          </Button>
         )
       }
       footer={

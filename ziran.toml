@@ -15,10 +15,10 @@ ui = true
 [dependencies]
 "ziran/audio" = "0095c81151f1b305203f19e9252944bc162156f3"
 "waozi/diary" = "d0eca3f5b124b5f99616de5cf10cc24691c08c98"
-"waozi/entity" = "e2659eff4919325da5fd7b357bb6f5f8d3f0c105"
+"waozi/entity" = "02ceb59b7ba59fc2fdb6a17f22e5d78d63cb4b6b"
 "waozi/habits" = "0d6e1131d47ae3c048a0596d19a8b7f557546b28"
-"waozi/lumi" = "1f36e886e54c918506a1bc283a49f7ab8a70d4d8"
-"waozi/practice" = "12ef437748cef832593a9477a8c96c45620f20e4"
+"waozi/lumi" = "decb295d7d100a1df0ec86db50672d99fd164bbc"
+"waozi/practice" = "1d85e2ff579e5a0ae0f2176fec5953461c5cca16"
 "ziran/app" = "281d180322c4ee5a7bb1e8e2c6486d0d4f081386"
 "ziran/assets" = "43ee6ca1f23d7be7def5e187afcf16323516cc66"
 "ziran/bytes" = "7d11031676f28a22395102a3e73fc5aca0515d03"
