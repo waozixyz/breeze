@@ -99,9 +99,18 @@ export ZIRAN_ANDROID_IMAGE_TARGET=zx04
 export ZIRAN_ANDROID_APK="$work/breeze.apk"
 android/build.sh "$mode" "$app/app.tsx"
 
+case "${ZIRAN_ANDROID_EDITION:-standard}" in
+    standard) distribution=direct ;;
+    fdroid|gplay) distribution=$ZIRAN_ANDROID_EDITION ;;
+esac
+if [ -f "$work/breeze.apk" ]; then
+    python3 "$app/android/check-distribution.py" "$distribution" "$work/breeze.apk"
+fi
+
 # The SDK writes a requested Play bundle directly to its final path.
 if [ -n "${ZIRAN_ANDROID_BUNDLE:-}" ]; then
     test -s "$ZIRAN_ANDROID_BUNDLE"
+    python3 "$app/android/check-distribution.py" gplay "$ZIRAN_ANDROID_BUNDLE"
     exit 0
 fi
 mv -f "$work/breeze.apk" "$app/build/$apk"

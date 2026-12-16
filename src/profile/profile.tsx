@@ -1,6 +1,6 @@
 // Composes the Breeze launcher and the selected embedded page.
 import { Stack } from "ziran/mui/material";
-import { service } from "ziran/host/host";
+import { localDistribution } from "./distribution";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "../radio/view";
 import { Library } from "../library/view";
@@ -46,7 +46,6 @@ export function pageBack(tab: string): boolean {
 // discards the username tap before the public ID can be displayed.
 let accountPage: Element | undefined;
 let accountBack: (() => boolean) | undefined;
-const playBilling = service("play-billing");
 
 export function Profile(props: {
   active: () => boolean;
@@ -81,9 +80,9 @@ export function Profile(props: {
           achievements={props.achievements}
           dew={{
             app: "breeze",
-            // A registered Play provider stays on Play even if it reports an
-            // error. Offline hosts use the shared direct purchase controls.
-            edition: playBilling("state") === undefined ? "direct" : "gplay",
+            purchaseApp: "inbe",
+            edition: localDistribution().edition,
+            waltPay: localDistribution().waltPay,
             storage: true,
             registerBack: (back) => {
               accountBack = back;
@@ -107,11 +106,7 @@ export function Profile(props: {
   );
   return (
     <div className="breeze-pages">
-      <section
-        key={current}
-        className="breeze-hub"
-        style={"width:" + width + "px"}
-      >
+      <section key={current} className="breeze-hub" style={"width:" + width + "px"}>
         {current === "apps" ? (
           <Launcher locale={locale} />
         ) : (

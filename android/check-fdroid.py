@@ -103,6 +103,8 @@ def main():
         if re.findall(r'certificate SHA-256 digest: (\w+)', result) != [CERT]:
             raise ValueError('Unexpected release signer')
         for apk in (unsigned, signed):
+            subprocess.run([sys.executable, str(ROOT / 'android/check-distribution.py'),
+                            'fdroid', apk], check=True)
             with ZipFile(apk) as archive:
                 if any(item.endswith(".wasm") for item in archive.namelist()):
                     raise ValueError("Website binary packaged in Android build")

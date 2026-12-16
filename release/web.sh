@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 app=../waozi/breeze
+export ZIRAN_DISTRIBUTION=direct
+export ZIRAN_WALT_PAY=${ZIRAN_WALT_PAY:-0}
 . "$app/android/version.properties"
 out="$PWD/dist"
 mkdir -p "$out"

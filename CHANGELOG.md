@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Read immutable distribution identity instead of inferring direct distribution
+  from missing Play billing. Keep Walt off for unknown, F-Droid and Play builds.
+- Check decoded portable images and APK/bundle payloads for excluded connectors.
+
 ## [2.1.69] - 2026-12-16
 
 - Let large package downloads finish on slower connections when building releases.

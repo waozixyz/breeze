@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Exercise the actual Breeze parser and scanners with the current compiler."""
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import sys
+from zipfile import ZipFile
+
+sys.dont_write_bytecode = True
+
+ROOT = Path(__file__).resolve().parents[1]
+SDK = ROOT.parents[1] / 'ziran'
+spec = importlib.util.spec_from_file_location('scanner', ROOT / 'android/check-distribution.py')
+scanner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scanner)
+for bad in (b'Wpay-Store-Api-Key', b'https://pay.walt.io/', b'/purchases/walt/intents', b'walt-funding.tsx'):
+    try:
+        scanner.scan(io.BytesIO(b'x' * (1024 * 1024 - 4) + bad), 'fdroid')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Scanner accepted excluded payload')
+with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
+    root = Path(directory)
+    shutil.copyfile(ROOT / 'src/profile/distribution.ts', root / 'distribution.ts')
+    (root / 'ziran.toml').write_text('[dependencies]\n"ziran/host"="latest"\n')
+    (root / 'ziran.local.toml').write_text('[links]\n"ziran/host"=' + json.dumps(str(SDK / 'modules/host')))
+    (root / 'ziran.lock').write_text(json.dumps(dict(format=3, dependencies={'ziran/host':'latest'}, packages={'ziran/host':dict(local=True, dependencies={})})))
+    (root / 'modules').mkdir()
+    (root / 'modules/.ziran-installed').write_text(hashlib.sha256(b'modules/OWNER/NAME.zx-or-directory;cached-hosts-v2\n' + (root / 'ziran.lock').read_bytes()).hexdigest())
+    cases = [None, '', 'null', '{}', '{', '{"version":2,"edition":"direct","waltPay":true}']
+    cases += [json.dumps(dict(version=1, edition=e, waltPay=w)) for e in ('gplay','fdroid','direct','unknown','other') for w in (False,True)]
+    expressions = ['undefined' if raw is None else json.dumps(raw) for raw in cases]
+    (root / 'main.ts').write_text('import {print} from "ziran"; import {distribution} from "./distribution"; export function main() {\n' + '\n'.join('print(JSON.stringify(distribution(' + expression + ')));' for expression in expressions) + '\n}')
+    env = dict(os.environ, ZIRAN_DISTRIBUTION='fdroid', ZIRAN_WALT_PAY='1')
+    image = root / 'main.zx'
+    subprocess.run([str(SDK / 'ziran'), 'build', 'main.ts', '-o', str(image)], cwd=root, env=env, check=True)
+    output = subprocess.check_output([str(SDK / 'ziran'), 'run', str(image)], cwd=root, env=env, text=True)
+    results = [json.loads(line) for line in output.splitlines()]
+    assert results[:6] == [dict(edition='unknown',waltPay=False)] * 6
+    for result, raw in zip(results[6:], cases[6:]):
+        value = json.loads(raw)
+        edition = value['edition'] if value['edition'] != 'other' else 'unknown'
+        assert result == dict(edition=edition,waltPay=edition == 'direct' and value['waltPay'])
+    scanner.check(image, 'fdroid')
+    for suffix, name in (('.apk','assets/app.zx'),('.aab','base/assets/app.zx')):
+        package = root / ('fixture' + suffix)
+        with ZipFile(package, 'w') as archive:
+            archive.write(image, name)
+        scanner.check(package, 'fdroid')
+        with ZipFile(package, 'a') as archive:
+            archive.writestr('classes.dex', b'Wpay-Store-Api-Key')
+        try:
+            scanner.check(package, 'fdroid')
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Packaged connector was accepted')
+    for edition in ('gplay','direct','unknown'):
+        try:
+            scanner.check(image,edition)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Mismatched image identity accepted')
+    direct = root / 'direct-off.zx'
+    subprocess.run([str(SDK / 'ziran'), 'build', 'main.ts', '-o', str(direct)], cwd=root,
+                   env=dict(env, ZIRAN_DISTRIBUTION='direct', ZIRAN_WALT_PAY='0'), check=True)
+    scanner.check(direct, 'direct')
+    package = root / 'direct-off.apk'
+    with ZipFile(package, 'w') as archive:
+        archive.write(direct, 'assets/app.zx')
+        archive.writestr('classes.dex', b'Wpay-Store-Api-Key')
+    try:
+        scanner.check(package, 'direct')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Disabled direct capability accepted packaged connector')
+print('16 parser cases, split-chunk and packaged-payload rejection, real image/APK/AAB graph scans passed')
