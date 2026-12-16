@@ -11,7 +11,7 @@ out=$PWD/dist
 prefix=$work/tree/usr
 bin=$prefix/lib/inbe
 mkdir -p "$bin/lib" "$prefix/bin" "$out" "$work/ssl"
-cp "$app/LICENSE" "$bin/LICENSE"
+install -m644 "$app/LICENSE" "$bin/LICENSE"
 # The ML-DSA service requires the 3.5 provider, newer than Ubuntu 24.04's.
 version=3.5.10
 curl -fsSL --retry 3 "https://github.com/openssl/openssl/releases/download/openssl-$version/openssl-$version.tar.gz" -o "$work/ssl.tar.gz"
@@ -25,8 +25,9 @@ chmod 755 "$bin/breeze"
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$bin/assets/figure"
 ldd "$bin/breeze" > "$work/deps"
 if grep 'not found' "$work/deps"; then exit 1; fi
+# Mesa loads the system EGL vendor at runtime. Keep its Wayland ABI together.
 while read -r name path; do
-    case "$name" in libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libresolv.so.*|libEGL.so.*|libGLESv2.so.*|libGLdispatch.so.*) continue ;; esac
+    case "$name" in libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libresolv.so.*|libEGL.so.*|libGLESv2.so.*|libGLdispatch.so.*|libwayland-client.so.*) continue ;; esac
     cp -L "$path" "$bin/lib/$name"
 done < <(awk '$2=="=>" && $3 ~ /^\// {print $1, $3}' "$work/deps")
 cat > "$prefix/bin/inbe" <<'SH'
@@ -34,6 +35,7 @@ cat > "$prefix/bin/inbe" <<'SH'
 set -eu
 app=$(dirname "$(readlink -f "$0")")/../lib/inbe
 unset ZIRAN_INSTALLED_APP
+export ZIRAN_ASSETS_BESIDE_EXECUTABLE=1
 export LD_LIBRARY_PATH="$app/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$app/breeze" "$@"
 SH
@@ -59,7 +61,7 @@ Release: 1
 Summary: Inner Breeze
 License: BSD-3-Clause
 AutoReqProv: no
-Requires: mesa-libEGL, libglvnd-gles
+Requires: mesa-libEGL, mesa-dri-drivers, libglvnd-gles, libwayland-client
 %description
 Breathing, meditation, workouts and habit tracking.
 %install
@@ -79,7 +81,7 @@ Package: inbe
 Version: $versionName
 Architecture: $deb
 Maintainer: Waozi <waozi@proton.me>
-Depends: libc6 (>= 2.39), libegl1, libgles2
+Depends: libc6 (>= 2.39), libegl1, libgles2, libwayland-client0
 Description: Inner Breeze breathing, meditation and habit tracking
 CONTROL
 dpkg-deb --root-owner-group --build tree "$out/inbe_${versionName}_$deb.deb"
