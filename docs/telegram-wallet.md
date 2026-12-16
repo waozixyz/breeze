@@ -1,9 +1,27 @@
 # Telegram Wallet / Walt funding for Dew
 
-Investigated 2026-12-16. This is an implementation proposal; no new runtime
-payment method is enabled. The owner requested analysis of complete Telegram
-Wallet support and an attractive portable flow. Coverage must be stated per
-account, asset, network and platform; a universal 100% promise is unsupported.
+Updated 2026-12-16. The optional Walt Pay backend and portable Entity checkout
+are implemented; production activation is still pending. No live payment,
+bot message or merchant configuration was performed during this work.
+Coverage is specific to the account, asset, network and distribution.
+
+The checkout reviews exact BTC and Dew amounts, saves the attempt before its
+owner-signed request, links the existing Lumi account explicitly, opens its
+account-bound Telegram handoff and resumes the same order after interruption.
+Opening Telegram never credits Dew. Only authenticated issuer settlement does.
+See the [server contract and activation instructions](https://git.waozi.xyz/ziran/mesh-server/src/branch/master/docs/walt-pay.md).
+Merchant credentials, approval for this Dew product/handoff, and the documented
+refund/hold procedure remain activation prerequisites. Direct on-chain BTC
+monitoring has a separate native-wallet snapshot issue; this integration does
+not activate it or change wallet backends.
+
+The server's native Wasabi wallet completed its initial filter download and
+preserved its receiving address across a controlled restart. Recovery backups
+were verified on the server and independently on the owner's machine. However,
+loaded `getwalletinfo` fails with `No coordinator configured` while CoinJoin is
+disabled, and the available RPCs do not expose one coherent processed-chain tip
+and coin set. Automatic on-chain credit remains unbound until those actual API
+failures are fixed; completed header downloads alone do not establish readiness.
 
 ## Recommendation and verified coverage
 
@@ -29,23 +47,31 @@ The [homepage](https://walt.io/) links to [@walt](https://t.me/walt).
 [@wallet](https://t.me/wallet) also shows the verified Walt (ex. Wallet) name.
 Neither home link is a payment confirmation API.
 
-### Reported 37,000 sat payment and Taproot
+### Reported 39,000 sat payment and address rejection
 
 The [withdrawal FAQ](https://help.walt.io/article/13-withdrawals) documents the
-external-wallet workflow but gives no BTC address-format allowlist. Searches and
-reads of current public withdrawal/deposit help found no Taproot, bc1p, Bech32 or
-SegWit support/exclusion statement. The customer's valid mainnet Taproot address
-rejection is unresolved. Do not label bc1p unsupported or silently replace the
+external-wallet workflow but gives no BTC address-format allowlist. Reads of the
+withdrawal, fees and supported-token pages on 2026-12-16 found no Taproot, bc1p,
+Bech32 or SegWit support/exclusion statement. This is limited to those pages,
+not an exhaustive search of the help center or an in-app test. The customer's
+address independently passed the mainnet Bech32m checksum, witness-version 1,
+32-byte program and padding checks from [BIP 350](https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki).
+Its in-app rejection is unresolved. Do not label bc1p unsupported or silently replace the
 allocated address. Check the selected BTC external-wallet screen and plain copied
 address before diagnosing a validation defect.
 
 The [fee FAQ](https://help.walt.io/article/50-fee-rates-and-limits) lists a
 10,000 sat withdrawal minimum and 8,000 sat fee, expressly variable, with in-app
-values taking priority. 37,000 sat exceeds that minimum. If 37,000 sat must reach
-us and the actual fee is 8,000 sat, the combined budget is 45,000 sat; a 37,000
-sat total budget leaves 29,000 sat after that fee. These are conditional sums,
+values taking priority. The owner reported a payment of 0.00039 BTC (39,000 sat),
+which exceeds that minimum. If 39,000 sat must reach us and the actual fee is
+8,000 sat, the combined budget is 47,000 sat; a 39,000 sat total budget leaves
+31,000 sat after that fee. These are conditional sums,
 not a live quote or a claim about the current UI. Show recipient amount and
 estimated sender cost separately. Issuer minimum and Dew conversion are separate.
+
+An existing manual top-up receipt is separate from on-chain verification.
+Investigating an earlier address rejection or enabling automatic payments must
+not repeat that credit; reconcile the original payment reference first.
 
 ## Current Walt Pay API
 
@@ -100,7 +126,7 @@ establish eligibility of its proposed user-bound bot checkout for external Dew
 credits. Do not assume that originating outside Telegram exempts checkout inside
 Telegram. An owner-obtained eligibility answer identifying the actual product
 and handoff, plus store approval, is an activation gate. The schema's historical
-VPN example does not override current Telegram policy. This proposal neither
+VPN example does not override current Telegram policy. This integration neither
 adds Stars nor changes existing payment channels.
 
 ### Reuse the existing Lumi bot
@@ -116,7 +142,7 @@ These are source observations, not a live production configuration verification.
 
 Conditional on merchant and product eligibility, the concrete handoff is:
 
-1. Entity sends an authenticated, account-signed intent to proposed
+1. Entity sends an authenticated, account-signed intent to
    `POST /api/v1/tokens/purchases/walt/intents`. Server fixes account, app, issuer,
    product, amount and expiry. Bind the expected payer from the existing verified
    private-chat link. If unlinked, require the explicit existing link flow first;
@@ -128,7 +154,7 @@ Conditional on merchant and product eligibility, the concrete handoff is:
    A 32-byte token encoded in 43 base64url characters plus `dew_` fits.
 3. Add narrow `/start dew_…` dispatch after authenticated private-chat validation,
    before generic start/link/chat handling. Preserve Stars, `/start auth_…`, normal
-   links, groups and conversations. Implement in new
+   links, groups and conversations. Implementation is in
    `internal/server/walt_pay_bot.go` with one coordinated hook in
    `lumi_telegram.go`. Keep payment tokens out of the model, chat sync and routine
    logs. Claim Telegram update IDs durably.
@@ -141,7 +167,7 @@ Conditional on merchant and product eligibility, the concrete handoff is:
    `directPayLink` in a regular inline URL button. The schema's bot design rule
    requires a purse emoji and “Walt Pay” or “Pay via Walt”, first among buttons.
    Validate the provider-returned link rather than constructing `wpay_order` URLs.
-   No bot reply is sent by this investigation.
+   No real bot reply was sent during development or verification.
 6. Breeze retains the opaque intent/order ID and polls its issuer. Bot replies,
    clicks, `/start` and return links never credit Dew. Signed provider events and
    authenticated reconciliation feed the single-receipt settlement below.
@@ -151,7 +177,7 @@ Keep it inactive until eligibility is established. Existing Lumi credentials can
 be reused server-side without disclosure; merchant approval, Store API key and
 store registration are separate blockers.
 
-## Portable interaction proposal
+## Portable interaction
 
 Use Entity's existing native ZX controls and shared theme. Breeze embeds the same
 sheet; do not add a WebView, HTML wallet picker or separate desktop UI. Signing
@@ -198,53 +224,38 @@ contrast-safe text, reduced motion and selectable wrapping addresses. Status and
 copy feedback cannot rely on color. Translate every touched state/error key in
 all shipped Entity locales before exposing the method.
 
-## Proposed ownership and server contract
+## Implemented server contract
 
-These paths/routes are proposals, not implemented APIs. Keep reusable protocol
-logic in shared C99 modules and device I/O in host providers. Merchant secrets
-and upstream API calls belong only on the issuer server.
+Mesh owns merchant credentials, immutable quotes, the existing Lumi bot hook,
+signed webhooks, authenticated reconciliation and the issuer ledger. Entity owns
+the shared native checkout; Breeze passes its distribution identity and purchase
+app `inbe`. No native client receives the merchant API key or provider pay link.
 
-| Owner | Proposed boundary |
-| --- | --- |
-| Entity | New `profile/walt-funding-model.ts` and `profile/walt-funding.tsx`: capability validation, immutable order state and shared native sheet. Coordinate integration edits in `profile/game-panels.tsx` and shared locales with their owner. |
-| Mesh server | New `internal/server/walt_pay.go`, `walt_pay_store.go`, `walt_pay_test.go`, focused routes/settings/protocol/migration changes; reuse issuer ledger credit. Do not modify the BTC worker's Wasabi adapter. |
-| Ziran | Separately scoped public C99 `ton-connect` protocol/session module if TON is approved; typed portable bindings and existing host network/storage/URL I/O. SDK is reference material, not an embedded JS runtime. |
-| Breeze | Existing Entity composition and app identity/return integration; this document is the only current change. |
+API prefix: `/api/v1/tokens/purchases/walt`.
 
-Inspected existing Entity `bitcoinIntent`, `parseBitcoinFunding`,
-`dew-bitcoin-address`/`dew-bitcoin-deposits` and server routes
-`GET /api/v1/tokens/purchases/bitcoin/address` and `/bitcoin/deposits`.
-`bitcoin_deposit_store.go` already uses the issuer ledger receipt. This inspection
-does not certify live configuration or repeat the BTC worker's verification.
+- `GET /capabilities?app_id=inbe` reports availability, its reason, exact integer
+  quote strings, `currency:BTC`, `handoff:telegram_bot` and required signed intents.
+- `POST /intents` requires the account session plus owner/device authorization.
+  It accepts `app_id`, `product_id`, durable `request_id`,
+  `expected_amount_atoms` and `expected_token_units`. Expected values verify the
+  reviewed server quote; they do not set prices. A new stale quote is rejected
+  before allocation. Retries recover the same persisted terms.
+- `GET /orders/{id}` returns only the owner's normalized order and receipt ID.
+  States are `awaiting_payer`, `creating`, `active`, `expired`, `cancelled`,
+  `credited`. Only `credited` carries a receipt. The bot handoff deadline is
+  separate from the authenticated provider's actual payment status.
+- `POST /webhook` verifies the bounded raw body and the official
+  `METHOD.path.timestamp.base64(body)` HMAC-SHA256 signature, checks time, and
+  durably deduplicates events before authenticated reconciliation.
 
-Proposed API prefix: `/api/v1/tokens/purchases/walt`.
-
-- `GET /capabilities`: eligible platform/store, currencies/handoff and non-secret
-  unavailability reason. Do not expose an unavailable method as payable.
-- `POST /orders`: authenticated account, explicit amount/product, verified Telegram
-  binding and attempt ID. Server persists immutable quote/expiry before creating
-  upstream order; returns opaque ID, permitted handoff, amount and expiry.
-- `GET /orders/{id}`: owner-authorized normalized state and ledger receipt.
-  Bounded reconciliation belongs to the existing server lifecycle, not a new service.
-- `POST /webhook`: configured trusted HTTPS path, bounded raw body and signature
-  verification before parsing. Upstream signs `METHOD.path.timestamp.base64(body)`
-  using HMAC-SHA256 with the store API key; compare base64 signature in constant
-  time against `WalletPay-Signature`, using `WalletPay-Timestamp`. Preserve the
-  exact configured trailing slash, implement clock/replay policy and durable event
-  deduplication. Respond 200 after durable acceptance, without logging secrets.
-
-Persist store/order ID, external ID, account/payer, immutable quote/product/
-currency/amount, expiry, payment state, receipt and retry metadata. Keep int64
-provider IDs exact (strings at client boundary); use integer atomic money units.
-
-For verified `ORDER_PAID`, match the immutable local tuple and corroborate status/
-identity with authenticated reconciliation. Invoke the existing issuer-only credit
-primitive with source `walt_order` and stable `store:order` reference. Persist paid
-state, deduplication and ledger receipt atomically, or durably retain paid work
-for retry. Enforce one credit per order independently of event ID: webhook/poll
-races and crashes converge on one receipt. Failed events and return URLs never
-credit. A separately reviewed refund/reversal policy must prevent refunded
-payments from leaving spendable Dew.
+Reconciliation checks store, provider/external ID, buyer, BTC amount and issuer
+binding. Ledger credit uses stable `walt_order` / `store:order` references and
+persists the receipt with local state in one transaction. Poll/webhook races
+converge on one credit. Failed events, returns and bot clicks cannot credit.
+The existing server lifecycle advances a bounded, durable pagination cursor;
+no new background service is added. Paid orders remain recoverable when new
+checkout is disabled. Manual refunds need the documented issuer hold/reversal
+procedure; automated refund safety is not implemented.
 
 ## Separate TON Connect phase
 
@@ -289,7 +300,7 @@ actual shipped behavior; optional Walt support alone does not establish that
 Breeze requires a nonfree app to be useful. The owner's exclusion preference is
 stricter than claiming that every proprietary service is forbidden by F-Droid.
 
-| Edition | Proposed Walt availability |
+| Edition | Walt availability |
 | --- | --- |
 | `fdroid` | Excluded at build/package time; no Walt controls, adapter, promotion or bot-payment handoff. Remote configuration cannot enable it. |
 | `gplay` | Disabled and excluded under the current billing design. Preserve Play billing and its error handling. |
@@ -305,54 +316,29 @@ Telegram's separate digital-goods restriction above still applies to the bot
 handoff even for direct builds. Existing BTC funding and future generic TON
 Connect are separate capabilities, not ways to expose Walt in excluded editions.
 
-### Concrete build and capability plan
+### Build and capability implementation
 
-Repository observations: `release/android.sh` already sets
-`ZIRAN_ANDROID_EDITION=fdroid` or `gplay`; ABI-named direct builds use the
-standard path through `android/build.sh`. Ziran's `android/build.sh` accepts
-`standard`, `fdroid`, `gplay` and adds the `play-billing` native/Java provider only
-for `gplay`. However, Breeze's `src/profile/profile.tsx` currently derives
-`direct` from an undefined `play-billing` state. Entity's
-`profile/game-panels.tsx` accepts `edition` and its existing `direct()` permits
-both `direct` and `fdroid`. Those are existing funding decisions, not a sufficient
-Walt gate. Do not extend `direct()` to enable Walt.
+The upstream SDK embeds an immutable distribution descriptor in the portable
+image and exposes it through `service("distribution")("state")`. Breeze parses
+its version, edition and strict boolean `waltPay`; absent or invalid metadata
+means unknown/unavailable. Runtime environment changes cannot turn it on.
 
-Proposed implementation, not present yet:
+Only explicit direct builds with the capability can load Entity's optional
+`wallet-funding` entry. Manifest selection happens before loading its source or
+binary; F-Droid and Play select the disabled entry. Their portable module graphs
+omit the connector, provider URLs and its twelve-locale text. Normal account,
+Play billing and existing direct funding paths remain independently selected.
+The UI also requires authenticated server capability and an eligible account.
+HTTP edition strings are not distribution attestation.
 
-1. Extend the shared Ziran build/package contract upstream with an immutable
-   distribution/capability descriptor generated from the explicit edition.
-   Expose it through a small native host service, proposed `distribution`, on
-   Android and equivalent hosts. Pass the descriptor to the `.zx` linker too;
-   use one shared Entity source/UI, with Walt modules and assets omitted from
-   excluded packages. This requires explicit linker support if unavailable,
-   not an assumed existing compiler flag or a second UI implementation.
-2. Wire Breeze's release/debug build inputs explicitly and pass the real
-   `fdroid`/`gplay`/`direct` edition plus `waltPay` capability through
-   `src/profile/profile.tsx` and Entity's profile props. Define separate Walt
-   controls/controller imports so exclusion does not remove ordinary account,
-   receipt, Stars or existing direct-BTC behavior. Keep common portable logic
-   in shared sources and device I/O in the host provider; add no proprietary
-   SDK, WebView or runtime download of the omitted connector.
-3. Require both the local built capability and authenticated issuer capability
-   before showing controls, fetching Walt-specific capabilities, creating an
-   intent or opening the bot. Server policy must independently require active
-   merchant configuration and eligible product/payer. A client-supplied edition
-   string is not authentication or cryptographic proof of a distribution;
-   excluding the shipped client path must not be confused with attesting every
-   third-party HTTP client. Merchant keys remain server-only.
-4. Extend existing `android/check-fdroid.py` source/APK scans and release checks
-   to assert no Walt provider, SDK, connector, branded assets, handoff or
-   merchant secret in F-Droid output. Scan the relevant `.zx` module/resource
-   manifest as well as DEX/native dependencies; scanner success alone does not
-   prove a hidden UI cannot activate. Keep all dependencies/build sources
-   auditable; never use scan exclusions to conceal proprietary components.
-5. Verify edition/capability combinations: F-Droid cannot fetch/create/open Walt
-   even if issuer advertises it; Play retains billing on provider errors;
-   missing markers deny Walt; direct builds require both gates; account/issuer
-   changes invalidate pending actions. Inspect packaged artifacts and run shared
-   native UI checks for these cases before enabling an eligible edition. Build
-   and scanner checks are future implementation acceptance criteria, not checks
-   performed for this documentation-only change.
+Decoded portable graphs and APK/AAB ZIP/native/DEX scanner fixtures enforce
+exclusion. Local checks include actual Breeze F-Droid and Play ZX04 builds with
+the Walt flag forced on, both still excluded; source/installed-binary selector
+fixtures; and a headless Chromium WebZX distribution-service check. These do
+not claim a new Android package installation or live merchant checkout.
+The final direct-off, direct-on, F-Droid and Play builds used the dependency lock
+with development links disabled; all four passed their distribution scans.
+The same locked app sources also compiled to a native Linux executable.
 
 ## Activation requirements and verification
 
@@ -380,7 +366,12 @@ Before activation, verify:
 - Provider-supported non-charging fixtures first. Official demo payments use real
   assets; it is not a sandbox. Live payment/credit tests need separate authorization.
 
-Current checks: official public docs/schema fetched and repository funding
-boundaries read; documentation content, links and Git whitespace reviewed.
-No runtime implementation, build, payment, login, balance credit, installation,
-release or deployment is claimed by this documentation milestone.
+Local checks cover exact-money parsing, durable attempt recovery, stale quotes,
+account changes and the actual owner-signing dispatcher. Entity type/native
+source checks pass. Server fixtures cover signed intents, provider signatures,
+ambiguous create recovery, payer binding and concurrent single-receipt credit,
+including race checks and a native executable build. Distribution checks are
+described above. Fixtures intercept provider traffic and send no real bot message.
+CI and live merchant checkout have not been verified; no installation or release
+is claimed for this feature. Final expiry regression/build status is recorded in
+the server contract linked above.

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add optional Walt checkout with exact BTC quotes, explicit Lumi account linking,
+  saved payment attempts and recovery of the same issuer-confirmed order.
+- Pin the shared checkout, distribution provider and owner-authorization modules.
+  Merchant activation remains disabled pending credentials and Dew eligibility.
 - Read immutable distribution identity instead of inferring direct distribution
   from missing Play billing. Keep Walt off for unknown, F-Droid and Play builds.
 - Check decoded portable images and APK/bundle payloads for excluded connectors.
