@@ -106,3 +106,29 @@ verified Pages snapshot as the input to the next website or app update.
 This repository carries the original Inner Breeze application history. The
 Ziran shell follows the imported Inner Breeze history. Its older sources
 remain the reference for migrating data and behavior.
+
+## Guest catalog tooling
+
+Downloaded guests install from a publisher-signed catalog. The publisher key
+lives outside version control at `~/.config/breeze/guests/`. Build and sign a
+release directory from the repository root:
+
+```sh
+python3 release/guests.py build --ziran /mnt/storage/Projects/ziran/ziran \
+    --out /tmp/guests-release --url-base https://innerbreeze.org/guests/
+```
+
+The build compiles `guest/pacer.tsx` to a ZX03 image, writes `catalog.json`
+(compact ASCII, exact schema) and `catalog.sig` (the raw 2,420-byte ML-DSA-44
+signature in hexadecimal, no trailing newline). The catalog `file` field is a
+plain basename; hosts resolve image URLs against the catalog URL's directory,
+and `--url-base` only reports the publication location. Verify a directory
+before publishing:
+
+```sh
+python3 release/guests.py verify --dir /tmp/guests-release
+```
+
+Hosts pin the raw publisher public key in `src/guests/trusted.ts`; the fetch
+location never changes who is trusted. `BREEZE_GUEST_CATALOG_URL` selects a
+different fetch location for development and tests only.

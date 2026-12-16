@@ -352,3 +352,10 @@
 .breeze .habits .shop-screen {
   padding-inline: 0;
 }
+
+/* The downloaded guest draws inside a fixed host box. */
+.breeze .breeze-guest-area {
+  min-height: 320px;
+  width: 100%;
+  overflow: hidden;
+}

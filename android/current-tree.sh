@@ -22,7 +22,7 @@ link_source() {
 for app in habits diary practice entity lumi; do
     link_source breeze "waozi/$app" "../waozi/$app"
 done
-for module in app assets audio files http gltf scroll ui zip mesh mui charts icons text three tray; do
+for module in app assets audio files http embedded-app process gltf scroll ui zip mesh mui charts icons text three tray; do
     link_source breeze "ziran/$module" "modules/$module"
 done
 for app in habits diary practice entity; do

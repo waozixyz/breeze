@@ -1,4 +1,4 @@
-import { bounds, focus, signal, viewport } from "ziran";
+import { bounds, focus, signal, viewport, type Element } from "ziran";
 import type { KeyEvent, PointerEvent, Resource } from "ziran";
 import { Button, IconButton } from "ziran/mui/material";
 import { dragGesture } from "ziran/ui/drag";
@@ -6,6 +6,7 @@ import type { DragPoint } from "ziran/ui/drag";
 import { Popover } from "ziran/ui/popover";
 import { ProfilePicture, profilePicture } from "waozi/entity/profile";
 import { artwork, companionIcons } from "../../../apps/artwork";
+import { Icon } from "ziran/icons/icon";
 import lists from "../lists/tile.png";
 import radio from "../radio/tile.png";
 import library from "../library/tile.png";
@@ -28,6 +29,28 @@ import {
 import "./launcher.css";
 
 const icons: Record<string, Resource> = { ...companionIcons, lists, library, radio };
+
+// The guests tile reuses an existing atlas icon; no new artwork.
+const GUEST_ICON_ID = 96;
+function guestTile(size: number): Element {
+  return (
+    <span
+      aria-hidden={true}
+      className="breeze-guest-tile"
+      style={
+        "width:" +
+        size +
+        "px;height:" +
+        size +
+        "px;border-radius:" +
+        Math.round(size * 0.27) +
+        "px"
+      }
+    >
+      <Icon id={() => GUEST_ICON_ID} size={Math.round(size * 0.6)} />
+    </span>
+  );
+}
 
 // The pin order shown while a card is carried. Dropping makes it the layout.
 const carried = signal<string[] | undefined>(undefined);
@@ -305,7 +328,7 @@ export function Launcher(props: { locale: number }) {
       }}
       pins={order}
       open={(id) => openPage(id)}
-      icon={(id) => artwork(icons[id], size)}
+      icon={(id) => (id === "guests" ? guestTile(size) : artwork(icons[id], size))}
       gesture={(item: AppEntry) => ({
         onPointerDown: (event: PointerEvent) => press(item.id, event),
         onContextMenu: (event: PointerEvent) => showMenu(item.id, event),
@@ -333,7 +356,12 @@ export function Launcher(props: { locale: number }) {
             onClick={() => openPage("account")}
           >
             {picture ? (
-              <ProfilePicture choice={() => picture} label={() => ""} size={32} avatar />
+              <ProfilePicture
+                choice={() => picture}
+                label={() => ""}
+                size={32}
+                avatar
+              />
             ) : (
               appIcon("account", 24)
             )}
@@ -350,7 +378,10 @@ export function Launcher(props: { locale: number }) {
             position={() => ({
               x: Math.max(
                 0,
-                Math.min(drag.point.value.x - grabX, viewport().width - face.value.width)
+                Math.min(
+                  drag.point.value.x - grabX,
+                  viewport().width - face.value.width
+                )
               ),
               y: Math.max(
                 0,
@@ -371,7 +402,11 @@ export function Launcher(props: { locale: number }) {
               style={"height:" + face.value.height + "px"}
               aria-hidden={true}
             >
-              {moving === "" ? undefined : artwork(icons[moving], size)}
+              {moving === ""
+                ? undefined
+                : moving === "guests"
+                  ? guestTile(size)
+                  : artwork(icons[moving], size)}
               <span className="mui-button apps-name">
                 {moving === "" ? "" : title(locale, moving)}
               </span>

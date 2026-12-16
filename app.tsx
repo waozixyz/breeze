@@ -37,7 +37,7 @@ import {
   tab
 } from "./src/shell/state";
 import type { Tab } from "./src/shell/state";
-import { openPage } from "./src/navigation/launcher-state";
+import { openPage, page } from "./src/navigation/launcher-state";
 import { AppBar } from "./src/navigation/app-bar";
 import { BottomNav } from "./src/navigation/bottom-nav";
 import { Guide } from "./src/shell/guide";
@@ -45,6 +45,16 @@ import { pageBack, Profile } from "./src/profile/profile";
 import { achievements, registerAchievements } from "./src/profile/achievements";
 import { languageCode } from "./src/i18n/locale";
 import { createTray } from "./src/shell/tray";
+import { refreshCatalog } from "./src/guests/catalog";
+import { catalogGuests } from "./src/guests/catalog";
+import {
+  frame as guestsFrame,
+  guestsBusy,
+  installRecord,
+  installState,
+  startInstall
+} from "./src/guests/install";
+import { env } from "ziran/process/command";
 import { MiniPlayer } from "./src/shell/mini-player";
 import "./src/shell/app.css";
 
@@ -158,6 +168,15 @@ function runFrame(): boolean {
       habits: habitsSession.importBatch,
       practice: practice.request
     });
+    // One background catalog refresh after start feeds the revocation sweep;
+    // trust still comes only from the pinned publisher signature.
+    refreshCatalog();
+    // TEST-ONLY (BREEZE_GUEST_AUTOPEN=1): private-display end-to-end runs
+    // open the Guests page and start the pinned install instead of driving
+    // the launcher by hand. Never set this in a real environment.
+    if (guestsAutoOpen()) {
+      openPage("guests");
+    }
     return true;
   }
   const changed = frame();
@@ -179,6 +198,40 @@ function runFrame(): boolean {
 }
 
 setMiniPlayerHost(() => navigate("habits"));
+
+// TEST-ONLY guest automation (BREEZE_GUEST_AUTOPEN=1): arms once, opens the
+// Guests page, starts the verified install and opens the result. The metrics
+// still come from the real download, open, view, draw and broker stages.
+let autoOpenArmed: boolean | undefined;
+function guestsAutoOpen(): boolean {
+  if (autoOpenArmed === undefined) {
+    let requested = "";
+    try {
+      const value = env("BREEZE_GUEST_AUTOPEN");
+      if (value !== null) {
+        requested = value;
+      }
+    } catch {
+      // Hosts without a process service never auto-open.
+    }
+    autoOpenArmed = requested === "1";
+  }
+  return autoOpenArmed === true;
+}
+
+function guestsAutoInstall(): boolean {
+  if (!guestsAutoOpen()) {
+    return false;
+  }
+  if (installRecord() !== undefined || installState.value !== undefined) {
+    return false;
+  }
+  const entries = catalogGuests();
+  if (entries.length === 0) {
+    return false;
+  }
+  return startInstall(entries[0]);
+}
 
 function expandPractice(): void {
   expandMiniPlayer();
@@ -215,8 +268,7 @@ export function App() {
   const player = () => picture() || tab.value === "practice";
   const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
   const hideNavigation = () =>
-    fullscreen() ||
-    (tab.value === "habits" && habitArchiveDropVisible());
+    fullscreen() || (tab.value === "habits" && habitArchiveDropVisible());
   const notice = practiceAlerts?.notice(() => language.value);
   return (
     <main
@@ -260,6 +312,10 @@ export function App() {
         }
         const practiceChanged = !player() && !floating() && practice.frame();
         const diaryChanged = diarySession.frame();
+        const guestsChanged =
+          (tab.value === "profile" && page.value === "guests") || guestsBusy()
+            ? guestsFrame() || guestsAutoInstall()
+            : false;
         if (dataChanged || practiceChanged || diaryChanged) {
           habitsSession.linksChanged();
         }
@@ -271,12 +327,15 @@ export function App() {
           dataChanged ||
           habitsChanged ||
           practiceChanged ||
-          diaryChanged
+          diaryChanged ||
+          guestsChanged
         );
       }}
     >
       {picture() ? undefined : notice}
-      {hideNavigation() ? undefined : <AppBar active={tab.value} locale={language.value} />}
+      {hideNavigation() ? undefined : (
+        <AppBar active={tab.value} locale={language.value} />
+      )}
       <div key={player() ? practiceScrollKey() : tab.value} className="breeze-content">
         {player() ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />

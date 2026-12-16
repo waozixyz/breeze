@@ -16,9 +16,18 @@ const titles: Record<string, string> = {
   library: "app_name_library",
   radio: "app_name_radio",
   apps: "launcher_title",
+  guests: "guests",
   account: "tab_profile"
 };
-export const installed = ["lumi", "habits", "practice", "lists", "diary", "library"];
+export const installed = [
+  "lumi",
+  "habits",
+  "practice",
+  "lists",
+  "diary",
+  "library",
+  "guests"
+];
 const defaults = ["lumi", "habits", "practice"];
 const routes: Record<string, string> = {
   "1": "habits",

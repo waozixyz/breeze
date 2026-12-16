@@ -4,6 +4,7 @@ import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "../radio/view";
 import { Library } from "../library/view";
 import { Lists } from "../lists/view";
+import { Guests } from "../guests/page";
 
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
@@ -102,6 +103,7 @@ export function Profile(props: {
             {current === "radio" ? <Radio locale={locale} /> : undefined}
             {current === "library" ? <Library locale={locale} /> : undefined}
             {current === "lists" ? <Lists locale={locale} /> : undefined}
+            {current === "guests" ? <Guests locale={locale} /> : undefined}
           </Stack>
         )}
       </section>

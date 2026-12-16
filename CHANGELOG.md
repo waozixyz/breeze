@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Install publisher-signed downloaded guests from Apps > Guests. The Breeze Pacer guest keeps its rounds across sessions, with install, revoke, offline reopen and per-stage diagnostics.
 - Swipe Practice banners with the mouse on the web. See workout duration, exercise count and equipment over new day and night scenery.
 - Build a custom workout by tapping or dragging exercise blocks, reordering them and repeating groups. Custom workouts have their own banner.
 - Keep display preferences on this device, separately for each app and account.

@@ -142,3 +142,12 @@
   text-transform: none;
   color: var(--mui-text);
 }
+
+/* The guests tile reuses the shared icon atlas, tinted by the card. */
+.breeze .breeze-guest-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mui-primary, #3a5a5a);
+  color: #ffffff;
+}
