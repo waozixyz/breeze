@@ -8,6 +8,7 @@
 - Explain Lumi’s AI provider setup separately from the app account and Dew balance.
 - Show that custom breathing settings save automatically and keep inhale/exhale durations valid in both editors.
 - Distinguish holds after inhaling and exhaling, and show the saved breathing pattern name in session results.
+- Separate Bitcoin, Monero and other-coin funding on supported nodes, with clear deposit states and clean transfer estimates.
 
 - Verify signed guest catalogs on Android and keep installed guests available offline. Show open errors and report timings in milliseconds.
 

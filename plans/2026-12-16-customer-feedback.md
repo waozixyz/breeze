@@ -1,39 +1,37 @@
-# Customer feedback: account setup and breathing patterns
+# Customer feedback: account setup, breathing and payments
 
-Owner requested actual fixes and a short, informal German reply in Kate. No release or installation requested.
+Owner requested implementation and verification. The reply was already sent; do not edit or open reply drafts again. No release or personal-device installation is requested by this task.
 
-## Implemented
+## Integrated and checked
 
-- Practice 7cbf5cf3 renames the heading to the general breathing-pattern name in all ten locales. 1d85e2ff shares inhale/exhale minimum 1 s and hold minimum 0 s across both editors, corrects imported invalid values when starting, and explains automatic saving in all ten locales. Existing controls already change by one second.
-- Entity aba0a31 adds the signed-out Dew explanation and direct account creation confirmation, reactive translations and nested page header. d2d1a5f adds optional embedded Dew controls, service pumping and Back handling. 02ceb59 keeps the Breeze integration focused on Dew without enabling social panels.
-- Breeze 2e21612fe enables these existing shared Dew controls in its cached profile. This fixes the actual missing entry: previously Breeze embedded only NativeProfileScreen, while Dew was in the hosted GamePanels composition. A present Play Billing provider retains its store flow even if it reports an error.
-- Lumi decb295 explains provider URL/key/model setup separately from the app account and Dew in all ten locales.
-- Breeze dependency pins target Practice 1d85e2ff, Entity 02ceb59 and Lumi decb295. Canonical SDK update completed successfully. Portable app.zx and web builds passed; these pins include the first breathing/account fixes, with follow-up integration still pending.
-
-- The profile launcher now has an outlined button, visible localized label and a 44 px minimum touch target. Guest Apps is developer-only: native explicit flags, Android debug asset marker, no normal startup catalog request or normal launcher entry.
+- Outlined, labelled Profile launcher with minimum 44 px target; Guest Apps requires explicit developer flags/debug marker and makes no normal startup catalog request.
+- Practice fb65b416: general breathing-pattern heading, one-second controls, inhale/exhale minimum 1 s, hold minimum 0 s, corrected invalid imports, automatic-save explanation, distinct inhale/exhale hold labels and named pattern results. All touched locales translated.
+- Entity 26477a59: embedded Dew account creation, visible public ID, direct funding tabs for Bitcoin, Monero and Other coins. Bitcoin uses native deposit endpoints; only Other coins uses Trocador. Clear address/receipt states and bounded, clean optional transfer estimates; raw ledger amounts remain exact. Play provider retains its billing flow.
+- Lumi decb295: explicit provider URL/key/model explanation independent of app account and Dew, translated in all ten locales.
+- Canonical SDK update regenerated the dependency lock for these final pins.
 
 ## Local evidence
 
-- Current Breeze native build passed; web builds and source check passed.
-- Actual embedded Dew browser flow passed: signed-out CTA, confirmation and creation of a fresh local test account, copying the complete public ID, reactive German translations, direct buy form, Back/Escape and existing appearance/achievements at mobile and wide widths. External requests were blocked; no payment was made. Script /tmp/breeze-dew-feedback-check.cjs.
-- Actual embedded breathing browser test passed: one-second increments, inhale minimum 1 s, custom 7 s value survives switching presets and a full Chromium process restart, save hint visible, mobile/wide views. Script /tmp/breeze-pattern-feedback-check.cjs.
-- Lumi web build and fresh browser setup passed: provider setup explanation and local online configuration without an app account. No remote inference was sent. Script /tmp/breeze-lumi-feedback-check.cjs.
+- Current portable and final web builds passed. Final shared Entity source check, funding tests, 2,000 integer reference cases and actual browser flows passed. Bitcoin/Monero/Other tabs checked at mobile/wide widths in light/dark themes, including copy/QR consistency and failed/unavailable endpoints. No payment was made by the tests.
+- Actual embedded account flow passed signed-out CTA, local test account creation/public ID, German translations, Back/Escape and original appearance/achievement controls. Profile fits 320/390/1280 px; normal guest tile/catalog request absent. Native debug flag and Android marker probes passed.
+- Actual embedded breathing flow passed one-second editing and custom persistence across full browser restart. Complete three-minute runner passed zero-hold skipping, countdown, pause/resume/discard, 30 cycles of Custom 2-0-3-1, and stored results.
+- Lumi fresh setup browser flow passed; no remote inference was sent. The original customer Indra Base error remains unreproduced, so explanatory copy alone does not establish that older backend issue is fixed.
 
-- Current private browser flow passed after the profile/debug changes: labelled outlined Profile fits at 320/390/1280 px; no guest tile/catalog fetch; account creation/public ID and original controls remain usable. Native debug feature probe passed normal off, explicit debug on, test automation on, explicit zero off, Android without packaged marker off. Android build script syntax checked; no device install claimed. Temporary native probe source removed. Portable app.zx build passed.
+## Server and owner setup
 
-## Remaining uncertainty
+- Mesh BTC pricing b3a18a2 and receiving backend aa12a704 are pushed and passed focused local API, ledger, reorg/history and native build checks. Neither change is deployed. Existing Wasabi wallet setup on Omega and authenticated private RPC connectivity to production Mesh remain required before direct BTC capability is live.
+- The authorized one-time manual Dew credit is complete and verified on the live ledger. Customer identifiers and the signed receipt remain private outside Git. It was recorded as owner-authorized manual credit, independently of blockchain confirmation.
+- docs/telegram-wallet.md records verified Walt merchant/eligibility requirements, existing Lumi bot integration and distribution restrictions. Walt runtime checkout is unimplemented/inactive. Owner excludes Walt from F-Droid; Play billing remains restricted to its existing flow. A proprietary SDK and an optional HTTP service have distinct F-Droid treatment.
+- The rendered owner setup PDF is delivered outside Git under output/pdf. It separates merchant/wallet owner actions from operator implementation and deployment.
 
-The customer's original Indra Base account error has not been reproduced. Customer version, platform, public account ID and exact error are unknown. Current Lumi uses explicitly configured providers independently of app account/Dew; explanatory text does not prove that an older customer backend issue is fixed. The German draft requests those details and distinguishes development changes from the published build.
+## Open implementation
 
-Owner subsequently requested full breathing-flow verification, three payment-method tabs with real direct Bitcoin deposits and independent server BTC pricing. Existing helpers implement the Practice runner/results follow-up, shared Entity payment UI/client and mesh-server BTC pricing/wallet backend. The prior combined Bitcoin/Trocador guidance commit must be superseded; only Other coins uses Trocador. Do not mark direct BTC complete until receiving wallet configuration and live capability are verified. The one-time manual top-up uses the existing admin credit contract after owner verifies payment; no live credit performed.
+- Dedicated Linux RPM task reproduces the Tai Chi click crash, fixes its root cause and verifies fresh package installation plus native notifications/indicator in isolated Fedora QEMU as needed. Cause has not yet been established; do not attribute it to Dew without evidence.
+- Mesh and Harmony helpers implement explicitly opted-in Lumi Telegram support conversations, natural clarification and image analysis, with a private Breeze Projects inbox. Private in-app Lumi chats and prior Telegram chat history remain excluded; explicit user-submitted bug reports retain their approval path. No production bot messages or deployment authorized by the local implementation task.
+- Direct BTC receiving configuration/live verification and Walt merchant/digital-goods eligibility are outstanding. Do not claim either integration live.
 
-Follow-up dependency pins/build verification and owned commit/push remain. Do not edit or open reply text files again; owner has already sent the reply. No release, device installation or payment performed. CI not checked. Preserve unrelated guest-app changes in Breeze, Practice music changes and Entity profile-sync plan.
-
-## Follow-up milestones
-
-- Breeze 836d5eddc pushed: visible outlined Profile, debug-only guests, first Entity/Lumi/Practice pins and generated lock. Portable/web builds plus responsive account UI and native debug probes passed. CI not checked.
-- Practice fb65b416 pushed: distinct hold labels in ten locales and named pattern in results. Actual full runner browser flow passed: edit/restart persistence, zero-hold skip, one-second countdown, pause/resume/discard, actual three-minute completion with Custom 2-0-3-1 and 30 cycles. Parent read the passing receipt. Updated dependency pin and canonical SDK lock regeneration completed; current portable app build passed. Build used the existing sibling source links; full standalone Practice browser verification is recorded above.
-- Mesh server b3a18a2 pushed with BTC quote fields and local lifecycle/HTTP/native checks. Not deployed; live API remains unchanged. Dedicated receiving/wallet task is separate from pricing and still in progress.
 ## Secret-scanning finding
 
-GitHub alert #2 flagged an internal Harmony command receipt embedded in this plan as a Databricks session token. Exact comparison with the saved structured command result confirmed its non-credential provenance. Removed internal command IDs from public notes. The alert remains open; no credential rotation, history rewrite or alert dismissal performed. The older Google API-key alert was already resolved as revoked.
+GitHub alert #2 matched an internal Harmony command receipt in an earlier revision of this plan, not a credential. Exact comparison with the saved command result confirmed provenance. Internal receipt IDs were removed from public notes. GitHub alert #2 is resolved as false_positive with the verified receipt provenance. No credential rotation or history rewrite was needed for this finding. Older Google API-key alert was already resolved as revoked.
+
+Commits are pushed; CI not checked yet. Preserve unrelated guest-device work, Practice music edits and Entity profile-sync plan.
