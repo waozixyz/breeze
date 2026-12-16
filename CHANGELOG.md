@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Resolve Entity’s wallet funding component during Breeze type checks.
+
 - Keep the last verified Guest App and saved rounds when an update fails.
   Check the downloaded image and its identity before switching the install
   record. Cancel downloads when a signed catalog removes or changes the entry.
