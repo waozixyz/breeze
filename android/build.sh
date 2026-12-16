@@ -77,6 +77,16 @@ work=$(mktemp -d "$cache/android.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$work/files/assets/figure"
 
+# Android apps do not inherit the build shell's environment. Only a debug
+# APK can carry the explicit development catalog location, never its key.
+if [ -n "${BREEZE_GUEST_CATALOG_URL:-}" ]; then
+    if [ "$signing" != debug ]; then
+        echo 'BREEZE_GUEST_CATALOG_URL requires a debug build' >&2
+        exit 1
+    fi
+    printf '%s' "$BREEZE_GUEST_CATALOG_URL" > "$work/files/guest-catalog-url.txt"
+fi
+
 export ZIRAN_ANDROID_ASSETS="$work/files"
 export ZIRAN_ANDROID_BUILD="$work"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"

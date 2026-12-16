@@ -22,7 +22,8 @@ import {
   guestView,
   guestsSupported,
   lastMetrics,
-  noteDraw,
+  noteMounted,
+  noteFailure,
   noteKey,
   notePointer,
   openGuest
@@ -46,8 +47,8 @@ function measure(): boolean {
       return true;
     }
   }
-  if (openGuestId() !== "" && area.value.width > 0) {
-    noteDraw();
+  if (box !== undefined && openGuestId() !== "" && area.value.width > 0) {
+    return noteMounted();
   }
   return false;
 }
@@ -112,7 +113,10 @@ function GuestCard(props: { locale: number; entry: GuestEntry }) {
             variant="outlined"
             onClick={() => {
               if (record !== undefined) {
-                openGuest(record);
+                const error = openGuest(record);
+                if (error !== undefined) {
+                  noteFailure(record.id, error);
+                }
               }
             }}
           >

@@ -129,6 +129,24 @@ before publishing:
 python3 release/guests.py verify --dir /tmp/guests-release
 ```
 
-Hosts pin the raw publisher public key in `src/guests/trusted.ts`; the fetch
-location never changes who is trusted. `BREEZE_GUEST_CATALOG_URL` selects a
-different fetch location for development and tests only.
+Hosts pin the raw publisher public key in `src/guests/trusted.ts`. Changing
+`BREEZE_GUEST_CATALOG_URL` for development or tests only changes where the app
+fetches the signed files. On Linux, set the variable when starting the app.
+On Android, set it when building the debug APK. The build packages the URL as
+`guest-catalog-url.txt` and rejects the override for distribution builds.
+
+For local Android testing, serve only the verified catalog directory on
+`127.0.0.1`, map the selected phone's port with `adb -s "$ANDROID_SERIAL"
+reverse tcp:18417 tcp:18417`, and build from the Breeze root.
+
+```sh
+BREEZE_GUEST_CATALOG_URL=http://127.0.0.1:18417/catalog.json \
+  sh android/build.sh build
+```
+
+Open Apps → Guests and install Breeze Pacer. Check that Complete round updates
+the count and that Close followed by Open preserves it. Remove the test port
+mapping with `adb -s "$ANDROID_SERIAL" reverse --remove tcp:18417` when done.
+Guest diagnostics show elapsed milliseconds from the start of an open.
+`mountedMs` records the host layout tick. Use Android frame statistics and
+SurfaceFlinger timestamps to measure actual presentation.

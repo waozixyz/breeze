@@ -17,7 +17,7 @@ import {
 import { now } from "ziran/time/time";
 import {
   catalogFrame,
-  catalogGuests,
+  catalogVerified,
   catalogStatus,
   guestById,
   type GuestEntry
@@ -451,7 +451,8 @@ export function frame(): boolean {
     sweepOrphans();
   }
   const changed = catalogFrame();
-  if (changed) {
+  // A repaint can also mean a network failure or an outstanding signature.
+  if (changed && catalogVerified()) {
     applyCatalog();
   }
   const downloading = downloadFrame();

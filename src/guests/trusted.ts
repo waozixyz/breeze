@@ -4,6 +4,7 @@
 // The environment override below only selects the fetch location for
 // development and tests; it cannot change the key or relax any check.
 
+import { assetText } from "ziran/assets/assets";
 import { env } from "ziran/process/command";
 
 // Raw ML-DSA-44 public key (1,312 bytes) as hexadecimal, matching the
@@ -33,17 +34,11 @@ export const reservedIds = [
 // Service operations a catalog entry may grant to its guest broker.
 export const supportedOps = ["breeze-guest"];
 
-/** The catalog location for this run. Development and tests point
-    BREEZE_GUEST_CATALOG_URL at a local server; app hosts without a process
-    service, such as Android, return the production URL. */
+/** Android debug builds package the developer's explicit URL inside the APK.
+    The publisher key and verification path are identical on every host. */
 export function catalogUrl(): string {
-  try {
-    const override = env("BREEZE_GUEST_CATALOG_URL");
-    if (override !== null && override !== "") {
-      return override;
-    }
-  } catch {
-    // Android may not provide the process host service.
+  if (env("ANDROID_ROOT") !== null) {
+    return assetText("guest-catalog-url.txt") ?? productionCatalogUrl;
   }
-  return productionCatalogUrl;
+  return env("BREEZE_GUEST_CATALOG_URL") ?? productionCatalogUrl;
 }

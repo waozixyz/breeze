@@ -12,7 +12,6 @@ import {
   type ExternalApp
 } from "ziran/embedded-app/embedded";
 import { fileLibrary } from "ziran/files/workspace";
-import { now } from "ziran/time/time";
 import { reservedIds } from "./trusted";
 
 export interface GuestRecord {
@@ -28,9 +27,10 @@ export interface GuestRecord {
 }
 
 export interface GuestMetrics {
+  id: string;
   openMs: number;
   viewMs: number;
-  drawMs: number;
+  mountedMs: number;
   inputMs: number;
   actionMs: number;
   brokerCalls: number;
@@ -110,7 +110,7 @@ export function guestView(area: EmbeddedArea): Element | undefined {
   try {
     const view = instance.view(area);
     if (view !== undefined && metrics !== undefined && metrics.viewMs < 0) {
-      metrics.viewMs = now() - startAt;
+      metrics.viewMs = Date.now() - startAt;
       flushMetrics();
     }
     return view;
@@ -121,18 +121,20 @@ export function guestView(area: EmbeddedArea): Element | undefined {
 }
 
 /** First frame tick with the guest element mounted in the page tree. */
-export function noteDraw(): void {
-  if (metrics !== undefined && metrics.drawMs < 0 && metrics.viewMs >= 0) {
-    metrics.drawMs = now() - startAt;
+export function noteMounted(): boolean {
+  if (metrics !== undefined && metrics.mountedMs < 0 && metrics.viewMs >= 0) {
+    metrics.mountedMs = Date.now() - startAt;
     flushMetrics();
+    return true;
   }
+  return false;
 }
 
 /** A pointer or key event over the guest area, awaiting the guest's own
     event or save call before the input stage counts as confirmed. */
 function noteInput(): void {
   if (instance !== undefined) {
-    pendingInputAt = now();
+    pendingInputAt = Date.now();
   }
 }
 
@@ -148,7 +150,7 @@ function confirmInput(): void {
   if (metrics === undefined || metrics.inputMs >= 0) {
     return;
   }
-  metrics.inputMs = pendingInputAt >= 0 ? pendingInputAt - startAt : now() - startAt;
+  metrics.inputMs = pendingInputAt >= 0 ? pendingInputAt - startAt : Date.now() - startAt;
   flushMetrics();
 }
 
@@ -188,7 +190,7 @@ function broker(record: GuestRecord) {
       writeData("breeze", "guest-data-" + record.id, value.state);
       confirmInput();
       if (metrics !== undefined && metrics.actionMs < 0) {
-        metrics.actionMs = now() - startAt;
+        metrics.actionMs = Date.now() - startAt;
         flushMetrics();
       }
       return "ok";
@@ -209,6 +211,7 @@ export function closeGuest(): void {
   closing = true;
   try {
     instance.close();
+    flushMetrics();
   } finally {
     closing = false;
     instance = undefined;
@@ -231,11 +234,12 @@ export function openGuest(record: GuestRecord): string | undefined {
   } catch (error) {
     return "library unavailable: " + String(error);
   }
-  startAt = now();
+  startAt = Date.now();
   metrics = {
+    id: record.id,
     openMs: -1,
     viewMs: -1,
-    drawMs: -1,
+    mountedMs: -1,
     inputMs: -1,
     actionMs: -1,
     brokerCalls: 0,
@@ -257,6 +261,8 @@ export function openGuest(record: GuestRecord): string | undefined {
   } catch (error) {
     metrics = undefined;
     return "open: " + String(error);
+  } finally {
+    library.close();
   }
   if (opened === undefined) {
     metrics = undefined;
@@ -281,7 +287,7 @@ export function openGuest(record: GuestRecord): string | undefined {
   openedId = record.id;
   guestOpen.value = true;
   guestFailure.value = undefined;
-  metrics.openMs = now() - startAt;
+  metrics.openMs = Date.now() - startAt;
   flushMetrics();
   return undefined;
 }

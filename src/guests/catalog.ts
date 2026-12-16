@@ -110,9 +110,12 @@ export function catalogFrame(): boolean {
     return reject(step.state);
   }
   ticket = -1;
+  if (step.status !== 200) {
+    return reject("HTTP " + step.status);
+  }
   if (catalogText === "") {
-    if (step.status !== 200) {
-      return reject("HTTP " + step.status);
+    if (step.body === "") {
+      return reject("empty catalog");
     }
     catalogText = step.body;
     return open(signatureUrl(catalogUrl()));
@@ -125,6 +128,54 @@ export function catalogFrame(): boolean {
   return true;
 }
 
+// The wire format uses ASCII character classes on every host, including
+// Android where the native regular expression engine is unavailable.
+const digits = "0123456789";
+const lower = "abcdefghijklmnopqrstuvwxyz";
+const alphanumeric = lower + "ABCDEFGHIJKLMNOPQRSTUVWXYZ" + digits;
+const hex = digits + "abcdef";
+
+function only(text: string, alphabet: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    if (alphabet.indexOf(text.charAt(i)) < 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function matchesTime(text: string, format: string): boolean {
+  if (text.length !== format.length) {
+    return false;
+  }
+  for (let i = 0; i < format.length; i++) {
+    const expected = format.charAt(i);
+    const actual = text.charAt(i);
+    if (expected === "#" ? digits.indexOf(actual) < 0 : actual !== expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function publishedTime(text: string): boolean {
+  if (!matchesTime(text.slice(0, 19), "####-##-##T##:##:##")) {
+    return false;
+  }
+  let at = 19;
+  if (text.charAt(at) === ".") {
+    const start = ++at;
+    while (at < text.length && digits.indexOf(text.charAt(at)) >= 0) {
+      at++;
+    }
+    if (at === start) {
+      return false;
+    }
+  }
+  const zone = text.slice(at);
+  return zone === "Z" || matchesTime(zone, "+##:##") || matchesTime(zone, "-##:##");
+}
+
 /** The signature covers the exact catalog bytes. Catalogs stay ASCII, so the
     decoded text equals the signed file byte for byte. */
 function verifyCatalog(text: string, signature: string): string | undefined {
@@ -134,7 +185,7 @@ function verifyCatalog(text: string, signature: string): string | undefined {
     }
   }
   const trimmed = signature.trim();
-  if (!new RegExp("^[0-9a-fA-F]{" + SIGNATURE_HEX + "}$").test(trimmed)) {
+  if (trimmed.length !== SIGNATURE_HEX || !only(trimmed, hex + "ABCDEF")) {
     return "signature is not " + SIGNATURE_HEX + " hex characters";
   }
   const checked = verify(publisherPublicKey, text, trimmed);
@@ -163,7 +214,13 @@ function validateGuest(value: unknown, seen: string[]): GuestEntry | string {
     return "guest entry fields";
   }
   const id = guest.id;
-  if (typeof id !== "string" || !/^[a-z][a-z0-9-]{0,62}$/.test(id)) {
+  if (
+    typeof id !== "string" ||
+    id.length < 1 ||
+    id.length > 63 ||
+    lower.indexOf(id.charAt(0)) < 0 ||
+    !only(id, lower + digits + "-")
+  ) {
     return "guest id";
   }
   if (reservedIds.indexOf(id) >= 0) {
@@ -181,7 +238,7 @@ function validateGuest(value: unknown, seen: string[]): GuestEntry | string {
     return "guest version";
   }
   const sha256 = guest.sha256;
-  if (typeof sha256 !== "string" || !/^[0-9a-f]{64}$/.test(sha256)) {
+  if (typeof sha256 !== "string" || sha256.length !== 64 || !only(sha256, hex)) {
     return "guest sha256";
   }
   const size = guest.size;
@@ -209,7 +266,8 @@ function validateGuest(value: unknown, seen: string[]): GuestEntry | string {
   const file = guest.file;
   if (
     typeof file !== "string" ||
-    !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file) ||
+    alphanumeric.indexOf(file.charAt(0)) < 0 ||
+    !only(file, alphanumeric + "._-") ||
     !file.endsWith(".zx")
   ) {
     return "guest file";
@@ -232,12 +290,7 @@ function validateCatalog(text: string): string | undefined {
   ) {
     return "catalog version";
   }
-  if (
-    typeof catalog.published !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(
-      catalog.published
-    )
-  ) {
+  if (typeof catalog.published !== "string" || !publishedTime(catalog.published)) {
     return "catalog published";
   }
   if (!Array.isArray(catalog.guests) || catalog.guests.length < 1) {
@@ -277,7 +330,7 @@ export function guestById(id: string): GuestEntry | undefined {
   return undefined;
 }
 
-/** True once a catalog fetched from the pinned production base verified. */
+/** Only a verified catalog can change installation or revocation state. */
 export function catalogVerified(): boolean {
   return catalogStatus.value.phase === "ready";
 }

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Verify signed guest catalogs on Android and keep installed guests available offline. Show open errors and report timings in milliseconds.
+
 - Name the breathing patterns section consistently across languages so its heading covers all available rhythms.
 
 - Build downloaded guests and host images as compact ZX04; validate revision 4 and zero flags in guest and package checks.
