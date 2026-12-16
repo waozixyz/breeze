@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.69] - 2026-12-16
 
 - Load Tai Chi figures from the installed Linux package and use the system Wayland client with Mesa.
 - Deliver Linux habit reminders while Breeze is hidden in its tray.
