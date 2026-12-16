@@ -301,7 +301,9 @@ export function App() {
           legacyMigration.value !== "loading" &&
           legacyMigration.value !== "importing"
         ) {
-          return false;
+          // Fullscreen practice can stay active indefinitely. Keep tray actions
+          // and panel-loss recovery live even when other shell polls pause.
+          return tray.frame(time);
         }
         lastShellPoll = time;
         polledTab = active;
