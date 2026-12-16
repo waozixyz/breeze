@@ -264,6 +264,96 @@ For [jettons](https://docs.ton.org/applications/payments/jettons), verify truste
 master and derived wallet/notification, not display symbol. Native coin, USDT,
 NOT and cbBTC need distinct capability entries. None is enabled by this document.
 
+## Distribution policy and F-Droid exclusion
+
+The owner requests Walt exclusion from the F-Droid edition if proprietary,
+with optional support in eligible other editions. Treat Walt's hosted merchant
+service as an external service without a verified FLOSS implementation/license;
+a published HTTP schema is not a source license. Walt's
+[DeFi security FAQ](https://help.walt.io/article/86-security) discusses source
+publication as a future possibility. That is evidence about DeFi Account, not
+proof of the license of every Walt component. Non-custodial does not mean FLOSS,
+and an external Telegram client must be assessed separately from the Walt
+service. This design needs no bundled Walt SDK.
+
+The [F-Droid inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
+requires FLOSS app code, dependencies and build tooling with published sources;
+a proprietary SDK cannot be made acceptable merely by hiding its button.
+Exclude any such dependency from the F-Droid build, including transitive code.
+A FLOSS connector using a proprietary HTTP service is a different case.
+F-Droid's [anti-feature definitions](https://f-droid.org/docs/Anti-Features/)
+cover proprietary network services (`NonFreeNet`), promotion of nonfree apps
+(`NonFreeAdd`), and required external nonfree dependencies (`NonFreeDep`). These
+labels do not automatically prohibit inclusion. Which apply depends on the
+actual shipped behavior; optional Walt support alone does not establish that
+Breeze requires a nonfree app to be useful. The owner's exclusion preference is
+stricter than claiming that every proprietary service is forbidden by F-Droid.
+
+| Edition | Proposed Walt availability |
+| --- | --- |
+| `fdroid` | Excluded at build/package time; no Walt controls, adapter, promotion or bot-payment handoff. Remote configuration cannot enable it. |
+| `gplay` | Disabled and excluded under the current billing design. Preserve Play billing and its error handling. |
+| Explicit direct distribution, including standard Android | Optional only when built with Walt capability and the issuer/merchant/product are approved; initially off. |
+| Missing/unknown distribution marker | Walt unavailable; absence of Play billing is insufficient. |
+
+[Google Play's payments policy](https://support.google.com/googleplay/android-developer/answer/9858738)
+requires Play billing for digital functionality unless a specified exception or
+enrolled regional program applies, and restricts links to other payment methods.
+Being non-F-Droid does not establish eligibility. No alternative billing program
+enrollment or exception is established here; preserve the current Play gate.
+Telegram's separate digital-goods restriction above still applies to the bot
+handoff even for direct builds. Existing BTC funding and future generic TON
+Connect are separate capabilities, not ways to expose Walt in excluded editions.
+
+### Concrete build and capability plan
+
+Repository observations: `release/android.sh` already sets
+`ZIRAN_ANDROID_EDITION=fdroid` or `gplay`; ABI-named direct builds use the
+standard path through `android/build.sh`. Ziran's `android/build.sh` accepts
+`standard`, `fdroid`, `gplay` and adds the `play-billing` native/Java provider only
+for `gplay`. However, Breeze's `src/profile/profile.tsx` currently derives
+`direct` from an undefined `play-billing` state. Entity's
+`profile/game-panels.tsx` accepts `edition` and its existing `direct()` permits
+both `direct` and `fdroid`. Those are existing funding decisions, not a sufficient
+Walt gate. Do not extend `direct()` to enable Walt.
+
+Proposed implementation, not present yet:
+
+1. Extend the shared Ziran build/package contract upstream with an immutable
+   distribution/capability descriptor generated from the explicit edition.
+   Expose it through a small native host service, proposed `distribution`, on
+   Android and equivalent hosts. Pass the descriptor to the `.zx` linker too;
+   use one shared Entity source/UI, with Walt modules and assets omitted from
+   excluded packages. This requires explicit linker support if unavailable,
+   not an assumed existing compiler flag or a second UI implementation.
+2. Wire Breeze's release/debug build inputs explicitly and pass the real
+   `fdroid`/`gplay`/`direct` edition plus `waltPay` capability through
+   `src/profile/profile.tsx` and Entity's profile props. Define separate Walt
+   controls/controller imports so exclusion does not remove ordinary account,
+   receipt, Stars or existing direct-BTC behavior. Keep common portable logic
+   in shared sources and device I/O in the host provider; add no proprietary
+   SDK, WebView or runtime download of the omitted connector.
+3. Require both the local built capability and authenticated issuer capability
+   before showing controls, fetching Walt-specific capabilities, creating an
+   intent or opening the bot. Server policy must independently require active
+   merchant configuration and eligible product/payer. A client-supplied edition
+   string is not authentication or cryptographic proof of a distribution;
+   excluding the shipped client path must not be confused with attesting every
+   third-party HTTP client. Merchant keys remain server-only.
+4. Extend existing `android/check-fdroid.py` source/APK scans and release checks
+   to assert no Walt provider, SDK, connector, branded assets, handoff or
+   merchant secret in F-Droid output. Scan the relevant `.zx` module/resource
+   manifest as well as DEX/native dependencies; scanner success alone does not
+   prove a hidden UI cannot activate. Keep all dependencies/build sources
+   auditable; never use scan exclusions to conceal proprietary components.
+5. Verify edition/capability combinations: F-Droid cannot fetch/create/open Walt
+   even if issuer advertises it; Play retains billing on provider errors;
+   missing markers deny Walt; direct builds require both gates; account/issuer
+   changes invalidate pending actions. Inspect packaged artifacts and run shared
+   native UI checks for these cases before enabling an eligible edition. Build
+   and scanner checks are future implementation acceptance criteria, not checks
+   performed for this documentation-only change.
+
 ## Activation requirements and verification
 
 Merchant activation needs approved KYB/KYC merchant/store, an eligibility answer
