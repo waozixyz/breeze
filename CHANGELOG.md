@@ -7,6 +7,7 @@
 - Open Dew from Profile, create an account directly from its signed-out page and return through the account screens. Keep the existing store-specific purchase flow.
 - Explain Lumi’s AI provider setup separately from the app account and Dew balance.
 - Show that custom breathing settings save automatically and keep inhale/exhale durations valid in both editors.
+- Distinguish holds after inhaling and exhaling, and show the saved breathing pattern name in session results.
 
 - Verify signed guest catalogs on Android and keep installed guests available offline. Show open errors and report timings in milliseconds.
 
