@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Simplify website downloads: label AppImage directly and remove Chrome and web ZIP links.
 - Add optional Walt checkout with exact BTC quotes, explicit Lumi account linking,
   saved payment attempts and recovery of the same issuer-confirmed order.
 - Pin the shared checkout, distribution provider and owner-authorization modules.
