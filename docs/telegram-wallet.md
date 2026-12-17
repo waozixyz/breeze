@@ -332,7 +332,7 @@ The UI also requires authenticated server capability and an eligible account.
 HTTP edition strings are not distribution attestation.
 
 Decoded portable graphs and APK/AAB ZIP/native/DEX scanner fixtures enforce
-exclusion. Local checks include actual Breeze F-Droid and Play ZX04 builds with
+exclusion. Local checks include actual Breeze F-Droid and Play ZX01 builds with
 the Walt flag forced on, both still excluded; source/installed-binary selector
 fixtures; and a headless Chromium WebZX distribution-service check. These do
 not claim a new Android package installation or live merchant checkout.

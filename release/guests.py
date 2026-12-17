@@ -8,7 +8,7 @@ copies the private key; it only passes its path to OpenSSL.
         [--key PATH] [--url-base URL]
     python3 release/guests.py verify --dir DIR [--pubkey PATH]
 
-`build` compiles guest/pacer.tsx to a ZX04 image, hashes it and writes the
+`build` compiles guest/pacer.tsx to a ZX01 image, hashes it and writes the
 ASCII catalog.json plus its raw ML-DSA-44 signature in hexadecimal
 (catalog.sig, no trailing newline). The catalog `file` field stays a plain
 basename: hosts resolve image URLs against the catalog URL's own directory.
@@ -70,7 +70,7 @@ def sdk_root(ziran):
 
 def build_image(ziran, source, out_path):
     # The build runs from the SDK root; the source may live in the app repo.
-    run([ziran, "build", os.path.abspath(source), "--target", "zx04",
+    run([ziran, "build", os.path.abspath(source), "--target", "zx01",
          "-o", os.path.abspath(out_path)], cwd=sdk_root(ziran))
     if not os.path.isfile(out_path):
         die("build produced no image at " + out_path)
@@ -79,8 +79,8 @@ def build_image(ziran, source, out_path):
 
 def check_image(path):
     with open(path, "rb") as image:
-        if image.read(8) != b"ZX04\x04\x00\x00\x00":
-            die("expected a ZX04 image (revision 4, flags 0): " + path)
+        if image.read(8) != b"ZX01\x01\x00\x00\x00":
+            die("expected a ZX01 image (revision 1, flags 0): " + path)
 
 
 def public_key_bytes(pubkey_path):

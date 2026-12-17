@@ -108,7 +108,7 @@ PYXML
 fi
 export ZIRAN_ANDROID_PACKAGE="$package"
 export ZIRAN_ANDROID_TARGET_SDK=36
-export ZIRAN_ANDROID_IMAGE_TARGET=zx04
+export ZIRAN_ANDROID_IMAGE_TARGET=zx01
 export ZIRAN_ANDROID_APK="$work/breeze.apk"
 android/build.sh "$mode" "$app/app.tsx"
 

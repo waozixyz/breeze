@@ -40,8 +40,8 @@ def assemble(folder, changelog):
     if actual != set(catalog.values()):
         raise ValueError(f'Incomplete or unexpected release files: {actual ^ set(catalog.values())}')
     with (folder / 'inbe.zx').open('rb') as image:
-        if image.read(8) != b'ZX04\x04\x00\x00\x00':
-            raise ValueError('Expected a ZX04 image')
+        if image.read(8) != b'ZX01\x01\x00\x00\x00':
+            raise ValueError('Expected a ZX01 image')
     base = 'https://github.com/waozixyz/breeze/releases/'
     assets = {}
     for key, name in catalog.items():

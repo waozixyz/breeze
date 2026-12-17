@@ -71,7 +71,7 @@ and undated entries do not publish another APK.
 The Breeze release timer mirrors the pushed changelog to GitHub. The
 `release.yml` workflow checks out the pinned Ziran SDK and compiles all seven
 APKs, the Play AAB, both architectures of AppImage, Flatpak, RPM, Snap and DEB,
-the web app, Chrome and Firefox packages and the ZX04 image. The Windows job
+the web app, Chrome and Firefox packages and the ZX01 image. The Windows job
 packages the compiled app and its assets locally with a WebView2 host. Windows
 requires the WebView2 runtime. The catalog job verifies the file list and writes
 `appcast.json` and the SHA-256 manifest.
@@ -147,7 +147,7 @@ python3 release/guests.py build --ziran /mnt/storage/Projects/ziran/ziran \
     --out /tmp/guests-release --url-base https://innerbreeze.org/guests/
 ```
 
-The build compiles `guest/pacer.tsx` to a ZX04 image, writes `catalog.json`
+The build compiles `guest/pacer.tsx` to a ZX01 image, writes `catalog.json`
 (compact ASCII, exact schema) and `catalog.sig` (the raw 2,420-byte ML-DSA-44
 signature in hexadecimal, no trailing newline). The catalog `file` field is a
 plain basename; hosts resolve image URLs against the catalog URL's directory,
