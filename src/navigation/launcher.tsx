@@ -5,13 +5,13 @@ import { dragGesture } from "ziran/ui/drag";
 import type { DragPoint } from "ziran/ui/drag";
 import { Popover } from "ziran/ui/popover";
 import { ProfilePicture, profilePicture } from "waozi/entity/profile";
-import { artwork, companionIcons } from "../../../apps/artwork";
+import { artwork, companionIcons } from "waozi/apps/artwork";
 import { Icon } from "ziran/icons/icon";
 import lists from "../lists/tile.png";
 import radio from "../radio/tile.png";
 import library from "../library/tile.png";
-import { Apps } from "../../../apps/launcher";
-import type { AppEntry } from "../../../apps/catalog";
+import { Apps } from "waozi/apps/launcher";
+import type { AppEntry } from "waozi/apps/catalog";
 import { appIcon } from "./bottom-nav";
 import {
   editing,

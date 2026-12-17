@@ -7,9 +7,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": false,
-    "lib": [
-      "ES2022"
-    ],
+    "lib": ["ES2022"],
     "types": [],
     "paths": {
       "ziran/*": ["../../ziran/modules/*"],
@@ -27,16 +25,12 @@
       "waozi/lumi/guide-view": ["../lumi/guide/view.tsx"],
       "waozi/lumi/locale": ["../lumi/locale.ts"],
       "waozi/practice/embedded": ["../practice/embedded.tsx"],
-      "waozi/practice/legacy": ["../practice/legacy.ts"]
+      "waozi/practice/legacy": ["../practice/legacy.ts"],
+      "waozi/apps/artwork": ["../apps/artwork.tsx"],
+      "waozi/apps/launcher": ["../apps/launcher.tsx"],
+      "waozi/apps/catalog": ["../apps/catalog.ts"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "../../ziran/types/ziran-core.d.ts"
-  ],
-  "exclude": [
-    "modules",
-    "build"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", "../../ziran/types/ziran-core.d.ts"],
+  "exclude": ["modules", "build"]
 }

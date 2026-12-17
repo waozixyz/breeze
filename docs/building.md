@@ -31,6 +31,20 @@ PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py ../wa
 ./ziran check ../waozi/breeze/app.tsx
 ```
 
+## Shared application packages
+
+Breeze imports shared launcher entries as `waozi/apps/artwork`,
+`waozi/apps/launcher` and `waozi/apps/catalog`. Add public entries to the
+owning app's `zx-package.json`, then pin its committed revision in Breeze's
+`[dependencies]` and declare the repository in `[sources]` in `ziran.toml`.
+Run `../../ziran/ziran update` from Breeze and commit the generated
+`ziran.lock`. Ziran installs the committed files and verifies their hashes;
+release source packaging includes every app declared in that lock.
+
+For development, `../../ziran/ziran link waozi/apps ../apps` selects live
+source without replacing the committed pin. Cross-repository relative imports
+must not be used in app source.
+
 ## GitHub releases
 
 To request a release, replace the `## [Unreleased]` heading in `CHANGELOG.md`

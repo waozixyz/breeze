@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Resolve shared launcher APIs and icons through the pinned `waozi/apps` package
+  instead of importing files from a sibling checkout.
+
 - Show a downloaded guest’s first view and first completed action without
   waiting for separate diagnostic writes. Save each round before acknowledging
   it and read the install record once per Guests page render.

@@ -13,6 +13,7 @@ ui = true
 "alarms" = "ziran/host/alarms/service.json"
 
 [dependencies]
+"waozi/apps" = "fd56cdd4c5952c946c62c6454635ebf5dd88f135"
 "ziran/audio" = "0095c81151f1b305203f19e9252944bc162156f3"
 "waozi/diary" = "b80590f236366a4f67120d5b36e301b64e251493"
 "waozi/entity" = "f422a39622c3e2666fe687b1db4b6147790d5e72"
@@ -62,6 +63,7 @@ ui = true
 "ziran/namespace" = "5b38b86423f4eb5bc0acfa6c27f6bf87d91ea7f0"
 "ziran/oqs" = "a834e37a220be03e7e3deb0123ac03290720e279"
 [sources]
+"waozi/apps" = "../apps"
 "ziran/audio" = "../../ziran/modules/audio"
 "ziran/gltf" = "../../ziran/modules/gltf"
 "ziran/tray" = "../../ziran/modules/tray"
