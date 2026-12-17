@@ -104,6 +104,7 @@ for alias in tree.getroot().findall('application/activity-alias'):
 tree.write(sys.argv[2], encoding='utf-8', xml_declaration=True)
 PYXML
     export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
+    export ZIRAN_ANDROID_SIGNING=unsigned
 fi
 export ZIRAN_ANDROID_PACKAGE="$package"
 export ZIRAN_ANDROID_TARGET_SDK=36

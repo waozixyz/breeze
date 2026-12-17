@@ -11,6 +11,7 @@ case $1 in
 esac
 ./ziran check "$app/app.tsx"
 sh modules/audio/prepare-android.sh
+sh modules/ocr/android/build.sh
 case $1 in
     fdroid) export ZIRAN_ANDROID_EDITION=fdroid ZIRAN_ANDROID_STANDARD_APK="$output-unsigned.apk" ;;
     gplay) export BREEZE_GRADLE=gradle BREEZE_BUNDLE="$output-gplay-unsigned.aab" \

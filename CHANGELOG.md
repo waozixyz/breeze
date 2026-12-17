@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [2.1.69] - 2026-12-17
+
+- Double tap to breathe works again during Wim Hof holds, anywhere on the
+  breathing stage, including with fingers that land a little apart.
+- Keep the screen on during a practice session.
+- Bring back the translucent Practice tab bar and banner buttons over the banner.
+- Keep Habits rows ready while dragging the list instead of showing empty space.
+- Build Android releases with offline text recognition and show scanning as
+  unavailable in browsers.
+
 - Add an explicit local Android build with its own persistent signing key,
   full app features and no debug or guest markers, alongside the store app.
 
@@ -46,8 +56,6 @@
 - Read immutable distribution identity instead of inferring direct distribution
   from missing Play billing. Keep Walt off for unknown, F-Droid and Play builds.
 - Check decoded portable images and APK/bundle payloads for excluded connectors.
-
-## [2.1.69] - 2026-12-16
 
 - Let large package downloads finish on slower connections when building releases.
 - Load Tai Chi figures from the installed Linux package and use the system Wayland client with Mesa.
