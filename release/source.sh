@@ -4,7 +4,7 @@ set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran"
-revision=3e11e4edd47f0f681f46961c180a96075905af6d
+revision=1bfef0c00bc659ad136624d4cdd53ece111639b3
 if [ ! -d "$sdk/.git" ]; then
     git init -q "$sdk"
     git -C "$sdk" fetch -q --depth 1 https://git.waozi.xyz/ziran/ziran.git "$revision"

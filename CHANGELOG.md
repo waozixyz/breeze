@@ -9,6 +9,9 @@
 - Keep the screen on during a practice session.
 - Bring back the translucent Practice tab bar and banner buttons over the banner.
 - Keep Habits rows ready while dragging the list instead of showing empty space.
+- Put Diary toolbar settings at the top right beside the date and make Print a
+  toolbar item you can show, hide and reorder. Opening Print no longer crashes
+  on Android.
 - Build Android releases with offline text recognition and show scanning as
   unavailable in browsers.
 
