@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Start release checks for every master revision so code-only fixes cannot leave
+  the release timer waiting for a build that was never triggered.
+
 - Resolve shared launcher APIs and icons through the pinned `waozi/apps` package
   instead of importing files from a sibling checkout.
 

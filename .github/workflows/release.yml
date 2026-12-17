@@ -2,7 +2,6 @@ name: Build Inner Breeze release
 on:
   push:
     branches: [master]
-    paths: [CHANGELOG.md]
   workflow_dispatch:
 permissions:
   contents: read

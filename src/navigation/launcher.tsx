@@ -28,7 +28,12 @@ import {
 } from "./launcher-state";
 import "./launcher.css";
 
-const icons: Record<string, Resource> = { ...companionIcons, lists, library, radio };
+const icons: Record<string, Resource> = {
+  ...companionIcons,
+  lists,
+  library,
+  radio
+};
 
 // The guests tile reuses an existing atlas icon; no new artwork.
 const GUEST_ICON_ID = 96;
