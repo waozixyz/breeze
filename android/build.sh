@@ -16,9 +16,11 @@ case "$signing:$mode" in
         apk=breeze.apk
         sh "$app/android/current-tree.sh"
         ;;
-    unsigned:build)
-        # Use the assigned production version and the established edition signer.
-        package=xyz.waozi.inbe
+    unsigned:build|local:build)
+        case "$signing" in
+            local) package=xyz.waozi.inbe.local; apk=breeze-local-unsigned.apk ;;
+            unsigned) package=xyz.waozi.inbe; apk=breeze-unsigned.apk ;;
+        esac
         . "$app/android/version.properties"
         export ZIRAN_ANDROID_VERSION_CODE=${ZIRAN_ANDROID_VERSION_CODE:-$versionCode}
         export ZIRAN_ANDROID_VERSION_NAME=${ZIRAN_ANDROID_VERSION_NAME:-$versionName}
@@ -31,9 +33,8 @@ case "$signing:$mode" in
             echo 'Inner Breeze production candidates must use a code from 202 through 2100000000' >&2
             exit 1
         fi
-        apk=breeze-unsigned.apk
         ;;
-    *) echo 'Choose a debug build/install/run or an unsigned production build' >&2; exit 1 ;;
+    *) echo 'Choose a debug build/install/run, local build or unsigned production build' >&2; exit 1 ;;
 esac
 
 # Keep the offline packs in the APK. Play bundles use Gradle packaging.
@@ -88,6 +89,19 @@ fi
 export ZIRAN_ANDROID_ASSETS="$work/files"
 export ZIRAN_ANDROID_BUILD="$work"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
+if [ "$signing" = local ]; then
+    python3 - "$ZIRAN_ANDROID_MANIFEST" "$work/manifest.xml" <<'PYXML'
+import sys
+import xml.etree.ElementTree as ET
+ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+ET.register_namespace('tools', 'http://schemas.android.com/tools')
+tree = ET.parse(sys.argv[1])
+tree.getroot().find('application').set(
+    '{http://schemas.android.com/apk/res/android}label', 'Inner Breeze Latest')
+tree.write(sys.argv[2], encoding='utf-8', xml_declaration=True)
+PYXML
+    export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
+fi
 export ZIRAN_ANDROID_PACKAGE="$package"
 export ZIRAN_ANDROID_TARGET_SDK=36
 export ZIRAN_ANDROID_IMAGE_TARGET=zx04

@@ -19,6 +19,12 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 Run `./ziran run ../waozi/breeze/app.tsx` from the Ziran root. Build the
 Android production candidate with `sh ../waozi/breeze/android/build.sh build`.
 The default is unsigned; installation requires the existing production signing key.
+For an explicitly requested separate local installation, build with
+`ZIRAN_ANDROID_SIGNING=local`, then run `sh android/local-sign.sh` from Breeze.
+This produces `build/breeze-local.apk`, named **Inner Breeze Latest**, with a
+separate package ID and persistent local signing key. It keeps all app features
+and leaves the store app's data intact. The local key defaults to
+`~/.config/breeze/android`; set `BREEZE_ANDROID_LOCAL_KEYS` to choose its folder.
 Development builds require an explicit `ZIRAN_ANDROID_SIGNING=debug` and link
 the sibling apps and their portable UI dependencies from this checkout before
 compiling, so the installed app includes current source changes. Run local

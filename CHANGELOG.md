@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Add an explicit local Android build with its own persistent signing key,
+  full app features and no debug or guest markers, alongside the store app.
+
 - Preserve the shared Practice theme as the default, keep the mini player above dialogs and allow app tiles to drag without a long hold.
 - Share account-backed Lumi requests and simplify app configuration controls.
 
