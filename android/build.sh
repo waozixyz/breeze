@@ -56,8 +56,7 @@ if [ "$mode" != build ]; then
 fi
 
 # Keep the offline library compressed and optimize native execution for input
-# and animation on the UI thread. Size-optimized Thumb-2 code generation for
-# ARMv7 no longer finishes in a release build.
+# and animation on the UI thread.
 if [ "${ZIRAN_ANDROID_COMPRESSION:-}" = maximum ]; then
     export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--O2}
 fi
