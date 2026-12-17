@@ -98,6 +98,9 @@ ET.register_namespace('tools', 'http://schemas.android.com/tools')
 tree = ET.parse(sys.argv[1])
 tree.getroot().find('application').set(
     '{http://schemas.android.com/apk/res/android}label', 'Inner Breeze Latest')
+for alias in tree.getroot().findall('application/activity-alias'):
+    name = '{http://schemas.android.com/apk/res/android}name'
+    alias.set(name, alias.get(name).replace('xyz.waozi.inbe.', 'xyz.waozi.inbe.local.', 1))
 tree.write(sys.argv[2], encoding='utf-8', xml_declaration=True)
 PYXML
     export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
