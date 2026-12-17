@@ -18,9 +18,10 @@ for edition in gplay fdroid; do
             ZIRAN_ANDROID_GRADLE="$PWD/$app/android/gradle-release.sh" \
             ZIRAN_ANDROID_EDITION=gplay sh "$app/android/build.sh" build
     else
-        ZIRAN_ANDROID_STANDARD_APK="$output-unsigned.apk" \
-            ZIRAN_ANDROID_EDITION=fdroid sh "$app/android/build.sh" build
-        cp "$ZIRAN_ANDROID_SYMBOLS" "$output.symbols.zip"
+        ZIRAN_ANDROID_EDITION=fdroid sh "$app/android/build.sh" build
     fi
     mv "$app/build/breeze-unsigned.apk" "$base-unsigned.apk"
 done
+ZIRAN_ANDROID_SYMBOLS="$output.symbols.zip" ZIRAN_ANDROID_EDITION=standard \
+    sh "$app/android/build.sh" build
+mv "$app/build/breeze-unsigned.apk" "$output-unsigned.apk"

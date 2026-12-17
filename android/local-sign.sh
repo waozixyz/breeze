@@ -1,5 +1,4 @@
 #!/bin/sh
-# Explicit local installs retain a private signing identity across updates.
 set -eu
 umask 077
 cd "$(dirname "$0")/.."

@@ -13,9 +13,13 @@ esac
 sh modules/audio/prepare-android.sh
 sh modules/ocr/android/build.sh
 case $1 in
-    fdroid) export ZIRAN_ANDROID_EDITION=fdroid ZIRAN_ANDROID_STANDARD_APK="$output-unsigned.apk" ;;
+    fdroid) export ZIRAN_ANDROID_EDITION=fdroid ;;
     gplay) export BREEZE_GRADLE=gradle BREEZE_BUNDLE="$output-gplay-unsigned.aab" \
         ZIRAN_ANDROID_GRADLE="$PWD/$app/android/gradle-release.sh" ZIRAN_ANDROID_EDITION=gplay ;;
 esac
 sh "$app/android/build.sh" build
 mv "$app/build/breeze-unsigned.apk" "$output-$1-unsigned.apk"
+if [ "$1" = fdroid ]; then
+    ZIRAN_ANDROID_EDITION=standard sh "$app/android/build.sh" build
+    mv "$app/build/breeze-unsigned.apk" "$output-unsigned.apk"
+fi
