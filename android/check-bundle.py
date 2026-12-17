@@ -13,7 +13,8 @@ if '--splits' in sys.argv:
 for suffix in suffixes:
     edition = 'fdroid' if suffix == '-fdroid' else 'gplay' if suffix == '-gplay' else 'direct'
     subprocess.run([sys.executable, 'android/check-distribution.py', edition,
-                    str(Path('build') / f'inbe-{version}{suffix}-unsigned.apk')], check=True)
+                    str(Path('build') / f'inbe-{version}{suffix}-unsigned.apk'),
+                    *(['--raw'] if '--raw' in sys.argv else [])], check=True)
     with ZipFile(Path('build') / f'inbe-{version}{suffix}-unsigned.apk') as package:
         with package.open('assets/app.zx') as image:
             if image.read(8) != b'ZX04\x04\x00\x00\x00':

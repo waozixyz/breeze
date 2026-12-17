@@ -53,7 +53,7 @@ def scan(handle, edition, image=False, exclude=False):
         return descriptors[0]
 
 
-def check(path, edition):
+def check(path, edition, decoded=True):
     path = Path(path)
     if path.suffix in (".apk", ".aab"):
         with ZipFile(path) as archive:
@@ -69,7 +69,7 @@ def check(path, edition):
                     raise ValueError("Excluded connector resource name")
                 with archive.open(name) as handle:
                     scan(handle, edition, name == app_image, exclude)
-                if name == app_image:
+                if name == app_image and decoded:
                     with tempfile.TemporaryDirectory() as directory:
                         image = Path(directory) / 'app.zx'
                         with archive.open(name) as source, image.open('wb') as target:
@@ -78,13 +78,16 @@ def check(path, edition):
     else:
         with path.open("rb") as handle:
             descriptor = scan(handle, edition, True)
-        graph(path, edition, not descriptor["waltPay"])
+        if decoded:
+            graph(path, edition, not descriptor["waltPay"])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("edition", choices=("fdroid", "gplay", "direct", "unknown"))
     parser.add_argument("artifact", type=Path)
+    parser.add_argument("--raw", action="store_true",
+                        help="scan payloads only; the build job inspected the decoded image")
     args = parser.parse_args()
-    check(args.artifact, args.edition)
+    check(args.artifact, args.edition, not args.raw)
     print("Distribution metadata and connector scan passed:", args.edition)

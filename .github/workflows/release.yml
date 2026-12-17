@@ -92,7 +92,7 @@ jobs:
           path: build
       - run: |
           ./release/update-version.sh
-          python3 android/check-bundle.py --splits
+          python3 android/check-bundle.py --splits --raw
       - uses: kryonlabs/kryon/.github/actions/google-free@7217475dfa7f462939e47e3f0bc918aef248b179
         with:
           source: ''
