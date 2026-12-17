@@ -47,6 +47,7 @@ import { languageCode } from "./src/i18n/locale";
 import { createTray } from "./src/shell/tray";
 import { refreshCatalog } from "./src/guests/catalog";
 import { guestsDebugEnabled } from "./src/guests/debug";
+import { flushGuestMetrics } from "./src/guests/runtime";
 import { catalogGuests } from "./src/guests/catalog";
 import {
   frame as guestsFrame,
@@ -279,6 +280,8 @@ export function App() {
       style={appearance.style()}
       onKeyDown={(event) => event.key === "Escape" && back()}
       onFrame={(time) => {
+        // The guest page may have unmounted since the last interaction.
+        flushGuestMetrics();
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;

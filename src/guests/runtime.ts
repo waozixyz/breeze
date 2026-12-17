@@ -57,17 +57,28 @@ let openedId = "";
 let closing = false;
 let startAt = 0;
 let metrics: GuestMetrics | undefined;
+let pendingMetrics: string | undefined;
 let pendingInputAt = -1;
 let declinedNames: string[] = [];
 
-function flushMetrics(): void {
-  if (metrics === undefined) {
-    return;
-  }
-  const text = JSON.stringify(metrics);
+function persistMetrics(text: string): void {
+  pendingMetrics = undefined;
   writeData("breeze", "guest-metrics", text);
   // One line on Linux stdout as live evidence of the guest stages.
   print("guest-metrics " + text);
+}
+
+// Only diagnostics may wait for a frame. Snapshot at the milestone so later
+// broker calls cannot change its counts. A save can confirm the input and
+// record the action in one snapshot, even when an input event came first.
+export function flushGuestMetrics(): void {
+  if (pendingMetrics !== undefined) {
+    try {
+      persistMetrics(pendingMetrics);
+    } catch (error) {
+      noteFailure(openedId, "metrics: " + String(error));
+    }
+  }
 }
 
 export function noteFailure(id: string, text: string): void {
@@ -82,7 +93,7 @@ export function clearFailure(id: string): void {
 
 /** The metrics and last failure shown on the launcher page. */
 export function lastMetrics(): string {
-  return readData("breeze", "guest-metrics", "");
+  return pendingMetrics ?? readData("breeze", "guest-metrics", "");
 }
 
 // Platform support never changes at run time, so probe once per process.
@@ -117,7 +128,7 @@ export function guestView(area: EmbeddedArea): Element | undefined {
     const view = instance.view(area);
     if (view !== undefined && metrics !== undefined && metrics.viewMs < 0) {
       metrics.viewMs = Date.now() - startAt;
-      flushMetrics();
+      pendingMetrics = JSON.stringify(metrics);
     }
     return view;
   } catch (error) {
@@ -130,7 +141,7 @@ export function guestView(area: EmbeddedArea): Element | undefined {
 export function noteMounted(): boolean {
   if (metrics !== undefined && metrics.mountedMs < 0 && metrics.viewMs >= 0) {
     metrics.mountedMs = Date.now() - startAt;
-    flushMetrics();
+    persistMetrics(JSON.stringify(metrics));
     return true;
   }
   return false;
@@ -158,7 +169,7 @@ function confirmInput(): void {
   }
   metrics.inputMs =
     pendingInputAt >= 0 ? pendingInputAt - startAt : Date.now() - startAt;
-  flushMetrics();
+  pendingMetrics = JSON.stringify(metrics);
 }
 
 function storedState(id: string): string {
@@ -198,7 +209,7 @@ function broker(record: GuestRecord) {
       confirmInput();
       if (metrics !== undefined && metrics.actionMs < 0) {
         metrics.actionMs = Date.now() - startAt;
-        flushMetrics();
+        pendingMetrics = JSON.stringify(metrics);
       }
       return "ok";
     }
@@ -218,8 +229,11 @@ export function closeGuest(): void {
   closing = true;
   try {
     instance.close();
-    flushMetrics();
+    if (metrics !== undefined) {
+      persistMetrics(JSON.stringify(metrics));
+    }
   } finally {
+    pendingMetrics = undefined;
     closing = false;
     instance = undefined;
     openedId = "";
@@ -297,7 +311,7 @@ export function openGuest(
   // In particular, a failed install must never expose an unrecorded instance.
   metrics.openMs = Date.now() - startAt;
   try {
-    flushMetrics();
+    persistMetrics(JSON.stringify(metrics));
     if (install !== undefined) {
       install.commit();
     }

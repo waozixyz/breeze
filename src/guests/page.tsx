@@ -18,6 +18,7 @@ import {
   closeGuest,
   guestDeclined,
   guestFailure,
+  type GuestRecord,
   openGuestId,
   guestView,
   guestsSupported,
@@ -53,8 +54,10 @@ function measure(): boolean {
   return false;
 }
 
-function statusOf(entry: GuestEntry): { key: string; detail: string } {
-  const record = installRecord();
+function statusOf(
+  entry: GuestEntry,
+  record: GuestRecord | undefined
+): { key: string; detail: string } {
   if (installingId() === entry.id) {
     const state = installState.value;
     const detail =
@@ -76,15 +79,19 @@ function statusOf(entry: GuestEntry): { key: string; detail: string } {
   return { key: "guests_status_not_installed", detail: "" };
 }
 
-function GuestCard(props: { locale: number; entry: GuestEntry }) {
+function GuestCard(props: {
+  locale: number;
+  entry: GuestEntry;
+  record: GuestRecord | undefined;
+}) {
   const text = (key: string) => t(props.locale, key);
   const entry = props.entry;
-  const record = installRecord();
+  const record = props.record;
   const installed = record?.id === entry.id;
   const revoked = installed && record?.revoked === true;
   const stale =
     installed && (record?.version !== entry.version || record?.sha256 !== entry.sha256);
-  const status = statusOf(entry);
+  const status = statusOf(entry, record);
   const open = openGuestId() === entry.id;
   return (
     <Card variant="outlined" className="mui-stack">
@@ -209,7 +216,7 @@ export function Guests(props: { locale: number }): Element {
   return (
     <section className="mui-stack" onFrame={() => measure()}>
       {cards.map((entry) => (
-        <GuestCard locale={props.locale} entry={entry} />
+        <GuestCard locale={props.locale} entry={entry} record={record} />
       ))}
       <Diagnostics locale={props.locale} />
     </section>

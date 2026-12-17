@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Show a downloaded guest’s first view and first completed action without
+  waiting for separate diagnostic writes. Save each round before acknowledging
+  it and read the install record once per Guests page render.
+
 - Resolve Entity’s wallet funding component during Breeze type checks.
 
 - Keep the last verified Guest App and saved rounds when an update fails.
