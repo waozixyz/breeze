@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Apply Breeze’s shared appearance to Practice, Lumi and the book reader, keep
+  Start and Customize on one row, and permit profiling development APKs.
+
 - Start release checks for every master revision so code-only fixes cannot leave
   the release timer waiting for a build that was never triggered.
 

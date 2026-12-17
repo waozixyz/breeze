@@ -93,6 +93,20 @@ fi
 export ZIRAN_ANDROID_ASSETS="$work/files"
 export ZIRAN_ANDROID_BUILD="$work"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
+# Development packages must permit profiling the actual UI on the device.
+if [ "$signing" = debug ]; then
+    python3 - "$ZIRAN_ANDROID_MANIFEST" "$work/manifest.xml" <<'PYXML'
+import sys
+import xml.etree.ElementTree as ET
+ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+ET.register_namespace("tools", "http://schemas.android.com/tools")
+tree = ET.parse(sys.argv[1])
+tree.getroot().find("application").set(
+    "{http://schemas.android.com/apk/res/android}debuggable", "true")
+tree.write(sys.argv[2], encoding="utf-8", xml_declaration=True)
+PYXML
+    export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
+fi
 export ZIRAN_ANDROID_PACKAGE="$package"
 export ZIRAN_ANDROID_TARGET_SDK=36
 export ZIRAN_ANDROID_IMAGE_TARGET=zx04

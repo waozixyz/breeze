@@ -99,6 +99,7 @@ export function Lumi(props: { locale: number; habits: HabitsTabSession }) {
   active = props.habits;
   return (
     <Chat
+      inheritTheme
       session={chat}
       locale={props.locale}
       back={pins.value.includes("lumi") ? undefined : () => openPage("apps")}

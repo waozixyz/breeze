@@ -152,6 +152,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--mui-primary, #3a5a5a);
-  color: #ffffff;
+  background: var(--mui-primary-main);
+  color: var(--mui-primary-contrast);
 }

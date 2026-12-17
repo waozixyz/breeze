@@ -238,23 +238,6 @@
   font-size: 14px;
   max-width: none;
 }
-.breeze.mui-dark .breeze-practice-nav .breeze-navigation {
-  background: #081832;
-  border-top: 1px solid #304965;
-}
-.breeze.mui-dark .breeze-practice-nav button.breeze-nav-item {
-  color: #e1ebfa;
-}
-.breeze.mui-dark .breeze-practice-nav button.breeze-nav-item[aria-current="page"] {
-  color: #86edff;
-}
-.breeze.mui-dark
-  .breeze-practice-nav
-  .breeze-nav-item[aria-current="page"]
-  .breeze-nav-indicator {
-  background: #123a57;
-  color: #d4f8ff;
-}
 .breeze .diary-entry-editor .ziran-rich-editor {
   border-radius: var(--mui-radius);
 }
