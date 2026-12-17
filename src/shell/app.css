@@ -220,8 +220,8 @@
 .breeze-touch .mui-field-control {
   min-height: 56px;
 }
-.breeze button.mui-primary.mui-text:enabled,
-.breeze button.mui-primary.mui-outlined:enabled {
+.breeze-custom-accent button.mui-primary.mui-text:enabled,
+.breeze-custom-accent button.mui-primary.mui-outlined:enabled {
   color: var(--mui-primary-ink);
 }
 
@@ -250,10 +250,13 @@
   border-radius: 18px;
   background: var(--mui-surface-container);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  z-index: 8;
 }
 
-.breeze-mini > main.mui {
+.breeze-mini-content {
+  display: flex;
+  flex-direction: column;
+}
+.breeze-mini-content > main.mui {
   min-height: 0;
   flex: 1;
   height: auto;

@@ -17,13 +17,22 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 ## Development
 
 Run `./ziran run ../waozi/breeze/app.tsx` from the Ziran root. Build the
-Android app with `sh ../waozi/breeze/android/build.sh build`. Debug builds link
+Android production candidate with `sh ../waozi/breeze/android/build.sh build`.
+The default is unsigned; installation requires the existing production signing key.
+Development builds require an explicit `ZIRAN_ANDROID_SIGNING=debug` and link
 the sibling apps and their portable UI dependencies from this checkout before
 compiling, so the installed app includes current source changes. Run local
 source checks against those links from the SDK root.
 
 The development links include Practice's `assets`, `gltf` and `three` modules
-for loading and rendering its VRM figures in both Practice and Breeze.
+for loading and rendering its VRM figures in both Practice and Breeze. They also
+include the shared Lists and Printing packages and the camera, OCR and PDF host
+providers used by the embedded apps.
+
+ARM64 builds optimize normal input and animation execution. The SDK retains a
+ThinLTO cache outside the checkout for repeat links, separately for each project
+and ABI; entries are
+bounded to 512 MiB and expire after a week without use.
 
 ```sh
 sh ../waozi/breeze/android/current-tree.sh

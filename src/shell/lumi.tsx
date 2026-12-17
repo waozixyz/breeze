@@ -1,4 +1,9 @@
-import { canTranscribeVoice, transcribeVoice } from "waozi/entity/profile";
+import {
+  askLumi,
+  canUseLumi,
+  canTranscribeVoice,
+  transcribeVoice
+} from "waozi/entity/profile";
 import { randomId } from "ziran";
 import { Chat, createChat } from "waozi/lumi/chat";
 import { startExercise } from "waozi/practice/embedded";
@@ -64,6 +69,8 @@ function task(action: string, title: string): () => string {
 
 let active: HabitsTabSession | undefined;
 const chat = createChat({
+  ask: askLumi,
+  canAsk: canUseLumi,
   canTranscribe: canTranscribeVoice,
   transcribe: transcribeVoice,
   habits: () => (active ? todayChoices(active) : undefined),

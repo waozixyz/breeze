@@ -60,14 +60,27 @@ let previousDesign: Design | undefined;
 let resolved: Theme | undefined;
 
 // The shell and its embedded roots all use Entity's shared controller.
-// Preserve platform colors, typography and accessibility, with Material
-// painting on desktop so GTK cannot paint over the chosen palette.
+// Preserve platform colors, typography and accessibility. A custom design uses
+// Material painting so native widgets cannot override its chosen palette.
 export function breezeTheme(base: Theme, night: boolean, surface: string): Theme {
   const current = design.value;
   if (resolved && base === previousBase && current === previousDesign) {
     return resolved;
   }
   const { color, radius, density } = current;
+  previousBase = base;
+  previousDesign = current;
+  // Practice uses Entity's system/profile theme directly. Keep that exact
+  // default across the shell and every embedded app until a design is chosen.
+  if (!color && radius === defaults.radius && density === defaults.density) {
+    resolved = {
+      ...base,
+      className:
+        base.className +
+        (base.className.includes("mui-platform-android") ? " breeze-touch" : "")
+    };
+    return resolved;
+  }
   const theme = createTheme({
     mode: night ? "dark" : "light",
     palette: color ? { primary: color } : undefined,
@@ -81,11 +94,10 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
   const corners =
     "--mui-radius-card:" + radius + "px;--mui-radius-dialog:" + radius + "px;";
   const foreground = color ? "--mui-primary-ink:" + ink(color, surface) + ";" : "";
-  previousBase = base;
-  previousDesign = current;
   resolved = {
     className:
       theme.className +
+      (color ? " breeze-custom-accent" : "") +
       (base.className.includes("mui-high-contrast") ? " mui-high-contrast" : "") +
       (base.className.includes("mui-reduced-motion") ? " mui-reduced-motion" : "") +
       (base.className.includes("mui-platform-android") ? " breeze-touch" : ""),

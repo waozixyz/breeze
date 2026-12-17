@@ -2,8 +2,18 @@
 
 ## [Unreleased]
 
+- Preserve the shared Practice theme as the default, keep the mini player above dialogs and allow app tiles to drag without a long hold.
+- Share account-backed Lumi requests and simplify app configuration controls.
+
+- Reuse the standalone Lists editor and account-scoped storage in Breeze;
+  prefill diary booklets from the active account’s Lists and Habits.
+
+- Resolve the complete current application package graph and link Lists, Printing,
+  camera, OCR and PDF providers for direct Android development installs.
+  Default to the production package and optimize ARM64 input and animation.
+
 - Apply Breeze’s shared appearance to Practice, Lumi and the book reader, keep
-  Start and Customize on one row, and permit profiling development APKs.
+  Start and Customize on one row.
 
 - Start release checks for every master revision so code-only fixes cannot leave
   the release timer waiting for a build that was never triggered.

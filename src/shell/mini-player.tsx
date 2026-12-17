@@ -1,4 +1,6 @@
 import { signal, viewport, type Element, type PointerEvent } from "ziran";
+import { Popover } from "ziran/ui/popover";
+import { X } from "ziran/icons/lucide-react";
 import {
   miniHidden,
   miniExitLabel,
@@ -49,96 +51,84 @@ export function MiniPlayer(props: {
   }
 
   return (
-    <div
+    <Popover
+      id="breeze-mini-player"
       className="breeze-mini"
-      style={
-        "left:" +
-        (left + 12) +
-        "px;top:" +
-        (top + inset) +
-        "px;width:" +
-        size +
-        "px;height:" +
-        (size + 64) +
-        "px"
-      }
+      open={() => true}
+      persistent
+      width={size}
+      position={() => ({ x: left + inset, y: top + inset })}
     >
-      <div className="breeze-mini-bar" aria-hidden={true} />
-      {props.children}
-      <button
-        id="breeze-drag-practice"
-        className="breeze-mini-handle"
-        style={"height:" + (size + (action ? 16 : 64)) + "px"}
-        aria-label={t(props.locale, "breeze_move_practice")}
-        onPointerDown={(event) => {
-          start = { x: event.clientX, y: event.clientY, left, top };
-          dragged = false;
-        }}
-        onPointerMove={move}
-        onPointerCancel={() => {
-          start = undefined;
-        }}
-        onPointerUp={(event) => {
-          if (start !== undefined && !move(event)) {
-            props.expand();
-          }
-          start = undefined;
-        }}
-        onClick={(event) => {
-          if (event.detail === 0) {
-            props.expand();
-          }
-          return true;
-        }}
-      />
-      {action ? (
+      <div className="breeze-mini-content" height={size + 64}>
+        <div className="breeze-mini-bar" aria-hidden={true} />
+        {props.children}
         <button
-          id="breeze-practice-action"
-          style={"width:" + Math.max(1, size - 12) + "px"}
-          className="mui-outlined practice-breath-button breeze-mini-action"
-          onClick={action.run}
+          id="breeze-drag-practice"
+          className="breeze-mini-handle"
+          style={"height:" + (size + (action ? 16 : 64)) + "px"}
+          aria-label={t(props.locale, "breeze_move_practice")}
+          onPointerDown={(event) => {
+            start = { x: event.clientX, y: event.clientY, left, top };
+            dragged = false;
+          }}
+          onPointerMove={move}
+          onPointerCancel={() => {
+            start = undefined;
+          }}
+          onPointerUp={(event) => {
+            if (start !== undefined && !move(event)) {
+              props.expand();
+            }
+            start = undefined;
+          }}
+          onClick={(event) => {
+            if (event.detail === 0) {
+              props.expand();
+            }
+            return true;
+          }}
+        />
+        {action ? (
+          <button
+            id="breeze-practice-action"
+            style={"width:" + Math.max(1, size - 12) + "px"}
+            className="mui-outlined practice-breath-button breeze-mini-action"
+            onClick={action.run}
+          >
+            {action.label}
+          </button>
+        ) : undefined}
+        <button
+          id="breeze-expand-practice"
+          className="breeze-mini-expand mui-icon-button"
+          title={expand}
+          aria-label={expand}
+          onClick={props.expand}
         >
-          {action.label}
+          <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden={true}>
+            <path
+              d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width={2}
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
         </button>
-      ) : undefined}
-      <button
-        id="breeze-expand-practice"
-        className="breeze-mini-expand mui-icon-button"
-        title={expand}
-        aria-label={expand}
-        onClick={props.expand}
-      >
-        <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden={true}>
-          <path
-            d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"
-            fill="none"
-            stroke="currentColor"
-            stroke-width={2}
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-      <button
-        id="breeze-hide-practice"
-        className="breeze-mini-hide mui-icon-button"
-        title={end}
-        aria-label={end}
-        onClick={() => {
-          miniExitOpen.value = true;
-          start = undefined;
-        }}
-      >
-        <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden={true}>
-          <path
-            d="M6 6L18 18M18 6L6 18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width={2}
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
-    </div>
+        <button
+          id="breeze-hide-practice"
+          className="breeze-mini-hide mui-icon-button"
+          title={end}
+          aria-label={end}
+          onClick={() => {
+            miniExitOpen.value = true;
+            start = undefined;
+          }}
+        >
+          <X size={22} />
+        </button>
+      </div>
+    </Popover>
   );
 }

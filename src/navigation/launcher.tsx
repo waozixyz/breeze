@@ -62,9 +62,6 @@ const carried = signal<string[] | undefined>(undefined);
 const face = signal({ width: 0, height: 0 });
 let grabX = 0,
   grabY = 0;
-// Frame time of the current press, and whether it already began editing.
-let pressedAt = -1;
-let touch = false;
 
 function over(id: string, point: DragPoint, margin = 0): boolean {
   const box = bounds(id);
@@ -105,6 +102,7 @@ function arrange(id: string, point: DragPoint): void {
 }
 
 const drag = dragGesture({
+  handle: true,
   tap: (id) => {
     if (!editing.value) {
       openPage(id);
@@ -250,26 +248,15 @@ function press(id: string, event: PointerEvent): void {
   grabY = event.clientY - box.y;
   face.value = { width: box.width, height: box.height };
   carried.value = undefined;
-  pressedAt = -1;
-  touch = event.pointerType === "touch";
   drag.start(id, event);
 }
 
-// The gesture distinguishes a touch hold from scrolling. Mouse and pen also
-// support entering edit mode without first moving the card.
 function frame(time: number): boolean {
   if (drag.active.value === "") {
     return false;
   }
-  if (pressedAt < 0) {
-    pressedAt = time;
-  }
   let changed = drag.frame(time);
-  if (
-    !editing.value &&
-    owner.value !== "" &&
-    (drag.moving.value || (!touch && time - pressedAt >= 500))
-  ) {
+  if (!editing.value && owner.value !== "" && drag.moving.value) {
     editing.value = true;
     changed = true;
   }

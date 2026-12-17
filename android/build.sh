@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/../../../ziran"
 app=../waozi/breeze
 mode=${1:-build}
-signing=${ZIRAN_ANDROID_SIGNING:-debug}
+signing=${ZIRAN_ANDROID_SIGNING:-unsigned}
 case "$signing:$mode" in
     debug:build|debug:install|debug:run)
         package=${ZIRAN_ANDROID_PACKAGE:-xyz.waozi.inbe.debug}
@@ -17,8 +17,7 @@ case "$signing:$mode" in
         sh "$app/android/current-tree.sh"
         ;;
     unsigned:build)
-        # Play shipped 199. The Inner Breeze version files already assign 200
-        # and 201. Hand an unsigned candidate to the established edition signer.
+        # Use the assigned production version and the established edition signer.
         package=xyz.waozi.inbe
         . "$app/android/version.properties"
         export ZIRAN_ANDROID_VERSION_CODE=${ZIRAN_ANDROID_VERSION_CODE:-$versionCode}
@@ -55,14 +54,10 @@ if [ "$mode" != build ]; then
     esac
 fi
 
-# Keep the offline library compressed. Direct ARM64 development installs run
-# animation and input handlers on the UI thread, so favor execution speed.
+# Keep the offline library compressed and optimize ARM64 execution for input
+# and animation on the UI thread.
 if [ "${ZIRAN_ANDROID_ABIS:-}" = arm64-v8a ] && [ "${ZIRAN_ANDROID_COMPRESSION:-}" = maximum ]; then
-    if [ "$signing" = debug ]; then
-        export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--O2}
-    else
-        export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--Oz}
-    fi
+    export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--O2}
 fi
 
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/ziran/waozi/breeze
@@ -93,20 +88,6 @@ fi
 export ZIRAN_ANDROID_ASSETS="$work/files"
 export ZIRAN_ANDROID_BUILD="$work"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
-# Development packages must permit profiling the actual UI on the device.
-if [ "$signing" = debug ]; then
-    python3 - "$ZIRAN_ANDROID_MANIFEST" "$work/manifest.xml" <<'PYXML'
-import sys
-import xml.etree.ElementTree as ET
-ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
-ET.register_namespace("tools", "http://schemas.android.com/tools")
-tree = ET.parse(sys.argv[1])
-tree.getroot().find("application").set(
-    "{http://schemas.android.com/apk/res/android}debuggable", "true")
-tree.write(sys.argv[2], encoding="utf-8", xml_declaration=True)
-PYXML
-    export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
-fi
 export ZIRAN_ANDROID_PACKAGE="$package"
 export ZIRAN_ANDROID_TARGET_SDK=36
 export ZIRAN_ANDROID_IMAGE_TARGET=zx04
