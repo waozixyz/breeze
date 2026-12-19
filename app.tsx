@@ -8,12 +8,10 @@ import { breezeTheme } from "./src/profile/theme";
 import {
   habitArchiveDropVisible,
   offerPracticeHabit,
-  printableHabits,
 } from "waozi/habits/embedded";
 import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
 import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
-import { diaryPrintableLists } from "./src/lists/printing";
 import { accountSession, profileLanguage } from "waozi/entity/profile";
 import { App as HabitsPanel, createHabitsModule } from "waozi/habits/embedded";
 import { createLinkRegistry } from "ziran/app/links";
@@ -125,11 +123,6 @@ const diarySession = createEmbeddedDiary(
   },
   () => {
     selectTab("diary");
-  },
-  {
-    read: () => diaryPrintableLists(language.value),
-    open: () => openPage("lists"),
-    habits: () => printableHabits(habitsSession),
   },
 );
 const links = createLinkRegistry(

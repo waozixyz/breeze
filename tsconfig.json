@@ -29,8 +29,7 @@
       "waozi/apps/artwork": ["../apps/artwork.tsx"],
       "waozi/apps/launcher": ["../apps/launcher.tsx"],
       "waozi/apps/catalog": ["../apps/catalog.ts"],
-      "waozi/lists/*": ["../lists/*"],
-      "waozi/printing/*": ["../printing/*"]
+      "waozi/lists/*": ["../lists/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "../../ziran/types/ziran-core.d.ts"],
