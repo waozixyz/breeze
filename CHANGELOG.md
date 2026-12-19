@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Recognize double taps across the Wim Hof stage during holds. Allow the screen
+  to sleep when paused or hidden and request it again on resume.
+
 - Retire Library from Apps and saved pins while retaining local reading data.
 - Add More apps with an Inkfinity preview and a Werkzeug link for supported
   installation sources.
