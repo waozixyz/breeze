@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Keep the embedded Diary editor responsive and its bottom tabs accessible while typing.
+
 - Remove embedded printing and the dependency on Waozi Printing.
 - Recognize double taps across the Wim Hof stage during holds. Allow the screen
   to sleep when paused or hidden and request it again on resume.
