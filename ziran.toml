@@ -6,6 +6,7 @@ sequence = 20
 ui = true
 
 [services]
+"breeze-installer" = "src/installer"
 "breeze-radio" = "src/radio"
 "breeze-legacy" = "android"
 

@@ -9,7 +9,6 @@ import { artwork, companionIcons } from "waozi/apps/artwork";
 import { Icon } from "ziran/icons/icon";
 import lists from "../lists/tile.png";
 import radio from "../radio/tile.png";
-import library from "../library/tile.png";
 import { Apps } from "waozi/apps/launcher";
 import type { AppEntry } from "waozi/apps/catalog";
 import { appIcon } from "./bottom-nav";
@@ -31,7 +30,6 @@ import "./launcher.css";
 const icons: Record<string, Resource> = {
   ...companionIcons,
   lists,
-  library,
   radio
 };
 
@@ -306,7 +304,7 @@ export function Launcher(props: { locale: number }) {
         list: text("list_view"),
         grid: text("grid_view"),
         pinned: text("favorites"),
-        more: text("more"),
+        more: text("launcher_title"),
         empty: text("no_results")
       }}
       heading={edit ? text("launcher_edit_apps") : undefined}
@@ -364,6 +362,11 @@ export function Launcher(props: { locale: number }) {
       }
       footer={
         <div>
+          {!edit && !search.value.trim() ? (
+            <Button id="breeze-more" variant="outlined" onClick={() => openPage("more")}>
+              {text("more")}
+            </Button>
+          ) : undefined}
           {menu.value.id ? <AppMenu locale={locale} /> : undefined}
           <div when={drag.active.value !== ""} onFrame={frame} />
           <Popover

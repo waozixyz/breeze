@@ -37,12 +37,33 @@ with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
     cases = [None, '', 'null', '{}', '{', '{"version":2,"edition":"direct","waltPay":true}']
     cases += [json.dumps(dict(version=1, edition=e, waltPay=w)) for e in ('gplay','fdroid','direct','unknown','other') for w in (False,True)]
     expressions = ['undefined' if raw is None else json.dumps(raw) for raw in cases]
-    (root / 'main.ts').write_text('import {print} from "ziran"; import {distribution} from "./distribution"; export function main() {\n' + '\n'.join('print(JSON.stringify(distribution(' + expression + ')));' for expression in expressions) + '\n}')
+    shutil.copyfile(ROOT / 'src/navigation/releases.ts', root / 'releases.ts')
+    website = 'https://werk.waozi.xyz/'
+    fdroid = 'https://f-droid.org/packages/xyz.waozi.pass/'
+    destinations = {
+        'undefined': website,
+        '"sideload"': website,
+        '"com.android.packageinstaller"': website,
+        '"com.google.android.packageinstaller"': website,
+        '"com.android.shell"': website,
+        '"org.fdroid.fdroid"': fdroid,
+        '"org.fdroid.basic"': fdroid,
+        '"com.android.vending"': '',
+        '"unknown"': '',
+        '"unverified.store"': '',
+    }
+    checks = [f'print(JSON.stringify(distribution({expr})));' for expr in expressions]
+    checks.extend(f'print(JSON.stringify(werkzeugURL({source})));' for source in destinations)
+    (root / 'main.ts').write_text(
+        'import {print} from "ziran"; import {distribution} from "./distribution"; '
+        'import {werkzeugURL} from "./releases"; export function main() {\n'
+        + '\n'.join(checks) + '\n}')
     env = dict(os.environ, ZIRAN_DISTRIBUTION='fdroid', ZIRAN_WALT_PAY='1')
     image = root / 'main.zx'
     subprocess.run([str(SDK / 'ziran'), 'build', 'main.ts', '-o', str(image)], cwd=root, env=env, check=True)
     output = subprocess.check_output([str(SDK / 'ziran'), 'run', str(image)], cwd=root, env=env, text=True)
     results = [json.loads(line) for line in output.splitlines()]
+    assert results[len(cases):] == list(destinations.values())
     assert results[:6] == [dict(edition='unknown',waltPay=False)] * 6
     for result, raw in zip(results[6:], cases[6:]):
         value = json.loads(raw)
@@ -83,4 +104,4 @@ with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
         pass
     else:
         raise AssertionError('Disabled direct capability accepted packaged connector')
-print('16 parser cases, split-chunk and packaged-payload rejection, real image/APK/AAB graph scans passed')
+print('16 parser cases, 10 installer cases, split-chunk and packaged-payload rejection, real image/APK/AAB graph scans passed')

@@ -3,7 +3,7 @@ import { Stack } from "ziran/mui/material";
 import { localDistribution } from "./distribution";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Radio } from "../radio/view";
-import { Library } from "../library/view";
+import { MoreApps } from "../navigation/more-apps";
 import { Lists } from "../lists/view";
 import { Guests } from "../guests/page";
 
@@ -117,7 +117,7 @@ export function Profile(props: {
               </header>
             ) : undefined}
             {current === "radio" ? <Radio locale={locale} /> : undefined}
-            {current === "library" ? <Library locale={locale} /> : undefined}
+            {current === "more" ? <MoreApps locale={locale} /> : undefined}
             {current === "lists" ? <Lists locale={locale} /> : undefined}
             {current === "guests" ? <Guests locale={locale} /> : undefined}
           </Stack>

@@ -1,0 +1,9 @@
+{
+  "prepare": "zx_breeze_installer_prepare",
+  "native": null,
+  "web": null,
+  "android": {
+    "sources": ["android.c"],
+    "java": ["BreezeInstaller.java"]
+  }
+}

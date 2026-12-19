@@ -31,17 +31,13 @@ online responses. App search stays in Apps.
 
 Lists reads live lists and tasks from the original local SQLite snapshot on
 first use. It retains order, comments, completion and todo.txt priority. Edits
-are stored locally per user with version-checked writes. The Library shows its
-books on wooden shelves. Opening the Tao Te Ching plays a short cover animation
-and continues at the saved page in a full-window reader on warm paper, with its
-own light or dark mode. All 81 chapters of the original English edition are
-split into pages that fit the window. Swipe, the arrow keys or the buttons
-beside the page number turn pages. Each chapter shows its title once, on the
-illustrated opening page. With images off, the title appears above the first
-passage instead. The image switch keeps the reading position. The other tools
-are contents, font size and typeface, margins and line spacing, and notes or
-highlights on a selected passage. Position, settings and notes are local to the
-selected user. Chapter notes from earlier versions apply to the whole chapter.
+are stored locally per user with version-checked writes.
+
+More apps lists Inkfinity as coming soon. Existing Library positions, notes and
+reader preferences stay in the original per-user storage. Diary remains in Apps.
+Werkzeug opens on F-Droid for F-Droid installs and on its website for direct
+installs and desktop or web users. There is no verified Google Play listing.
+
 On Android, Radio
 uses a single native player for the three original stations. It stops on loss
 of audio focus, account change or host shutdown.

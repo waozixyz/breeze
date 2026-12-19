@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Retire Library from Apps and saved pins while retaining local reading data.
+- Add More apps with an Inkfinity preview and a Werkzeug link for supported
+  installation sources.
+
 ## [2.1.69] - 2026-12-17
 
 - Double tap to breathe works again during Wim Hof holds, anywhere on the

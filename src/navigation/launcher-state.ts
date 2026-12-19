@@ -14,7 +14,7 @@ const titles: Record<string, string> = {
   practice: "tab_practice",
   lists: "tab_elist",
   diary: "tab_diary",
-  library: "app_name_library",
+  more: "more",
   radio: "app_name_radio",
   apps: "launcher_title",
   guests: "guests",
@@ -25,8 +25,7 @@ export const installed = [
   "habits",
   "practice",
   "lists",
-  "diary",
-  "library"
+  "diary"
 ];
 if (guestsDebugEnabled()) {
   installed.push("guests");
@@ -172,7 +171,7 @@ export function openPage(
   id: string,
   navigate: (destination: Tab) => boolean = selectTab
 ) {
-  if (id === "guests" && !guestsDebugEnabled()) {
+  if (id !== "apps" && id !== "account" && id !== "more" && !installed.includes(id)) {
     return;
   }
   editing.value = false;
