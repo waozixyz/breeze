@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Restore keyboard focus to the selected habit history date after returning
+  from its details, and discard that focus target when the account changes.
+
 - Show habit history continuously between its first and latest records, and
   keep local habit editing available during background synchronization.
 
