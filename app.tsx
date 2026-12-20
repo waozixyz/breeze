@@ -301,17 +301,16 @@ export function App() {
         }
         if (
           active === polledTab &&
-          // Practice owns the live clock, media and pending session writes.
-          // Resume offscreen panels when the user returns to the shell.
-          (fullscreen() ||
-            ((floating() || active === "practice" || active === "diary") &&
-              time >= lastShellPoll &&
-              time - lastShellPoll < 100)) &&
+          // Practice owns its live clock, media and pending session writes.
+          // Keep polling Entity during fullscreen sessions too: a durable
+          // account or preferred-node change must invalidate the active scope.
+          (floating() || active === "practice" || active === "diary") &&
+          time >= lastShellPoll &&
+          time - lastShellPoll < 100 &&
           legacyMigration.value !== "loading" &&
           legacyMigration.value !== "importing"
         ) {
-          // Fullscreen practice can stay active indefinitely. Keep tray actions
-          // and panel-loss recovery live even when other shell polls pause.
+          // Tray actions and panel-loss recovery remain live between polls.
           return tray.frame(time);
         }
         lastShellPoll = time;

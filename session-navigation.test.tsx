@@ -1,0 +1,112 @@
+// Drive the production shell through durable, local Entity account changes.
+// The runner supplies a private HOME and a network namespace, never live data.
+import { bounds, print } from "ziran";
+import { documents } from "ziran/storage/documents";
+import type { DocumentWrite } from "ziran/storage/documents";
+import { accountOwner, accountSession, accountStatus } from "waozi/entity/profile";
+import { handleRequest } from "waozi/habits/embedded";
+import { miniPlayer, practiceRunning, startExercise } from "waozi/practice/embedded";
+import { App } from "./app";
+import { selectedScope, selectTab, tab } from "./src/shell/state";
+
+if (documents("breeze").read("isolated-navigation").text !== "1") {
+  throw "Run tests/session-navigation.py";
+}
+
+let operation: { poll: () => { ok: true; owner: string } | { ok: false; error: string } | undefined } | undefined;
+let write: DocumentWrite | undefined;
+let receipt = "", originalNode = "", last = "";
+const ids = [
+  "fixture-start", "fixture-create", "fixture-signout", "fixture-node",
+  "fixture-original-node", "fixture-habits", "practice-home-carousel",
+  "practice-meditation-exit", "practice-meditation-exit-discard",
+  "breeze-tab-practice", "breeze-tab-habits", "breeze-tab-profile",
+  "breeze-bottom-nav", "breeze-mini-player", "breeze-expand-practice",
+  "habit-table-viewport", "add-habit-trigger", "add-habit-item-quick",
+  "edit-name", "save-habit"
+];
+
+function changeNode(restore: boolean): boolean {
+  const session = accountSession();
+  if (!session || !session.owner) throw "Expected a signed-in local account";
+  const result = session.store.profile(session.owner).update(value => {
+    if (!originalNode) originalNode = value.nodes[value.preferred];
+    const node = restore ? originalNode : "https://waozi.xyz";
+    if (!value.nodes.includes(node)) value.nodes.push(node);
+    value.preferred = value.nodes.indexOf(node);
+    value.nodes_changed++;
+    return true;
+  });
+  if (!result.ok) throw "Local node write rejected";
+  receipt = "pending-node";
+  write = result.write;
+  return true;
+}
+
+function observe(): boolean {
+  if (operation) {
+    const result = operation.poll();
+    if (result) {
+      if (!result.ok) throw "Local account write failed";
+      receipt = "account-written";
+      operation = undefined;
+    }
+  }
+  if (write) {
+    if (write.failed() || write.conflict()) throw "Local node write failed";
+    if (write.done()) {
+      receipt = "node-written";
+      write = undefined;
+    }
+  }
+  const visible: Record<string, { x: number; y: number; width: number; height: number }> = {};
+  for (const id of ids) {
+    const box = bounds(id);
+    if (box && box.width > 0 && box.height > 0) visible[id] = box;
+  }
+  const current = JSON.stringify({
+    owner: accountOwner.value, status: accountStatus.value,
+    node: selectedScope()?.node ?? "", tab: tab.value,
+    running: practiceRunning(), mini: miniPlayer.value, receipt,
+    firstDay: tab.value === "habits"
+      ? handleRequest({ mode: 3, command: "web:first-day-x" }).reply : "",
+    visible
+  });
+  if (current !== last) {
+    print("BREEZE_STATE " + current);
+    last = current;
+  }
+  return false;
+}
+
+export default (
+  <window title="Breeze isolated session navigation" w={720} h={760}>
+    <main onFrame={observe}>
+      <App />
+      <div style="position:fixed;bottom:84px;left:0;z-index:30000;display:flex;gap:2px">
+        <button id="fixture-start" onClick={() => {
+          selectTab("practice");
+          if (!startExercise("meditation")) throw "Practice did not start";
+          return true;
+        }}>Start</button>
+        <button id="fixture-create" onClick={() => {
+          const session = accountSession();
+          if (!session || session.owner) throw "Expected a guest account";
+          receipt = "pending-account";
+          operation = session.store.create("", false);
+          return true;
+        }}>Create</button>
+        <button id="fixture-signout" onClick={() => {
+          const session = accountSession();
+          if (!session || !session.owner) throw "Expected a local account";
+          receipt = "pending-account";
+          operation = session.store.signOut(session.owner);
+          return true;
+        }}>Sign out</button>
+        <button id="fixture-node" onClick={() => changeNode(false)}>Node</button>
+        <button id="fixture-original-node" onClick={() => changeNode(true)}>Original</button>
+        <button id="fixture-habits" onClick={() => selectTab("habits")}>Habits</button>
+      </div>
+    </main>
+  </window>
+);

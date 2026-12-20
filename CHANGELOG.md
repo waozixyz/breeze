@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Observe account and preferred-node changes during fullscreen Practice, and
+  reset the active session before it can keep using the previous account.
+
 - Restore keyboard focus to the selected habit history date after returning
   from its details, and discard that focus target when the account changes.
 
