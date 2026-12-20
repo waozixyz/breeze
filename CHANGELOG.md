@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Update the build SDK to read the ZX01 packages locked by Breeze so Android builds can reach signing.
+
 - Keep journal paragraphs still during selection and scroll long entries
   when a swipe starts over the focused field.
 

@@ -4,7 +4,7 @@ set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran"
-revision=1bfef0c00bc659ad136624d4cdd53ece111639b3
+revision=054d1ba733368fb1f8b0b1b790634cb690b12079
 if [ ! -d "$sdk/.git" ]; then
     git init -q "$sdk"
     git -C "$sdk" fetch -q --depth 1 https://git.waozi.xyz/ziran/ziran.git "$revision"
@@ -20,7 +20,7 @@ import sys
 workspace = Path(sys.argv[1])
 sdk = workspace / 'ziran'
 packages = json.loads(Path('ziran.lock').read_text())['packages']
-modules = {'math', 'avif', 'namespace', 'gdx', 'terminal', 'react', 'ed25519', 'websocket', 'x25519'}
+modules = {'math', 'avif', 'namespace', 'pcre2', 'gdx', 'terminal', 'react', 'ed25519', 'websocket', 'x25519'}
 modules.update(name.split('/')[1] for name in packages if name.startswith('ziran/'))
 subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=6', '--',
                 *sorted('modules/' + name for name in modules)], check=True)
