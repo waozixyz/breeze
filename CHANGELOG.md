@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Show habit history continuously between its first and latest records, and
+  keep local habit editing available during background synchronization.
+
 - Keep hidden practice sessions in sync with background playback preference
   changes, preserving their timer and media pause state.
 
