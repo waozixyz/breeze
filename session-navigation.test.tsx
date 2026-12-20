@@ -6,7 +6,7 @@ import type { DocumentWrite } from "ziran/storage/documents";
 import { accountOwner, accountSession, accountStatus } from "waozi/entity/profile";
 import { handleRequest } from "waozi/habits/embedded";
 import { miniPlayer, practiceRunning, startExercise } from "waozi/practice/embedded";
-import { App } from "./app";
+import { App, closeBreezeWindow } from "./app";
 import { selectedScope, selectTab, tab } from "./src/shell/state";
 
 if (documents("breeze").read("isolated-navigation").text !== "1") {
@@ -23,7 +23,8 @@ const ids = [
   "breeze-tab-practice", "breeze-tab-habits", "breeze-tab-profile",
   "breeze-bottom-nav", "breeze-mini-player", "breeze-expand-practice",
   "habit-table-viewport", "add-habit-trigger", "add-habit-item-quick",
-  "edit-name", "save-habit"
+  "edit-name", "save-habit", "practice-meditation-circle",
+  "practice-meditation-pause"
 ];
 
 function changeNode(restore: boolean): boolean {
@@ -43,7 +44,7 @@ function changeNode(restore: boolean): boolean {
   return true;
 }
 
-function observe(): boolean {
+function observe(time: number): boolean {
   if (operation) {
     const result = operation.poll();
     if (result) {
@@ -68,6 +69,7 @@ function observe(): boolean {
     owner: accountOwner.value, status: accountStatus.value,
     node: selectedScope()?.node ?? "", tab: tab.value,
     running: practiceRunning(), mini: miniPlayer.value, receipt,
+    tick: Math.floor(time / 1000),
     firstDay: tab.value === "habits"
       ? handleRequest({ mode: 3, command: "web:first-day-x" }).reply : "",
     visible
@@ -80,7 +82,8 @@ function observe(): boolean {
 }
 
 export default (
-  <window title="Breeze isolated session navigation" w={720} h={760}>
+  <window title="Breeze isolated session navigation" w={720} h={760}
+    onCloseRequest={closeBreezeWindow}>
     <main onFrame={observe}>
       <App />
       <div style="position:fixed;bottom:84px;left:0;z-index:30000;display:flex;gap:2px">

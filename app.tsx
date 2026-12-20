@@ -396,10 +396,15 @@ export function App() {
   );
 }
 
+/** Desktop hosts and isolated input fixtures share the same close lifecycle. */
+export function closeBreezeWindow(): boolean {
+  return tray.closeRequest();
+}
+
 export default (
   <window
     title="Inner Breeze"
-    onCloseRequest={() => tray.closeRequest()}
+    onCloseRequest={closeBreezeWindow}
     w={1120}
     h={800}
     bg={

@@ -24,6 +24,21 @@ reuses a previously built fixture when developing only the Python input
 runner; omit it for verification of changed application or fixture sources.
 `--capture` saves only the private test window on failure (ImageMagick required).
 
+Run `python3 tests/tray-lifecycle.py --artifacts /absolute/path/outside/the/repository`
+for desktop tray lifecycle coverage. It builds the same production-shell fixture
+with Breeze's production close handler. A private D-Bus notification host sends
+real StatusNotifierItem and dbusmenu events; X11 sends WM_DELETE_WINDOW rather
+than destroying the window. Actual pointer/text input creates a habit draft.
+Private window crops and Tesseract check that the draft survives close/restore,
+the meditation timer advances while hidden, and an explicit pause survives
+hide/show. It also checks host-loss recovery, re-registration, clean Quit with
+a hidden running session, saved habit data after reopen, and ordinary close
+without a notification host. This verifies the native tray protocol, not the
+appearance of any particular desktop panel. It needs the system Python's Gio,
+Xvfb, xdotool, xwininfo, ImageMagick and Tesseract. All test processes are joined;
+the private bus has no service activation directories. `--image` explicitly
+reuses a fixture only for Python-runner development; omit it for a fresh check.
+
 For a fresh dependency restore, run exclusively in the canonical checkout:
 
 ```
