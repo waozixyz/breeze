@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Keep journal paragraphs still during selection and scroll long entries
+  when a swipe starts over the focused field.
+
 - Open the journal and Sun Salutation directly while account updates run in
   the background. Keep the journal toolbar free of configuration controls.
 

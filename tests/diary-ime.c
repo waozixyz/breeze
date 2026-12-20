@@ -112,6 +112,20 @@ int __wrap_zx_ui_run(ZxRuntime *runtime) {
   for (size_t i = 0; i < sizeof heights / sizeof *heights; i++) {
     check_bar(heights[i], draft);
   }
+  // A drag delivered by Android's EditText has no scene pointer-down.
+  // The scroll must follow the focused editor even after the pointer leaves.
+  zx_ui_pointer_leave();
+  int bottom = require_node("diary-entry-text")->y;
+  zx_ui_scroll_input(-64);
+  int moved = require_node("diary-entry-text")->y;
+  printf("editor y %d -> %d, height %d\n", bottom, moved,
+         require_node("diary-entry-text")->h);
+  assert(moved == bottom + 64);
+  zx_ui_update();
+  assert(require_node("diary-entry-text")->y == moved);
+  zx_ui_scroll_input(64);
+  assert(require_node("diary-entry-text")->y == bottom);
+  check_bar(400, draft);
   Node *apps = require_node("breeze-tab-profile");
   touch(apps->x + apps->w / 2, zx_ui.bundle->scene.h - 1);
   zx_ui_resize(390, 780);
