@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Keep hidden practice sessions in sync with background playback preference
+  changes, preserving their timer and media pause state.
+
 - Delete consecutive blank lines in Diary without leaving a stray carriage
   return or losing the formatting on adjacent paragraphs.
 
