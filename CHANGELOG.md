@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Remove the camera permission and OCR model from Android builds now that
+  scanning lives in the standalone Printer app.
 - Stop linking the retired Printing packages in Android development builds.
 
 - Keep the embedded Diary editor responsive and its bottom tabs accessible while typing.
