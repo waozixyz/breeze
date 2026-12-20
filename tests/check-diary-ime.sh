@@ -3,6 +3,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 sdk=$(cd ../../ziran && pwd -P)
+# Diary owns the journal scenario; ziran.toml links it from ../diary.
+diary=$(cd ../diary && pwd -P)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
@@ -18,7 +20,7 @@ java -cp "$scratch" com.ziran.app.SceneViewportTest
 export ZIRAN_ROOT="$sdk" BUILD_DIR="$scratch"
 export PKG_CONFIG_PATH="$(sh "$sdk/tools/native-env" --print-pkg-config-path)"
 make -s -C "$sdk" -f Makefile -f - "$scratch/ziran-ui" <<MAKE
-ZX_VIEW_FLAGS += -O0 -Wl,--wrap=zx_ui_run $PWD/tests/diary-ime.c
+ZX_VIEW_FLAGS += -O0 -I$diary/tools -Wl,--wrap=zx_ui_run $PWD/tests/diary-ime.c
 MAKE
 export SQLITE_HOME="${SQLITE_HOME:-$HOME/.local/sqlite3}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
@@ -28,3 +30,14 @@ xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
     timeout 120 "$sdk/build/ziran-compile" run app.tsx >"$scratch/result"
 cat "$scratch/result"
 grep -qx 'Embedded Diary navigation passed' "$scratch/result"
+
+# Diary's insert-then-Backspace scenario: fresh paragraph breaks in the middle
+# and at the end of a long pasted entry, by desktop keys and input method,
+# checked in a fresh profile against the journal queued for sync.
+profile="$scratch/returns"
+mkdir -p "$profile/out"
+HOME="$profile" ZX_NAMESPACE_ROOT="$profile" XDG_CONFIG_HOME="$profile/config" \
+XDG_DATA_HOME="$profile/data" DIARY_RETURNS_OUT="$profile/out" \
+    xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
+    timeout 600 python3 "$diary/tools/journal_outbox.py" run "$profile" "$profile/out" \
+    "$sdk/build/ziran-compile" run app.tsx

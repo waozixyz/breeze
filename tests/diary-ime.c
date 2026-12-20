@@ -4,6 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/select.h>
+#include <time.h>
+
+#include "paragraph-returns.h"
 
 static int find(const char *id) {
   return ui_node_find(zx_ui.bundle, id);
@@ -87,7 +91,72 @@ static void check_bar(int height, const char *draft) {
          bar->y + bar->h, visible.y + visible.h);
 }
 
+/* Present real-time frames, as the desktop host does between events. */
+static void returns_pump(double ms) {
+  double end = zx_frame_clock() + ms;
+  while (zx_frame_clock() < end) {
+    zx_ui_frame(zx_frame_clock());
+    struct timespec pause = {0, 16000000};
+    nanosleep(&pause, NULL);
+  }
+}
+
+/* Keep presenting frames until the runner sends the next step. */
+static int returns_next(void) {
+  for (;;) {
+    fd_set ready;
+    FD_ZERO(&ready);
+    FD_SET(0, &ready);
+    struct timeval wait = {0, 16000};
+    if (select(1, &ready, NULL, NULL, &wait) > 0) {
+      char line[16];
+      if (!fgets(line, sizeof line, stdin)) {
+        returns_fail("runner closed the step input");
+      }
+      return line[0];
+    }
+    zx_ui_frame(zx_frame_clock());
+  }
+}
+
+/* Diary's shared paragraph-returns scenario inside Breeze's Diary panel at a
+ * keyboard-sized phone viewport. Diary's journal_outbox.py sends the steps
+ * and checks the journal queued for sync between them. */
+static int returns_run(ZxRuntime *runtime) {
+  zx_ui_open(runtime);
+  zx_ui_resize(390, 780);
+  returns_pump(1500);
+  if (find("breeze-guide-close") >= 0) {
+    tap("breeze-guide-close");
+  }
+  tap("breeze-tab-profile");
+  tap("breeze-open-diary");
+  for (int i = 0; i < 200 && find("diary-entry-text") < 0; i++) {
+    returns_pump(25);
+  }
+  tap("diary-entry-text");
+  zx_ui_resize(390, 400);
+  returns_pump(300);
+  if (strcmp(zx_ui_focused_input(), "diary-entry-text")) {
+    returns_fail("Diary panel focused %s", zx_ui_focused_input());
+  }
+  puts("ready");
+  fflush(stdout);
+  for (int step; (step = returns_next()) != 'q';) {
+    if (!returns_step(step, zx_ui_key)) {
+      returns_fail("unknown step %c", step);
+    }
+  }
+  zx_ui_close();
+  puts("Embedded Diary returns passed");
+  fflush(stdout);
+  return 0;
+}
+
 int __wrap_zx_ui_run(ZxRuntime *runtime) {
+  if (getenv("DIARY_RETURNS_OUT")) {
+    return returns_run(runtime);
+  }
   zx_ui_open(runtime);
   zx_ui_resize(390, 780);
   double now = zx_frame_clock();
