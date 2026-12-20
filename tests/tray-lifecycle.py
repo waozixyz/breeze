@@ -31,7 +31,7 @@ def stop(process):
             process.wait(timeout=10)
 
 
-def isolated(image, artifacts):
+def isolated(image, artifacts, reminders=False):
     from gi.repository import Gio, GLib
 
     # A protocol test host, not the owner's desktop panel. No bus activation
@@ -104,6 +104,7 @@ def isolated(image, artifacts):
         x11.XFlush(xdisplay)
 
     app = None
+    saved_daily = None
     try:
         for launch in range(2):
             state, pending = {}, b''
@@ -183,7 +184,7 @@ def isolated(image, artifacts):
                 def activate():
                     item_call(ITEM, 'Activate', GLib.Variant('(ii)', (0, 0)))
 
-                def image_text(element, name, digits=False):
+                def image_text(element, name, digits=False, psm='7'):
                     box = state['visible'][element]
                     path = artifacts / f'{name}.png'
                     x, y, width, height = box['x'], box['y'], box['width'], box['height']
@@ -194,7 +195,7 @@ def isolated(image, artifacts):
                     geometry = f'{round(width)}x{round(height)}+{round(x)}+{round(y)}'
                     subprocess.run(['import', '-window', window, '-crop', geometry,
                                     '+repage', path], check=True)
-                    command = ['tesseract', path, 'stdout', '--psm', '7']
+                    command = ['tesseract', path, 'stdout', '--psm', psm]
                     if digits:
                         command += ['-c', 'tessedit_char_whitelist=0123456789ms']
                     return subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL).strip()
@@ -209,6 +210,14 @@ def isolated(image, artifacts):
                      'local guest home')
                 window = xdo('search', '--name', '^Breeze isolated session navigation$').splitlines()[0]
                 if launch:
+                    if reminders:
+                        wait(lambda: state['reminders']['identity'] == 'local-guest' and
+                             state['reminders']['limit'] == 60,
+                             'reopened identity restores its reminder record')
+                        assert not state['reminders']['enabled'], 'disabled reminder option survives reopen'
+                        assert state['reminders']['dailyActive'] == saved_daily, (
+                            'daily activity survives Exit/reopen', saved_daily, state['reminders'])
+                        print('PASS disabled reminder settings and daily activity survive Exit/reopen', flush=True)
                     click('breeze-tab-habits')
                     wait(lambda: state.get('firstDay'), 'saved habit survives clean Exit and reopen')
                     # No host: an ordinary close must exit, not strand the app.
@@ -234,6 +243,105 @@ def isolated(image, artifacts):
                 click('save-habit')
                 wait(lambda: not visible('save-habit'), 'restored draft saves locally')
                 print('PASS window close/indicator restore retains actual habit draft', flush=True)
+
+                if reminders:
+                    menu('Break reminders')
+                    click('breeze-break-enabled')
+                    wait(lambda: state.get('reminders', {}).get('enabled'),
+                         'actual settings switch enables local reminders')
+                    assert not state['reminders']['status'], state['reminders']
+                    assert state['reminders']['identity'] == 'local-guest', state['reminders']
+                    assert state['reminders']['limit'] == 60, state['reminders']
+                    deadline = time.monotonic() + 10
+                    moves = 0
+                    while time.monotonic() < deadline and state['reminders']['index'] != 2:
+                        xdo('mousemove', str(900 + moves % 2), '700')
+                        moves += 1
+                        until = time.monotonic() + .4
+                        while time.monotonic() < until:
+                            pump()
+                    wait(lambda: state['reminders']['index'] == 2 and visible('breeze-break-done'),
+                         'restored daily activity reaches its limit on real input')
+                    text = image_text('breeze-break-notice', 'daily-limit-notice', psm='11')
+                    assert 'daily activity limit' in ' '.join(text.lower().split()) and 'done' in text.lower(), text
+                    click('breeze-break-done')
+                    wait(lambda: state['reminders']['index'] < 0, 'actual Daily Done closes notice')
+                    assert state['reminders']['dailyTaken'] == 1
+                    print('PASS actual Daily Done clears restored near-limit progress', flush=True)
+                    click('breeze-tab-habits')
+                    click('add-habit-trigger')
+                    click('add-habit-item-quick')
+                    click('edit-name')
+                    xdo('type', '--clearmodifiers', '--delay', 15, 'Break preserves draft')
+                    menu('Hide Inner Breeze')
+                    wait(lambda: not mapped(), 'reminder test hides actual draft')
+                    started = time.monotonic()
+                    deadline = started + 95
+                    moves = 0
+                    # Another X client supplies real desktop input while the
+                    # application window is hidden. Never use the owner's X server.
+                    while time.monotonic() < deadline and not mapped():
+                        xdo('mousemove', str(900 + moves % 2), '700')
+                        moves += 1
+                        until = time.monotonic() + .4
+                        while time.monotonic() < until:
+                            pump()
+                    assert mapped(), ('due reminder must restore hidden window', state)
+                    wait(lambda: visible('breeze-break-notice'), 'actual break notice renders')
+                    assert time.monotonic() - started >= 50, 'no fabricated/accelerated clock'
+                    assert state['reminders']['index'] == 0
+                    assert visible('edit-name'), 'reminder must retain the underlying draft'
+                    text = image_text('breeze-break-notice', 'actual-break-notice', psm='11')
+                    wait(lambda: visible('breeze-break-countdown') and
+                         visible('breeze-break-postpone') and visible('breeze-break-skip'),
+                         'actual countdown and reminder actions render')
+                    assert 'step away from the desktop' in ' '.join(text.lower().split()) and 'postpone' in text.lower() and 'skip' in text.lower(), text
+                    assert '[object Object]' not in text, text
+                    assert not visible('breeze-break-start') and not visible('breeze-break-done'), (
+                        'a timed short rest must not expose prompt/daily-only actions', state)
+                    click('breeze-break-postpone')
+                    wait(lambda: not visible('breeze-break-notice'), 'actual Postpone action closes notice')
+                    # An actual two-second postponement exercises the action
+                    # without replacing the one-minute activity interval.
+                    deadline = time.monotonic() + 10
+                    while time.monotonic() < deadline and not visible('breeze-break-notice'):
+                        xdo('mousemove', str(900 + moves % 2), '700')
+                        moves += 1
+                        until = time.monotonic() + .4
+                        while time.monotonic() < until:
+                            pump()
+                    assert visible('breeze-break-notice'), 'postponed notice returns'
+                    print('PASS actual Postpone action closes and returns the notice', flush=True)
+                    click('breeze-break-skip')
+                    wait(lambda: not visible('breeze-break-notice'), 'actual Skip action closes notice')
+                    assert state['reminders']['skipped'] == 1
+                    print('PASS actual Skip action closes the notice and records the skip', flush=True)
+                    menu('Hide Inner Breeze')
+                    wait(lambda: not mapped(), 'skip preserves draft before next interval')
+                    started = time.monotonic()
+                    deadline = started + 95
+                    while time.monotonic() < deadline and not mapped():
+                        xdo('mousemove', str(900 + moves % 2), '700')
+                        moves += 1
+                        until = time.monotonic() + .4
+                        while time.monotonic() < until:
+                            pump()
+                    assert mapped(), ('short reminder returns after a new full interval', state)
+                    assert time.monotonic() - started >= 50
+                    wait(lambda: visible('breeze-break-countdown'), 'returning rest shows countdown')
+                    wait(lambda: not visible('breeze-break-notice'),
+                         'real desktop idle completes short rest', timeout=15)
+                    assert state['reminders']['taken'] == 1, state['reminders']
+                    assert 'Break preserves draft' in image_text('edit-name', 'break-restored-draft')
+                    click('save-habit')
+                    wait(lambda: not visible('save-habit'), 'reminder-preserved draft saves')
+                    menu('Break reminders')
+                    click('breeze-break-enabled')
+                    wait(lambda: not state['reminders']['enabled'], 'disable reminders explicitly')
+                    saved_daily = state['reminders']['dailyActive']
+                    assert saved_daily > 50000, 'real daily activity was recorded'
+                    print('PASS actual desktop idle reminder fires hidden after one minute, '
+                          'restores unchanged draft, and completes on genuine idle', flush=True)
 
                 menu('Start Practice/Meditation')
                 wait(lambda: state.get('running') and visible('practice-meditation-circle'),
@@ -295,11 +403,12 @@ def main():
     parser.add_argument('--artifacts', type=Path)
     parser.add_argument('--image', type=Path, help='Explicit fixture reuse for Python-runner development only')
     parser.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--reminders', action='store_true', help='Also verify a real one-minute desktop reminder')
     args = parser.parse_args()
     if args.inside:
         assert os.environ.get('HARMONY_DESKTOP_RECOVERY') == '0'
         assert (Path(os.environ['HOME']) / 'ziran/breeze/isolated-navigation').read_text() == '1'
-        isolated(args.image, args.artifacts)
+        isolated(args.image, args.artifacts, args.reminders)
         return
     env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0')
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS'):
@@ -316,19 +425,29 @@ def main():
         store.mkdir(parents=True)
         (store / 'isolated-navigation').write_text('1')
         (store / 'guide').write_text('{"version":1,"step":3,"done":true}')
+        if args.reminders:
+            timers = [dict(enabled=index != 1, limit=60 if index == 0 else 3600,
+                           duration=5 if index == 0 else 600, postpone=2,
+                           maxPrompts=0, showSkip=True, showPostpone=True) for index in range(3)]
+            timers[2]['duration'] = 0
+            (store / 'reminder-options').write_text(json.dumps(dict(options=dict(
+                enabled=False, reading=False, microCounts=False, block=0, sounds=False,
+                timers=timers), day=int(time.strftime('%Y%m%d')), active=3599000, skipped=False)))
         config = data / 'bus.conf'
         config.write_text(f'''<busconfig><type>session</type><listen>unix:tmpdir={data}</listen>
           <auth>EXTERNAL</auth><policy context="default"><allow own="*"/>
           <allow send_destination="*"/><allow receive_sender="*"/></policy></busconfig>''')
         env.update(HOME=str(data), XDG_CONFIG_HOME=str(data), XDG_DATA_HOME=str(data),
-                   XDG_CACHE_HOME=str(data), XDG_RUNTIME_DIR=str(data), XMODIFIERS='@im=none')
+                   XDG_CACHE_HOME=str(data), XDG_RUNTIME_DIR=str(data), XMODIFIERS='@im=none',
+                   XDG_SESSION_TYPE='x11')
         with subprocess.Popen(['Xvfb', '-displayfd', '1', '-screen', '0', '1024x800x24',
                                '-nolisten', 'tcp'], env=env, stdout=subprocess.PIPE, text=True) as display:
             try:
                 env['DISPLAY'] = ':' + str(int(display.stdout.readline()))
                 subprocess.run(['unshare', '-Urn', 'dbus-run-session', '--config-file', config,
                                 '--', '/usr/bin/python3', __file__, '--inside', '--image', image,
-                                '--artifacts', artifacts], cwd=ROOT, env=env, check=True)
+                                '--artifacts', artifacts, *(['--reminders'] if args.reminders else [])],
+                               cwd=ROOT, env=env, check=True)
             finally:
                 stop(display)
 

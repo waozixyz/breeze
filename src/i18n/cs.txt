@@ -204,3 +204,32 @@ guests_diagnostics|Diagnostika
 guests_metrics|Metriky
 guests_last_error|Poslední chyba
 guests_unavailable|Stažení hosté nejsou na této platformě k dispozici.
+breaks_title|Připomínky přestávek
+breaks_description|Připomínky používají nečinnost plochy i v jiných aplikacích. Cvičení je pozastaví.
+breaks_enabled|Zapnout připomínky
+breaks_reading|Počítat čtení jako aktivitu
+breaks_micro_counts|Počítat krátké přestávky jako aktivitu
+breaks_block|Blokovat vstup
+breaks_sounds|Přehrávat zvuky
+breaks_advanced_unavailable|Blokování vstupu a zvuky nejsou dostupné. Před zapnutím připomínek tyto volby změňte.
+breaks_preferences_error|Uložené nastavení nelze přečíst. Původní data zůstala zachována pro opravu.
+breaks_host_unavailable|Nečinnost celé relace zde není dostupná. Použijte podporovanou relaci X11.
+breaks_micro|Krátká přestávka
+breaks_rest|Odpočinek
+breaks_daily|Denní limit
+breaks_timer_enabled|Zapnout tento časovač
+breaks_limit|Interval v sekundách
+breaks_duration|Odpočinek v sekundách
+breaks_postpone|Odložení v sekundách
+breaks_max_prompts|Upozornění před odpočinkem
+breaks_show_skip|Zobrazit Přeskočit
+breaks_show_postpone|Zobrazit Odložit
+breaks_next|Další připomínka za
+breaks_rest_now|Odpočinout nyní
+breaks_due|Je čas na přestávku.
+breaks_daily_due|Dosáhli jste denního limitu aktivity.
+breaks_resting|Odejděte od počítače. Nečinnost dokončí přestávku.
+breaks_start|Zahájit přestávku
+breaks_done|Hotovo
+breaks_later|Odložit
+breaks_skip|Přeskočit

@@ -204,3 +204,32 @@ guests_diagnostics|Diagnósticos
 guests_metrics|Métricas
 guests_last_error|Último erro
 guests_unavailable|Os convidados baixados não estão disponíveis nesta plataforma.
+breaks_title|Lembretes de pausa
+breaks_description|Os lembretes usam a inatividade do computador, inclusive em outros apps. As práticas os pausam.
+breaks_enabled|Ativar lembretes
+breaks_reading|Contar leitura como atividade
+breaks_micro_counts|Contar pausas curtas como atividade
+breaks_block|Bloquear entrada
+breaks_sounds|Reproduzir sons
+breaks_advanced_unavailable|O bloqueio de entrada e os sons estão indisponíveis. Altere essas opções antes de ativar os lembretes.
+breaks_preferences_error|Não foi possível ler os ajustes salvos. Os dados originais foram mantidos para reparo.
+breaks_host_unavailable|A inatividade da sessão está indisponível. Use uma sessão X11 compatível.
+breaks_micro|Pausa curta
+breaks_rest|Descanso
+breaks_daily|Limite diário
+breaks_timer_enabled|Ativar este temporizador
+breaks_limit|Intervalo em segundos
+breaks_duration|Descanso em segundos
+breaks_postpone|Adiamento em segundos
+breaks_max_prompts|Avisos antes do descanso
+breaks_show_skip|Mostrar Pular
+breaks_show_postpone|Mostrar Adiar
+breaks_next|Próximo lembrete em
+breaks_rest_now|Descansar agora
+breaks_due|É hora de uma pausa.
+breaks_daily_due|Você atingiu o limite diário de atividade.
+breaks_resting|Afaste-se do computador. A inatividade conclui esta pausa.
+breaks_start|Iniciar pausa
+breaks_done|Concluído
+breaks_later|Adiar
+breaks_skip|Pular

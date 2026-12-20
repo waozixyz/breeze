@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add opt-in desktop break reminders using session-wide idle time. Restore a
+  hidden window when a break is due while retaining its unsaved page, and pause
+  reminders during Practice. Keep unsupported imported sound and input-blocking
+  requirements visible instead of silently changing them.
+
 - Observe account and preferred-node changes during fullscreen Practice, and
   reset the active session before it can keep using the previous account.
 

@@ -204,3 +204,32 @@ guests_diagnostics|Diagnostics
 guests_metrics|Mesures
 guests_last_error|Dernière erreur
 guests_unavailable|Les invités téléchargés ne sont pas disponibles sur cette plateforme.
+breaks_title|Rappels de pause
+breaks_description|Les rappels utilisent le temps d’inactivité du bureau, y compris dans les autres apps. Les exercices les suspendent.
+breaks_enabled|Activer les rappels
+breaks_reading|Compter la lecture comme activité
+breaks_micro_counts|Compter les pauses courtes comme activité
+breaks_block|Bloquer la saisie
+breaks_sounds|Jouer les sons de rappel
+breaks_advanced_unavailable|Le blocage de saisie et les sons sont indisponibles. Modifiez ces options avant d’activer les rappels.
+breaks_preferences_error|Les réglages enregistrés sont illisibles. Les données originales sont conservées pour réparation.
+breaks_host_unavailable|Le temps d’inactivité de la session est indisponible. Utilisez une session X11 compatible.
+breaks_micro|Pause courte
+breaks_rest|Repos
+breaks_daily|Limite quotidienne
+breaks_timer_enabled|Activer ce minuteur
+breaks_limit|Intervalle en secondes
+breaks_duration|Repos en secondes
+breaks_postpone|Report en secondes
+breaks_max_prompts|Alertes avant le repos
+breaks_show_skip|Afficher Ignorer
+breaks_show_postpone|Afficher Reporter
+breaks_next|Prochain rappel dans
+breaks_rest_now|Se reposer maintenant
+breaks_due|Une pause est nécessaire.
+breaks_daily_due|Votre limite quotidienne d’activité est atteinte.
+breaks_resting|Éloignez-vous du bureau. L’inactivité termine cette pause.
+breaks_start|Commencer la pause
+breaks_done|Terminé
+breaks_later|Reporter
+breaks_skip|Ignorer

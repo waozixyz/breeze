@@ -14,7 +14,13 @@ import {
 import type { TrayEvent, TrayIndicator, TrayItem } from "ziran/tray/tray";
 import { checkInToday, todayHabits } from "waozi/habits/embedded";
 import type { HabitsTabSession, TodayHabit } from "waozi/habits/embedded";
-import { practiceName, practiceRunning, practiceScrollKey, runningPractice, startExercise } from "waozi/practice/embedded";
+import {
+  practiceName,
+  practiceRunning,
+  practiceScrollKey,
+  runningPractice,
+  startExercise
+} from "waozi/practice/embedded";
 import icon from "../../assets/tray.png";
 import { t } from "../i18n/locale";
 import type { Tab } from "./state";
@@ -35,12 +41,14 @@ export interface TrayOptions {
   locale: () => number;
   habits: HabitsTabSession;
   open: (tab: Tab) => void;
+  openReminders: () => void;
 }
 
 export interface BreezeTray {
   frame: (time: number) => boolean;
   /** The window's close handler: false keeps Breeze running in the indicator. */
   closeRequest: () => boolean;
+  show: () => void;
 }
 
 function shortLabel(text: string): string {
@@ -74,16 +82,20 @@ export function createTray(options: TrayOptions): BreezeTray {
       session = undefined;
       if (practiceScrollKey() === "practice-results") {
         // Linux accepts future deadlines only. Keep habit schedules intact.
-        alarms(JSON.stringify({
-          op: "replace",
-          prefix: "breeze-session-",
-          alarms: [{
-            id: "breeze-session-complete",
-            at: (now() + 1) * 1000,
-            title: "Inner Breeze",
-            text: name + " · " + text("apps_review_completed")
-          }]
-        }));
+        alarms(
+          JSON.stringify({
+            op: "replace",
+            prefix: "breeze-session-",
+            alarms: [
+              {
+                id: "breeze-session-complete",
+                at: (now() + 1) * 1000,
+                title: "Inner Breeze",
+                text: name + " · " + text("apps_review_completed")
+              }
+            ]
+          })
+        );
       }
     }
   }
@@ -127,9 +139,14 @@ export function createTray(options: TrayOptions): BreezeTray {
           enabled: !habit.done || !habit.quick
         });
       }
-      menu.push({ id: "habits", label: text("breeze_tray_habits"), children: entries });
+      menu.push({
+        id: "habits",
+        label: text("breeze_tray_habits"),
+        children: entries
+      });
     }
     menu.push({ separator: true });
+    menu.push({ id: "reminders", label: text("breaks_title") });
     menu.push({ id: "quit", label: text("breeze_tray_quit") });
     return {
       id: "breeze",
@@ -208,6 +225,11 @@ export function createTray(options: TrayOptions): BreezeTray {
       close();
       return false;
     }
+    if (id === "reminders") {
+      showWindow();
+      options.openReminders();
+      return true;
+    }
     if (id.startsWith("practice-")) {
       showWindow();
       options.open("practice");
@@ -220,6 +242,7 @@ export function createTray(options: TrayOptions): BreezeTray {
   }
 
   return {
+    show: showWindow,
     frame(time: number): boolean {
       if (desktop) {
         checkCompletion();

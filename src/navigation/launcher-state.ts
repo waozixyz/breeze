@@ -18,15 +18,10 @@ const titles: Record<string, string> = {
   radio: "app_name_radio",
   apps: "launcher_title",
   guests: "guests",
+  breaks: "breaks_title",
   account: "tab_profile"
 };
-export const installed = [
-  "lumi",
-  "habits",
-  "practice",
-  "lists",
-  "diary"
-];
+export const installed = ["lumi", "habits", "practice", "lists", "diary"];
 if (guestsDebugEnabled()) {
   installed.push("guests");
 }
@@ -50,6 +45,7 @@ export function word(locale: number, key: string) {
 }
 
 export function title(locale: number, id: string) {
+  if (id === "breaks") return t(locale, "breaks_title");
   return word(locale, titles[id]);
 }
 
@@ -171,7 +167,13 @@ export function openPage(
   id: string,
   navigate: (destination: Tab) => boolean = selectTab
 ) {
-  if (id !== "apps" && id !== "account" && id !== "more" && !installed.includes(id)) {
+  if (
+    id !== "apps" &&
+    id !== "account" &&
+    id !== "more" &&
+    id !== "breaks" &&
+    !installed.includes(id)
+  ) {
     return;
   }
   editing.value = false;

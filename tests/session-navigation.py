@@ -119,6 +119,11 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                          not visible('save-habit')(s), 'Local habit persists')
 
                 def accounts():
+                    click('fixture-reminders')
+                    wait(visible('breeze-break-reading'), 'local reminder preferences open')
+                    assert not state['reminders']['enabled'], 'new guest reminders default disabled'
+                    click('breeze-break-reading')
+                    wait(lambda s: s['reminders']['reading'], 'guest preference is saved locally')
                     habits()
                     wait(lambda s: bool(s.get('firstDay')), 'Guest starter habits open offline')
                     click('breeze-tab-practice')
@@ -127,6 +132,9 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     click('fixture-create')
                     wait(lambda s: s.get('receipt') == 'account-written', 'Account create commits')
                     wait(lambda s: bool(s.get('owner')), 'Fullscreen sees newly created account')
+                    wait(lambda s: s['reminders']['identity'].startswith('owner-') and
+                         not s['reminders']['reading'] and not s['reminders']['enabled'],
+                         'new account reminders do not inherit guest preferences')
                     home()
                     owner, original = state['owner'], state['node']
                     habits()
@@ -155,6 +163,10 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     home()
                     habits()
                     wait(lambda s: bool(s.get('firstDay')), 'Sign-out restores local guest habits')
+                    wait(lambda s: s['reminders']['identity'] == 'local-guest' and
+                         s['reminders']['reading'] and not s['reminders']['enabled'],
+                         'sign-out restores guest reminder preferences')
+                    print('PASS Breeze guest/account reminder preference isolation', flush=True)
                     print('PASS Breeze fullscreen account create/node/sign-out and local Habits isolation', flush=True)
 
                 def floating():

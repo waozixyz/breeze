@@ -130,8 +130,29 @@ const settingNames = [
   "fullscreen",
   "on_screen_keyboard",
   "notification_habit_reminders",
-  "notification_achievements"
+  "notification_achievements",
+  "breaks_enabled",
+  "break_block_mode",
+  "break_sounds_enabled",
+  "break_reading_mode",
+  "break_micro_counts_as_activity",
+  "break_daily_state_day",
+  "break_daily_state_active",
+  "break_daily_state_skipped"
 ];
+for (const timer of ["micro", "rest", "daily"]) {
+  for (const field of [
+    "enabled",
+    "limit",
+    "duration",
+    "postpone",
+    "max_prompts",
+    "show_skip",
+    "show_postpone"
+  ]) {
+    settingNames.push("break_" + timer + "_" + field);
+  }
+}
 
 export function isLegacyPreference(key: string): boolean {
   return contains(settingNames, key);
@@ -304,7 +325,11 @@ function sessionRecord(row: SqlRow, rounds: SqlRow[]): RemoteWrite | undefined {
   ) {
     return undefined;
   }
-  const recorded: { round_index: number; breaths: number; hold_seconds: number }[] = [];
+  const recorded: {
+    round_index: number;
+    breaths: number;
+    hold_seconds: number;
+  }[] = [];
   let previousIndex = -1;
   for (let index = 0; index < rounds.length; index++) {
     const round = rounds[index];
@@ -431,7 +456,11 @@ function readPracticeAwards(
           id: key,
           updated_at: stamp * 1000,
           deleted_at: 0,
-          document: JSON.stringify({ key, value, updated_at: formatUtc(stamp * 1000) })
+          document: JSON.stringify({
+            key,
+            value,
+            updated_at: formatUtc(stamp * 1000)
+          })
         };
       } else {
         partialAlerts = true;
@@ -465,7 +494,11 @@ function readPracticeAwards(
       id: key,
       updated_at: stamp * 1000,
       deleted_at: 0,
-      document: JSON.stringify({ key, value, updated_at: formatUtc(stamp * 1000) })
+      document: JSON.stringify({
+        key,
+        value,
+        updated_at: formatUtc(stamp * 1000)
+      })
     });
   }
   return { rows, partial, alerts, partialAlerts };
@@ -522,7 +555,11 @@ function readDiaryRecords(
       document:
         entity || value === ""
           ? value
-          : JSON.stringify({ key, value, updated_at: formatUtc(updated_at * 1000) })
+          : JSON.stringify({
+              key,
+              value,
+              updated_at: formatUtc(updated_at * 1000)
+            })
     };
     if (legacyRowBytes(row) > legacyBatchBytes) {
       partial = true;

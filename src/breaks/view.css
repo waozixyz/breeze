@@ -1,0 +1,23 @@
+.breeze-break-notice {
+  padding: 20px;
+  border: 1px solid var(--mui-primary-main);
+  border-radius: 16px;
+  color: var(--mui-text);
+  background: var(--mui-surface);
+  box-shadow: 0 8px 32px #0004;
+}
+#breeze-break-countdown {
+  font-size: 28px;
+  font-weight: bold;
+}
+.breeze-break-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.breeze-break-timer {
+  padding: 16px;
+  border: 1px solid #8885;
+  border-radius: 12px;
+}

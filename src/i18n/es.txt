@@ -204,3 +204,32 @@ guests_diagnostics|Diagnóstico
 guests_metrics|Métricas
 guests_last_error|Último error
 guests_unavailable|Los invitados descargados no están disponibles en esta plataforma.
+breaks_title|Recordatorios de descanso
+breaks_description|Los recordatorios usan la inactividad del escritorio, también en otras apps. Las prácticas los pausan.
+breaks_enabled|Activar recordatorios
+breaks_reading|Contar la lectura como actividad
+breaks_micro_counts|Contar las pausas cortas como actividad
+breaks_block|Bloquear la entrada
+breaks_sounds|Reproducir sonidos
+breaks_advanced_unavailable|El bloqueo de entrada y los sonidos no están disponibles. Cambia esas opciones antes de activar los recordatorios.
+breaks_preferences_error|No se pudieron leer los ajustes guardados. Los datos originales se conservaron para repararlos.
+breaks_host_unavailable|La inactividad de la sesión no está disponible aquí. Usa una sesión X11 compatible.
+breaks_micro|Pausa corta
+breaks_rest|Descanso
+breaks_daily|Límite diario
+breaks_timer_enabled|Activar este temporizador
+breaks_limit|Intervalo en segundos
+breaks_duration|Descanso en segundos
+breaks_postpone|Aplazamiento en segundos
+breaks_max_prompts|Avisos antes del descanso
+breaks_show_skip|Mostrar Omitir
+breaks_show_postpone|Mostrar Posponer
+breaks_next|Próximo recordatorio en
+breaks_rest_now|Descansar ahora
+breaks_due|Es hora de una pausa.
+breaks_daily_due|Alcanzaste el límite diario de actividad.
+breaks_resting|Aléjate del escritorio. La inactividad completa este descanso.
+breaks_start|Empezar descanso
+breaks_done|Listo
+breaks_later|Posponer
+breaks_skip|Omitir

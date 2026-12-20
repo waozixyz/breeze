@@ -1,0 +1,242 @@
+import { parseJson, readData, signal, writeData } from "ziran";
+import { desktopActivity } from "ziran/desktop/desktop";
+import { today } from "ziran/time/time";
+import { accountKey } from "../navigation/launcher-state";
+import { legacySetting } from "../migration/legacy";
+import {
+  activeBreak,
+  createEngine,
+  defaultOptions,
+  observeActivity,
+  postponeBreak,
+  setDay,
+  skipBreak,
+  startBreak,
+  takeBreak,
+  importOptions,
+  validOptions,
+  type BreakEngine,
+  type BreakOptions
+} from "./rules";
+
+export const breaksChanged = signal(0);
+let identity = "";
+let engine = createEngine(defaultOptions());
+let error = "";
+let available = false;
+let nextPoll = 0;
+let nextSave = 0;
+let paused = false;
+let announce: () => void = () => {};
+
+function restore(): void {
+  error = "";
+  const saved = readData("breeze", "breaks-" + identity, "");
+  const value = saved ? parseJson(saved).value : undefined;
+  const options = saved
+    ? (value as { options?: unknown } | undefined)?.options
+    : importOptions(legacySetting);
+  if (!validOptions(options)) {
+    // Keep the original bytes and show an actionable error; never overwrite a
+    // damaged preference record with defaults.
+    engine = createEngine(defaultOptions());
+    error = "preferences";
+    return;
+  }
+  engine = createEngine(options);
+  setDay(engine, today());
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const state = value as { day?: number; active?: number; skipped?: boolean };
+    if (
+      (state.day !== undefined ||
+        state.active !== undefined ||
+        state.skipped !== undefined) &&
+      (!Number.isInteger(state.day) ||
+        typeof state.active !== "number" ||
+        !Number.isInteger(state.active) ||
+        state.active < 0 ||
+        state.active > 9007199254740991 ||
+        typeof state.skipped !== "boolean")
+    ) {
+      error = "preferences";
+      return;
+    }
+    if (
+      state.day === engine.day &&
+      typeof state.active === "number" &&
+      Number.isInteger(state.active) &&
+      state.active >= 0 &&
+      state.active <= 9007199254740991 &&
+      typeof state.skipped === "boolean"
+    ) {
+      engine.timers[2].active = state.active;
+      engine.timers[2].skipped = state.skipped;
+    }
+  } else {
+    const day = Number(legacySetting("break_daily_state_day"));
+    const active = Number(legacySetting("break_daily_state_active"));
+    if (
+      day === engine.day &&
+      Number.isFinite(active) &&
+      active >= 0 &&
+      active <= 86400
+    ) {
+      engine.timers[2].active = active * 1000;
+      engine.timers[2].skipped = legacySetting("break_daily_state_skipped") === "1";
+    }
+  }
+}
+
+function save(): void {
+  if (!identity || error === "preferences" || identity !== accountKey()) {
+    return;
+  }
+  writeData(
+    "breeze",
+    "breaks-" + identity,
+    JSON.stringify({
+      options: engine.options,
+      day: engine.day,
+      active: engine.timers[2].active,
+      skipped: engine.timers[2].skipped
+    })
+  );
+}
+
+export function reminderEngine(): BreakEngine {
+  breaksChanged.value;
+  return engine;
+}
+
+export function reminderStatus(): string {
+  breaksChanged.value;
+  if (error) {
+    return error;
+  }
+  if (!available) {
+    return "unavailable";
+  }
+  if (engine.options.block > 0 || engine.options.sounds) {
+    return "advanced";
+  }
+  return "";
+}
+
+export function reminderIndex(): number {
+  breaksChanged.value;
+  return !identity || paused || reminderStatus() || !engine.options.enabled
+    ? -1
+    : activeBreak(engine);
+}
+
+export function setReminderAnnouncement(callback: () => void): void {
+  announce = callback;
+}
+
+export function configureReminders(options: BreakOptions): void {
+  if (
+    !identity ||
+    identity !== accountKey() ||
+    error === "preferences" ||
+    !validOptions(options)
+  ) {
+    return;
+  }
+  engine.options = options;
+  engine.previous = undefined;
+  save();
+  nextPoll = 0;
+  breaksChanged.value++;
+}
+
+export function reminderAction(action: string): void {
+  if (!identity || identity !== accountKey()) {
+    return;
+  }
+  const index = activeBreak(engine);
+  if (
+    action === "rest" &&
+    !reminderStatus() &&
+    engine.options.enabled &&
+    engine.options.timers[1].enabled
+  ) {
+    startBreak(engine, 1);
+  } else if (index >= 0) {
+    const options = engine.options.timers[index];
+    if (action === "start") {
+      startBreak(engine, index);
+    }
+    if (action === "skip" && options.showSkip) {
+      skipBreak(engine, index);
+    }
+    if (action === "postpone" && options.showPostpone) {
+      postponeBreak(engine, index);
+    }
+    if (action === "done" && index === 2) {
+      takeBreak(engine, index);
+    }
+  }
+  save();
+  breaksChanged.value++;
+}
+
+export function remindersFrame(time: number, practicing: boolean): boolean {
+  const key = accountKey();
+  let changed = false;
+  if (key !== identity) {
+    identity = key;
+    engine = createEngine(defaultOptions());
+    if (key) {
+      restore();
+    } else {
+      error = "";
+    }
+    nextPoll = nextSave = 0;
+    changed = true;
+  }
+  if (paused !== practicing) {
+    paused = practicing;
+    changed = true;
+  }
+  if (!identity || time < nextPoll) {
+    if (changed) {
+      breaksChanged.value++;
+    }
+    return changed;
+  }
+  nextPoll = time + 1000;
+  const sample = desktopActivity();
+  const beforeStatus = reminderStatus();
+  available = sample.ok;
+  if (error !== "preferences") {
+    error = sample.ok ? "" : sample.error;
+  }
+  changed = changed || beforeStatus !== reminderStatus();
+  const serial = engine.serial;
+  const before = activeBreak(engine);
+  changed = setDay(engine, today()) || changed;
+  if (sample.ok && !reminderStatus()) {
+    observeActivity(engine, sample, practicing);
+  } else {
+    engine.previous = undefined;
+  }
+  if (engine.serial !== serial) {
+    changed = true;
+    if (activeBreak(engine) >= 0 && !practicing) {
+      announce();
+    }
+  }
+  if (before !== activeBreak(engine)) {
+    changed = true;
+  }
+  if (time >= nextSave || changed) {
+    save();
+    nextSave = time + 15000;
+  }
+  // Only a visible countdown needs second-by-second redraws.
+  changed = changed || reminderIndex() >= 0;
+  if (changed) {
+    breaksChanged.value++;
+  }
+  return changed;
+}

@@ -5,10 +5,7 @@ import { readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
-import {
-  habitArchiveDropVisible,
-  offerPracticeHabit,
-} from "waozi/habits/embedded";
+import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
 import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
@@ -23,21 +20,21 @@ import {
   expandMiniPlayer,
   practiceRunning,
   setMiniPlayerHost,
-  practiceScrollKey,
+  practiceScrollKey
 } from "waozi/practice/embedded";
 import {
   applyLegacyLanguage,
   legacyDisplayLanguage,
   legacyLocalUser,
   legacyMigration,
-  legacyPracticeSetting,
+  legacyPracticeSetting
 } from "./src/migration/legacy";
 import {
   habitsScope as resolveHabitsScope,
   selectTab,
   selectedScope,
   startBreeze,
-  tab,
+  tab
 } from "./src/shell/state";
 import type { Tab } from "./src/shell/state";
 import { openPage, page } from "./src/navigation/launcher-state";
@@ -57,10 +54,12 @@ import {
   guestsBusy,
   installRecord,
   installState,
-  startInstall,
+  startInstall
 } from "./src/guests/install";
 import { env } from "ziran/process/command";
 import { MiniPlayer } from "./src/shell/mini-player";
+import { remindersFrame, setReminderAnnouncement } from "./src/breaks/controller";
+import { BreakNotice } from "./src/breaks/view";
 import "./src/shell/app.css";
 
 export const appearance = profileTheme(breezeTheme);
@@ -81,8 +80,7 @@ function habitsScope() {
   }
   const next = resolveHabitsScope();
   sharedScope = next !== undefined && next.owner !== "" ? next : undefined;
-  scopeCurrent =
-    sharedScope === undefined ? undefined : accountSession()?.current;
+  scopeCurrent = sharedScope === undefined ? undefined : accountSession()?.current;
   return next;
 }
 
@@ -96,7 +94,7 @@ const practicePreferences = {
     offerPracticeHabit(habitsSession, target, name),
   legacySetting: legacyPracticeSetting,
   ledger: achievements.ledger,
-  externalAchievementAlerts: true,
+  externalAchievementAlerts: true
 };
 const guestUser = "breeze.guest";
 const practice = createPracticeRuntime(() => {
@@ -123,11 +121,11 @@ const diarySession = createEmbeddedDiary(
   },
   () => {
     selectTab("diary");
-  },
+  }
 );
 const links = createLinkRegistry(
   () => habitsScope()?.current() === true,
-  () => habitsSession.linksChanged(),
+  () => habitsSession.linksChanged()
 );
 const habitsSession = createHabitsModule(habitsScope, {
   links: links.store,
@@ -136,8 +134,8 @@ const habitsSession = createHabitsModule(habitsScope, {
     open: () => {
       selectTab("profile");
       return "queued";
-    },
-  },
+    }
+  }
 });
 links.register(diarySession.links);
 links.register({
@@ -152,7 +150,7 @@ links.register({
       selectTab("practice");
     }
     return result as Status;
-  },
+  }
 });
 
 registerAchievements(practiceSession, habitsSession, diarySession);
@@ -163,7 +161,9 @@ const tray = createTray({
   open: (value) => {
     navigate(value);
   },
+  openReminders: () => openPage("breaks", navigate)
 });
+setReminderAnnouncement(() => tray.show());
 
 function runFrame(): boolean {
   if (frame === undefined) {
@@ -172,7 +172,7 @@ function runFrame(): boolean {
     frame = startBreeze({
       diary: diarySession.service,
       habits: habitsSession.importBatch,
-      practice: practice.request,
+      practice: practice.request
     });
     // One background catalog refresh after start feeds the revocation sweep;
     // trust still comes only from the pinned publisher signature.
@@ -272,11 +272,9 @@ function back(): boolean {
 export function App() {
   // The shell stays mounted when Android enters or leaves picture-in-picture.
   const picture = () => practicePicture?.active() === true;
-  const floating = () =>
-    miniPlayer.value && !picture() && tab.value !== "practice";
+  const floating = () => miniPlayer.value && !picture() && tab.value !== "practice";
   const player = () => picture() || tab.value === "practice";
-  const fullscreen = () =>
-    picture() || (tab.value === "practice" && practiceRunning());
+  const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
   const hideNavigation = () =>
     fullscreen() || (tab.value === "habits" && habitArchiveDropVisible());
   const notice = practiceAlerts?.notice(() => language.value);
@@ -288,6 +286,7 @@ export function App() {
       onFrame={(time) => {
         // The guest page may have unmounted since the last interaction.
         flushGuestMetrics();
+        const remindersChanged = remindersFrame(time, practiceRunning());
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
@@ -311,7 +310,7 @@ export function App() {
           legacyMigration.value !== "importing"
         ) {
           // Tray actions and panel-loss recovery remain live between polls.
-          return tray.frame(time);
+          return tray.frame(time) || remindersChanged;
         }
         lastShellPoll = time;
         polledTab = active;
@@ -332,11 +331,11 @@ export function App() {
         if (dataChanged || practiceChanged || diaryChanged) {
           habitsSession.linksChanged();
         }
-        const habitsChanged =
-          tab.value !== "habits" && habitsSession.frame(time);
+        const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
         const trayChanged = tray.frame(time);
         return (
           trayChanged ||
+          remindersChanged ||
           themeChanged ||
           dataChanged ||
           habitsChanged ||
@@ -346,19 +345,14 @@ export function App() {
         );
       }}
     >
+      <BreakNotice locale={() => language.value} />
       {picture() ? undefined : notice}
       {hideNavigation() ? undefined : (
         <AppBar active={tab.value} locale={language.value} />
       )}
-      <div
-        key={player() ? practiceScrollKey() : tab.value}
-        className="breeze-content"
-      >
+      <div key={player() ? practiceScrollKey() : tab.value} className="breeze-content">
         {player() ? (
-          <PracticePanel
-            session={practiceSession}
-            locale={() => language.value}
-          />
+          <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
           <EmbeddedDiary session={diarySession} locale={() => language.value} />
         ) : tab.value === "habits" ? (
@@ -377,19 +371,12 @@ export function App() {
         )}
       </div>
       {hideNavigation() ? undefined : (
-        <BottomNav
-          active={tab.value}
-          locale={language.value}
-          onSelect={navigate}
-        />
+        <BottomNav active={tab.value} locale={language.value} onSelect={navigate} />
       )}
       {fullscreen() ? undefined : <Guide locale={() => language.value} />}
       {floating() ? (
         <MiniPlayer locale={language.value} expand={expandPractice}>
-          <PracticePanel
-            session={practiceSession}
-            locale={() => language.value}
-          />
+          <PracticePanel session={practiceSession} locale={() => language.value} />
         </MiniPlayer>
       ) : undefined}
     </main>

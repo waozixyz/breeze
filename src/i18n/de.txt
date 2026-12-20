@@ -204,3 +204,32 @@ guests_diagnostics|Diagnose
 guests_metrics|Messwerte
 guests_last_error|Letzter Fehler
 guests_unavailable|Heruntergeladene Gäste sind auf dieser Plattform nicht verfügbar.
+breaks_title|Pausenerinnerungen
+breaks_description|Erinnerungen nutzen die Leerlaufzeit des Desktops, auch in anderen Apps. Übungen pausieren sie.
+breaks_enabled|Erinnerungen aktivieren
+breaks_reading|Lesen als Aktivität zählen
+breaks_micro_counts|Kurze Pausen als Aktivität zählen
+breaks_block|Eingabe sperren
+breaks_sounds|Erinnerungstöne abspielen
+breaks_advanced_unavailable|Eingabesperre und Erinnerungstöne sind nicht verfügbar. Ändere diese Optionen vor dem Aktivieren.
+breaks_preferences_error|Gespeicherte Pauseneinstellungen konnten nicht gelesen werden. Die Originaldaten bleiben zur Reparatur erhalten.
+breaks_host_unavailable|Die Leerlaufzeit der Sitzung ist hier nicht verfügbar. Verwende eine unterstützte X11-Sitzung.
+breaks_micro|Kurze Pause
+breaks_rest|Ruhepause
+breaks_daily|Tageslimit
+breaks_timer_enabled|Diesen Timer aktivieren
+breaks_limit|Intervall in Sekunden
+breaks_duration|Ruhezeit in Sekunden
+breaks_postpone|Aufschub in Sekunden
+breaks_max_prompts|Hinweise vor der Pause
+breaks_show_skip|Überspringen anzeigen
+breaks_show_postpone|Verschieben anzeigen
+breaks_next|Nächste Erinnerung in
+breaks_rest_now|Jetzt ausruhen
+breaks_due|Eine Pause ist fällig.
+breaks_daily_due|Dein tägliches Aktivitätslimit ist erreicht.
+breaks_resting|Verlasse den Desktop. Leerlaufzeit beendet diese Pause.
+breaks_start|Pause starten
+breaks_done|Fertig
+breaks_later|Verschieben
+breaks_skip|Überspringen

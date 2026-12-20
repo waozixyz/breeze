@@ -204,3 +204,32 @@ guests_diagnostics|Diagnostics
 guests_metrics|Metrics
 guests_last_error|Last error
 guests_unavailable|Downloaded guests are unavailable on this platform.
+breaks_title|Break reminders
+breaks_description|Reminders use desktop idle time, including input in other apps. Practice pauses them.
+breaks_enabled|Enable reminders
+breaks_reading|Count reading as activity
+breaks_micro_counts|Count short breaks as activity
+breaks_block|Block input
+breaks_sounds|Play reminder sounds
+breaks_advanced_unavailable|Input blocking and reminder sounds are unavailable. Change those options before enabling reminders.
+breaks_preferences_error|Could not read saved reminder settings. The original data was kept for repair.
+breaks_host_unavailable|Session-wide idle time is unavailable on this host. Use a supported X11 desktop session.
+breaks_micro|Short break
+breaks_rest|Rest
+breaks_daily|Daily limit
+breaks_timer_enabled|Enable this timer
+breaks_limit|Interval in seconds
+breaks_duration|Rest in seconds
+breaks_postpone|Postpone in seconds
+breaks_max_prompts|Prompts before rest
+breaks_show_skip|Show Skip
+breaks_show_postpone|Show Postpone
+breaks_next|Next reminder in
+breaks_rest_now|Rest now
+breaks_due|A break is due.
+breaks_daily_due|Your daily activity limit is reached.
+breaks_resting|Step away from the desktop. Idle time completes this break.
+breaks_start|Start break
+breaks_done|Done
+breaks_later|Postpone
+breaks_skip|Skip

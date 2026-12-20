@@ -204,3 +204,32 @@ guests_diagnostics|진단
 guests_metrics|측정값
 guests_last_error|마지막 오류
 guests_unavailable|다운로드한 게스트는 이 플랫폼에서 사용할 수 없습니다.
+breaks_title|휴식 알림
+breaks_description|다른 앱의 입력을 포함한 데스크톱 유휴 시간을 사용합니다. 연습 중에는 일시 중지됩니다.
+breaks_enabled|알림 사용
+breaks_reading|읽기를 활동으로 계산
+breaks_micro_counts|짧은 휴식을 활동으로 계산
+breaks_block|입력 잠금
+breaks_sounds|알림 소리 재생
+breaks_advanced_unavailable|입력 잠금과 알림 소리를 사용할 수 없습니다. 알림을 켜기 전에 이 설정을 변경하세요.
+breaks_preferences_error|저장된 설정을 읽을 수 없습니다. 복구를 위해 원본 데이터를 보존했습니다.
+breaks_host_unavailable|이 환경에서는 세션 전체의 유휴 시간을 사용할 수 없습니다. 지원되는 X11 세션을 사용하세요.
+breaks_micro|짧은 휴식
+breaks_rest|휴식
+breaks_daily|일일 한도
+breaks_timer_enabled|이 타이머 사용
+breaks_limit|간격(초)
+breaks_duration|휴식 시간(초)
+breaks_postpone|연기 시간(초)
+breaks_max_prompts|휴식 전 알림 횟수
+breaks_show_skip|건너뛰기 표시
+breaks_show_postpone|연기 표시
+breaks_next|다음 알림까지
+breaks_rest_now|지금 쉬기
+breaks_due|휴식할 시간입니다.
+breaks_daily_due|일일 활동 한도에 도달했습니다.
+breaks_resting|컴퓨터에서 잠시 떨어지세요. 유휴 시간이 지나면 휴식이 완료됩니다.
+breaks_start|휴식 시작
+breaks_done|완료
+breaks_later|연기
+breaks_skip|건너뛰기

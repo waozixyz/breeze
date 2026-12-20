@@ -204,3 +204,32 @@ guests_diagnostics|Диагностика
 guests_metrics|Метрики
 guests_last_error|Последняя ошибка
 guests_unavailable|Загруженные гости недоступны на этой платформе.
+breaks_title|Напоминания о перерывах
+breaks_description|Напоминания используют время бездействия рабочего стола, включая другие приложения. Практики приостанавливают их.
+breaks_enabled|Включить напоминания
+breaks_reading|Считать чтение активностью
+breaks_micro_counts|Считать короткие перерывы активностью
+breaks_block|Блокировать ввод
+breaks_sounds|Воспроизводить звуки
+breaks_advanced_unavailable|Блокировка ввода и звуки недоступны. Измените эти параметры перед включением напоминаний.
+breaks_preferences_error|Не удалось прочитать настройки. Исходные данные сохранены для исправления.
+breaks_host_unavailable|Время бездействия сеанса недоступно. Используйте поддерживаемый сеанс X11.
+breaks_micro|Короткий перерыв
+breaks_rest|Отдых
+breaks_daily|Дневной лимит
+breaks_timer_enabled|Включить этот таймер
+breaks_limit|Интервал в секундах
+breaks_duration|Отдых в секундах
+breaks_postpone|Отсрочка в секундах
+breaks_max_prompts|Предупреждения перед отдыхом
+breaks_show_skip|Показывать Пропустить
+breaks_show_postpone|Показывать Отложить
+breaks_next|Следующее напоминание через
+breaks_rest_now|Отдохнуть сейчас
+breaks_due|Пора сделать перерыв.
+breaks_daily_due|Дневной лимит активности достигнут.
+breaks_resting|Отойдите от компьютера. Бездействие завершит этот перерыв.
+breaks_start|Начать перерыв
+breaks_done|Готово
+breaks_later|Отложить
+breaks_skip|Пропустить

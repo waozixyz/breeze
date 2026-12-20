@@ -6,6 +6,7 @@ import { Radio } from "../radio/view";
 import { MoreApps } from "../navigation/more-apps";
 import { Lists } from "../lists/view";
 import { Guests } from "../guests/page";
+import { BreakSettings, BreakSettingsLink } from "../breaks/view";
 
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
@@ -90,7 +91,12 @@ export function Profile(props: {
           }}
           onAppearanceReset={resetDesign}
           customAccent={customAccent}
-          appearanceOptions={<div>{Appearance({ locale: props.locale })}</div>}
+          appearanceOptions={
+            <div>
+              {Appearance({ locale: props.locale })}
+              <BreakSettingsLink locale={props.locale} />
+            </div>
+          }
           unlocked={(app) =>
             app === "practice" ||
             (app === "habits" && props.habits.archive.scope() !== undefined)
@@ -120,6 +126,7 @@ export function Profile(props: {
             {current === "more" ? <MoreApps locale={locale} /> : undefined}
             {current === "lists" ? <Lists locale={locale} /> : undefined}
             {current === "guests" ? <Guests locale={locale} /> : undefined}
+            {current === "breaks" ? <BreakSettings locale={locale} /> : undefined}
           </Stack>
         )}
       </section>
