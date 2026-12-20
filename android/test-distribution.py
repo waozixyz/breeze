@@ -41,19 +41,23 @@ with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
     website = 'https://werk.waozi.xyz/'
     fdroid = 'https://f-droid.org/packages/xyz.waozi.pass/'
     destinations = {
-        'undefined': website,
-        '"sideload"': website,
-        '"com.android.packageinstaller"': website,
-        '"com.google.android.packageinstaller"': website,
-        '"com.android.shell"': website,
-        '"org.fdroid.fdroid"': fdroid,
-        '"org.fdroid.basic"': fdroid,
-        '"com.android.vending"': '',
-        '"unknown"': '',
-        '"unverified.store"': '',
+        None: website,
+        'sideload': website,
+        'com.android.packageinstaller': website,
+        'com.google.android.packageinstaller': website,
+        'com.android.shell': website,
+        'org.fdroid.fdroid': fdroid,
+        'org.fdroid.basic': fdroid,
+        'com.android.vending': '',
+        'unknown': '',
+        'unverified.store': '',
     }
+    subprocess.run(['node', str(ROOT / 'android/test-more-apps.mjs'),
+                    json.dumps(list(destinations.items()))], check=True)
     checks = [f'print(JSON.stringify(distribution({expr})));' for expr in expressions]
-    checks.extend(f'print(JSON.stringify(werkzeugURL({source})));' for source in destinations)
+    for source in destinations:
+        expr = 'undefined' if source is None else json.dumps(source)
+        checks.append(f'print(JSON.stringify(werkzeugURL({expr})));')
     (root / 'main.ts').write_text(
         'import {print} from "ziran"; import {distribution} from "./distribution"; '
         'import {werkzeugURL} from "./releases"; export function main() {\n'

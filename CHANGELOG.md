@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Stop linking the retired Printing packages in Android development builds.
+
 - Keep the embedded Diary editor responsive and its bottom tabs accessible while typing.
 
 - Remove embedded printing and the dependency on Waozi Printing.

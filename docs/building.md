@@ -32,7 +32,7 @@ source checks against those links from the SDK root.
 
 The development links include Practice's `assets`, `gltf` and `three` modules
 for loading and rendering its VRM figures in both Practice and Breeze. They also
-include the shared Lists and Printing packages and the camera, OCR and PDF host
+include the shared Lists package and the camera, OCR and PDF host
 providers used by the embedded apps.
 
 ARM64 builds optimize normal input and animation execution. The SDK retains a
