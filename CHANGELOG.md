@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fix a crash when opening practice results and show a desktop notification
+  when a practice finishes. Habit reminders continue while Breeze is running.
+
 - Update the build SDK to read the ZX01 packages locked by Breeze so Android builds can reach signing.
 
 - Keep journal paragraphs still during selection and scroll long entries

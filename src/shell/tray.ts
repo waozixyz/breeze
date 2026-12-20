@@ -2,7 +2,8 @@
 // practice shortcuts and today's habits. Closing the window hides Breeze to
 // the indicator while a desktop host shows it.
 
-import { close } from "ziran";
+import { close, service } from "ziran";
+import { now } from "ziran/time/time";
 import {
   hideTray,
   setWindowVisible,
@@ -13,7 +14,7 @@ import {
 import type { TrayEvent, TrayIndicator, TrayItem } from "ziran/tray/tray";
 import { checkInToday, todayHabits } from "waozi/habits/embedded";
 import type { HabitsTabSession, TodayHabit } from "waozi/habits/embedded";
-import { practiceName, runningPractice, startExercise } from "waozi/practice/embedded";
+import { practiceName, practiceRunning, practiceScrollKey, runningPractice, startExercise } from "waozi/practice/embedded";
 import icon from "../../assets/tray.png";
 import { t } from "../i18n/locale";
 import type { Tab } from "./state";
@@ -47,7 +48,10 @@ function shortLabel(text: string): string {
 }
 
 export function createTray(options: TrayOptions): BreezeTray {
-  let available = trayCapabilities().icon;
+  const desktop = trayCapabilities().icon;
+  let available = desktop;
+  const alarms = service("alarms");
+  let session: string | undefined;
   let windowVisible = true;
   let hostVisible = false;
   let published = "";
@@ -56,6 +60,32 @@ export function createTray(options: TrayOptions): BreezeTray {
 
   function text(key: string): string {
     return t(options.locale(), key);
+  }
+
+  // Observe the runner independently of the slower menu refresh. Leaving the
+  // runner for home (discard or account switch) is not a completed session.
+  function checkCompletion(): void {
+    if (practiceRunning()) {
+      if (session === undefined) {
+        session = runningPractice(options.locale());
+      }
+    } else if (session !== undefined) {
+      const name = session;
+      session = undefined;
+      if (practiceScrollKey() === "practice-results") {
+        // Linux accepts future deadlines only. Keep habit schedules intact.
+        alarms(JSON.stringify({
+          op: "replace",
+          prefix: "breeze-session-",
+          alarms: [{
+            id: "breeze-session-complete",
+            at: (now() + 1) * 1000,
+            title: "Inner Breeze",
+            text: name + " · " + text("apps_review_completed")
+          }]
+        }));
+      }
+    }
   }
 
   function indicator(): TrayIndicator {
@@ -191,6 +221,9 @@ export function createTray(options: TrayOptions): BreezeTray {
 
   return {
     frame(time: number): boolean {
+      if (desktop) {
+        checkCompletion();
+      }
       if (!available) {
         return false;
       }
