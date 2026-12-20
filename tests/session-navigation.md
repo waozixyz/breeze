@@ -14,10 +14,9 @@ It checks session reset and guest/account/node
 data separation through the production embedded panels and public contracts.
 The separate floating case checks actual expand-button input. Both run by
 default; `--case account` and `--case floating` select them independently.
-The floating case currently reproduces overlapping native expand/hide hit
-targets: clicking Expand opens the end-session dialog. It remains a failing
-regression while the SDK owner investigates; passing the account case does
-not establish floating-player correctness.
+The floating assertion guards the native Expand hit target: clicking it must
+return to the same running practice session without opening the end-session
+dialog.
 
 Use `--artifacts /absolute/path/outside/the/repository` to retain the native
 fixture and streamed state log. `--image /absolute/path/to/fixture` explicitly
