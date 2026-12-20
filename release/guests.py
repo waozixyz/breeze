@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -78,9 +79,16 @@ def build_image(ziran, source, out_path):
 
 
 def check_image(path):
+    # Match zx_image_is_current in the SDK's src/zx/wire.h.
+    header = struct.Struct("<4sIII")
     with open(path, "rb") as image:
-        if image.read(8) != b"ZX01\x01\x00\x00\x00":
-            die("expected a ZX01 image (revision 1, flags 0): " + path)
+        data = image.read(header.size)
+        size = os.fstat(image.fileno()).st_size
+    if len(data) != header.size:
+        die(f"truncated ZX01 header: {path}")
+    magic, revision, length, flags = header.unpack(data)
+    if magic != b"ZX01" or revision not in (1, 2) or length != size or flags:
+        die(f"invalid or unsupported ZX01 header: {path}")
 
 
 def public_key_bytes(pubkey_path):

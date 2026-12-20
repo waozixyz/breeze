@@ -22,21 +22,21 @@ function adopt(state: string): void {
   }
 }
 
-function save(): void {
-  broker(
+function completeRound(): void {
+  const nextRounds = rounds + 1;
+  const nextInteractions = interactions + 1;
+  // Report the click independently of whether storage accepts the round.
+  broker(JSON.stringify({ op: "event", kind: "input" }));
+  const reply = broker(
     JSON.stringify({
       op: "save",
-      state: JSON.stringify({ rounds, interactions })
+      state: JSON.stringify({ rounds: nextRounds, interactions: nextInteractions })
     })
   );
-}
-
-function completeRound(): void {
-  rounds += 1;
-  interactions += 1;
-  // One event per handled click, then the round's save.
-  broker(JSON.stringify({ op: "event", kind: "input" }));
-  save();
+  if (reply === "ok") {
+    rounds = nextRounds;
+    interactions = nextInteractions;
+  }
 }
 
 export function hostedView(): Element {

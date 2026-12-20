@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Keep the Pacer count at the last saved round if storage rejects a write.
+- Accept both supported ZX01 guest revisions and reject incomplete images in the catalog tool.
+
 - Remove the camera permission and OCR model from Android builds now that
   scanning lives in the standalone Printer app.
 - Stop linking the retired Printing packages in Android development builds.
