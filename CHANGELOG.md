@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Reduce repeated work when deleting styled text in long Diary entries and
+  wait for a typing pause before scanning the draft for photos.
+
 - Fix a crash when opening practice results and show a desktop notification
   when a practice finishes. Habit reminders continue while Breeze is running.
 
