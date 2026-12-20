@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Delete consecutive blank lines in Diary without leaving a stray carriage
+  return or losing the formatting on adjacent paragraphs.
+
 - Reduce repeated work when deleting styled text in long Diary entries and
   wait for a typing pause before scanning the draft for photos.
 
