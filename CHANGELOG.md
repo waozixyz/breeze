@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Open the journal and Sun Salutation directly while account updates run in
+  the background. Keep the journal toolbar free of configuration controls.
+
 - Keep the Pacer count at the last saved round if storage rejects a write.
 - Accept both supported ZX01 guest revisions and reject incomplete images in the catalog tool.
 

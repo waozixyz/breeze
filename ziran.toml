@@ -15,13 +15,13 @@ ui = true
 
 [dependencies]
 "waozi/apps" = "fd56cdd4c5952c946c62c6454635ebf5dd88f135"
-"waozi/diary" = "35bf065e13abc79066f65f07922a22c3557762e4"
+"waozi/diary" = "2e47fd468609f372904154be07056a9360d2b2ae"
 "waozi/entity" = "bd3c47a32ef9455559fd60aeb6b1102cfe0e5e54"
 "waozi/grants" = "a08bd30a5566252cc03bb7a17c51511155474729"
 "waozi/habits" = "11d25701211f22a96f02007ea20687b8622446dd"
 "waozi/lists" = "6f86757ebecb751ceb99e2c5b1aa1cd2751131e5"
 "waozi/lumi" = "a67b91f020d91ff62ee65f9d7db5354b48ced8b9"
-"waozi/practice" = "6fa756615b57d29ea459648a1c4d212a8c0e5c3a"
+"waozi/practice" = "2303961f353bd4023771cb3c81be14e9eb38df26"
 "ziran/app" = "997f9ce73364fea8cdef71b7503e0f958f7ae2d0"
 "ziran/argon2id" = "a6c72f4fe16e2b5b52f0cd417eaab1dd512df257"
 "ziran/assets" = "af88834c5fe1d2d011194a2bd425fec1bad974eb"
