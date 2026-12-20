@@ -38,6 +38,8 @@ optionally repeats the native account case. Development files are restored in a
 before running, because they share the checkout. Committed `[sources]` pins
 are restored from their specified revisions; this does not assert a
 registry-only or anonymously downloadable dependency graph.
+If an OS restore operation fails, the original development files remain in
+the reported backup folder instead of being automatically deleted.
 
 These checks establish local desktop behavior. They do not establish actual
 installed-provider signatures, account UI flows, audio quality, Android
