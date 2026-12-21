@@ -104,7 +104,7 @@ def file_sha256(path):
 
 
 def snapshot(root):
-    _, scopes = workload_scopes(root)
+    sdk, scopes = workload_scopes(root)
     result = {}
     for scope, paths in sorted(scopes.items()):
         for base in paths:
@@ -114,6 +114,11 @@ def snapshot(root):
             for item in files(base, skip_tools=scope.startswith('module/')):
                 # Logical names contain no machine paths or device identifiers.
                 relative = item.relative_to(base) if base.is_dir() else Path(base.name)
+                # Linux host/compiler builds do not compile the Android host.
+                # Keep shared platform code and all compiler target backends.
+                if (scope == 'sdk' and base == sdk / 'src'
+                        and relative.parts[:2] == ('platform', 'android')):
+                    continue
                 prefix = base.name + '/' if len(paths) > 1 and base.is_dir() else ''
                 if scope == 'harness':
                     relative = item.relative_to(root)

@@ -87,6 +87,26 @@ corrected document guard has not reached runtime because of the provider
 failure. A coherent compiler/provider snapshot and a coordinated heavy slot
 are required before another attempt. There are no current valid timings.
 
+At 14:56:30–14:59:16 UTC, the newly released compiler window allowed app checking,
+both host builds and native provider compilation to pass. The runtime logged
+`Diary native fields captured: 0` and rejected the initial content guard before
+timing (exit134, zero rows). Compiler/C-compiler and both runner hashes stayed
+stable; the ordinary runner remained unwrapped and managed scratch was removed.
+Only SDK `src/platform/android/{gpu.c,gpu.h,input_timing.h,zx_host.c}` drifted;
+the current result JSON retains those four before/after hashes. The heavy slot
+and source freeze were released immediately after this attempt.
+
+Source inspection found the harness error: `FieldState` stores uncontrolled
+fields only; RichEditor supplies controlled textarea values. The guard now
+reads the actual textarea node IDs and complete values, including pending
+active-native text, and repeats the comparison after forced scene updates.
+An offline native regression using the actual guard passes with controlled
+nodes and an empty field cache, and rejects inactive-text corruption, a missing
+field and a changed ID. The full 45-row workload remains unverified. Future
+Linux snapshots exclude SDK `src/platform/android/`, which the Linux host does
+not compile, while retaining shared platform and compiler target code. The
+failed result is unchanged by this prospective correction.
+
 ## Incoming current build exercise
 
 Installation stays with the coordinator. Do not change or add packages here.

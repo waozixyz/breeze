@@ -54,9 +54,14 @@ modules, walks their source/submodule bodies, and emits compact scope digests
 plus changed workload paths. Production images, audio, model/binary resources,
 `.mk`/`.in`/`.generic` inputs and native build scripts are included. Unrelated
 docs/tests, audit reports, module maintenance tools and build trees are omitted.
+SDK `src/platform/android/` is excluded from this Linux workload; shared
+platform code and compiler Android target backends remain covered.
 SDK compiler tools remain included; audited native manifests and C includes
 in the resolved module set do not reference module `tools/` paths.
 Run `python3 -B benchmarks/check-evidence.py` for offline evidence checks.
+`content-guard-test.c` includes the actual benchmark content guard and verifies
+controlled textarea preservation with an empty uncontrolled-field cache,
+pending native input, and rejection of inactive-text, missing-field and ID corruption.
 
 The freeze must cover Breeze `app.tsx`, `src/`, `assets/`, provider C files,
 app configuration/locks/local links, fixture and harness; every recursively
@@ -81,9 +86,12 @@ of an equivalent isolated normal-run input set is not yet available.
 
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
 native attempts, current provider/compiler blocker and incoming-build exercise.
-The current results JSON is a failed attempt with zero measurements, not the
-previous successful timing dataset. The latest run failed at `audio/client.c:9`
-(`ZX_TABLE` undeclared); the compiler and seven source paths also changed during
-the run. Both ordinary/temporary runner hashes stayed stable and cleanup passed.
-The exact-document guard has offline/syntax checks but no runtime pass.
+The current results JSON is a failed attempt with zero measurements. The latest
+run (14:56–14:59 UTC) passed app checking and native provider compilation, then
+failed because the old guard read the uncontrolled-field cache instead of
+RichEditor's controlled textarea nodes. The compiler, C compiler and both
+runner binaries stayed stable and cleanup passed. Four Android-only SDK files
+drifted; their hashes remain in the rejected result. The corrected guard reads
+actual textarea values and pending native input, and checks again after full
+scene updates. It has an offline native regression pass but no full workload pass.
 No phone or native runtime pass is claimed.

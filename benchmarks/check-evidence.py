@@ -115,6 +115,15 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR'], prefix='benchmark-inp
         (module / 'asset.bin').write_bytes(b'\x00\x01\x03\xff')
         assert inputs.drift(before, inputs.snapshot(tree))[0]['path'] == 'module/ziran/ui/asset.bin'
     assert any('/tools/' in str(path) for path in inputs.files(module))
+    sdk_src = tree / 'src'
+    for target in ('android', 'posix'):
+        folder = sdk_src / 'platform' / target
+        folder.mkdir(parents=True)
+        (folder / 'host.c').write_text('target host')
+    with patch.object(inputs, 'workload_scopes', return_value=(tree, {'sdk': [sdk_src]})):
+        captured = inputs.snapshot(tree)
+        assert 'sdk/platform/posix/host.c' in captured
+        assert not any('/android/' in name for name in captured)
 
 events = [dict(stage=stage, image_sha256='image', image_bytes=1,
                libraries=[dict(name='lib.so', sha256='library', bytes=1)])

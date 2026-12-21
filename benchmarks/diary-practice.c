@@ -19,6 +19,15 @@ static size_t initial_text_bytes;
 static struct { char *id, *text; } *content;
 static size_t content_count;
 
+// FieldState contains only uncontrolled fields. RichEditor supplies value props,
+// so its document lives in the actual textarea nodes instead of that cache.
+static const char *diary_text(Node *field) {
+  const char *pending = zx_ui_pending_text();
+  if (pending && !strcmp(zx_ui_node_string(field, SEM_ID), zx_ui_focused_input()))
+    return pending;
+  return zx_ui_node_string(field, SEM_VALUE);
+}
+
 static int library_receipt(struct dl_phdr_info *info, size_t size, void *opaque) {
   (void)size;
   int *count = opaque;
@@ -64,23 +73,25 @@ static void runtime_receipt(ZxRuntime *runtime, const char *stage) {
 
 static void preserve_content(int capture, const char *active) {
   size_t count = 0;
-  for (size_t i = 0; i < zx_ui.fields.count; i++) {
-    FieldValue *field = &zx_ui.fields.values[i];
-    if (strncmp(field->id, "diary-entry-text", 16)) continue;
+  for (int i = 0; i < zx_ui.bundle->nnode; i++) {
+    Node *field = &zx_ui.bundle->node[i];
+    const char *id = zx_ui_node_string(field, SEM_ID);
+    if (!select_tag(field, "textarea") || strncmp(id, "diary-entry-text", 16)) continue;
+    const char *value = diary_text(field);
     count++;
     if (capture) {
       content = realloc(content, count * sizeof *content);
       assert(content);
-      content[count - 1].id = strdup(field->id);
-      content[count - 1].text = strdup(field->text);
+      content[count - 1].id = strdup(id);
+      content[count - 1].text = strdup(value);
       assert(content[count - 1].id && content[count - 1].text);
     } else {
       size_t j = 0;
-      while (j < content_count && strcmp(content[j].id, field->id)) j++;
+      while (j < content_count && strcmp(content[j].id, id)) j++;
       assert(j < content_count);
-      const char *expected = active && !strcmp(field->id, input_id)
+      const char *expected = active && !strcmp(id, input_id)
                                  ? active : content[j].text;
-      assert(!strcmp(field->text, expected));
+      assert(!strcmp(value, expected));
     }
   }
   if (capture) {
@@ -96,13 +107,14 @@ double __wrap_zx_frame_clock(void) {
 
 static uint64_t document_hash(void) {
   uint64_t result = 0;
-  for (size_t i = 0; i < zx_ui.fields.count; i++) {
-    FieldValue *field = &zx_ui.fields.values[i];
-    if (strncmp(field->id, "diary-entry-text", 16)) {
+  for (int i = 0; i < zx_ui.bundle->nnode; i++) {
+    Node *field = &zx_ui.bundle->node[i];
+    const char *id = zx_ui_node_string(field, SEM_ID);
+    if (!select_tag(field, "textarea") || strncmp(id, "diary-entry-text", 16)) {
       continue;
     }
     uint64_t hash = 1469598103934665603ULL;
-    const char *parts[] = {field->id, field->text};
+    const char *parts[] = {id, diary_text(field)};
     for (int j = 0; j < 2; j++) {
       for (const unsigned char *p = (const unsigned char *)parts[j]; *p; p++) {
         hash = (hash ^ *p) * 1099511628211ULL;
@@ -244,6 +256,7 @@ static void measure(ZxRuntime *runtime, const char *mode, int trial) {
          milliseconds(CLOCK_PROCESS_CPUTIME_ID) - cpu, UPDATE_SAMPLES,
          zx_ui_update_count() - updates);
   assert(zx_ui_update_count() - updates >= UPDATE_SAMPLES);
+  preserve_content(0, draft);
   zx_ui_text_selection(zx_utf8(runtime, initial), strlen(initial), strlen(initial));
   frames();
   assert(!strcmp(zx_ui.editor.value, initial) && document_hash() == draft_hash);
