@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Verify that ending floating Practice on Android preserves the latest Diary
+  edit and releases playback resources after returning from the background.
+
 - Include the device keyring provider required by the embedded account settings.
 
 - Let the app and navigation sleep between service checks during a quiet

@@ -17,5 +17,37 @@ runner dispatches, Cancel, stale/system PiP guards, and once-only runner shutdow
 and PiP/background deactivation. This boundary check does not measure Android
 provider resources or audio output.
 
-These are local checks. They do not verify Android's native editor overlay,
-installation or a released build. The owner screenshot stays outside Git.
+## Android device check
+
+Use the development app and a blank test entry. Record the installed APK and
+image digests. Type while Practice floats over Diary, drag the player, open and
+cancel the confirmation, then expand, pause and resume. Verify the latest text
+stays below the player and the confirmation receives the tap. Recheck the
+button position after the keyboard moves. Press End once. Observe the screen,
+playback service, session wake lock and app audio tracks separately. Repeat
+after sending the running app to the background and returning. Keep the same
+process alive and restore the test preferences and draft afterward.
+
+### Moto e6 play, Android 9, development build 2.2.0-dev.209
+
+The in-place update preserved the test entry. Both runs closed the player on
+one End tap and preserved the last edit. Cancel, drag, expand, pause and resume
+also passed. The paused clock stayed at 14:52 over 2.1 seconds.
+
+| Starting state | First clear screenshot | Service absent | Wake lock absent |
+| --- | ---: | ---: | ---: |
+| Foreground | By 1,640 ms | Present at 962 ms, gone on follow-up | By 1,029 ms |
+| Returned from background | By 1,493 ms | By 1,548 ms | By 1,603 ms |
+
+The first foreground service check failed. The next observation found the
+service gone without a second tap. Both runs left zero app audio tracks. A
+separate five-minute session reached Results on its own and released the
+service, wake lock and audio. No test established sustained music playback
+with a downloaded track or screen timeout on battery power.
+
+The intervals include ADB transport and capture. They bound observations and
+cannot establish the first frame time or a speedup. These results apply only
+to this development APK. The owner screenshot stays outside Git.
+
+- APK SHA-256 `57af059c1cdd26e4d2babff1be59725ea2f439fe80ab71a860969f9e423420c5`
+- `assets/app.zx` SHA-256 `b550deb471977da7c643160862af558ffc3ec77d6b755de8fe2a7bf8ea5643ca`
