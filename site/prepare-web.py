@@ -1,6 +1,7 @@
 """Publish the Ziran browser build without changing the other distributions."""
 
 import argparse
+import base64
 import gzip
 import hashlib
 import json
@@ -29,14 +30,17 @@ def pack(path, output):
 
 
 def write_loader(compiled, runtime, parts):
-    # Adapt only the generated image request, keeping its original integrity
-    # option and all other runtime and worker URLs intact.
+    # Adapt only the generated image request and keep all other runtime and
+    # worker URLs intact. The loader checks the reassembled image against the
+    # digest of the compiled image before it runs.
     script = (compiled / 'index.js').read_text()
-    request = 'fetch(new URL("./index-web.zx",import.meta.url),'
+    request = 'fetch(new URL("./index-web.zx",import.meta.url))'
     if script.count(request) != 1:
         raise ValueError('Expected exactly one Ziran web image request')
+    image = hashlib.sha256((compiled / 'index-web.zx').read_bytes()).digest()
+    options = {'integrity': 'sha256-' + base64.b64encode(image).decode()}
     loader = 'import { fetchBundle } from "./bundle.js";\n'
-    script = script.replace(request, 'fetchBundle(' + json.dumps(parts) + ',')
+    script = script.replace(request, f'fetchBundle({json.dumps(parts)},{json.dumps(options)})')
     (runtime / 'index.js').write_text(loader + script)
     shutil.copyfile(SOURCE / 'bundle.js', runtime / 'bundle.js')
 
@@ -61,10 +65,6 @@ def main():
         parser.error('Build Breeze in a fresh directory without ZIRAN_WEB_ASSETS.')
     sums = ''.join(f'{digest(p)}  {p.relative_to(compiled).as_posix()}\n' for p in files)
     version = hashlib.sha256(sums.encode() + (SOURCE / 'bundle.js').read_bytes()).hexdigest()[:16]
-    entry = (compiled / 'index.html').read_text()
-    preloads = re.findall(r'<link rel="(?:module)?preload"[^>]*>', entry)
-    if not any('index-web.zx' in link and 'integrity=' in link for link in preloads):
-        parser.error('Expected a Ziran build with browser bundle integrity metadata.')
     if published:
         shutil.copytree(published, output)
     else:
