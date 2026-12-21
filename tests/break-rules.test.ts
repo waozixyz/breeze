@@ -7,6 +7,7 @@ import {
   observeActivity,
   postponeBreak,
   setDay,
+  setTimedMode,
   skipBreak,
   startBreak,
   takeBreak,
@@ -199,6 +200,50 @@ observeActivity(
 check(
   rollover.timers[2].active === 0 && !rollover.readingActive,
   "A new local day cannot inherit unsampled reading time from yesterday"
+);
+const modes = createEngine(defaultOptions());
+modes.options.enabled = true;
+modes.options.timers[0].limit = 1;
+setTimedMode(modes, "quiet", { idleMs: 0, elapsedMs: 1000, awakeMs: 1000 }, 2000);
+observeActivity(modes, { idleMs: 0, elapsedMs: 2000, awakeMs: 2000 }, false);
+check(
+  modes.timers[0].active === 1000 && activeBreak(modes) < 0,
+  "Timed quiet counts actual activity without a due notice"
+);
+observeActivity(modes, { idleMs: 0, elapsedMs: 3000, awakeMs: 3000 }, false);
+check(
+  modes.mode === "normal" && modes.modeUntil === 0 && activeBreak(modes) === 0,
+  "Quiet expires at its exact host-clock deadline and presents the due break"
+);
+skipBreak(modes, 0);
+const modeActive = modes.timers[2].active;
+setTimedMode(modes, "suspended", { idleMs: 0, elapsedMs: 4000, awakeMs: 4000 }, 2000);
+observeActivity(modes, { idleMs: 0, elapsedMs: 5000, awakeMs: 5000 }, false);
+check(
+  modes.timers[2].active === modeActive && activeBreak(modes) < 0,
+  "Timed suspension excludes actual input from activity"
+);
+observeActivity(modes, { idleMs: 0, elapsedMs: 6000, awakeMs: 6000 }, false);
+check(
+  modes.mode === "normal" && modes.timers[2].active === modeActive,
+  "Suspension expiry excludes the final suspended interval"
+);
+observeActivity(modes, { idleMs: 0, elapsedMs: 7000, awakeMs: 7000 }, false);
+check(
+  modes.timers[2].active === modeActive + 1000,
+  "Fresh activity counts after suspension expires"
+);
+setTimedMode(modes, "suspended", { idleMs: 0, elapsedMs: 8000, awakeMs: 8000 }, 2000);
+observeActivity(modes, { idleMs: 0, elapsedMs: 60000, awakeMs: 9000 }, true);
+check(
+  modes.mode === "normal" && modes.timers[2].active === modeActive + 1000,
+  "Suspend-inclusive deadline expires during sleep/Practice without inventing activity"
+);
+const modeSerial = modes.serial;
+setTimedMode(modes, "quiet", { idleMs: 0, elapsedMs: 60000, awakeMs: 9000 }, 0);
+check(
+  modes.mode === "normal" && modes.serial === modeSerial,
+  "Reject nonpositive temporary duration without changing policy"
 );
 print(
   "PASS break rules: due/postpone/skip, idle/suspend/stall, Practice, reading, prompts, daily rollover, preferences"

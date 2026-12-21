@@ -233,3 +233,10 @@ breaks_start|Commencer la pause
 breaks_done|Terminé
 breaks_later|Reporter
 breaks_skip|Ignorer
+breaks_temporary_modes|Le mode silencieux masque les avis ; la suspension met aussi l’activité en pause. Les deux durent 15 minutes dans cette session de l’application.
+breaks_mode_normal|Rappels normaux
+breaks_mode_quiet|Silencieux
+breaks_mode_suspended|Suspendu
+breaks_quiet_15|Silencieux pendant 15 minutes
+breaks_suspend_15|Suspendre pendant 15 minutes
+breaks_resume|Reprendre les rappels

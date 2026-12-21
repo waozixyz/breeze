@@ -22,6 +22,15 @@ unmounting an editor. Postpone and Skip act on the pending timer. A timed rest
 finishes on genuine desktop idle; the daily limit also offers Done. Closing to
 the tray and Exit keep their existing behavior.
 
+The settings page offers **Quiet for 15 minutes**, **Suspend for 15 minutes**
+and **Resume reminders**. Quiet hides notices while activity and natural-rest
+rules continue. An already due break remains pending unless natural rest
+completes it. Suspension also excludes activity accounting. The deadline uses
+the host's suspend-inclusive clock, so time asleep counts toward the 15 minutes.
+The final suspended interval is excluded when accounting resumes. These modes
+apply only to the current application session and reset for another identity
+or after restarting. They do not change the saved enabled preference.
+
 Linux X11 is the supported host for this increment. Other hosts report unavailable
 or unsupported; there is no focus-based estimate. Imported sound or input-blocking
 requirements prevent reminders from starting until the user changes those
@@ -30,8 +39,8 @@ preferences remain intact and disable reminder writes. Daily progress resets on
 a change of local calendar day, without changing monotonic activity accounting.
 
 Remaining legacy work includes reminder sounds, input-blocking modes, a separate
-HUD/window, weekly history, practice shortcuts within a reminder, timed quiet and
-suspended mode controls, and browser/Wayland/device providers. This increment does
+HUD/window, weekly history, practice shortcuts within a reminder,
+and browser/Wayland/device providers. This increment does
 not establish full legacy or installed-target parity. Android Practice timers,
 background playback and habit alarms are separate systems.
 
@@ -39,6 +48,7 @@ Run these serially from Breeze:
 
 ```sh
 ../../ziran/ziran check app.tsx
+ZIRAN_ANDROID_SIGNING=debug ZIRAN_ANDROID_ABIS=arm64-v8a sh android/build.sh build
 ../../ziran/ziran build tests/break-rules.test.ts --target native -o /absolute/scratch/break-rules
 /absolute/scratch/break-rules
 python3 tests/tray-lifecycle.py --reminders --artifacts /absolute/scratch/breeze-reminders
@@ -57,6 +67,11 @@ activity survive Exit/reopen. Navigation checks change a real guest reminder
 preference, verify a new local account retains its independent defaults, and
 verify sign-out restores the guest preference. The tray runner also checks normal
 tray close/restore, running and paused Practice, host loss, Exit and reopen.
+
+The Android APK build is required whenever reminder imports or host services
+change. A source check alone does not validate Android host provider
+registration; the APK build must link every imported host service.
+An APK build does not establish installation or physical-device behavior.
 
 Fresh pinned-package restoration is a separate check:
 `python3 tests/package-restore.py --navigation --artifacts /absolute/scratch/breeze-pinned`.

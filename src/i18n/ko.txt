@@ -233,3 +233,10 @@ breaks_start|휴식 시작
 breaks_done|완료
 breaks_later|연기
 breaks_skip|건너뛰기
+breaks_temporary_modes|무음 모드는 알림을 숨기며, 일시 중지는 활동 측정도 멈춥니다. 두 모드 모두 이 앱 세션에서 15분 동안 유지됩니다.
+breaks_mode_normal|일반 알림
+breaks_mode_quiet|무음
+breaks_mode_suspended|일시 중지됨
+breaks_quiet_15|15분 동안 무음
+breaks_suspend_15|15분 동안 일시 중지
+breaks_resume|알림 다시 시작

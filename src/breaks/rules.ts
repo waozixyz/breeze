@@ -1,6 +1,7 @@
 // Local reminder decisions. Only the host supplies idle and monotonic clocks;
 // rendering cadence, civil time and application focus never stand in for input.
 export type Activity = { idleMs: number; elapsedMs: number; awakeMs: number };
+export type ReminderMode = "normal" | "quiet" | "suspended";
 export type TimerOptions = {
   enabled: boolean;
   limit: number;
@@ -35,7 +36,8 @@ export type BreakEngine = {
   options: BreakOptions;
   timers: Timer[];
   day: number;
-  mode: string;
+  mode: ReminderMode;
+  modeUntil: number;
   previous: Activity | undefined;
   readingActive: boolean;
   serial: number;
@@ -152,10 +154,29 @@ export function createEngine(options: BreakOptions): BreakEngine {
     timers: [timer(), timer(), timer()],
     day: 0,
     mode: "normal",
+    modeUntil: 0,
     previous: undefined,
     readingActive: false,
     serial: 0
   };
+}
+
+export function setTimedMode(
+  engine: BreakEngine,
+  mode: ReminderMode,
+  sample: Activity,
+  durationMs: number
+): void {
+  if (mode !== "normal" && (!Number.isFinite(durationMs) || durationMs <= 0)) {
+    return;
+  }
+  engine.mode = mode;
+  engine.modeUntil = mode === "normal" ? 0 : sample.elapsedMs + durationMs;
+  // Start from the actual host sample, without assigning the preceding gap to
+  // either mode. A suspended interval cannot seed continuous reading activity.
+  engine.previous = sample;
+  if (mode === "suspended") engine.readingActive = false;
+  engine.serial++;
 }
 
 export function activeBreak(engine: BreakEngine): number {
@@ -289,6 +310,18 @@ export function observeActivity(
 ): void {
   const previous = engine.previous;
   engine.previous = sample;
+  if (
+    engine.mode !== "normal" &&
+    engine.modeUntil > 0 &&
+    sample.elapsedMs >= engine.modeUntil
+  ) {
+    const suspended = engine.mode === "suspended";
+    engine.mode = "normal";
+    engine.modeUntil = 0;
+    engine.serial++;
+    // The final unsampled portion of a suspended interval is still excluded.
+    if (suspended) return;
+  }
   if (!previous || paused || !engine.options.enabled || engine.mode === "suspended") {
     engine.readingActive = false;
     return;

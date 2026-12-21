@@ -217,6 +217,7 @@ def isolated(image, artifacts, reminders=False):
                         assert not state['reminders']['enabled'], 'disabled reminder option survives reopen'
                         assert state['reminders']['dailyActive'] == saved_daily, (
                             'daily activity survives Exit/reopen', saved_daily, state['reminders'])
+                        assert state['reminders']['mode'] == 'normal', 'temporary mode resets on reopen'
                         print('PASS disabled reminder settings and daily activity survive Exit/reopen', flush=True)
                     click('breeze-tab-habits')
                     wait(lambda: state.get('firstDay'), 'saved habit survives clean Exit and reopen')
@@ -268,6 +269,35 @@ def isolated(image, artifacts, reminders=False):
                     wait(lambda: state['reminders']['index'] < 0, 'actual Daily Done closes notice')
                     assert state['reminders']['dailyTaken'] == 1
                     print('PASS actual Daily Done clears restored near-limit progress', flush=True)
+                    menu('Break reminders')
+                    click('breeze-break-quiet')
+                    wait(lambda: state['reminders']['mode'] == 'quiet', 'quiet action applies')
+                    text = image_text('breeze-break-mode', 'quiet-mode', psm='7')
+                    assert 'quiet' in text.lower(), text
+                    quiet_daily = state['reminders']['dailyActive']
+                    deadline = time.monotonic() + 3
+                    moves = 0
+                    while time.monotonic() < deadline:
+                        xdo('mousemove', str(900 + moves % 2), '700')
+                        moves += 1
+                        pump()
+                    assert state['reminders']['dailyActive'] > quiet_daily, state['reminders']
+                    click('breeze-break-suspend')
+                    wait(lambda: state['reminders']['mode'] == 'suspended', 'suspend action applies')
+                    suspended_daily = state['reminders']['dailyActive']
+                    deadline = time.monotonic() + 3
+                    moves = 0
+                    while time.monotonic() < deadline:
+                        xdo('mousemove', str(900 + moves % 2), '700')
+                        moves += 1
+                        pump()
+                    assert state['reminders']['dailyActive'] == suspended_daily, state['reminders']
+                    text = image_text('breeze-break-mode', 'suspended-mode', psm='7')
+                    assert 'suspend' in text.lower(), text
+                    click('breeze-break-resume')
+                    wait(lambda: state['reminders']['mode'] == 'normal', 'manual resume action applies')
+                    assert state['reminders']['enabled'] and state['reminders']['modeUntil'] == 0
+                    print('PASS real quiet/suspend/resume controls, OCR and suspended input exclusion', flush=True)
                     click('breeze-tab-habits')
                     click('add-habit-trigger')
                     click('add-habit-item-quick')
@@ -434,7 +464,9 @@ def main():
                 enabled=False, reading=False, microCounts=False, block=0, sounds=False,
                 timers=timers), day=int(time.strftime('%Y%m%d')), active=3599000, skipped=False)))
         config = data / 'bus.conf'
-        config.write_text(f'''<busconfig><type>session</type><listen>unix:tmpdir={data}</listen>
+        # Managed TMPDIR paths can exceed sockaddr_un's path limit. D-Bus
+        # owns/removes its short random socket; app state stays in private HOME.
+        config.write_text('''<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen>
           <auth>EXTERNAL</auth><policy context="default"><allow own="*"/>
           <allow send_destination="*"/><allow receive_sender="*"/></policy></busconfig>''')
         env.update(HOME=str(data), XDG_CONFIG_HOME=str(data), XDG_DATA_HOME=str(data),

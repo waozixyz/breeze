@@ -233,3 +233,10 @@ breaks_start|Start break
 breaks_done|Done
 breaks_later|Postpone
 breaks_skip|Skip
+breaks_temporary_modes|Quiet hides notices; suspend also pauses activity. Both last 15 minutes in this app session.
+breaks_mode_normal|Normal reminders
+breaks_mode_quiet|Quiet
+breaks_mode_suspended|Suspended
+breaks_quiet_15|Quiet for 15 minutes
+breaks_suspend_15|Suspend for 15 minutes
+breaks_resume|Resume reminders

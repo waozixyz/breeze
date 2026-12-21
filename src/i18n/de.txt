@@ -233,3 +233,10 @@ breaks_start|Pause starten
 breaks_done|Fertig
 breaks_later|Verschieben
 breaks_skip|Überspringen
+breaks_temporary_modes|Leise blendet Hinweise aus; Aussetzen pausiert auch die Aktivität. Beides gilt 15 Minuten in dieser App-Sitzung.
+breaks_mode_normal|Normale Erinnerungen
+breaks_mode_quiet|Leise
+breaks_mode_suspended|Ausgesetzt
+breaks_quiet_15|15 Minuten leise
+breaks_suspend_15|15 Minuten aussetzen
+breaks_resume|Erinnerungen fortsetzen

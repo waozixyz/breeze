@@ -233,3 +233,10 @@ breaks_start|Empezar descanso
 breaks_done|Listo
 breaks_later|Posponer
 breaks_skip|Omitir
+breaks_temporary_modes|El modo silencioso oculta los avisos; la suspensión también pausa la actividad. Ambos duran 15 minutos en esta sesión de la aplicación.
+breaks_mode_normal|Recordatorios normales
+breaks_mode_quiet|Silencioso
+breaks_mode_suspended|Suspendido
+breaks_quiet_15|Silencio durante 15 minutos
+breaks_suspend_15|Suspender durante 15 minutos
+breaks_resume|Reanudar recordatorios

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Offer timed quiet and suspended reminder modes with explicit resume, using
+  the desktop clock so time asleep counts toward the temporary deadline.
+
 - Add opt-in desktop break reminders using session-wide idle time. Restore a
   hidden window when a break is due while retaining its unsaved page, and pause
   reminders during Practice. Keep unsupported imported sound and input-blocking

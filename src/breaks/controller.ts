@@ -15,6 +15,8 @@ import {
   takeBreak,
   importOptions,
   validOptions,
+  setTimedMode,
+  type ReminderMode,
   type BreakEngine,
   type BreakOptions
 } from "./rules";
@@ -124,9 +126,30 @@ export function reminderStatus(): string {
 
 export function reminderIndex(): number {
   breaksChanged.value;
-  return !identity || paused || reminderStatus() || !engine.options.enabled
+  return !identity ||
+    paused ||
+    engine.mode !== "normal" ||
+    reminderStatus() ||
+    !engine.options.enabled
     ? -1
     : activeBreak(engine);
+}
+
+export function reminderMode(mode: ReminderMode): void {
+  if (!identity || identity !== accountKey() || error === "preferences") return;
+  if (mode === "normal") {
+    engine.mode = "normal";
+    engine.modeUntil = 0;
+    engine.previous = undefined;
+    engine.serial++;
+  } else {
+    if (reminderStatus() || !engine.options.enabled) return;
+    const sample = desktopActivity();
+    if (!sample.ok) return;
+    setTimedMode(engine, mode, sample, 15 * 60 * 1000);
+  }
+  nextPoll = 0;
+  breaksChanged.value++;
 }
 
 export function setReminderAnnouncement(callback: () => void): void {
@@ -222,7 +245,7 @@ export function remindersFrame(time: number, practicing: boolean): boolean {
   }
   if (engine.serial !== serial) {
     changed = true;
-    if (activeBreak(engine) >= 0 && !practicing) {
+    if (activeBreak(engine) >= 0 && !practicing && engine.mode === "normal") {
       announce();
     }
   }
@@ -234,7 +257,7 @@ export function remindersFrame(time: number, practicing: boolean): boolean {
     nextSave = time + 15000;
   }
   // Only a visible countdown needs second-by-second redraws.
-  changed = changed || reminderIndex() >= 0;
+  changed = changed || reminderIndex() >= 0 || engine.mode !== "normal";
   if (changed) {
     breaksChanged.value++;
   }

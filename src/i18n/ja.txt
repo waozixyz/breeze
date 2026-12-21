@@ -233,3 +233,10 @@ breaks_start|休憩を始める
 breaks_done|完了
 breaks_later|延期
 breaks_skip|スキップ
+breaks_temporary_modes|静音モードは通知を非表示にし、一時停止は活動の計測も停止します。どちらもこのアプリのセッション内で15分間続きます。
+breaks_mode_normal|通常のリマインダー
+breaks_mode_quiet|静音
+breaks_mode_suspended|一時停止中
+breaks_quiet_15|15分間静音にする
+breaks_suspend_15|15分間一時停止する
+breaks_resume|リマインダーを再開

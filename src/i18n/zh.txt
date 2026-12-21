@@ -233,3 +233,10 @@ breaks_start|开始休息
 breaks_done|完成
 breaks_later|推迟
 breaks_skip|跳过
+breaks_temporary_modes|静默模式隐藏提醒；暂停模式还会暂停活动计时。两种模式在本次应用会话中均持续15分钟。
+breaks_mode_normal|正常提醒
+breaks_mode_quiet|静默
+breaks_mode_suspended|已暂停
+breaks_quiet_15|静默15分钟
+breaks_suspend_15|暂停15分钟
+breaks_resume|恢复提醒

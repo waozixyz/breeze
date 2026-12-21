@@ -233,3 +233,10 @@ breaks_start|Iniciar pausa
 breaks_done|Concluído
 breaks_later|Adiar
 breaks_skip|Pular
+breaks_temporary_modes|O modo silencioso oculta os avisos; a suspensão também pausa a atividade. Ambos duram 15 minutos nesta sessão do aplicativo.
+breaks_mode_normal|Lembretes normais
+breaks_mode_quiet|Silencioso
+breaks_mode_suspended|Suspenso
+breaks_quiet_15|Silenciar por 15 minutos
+breaks_suspend_15|Suspender por 15 minutos
+breaks_resume|Retomar lembretes

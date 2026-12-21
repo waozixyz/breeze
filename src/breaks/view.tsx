@@ -10,6 +10,7 @@ import {
   reminderAction,
   reminderEngine,
   reminderIndex,
+  reminderMode,
   reminderStatus
 } from "./controller";
 import { timerNames, type BreakOptions, type TimerOptions } from "./rules";
@@ -81,6 +82,44 @@ export function BreakSettings(props: { locale: number }) {
           })
         }
       />
+      <section className="breeze-break-timer">
+        <p>{text("temporary_modes")}</p>
+        <p id="breeze-break-mode">
+          {() => {
+            const current = reminderEngine();
+            return (
+              text("mode_" + current.mode) +
+              (current.mode === "normal" || current.previous === undefined
+                ? ""
+                : " · " +
+                  duration((current.modeUntil - current.previous.elapsedMs) / 1000))
+            );
+          }}
+        </p>
+        <div className="breeze-break-actions">
+          <Button
+            id="breeze-break-quiet"
+            disabled={!!status || !options.enabled}
+            onClick={() => reminderMode("quiet")}
+          >
+            {text("quiet_15")}
+          </Button>
+          <Button
+            id="breeze-break-suspend"
+            disabled={!!status || !options.enabled}
+            onClick={() => reminderMode("suspended")}
+          >
+            {text("suspend_15")}
+          </Button>
+          <Button
+            id="breeze-break-resume"
+            disabled={corrupt || reminderEngine().mode === "normal"}
+            onClick={() => reminderMode("normal")}
+          >
+            {text("resume")}
+          </Button>
+        </div>
+      </section>
       <Switch
         id="breeze-break-micro-counts"
         label={() => text("micro_counts")}
@@ -210,7 +249,12 @@ export function BreakSettings(props: { locale: number }) {
       })}
       <Button
         id="breeze-break-rest"
-        disabled={!!status || !options.enabled || !options.timers[1].enabled}
+        disabled={
+          !!status ||
+          !options.enabled ||
+          !options.timers[1].enabled ||
+          reminderEngine().mode !== "normal"
+        }
         onClick={() => reminderAction("rest")}
       >
         {text("rest_now")}

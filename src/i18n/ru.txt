@@ -233,3 +233,10 @@ breaks_start|Начать перерыв
 breaks_done|Готово
 breaks_later|Отложить
 breaks_skip|Пропустить
+breaks_temporary_modes|Тихий режим скрывает уведомления; приостановка также останавливает учёт активности. Оба режима действуют 15 минут в текущем сеансе приложения.
+breaks_mode_normal|Обычные напоминания
+breaks_mode_quiet|Тихий режим
+breaks_mode_suspended|Приостановлено
+breaks_quiet_15|Тихий режим на 15 минут
+breaks_suspend_15|Приостановить на 15 минут
+breaks_resume|Возобновить напоминания

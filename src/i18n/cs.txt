@@ -233,3 +233,10 @@ breaks_start|Zahájit přestávku
 breaks_done|Hotovo
 breaks_later|Odložit
 breaks_skip|Přeskočit
+breaks_temporary_modes|Tichý režim skryje oznámení; pozastavení zastaví i měření aktivity. Oba režimy trvají 15 minut v této relaci aplikace.
+breaks_mode_normal|Běžná připomenutí
+breaks_mode_quiet|Tichý režim
+breaks_mode_suspended|Pozastaveno
+breaks_quiet_15|Tichý režim na 15 minut
+breaks_suspend_15|Pozastavit na 15 minut
+breaks_resume|Obnovit připomenutí
