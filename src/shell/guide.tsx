@@ -1,5 +1,6 @@
 // Lumi's onboarding tour for the Breeze shell.
 
+import { toast } from "waozi/practice/embedded";
 import { Guide as LumiGuide } from "waozi/lumi/guide-view";
 import { practiceStartId } from "waozi/practice/embedded";
 import { filled } from "ziran/text/format";
@@ -26,7 +27,10 @@ export function Guide(props: { locale: () => number }) {
     return null;
   }
   const text = (key: string) => t(props.locale(), key);
-  return (
+  return [
+    toast("breeze-guide-failed", () =>
+      guideStoreFailed.value ? text("breeze_guide_unavailable") : ""
+    ),
     <LumiGuide
       id="breeze-guide"
       iconActions
@@ -41,13 +45,7 @@ export function Guide(props: { locale: () => number }) {
       }
       index={() => guide.value.step}
       count={guideSteps}
-      text={() =>
-        text(
-          guideStoreFailed.value
-            ? "breeze_guide_unavailable"
-            : stepKeys[guide.value.step]
-        )
-      }
+      text={() => text(stepKeys[guide.value.step])}
       labels={{
         title: () => text("breeze_guide_title"),
         previous: () => text("breeze_guide_back"),
@@ -60,5 +58,5 @@ export function Guide(props: { locale: () => number }) {
       onNext={guideNext}
       onClose={guideFinish}
     />
-  );
+  ];
 }

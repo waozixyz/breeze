@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Breathing patterns: an optional hold tone, one plain growing circle as in the
+  original app, the timer only when turned on, and no more stall at each phase.
+
+- Fix sounds stopping after the first one on Android 9.
+
+- Show achievements and status or error messages as toasts, never as lines
+  inside the page.
+
+- Fix Android builds with the SDK's single `build/android` folder.
+
 - Measure tree refresh, binding updates, layout and display submission
   separately in the Diary and floating Practice input benchmark.
 

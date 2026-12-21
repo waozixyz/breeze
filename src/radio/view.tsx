@@ -1,3 +1,4 @@
+import { toast } from "waozi/practice/embedded";
 import { Button, Card, IconButton, Typography } from "ziran/mui/material";
 import { Slider } from "ziran/mui/slider";
 import { viewport } from "ziran";
@@ -25,9 +26,14 @@ export function Radio(props: { locale: number }) {
         <Typography component="h2" variant="h6">
           {stations[station.value]}
         </Typography>
-        <Typography className="mui-text-secondary" variant="caption" role="status">
-          {text("radio_" + status.value)}
-        </Typography>
+        {toast("breeze-radio-status", () =>
+          status.value === "" ||
+          status.value === "stopped" ||
+          status.value === "connecting" ||
+          status.value === "playing"
+            ? ""
+            : text("radio_" + status.value)
+        )}
         <div className="mui-row">
           <IconButton
             aria-label={text("previous")}

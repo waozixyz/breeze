@@ -1,3 +1,4 @@
+import { toast } from "waozi/practice/embedded";
 import { Button, Stack } from "ziran/mui/material";
 import { Switch } from "ziran/mui/switch";
 import { Slider } from "ziran/mui/slider";
@@ -47,17 +48,18 @@ export function BreakSettings(props: { locale: number }) {
   return (
     <Stack spacing={2}>
       <p>{text("description")}</p>
-      {status ? (
-        <p role="alert" id="breeze-break-error">
-          {text(
-            status === "advanced"
-              ? "advanced_unavailable"
-              : corrupt
-                ? "preferences_error"
-                : "host_unavailable"
-          )}
-        </p>
-      ) : undefined}
+      {toast("breeze-break-error", () => {
+        const problem = reminderStatus();
+        return problem
+          ? text(
+              problem === "advanced"
+                ? "advanced_unavailable"
+                : problem === "preferences"
+                  ? "preferences_error"
+                  : "host_unavailable"
+            )
+          : "";
+      })}
       <Switch
         id="breeze-break-enabled"
         label={() => text("enabled")}

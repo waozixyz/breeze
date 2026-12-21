@@ -3,6 +3,7 @@
 // are explicit user actions; the shell polls the install and guest frames
 // through guests.frame() while this page is open or a download runs.
 
+import { toast } from "waozi/practice/embedded";
 import { bounds, signal, type Element } from "ziran";
 import { Button, Card, Typography } from "ziran/mui/material";
 import { t } from "../i18n/locale";
@@ -66,10 +67,6 @@ function statusOf(
         : "";
     return { key: "guests_status_installing", detail };
   }
-  const failure = guestFailure.value;
-  if (failure?.id === entry.id) {
-    return { key: "guests_status_error", detail: failure.text };
-  }
   if (record?.id === entry.id) {
     if (record.revoked === true) {
       return { key: "guests_status_revoked", detail: "" };
@@ -101,9 +98,15 @@ function GuestCard(props: {
       <Typography variant="body2" className="mui-text-secondary">
         {entry.version}
       </Typography>
-      <Typography variant="caption" role="status">
+      <Typography variant="caption">
         {text(status.key) + (status.detail ? " \u00b7 " + status.detail : "")}
       </Typography>
+      {toast("breeze-guest-error-" + entry.id, () => {
+        const failure = guestFailure.value;
+        return failure?.id === entry.id
+          ? entry.name + ": " + text("guests_status_error") + " \u00b7 " + failure.text
+          : "";
+      })}
       <div className="mui-row">
         {!installed ? (
           <Button variant="contained" onClick={() => startInstall(entry)}>
@@ -162,7 +165,6 @@ function GuestCard(props: {
 
 function Diagnostics(props: { locale: number }) {
   const text = (key: string) => t(props.locale, key);
-  const failure = guestFailure.value;
   const declined = guestDeclined.value;
   const metrics = lastMetrics();
   return (
@@ -173,21 +175,21 @@ function Diagnostics(props: { locale: number }) {
           {text("guests_metrics") + ": " + metrics}
         </Typography>
       ) : undefined}
-      {failure !== undefined ? (
-        <Typography variant="caption" className="mui-text-secondary">
-          {text("guests_last_error") + ": " + failure.text}
-        </Typography>
-      ) : undefined}
+      {toast("breeze-guest-last-error", () =>
+        guestFailure.value === undefined
+          ? ""
+          : text("guests_last_error") + ": " + guestFailure.value.text
+      )}
       {declined.length > 0 ? (
         <Typography variant="caption" className="mui-text-secondary">
           {declined.join(", ")}
         </Typography>
       ) : undefined}
-      {catalogStatus.value.phase === "failed" ? (
-        <Typography variant="caption" className="mui-text-secondary">
-          {"catalog: " + catalogStatus.value.error}
-        </Typography>
-      ) : undefined}
+      {toast("breeze-guest-catalog", () =>
+        catalogStatus.value.phase === "failed"
+          ? "catalog: " + catalogStatus.value.error
+          : ""
+      )}
     </Card>
   );
 }
@@ -197,7 +199,7 @@ export function Guests(props: { locale: number }): Element {
   // Browsers never gain persistent app-data libraries, so the buttons stay
   // hidden and the exact platform message replaces them.
   if (!guestsSupported()) {
-    return <Typography variant="body2">{text("guests_unavailable")}</Typography>;
+    return toast("breeze-guests-unavailable", () => text("guests_unavailable"));
   }
   const record = installRecord();
   const entries = catalogGuests();
