@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Match Android launch to the light first screen and keep splash artwork inside the system mask.
+
 - Offer timed quiet and suspended reminder modes with explicit resume, using
   the desktop clock so time asleep counts toward the temporary deadline.
 

@@ -88,6 +88,10 @@ fi
 
 export ZIRAN_ANDROID_ASSETS="$work/files"
 export ZIRAN_ANDROID_BUILD="$work"
+# Merge the project launch theme with density-specific launcher artwork.
+./ziran icons "$app/assets/icon.png" -o "$work/res"
+cp -R "$app/android/res/." "$work/res/"
+export ZIRAN_ANDROID_RES="$work/res"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
 if [ "$signing" = local ]; then
     python3 - "$ZIRAN_ANDROID_MANIFEST" "$work/manifest.xml" <<'PYXML'
