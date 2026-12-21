@@ -7,15 +7,37 @@ unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 export HARMONY_DESKTOP_RECOVERY=0
 ulimit -c 0
 scratch=$(mktemp -d "${TMPDIR:?managed TMPDIR is required}/breeze-benchmark.XXXXXX")
-trap 'rm -rf "$scratch"' EXIT
-export ZIRAN_ROOT="$sdk" BUILD_DIR="$PWD/build"
+ordinary_ready=0
+ordinary="$PWD/build/ziran-ui"
+export ZIRAN_ROOT="$sdk" BUILD_DIR="$scratch"
 export PKG_CONFIG_PATH="$(sh "$sdk/tools/native-env" --print-pkg-config-path)"
+cleanup() {
+  status=$?
+  trap - EXIT
+  if [ "$ordinary_ready" -eq 1 ]; then
+    python3 -B benchmarks/runner_state.py "$ordinary" restored || status=1
+  fi
+  rm -rf "$scratch"
+  exit "$status"
+}
+trap cleanup EXIT
+# Remove the previous shared test wrapper with a normal build first. Only the
+# temporary benchmark runner uses the managed scratch BUILD_DIR.
+BUILD_DIR="$PWD/build" make -s -j1 -C "$sdk" -f Makefile -f - "$ordinary" <<MAKE
+.PHONY: breeze-ordinary-runner
+$ordinary: breeze-ordinary-runner
+MAKE
+ordinary_ready=1
+python3 -B benchmarks/runner_state.py "$ordinary" ordinary_before
 make -s -j1 -C "$sdk" -f Makefile -f - "$BUILD_DIR/ziran-ui" <<MAKE
 ZX_VIEW_FLAGS += -Wl,--wrap=zx_ui_run -Wl,--wrap=zx_frame_clock $PWD/benchmarks/diary-practice.c
 .PHONY: breeze-benchmark-runner
 $BUILD_DIR/ziran-ui: breeze-benchmark-runner
 $BUILD_DIR/ziran-ui: $PWD/benchmarks/diary-practice.c $PWD/tests/practice-close.c
 MAKE
+python3 -B benchmarks/runner_state.py "$BUILD_DIR/ziran-ui" before
+set +e
+(
 export SQLITE_HOME="${SQLITE_HOME:-$HOME/.local/sqlite3}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export HOME="$scratch" ZX_NAMESPACE_ROOT="$scratch" XDG_CONFIG_HOME="$scratch/config"
@@ -24,3 +46,8 @@ mkdir -p "$XDG_DATA_HOME/ziran/breeze"
 printf 1 > "$XDG_DATA_HOME/ziran/breeze/isolated-close"
 xvfb-run -a -s '-screen 0 1024x900x24 -nolisten tcp' \
   unshare -Urn timeout 300 "$sdk/build/ziran-compile" run practice-close.test.tsx
+)
+status=$?
+set -e
+python3 -B benchmarks/runner_state.py "$BUILD_DIR/ziran-ui" after
+exit "$status"

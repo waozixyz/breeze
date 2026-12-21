@@ -10,6 +10,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 import benchmark_inputs as inputs
+import runner_state
 
 root = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('moto_evidence', root / 'benchmarks/moto-practice.py')
@@ -59,6 +60,26 @@ for replies, expected_calls in ((['wrong-identity'], 1),
 
 with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR'], prefix='benchmark-input-check-') as temporary:
     tree = Path(temporary)
+    binary = tree / 'runner'
+    binary.write_bytes(b'offline symbol-verifier fixture')
+    for stage, symbols in (
+        ('before', 'zx_ui_run\n__wrap_zx_ui_run\n__wrap_zx_frame_clock\n'),
+        ('restored', 'zx_ui_run\n')):
+        with patch.object(runner_state.subprocess, 'Popen') as popen:
+            process = popen.return_value.__enter__.return_value
+            process.stdout = io.StringIO(symbols)
+            process.wait.return_value = 0
+            receipt = runner_state.receipt(binary, stage)
+            assert receipt['benchmark_wrapped'] == (stage == 'before')
+    with patch.object(runner_state.subprocess, 'Popen') as popen:
+        process = popen.return_value.__enter__.return_value
+        process.stdout = io.StringIO('zx_ui_run\n__wrap_zx_ui_run\n')
+        process.wait.return_value = 0
+        try:
+            runner_state.receipt(binary, 'restored')
+            raise AssertionError('retained wrapper accepted as ordinary runner')
+        except RuntimeError:
+            pass
     (tree / 'ziran.lock').write_text(json.dumps({'sources': {'ziran/ui': 'pinned-ui'}}))
     (tree / 'ziran.local.toml').write_text('[links]\n"ziran/ui" = "live-ui"\n')
     assert inputs.resolved_sources(tree)['ziran/ui'] == tree / 'live-ui'
@@ -95,7 +116,9 @@ rows = [dict(mode=mode, work=work, trial=trial, samples=samples)
         for trial in range(5)]
 def valid(**changes):
     result = dict(exit_code=0, measurements=rows, sources_stable=True,
-                  compiler_stable=True, content_preservation={'preserved': True})
+                  compiler_stable=True, runner_stable=True, ordinary_runner_restored=True,
+                  content_preservation=dict(preserved=True, paragraphs=48,
+                      document_bytes=2544, trials=15, fields=97, text_bytes=2448))
     result.update(changes)
     exec(code, {'result': result})
     return result['complete']
@@ -105,6 +128,15 @@ assert not valid(measurements=rows[:-1] + [rows[0]])
 assert not valid(measurements=[dict(r, samples=1) for r in rows])
 assert not valid(sources_stable=False)
 assert not valid(compiler_stable=False)
+assert not valid(runner_stable=False)
+assert not valid(ordinary_runner_restored=False)
 assert not valid(content_preservation=None)
 assert not valid(content_preservation={'preserved': False})
+assert not valid(content_preservation={'preserved': True})
+for key, value in (('paragraphs', 47), ('document_bytes', 2543),
+                   ('trials', 14), ('fields', 0), ('text_bytes', 0)):
+    receipt = dict(preserved=True, paragraphs=48, document_bytes=2544,
+                   trials=15, fields=97, text_bytes=2448)
+    receipt[key] = value
+    assert not valid(content_preservation=receipt)
 print('PASS offline identity/model guards, archived counters, submodule body/add/delete/drift, deterministic scopes, strict 45-row and preservation gates')

@@ -5,7 +5,7 @@
 Moto e6 play, registry-resolved USB connection on desktop. Existing
 `xyz.waozi.inbe.debug` code207 / 2.2.0, armeabi-v7a. Installed APK SHA-256:
 `d1658ed66cdf4e7f432aca673b5ea958f1dfea64f38d29a30593149b4e44e645`.
-Package remains unchanged. No Pixel access, install, launch, input, force-stop,
+This collection did not change the package. No Pixel access, install, launch, input, force-stop,
 data reset, seeding, profile isolation, counter reset or screen capture occurred.
 
 ### Frame timing
@@ -37,23 +37,55 @@ Exit1, zero measurements, incomplete. Actual fixture/provider compilation:
 - `modules/three/model.c:124,130`: undeclared `zx_table_get` / `zx_table_set`.
 - `modules/three/native.c:8`: undeclared `zx_table`, invalid initializer.
 
-The result JSON preserves compact deterministic hashes of the original
+The original attempt preserved compact deterministic hashes of its
 workload source subset and compiler identity. Compiler stayed stable. The
 original broad capture reported unrelated test drift (sources_stable=false);
 the retained workload subset did not drift. The historical capture omitted
 linked submodule bodies, which cannot be reconstructed retrospectively.
-It remains incomplete. There are no valid runtime timings
-or content-preservation passes. No upstream/app sources were edited here.
+It remains incomplete; the current JSON has been replaced by the latest
+attempt below. No valid runtime timings or content-preservation passes were
+obtained. No upstream/app sources were edited here.
 The End worker's concurrent preflight failed before its wrapper build; it
 confirmed no shared runner mutation. Shared build/heavy slot was handed back.
 
-Harness changes now compare every Diary field ID and full text byte-for-byte,
-including inactive paragraphs during input, restoration and session close.
-Completion requires the exact 45 unique mode/work/trial/sample combinations,
-stable pre/post sources/compiler and a final preservation receipt. These new
-runtime assertions remain unverified because provider compilation failed.
-Managed TMPDIR is mandatory, temporary profiles are removed by trap, and the
-wrapper build uses one job. No benchmark worker remains running.
+### Current-tree retries
+
+The coordinator released the Linux heavy slot and the End-test runner before
+these attempts. `app.tsx` type/supported-construct checks passed before both.
+
+- 13:12:46–13:15:11 UTC: ordinary and temporary native runners built. Runtime
+  aborted before measurement at the initial `count > 1` Diary-field guard.
+  The actual count was not logged. Three Entity manifests changed during
+  the attempt; the compiler and runner binaries stayed stable. Zero rows.
+- 13:19:11–13:21:29 UTC: ordinary and temporary runners built, but fixture
+  provider compilation failed at `modules/audio/client.c:9` because `ZX_TABLE`
+  was undeclared. Exit1, zero rows, incomplete. The JSON records this attempt.
+  Compiler SHA changed from `3376aa89…` to `56965685…` during the run; these
+  seven source paths also changed:
+  `module/waozi/diary/tools/check-local-startup.py`,
+  `module/waozi/entity/profile/display.tsx`,
+  `sdk/src/compiler/codegen/native/llvm.c`,
+  `sdk/src/compiler/frontends/c99/include/ziran_value.h`,
+  `sdk/src/compiler/frontends/c99/lower.c`, `sdk/src/zx/builtin_ids.h`,
+  and `sdk/src/zx/value.c`. Full before/after hashes are in the JSON. The three
+  previously changing Entity manifests stayed stable.
+
+Both retries verified an ordinary unwrapped `build/ziran-ui` before and after
+the run, with matching hashes. Only a managed TMPDIR runner carried benchmark
+wrappers; its pre/post hashes also matched. That runner and its isolated profile
+were removed, and the heavy slot was released to the coordinator. No benchmark
+worker remains running.
+
+The harness now requires exact reconstruction of the initial 2,544-character
+document, including blank lines, without assuming multiple native fields.
+It compares every field ID and complete text byte-for-byte during input,
+restoration and session close, and requires 48 paragraphs and 15 preserved
+mode trials. Completion additionally requires all 45 unique sample groups,
+stable source/compiler/runner hashes and a final preservation receipt.
+Offline evidence tests, shell syntax and native C syntax checks pass; the
+corrected document guard has not reached runtime because of the provider
+failure. A coherent compiler/provider snapshot and a coordinated heavy slot
+are required before another attempt. There are no current valid timings.
 
 ## Incoming current build exercise
 

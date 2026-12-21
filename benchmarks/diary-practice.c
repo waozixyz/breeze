@@ -9,6 +9,8 @@ enum { FRAME_SAMPLES = 240, INPUT_SAMPLES = 80, UPDATE_SAMPLES = 30, TRIALS = 5 
 
 static char input_id[128], initial[4096];
 static uint64_t draft_hash;
+static const char paragraph[] = "A local Diary paragraph for the Practice benchmark.";
+static size_t initial_text_bytes;
 static struct { char *id, *text; } *content;
 static size_t content_count;
 
@@ -33,8 +35,11 @@ static void preserve_content(int capture, const char *active) {
       assert(!strcmp(field->text, expected));
     }
   }
-  if (capture) content_count = count;
-  assert(count == content_count && count > 1);
+  if (capture) {
+    content_count = count;
+    fprintf(stderr, "Diary native fields captured: %zu\n", count);
+  }
+  assert(count == content_count && count > 0);
 }
 
 double __wrap_zx_frame_clock(void) {
@@ -76,6 +81,30 @@ static void prepare_draft(ZxRuntime *runtime) {
   assert(!strncmp(input_id, "diary-entry-text", 16));
   draft_hash = document_hash();
   preserve_content(1, NULL);
+  // Native editors may expose one multiline field or separate line fields.
+  // Require the entire original document, including every empty line, either way.
+  char reconstructed[4096] = "";
+  size_t paragraphs = 0;
+  for (size_t i = 0; i < content_count; i++) {
+    const char *part = content[i].text;
+    assert(strlen(reconstructed) + strlen(part) + (i != 0) < sizeof reconstructed);
+    if (i) strcat(reconstructed, "\n");
+    strcat(reconstructed, part);
+    initial_text_bytes += strlen(part);
+    while (*part) {
+      if (*part == '\n' || *part == '\r') {
+        part++;
+      } else {
+        assert(!strncmp(part, paragraph, strlen(paragraph)));
+        part += strlen(paragraph);
+        paragraphs++;
+      }
+    }
+  }
+  fprintf(stderr, "Diary content: fields=%zu bytes=%zu reconstructed=%zu expected=%zu paragraphs=%zu\n",
+          content_count, initial_text_bytes, strlen(reconstructed), strlen(draft), paragraphs);
+  assert(!strcmp(reconstructed, draft));
+  assert(paragraphs == 48);
   printf("BREEZE_DRAFT characters=%zu active=%s active_characters=%zu\n", strlen(draft),
          input_id, strlen(initial));
 }
@@ -119,6 +148,9 @@ static void measure(ZxRuntime *runtime, const char *mode, int trial) {
   double wall[FRAME_SAMPLES], cpu = milliseconds(CLOCK_PROCESS_CPUTIME_ID);
   unsigned long updates = zx_ui_update_count();
   char before[1024] = "", after[1024] = "";
+  if (strcmp(mode, "diary")) {
+    node("practice-picture");
+  }
   if (find("practice-picture") >= 0) {
     text(find("practice-picture"), before, sizeof before);
   }
@@ -131,6 +163,7 @@ static void measure(ZxRuntime *runtime, const char *mode, int trial) {
          FRAME_SAMPLES, zx_ui_update_count() - updates);
   if (find("practice-picture") >= 0) {
     text(find("practice-picture"), after, sizeof after);
+    assert(*before && *after);
     if (!strcmp(mode, "floating_ticking")) {
       assert(strcmp(before, after));
     } else {
@@ -212,7 +245,8 @@ int __wrap_zx_ui_run(ZxRuntime *runtime) {
     }
   }
   zx_ui_close();
-  printf("BREEZE_CONTENT {\"fields\":%zu,\"trials\":15,\"preserved\":true}\n", content_count);
+  printf("BREEZE_CONTENT {\"fields\":%zu,\"text_bytes\":%zu,\"document_bytes\":2544,\"paragraphs\":48,"
+         "\"trials\":15,\"preserved\":true}\n", content_count, initial_text_bytes);
   for (size_t i = 0; i < content_count; i++) {
     free(content[i].id);
     free(content[i].text);

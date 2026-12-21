@@ -15,7 +15,8 @@ SUFFIXES = {'.c', '.h', '.cc', '.cpp', '.tsx', '.ts', '.css', '.inc', '.def',
 NAMES = {'Makefile', 'CMakeLists.txt', 'meson.build', 'native-env', 'ziran'}
 HARNESS = ('practice-close.test.tsx', 'tests/practice-close.c',
            'benchmarks/diary-practice.c', 'benchmarks/diary-practice.py',
-           'benchmarks/diary-practice.sh', 'benchmarks/benchmark_inputs.py')
+           'benchmarks/diary-practice.sh', 'benchmarks/benchmark_inputs.py',
+           'benchmarks/runner_state.py')
 
 
 def relevant(path):

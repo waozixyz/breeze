@@ -1,9 +1,12 @@
 """Run the private native workload and preserve complete or failed measurements."""
 import json
+import datetime
+import os
 from pathlib import Path
 import platform
 import subprocess
 import sys
+import statistics
 from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256
 
 root = Path(__file__).resolve().parents[1]
@@ -24,6 +27,9 @@ def compiler_fingerprint():
 
 before = snapshot(root)
 result = {
+    "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    "logical_cpu_count": os.cpu_count(),
+    "load_average_before": os.getloadavg(),
     "breeze": revision(root),
     "practice": revision(root.parent / "practice"),
     "sdk": revision(sdk),
@@ -36,6 +42,7 @@ result = {
     "prior_invalid_run": "Whole-document text was mistakenly sent to one active RichEditor paragraph. That run is not a performance baseline. The resulting 358x18762 CSS box failure is retained in the GPU regression.",
     "measurements": [],
     "content_preservation": None,
+    "runner_events": [],
 }
 tail = []
 with subprocess.Popen(
@@ -49,6 +56,8 @@ with subprocess.Popen(
             result["measurements"].append(json.loads(line[len("BREEZE_BENCH "):]))
         if line.startswith("BREEZE_CONTENT "):
             result["content_preservation"] = json.loads(line[len("BREEZE_CONTENT "):])
+        if line.startswith("BREEZE_RUNNER "):
+            result["runner_events"].append(json.loads(line[len("BREEZE_RUNNER "):]))
     result["exit_code"] = process.wait()
 after = snapshot(root)
 result["source_inputs_after"] = compact(after)
@@ -56,6 +65,17 @@ result["source_drift"] = drift(before, after)
 result["sources_stable"] = not result["source_drift"]
 result["compiler_after"] = compiler_fingerprint()
 result["compiler_stable"] = result["compiler"] == result["compiler_after"]
+result["finished_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+result["load_average_after"] = os.getloadavg()
+events = result["runner_events"]
+result["runner_stable"] = (len(events) == 4
+    and [e["stage"] for e in events] == ["ordinary_before", "before", "after", "restored"]
+    and events[1]["sha256"] == events[2]["sha256"]
+    and events[0]["sha256"] == events[3]["sha256"]
+    and events[1]["benchmark_wrapped"] and events[2]["benchmark_wrapped"]
+    and not events[0]["benchmark_wrapped"] and not events[3]["benchmark_wrapped"])
+result["ordinary_runner_restored"] = (bool(events) and events[-1]["stage"] == "restored"
+                                        and not events[-1]["benchmark_wrapped"])
 expected = {(mode, work, trial, samples)
             for mode in ("diary", "floating_ticking", "floating_paused")
             for work, samples in (("frame", 240), ("input_and_frame", 80), ("scene_update", 30))
@@ -64,10 +84,29 @@ actual = {(m["mode"], m["work"], m["trial"], m["samples"]) for m in result["meas
 result["complete"] = (result["exit_code"] == 0 and len(result["measurements"]) == 45
                       and actual == expected and result["sources_stable"]
                       and result["compiler_stable"]
+                      and result["runner_stable"] and result["ordinary_runner_restored"]
                       and result["content_preservation"] is not None
-                      and result["content_preservation"]["preserved"] is True)
+                      and result["content_preservation"].get("preserved") is True
+                      and result["content_preservation"].get("paragraphs") == 48
+                      and result["content_preservation"].get("document_bytes") == 2544
+                      and result["content_preservation"].get("trials") == 15
+                      and result["content_preservation"].get("fields", 0) > 0
+                      and result["content_preservation"].get("text_bytes", 0) > 0)
 if not result["complete"]:
     result["failure_tail"] = tail
+else:
+    result["summary"] = []
+    for mode in ("diary", "floating_ticking", "floating_paused"):
+        for work in ("frame", "input_and_frame", "scene_update"):
+            rows = [m for m in result["measurements"] if m["mode"] == mode and m["work"] == work]
+            result["summary"].append({
+                "mode": mode, "work": work, "trials": len(rows),
+                "median_trial_p50_ms": statistics.median(m["wall_p50_ms"] for m in rows),
+                "median_trial_p95_ms": statistics.median(m["wall_p95_ms"] for m in rows),
+                "worst_trial_p95_ms": max(m["wall_p95_ms"] for m in rows),
+                "median_trial_cpu_mean_ms": statistics.median(m["cpu_mean_ms"] for m in rows),
+            })
+    print("BREEZE_SUMMARY " + json.dumps(result["summary"]))
 (root / "benchmarks/diary-practice-results.json").write_text(
     json.dumps(result, indent=2) + "\n"
 )

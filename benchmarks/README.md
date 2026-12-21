@@ -10,10 +10,12 @@ viewport, 48 identical two-newline paragraphs (2,544 characters), a 60-frame
 warmup, five trials in reversed order on alternate trials. Each mode measures
 240 idle scene frames, 80 one-character native paragraph replacements plus a
 frame, and 30 forced full scene updates. The initial paste happens once; typing
-publishes only the active paragraph, matching the host editor protocol.
+publishes only the active native field, matching the host editor protocol.
 Modes are Diary alone, Diary with ticking meditation, and Diary with paused
 meditation. The active paragraph is restored after each mode, and every Diary
-field's text is checked against its initial snapshot. Frames advance a controlled
+field's text is checked against its initial snapshot. Initial fields must
+reconstruct all 2,544 bytes, including every empty line, and 48 paragraphs;
+the check permits a multiline field or separate line fields. Frames advance a controlled
 60 Hz logical clock without sleeping. Reported wall median/p95 and process CPU
 measure app/native input-to-scene work, not physical display latency, Android
 EditText, GPU presentation throughput, thermal behavior or battery drain.
@@ -34,19 +36,24 @@ Measurements use the coordinator's current dependency and performance changes;
 revision IDs and source hashes in the results describe that checkout. They do
 not establish a before/after improvement or predict phone performance.
 
-Both this script and the close regression force rebuilding their small wrapper
-runner because they share the normal `build/ziran-ui` path. This prevents either
-test from accidentally executing the other's cached entry loop.
-Coordinate exclusive use of that path before running either script. A managed
-TMPDIR is required; the benchmark compiles with one job and removes its private
-profile on exit. Completion also requires all 45 unique sample groups, stable
-source/compiler fingerprints and exact preservation of all Diary field text.
+Coordinate the heavy build slot before running. The benchmark first forces a
+normal `build/ziran-ui` rebuild to remove the previous shared test wrapper,
+then compiles its own temporary runner in managed TMPDIR. It uses one build
+job and removes that runner and its private profile on exit. Dynamic entry
+point checks verify the ordinary runner remains unwrapped, while pre/post
+fingerprints verify the compiler and both runner binaries remain stable.
+Completion also requires all 45 unique sample groups, stable source inputs,
+a nonblank ticking/paused player and exact preservation of all Diary text.
 `benchmark_inputs.py` resolves module locks/local-link overrides and SDK support
 modules, walks their source/submodule bodies, and emits compact scope digests
 plus changed workload paths. Unrelated docs/tests and build trees are omitted.
 Run `python3 -B benchmarks/check-evidence.py` for offline evidence checks.
 
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
-current native provider compilation blocker and the incoming-build exercise.
+native attempts, current provider/compiler blocker and incoming-build exercise.
 The current results JSON is a failed attempt with zero measurements, not the
-previous successful timing dataset. No phone or native runtime pass is claimed.
+previous successful timing dataset. The latest run failed at `audio/client.c:9`
+(`ZX_TABLE` undeclared); the compiler and seven source paths also changed during
+the run. Both ordinary/temporary runner hashes stayed stable and cleanup passed.
+The exact-document guard has offline/syntax checks but no runtime pass.
+No phone or native runtime pass is claimed.
