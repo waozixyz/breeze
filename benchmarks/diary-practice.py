@@ -8,7 +8,7 @@ import subprocess
 import sys
 import statistics
 import shutil
-from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256
+from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256, resolved_sources
 from runner_state import runtime_stable
 
 root = Path(__file__).resolve().parents[1]
@@ -44,6 +44,8 @@ result = {
     "breeze": revision(root),
     "practice": revision(root.parent / "practice"),
     "sdk": revision(sdk),
+    "resolved_native_modules": {name: revision(resolved_sources(root)[name])
+                                for name in ('waozi/entity', 'waozi/grants')},
     "machine": platform.machine(),
     "viewport": [390, 780],
     "host_optimization": "O2",
@@ -59,6 +61,9 @@ result = {
     "content_preservation": None,
     "runner_events": [],
     "runtime_events": [],
+    "process_checks": [],
+    "timing_isolation": {"status": "not_continuously_monitored",
+                         "scope": "Compiler preflight is one observation before build; the coordinated slot must remain exclusive throughout sampling."},
 }
 tail = []
 with subprocess.Popen(
@@ -76,6 +81,8 @@ with subprocess.Popen(
             result["runner_events"].append(json.loads(line[len("BREEZE_RUNNER "):]))
         if line.startswith("BREEZE_RUNTIME "):
             result["runtime_events"].append(json.loads(line[len("BREEZE_RUNTIME "):]))
+        if line.startswith("BREEZE_PROCESS "):
+            result["process_checks"].append(json.loads(line[len("BREEZE_PROCESS "):]))
     result["exit_code"] = process.wait()
 after = snapshot(root)
 result["source_inputs_after"] = compact(after)

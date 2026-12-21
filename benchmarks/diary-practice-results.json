@@ -1,12 +1,12 @@
 {
-  "started_at_utc": "2026-12-21T15:53:50.514042+00:00",
+  "started_at_utc": "2026-12-21T16:16:52.060815+00:00",
   "logical_cpu_count": 32,
   "load_average_before": [
-    24.0341796875,
-    24.904296875,
-    26.71728515625
+    24.27490234375,
+    24.69580078125,
+    25.20361328125
   ],
-  "breeze": "1f34b6e30695fcc7b1efa956e970248c03be5205",
+  "breeze": "53505e141313d3d57c7a7a9cf1d70b3905aecbed",
   "practice": "14159592a6299e491fe7ed34d7e82ba20c78625f",
   "sdk": "fb9fb5c6db4a9e9aa02d8fda5b18ef3547afe882",
   "machine": "x86_64",
@@ -23,7 +23,7 @@
     "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
   },
   "source_inputs": {
-    "sha256": "8c44f4ae99027c29f04b18db7577e7a3ee4b858e8cd51e7a0ba903269333857d",
+    "sha256": "3ca9401f0cbeddfeab7253f16601222f18a4af615773e107fc1acab93ea0ee4f",
     "scopes": {
       "app": {
         "files": 156,
@@ -47,11 +47,11 @@
       },
       "module/waozi/entity": {
         "files": 276,
-        "sha256": "351397c9373d96f2d9ec96dda44462f3d2dd815f1c6874d10e99a717ec9c8e70"
+        "sha256": "54741685b31d4efb20017fb60a958aafb3888aef38087cedba14e5def8a6595e"
       },
       "module/waozi/grants": {
         "files": 12,
-        "sha256": "b1f183ce98fa6530833a0d821533e6e6a21d2ae0cb712dc71505e49a3a38ce44"
+        "sha256": "0497abac4289832554c4fc594cbcd66f417e32aec05d7cac1b400d87372ea4f0"
       },
       "module/waozi/habits": {
         "files": 483,
@@ -231,7 +231,7 @@
       },
       "module/ziran/terminal": {
         "files": 52,
-        "sha256": "e53919230b1912220fb0dbee0ccf0a6af65541354ff8462e840b6ee4d84e3bce"
+        "sha256": "b390c322002fa72f7a4844d05e6997a36d2a7a0957775582575c0b9b54c56657"
       },
       "module/ziran/text": {
         "files": 64,
@@ -282,8 +282,511 @@
   },
   "clock": "60Hz logical clock shared by native editor deadlines and frame callbacks; POSIX wall/CPU clocks measure actual work",
   "prior_invalid_run": "Whole-document text was mistakenly sent to one active RichEditor paragraph. That run is not a performance baseline. The resulting 358x18762 CSS box failure is retained in the GPU regression.",
-  "measurements": [],
-  "content_preservation": null,
+  "measurements": [
+    {
+      "mode": "diary",
+      "work": "frame",
+      "trial": 0,
+      "samples": 240,
+      "wall_mean_ms": 0.342627,
+      "wall_p50_ms": 0.00333,
+      "wall_p95_ms": 3.74366,
+      "cpu_mean_ms": 0.342418,
+      "updates": 0
+    },
+    {
+      "mode": "diary",
+      "work": "input_and_frame",
+      "trial": 0,
+      "samples": 80,
+      "wall_mean_ms": 5.332182,
+      "wall_p50_ms": 0.0326,
+      "wall_p95_ms": 4.293853,
+      "cpu_mean_ms": 6.104177,
+      "updates": 3
+    },
+    {
+      "mode": "diary",
+      "work": "scene_update",
+      "trial": 0,
+      "samples": 30,
+      "wall_mean_ms": 96.949885,
+      "wall_p50_ms": 93.92718,
+      "wall_p95_ms": 97.52802,
+      "cpu_mean_ms": 98.645084,
+      "updates": 30
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "frame",
+      "trial": 0,
+      "samples": 240,
+      "wall_mean_ms": 2.350891,
+      "wall_p50_ms": 0.056171,
+      "wall_p95_ms": 4.580104,
+      "cpu_mean_ms": 2.731421,
+      "updates": 2
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "input_and_frame",
+      "trial": 0,
+      "samples": 80,
+      "wall_mean_ms": 7.551852,
+      "wall_p50_ms": 0.09713,
+      "wall_p95_ms": 64.734463,
+      "cpu_mean_ms": 9.037474,
+      "updates": 3
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "scene_update",
+      "trial": 0,
+      "samples": 30,
+      "wall_mean_ms": 106.731123,
+      "wall_p50_ms": 104.011489,
+      "wall_p95_ms": 105.059673,
+      "cpu_mean_ms": 112.55763,
+      "updates": 30
+    },
+    {
+      "mode": "floating_paused",
+      "work": "frame",
+      "trial": 0,
+      "samples": 240,
+      "wall_mean_ms": 0.45769,
+      "wall_p50_ms": 0.03839,
+      "wall_p95_ms": 3.738762,
+      "cpu_mean_ms": 0.455181,
+      "updates": 0
+    },
+    {
+      "mode": "floating_paused",
+      "work": "input_and_frame",
+      "trial": 0,
+      "samples": 80,
+      "wall_mean_ms": 7.937944,
+      "wall_p50_ms": 0.08217,
+      "wall_p95_ms": 15.827548,
+      "cpu_mean_ms": 8.82133,
+      "updates": 3
+    },
+    {
+      "mode": "floating_paused",
+      "work": "scene_update",
+      "trial": 0,
+      "samples": 30,
+      "wall_mean_ms": 110.519071,
+      "wall_p50_ms": 103.228237,
+      "wall_p95_ms": 115.957305,
+      "cpu_mean_ms": 111.735368,
+      "updates": 30
+    },
+    {
+      "mode": "floating_paused",
+      "work": "frame",
+      "trial": 1,
+      "samples": 240,
+      "wall_mean_ms": 0.429362,
+      "wall_p50_ms": 0.03814,
+      "wall_p95_ms": 3.59906,
+      "cpu_mean_ms": 0.429009,
+      "updates": 0
+    },
+    {
+      "mode": "floating_paused",
+      "work": "input_and_frame",
+      "trial": 1,
+      "samples": 80,
+      "wall_mean_ms": 7.066506,
+      "wall_p50_ms": 0.079921,
+      "wall_p95_ms": 14.010952,
+      "cpu_mean_ms": 7.986285,
+      "updates": 3
+    },
+    {
+      "mode": "floating_paused",
+      "work": "scene_update",
+      "trial": 1,
+      "samples": 30,
+      "wall_mean_ms": 106.945291,
+      "wall_p50_ms": 103.476337,
+      "wall_p95_ms": 108.789625,
+      "cpu_mean_ms": 115.09739,
+      "updates": 30
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "frame",
+      "trial": 1,
+      "samples": 240,
+      "wall_mean_ms": 1.576902,
+      "wall_p50_ms": 0.05403,
+      "wall_p95_ms": 4.283843,
+      "cpu_mean_ms": 1.976527,
+      "updates": 0
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "input_and_frame",
+      "trial": 1,
+      "samples": 80,
+      "wall_mean_ms": 7.778517,
+      "wall_p50_ms": 0.100101,
+      "wall_p95_ms": 65.293773,
+      "cpu_mean_ms": 9.307172,
+      "updates": 3
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "scene_update",
+      "trial": 1,
+      "samples": 30,
+      "wall_mean_ms": 106.976583,
+      "wall_p50_ms": 103.458037,
+      "wall_p95_ms": 108.052911,
+      "cpu_mean_ms": 110.547715,
+      "updates": 30
+    },
+    {
+      "mode": "diary",
+      "work": "frame",
+      "trial": 1,
+      "samples": 240,
+      "wall_mean_ms": 0.554194,
+      "wall_p50_ms": 0.00418,
+      "wall_p95_ms": 4.645375,
+      "cpu_mean_ms": 0.552902,
+      "updates": 0
+    },
+    {
+      "mode": "diary",
+      "work": "input_and_frame",
+      "trial": 1,
+      "samples": 80,
+      "wall_mean_ms": 5.438979,
+      "wall_p50_ms": 0.04615,
+      "wall_p95_ms": 16.188488,
+      "cpu_mean_ms": 6.187512,
+      "updates": 3
+    },
+    {
+      "mode": "diary",
+      "work": "scene_update",
+      "trial": 1,
+      "samples": 30,
+      "wall_mean_ms": 99.059972,
+      "wall_p50_ms": 96.260365,
+      "wall_p95_ms": 100.346628,
+      "cpu_mean_ms": 99.86217,
+      "updates": 30
+    },
+    {
+      "mode": "diary",
+      "work": "frame",
+      "trial": 2,
+      "samples": 240,
+      "wall_mean_ms": 0.448026,
+      "wall_p50_ms": 0.0038,
+      "wall_p95_ms": 4.193102,
+      "cpu_mean_ms": 0.447735,
+      "updates": 0
+    },
+    {
+      "mode": "diary",
+      "work": "input_and_frame",
+      "trial": 2,
+      "samples": 80,
+      "wall_mean_ms": 5.30562,
+      "wall_p50_ms": 0.05723,
+      "wall_p95_ms": 8.074404,
+      "cpu_mean_ms": 6.078035,
+      "updates": 3
+    },
+    {
+      "mode": "diary",
+      "work": "scene_update",
+      "trial": 2,
+      "samples": 30,
+      "wall_mean_ms": 99.960138,
+      "wall_p50_ms": 96.687346,
+      "wall_p95_ms": 102.358424,
+      "cpu_mean_ms": 103.732527,
+      "updates": 30
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "frame",
+      "trial": 2,
+      "samples": 240,
+      "wall_mean_ms": 1.664447,
+      "wall_p50_ms": 0.05556,
+      "wall_p95_ms": 4.522653,
+      "cpu_mean_ms": 2.058841,
+      "updates": 0
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "input_and_frame",
+      "trial": 2,
+      "samples": 80,
+      "wall_mean_ms": 7.469702,
+      "wall_p50_ms": 0.10539,
+      "wall_p95_ms": 63.110328,
+      "cpu_mean_ms": 9.047054,
+      "updates": 3
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "scene_update",
+      "trial": 2,
+      "samples": 30,
+      "wall_mean_ms": 109.927321,
+      "wall_p50_ms": 107.84026,
+      "wall_p95_ms": 113.222266,
+      "cpu_mean_ms": 116.192526,
+      "updates": 30
+    },
+    {
+      "mode": "floating_paused",
+      "work": "frame",
+      "trial": 2,
+      "samples": 240,
+      "wall_mean_ms": 0.52316,
+      "wall_p50_ms": 0.04163,
+      "wall_p95_ms": 4.430293,
+      "cpu_mean_ms": 0.522802,
+      "updates": 0
+    },
+    {
+      "mode": "floating_paused",
+      "work": "input_and_frame",
+      "trial": 2,
+      "samples": 80,
+      "wall_mean_ms": 7.195411,
+      "wall_p50_ms": 0.08895,
+      "wall_p95_ms": 4.653465,
+      "cpu_mean_ms": 8.061345,
+      "updates": 3
+    },
+    {
+      "mode": "floating_paused",
+      "work": "scene_update",
+      "trial": 2,
+      "samples": 30,
+      "wall_mean_ms": 112.40676,
+      "wall_p50_ms": 108.837003,
+      "wall_p95_ms": 125.557553,
+      "cpu_mean_ms": 116.902804,
+      "updates": 30
+    },
+    {
+      "mode": "floating_paused",
+      "work": "frame",
+      "trial": 3,
+      "samples": 240,
+      "wall_mean_ms": 0.512788,
+      "wall_p50_ms": 0.04097,
+      "wall_p95_ms": 4.370953,
+      "cpu_mean_ms": 0.508036,
+      "updates": 0
+    },
+    {
+      "mode": "floating_paused",
+      "work": "input_and_frame",
+      "trial": 3,
+      "samples": 80,
+      "wall_mean_ms": 7.505703,
+      "wall_p50_ms": 0.0868,
+      "wall_p95_ms": 11.889956,
+      "cpu_mean_ms": 8.366795,
+      "updates": 3
+    },
+    {
+      "mode": "floating_paused",
+      "work": "scene_update",
+      "trial": 3,
+      "samples": 30,
+      "wall_mean_ms": 112.105251,
+      "wall_p50_ms": 108.350521,
+      "wall_p95_ms": 113.920058,
+      "cpu_mean_ms": 114.545991,
+      "updates": 30
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "frame",
+      "trial": 3,
+      "samples": 240,
+      "wall_mean_ms": 1.560681,
+      "wall_p50_ms": 0.0569,
+      "wall_p95_ms": 4.438002,
+      "cpu_mean_ms": 1.947655,
+      "updates": 0
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "input_and_frame",
+      "trial": 3,
+      "samples": 80,
+      "wall_mean_ms": 7.723794,
+      "wall_p50_ms": 0.09907,
+      "wall_p95_ms": 67.65932,
+      "cpu_mean_ms": 9.25478,
+      "updates": 3
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "scene_update",
+      "trial": 3,
+      "samples": 30,
+      "wall_mean_ms": 108.047407,
+      "wall_p50_ms": 105.125963,
+      "wall_p95_ms": 108.170731,
+      "cpu_mean_ms": 113.272561,
+      "updates": 30
+    },
+    {
+      "mode": "diary",
+      "work": "frame",
+      "trial": 3,
+      "samples": 240,
+      "wall_mean_ms": 0.390315,
+      "wall_p50_ms": 0.00353,
+      "wall_p95_ms": 4.123142,
+      "cpu_mean_ms": 0.389582,
+      "updates": 0
+    },
+    {
+      "mode": "diary",
+      "work": "input_and_frame",
+      "trial": 3,
+      "samples": 80,
+      "wall_mean_ms": 5.376746,
+      "wall_p50_ms": 0.04199,
+      "wall_p95_ms": 8.088465,
+      "cpu_mean_ms": 6.13175,
+      "updates": 3
+    },
+    {
+      "mode": "diary",
+      "work": "scene_update",
+      "trial": 3,
+      "samples": 30,
+      "wall_mean_ms": 100.769193,
+      "wall_p50_ms": 97.009039,
+      "wall_p95_ms": 104.303291,
+      "cpu_mean_ms": 103.690964,
+      "updates": 30
+    },
+    {
+      "mode": "diary",
+      "work": "frame",
+      "trial": 4,
+      "samples": 240,
+      "wall_mean_ms": 0.407224,
+      "wall_p50_ms": 0.00366,
+      "wall_p95_ms": 3.911141,
+      "cpu_mean_ms": 0.404866,
+      "updates": 0
+    },
+    {
+      "mode": "diary",
+      "work": "input_and_frame",
+      "trial": 4,
+      "samples": 80,
+      "wall_mean_ms": 5.419344,
+      "wall_p50_ms": 0.03958,
+      "wall_p95_ms": 12.602559,
+      "cpu_mean_ms": 6.160401,
+      "updates": 3
+    },
+    {
+      "mode": "diary",
+      "work": "scene_update",
+      "trial": 4,
+      "samples": 30,
+      "wall_mean_ms": 99.91241,
+      "wall_p50_ms": 96.612138,
+      "wall_p95_ms": 101.162821,
+      "cpu_mean_ms": 100.653945,
+      "updates": 30
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "frame",
+      "trial": 4,
+      "samples": 240,
+      "wall_mean_ms": 1.669832,
+      "wall_p50_ms": 0.05774,
+      "wall_p95_ms": 4.809614,
+      "cpu_mean_ms": 2.073337,
+      "updates": 0
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "input_and_frame",
+      "trial": 4,
+      "samples": 80,
+      "wall_mean_ms": 7.914831,
+      "wall_p50_ms": 0.10318,
+      "wall_p95_ms": 70.64446,
+      "cpu_mean_ms": 9.533571,
+      "updates": 3
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "scene_update",
+      "trial": 4,
+      "samples": 30,
+      "wall_mean_ms": 113.020944,
+      "wall_p50_ms": 110.053188,
+      "wall_p95_ms": 112.538005,
+      "cpu_mean_ms": 117.3073,
+      "updates": 30
+    },
+    {
+      "mode": "floating_paused",
+      "work": "frame",
+      "trial": 4,
+      "samples": 240,
+      "wall_mean_ms": 0.426621,
+      "wall_p50_ms": 0.04055,
+      "wall_p95_ms": 3.87652,
+      "cpu_mean_ms": 0.4228,
+      "updates": 0
+    },
+    {
+      "mode": "floating_paused",
+      "work": "input_and_frame",
+      "trial": 4,
+      "samples": 80,
+      "wall_mean_ms": 7.53302,
+      "wall_p50_ms": 0.08315,
+      "wall_p95_ms": 14.607033,
+      "cpu_mean_ms": 8.41247,
+      "updates": 3
+    },
+    {
+      "mode": "floating_paused",
+      "work": "scene_update",
+      "trial": 4,
+      "samples": 30,
+      "wall_mean_ms": 111.564783,
+      "wall_p50_ms": 107.470719,
+      "wall_p95_ms": 123.807638,
+      "cpu_mean_ms": 116.26161,
+      "updates": 30
+    }
+  ],
+  "content_preservation": {
+    "fields": 97,
+    "text_bytes": 2448,
+    "document_bytes": 2544,
+    "paragraphs": 48,
+    "trials": 15,
+    "preserved": true
+  },
   "runner_events": [
     {
       "stage": "ordinary_before",
@@ -310,10 +813,2176 @@
       "benchmark_wrapped": false
     }
   ],
-  "runtime_events": [],
-  "exit_code": 1,
+  "runtime_events": [
+    {
+      "stage": "before",
+      "image_sha256": "7add19bb3bd5ec628507d7f3c8c609674ca09c3ad3f83efcdb560f982eb3eeab",
+      "image_bytes": 19526608,
+      "module_count": 581,
+      "function_count": 10712,
+      "resource_count": 104,
+      "libraries": [
+        {
+          "name": "libm.so.6",
+          "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+          "bytes": 977112
+        },
+        {
+          "name": "libX11.so.6",
+          "sha256": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099",
+          "bytes": 1342984
+        },
+        {
+          "name": "libXrandr.so.2",
+          "sha256": "c99f3f78690b66428f91b5d66fa8531bcce8166e2324d34c911b61206b11ff52",
+          "bytes": 47384
+        },
+        {
+          "name": "libfontconfig.so.1",
+          "sha256": "d6344f71a0cfd5fcb154278f0be706021f75f79d1fcc973fc4ddb1dff40ab0ee",
+          "bytes": 317360
+        },
+        {
+          "name": "libsqlite3.so",
+          "sha256": "bb39b15b4587cad56269b5ab5d1d7c4add0f98a53004a23c438407c9acfd0657",
+          "bytes": 4882544
+        },
+        {
+          "name": "libxml2.so.2",
+          "sha256": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+          "bytes": 1799256
+        },
+        {
+          "name": "libpng16.so.16",
+          "sha256": "7dd8e62ca2f3b2b3bb642e485b1324b01950aad82eb63bad2c783ac94d80c001",
+          "bytes": 231416
+        },
+        {
+          "name": "libwebp.so.7",
+          "sha256": "5f547b804f9c8f70aa2d64a70d49eb406ec4e295fa0772ebcadfba719f8c8668",
+          "bytes": 527000
+        },
+        {
+          "name": "libavif.so.16",
+          "sha256": "221910702cacbfaa78a1a02eb2b3d9408d28420c91d424cb3b1ae39bba75b1b0",
+          "bytes": 240464
+        },
+        {
+          "name": "libpangocairo-1.0.so.0",
+          "sha256": "cd9ea0195bea8dc358774b5c7d3b4ef345d0bfc34c69a76f4e9e6d6d17bc6a91",
+          "bytes": 63456
+        },
+        {
+          "name": "libpango-1.0.so.0",
+          "sha256": "3aeb194a48f427b907d77986cc8b1d7a2f43f8dab6a91abb3fa0416d5b071132",
+          "bytes": 458368
+        },
+        {
+          "name": "libharfbuzz.so.0",
+          "sha256": "c0cc41333a8fc0c24428a61ba0af6380aabb1f0d91ac48c13ed743b06c8ccc87",
+          "bytes": 1310560
+        },
+        {
+          "name": "libcairo.so.2",
+          "sha256": "55e6961d9c35923426aca75b85e10d69977428ffb6569719be13a87eb4fcab66",
+          "bytes": 1362632
+        },
+        {
+          "name": "libgdk_pixbuf-2.0.so.0",
+          "sha256": "e92815ef102d064b64eedf79b5ada7413197cad48432d2b13772724cd2204d30",
+          "bytes": 186552
+        },
+        {
+          "name": "libgobject-2.0.so.0",
+          "sha256": "ea1b3b14267d075022abfb2a8ab1c61d568124ebba97553d7b45a4f6444abebe",
+          "bytes": 403680
+        },
+        {
+          "name": "libglib-2.0.so.0",
+          "sha256": "980ab64e995225de1543779e3bafafac9d705904d42ca3b5eb76e7a336cc5e1d",
+          "bytes": 1404320
+        },
+        {
+          "name": "libEGL.so.1",
+          "sha256": "f4b60a4618fbf760f395f64dfd53320446ba1011151a80e411742b3232b194e6",
+          "bytes": 88544
+        },
+        {
+          "name": "libGLESv2.so.2",
+          "sha256": "a705c66de30ca4e883120c70acae0f1011d7c3f97605eef331e03493beae3812",
+          "bytes": 71832
+        },
+        {
+          "name": "libc.so.6",
+          "sha256": "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662",
+          "bytes": 1995216
+        },
+        {
+          "name": "ld-linux-x86-64.so.2",
+          "sha256": "8642358c60bdf4579911381070c69cc7b1a447809b73d483ce799c4421609d21",
+          "bytes": 225672
+        },
+        {
+          "name": "libxcb.so.1",
+          "sha256": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533",
+          "bytes": 170936
+        },
+        {
+          "name": "libXext.so.6",
+          "sha256": "74cef58f0855cbbe23fce87566249f717e5c8ebeceee09efee393616a9b17697",
+          "bytes": 81568
+        },
+        {
+          "name": "libXrender.so.1",
+          "sha256": "39fed75f787ac251cba86e30ccd979e3df1f84dd73c63a75eeb86a18fd413e64",
+          "bytes": 47608
+        },
+        {
+          "name": "libfreetype.so.6",
+          "sha256": "ed0d261ba36446b43a101662c177805035537404b6925fd097e7724c36da362a",
+          "bytes": 845736
+        },
+        {
+          "name": "libexpat.so.1",
+          "sha256": "36e7e50d21edcabed383bfddc594bb261c1c7cce456afdf23c5f53e849cda67c",
+          "bytes": 186528
+        },
+        {
+          "name": "libz.so.1",
+          "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+          "bytes": 125376
+        },
+        {
+          "name": "liblzma.so.5",
+          "sha256": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c",
+          "bytes": 198832
+        },
+        {
+          "name": "libsharpyuv.so.0",
+          "sha256": "36969fea33a1afb64c381f053a8870b486c41cba93e9cc4779a42687c1b391ca",
+          "bytes": 26656
+        },
+        {
+          "name": "libyuv.so.0",
+          "sha256": "d97b6e2cb9084cf874fa39bd4ff072d9f6d9b8671a479d0650c8d6dd1a51b445",
+          "bytes": 694200
+        },
+        {
+          "name": "libdav1d.so.7",
+          "sha256": "1d7a4182344230d5f4cf9f58bf4485da2801c411e9c9fd6d8471460c75ae8fbf",
+          "bytes": 1746880
+        },
+        {
+          "name": "libgav1.so.1",
+          "sha256": "dee27a6677269aea4defe679127097456dde2478eeeebe681c522dd8b91921aa",
+          "bytes": 1161232
+        },
+        {
+          "name": "librav1e.so.0.7",
+          "sha256": "10bf3d6ee37a1c2b69736ea333278b5053c80f894e8dc656cc377d9312b1839b",
+          "bytes": 3287296
+        },
+        {
+          "name": "libSvtAv1Enc.so.2",
+          "sha256": "48713dd9caf08909462bad0274cc9d9b249ccf836a9be72fd731f8d8096c4d35",
+          "bytes": 7984736
+        },
+        {
+          "name": "libaom.so.3",
+          "sha256": "85a81615a4994aa59be5795aecd60b4146926ef2c0e88812d2f38aa8e91f894f",
+          "bytes": 5663608
+        },
+        {
+          "name": "libpangoft2-1.0.so.0",
+          "sha256": "f0a0ac4128a21eaec63b8d9811ab670cdf1763abfcde5d2d6d4693ecc8c7af99",
+          "bytes": 116656
+        },
+        {
+          "name": "libgio-2.0.so.0",
+          "sha256": "ada55aa768da50c23a114736ac39dd8d8c62f77a5519747f99e8836e86a1fd35",
+          "bytes": 2051320
+        },
+        {
+          "name": "libfribidi.so.0",
+          "sha256": "bbd962bd1c3ac1c25dc983d2951962caf55acb46a80e33ef93e31392edd5a222",
+          "bytes": 121064
+        },
+        {
+          "name": "libthai.so.0",
+          "sha256": "68da865e0efbc99eedc429f5e0c93a788cff55e85c0ecd37abc0279044a0cc32",
+          "bytes": 41000
+        },
+        {
+          "name": "libgraphite2.so.3",
+          "sha256": "5c4b17bdbd121d3c65f28c22d9c2a0504ca493d9e8fa7d7d31383c72237416b4",
+          "bytes": 166048
+        },
+        {
+          "name": "libxcb-render.so.0",
+          "sha256": "6ceffcf824902eb4d9566e2c646511d6914073d355016134f1260d8891e563b5",
+          "bytes": 59656
+        },
+        {
+          "name": "libxcb-shm.so.0",
+          "sha256": "4a57cf736337398b8dda5fd842da9d8d040ff484ee7b418836f499f875623e9c",
+          "bytes": 14392
+        },
+        {
+          "name": "libpixman-1.so.0",
+          "sha256": "806ef6cd6ff8dace4332b8d611afe2f1c5ec0c1b743ea7ed0ebd48ed307618cd",
+          "bytes": 706576
+        },
+        {
+          "name": "libgmodule-2.0.so.0",
+          "sha256": "cb391dc09732706a0b2b9e2bf44ebe5539708cdeb8e8dd9c4ba910a958b78bb4",
+          "bytes": 22584
+        },
+        {
+          "name": "libjpeg.so.62",
+          "sha256": "0928fd49fa79e10f72eb3276f1cf603d928201a628cd78e0118a2e9c01fd2dac",
+          "bytes": 616512
+        },
+        {
+          "name": "libffi.so.8",
+          "sha256": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+          "bytes": 47576
+        },
+        {
+          "name": "libatomic.so.1",
+          "sha256": "9558489f171274c220104894258f483055853ed8a23d4ff754c850ce55765aa2",
+          "bytes": 30848
+        },
+        {
+          "name": "libpcre2-8.so.0",
+          "sha256": "92e9b4167f9bbc237ca8f5526d82ee99ec9f8dbd0270ef1dd0ab24e2217f48e3",
+          "bytes": 711216
+        },
+        {
+          "name": "libGLdispatch.so.0",
+          "sha256": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa",
+          "bytes": 723248
+        },
+        {
+          "name": "libXau.so.6",
+          "sha256": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb",
+          "bytes": 14472
+        },
+        {
+          "name": "libXdmcp.so.6",
+          "sha256": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040",
+          "bytes": 26728
+        },
+        {
+          "name": "libbz2.so.1.0",
+          "sha256": "c630f057efedc12f848710d71f40283895591e5b4608539f387895c64e0553da",
+          "bytes": 74688
+        },
+        {
+          "name": "libbrotlidec.so.1",
+          "sha256": "ff4baf3141862726c25ab08cdd94bced37dcae0c6827943d3e40fc1079969814",
+          "bytes": 51376
+        },
+        {
+          "name": "libstdc++.so.6",
+          "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+          "bytes": 2497768
+        },
+        {
+          "name": "libgcc_s.so.1",
+          "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+          "bytes": 182856
+        },
+        {
+          "name": "libabsl_synchronization.so.20240722",
+          "sha256": "c41a4504d3be4bbc45adbf68d350441f303c0c7af66aaa4ac15a82cf61634809",
+          "bytes": 71912
+        },
+        {
+          "name": "libmount.so.1",
+          "sha256": "1654d2cf948e3608cc0d38340807d4ddac1114315a3a77f7b274c4c859cb2181",
+          "bytes": 502512
+        },
+        {
+          "name": "libselinux.so.1",
+          "sha256": "5cb5293b4e7590463b94f7b23152d54807a6a2ccaf8cac9e343908c6692c086c",
+          "bytes": 202984
+        },
+        {
+          "name": "libdatrie.so.1",
+          "sha256": "ce632159af92e1d1ceec68652920c412fb105ea579c97c26896a29d1b876abde",
+          "bytes": 34736
+        },
+        {
+          "name": "libbrotlicommon.so.1",
+          "sha256": "0697dd09666e2a080974470950075ee959f2391ecb173ceee50423f969032d79",
+          "bytes": 141496
+        },
+        {
+          "name": "libabsl_graphcycles_internal.so.20240722",
+          "sha256": "d288cfb08341417f60f9b435a3c68715bbfab564e857b9aab6aa97950ae6c626",
+          "bytes": 26712
+        },
+        {
+          "name": "libabsl_kernel_timeout_internal.so.20240722",
+          "sha256": "07c594332bd057eeb95c7f2200fe5e36e514d37c47d13c8751b56575a7e45c50",
+          "bytes": 14336
+        },
+        {
+          "name": "libabsl_stacktrace.so.20240722",
+          "sha256": "656acc5c75a7b334e854e01e89b4f899775e927c472468425466bfe2e0ec5c66",
+          "bytes": 14264
+        },
+        {
+          "name": "libabsl_symbolize.so.20240722",
+          "sha256": "2d78269db6eb85a7620b6531542fd4ac7a19142967f4e30e18420486a0a19479",
+          "bytes": 30808
+        },
+        {
+          "name": "libabsl_time.so.20240722",
+          "sha256": "2ee94f4f464d255862c2bbd8a9cc203a50c8189db0c21feb29a5d769e63507b5",
+          "bytes": 71928
+        },
+        {
+          "name": "libabsl_malloc_internal.so.20240722",
+          "sha256": "d983ae0d418415512f4fbe21d78f48afeffe6e3acd16fb5e39d5219f92dad6f9",
+          "bytes": 22696
+        },
+        {
+          "name": "libabsl_base.so.20240722",
+          "sha256": "ce6e0277f39095e41c702f07d0296613998f28ff5a91cd1386d1d3421e4d9c78",
+          "bytes": 26816
+        },
+        {
+          "name": "libabsl_spinlock_wait.so.20240722",
+          "sha256": "be72e6ea2a3cc5c2fe05d0d70bd22fa2c0b45b1beb57835a6d79fb99bdb2ed02",
+          "bytes": 14264
+        },
+        {
+          "name": "libabsl_raw_logging_internal.so.20240722",
+          "sha256": "e47ad22ddf37a5b46545f3ec19e95b83a0fd83f71ba08b97bf87e9262af30449",
+          "bytes": 14392
+        },
+        {
+          "name": "libblkid.so.1",
+          "sha256": "116b712c143ac68bb59f6d8e32ed8e05e0772c730a9ba55ec544dd28916af58c",
+          "bytes": 396256
+        },
+        {
+          "name": "libabsl_debugging_internal.so.20240722",
+          "sha256": "d01e490e9c9fc5418757546bf1cee078a3bb6d122b47a358c5ea8e69cb52bf70",
+          "bytes": 26728
+        },
+        {
+          "name": "libabsl_demangle_internal.so.20240722",
+          "sha256": "7db343e0f82b2c727b14c99d710cbb786cabeab8ae973f8f9242d4e9ba299da5",
+          "bytes": 55464
+        },
+        {
+          "name": "libabsl_strings.so.20240722",
+          "sha256": "070e9f258c9e9f9c2334265f5a2067a75ef25afe6457102cc4152a727ef66008",
+          "bytes": 137304
+        },
+        {
+          "name": "libabsl_time_zone.so.20240722",
+          "sha256": "f05758bb944d5659a99423dad00a79a5573ab128fdf72e364abb769c43e2728a",
+          "bytes": 104624
+        },
+        {
+          "name": "libabsl_demangle_rust.so.20240722",
+          "sha256": "6633d804d318e522111fe01775bdcd6fbecae23537ac0b83d9e04ca8d8c83ff8",
+          "bytes": 22528
+        },
+        {
+          "name": "libabsl_strings_internal.so.20240722",
+          "sha256": "d77d607a37405d45adcf2987d1e83690a2796221eb3d2c73f3523c3fba838c12",
+          "bytes": 18600
+        },
+        {
+          "name": "libabsl_string_view.so.20240722",
+          "sha256": "577dc7860074ae44b2287349b61960403db9353c1764eaf6006791bb65c3edfb",
+          "bytes": 14352
+        },
+        {
+          "name": "libabsl_throw_delegate.so.20240722",
+          "sha256": "5561dd4aafeb487395c0d3cd20e372c3818a1bef496c750217b132480b9549b6",
+          "bytes": 18448
+        },
+        {
+          "name": "libabsl_decode_rust_punycode.so.20240722",
+          "sha256": "cf57510609f019b8317ede2068ca854576aebffd22727d25c7787c54f502591f",
+          "bytes": 14264
+        },
+        {
+          "name": "libabsl_utf8_for_code_point.so.20240722",
+          "sha256": "2e1337d52ae937b6c3ce68c7a8f1cab01aca3aff9dd4a1f1a265fa12feb59cec",
+          "bytes": 14112
+        },
+        {
+          "name": "7ffb00e6d76aafb81a2d7050961ef506bcbd39e80eaeed569a10c9a858d55a8f.so",
+          "sha256": "a77c25baede250315e4d6c983e5ed234ddf6c12c57ed105a298258643b1f9ba7",
+          "bytes": 51888
+        },
+        {
+          "name": "3e767be89f0e61995c6ca9146906213099725babeb0b84d72d158ec878177470.so",
+          "sha256": "895878ebbf553d03ab8f8b56844e49d0e58344fb7e92a75f6fe3f97b6084b65b",
+          "bytes": 46344
+        },
+        {
+          "name": "libgtk-3.so.0",
+          "sha256": "a56aed9f46dc47d054555880c6dc543f41846b0732520c7d2e5ef45c5c7f2ddf",
+          "bytes": 8358040
+        },
+        {
+          "name": "libgdk-3.so.0",
+          "sha256": "cb75fbb8fbd28c507322a2d318e6a7199c4b7a4e9c60cb984bd3da613a997502",
+          "bytes": 1108440
+        },
+        {
+          "name": "libXss.so.1",
+          "sha256": "ee25b3f08bed4d97c703890fb8ba27a70e0df6af67c13161e39a1e34db3396e4",
+          "bytes": 14496
+        },
+        {
+          "name": "libcairo-gobject.so.2",
+          "sha256": "c29e4900b772b0cbafeafbe3fb4ab7d0bc535f25791a5cdad3e821a2970f4c5f",
+          "bytes": 42768
+        },
+        {
+          "name": "libatk-1.0.so.0",
+          "sha256": "07c8e8031a545009ab45cb317ff4b2ac712d50b5cc4e1fbb6b1fdf19016d321a",
+          "bytes": 165808
+        },
+        {
+          "name": "libepoxy.so.0",
+          "sha256": "508c6214d08b997e0509e74b568f1e66f574951105cb11e59d12ed74a4239f13",
+          "bytes": 1246808
+        },
+        {
+          "name": "libXi.so.6",
+          "sha256": "8ca60a4e6a90bba494e601e03e792b2d440cced9985deca64431abbd78613adb",
+          "bytes": 76160
+        },
+        {
+          "name": "libatk-bridge-2.0.so.0",
+          "sha256": "1cdf8a4540c1c7093de9afa2ad71180d8fe21f2dd049d463239820cc87416a8b",
+          "bytes": 247728
+        },
+        {
+          "name": "libcloudproviders.so.0",
+          "sha256": "0e700324c5afa3f083893b6be9bf6ddbac6aafa91c5d207f9f815e5a882a0fbe",
+          "bytes": 96168
+        },
+        {
+          "name": "libXfixes.so.3",
+          "sha256": "85e29f4739a349d94d61db7a696f764d21dfe5c8db6ba7444af21416a0339187",
+          "bytes": 26664
+        },
+        {
+          "name": "libxkbcommon.so.0",
+          "sha256": "9f26c41577e0e036cbf42352e85b13db6bce953fb730555b4fc7de5362dc93bb",
+          "bytes": 301760
+        },
+        {
+          "name": "libwayland-client.so.0",
+          "sha256": "6932364e0e0c77f55b889c344abaeec0c8e0330f8cb9a017e048380937f73e10",
+          "bytes": 77192
+        },
+        {
+          "name": "libwayland-cursor.so.0",
+          "sha256": "b19fd9ab0cdb67f922261a92d3654892ed03a0ea23707889ba943ad6d4f20def",
+          "bytes": 35648
+        },
+        {
+          "name": "libwayland-egl.so.1",
+          "sha256": "1c8c722cbe4a412f935ec77b07506c797e3278b61e783edc6f139c940871e416",
+          "bytes": 14192
+        },
+        {
+          "name": "libXcursor.so.1",
+          "sha256": "0a860c0162ffa5b37d88d2075d143e4e24295416fe85bb868e2daff07d2732fd",
+          "bytes": 47840
+        },
+        {
+          "name": "libXdamage.so.1",
+          "sha256": "e87b12f4208b53769802abfa4052147ffcc5f0f7d76d8bcd677126a593cc70fb",
+          "bytes": 14344
+        },
+        {
+          "name": "libXcomposite.so.1",
+          "sha256": "b80f2a638fc5bb3ed9a400d48e758135687f10ee8e3b236c89bf0687250858db",
+          "bytes": 14320
+        },
+        {
+          "name": "libXinerama.so.1",
+          "sha256": "d09736be08221c8040cab2b0d407a6b8197d3e337f9b81d9b48515e9e02b09b0",
+          "bytes": 14496
+        },
+        {
+          "name": "libatspi.so.0",
+          "sha256": "133c9ad85748ed520c3fb6ffdd3fcdfc3068ad41c0946574b87b509b7c9c7cc0",
+          "bytes": 252152
+        },
+        {
+          "name": "libdbus-1.so.3",
+          "sha256": "f8c5475204730fa615547b10b642d7e27e5954ed1c12c47507743f2b486ba5a0",
+          "bytes": 350360
+        },
+        {
+          "name": "libsystemd.so.0",
+          "sha256": "c59f9015342de9c2dcb2decccb3d83218849fe3e4388c723a6528254fd7606f0",
+          "bytes": 1131784
+        },
+        {
+          "name": "libcap.so.2",
+          "sha256": "41217b0af128444f66dee8adda52b2ceaf19da00e5b0b155e2b87b857671286b",
+          "bytes": 47288
+        },
+        {
+          "name": "51d2a3767fcc1c39813309b19ae71af4fae143c74a390c739224542a8d3c438b.so",
+          "sha256": "bc3882895628e1d66d9f77796bda22df6e766f5a77e50e6357e3d200bd01768c",
+          "bytes": 25872
+        },
+        {
+          "name": "f5ba6414a4cb4775f36da6e57980cfba6d64124725a53640e1a4a80c4bdfccf0.so",
+          "sha256": "253c54d9fc1b0b558a56c6c4782f51a47964c59a42dfd908f61d7d16a344c0a4",
+          "bytes": 39088
+        },
+        {
+          "name": "c155f85ec55baac8df342ce58a856816bae0e1963aabc0ef953d1ec9ae1308c7.so",
+          "sha256": "006d9955e33ac5d0cdd3379d9560143d2ab453fb315c85e4089d04d9ae276423",
+          "bytes": 15920
+        },
+        {
+          "name": "0738063e643d4a8d1b66fd5e3b15ad4c15c47ad5aa2b1782bea89e5207aa84fa.so",
+          "sha256": "75424f3b4e423de25de29476dbf3e4765c7904221fbbe3946294db330ffd9df1",
+          "bytes": 35952
+        },
+        {
+          "name": "572feb29d8803f25aa52342352e7e71b46a7374cd74daebc866be006d8e19b06.so",
+          "sha256": "cf72f82a77fd6b60b7c21235806f90092a7e1fe8cbc60aa8cc1f202ed79d481c",
+          "bytes": 39528
+        },
+        {
+          "name": "libcurl.so.4",
+          "sha256": "5588975d3d85448ca9d40018efb2b8c103c13feea247cfa09734985e831b3ffd",
+          "bytes": 983720
+        },
+        {
+          "name": "libnghttp3.so.9",
+          "sha256": "37ecaa050c23fee92d563eec8701164505ef880c00a513cbd6d1d03beeb8fa29",
+          "bytes": 173392
+        },
+        {
+          "name": "libnghttp2.so.14",
+          "sha256": "207268890b5be3043575c97af4e08c8326a12321a8a83e7278681b6b6f7d5ea8",
+          "bytes": 199152
+        },
+        {
+          "name": "libidn2.so.0",
+          "sha256": "299cdc741f1dd0834a49d5cb44f3da26b1960bb110c1f521a084400d9b603cbf",
+          "bytes": 202872
+        },
+        {
+          "name": "librtmp.so.1",
+          "sha256": "7d4c54c51f62085d79a4c96c7ad52f680f1f2e6d38ff7c8b8fa18d57f89df130",
+          "bytes": 122256
+        },
+        {
+          "name": "libssh2.so.1",
+          "sha256": "bea384b0ed8797abdba6cb31b2de38ae2a6ad38d5a1cc13fb3704863bcbb15ca",
+          "bytes": 297472
+        },
+        {
+          "name": "libpsl.so.5",
+          "sha256": "d9a6975db1b66ed34bdc04195a92a77b7d29b8d6affe4c35c05d7eafe5424fef",
+          "bytes": 75616
+        },
+        {
+          "name": "libssl.so.3",
+          "sha256": "a890bcf10b78b752135a035809a10792330ff9b9c2ae3bb2239d7a08a5a6610b",
+          "bytes": 1109952
+        },
+        {
+          "name": "libcrypto.so.3",
+          "sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+          "bytes": 6525504
+        },
+        {
+          "name": "libgssapi_krb5.so.2",
+          "sha256": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0",
+          "bytes": 346904
+        },
+        {
+          "name": "libldap.so.2",
+          "sha256": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a",
+          "bytes": 400912
+        },
+        {
+          "name": "liblber.so.2",
+          "sha256": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346",
+          "bytes": 63824
+        },
+        {
+          "name": "libzstd.so.1",
+          "sha256": "2b6086dc619ad12d716a5a6a6cec162b7ff9a71bd772b1d07b51751c503afefd",
+          "bytes": 825336
+        },
+        {
+          "name": "libunistring.so.5",
+          "sha256": "9c200ec975ff24c0a259d4f6cf0d0fc1736d0c86da30fff3d499ad3d9a368b65",
+          "bytes": 1996840
+        },
+        {
+          "name": "libgnutls.so.30",
+          "sha256": "4b14edde42e7cbeefd8a6d88d035e096f2e6412a535388bb1d073a1c196e2822",
+          "bytes": 2246712
+        },
+        {
+          "name": "libhogweed.so.6",
+          "sha256": "2663d9bdca20ba67d2d72f1d4c24b6fd0a3e97d5ee23e7b739788176cf904380",
+          "bytes": 305144
+        },
+        {
+          "name": "libnettle.so.8",
+          "sha256": "34ac695c167a593d3587bd88592d33d53e5dc4035984f84446100962f57376fd",
+          "bytes": 346216
+        },
+        {
+          "name": "libgmp.so.10",
+          "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2",
+          "bytes": 566080
+        },
+        {
+          "name": "libkrb5.so.3",
+          "sha256": "b9d170cb4c920d2b8c5b14d87533603b0f9875156b6f06c7dfe293214ad8734b",
+          "bytes": 883984
+        },
+        {
+          "name": "libk5crypto.so.3",
+          "sha256": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1",
+          "bytes": 187144
+        },
+        {
+          "name": "libcom_err.so.2",
+          "sha256": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea",
+          "bytes": 18344
+        },
+        {
+          "name": "libkrb5support.so.0",
+          "sha256": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4",
+          "bytes": 52208
+        },
+        {
+          "name": "libsasl2.so.2",
+          "sha256": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd",
+          "bytes": 109232
+        },
+        {
+          "name": "libp11-kit.so.0",
+          "sha256": "e4ae39be74740511cf8e49e80fdfc16aeee7b822ee313793da1b78ce148ba05f",
+          "bytes": 1705664
+        },
+        {
+          "name": "libtasn1.so.6",
+          "sha256": "cea637336b0855f91260714181894bcea9f345a3a97ce68d6447f6031728cabd",
+          "bytes": 88064
+        },
+        {
+          "name": "libkeyutils.so.1",
+          "sha256": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8",
+          "bytes": 22448
+        },
+        {
+          "name": "libresolv.so.2",
+          "sha256": "4e4dacbfc4a346b8ec1ac2a5ebed3899a00352824a3b6a703ff695053c7c1078",
+          "bytes": 59840
+        },
+        {
+          "name": "7b40d4d7c157b4cb967afd6eae4dec549f4cc32a38ff65fb509c5a4f5919aa03.so",
+          "sha256": "428320a1654ed6d435027b1e398be1b82d820561fad0f02dcfa0fbb0b32b07c7",
+          "bytes": 36128
+        },
+        {
+          "name": "71bd8868eccf4682598a95f623366d7565041d61a4ed17dc2ac89e20f5b76703.so",
+          "sha256": "7fc5be8636528df3c9c383ad2272f8698e346f530c522ff9cf93b6a7647e623a",
+          "bytes": 36640
+        },
+        {
+          "name": "fbffe3d7b535e4fbf032d025628ef98e1a29e26d7ffbe0ef74a836cf170d29da.so",
+          "sha256": "652d640cbac746f71bf12531aa90080abd2d42b5c6f235ad23e0ee99755de071",
+          "bytes": 30968
+        },
+        {
+          "name": "libsecret-1.so.0",
+          "sha256": "392ad9a081c7126936c36140c7524f2817b4fc3513c948fe073489db72324413",
+          "bytes": 391152
+        },
+        {
+          "name": "libgcrypt.so.20",
+          "sha256": "c3d1cec07ff0d9f4c3abb67d5d828d4cfcda57c87837f0398efdafe3e01bd92c",
+          "bytes": 1689752
+        },
+        {
+          "name": "libgpg-error.so.0",
+          "sha256": "0f791efb82fb4a48f2704bd2bebc509e97d91aeec6102f7148a9dadca1cb7594",
+          "bytes": 170056
+        },
+        {
+          "name": "d069b6bc0825ebfa4cf8cfe1283b9882db550ec761801496b6f5c330c8fbf472.so",
+          "sha256": "38e584ad2a34b22adc6d4f6db11af9f95f8bc401133f438ef7990bbfcd47166a",
+          "bytes": 32952
+        },
+        {
+          "name": "bf9de0c560cd090fca163b512c202e9b526fbb37e5b908fea7bbfd0ed11be938.so",
+          "sha256": "29c11d6e899bd22409d99067dfb8d201195db06076c1854c77a17426f9f69a8b",
+          "bytes": 87744
+        },
+        {
+          "name": "402be829a54148967ef48cc25447a6bae4b93e9c976f0649a4f35d9778ac9eea.so",
+          "sha256": "f94d03f7a4f18105965fcafd018340304fac41d4d769868d73a9f3d4c30bef30",
+          "bytes": 40480
+        },
+        {
+          "name": "libopusfile.so.0",
+          "sha256": "cbb2d87dc3a07096fb942b6baf9d78be10bad59702cabc87d708d0c18bb560aa",
+          "bytes": 55368
+        },
+        {
+          "name": "libvorbisfile.so.3",
+          "sha256": "da151c0441bc7baf8b4a05e8e00d26fa9ff6c447a146925fbdeb576b89fc51e5",
+          "bytes": 38752
+        },
+        {
+          "name": "libsamplerate.so.0",
+          "sha256": "2c6ac93554ae3297ad18e81d377c39d291141e4d40a73e6f7281e49a7fcb033b",
+          "bytes": 1497656
+        },
+        {
+          "name": "libpulse-simple.so.0",
+          "sha256": "3c19059f54550b53dc9e563c2c9516c52c4bd09650e653c19005a628e3a818b7",
+          "bytes": 22600
+        },
+        {
+          "name": "libpulse.so.0",
+          "sha256": "2bce57f25d08141a071c348021f5f3c94bc0fdcf644b3dd22a592d6f303ce8fa",
+          "bytes": 343088
+        },
+        {
+          "name": "libsndfile.so.1",
+          "sha256": "643e4862f5847d6e5ecb442222d93735a6d4190283df26d4b63d104141a9a056",
+          "bytes": 574640
+        },
+        {
+          "name": "libogg.so.0",
+          "sha256": "642a3280273c5ecd8e1ff6c58c9fac3bffc1da41b878c9362473f59174937f77",
+          "bytes": 38752
+        },
+        {
+          "name": "libopus.so.0",
+          "sha256": "621e97f23655dbf2727873b7717e3b65ae8c734f84a0848f88c21edb95202357",
+          "bytes": 3549688
+        },
+        {
+          "name": "libvorbis.so.0",
+          "sha256": "0685850ab1d1e71e4c162c18b26bfa41a9dd97ff22682a773df4ba6df3bc961a",
+          "bytes": 186280
+        },
+        {
+          "name": "libpulsecommon-17.0.so",
+          "sha256": "916b99b9bf3d354bdffa0aedc26480655d1ecf697e0d481ef02dc7ba5039024f",
+          "bytes": 551112
+        },
+        {
+          "name": "libFLAC.so.14",
+          "sha256": "b39619be623caffbf2b04e7a2c9cc51b4ef20af8ae0434fb2693b50ebff9090f",
+          "bytes": 427968
+        },
+        {
+          "name": "libvorbisenc.so.2",
+          "sha256": "db5b676baf57298eedf65528ec31837f8c6fd9b7c8f03b162fc1666ce127c347",
+          "bytes": 694248
+        },
+        {
+          "name": "libmpg123.so.0",
+          "sha256": "b5963c5d72f19d4c86010150277a9630a13ce784b4f8af27659b66b69b25b3b8",
+          "bytes": 381112
+        },
+        {
+          "name": "libmp3lame.so.0",
+          "sha256": "98d0d7579c760053242a1deac2ebe335b8f8636f44235580f05b732f5fa207bb",
+          "bytes": 305128
+        },
+        {
+          "name": "libX11-xcb.so.1",
+          "sha256": "c73c2e98ad556a412dd6eef44b857dbd3cc02f191db8af30968084565f60f311",
+          "bytes": 13944
+        },
+        {
+          "name": "libasyncns.so.0",
+          "sha256": "03429d16fdb490790adb62a0140573111ff8ce2f2e17937a25b93096e8570051",
+          "bytes": 22368
+        },
+        {
+          "name": "26da83463c645970124988c23edf6bc45ad06960e08e9bc05b12489c44ff72ab.so",
+          "sha256": "a4442b02d4cffd2b0be21df1321baa3a119cd18db9282d8e0b96c40d87631490",
+          "bytes": 17096
+        },
+        {
+          "name": "da12939edf9bb27e46c3bd8ab9489d523c4025a02700b711e0c823f83c4c9327.so",
+          "sha256": "2f201846351b0713c607b03a1426e8c77985152c7f2167d928eb7251073a9af2",
+          "bytes": 26936
+        },
+        {
+          "name": "d3b37e1835f8fc43d54a216a7cc960a3135ac2aa518fac79228bc81397efef2d.so",
+          "sha256": "4c473b9cad82c2ea56e9dd6619d44ebac7c32d429a5aa67849682207bc31ea72",
+          "bytes": 21552
+        },
+        {
+          "name": "5e5f2cfac06e45243b3af814b351969187ea63ef430e14bbe2f4214f9cb9f0fa.so",
+          "sha256": "a3d07c228ee2ec05ba5de87ee3d3d45efc2722f1db288a9ca1e20ef8c32b3800",
+          "bytes": 35440
+        },
+        {
+          "name": "608c9976c27a11031fade739fede33d7544c8a59960fa2c42242a2272c04638d.so",
+          "sha256": "638716fbcd7ba86c964d74ebf14272050163a2f97583b7ae7c7ee626b4281023",
+          "bytes": 47880
+        },
+        {
+          "name": "3dfa81cc47129e53fd0053b957f42d4b0b947dc3f3930e83ec73fe51ce9d3697.so",
+          "sha256": "10fb0a2ff515ed01213a020a215221654cefb8ed25fca2f1b006fff517ec0fc3",
+          "bytes": 15904
+        },
+        {
+          "name": "fcc38dfd6b43a93c9a9517d01cae1bda038e6839fdcb2392a6ec909d27e2d272.so",
+          "sha256": "bb52a43d8cfed855125439a268c634e8822857424815427b32d81d580e049fad",
+          "bytes": 61528
+        },
+        {
+          "name": "724aee4b7d6e7ccf2d0b65046290dc28d0db3686dc94bad43117ad9b30a7855e.so",
+          "sha256": "95539dd314aa45ded5d89a0041c54f8e5ac823365245a6dbbdc956d812d08ffe",
+          "bytes": 50752
+        },
+        {
+          "name": "e1da8cf55de36ee7e309d28a95addf08f08ec714b1fd4c4bb4bb2c4a48a123b5.so",
+          "sha256": "ff00a53b1044134d703b53be527e526e2b1168a995667c7421c82d02259cdd0d",
+          "bytes": 408968
+        },
+        {
+          "name": "d19980c13d35a9d69c23cdd973609fb4162170ccf8f10d70b86e38624850c478.so",
+          "sha256": "679e3eb6e9bf8543f2319139fc73a7986b2cad63049e3374eff645f076892050",
+          "bytes": 169224
+        },
+        {
+          "name": "6a0cb40a4c59633e10da10eaaaa82e759274842d1f7df576438de5fcc7a1fd65.so",
+          "sha256": "f96bd7abb0cbcfd7b9940999b0212a3c8cc9a9c1014e513801a8534d3f880a7f",
+          "bytes": 16920
+        },
+        {
+          "name": "ed8e9304c4cb7df8332be16577d974e7cee09800b7a7fa68776d2f024c689d62.so",
+          "sha256": "e56d7675ecbf975d435bc81ace842c6bc6ee654b539302b3c59550dcd59bc16d",
+          "bytes": 16272
+        },
+        {
+          "name": "bb48e5dba80d2c6580475af0b686d7e9fc15a3f1b2ab807ce3a4b1de4a480cbb.so",
+          "sha256": "25184869b331196a619bffad94b458bc6c86876bf41db30d09e399a33eadb3a6",
+          "bytes": 17176
+        },
+        {
+          "name": "b6bce3899866d2a1e6a3d53c4fedcde166523598ca0f04c517609b74100d983f.so",
+          "sha256": "4a30f5f16d4b5e106c425acc56a6763c11d5b2c756bf62c2a90b92e8d53b816e",
+          "bytes": 36896
+        },
+        {
+          "name": "30e699a2b9b2e5d7c24bad3c10a91b19243bcc65edfd23f8aa65b928639ea56a.so",
+          "sha256": "c2906d2fd70cdc101e55c07ea812e4f89a4af3690dce5bb96a55a0e6bf3cbaa7",
+          "bytes": 61256
+        },
+        {
+          "name": "53c948a560e784246a5e1365caebf4c87b862267c91e373c33ded4d420c16383.so",
+          "sha256": "fa27210bfb85cb2818b08cdf107a8d9f61b0908adecdd89a232ec6308c19cd99",
+          "bytes": 29512
+        },
+        {
+          "name": "4339f7ecad8f503a6f3777cebb42421e7f432068b709f5eddc3669a5b435a8b9.so",
+          "sha256": "89fa041b90bc95f4952a63bb94697f16afd1956b3772a744d0d590e5b9462cf4",
+          "bytes": 212600
+        },
+        {
+          "name": "55d8331c0a1108dcc531305b4f0c86e938b33d4a568d09d393e536798a878ce9.so",
+          "sha256": "a15f7201c53563e722de936097771c3a77e5d0a46b817290edd44da842288b40",
+          "bytes": 43552
+        },
+        {
+          "name": "53b0778c4d3af052f4286e1e0eed90ffdf69e322bd76a6cfccd2ce0f8089e600.so",
+          "sha256": "a4e2686c385f09baa5b3efc6182fc51b03f8c4a15f485168bddf96c19e64ffdd",
+          "bytes": 62848
+        },
+        {
+          "name": "ada8ea73a21dd1d07657f52bbc59f55a0243693f140e6f469a24695cf4687254.so",
+          "sha256": "914a3d5b50b7a946a14ba5229d6f3f7824a4edf17aae1edb372b6c823959df2f",
+          "bytes": 38032
+        },
+        {
+          "name": "4d0368d6af2f56265ccd03a8426ced221ccf83d1f7f630b5421ba241d11b56a9.so",
+          "sha256": "933f57ea494738235a3f607b30138b6cdc15d85d117a5c100a65c57eb779ff3d",
+          "bytes": 35944
+        },
+        {
+          "name": "libGL.so.1",
+          "sha256": "b01915dfedf03be4710d3184bc62a3364880fc950043742fd5e07659b409ef1e",
+          "bytes": 542880
+        },
+        {
+          "name": "libGLX.so.0",
+          "sha256": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c",
+          "bytes": 141744
+        },
+        {
+          "name": "libGLX_mesa.so.0",
+          "sha256": "9abdae7df51fef149a1d343ae6f1c6c8e4afb8984b9fa0ef540a3d1010f19072",
+          "bytes": 446776
+        },
+        {
+          "name": "libgallium-25.0.7-2+deb13u1.so",
+          "sha256": "5597543f11c2ef62bc95b0237a8a81339aed87e225d82ae2c6570f8973b1cee5",
+          "bytes": 42565904
+        },
+        {
+          "name": "libdrm.so.2",
+          "sha256": "eb7a0ac1a08aa514ed9615c137d72b4b5b84dc252aa2da30b6ae712ec6378e00",
+          "bytes": 92880
+        },
+        {
+          "name": "libxcb-glx.so.0",
+          "sha256": "f5e5cc234f82dde4de1d1b604edb70c4ffa2dd41ce7ec9682cd7a6c985c35bca",
+          "bytes": 116808
+        },
+        {
+          "name": "libXxf86vm.so.1",
+          "sha256": "f310def51f5cd458e6b1f1ba98cce639230bd02d376402d7e52ec090289ef78a",
+          "bytes": 22720
+        },
+        {
+          "name": "libxcb-dri3.so.0",
+          "sha256": "ff8c8ca1388a0f73121c9d182b0241c687725df0f8ad8385d1c408f79b0a8810",
+          "bytes": 22600
+        },
+        {
+          "name": "libxcb-present.so.0",
+          "sha256": "953d04c2349c117dfffaf305906aa7f7c7fad967d1d671850db453a10e9f3154",
+          "bytes": 14376
+        },
+        {
+          "name": "libxcb-xfixes.so.0",
+          "sha256": "6858d9cad712d1bb676e44cd9763d355ab18c0234ee8ecb6d9e2cf3cfda5069f",
+          "bytes": 34856
+        },
+        {
+          "name": "libLLVM.so.19.1",
+          "sha256": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+          "bytes": 129673080
+        },
+        {
+          "name": "libsensors.so.5",
+          "sha256": "bc0d631e86716b83841db1e78c960a8c364f1536f9e678d355a2b5defee7b643",
+          "bytes": 71640
+        },
+        {
+          "name": "libxcb-randr.so.0",
+          "sha256": "aa6d39eabd9e5505bfa49e74124878cdc4d3354c816a86277c93952ffc9a1bf7",
+          "bytes": 71960
+        },
+        {
+          "name": "libxcb-sync.so.1",
+          "sha256": "fbb0fe758e9b21d509ebe4270a6c7cba47ce41f069a1d5e3d6744e4d6db3bd9f",
+          "bytes": 34936
+        },
+        {
+          "name": "libxshmfence.so.1",
+          "sha256": "c97efbccf3efdc35e030a5751ea16153abfc108d23afc6e4dae35dc77ca70b15",
+          "bytes": 14352
+        },
+        {
+          "name": "libelf.so.1",
+          "sha256": "9750ae785e2718a570c42b3f757eb263a3ba8abf057945e84f749f6ae5a896c5",
+          "bytes": 117352
+        },
+        {
+          "name": "libdrm_amdgpu.so.1",
+          "sha256": "d3e622a93c82b44a33eab334bbb9d4b283f262b678dfd6fa1fbb458a5ba079eb",
+          "bytes": 47560
+        },
+        {
+          "name": "libdrm_intel.so.1",
+          "sha256": "b00cda27eb75459c505dadcb345c8f1137378446b237a5e85ff330d200db109d",
+          "bytes": 151344
+        },
+        {
+          "name": "libedit.so.2",
+          "sha256": "4cde661dc336a1a835e605532086c629f6279a312374c91795215b8489ad4bcf",
+          "bytes": 220752
+        },
+        {
+          "name": "libz3.so.4",
+          "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+          "bytes": 27751664
+        },
+        {
+          "name": "libpciaccess.so.0",
+          "sha256": "133484229a28880812f38fa95c8763805a76ae444199e36a119e2f975c32f45b",
+          "bytes": 43464
+        },
+        {
+          "name": "libtinfo.so.6",
+          "sha256": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
+          "bytes": 220464
+        },
+        {
+          "name": "libbsd.so.0",
+          "sha256": "167e3fa2b6320ce61534a48002e6d0921f61d61eae88a669c117e23ed3de9f37",
+          "bytes": 84904
+        },
+        {
+          "name": "libmd.so.0",
+          "sha256": "1c8c51474c0eb67dabd9f1605097eb58195cdabef64427ae17cfcd2053c37479",
+          "bytes": 59472
+        },
+        {
+          "name": "libgvfsdbus.so",
+          "sha256": "a1132c41686eff753b8b9e7e72d6f51520397d8624d76b56695636c3a835b453",
+          "bytes": 227680
+        },
+        {
+          "name": "libgvfscommon.so",
+          "sha256": "821042b02bc0d36145521a1785fec396c37d51daa89fc015252322bd0c990198",
+          "bytes": 268360
+        },
+        {
+          "name": "im-ibus.so",
+          "sha256": "8dc245646845186853da4abe0c6426cab7e1b22a7ebbfb551788a43894d507cc",
+          "bytes": 38856
+        },
+        {
+          "name": "libibus-1.0.so.5",
+          "sha256": "339decdea6fd1f51740c7debd9b70d71395d4eec7e1eeb95b07b1cd3e78648ca",
+          "bytes": 555128
+        },
+        {
+          "name": "libdconfsettings.so",
+          "sha256": "8009e30b4471c44c94c785b672c9f5d7079e74ab8db602c459ca45435c4d858f",
+          "bytes": 75688
+        },
+        {
+          "name": "libEGL_mesa.so.0",
+          "sha256": "af1229604d80d73422ff3767f572849dce074a0ecdba8254e93a06a88cfec2e6",
+          "bytes": 374456
+        },
+        {
+          "name": "libgbm.so.1",
+          "sha256": "ab1e16db65ef9809ee3bc2925c611dcb15e2d78a510c310f0193716c16ea6c2e",
+          "bytes": 18736
+        },
+        {
+          "name": "libwayland-server.so.0",
+          "sha256": "621758790dc004cdea3027400815c09a368c6133ddd6e73bdc17d598d08e57ba",
+          "bytes": 93800
+        }
+      ]
+    },
+    {
+      "stage": "after",
+      "image_sha256": "7add19bb3bd5ec628507d7f3c8c609674ca09c3ad3f83efcdb560f982eb3eeab",
+      "image_bytes": 19526608,
+      "module_count": 581,
+      "function_count": 10712,
+      "resource_count": 104,
+      "libraries": [
+        {
+          "name": "libm.so.6",
+          "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+          "bytes": 977112
+        },
+        {
+          "name": "libX11.so.6",
+          "sha256": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099",
+          "bytes": 1342984
+        },
+        {
+          "name": "libXrandr.so.2",
+          "sha256": "c99f3f78690b66428f91b5d66fa8531bcce8166e2324d34c911b61206b11ff52",
+          "bytes": 47384
+        },
+        {
+          "name": "libfontconfig.so.1",
+          "sha256": "d6344f71a0cfd5fcb154278f0be706021f75f79d1fcc973fc4ddb1dff40ab0ee",
+          "bytes": 317360
+        },
+        {
+          "name": "libsqlite3.so",
+          "sha256": "bb39b15b4587cad56269b5ab5d1d7c4add0f98a53004a23c438407c9acfd0657",
+          "bytes": 4882544
+        },
+        {
+          "name": "libxml2.so.2",
+          "sha256": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+          "bytes": 1799256
+        },
+        {
+          "name": "libpng16.so.16",
+          "sha256": "7dd8e62ca2f3b2b3bb642e485b1324b01950aad82eb63bad2c783ac94d80c001",
+          "bytes": 231416
+        },
+        {
+          "name": "libwebp.so.7",
+          "sha256": "5f547b804f9c8f70aa2d64a70d49eb406ec4e295fa0772ebcadfba719f8c8668",
+          "bytes": 527000
+        },
+        {
+          "name": "libavif.so.16",
+          "sha256": "221910702cacbfaa78a1a02eb2b3d9408d28420c91d424cb3b1ae39bba75b1b0",
+          "bytes": 240464
+        },
+        {
+          "name": "libpangocairo-1.0.so.0",
+          "sha256": "cd9ea0195bea8dc358774b5c7d3b4ef345d0bfc34c69a76f4e9e6d6d17bc6a91",
+          "bytes": 63456
+        },
+        {
+          "name": "libpango-1.0.so.0",
+          "sha256": "3aeb194a48f427b907d77986cc8b1d7a2f43f8dab6a91abb3fa0416d5b071132",
+          "bytes": 458368
+        },
+        {
+          "name": "libharfbuzz.so.0",
+          "sha256": "c0cc41333a8fc0c24428a61ba0af6380aabb1f0d91ac48c13ed743b06c8ccc87",
+          "bytes": 1310560
+        },
+        {
+          "name": "libcairo.so.2",
+          "sha256": "55e6961d9c35923426aca75b85e10d69977428ffb6569719be13a87eb4fcab66",
+          "bytes": 1362632
+        },
+        {
+          "name": "libgdk_pixbuf-2.0.so.0",
+          "sha256": "e92815ef102d064b64eedf79b5ada7413197cad48432d2b13772724cd2204d30",
+          "bytes": 186552
+        },
+        {
+          "name": "libgobject-2.0.so.0",
+          "sha256": "ea1b3b14267d075022abfb2a8ab1c61d568124ebba97553d7b45a4f6444abebe",
+          "bytes": 403680
+        },
+        {
+          "name": "libglib-2.0.so.0",
+          "sha256": "980ab64e995225de1543779e3bafafac9d705904d42ca3b5eb76e7a336cc5e1d",
+          "bytes": 1404320
+        },
+        {
+          "name": "libEGL.so.1",
+          "sha256": "f4b60a4618fbf760f395f64dfd53320446ba1011151a80e411742b3232b194e6",
+          "bytes": 88544
+        },
+        {
+          "name": "libGLESv2.so.2",
+          "sha256": "a705c66de30ca4e883120c70acae0f1011d7c3f97605eef331e03493beae3812",
+          "bytes": 71832
+        },
+        {
+          "name": "libc.so.6",
+          "sha256": "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662",
+          "bytes": 1995216
+        },
+        {
+          "name": "ld-linux-x86-64.so.2",
+          "sha256": "8642358c60bdf4579911381070c69cc7b1a447809b73d483ce799c4421609d21",
+          "bytes": 225672
+        },
+        {
+          "name": "libxcb.so.1",
+          "sha256": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533",
+          "bytes": 170936
+        },
+        {
+          "name": "libXext.so.6",
+          "sha256": "74cef58f0855cbbe23fce87566249f717e5c8ebeceee09efee393616a9b17697",
+          "bytes": 81568
+        },
+        {
+          "name": "libXrender.so.1",
+          "sha256": "39fed75f787ac251cba86e30ccd979e3df1f84dd73c63a75eeb86a18fd413e64",
+          "bytes": 47608
+        },
+        {
+          "name": "libfreetype.so.6",
+          "sha256": "ed0d261ba36446b43a101662c177805035537404b6925fd097e7724c36da362a",
+          "bytes": 845736
+        },
+        {
+          "name": "libexpat.so.1",
+          "sha256": "36e7e50d21edcabed383bfddc594bb261c1c7cce456afdf23c5f53e849cda67c",
+          "bytes": 186528
+        },
+        {
+          "name": "libz.so.1",
+          "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+          "bytes": 125376
+        },
+        {
+          "name": "liblzma.so.5",
+          "sha256": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c",
+          "bytes": 198832
+        },
+        {
+          "name": "libsharpyuv.so.0",
+          "sha256": "36969fea33a1afb64c381f053a8870b486c41cba93e9cc4779a42687c1b391ca",
+          "bytes": 26656
+        },
+        {
+          "name": "libyuv.so.0",
+          "sha256": "d97b6e2cb9084cf874fa39bd4ff072d9f6d9b8671a479d0650c8d6dd1a51b445",
+          "bytes": 694200
+        },
+        {
+          "name": "libdav1d.so.7",
+          "sha256": "1d7a4182344230d5f4cf9f58bf4485da2801c411e9c9fd6d8471460c75ae8fbf",
+          "bytes": 1746880
+        },
+        {
+          "name": "libgav1.so.1",
+          "sha256": "dee27a6677269aea4defe679127097456dde2478eeeebe681c522dd8b91921aa",
+          "bytes": 1161232
+        },
+        {
+          "name": "librav1e.so.0.7",
+          "sha256": "10bf3d6ee37a1c2b69736ea333278b5053c80f894e8dc656cc377d9312b1839b",
+          "bytes": 3287296
+        },
+        {
+          "name": "libSvtAv1Enc.so.2",
+          "sha256": "48713dd9caf08909462bad0274cc9d9b249ccf836a9be72fd731f8d8096c4d35",
+          "bytes": 7984736
+        },
+        {
+          "name": "libaom.so.3",
+          "sha256": "85a81615a4994aa59be5795aecd60b4146926ef2c0e88812d2f38aa8e91f894f",
+          "bytes": 5663608
+        },
+        {
+          "name": "libpangoft2-1.0.so.0",
+          "sha256": "f0a0ac4128a21eaec63b8d9811ab670cdf1763abfcde5d2d6d4693ecc8c7af99",
+          "bytes": 116656
+        },
+        {
+          "name": "libgio-2.0.so.0",
+          "sha256": "ada55aa768da50c23a114736ac39dd8d8c62f77a5519747f99e8836e86a1fd35",
+          "bytes": 2051320
+        },
+        {
+          "name": "libfribidi.so.0",
+          "sha256": "bbd962bd1c3ac1c25dc983d2951962caf55acb46a80e33ef93e31392edd5a222",
+          "bytes": 121064
+        },
+        {
+          "name": "libthai.so.0",
+          "sha256": "68da865e0efbc99eedc429f5e0c93a788cff55e85c0ecd37abc0279044a0cc32",
+          "bytes": 41000
+        },
+        {
+          "name": "libgraphite2.so.3",
+          "sha256": "5c4b17bdbd121d3c65f28c22d9c2a0504ca493d9e8fa7d7d31383c72237416b4",
+          "bytes": 166048
+        },
+        {
+          "name": "libxcb-render.so.0",
+          "sha256": "6ceffcf824902eb4d9566e2c646511d6914073d355016134f1260d8891e563b5",
+          "bytes": 59656
+        },
+        {
+          "name": "libxcb-shm.so.0",
+          "sha256": "4a57cf736337398b8dda5fd842da9d8d040ff484ee7b418836f499f875623e9c",
+          "bytes": 14392
+        },
+        {
+          "name": "libpixman-1.so.0",
+          "sha256": "806ef6cd6ff8dace4332b8d611afe2f1c5ec0c1b743ea7ed0ebd48ed307618cd",
+          "bytes": 706576
+        },
+        {
+          "name": "libgmodule-2.0.so.0",
+          "sha256": "cb391dc09732706a0b2b9e2bf44ebe5539708cdeb8e8dd9c4ba910a958b78bb4",
+          "bytes": 22584
+        },
+        {
+          "name": "libjpeg.so.62",
+          "sha256": "0928fd49fa79e10f72eb3276f1cf603d928201a628cd78e0118a2e9c01fd2dac",
+          "bytes": 616512
+        },
+        {
+          "name": "libffi.so.8",
+          "sha256": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+          "bytes": 47576
+        },
+        {
+          "name": "libatomic.so.1",
+          "sha256": "9558489f171274c220104894258f483055853ed8a23d4ff754c850ce55765aa2",
+          "bytes": 30848
+        },
+        {
+          "name": "libpcre2-8.so.0",
+          "sha256": "92e9b4167f9bbc237ca8f5526d82ee99ec9f8dbd0270ef1dd0ab24e2217f48e3",
+          "bytes": 711216
+        },
+        {
+          "name": "libGLdispatch.so.0",
+          "sha256": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa",
+          "bytes": 723248
+        },
+        {
+          "name": "libXau.so.6",
+          "sha256": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb",
+          "bytes": 14472
+        },
+        {
+          "name": "libXdmcp.so.6",
+          "sha256": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040",
+          "bytes": 26728
+        },
+        {
+          "name": "libbz2.so.1.0",
+          "sha256": "c630f057efedc12f848710d71f40283895591e5b4608539f387895c64e0553da",
+          "bytes": 74688
+        },
+        {
+          "name": "libbrotlidec.so.1",
+          "sha256": "ff4baf3141862726c25ab08cdd94bced37dcae0c6827943d3e40fc1079969814",
+          "bytes": 51376
+        },
+        {
+          "name": "libstdc++.so.6",
+          "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+          "bytes": 2497768
+        },
+        {
+          "name": "libgcc_s.so.1",
+          "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+          "bytes": 182856
+        },
+        {
+          "name": "libabsl_synchronization.so.20240722",
+          "sha256": "c41a4504d3be4bbc45adbf68d350441f303c0c7af66aaa4ac15a82cf61634809",
+          "bytes": 71912
+        },
+        {
+          "name": "libmount.so.1",
+          "sha256": "1654d2cf948e3608cc0d38340807d4ddac1114315a3a77f7b274c4c859cb2181",
+          "bytes": 502512
+        },
+        {
+          "name": "libselinux.so.1",
+          "sha256": "5cb5293b4e7590463b94f7b23152d54807a6a2ccaf8cac9e343908c6692c086c",
+          "bytes": 202984
+        },
+        {
+          "name": "libdatrie.so.1",
+          "sha256": "ce632159af92e1d1ceec68652920c412fb105ea579c97c26896a29d1b876abde",
+          "bytes": 34736
+        },
+        {
+          "name": "libbrotlicommon.so.1",
+          "sha256": "0697dd09666e2a080974470950075ee959f2391ecb173ceee50423f969032d79",
+          "bytes": 141496
+        },
+        {
+          "name": "libabsl_graphcycles_internal.so.20240722",
+          "sha256": "d288cfb08341417f60f9b435a3c68715bbfab564e857b9aab6aa97950ae6c626",
+          "bytes": 26712
+        },
+        {
+          "name": "libabsl_kernel_timeout_internal.so.20240722",
+          "sha256": "07c594332bd057eeb95c7f2200fe5e36e514d37c47d13c8751b56575a7e45c50",
+          "bytes": 14336
+        },
+        {
+          "name": "libabsl_stacktrace.so.20240722",
+          "sha256": "656acc5c75a7b334e854e01e89b4f899775e927c472468425466bfe2e0ec5c66",
+          "bytes": 14264
+        },
+        {
+          "name": "libabsl_symbolize.so.20240722",
+          "sha256": "2d78269db6eb85a7620b6531542fd4ac7a19142967f4e30e18420486a0a19479",
+          "bytes": 30808
+        },
+        {
+          "name": "libabsl_time.so.20240722",
+          "sha256": "2ee94f4f464d255862c2bbd8a9cc203a50c8189db0c21feb29a5d769e63507b5",
+          "bytes": 71928
+        },
+        {
+          "name": "libabsl_malloc_internal.so.20240722",
+          "sha256": "d983ae0d418415512f4fbe21d78f48afeffe6e3acd16fb5e39d5219f92dad6f9",
+          "bytes": 22696
+        },
+        {
+          "name": "libabsl_base.so.20240722",
+          "sha256": "ce6e0277f39095e41c702f07d0296613998f28ff5a91cd1386d1d3421e4d9c78",
+          "bytes": 26816
+        },
+        {
+          "name": "libabsl_spinlock_wait.so.20240722",
+          "sha256": "be72e6ea2a3cc5c2fe05d0d70bd22fa2c0b45b1beb57835a6d79fb99bdb2ed02",
+          "bytes": 14264
+        },
+        {
+          "name": "libabsl_raw_logging_internal.so.20240722",
+          "sha256": "e47ad22ddf37a5b46545f3ec19e95b83a0fd83f71ba08b97bf87e9262af30449",
+          "bytes": 14392
+        },
+        {
+          "name": "libblkid.so.1",
+          "sha256": "116b712c143ac68bb59f6d8e32ed8e05e0772c730a9ba55ec544dd28916af58c",
+          "bytes": 396256
+        },
+        {
+          "name": "libabsl_debugging_internal.so.20240722",
+          "sha256": "d01e490e9c9fc5418757546bf1cee078a3bb6d122b47a358c5ea8e69cb52bf70",
+          "bytes": 26728
+        },
+        {
+          "name": "libabsl_demangle_internal.so.20240722",
+          "sha256": "7db343e0f82b2c727b14c99d710cbb786cabeab8ae973f8f9242d4e9ba299da5",
+          "bytes": 55464
+        },
+        {
+          "name": "libabsl_strings.so.20240722",
+          "sha256": "070e9f258c9e9f9c2334265f5a2067a75ef25afe6457102cc4152a727ef66008",
+          "bytes": 137304
+        },
+        {
+          "name": "libabsl_time_zone.so.20240722",
+          "sha256": "f05758bb944d5659a99423dad00a79a5573ab128fdf72e364abb769c43e2728a",
+          "bytes": 104624
+        },
+        {
+          "name": "libabsl_demangle_rust.so.20240722",
+          "sha256": "6633d804d318e522111fe01775bdcd6fbecae23537ac0b83d9e04ca8d8c83ff8",
+          "bytes": 22528
+        },
+        {
+          "name": "libabsl_strings_internal.so.20240722",
+          "sha256": "d77d607a37405d45adcf2987d1e83690a2796221eb3d2c73f3523c3fba838c12",
+          "bytes": 18600
+        },
+        {
+          "name": "libabsl_string_view.so.20240722",
+          "sha256": "577dc7860074ae44b2287349b61960403db9353c1764eaf6006791bb65c3edfb",
+          "bytes": 14352
+        },
+        {
+          "name": "libabsl_throw_delegate.so.20240722",
+          "sha256": "5561dd4aafeb487395c0d3cd20e372c3818a1bef496c750217b132480b9549b6",
+          "bytes": 18448
+        },
+        {
+          "name": "libabsl_decode_rust_punycode.so.20240722",
+          "sha256": "cf57510609f019b8317ede2068ca854576aebffd22727d25c7787c54f502591f",
+          "bytes": 14264
+        },
+        {
+          "name": "libabsl_utf8_for_code_point.so.20240722",
+          "sha256": "2e1337d52ae937b6c3ce68c7a8f1cab01aca3aff9dd4a1f1a265fa12feb59cec",
+          "bytes": 14112
+        },
+        {
+          "name": "7ffb00e6d76aafb81a2d7050961ef506bcbd39e80eaeed569a10c9a858d55a8f.so",
+          "sha256": "a77c25baede250315e4d6c983e5ed234ddf6c12c57ed105a298258643b1f9ba7",
+          "bytes": 51888
+        },
+        {
+          "name": "3e767be89f0e61995c6ca9146906213099725babeb0b84d72d158ec878177470.so",
+          "sha256": "895878ebbf553d03ab8f8b56844e49d0e58344fb7e92a75f6fe3f97b6084b65b",
+          "bytes": 46344
+        },
+        {
+          "name": "libgtk-3.so.0",
+          "sha256": "a56aed9f46dc47d054555880c6dc543f41846b0732520c7d2e5ef45c5c7f2ddf",
+          "bytes": 8358040
+        },
+        {
+          "name": "libgdk-3.so.0",
+          "sha256": "cb75fbb8fbd28c507322a2d318e6a7199c4b7a4e9c60cb984bd3da613a997502",
+          "bytes": 1108440
+        },
+        {
+          "name": "libXss.so.1",
+          "sha256": "ee25b3f08bed4d97c703890fb8ba27a70e0df6af67c13161e39a1e34db3396e4",
+          "bytes": 14496
+        },
+        {
+          "name": "libcairo-gobject.so.2",
+          "sha256": "c29e4900b772b0cbafeafbe3fb4ab7d0bc535f25791a5cdad3e821a2970f4c5f",
+          "bytes": 42768
+        },
+        {
+          "name": "libatk-1.0.so.0",
+          "sha256": "07c8e8031a545009ab45cb317ff4b2ac712d50b5cc4e1fbb6b1fdf19016d321a",
+          "bytes": 165808
+        },
+        {
+          "name": "libepoxy.so.0",
+          "sha256": "508c6214d08b997e0509e74b568f1e66f574951105cb11e59d12ed74a4239f13",
+          "bytes": 1246808
+        },
+        {
+          "name": "libXi.so.6",
+          "sha256": "8ca60a4e6a90bba494e601e03e792b2d440cced9985deca64431abbd78613adb",
+          "bytes": 76160
+        },
+        {
+          "name": "libatk-bridge-2.0.so.0",
+          "sha256": "1cdf8a4540c1c7093de9afa2ad71180d8fe21f2dd049d463239820cc87416a8b",
+          "bytes": 247728
+        },
+        {
+          "name": "libcloudproviders.so.0",
+          "sha256": "0e700324c5afa3f083893b6be9bf6ddbac6aafa91c5d207f9f815e5a882a0fbe",
+          "bytes": 96168
+        },
+        {
+          "name": "libXfixes.so.3",
+          "sha256": "85e29f4739a349d94d61db7a696f764d21dfe5c8db6ba7444af21416a0339187",
+          "bytes": 26664
+        },
+        {
+          "name": "libxkbcommon.so.0",
+          "sha256": "9f26c41577e0e036cbf42352e85b13db6bce953fb730555b4fc7de5362dc93bb",
+          "bytes": 301760
+        },
+        {
+          "name": "libwayland-client.so.0",
+          "sha256": "6932364e0e0c77f55b889c344abaeec0c8e0330f8cb9a017e048380937f73e10",
+          "bytes": 77192
+        },
+        {
+          "name": "libwayland-cursor.so.0",
+          "sha256": "b19fd9ab0cdb67f922261a92d3654892ed03a0ea23707889ba943ad6d4f20def",
+          "bytes": 35648
+        },
+        {
+          "name": "libwayland-egl.so.1",
+          "sha256": "1c8c722cbe4a412f935ec77b07506c797e3278b61e783edc6f139c940871e416",
+          "bytes": 14192
+        },
+        {
+          "name": "libXcursor.so.1",
+          "sha256": "0a860c0162ffa5b37d88d2075d143e4e24295416fe85bb868e2daff07d2732fd",
+          "bytes": 47840
+        },
+        {
+          "name": "libXdamage.so.1",
+          "sha256": "e87b12f4208b53769802abfa4052147ffcc5f0f7d76d8bcd677126a593cc70fb",
+          "bytes": 14344
+        },
+        {
+          "name": "libXcomposite.so.1",
+          "sha256": "b80f2a638fc5bb3ed9a400d48e758135687f10ee8e3b236c89bf0687250858db",
+          "bytes": 14320
+        },
+        {
+          "name": "libXinerama.so.1",
+          "sha256": "d09736be08221c8040cab2b0d407a6b8197d3e337f9b81d9b48515e9e02b09b0",
+          "bytes": 14496
+        },
+        {
+          "name": "libatspi.so.0",
+          "sha256": "133c9ad85748ed520c3fb6ffdd3fcdfc3068ad41c0946574b87b509b7c9c7cc0",
+          "bytes": 252152
+        },
+        {
+          "name": "libdbus-1.so.3",
+          "sha256": "f8c5475204730fa615547b10b642d7e27e5954ed1c12c47507743f2b486ba5a0",
+          "bytes": 350360
+        },
+        {
+          "name": "libsystemd.so.0",
+          "sha256": "c59f9015342de9c2dcb2decccb3d83218849fe3e4388c723a6528254fd7606f0",
+          "bytes": 1131784
+        },
+        {
+          "name": "libcap.so.2",
+          "sha256": "41217b0af128444f66dee8adda52b2ceaf19da00e5b0b155e2b87b857671286b",
+          "bytes": 47288
+        },
+        {
+          "name": "51d2a3767fcc1c39813309b19ae71af4fae143c74a390c739224542a8d3c438b.so",
+          "sha256": "bc3882895628e1d66d9f77796bda22df6e766f5a77e50e6357e3d200bd01768c",
+          "bytes": 25872
+        },
+        {
+          "name": "f5ba6414a4cb4775f36da6e57980cfba6d64124725a53640e1a4a80c4bdfccf0.so",
+          "sha256": "253c54d9fc1b0b558a56c6c4782f51a47964c59a42dfd908f61d7d16a344c0a4",
+          "bytes": 39088
+        },
+        {
+          "name": "c155f85ec55baac8df342ce58a856816bae0e1963aabc0ef953d1ec9ae1308c7.so",
+          "sha256": "006d9955e33ac5d0cdd3379d9560143d2ab453fb315c85e4089d04d9ae276423",
+          "bytes": 15920
+        },
+        {
+          "name": "0738063e643d4a8d1b66fd5e3b15ad4c15c47ad5aa2b1782bea89e5207aa84fa.so",
+          "sha256": "75424f3b4e423de25de29476dbf3e4765c7904221fbbe3946294db330ffd9df1",
+          "bytes": 35952
+        },
+        {
+          "name": "572feb29d8803f25aa52342352e7e71b46a7374cd74daebc866be006d8e19b06.so",
+          "sha256": "cf72f82a77fd6b60b7c21235806f90092a7e1fe8cbc60aa8cc1f202ed79d481c",
+          "bytes": 39528
+        },
+        {
+          "name": "libcurl.so.4",
+          "sha256": "5588975d3d85448ca9d40018efb2b8c103c13feea247cfa09734985e831b3ffd",
+          "bytes": 983720
+        },
+        {
+          "name": "libnghttp3.so.9",
+          "sha256": "37ecaa050c23fee92d563eec8701164505ef880c00a513cbd6d1d03beeb8fa29",
+          "bytes": 173392
+        },
+        {
+          "name": "libnghttp2.so.14",
+          "sha256": "207268890b5be3043575c97af4e08c8326a12321a8a83e7278681b6b6f7d5ea8",
+          "bytes": 199152
+        },
+        {
+          "name": "libidn2.so.0",
+          "sha256": "299cdc741f1dd0834a49d5cb44f3da26b1960bb110c1f521a084400d9b603cbf",
+          "bytes": 202872
+        },
+        {
+          "name": "librtmp.so.1",
+          "sha256": "7d4c54c51f62085d79a4c96c7ad52f680f1f2e6d38ff7c8b8fa18d57f89df130",
+          "bytes": 122256
+        },
+        {
+          "name": "libssh2.so.1",
+          "sha256": "bea384b0ed8797abdba6cb31b2de38ae2a6ad38d5a1cc13fb3704863bcbb15ca",
+          "bytes": 297472
+        },
+        {
+          "name": "libpsl.so.5",
+          "sha256": "d9a6975db1b66ed34bdc04195a92a77b7d29b8d6affe4c35c05d7eafe5424fef",
+          "bytes": 75616
+        },
+        {
+          "name": "libssl.so.3",
+          "sha256": "a890bcf10b78b752135a035809a10792330ff9b9c2ae3bb2239d7a08a5a6610b",
+          "bytes": 1109952
+        },
+        {
+          "name": "libcrypto.so.3",
+          "sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+          "bytes": 6525504
+        },
+        {
+          "name": "libgssapi_krb5.so.2",
+          "sha256": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0",
+          "bytes": 346904
+        },
+        {
+          "name": "libldap.so.2",
+          "sha256": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a",
+          "bytes": 400912
+        },
+        {
+          "name": "liblber.so.2",
+          "sha256": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346",
+          "bytes": 63824
+        },
+        {
+          "name": "libzstd.so.1",
+          "sha256": "2b6086dc619ad12d716a5a6a6cec162b7ff9a71bd772b1d07b51751c503afefd",
+          "bytes": 825336
+        },
+        {
+          "name": "libunistring.so.5",
+          "sha256": "9c200ec975ff24c0a259d4f6cf0d0fc1736d0c86da30fff3d499ad3d9a368b65",
+          "bytes": 1996840
+        },
+        {
+          "name": "libgnutls.so.30",
+          "sha256": "4b14edde42e7cbeefd8a6d88d035e096f2e6412a535388bb1d073a1c196e2822",
+          "bytes": 2246712
+        },
+        {
+          "name": "libhogweed.so.6",
+          "sha256": "2663d9bdca20ba67d2d72f1d4c24b6fd0a3e97d5ee23e7b739788176cf904380",
+          "bytes": 305144
+        },
+        {
+          "name": "libnettle.so.8",
+          "sha256": "34ac695c167a593d3587bd88592d33d53e5dc4035984f84446100962f57376fd",
+          "bytes": 346216
+        },
+        {
+          "name": "libgmp.so.10",
+          "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2",
+          "bytes": 566080
+        },
+        {
+          "name": "libkrb5.so.3",
+          "sha256": "b9d170cb4c920d2b8c5b14d87533603b0f9875156b6f06c7dfe293214ad8734b",
+          "bytes": 883984
+        },
+        {
+          "name": "libk5crypto.so.3",
+          "sha256": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1",
+          "bytes": 187144
+        },
+        {
+          "name": "libcom_err.so.2",
+          "sha256": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea",
+          "bytes": 18344
+        },
+        {
+          "name": "libkrb5support.so.0",
+          "sha256": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4",
+          "bytes": 52208
+        },
+        {
+          "name": "libsasl2.so.2",
+          "sha256": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd",
+          "bytes": 109232
+        },
+        {
+          "name": "libp11-kit.so.0",
+          "sha256": "e4ae39be74740511cf8e49e80fdfc16aeee7b822ee313793da1b78ce148ba05f",
+          "bytes": 1705664
+        },
+        {
+          "name": "libtasn1.so.6",
+          "sha256": "cea637336b0855f91260714181894bcea9f345a3a97ce68d6447f6031728cabd",
+          "bytes": 88064
+        },
+        {
+          "name": "libkeyutils.so.1",
+          "sha256": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8",
+          "bytes": 22448
+        },
+        {
+          "name": "libresolv.so.2",
+          "sha256": "4e4dacbfc4a346b8ec1ac2a5ebed3899a00352824a3b6a703ff695053c7c1078",
+          "bytes": 59840
+        },
+        {
+          "name": "7b40d4d7c157b4cb967afd6eae4dec549f4cc32a38ff65fb509c5a4f5919aa03.so",
+          "sha256": "428320a1654ed6d435027b1e398be1b82d820561fad0f02dcfa0fbb0b32b07c7",
+          "bytes": 36128
+        },
+        {
+          "name": "71bd8868eccf4682598a95f623366d7565041d61a4ed17dc2ac89e20f5b76703.so",
+          "sha256": "7fc5be8636528df3c9c383ad2272f8698e346f530c522ff9cf93b6a7647e623a",
+          "bytes": 36640
+        },
+        {
+          "name": "fbffe3d7b535e4fbf032d025628ef98e1a29e26d7ffbe0ef74a836cf170d29da.so",
+          "sha256": "652d640cbac746f71bf12531aa90080abd2d42b5c6f235ad23e0ee99755de071",
+          "bytes": 30968
+        },
+        {
+          "name": "libsecret-1.so.0",
+          "sha256": "392ad9a081c7126936c36140c7524f2817b4fc3513c948fe073489db72324413",
+          "bytes": 391152
+        },
+        {
+          "name": "libgcrypt.so.20",
+          "sha256": "c3d1cec07ff0d9f4c3abb67d5d828d4cfcda57c87837f0398efdafe3e01bd92c",
+          "bytes": 1689752
+        },
+        {
+          "name": "libgpg-error.so.0",
+          "sha256": "0f791efb82fb4a48f2704bd2bebc509e97d91aeec6102f7148a9dadca1cb7594",
+          "bytes": 170056
+        },
+        {
+          "name": "d069b6bc0825ebfa4cf8cfe1283b9882db550ec761801496b6f5c330c8fbf472.so",
+          "sha256": "38e584ad2a34b22adc6d4f6db11af9f95f8bc401133f438ef7990bbfcd47166a",
+          "bytes": 32952
+        },
+        {
+          "name": "bf9de0c560cd090fca163b512c202e9b526fbb37e5b908fea7bbfd0ed11be938.so",
+          "sha256": "29c11d6e899bd22409d99067dfb8d201195db06076c1854c77a17426f9f69a8b",
+          "bytes": 87744
+        },
+        {
+          "name": "402be829a54148967ef48cc25447a6bae4b93e9c976f0649a4f35d9778ac9eea.so",
+          "sha256": "f94d03f7a4f18105965fcafd018340304fac41d4d769868d73a9f3d4c30bef30",
+          "bytes": 40480
+        },
+        {
+          "name": "libopusfile.so.0",
+          "sha256": "cbb2d87dc3a07096fb942b6baf9d78be10bad59702cabc87d708d0c18bb560aa",
+          "bytes": 55368
+        },
+        {
+          "name": "libvorbisfile.so.3",
+          "sha256": "da151c0441bc7baf8b4a05e8e00d26fa9ff6c447a146925fbdeb576b89fc51e5",
+          "bytes": 38752
+        },
+        {
+          "name": "libsamplerate.so.0",
+          "sha256": "2c6ac93554ae3297ad18e81d377c39d291141e4d40a73e6f7281e49a7fcb033b",
+          "bytes": 1497656
+        },
+        {
+          "name": "libpulse-simple.so.0",
+          "sha256": "3c19059f54550b53dc9e563c2c9516c52c4bd09650e653c19005a628e3a818b7",
+          "bytes": 22600
+        },
+        {
+          "name": "libpulse.so.0",
+          "sha256": "2bce57f25d08141a071c348021f5f3c94bc0fdcf644b3dd22a592d6f303ce8fa",
+          "bytes": 343088
+        },
+        {
+          "name": "libsndfile.so.1",
+          "sha256": "643e4862f5847d6e5ecb442222d93735a6d4190283df26d4b63d104141a9a056",
+          "bytes": 574640
+        },
+        {
+          "name": "libogg.so.0",
+          "sha256": "642a3280273c5ecd8e1ff6c58c9fac3bffc1da41b878c9362473f59174937f77",
+          "bytes": 38752
+        },
+        {
+          "name": "libopus.so.0",
+          "sha256": "621e97f23655dbf2727873b7717e3b65ae8c734f84a0848f88c21edb95202357",
+          "bytes": 3549688
+        },
+        {
+          "name": "libvorbis.so.0",
+          "sha256": "0685850ab1d1e71e4c162c18b26bfa41a9dd97ff22682a773df4ba6df3bc961a",
+          "bytes": 186280
+        },
+        {
+          "name": "libpulsecommon-17.0.so",
+          "sha256": "916b99b9bf3d354bdffa0aedc26480655d1ecf697e0d481ef02dc7ba5039024f",
+          "bytes": 551112
+        },
+        {
+          "name": "libFLAC.so.14",
+          "sha256": "b39619be623caffbf2b04e7a2c9cc51b4ef20af8ae0434fb2693b50ebff9090f",
+          "bytes": 427968
+        },
+        {
+          "name": "libvorbisenc.so.2",
+          "sha256": "db5b676baf57298eedf65528ec31837f8c6fd9b7c8f03b162fc1666ce127c347",
+          "bytes": 694248
+        },
+        {
+          "name": "libmpg123.so.0",
+          "sha256": "b5963c5d72f19d4c86010150277a9630a13ce784b4f8af27659b66b69b25b3b8",
+          "bytes": 381112
+        },
+        {
+          "name": "libmp3lame.so.0",
+          "sha256": "98d0d7579c760053242a1deac2ebe335b8f8636f44235580f05b732f5fa207bb",
+          "bytes": 305128
+        },
+        {
+          "name": "libX11-xcb.so.1",
+          "sha256": "c73c2e98ad556a412dd6eef44b857dbd3cc02f191db8af30968084565f60f311",
+          "bytes": 13944
+        },
+        {
+          "name": "libasyncns.so.0",
+          "sha256": "03429d16fdb490790adb62a0140573111ff8ce2f2e17937a25b93096e8570051",
+          "bytes": 22368
+        },
+        {
+          "name": "26da83463c645970124988c23edf6bc45ad06960e08e9bc05b12489c44ff72ab.so",
+          "sha256": "a4442b02d4cffd2b0be21df1321baa3a119cd18db9282d8e0b96c40d87631490",
+          "bytes": 17096
+        },
+        {
+          "name": "da12939edf9bb27e46c3bd8ab9489d523c4025a02700b711e0c823f83c4c9327.so",
+          "sha256": "2f201846351b0713c607b03a1426e8c77985152c7f2167d928eb7251073a9af2",
+          "bytes": 26936
+        },
+        {
+          "name": "d3b37e1835f8fc43d54a216a7cc960a3135ac2aa518fac79228bc81397efef2d.so",
+          "sha256": "4c473b9cad82c2ea56e9dd6619d44ebac7c32d429a5aa67849682207bc31ea72",
+          "bytes": 21552
+        },
+        {
+          "name": "5e5f2cfac06e45243b3af814b351969187ea63ef430e14bbe2f4214f9cb9f0fa.so",
+          "sha256": "a3d07c228ee2ec05ba5de87ee3d3d45efc2722f1db288a9ca1e20ef8c32b3800",
+          "bytes": 35440
+        },
+        {
+          "name": "608c9976c27a11031fade739fede33d7544c8a59960fa2c42242a2272c04638d.so",
+          "sha256": "638716fbcd7ba86c964d74ebf14272050163a2f97583b7ae7c7ee626b4281023",
+          "bytes": 47880
+        },
+        {
+          "name": "3dfa81cc47129e53fd0053b957f42d4b0b947dc3f3930e83ec73fe51ce9d3697.so",
+          "sha256": "10fb0a2ff515ed01213a020a215221654cefb8ed25fca2f1b006fff517ec0fc3",
+          "bytes": 15904
+        },
+        {
+          "name": "fcc38dfd6b43a93c9a9517d01cae1bda038e6839fdcb2392a6ec909d27e2d272.so",
+          "sha256": "bb52a43d8cfed855125439a268c634e8822857424815427b32d81d580e049fad",
+          "bytes": 61528
+        },
+        {
+          "name": "724aee4b7d6e7ccf2d0b65046290dc28d0db3686dc94bad43117ad9b30a7855e.so",
+          "sha256": "95539dd314aa45ded5d89a0041c54f8e5ac823365245a6dbbdc956d812d08ffe",
+          "bytes": 50752
+        },
+        {
+          "name": "e1da8cf55de36ee7e309d28a95addf08f08ec714b1fd4c4bb4bb2c4a48a123b5.so",
+          "sha256": "ff00a53b1044134d703b53be527e526e2b1168a995667c7421c82d02259cdd0d",
+          "bytes": 408968
+        },
+        {
+          "name": "d19980c13d35a9d69c23cdd973609fb4162170ccf8f10d70b86e38624850c478.so",
+          "sha256": "679e3eb6e9bf8543f2319139fc73a7986b2cad63049e3374eff645f076892050",
+          "bytes": 169224
+        },
+        {
+          "name": "6a0cb40a4c59633e10da10eaaaa82e759274842d1f7df576438de5fcc7a1fd65.so",
+          "sha256": "f96bd7abb0cbcfd7b9940999b0212a3c8cc9a9c1014e513801a8534d3f880a7f",
+          "bytes": 16920
+        },
+        {
+          "name": "ed8e9304c4cb7df8332be16577d974e7cee09800b7a7fa68776d2f024c689d62.so",
+          "sha256": "e56d7675ecbf975d435bc81ace842c6bc6ee654b539302b3c59550dcd59bc16d",
+          "bytes": 16272
+        },
+        {
+          "name": "bb48e5dba80d2c6580475af0b686d7e9fc15a3f1b2ab807ce3a4b1de4a480cbb.so",
+          "sha256": "25184869b331196a619bffad94b458bc6c86876bf41db30d09e399a33eadb3a6",
+          "bytes": 17176
+        },
+        {
+          "name": "b6bce3899866d2a1e6a3d53c4fedcde166523598ca0f04c517609b74100d983f.so",
+          "sha256": "4a30f5f16d4b5e106c425acc56a6763c11d5b2c756bf62c2a90b92e8d53b816e",
+          "bytes": 36896
+        },
+        {
+          "name": "30e699a2b9b2e5d7c24bad3c10a91b19243bcc65edfd23f8aa65b928639ea56a.so",
+          "sha256": "c2906d2fd70cdc101e55c07ea812e4f89a4af3690dce5bb96a55a0e6bf3cbaa7",
+          "bytes": 61256
+        },
+        {
+          "name": "53c948a560e784246a5e1365caebf4c87b862267c91e373c33ded4d420c16383.so",
+          "sha256": "fa27210bfb85cb2818b08cdf107a8d9f61b0908adecdd89a232ec6308c19cd99",
+          "bytes": 29512
+        },
+        {
+          "name": "4339f7ecad8f503a6f3777cebb42421e7f432068b709f5eddc3669a5b435a8b9.so",
+          "sha256": "89fa041b90bc95f4952a63bb94697f16afd1956b3772a744d0d590e5b9462cf4",
+          "bytes": 212600
+        },
+        {
+          "name": "55d8331c0a1108dcc531305b4f0c86e938b33d4a568d09d393e536798a878ce9.so",
+          "sha256": "a15f7201c53563e722de936097771c3a77e5d0a46b817290edd44da842288b40",
+          "bytes": 43552
+        },
+        {
+          "name": "53b0778c4d3af052f4286e1e0eed90ffdf69e322bd76a6cfccd2ce0f8089e600.so",
+          "sha256": "a4e2686c385f09baa5b3efc6182fc51b03f8c4a15f485168bddf96c19e64ffdd",
+          "bytes": 62848
+        },
+        {
+          "name": "ada8ea73a21dd1d07657f52bbc59f55a0243693f140e6f469a24695cf4687254.so",
+          "sha256": "914a3d5b50b7a946a14ba5229d6f3f7824a4edf17aae1edb372b6c823959df2f",
+          "bytes": 38032
+        },
+        {
+          "name": "4d0368d6af2f56265ccd03a8426ced221ccf83d1f7f630b5421ba241d11b56a9.so",
+          "sha256": "933f57ea494738235a3f607b30138b6cdc15d85d117a5c100a65c57eb779ff3d",
+          "bytes": 35944
+        },
+        {
+          "name": "libGL.so.1",
+          "sha256": "b01915dfedf03be4710d3184bc62a3364880fc950043742fd5e07659b409ef1e",
+          "bytes": 542880
+        },
+        {
+          "name": "libGLX.so.0",
+          "sha256": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c",
+          "bytes": 141744
+        },
+        {
+          "name": "libGLX_mesa.so.0",
+          "sha256": "9abdae7df51fef149a1d343ae6f1c6c8e4afb8984b9fa0ef540a3d1010f19072",
+          "bytes": 446776
+        },
+        {
+          "name": "libgallium-25.0.7-2+deb13u1.so",
+          "sha256": "5597543f11c2ef62bc95b0237a8a81339aed87e225d82ae2c6570f8973b1cee5",
+          "bytes": 42565904
+        },
+        {
+          "name": "libdrm.so.2",
+          "sha256": "eb7a0ac1a08aa514ed9615c137d72b4b5b84dc252aa2da30b6ae712ec6378e00",
+          "bytes": 92880
+        },
+        {
+          "name": "libxcb-glx.so.0",
+          "sha256": "f5e5cc234f82dde4de1d1b604edb70c4ffa2dd41ce7ec9682cd7a6c985c35bca",
+          "bytes": 116808
+        },
+        {
+          "name": "libXxf86vm.so.1",
+          "sha256": "f310def51f5cd458e6b1f1ba98cce639230bd02d376402d7e52ec090289ef78a",
+          "bytes": 22720
+        },
+        {
+          "name": "libxcb-dri3.so.0",
+          "sha256": "ff8c8ca1388a0f73121c9d182b0241c687725df0f8ad8385d1c408f79b0a8810",
+          "bytes": 22600
+        },
+        {
+          "name": "libxcb-present.so.0",
+          "sha256": "953d04c2349c117dfffaf305906aa7f7c7fad967d1d671850db453a10e9f3154",
+          "bytes": 14376
+        },
+        {
+          "name": "libxcb-xfixes.so.0",
+          "sha256": "6858d9cad712d1bb676e44cd9763d355ab18c0234ee8ecb6d9e2cf3cfda5069f",
+          "bytes": 34856
+        },
+        {
+          "name": "libLLVM.so.19.1",
+          "sha256": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+          "bytes": 129673080
+        },
+        {
+          "name": "libsensors.so.5",
+          "sha256": "bc0d631e86716b83841db1e78c960a8c364f1536f9e678d355a2b5defee7b643",
+          "bytes": 71640
+        },
+        {
+          "name": "libxcb-randr.so.0",
+          "sha256": "aa6d39eabd9e5505bfa49e74124878cdc4d3354c816a86277c93952ffc9a1bf7",
+          "bytes": 71960
+        },
+        {
+          "name": "libxcb-sync.so.1",
+          "sha256": "fbb0fe758e9b21d509ebe4270a6c7cba47ce41f069a1d5e3d6744e4d6db3bd9f",
+          "bytes": 34936
+        },
+        {
+          "name": "libxshmfence.so.1",
+          "sha256": "c97efbccf3efdc35e030a5751ea16153abfc108d23afc6e4dae35dc77ca70b15",
+          "bytes": 14352
+        },
+        {
+          "name": "libelf.so.1",
+          "sha256": "9750ae785e2718a570c42b3f757eb263a3ba8abf057945e84f749f6ae5a896c5",
+          "bytes": 117352
+        },
+        {
+          "name": "libdrm_amdgpu.so.1",
+          "sha256": "d3e622a93c82b44a33eab334bbb9d4b283f262b678dfd6fa1fbb458a5ba079eb",
+          "bytes": 47560
+        },
+        {
+          "name": "libdrm_intel.so.1",
+          "sha256": "b00cda27eb75459c505dadcb345c8f1137378446b237a5e85ff330d200db109d",
+          "bytes": 151344
+        },
+        {
+          "name": "libedit.so.2",
+          "sha256": "4cde661dc336a1a835e605532086c629f6279a312374c91795215b8489ad4bcf",
+          "bytes": 220752
+        },
+        {
+          "name": "libz3.so.4",
+          "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+          "bytes": 27751664
+        },
+        {
+          "name": "libpciaccess.so.0",
+          "sha256": "133484229a28880812f38fa95c8763805a76ae444199e36a119e2f975c32f45b",
+          "bytes": 43464
+        },
+        {
+          "name": "libtinfo.so.6",
+          "sha256": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
+          "bytes": 220464
+        },
+        {
+          "name": "libbsd.so.0",
+          "sha256": "167e3fa2b6320ce61534a48002e6d0921f61d61eae88a669c117e23ed3de9f37",
+          "bytes": 84904
+        },
+        {
+          "name": "libmd.so.0",
+          "sha256": "1c8c51474c0eb67dabd9f1605097eb58195cdabef64427ae17cfcd2053c37479",
+          "bytes": 59472
+        },
+        {
+          "name": "libgvfsdbus.so",
+          "sha256": "a1132c41686eff753b8b9e7e72d6f51520397d8624d76b56695636c3a835b453",
+          "bytes": 227680
+        },
+        {
+          "name": "libgvfscommon.so",
+          "sha256": "821042b02bc0d36145521a1785fec396c37d51daa89fc015252322bd0c990198",
+          "bytes": 268360
+        },
+        {
+          "name": "im-ibus.so",
+          "sha256": "8dc245646845186853da4abe0c6426cab7e1b22a7ebbfb551788a43894d507cc",
+          "bytes": 38856
+        },
+        {
+          "name": "libibus-1.0.so.5",
+          "sha256": "339decdea6fd1f51740c7debd9b70d71395d4eec7e1eeb95b07b1cd3e78648ca",
+          "bytes": 555128
+        },
+        {
+          "name": "libdconfsettings.so",
+          "sha256": "8009e30b4471c44c94c785b672c9f5d7079e74ab8db602c459ca45435c4d858f",
+          "bytes": 75688
+        },
+        {
+          "name": "libEGL_mesa.so.0",
+          "sha256": "af1229604d80d73422ff3767f572849dce074a0ecdba8254e93a06a88cfec2e6",
+          "bytes": 374456
+        },
+        {
+          "name": "libgbm.so.1",
+          "sha256": "ab1e16db65ef9809ee3bc2925c611dcb15e2d78a510c310f0193716c16ea6c2e",
+          "bytes": 18736
+        },
+        {
+          "name": "libwayland-server.so.0",
+          "sha256": "621758790dc004cdea3027400815c09a368c6133ddd6e73bdc17d598d08e57ba",
+          "bytes": 93800
+        },
+        {
+          "name": "libnss_myhostname.so.2",
+          "sha256": "4d08fcb7e148acb81989caf8085e33048a0783173eb23e483f84ff096959687e",
+          "bytes": 174288
+        },
+        {
+          "name": "libnss_mdns4_minimal.so.2",
+          "sha256": "671b5d1219ab068d163c7b015dd787c797c4d9fe92c9640bef29d59de5aa9704",
+          "bytes": 18504
+        },
+        {
+          "name": "libnss_mymachines.so.2",
+          "sha256": "fb57a08b9457e290267a3ccb535830aa0f31b9154ca7c66f6d0c0a72e3e5b16c",
+          "bytes": 365656
+        }
+      ]
+    }
+  ],
+  "exit_code": 0,
   "source_inputs_after": {
-    "sha256": "8c44f4ae99027c29f04b18db7577e7a3ee4b858e8cd51e7a0ba903269333857d",
+    "sha256": "3ca9401f0cbeddfeab7253f16601222f18a4af615773e107fc1acab93ea0ee4f",
     "scopes": {
       "app": {
         "files": 156,
@@ -337,11 +3006,11 @@
       },
       "module/waozi/entity": {
         "files": 276,
-        "sha256": "351397c9373d96f2d9ec96dda44462f3d2dd815f1c6874d10e99a717ec9c8e70"
+        "sha256": "54741685b31d4efb20017fb60a958aafb3888aef38087cedba14e5def8a6595e"
       },
       "module/waozi/grants": {
         "files": 12,
-        "sha256": "b1f183ce98fa6530833a0d821533e6e6a21d2ae0cb712dc71505e49a3a38ce44"
+        "sha256": "0497abac4289832554c4fc594cbcd66f417e32aec05d7cac1b400d87372ea4f0"
       },
       "module/waozi/habits": {
         "files": 483,
@@ -521,7 +3190,7 @@
       },
       "module/ziran/terminal": {
         "files": 52,
-        "sha256": "e53919230b1912220fb0dbee0ccf0a6af65541354ff8462e840b6ee4d84e3bce"
+        "sha256": "b390c322002fa72f7a4844d05e6997a36d2a7a0957775582575c0b9b54c56657"
       },
       "module/ziran/text": {
         "files": 64,
@@ -574,24 +3243,158 @@
   },
   "compiler_stable": true,
   "cc_stable": true,
-  "runtime_stable": false,
-  "finished_at_utc": "2026-12-21T15:56:05.689303+00:00",
+  "runtime_stable": true,
+  "finished_at_utc": "2026-12-21T16:20:36.416910+00:00",
   "load_average_after": [
-    26.00927734375,
-    25.47412109375,
-    26.68896484375
+    26.26904296875,
+    25.5400390625,
+    25.44775390625
   ],
   "runner_stable": true,
   "ordinary_runner_restored": true,
-  "complete": false,
-  "failure_tail": [
-    "   23 | static inline ZxValue zx_mesh_field(ZxRuntime *r, ZxValue object, const char *name) {",
-    "      |                                                   ~~~~~~~~^~~~~~",
-    "/mnt/storage/Projects/waozi/entity/account/encrypted/entity.c:188:1: warning: control reaches end of non-void function [-Wreturn-type]",
-    "  188 | }",
-    "      | ^",
-    "ziran: native provider build exited with status 1",
-    "BREEZE_RUNNER {\"stage\": \"after\", \"sha256\": \"536497eb20ff3ceefd085335413913a9141624265e30ff20c8a3c9796bc02619\", \"bytes\": 3362088, \"benchmark_wrapped\": true}",
-    "BREEZE_RUNNER {\"stage\": \"restored\", \"sha256\": \"2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed\", \"bytes\": 3337480, \"benchmark_wrapped\": false}"
-  ]
+  "complete": true,
+  "summary": [
+    {
+      "mode": "diary",
+      "work": "frame",
+      "trials": 5,
+      "median_trial_p50_ms": 0.00366,
+      "median_trial_p95_ms": 4.123142,
+      "worst_trial_p95_ms": 4.645375,
+      "median_trial_cpu_mean_ms": 0.404866
+    },
+    {
+      "mode": "diary",
+      "work": "input_and_frame",
+      "trials": 5,
+      "median_trial_p50_ms": 0.04199,
+      "median_trial_p95_ms": 8.088465,
+      "worst_trial_p95_ms": 16.188488,
+      "median_trial_cpu_mean_ms": 6.13175
+    },
+    {
+      "mode": "diary",
+      "work": "scene_update",
+      "trials": 5,
+      "median_trial_p50_ms": 96.612138,
+      "median_trial_p95_ms": 101.162821,
+      "worst_trial_p95_ms": 104.303291,
+      "median_trial_cpu_mean_ms": 100.653945
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "frame",
+      "trials": 5,
+      "median_trial_p50_ms": 0.056171,
+      "median_trial_p95_ms": 4.522653,
+      "worst_trial_p95_ms": 4.809614,
+      "median_trial_cpu_mean_ms": 2.058841
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "input_and_frame",
+      "trials": 5,
+      "median_trial_p50_ms": 0.100101,
+      "median_trial_p95_ms": 65.293773,
+      "worst_trial_p95_ms": 70.64446,
+      "median_trial_cpu_mean_ms": 9.25478
+    },
+    {
+      "mode": "floating_ticking",
+      "work": "scene_update",
+      "trials": 5,
+      "median_trial_p50_ms": 105.125963,
+      "median_trial_p95_ms": 108.170731,
+      "worst_trial_p95_ms": 113.222266,
+      "median_trial_cpu_mean_ms": 113.272561
+    },
+    {
+      "mode": "floating_paused",
+      "work": "frame",
+      "trials": 5,
+      "median_trial_p50_ms": 0.04055,
+      "median_trial_p95_ms": 3.87652,
+      "worst_trial_p95_ms": 4.430293,
+      "median_trial_cpu_mean_ms": 0.455181
+    },
+    {
+      "mode": "floating_paused",
+      "work": "input_and_frame",
+      "trials": 5,
+      "median_trial_p50_ms": 0.08315,
+      "median_trial_p95_ms": 14.010952,
+      "worst_trial_p95_ms": 15.827548,
+      "median_trial_cpu_mean_ms": 8.366795
+    },
+    {
+      "mode": "floating_paused",
+      "work": "scene_update",
+      "trials": 5,
+      "median_trial_p50_ms": 107.470719,
+      "median_trial_p95_ms": 115.957305,
+      "worst_trial_p95_ms": 125.557553,
+      "median_trial_cpu_mean_ms": 115.09739
+    }
+  ],
+  "collection_receipt": "5cdc7e549e0070b47e093732d52c9ad43775",
+  "verification_receipt": "6b9670c2782878b786d77f02d0bf8308d08d",
+  "resolved_native_modules": {
+    "waozi/entity": "46b2165ffb2f954f0829bd4dee81e007342767ce",
+    "waozi/grants": "2ee2dfbe8130febd29bfd8f22b17dcd4b92dd48e"
+  },
+  "completion_scope": "Original collector workload/provenance/content gates passed. Timing isolation failed; this is not an isolated performance baseline.",
+  "timing_isolation": {
+    "status": "overlapped",
+    "accepted_as_isolated_baseline": false,
+    "annotation_method": "Post-run verification from saved desktop ps receipts; measurements and original pre/post fingerprints are unchanged.",
+    "initial_preflight_limitation": "The initial /proc/PID/exe scan skipped inaccessible entries. Its empty output did not establish a quiet machine.",
+    "observations": [
+      {
+        "observed_at_utc": "2026-12-21T16:18:12.070624+00:00",
+        "receipt": "977404b7d6d0953bc4d17dfda7b88b5d93ff",
+        "phase": "host build",
+        "external_builds": [
+          {
+            "pid": 2428077,
+            "name": "ziran-compile",
+            "work": "Grants island_node_delivery native build"
+          },
+          {
+            "pid": 2429057,
+            "name": "clang"
+          }
+        ]
+      },
+      {
+        "observed_at_utc": "2026-12-21T16:19:20.643195+00:00",
+        "receipt": "3b3762714e2099780134c65aa8eb2004b5dc",
+        "phase": "near sampling start; exact row timestamps unavailable",
+        "external_builds": [
+          {
+            "pid": 2473015,
+            "name": "ziran-compile",
+            "work": "Grants island_package_test with parallel provider compilation"
+          }
+        ]
+      },
+      {
+        "observed_at_utc": "2026-12-21T16:20:09.587115+00:00",
+        "receipt": "e7fe7e02682254fb45af2776e243cd0f3633",
+        "phase": "fixture runtime",
+        "benchmark_pid": 2463082,
+        "external_builds": [
+          {
+            "pid": 2486042,
+            "name": "ziran-compile",
+            "work": "Grants island_unlock_test native build"
+          },
+          {
+            "pid": 2486494,
+            "name": "clang"
+          }
+        ]
+      }
+    ],
+    "scope": "Not continuously monitored. No adjustment, subtraction or invented uncontended timings was applied."
+  }
 }

@@ -11,8 +11,38 @@ import tempfile
 from unittest.mock import patch
 import benchmark_inputs as inputs
 import runner_state
+import process_state
 
 root = Path(__file__).resolve().parents[1]
+
+# Process visibility must not depend on readlink(/proc/PID/exe) permission.
+observed = process_state.parse_processes(
+    '10 1 S bash\n11 10 RN clang\n12 1 SN ziran-compile\n13 1 Z cc1\n'
+    '14 1 S clang-19\n15 1 T make\n16 1 S ld.lld\n17 1 S owner-app\n')
+assert [process['pid'] for process in observed] == [11, 12, 14, 15, 16]
+assert process_state.parse_processes('1 0 S init\n2 1 S python3\n') == []
+for malformed in ('', 'not a process table', '1 x S clang', '1 0'):
+    try:
+        process_state.parse_processes(malformed)
+        raise AssertionError('unreadable process table accepted as quiet')
+    except ValueError:
+        pass
+with patch.object(process_state.subprocess, 'check_output',
+                  side_effect=PermissionError('process metadata unavailable')):
+    with contextlib.redirect_stdout(io.StringIO()) as output:
+        try:
+            process_state.main()
+            raise AssertionError('process lookup failure accepted')
+        except SystemExit as error:
+            assert error.code
+    assert json.loads(output.getvalue().removeprefix('BREEZE_PROCESS '))['valid'] is False
+with patch.object(process_state, 'receipt', return_value={'build_processes': observed}):
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            process_state.main()
+            raise AssertionError('active compiler accepted')
+        except SystemExit as error:
+            assert error.code
 spec = importlib.util.spec_from_file_location('moto_evidence', root / 'benchmarks/moto-practice.py')
 moto = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(moto)

@@ -36,7 +36,12 @@ Measurements use the coordinator's current dependency and performance changes;
 revision IDs and source hashes in the results describe that checkout. They do
 not establish a before/after improvement or predict phone performance.
 
-Coordinate the heavy build slot before running. The benchmark first forces a
+Coordinate the heavy build slot before running. A compiler-process preflight
+now reads `ps` metadata and rejects a visible competing build or an unreadable
+process table before app checking or host work. It never stops another process.
+This is one observation, not continuous isolation monitoring; the coordinated
+window must remain exclusive through sampling. It does not rely on permission
+to dereference `/proc/PID/exe`. The benchmark then forces a
 normal `build/ziran-ui` rebuild to remove the previous shared test wrapper,
 then compiles its own temporary runner in managed TMPDIR. It uses one build
 job for both host and provider compilation and removes that runner and its
@@ -86,16 +91,27 @@ of an equivalent isolated normal-run input set is not yet available.
 
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
 native attempts, current provider/compiler blocker and incoming-build exercise.
-The current results JSON is a failed attempt with zero measurements. The latest
-run (15:53:50–15:56:05 UTC) passed `app.tsx` preflight and both host builds,
-then failed native provider compilation: Grants and Entity still call undeclared
-`zx_json_parse` / `zx_json_stringify`. SDK `fb9fb5c6d`, compiler source
-`6f58cd1`, and compiler binary `90485fe6…` were used. Source, compiler,
-C-compiler and both runner fingerprints stayed stable with no drift; the
-ordinary runner remained unwrapped and scratch cleanup passed. No fixture
-runtime, preservation receipt or timing was reached, so median/p95 values
-are unavailable. The 15:35 preflight failure remains preserved in commit
-`1f34b6e30`. The controlled-field guard has an offline native regression pass,
-but the full 45-row workload remains unverified. The next owning-lane action
-is to reconcile native JSON provider calls/declarations, then coordinate a new
-stable timing window. No phone or native runtime pass is claimed.
+The current results JSON contains all 45 rows from 16:16:52–16:20:36 UTC,
+with exact preservation of 97 fields reconstructing the 2,544-byte document
+across 15 trials. SDK `fb9fb5c6d`, compiler source `6f58cd1`, compiler binary
+`90485fe6…`, Entity `46b2165` and Grants `2ee2dfb` were used. Current dirty
+SDK/compiler bodies are covered by the source digests; commit IDs alone do not
+describe them. Sources, compiler, C compiler, runners, resident image and
+initially loaded libraries stayed stable with no drift. The ordinary runner
+remained unwrapped and scratch cleanup passed.
+
+**This is an overlapped timing observation, not an isolated baseline.** A Grants
+native compile ran alongside the fixture runtime at 16:20:09 UTC. The initial
+`/proc/PID/exe` scan skipped inaccessible entries and did not establish a quiet
+machine. The JSON's post-run `timing_isolation` annotation retains the saved
+`ps` receipts; its original `complete` flag describes workload/provenance/content
+gates, not timing isolation. Measurements and original hashes are unchanged.
+Input-plus-frame median-trial p95 was 8.09 ms Diary, 65.29 ms ticking and
+14.01 ms paused; forced scene-update median-trial p50 was 96.61–107.47 ms.
+These observations identify work to trace, but do not attribute a product root
+cause or prove phone performance. End lifecycle/latency remains separate.
+
+The 15:35 preflight failure remains in commit `1f34b6e30`, and the 15:53 native
+provider failure remains in `53505e141`. The process preflight correction is
+prospective and has offline regression coverage; it was not present in the
+recorded run. No repeat, phone action, install, release or CI pass is claimed.

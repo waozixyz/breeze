@@ -141,7 +141,7 @@ was `grants/grants.c:279:20`. Entity diagnostics included
 `account/encrypted/record.c:245:17`, and `account/encrypted/entity.c:186:51`.
 
 The saved desktop command receipt is `3ee77da8f0a49db847fd9baa0b30cce67bd2`.
-The current JSON contains this attempt's full pre/post scope digests and
+Commit `53505e141` contains this attempt's full pre/post scope digests and
 compiler hashes. Sources, compiler and C compiler stayed stable with no drift.
 Both runner hashes matched before/after: ordinary unwrapped
 `2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed`,
@@ -157,6 +157,72 @@ No harness, app or SDK code was changed for this attempt, and no phone action,
 installation or release was performed. The next actionable failure is the
 native JSON provider API mismatch, assigned back to the owning lane; another
 benchmark requires its fix and a fresh coordinated stable timing window.
+
+### Complete workload with concurrent compilation
+
+The single post-provider attempt ran at 16:16:52.060–16:20:36.416 UTC using
+Breeze `53505e141`, SDK `fb9fb5c6db4a9e9aa02d8fda5b18ef3547afe882`, compiler
+source `6f58cd1`, compiler binary SHA-256
+`90485fe65882c6f9f93940dfa825f1d60ad022237455f2a932ce6869a5e60316`, live
+Entity `46b2165ffb2f954f0829bd4dee81e007342767ce` and Grants
+`2ee2dfbe8130febd29bfd8f22b17dcd4b92dd48e`. Both providers resolved directly
+from Breeze's relative local links, not a cached older package. SDK/compiler
+working changes from other lanes were preserved and covered by pre/post source
+hashes; the commit IDs alone do not identify those bodies.
+
+Desktop receipt `5cdc7e549e0070b47e093732d52c9ad43775` exited0 and produced all
+45 unique rows. Full content passed across 15 mode trials: 97 native fields,
+2,448 field-text bytes, all 2,544 document bytes after reconstructing field
+separators, and 48 paragraphs. Source, compiler, C-compiler and runner checks
+passed with zero drift. Resident image SHA-256
+`7add19bb3bd5ec628507d7f3c8c609674ca09c3ad3f83efcdb560f982eb3eeab`
+matched before/after (19,526,608 bytes). All 213 initially loaded libraries
+retained their hashes; three additional libraries appeared in the final receipt.
+The ordinary runner was verified unwrapped and restored with unchanged hash;
+managed scratch was removed. Saved-result assertions passed in receipt
+`6b9670c2782878b786d77f02d0bf8308d08d`.
+
+**Timing isolation failed.** The initial `/proc/PID/exe` process scan silently
+skipped inaccessible entries; its empty output was not proof that no build was
+active. Saved `ps` observations found Grants compilation during host building
+(16:18:12), another provider build near sampling start (16:19:20), and an active
+Grants `island_unlock_test` native compile alongside the running fixture at
+16:20:09. Exact receipts and observation times are appended under the JSON's
+`timing_isolation` field. The original collector's `complete:true` means its
+workload, preservation and provenance gates passed. It does not override this
+overlap finding. No samples were corrected, subtracted, discarded or invented.
+
+The following are observed milliseconds, qualified by that overlap. Each entry
+is the median of five trials' p50/p95, not a percentile pooled across trials.
+
+| Mode | Work | Median trial p50 | Median trial p95 |
+| --- | --- | ---: | ---: |
+| Diary | Frame | 0.00366 | 4.12314 |
+| Ticking | Frame | 0.05617 | 4.52265 |
+| Paused | Frame | 0.04055 | 3.87652 |
+| Diary | Input + frame | 0.04199 | 8.08847 |
+| Ticking | Input + frame | 0.10010 | 65.29377 |
+| Paused | Input + frame | 0.08315 | 14.01095 |
+| Diary | Forced scene update | 96.61214 | 101.16282 |
+| Ticking | Forced scene update | 105.12596 | 108.17073 |
+| Paused | Forced scene update | 107.47072 | 115.95731 |
+
+Forced scene updates are expensive in every mode, and ticking has the largest
+observed input tail. The current aggregate update counts do not identify which
+slow input frames performed a full update or retained activity; a precise
+correlation trace is needed before assigning the spike to an app action.
+This logical-clock scene/input workload is separate from End lifecycle and
+latency, GPU presentation and Android/Moto behavior. No before/after improvement
+or uncontended baseline is established.
+
+After releasing the slot, a prospective benchmark-only fix replaced the broken
+permission-dependent process scan with a `ps` preflight. It rejects a visible
+compiler/build process or an unreadable table without stopping other workers,
+and records the observation before app checking. Offline regressions cover live,
+stopped and zombie processes, invalid metadata and lookup failures. This guard
+was not part of the measured source snapshot and does not continuously monitor
+the machine. No second timing attempt was started. The coordinator now owns
+the build slot; instrumented verification needs a fresh release.
 
 ## Incoming current build exercise
 

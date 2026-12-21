@@ -22,6 +22,7 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
+python3 -B benchmarks/process_state.py
 "$sdk/build/ziran-compile" check app.tsx
 # Remove the previous shared test wrapper with a normal build first. Only the
 # temporary benchmark runner uses the managed scratch BUILD_DIR.
