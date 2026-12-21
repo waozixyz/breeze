@@ -91,6 +91,7 @@ def run(image, artifacts, migrated):
                             assert app.poll() is None, 'Breeze launch fixture exited early'
                             text = (artifacts / (label + '.log')).read_text()
                             assert 'PASS first local state' in text, text
+                            assert 'PASS first hosted geometry' in text, text
                             assert 'PASS saved Practice action is laid out' in text, text
                             window = subprocess.check_output(
                                 ['xdotool', 'search', '--onlyvisible', '--name', 'Breeze isolated launch'],

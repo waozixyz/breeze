@@ -8,7 +8,10 @@ inspection during the managed task.
 
 The production shell must expose Tai Chi and the saved
 Diary/Habits/Practice/Lists pins in its first frame callback and every later
-callback. One case reads the atomic home-card document; another reads a
+callback. The banner and Start-button bounds must remain unchanged from the
+first measured layout through the settled screen. This geometry check does
+not assert image decode readiness; inspect the first visible artwork separately.
+One case reads the atomic home-card document; another reads a
 completed legacy import receipt. Both use real local SQLite/document storage,
 an isolated profile, a private Xvfb display and a network namespace.
 

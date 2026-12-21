@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Size the embedded Practice banner correctly from its first layout.
+
 - Restore saved Practice selection and navigation before the first screen is drawn.
 
 - Match Android launch to the light first screen and keep splash artwork inside the system mask.
