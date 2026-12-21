@@ -87,11 +87,15 @@ of an equivalent isolated normal-run input set is not yet available.
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
 native attempts, current provider/compiler blocker and incoming-build exercise.
 The current results JSON is a failed attempt with zero measurements. The latest
-run (15:35:22–15:35:24 UTC) failed `app.tsx` preflight with TS2571/TS18046
-unknown-type errors across Breeze and linked modules. SDK `41fe4d9f6`, compiler
-source `2fd5ceb`, and compiler binary `181c1baa…` were used; source, compiler
-and C-compiler fingerprints stayed stable with no drift. No host build, runtime
-guard or timing was reached; the ordinary runner was untouched and scratch
-cleanup passed. The earlier uncontrolled-field cache bug is fixed and has an
-offline native regression pass, but the full 45-row workload remains unverified.
-No phone or native runtime pass is claimed.
+run (15:53:50–15:56:05 UTC) passed `app.tsx` preflight and both host builds,
+then failed native provider compilation: Grants and Entity still call undeclared
+`zx_json_parse` / `zx_json_stringify`. SDK `fb9fb5c6d`, compiler source
+`6f58cd1`, and compiler binary `90485fe6…` were used. Source, compiler,
+C-compiler and both runner fingerprints stayed stable with no drift; the
+ordinary runner remained unwrapped and scratch cleanup passed. No fixture
+runtime, preservation receipt or timing was reached, so median/p95 values
+are unavailable. The 15:35 preflight failure remains preserved in commit
+`1f34b6e30`. The controlled-field guard has an offline native regression pass,
+but the full 45-row workload remains unverified. The next owning-lane action
+is to reconcile native JSON provider calls/declarations, then coordinate a new
+stable timing window. No phone or native runtime pass is claimed.

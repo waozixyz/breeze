@@ -1,14 +1,14 @@
 {
-  "started_at_utc": "2026-12-21T15:35:22.800405+00:00",
+  "started_at_utc": "2026-12-21T15:53:50.514042+00:00",
   "logical_cpu_count": 32,
   "load_average_before": [
-    25.25732421875,
-    27.76611328125,
-    29.8076171875
+    24.0341796875,
+    24.904296875,
+    26.71728515625
   ],
-  "breeze": "54a3291ad0f55e8bf781c707a850d03304811a73",
+  "breeze": "1f34b6e30695fcc7b1efa956e970248c03be5205",
   "practice": "14159592a6299e491fe7ed34d7e82ba20c78625f",
-  "sdk": "41fe4d9f60a683f05d8d18d6695e4ec6e1658672",
+  "sdk": "fb9fb5c6db4a9e9aa02d8fda5b18ef3547afe882",
   "machine": "x86_64",
   "viewport": [
     390,
@@ -23,7 +23,7 @@
     "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
   },
   "source_inputs": {
-    "sha256": "aa2c746e92615276cff5013e1a0d7f8f38dfde4a8b1b2765354ecc3e6190a73f",
+    "sha256": "8c44f4ae99027c29f04b18db7577e7a3ee4b858e8cd51e7a0ba903269333857d",
     "scopes": {
       "app": {
         "files": 156,
@@ -271,24 +271,49 @@
       },
       "sdk": {
         "files": 636,
-        "sha256": "202b49e38d77f22585d38e9b6365bd1aef80a2be83720e5f2f994528c16257ca"
+        "sha256": "3901efd0aa7b084fea8d8971e546d2220f5967975600c0a6fbf5dc78072cfe36"
       }
     }
   },
   "compiler": {
-    "sha256": "181c1baa7881680f300b927deb8f00f5432c72726c4da324bdff6c3450151b66",
-    "bytes": 6283984,
-    "mtime_ns": 1797867208268639329
+    "sha256": "90485fe65882c6f9f93940dfa825f1d60ad022237455f2a932ce6869a5e60316",
+    "bytes": 6284032,
+    "mtime_ns": 1797867951604963642
   },
   "clock": "60Hz logical clock shared by native editor deadlines and frame callbacks; POSIX wall/CPU clocks measure actual work",
   "prior_invalid_run": "Whole-document text was mistakenly sent to one active RichEditor paragraph. That run is not a performance baseline. The resulting 358x18762 CSS box failure is retained in the GPU regression.",
   "measurements": [],
   "content_preservation": null,
-  "runner_events": [],
+  "runner_events": [
+    {
+      "stage": "ordinary_before",
+      "sha256": "2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed",
+      "bytes": 3337480,
+      "benchmark_wrapped": false
+    },
+    {
+      "stage": "before",
+      "sha256": "536497eb20ff3ceefd085335413913a9141624265e30ff20c8a3c9796bc02619",
+      "bytes": 3362088,
+      "benchmark_wrapped": true
+    },
+    {
+      "stage": "after",
+      "sha256": "536497eb20ff3ceefd085335413913a9141624265e30ff20c8a3c9796bc02619",
+      "bytes": 3362088,
+      "benchmark_wrapped": true
+    },
+    {
+      "stage": "restored",
+      "sha256": "2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed",
+      "bytes": 3337480,
+      "benchmark_wrapped": false
+    }
+  ],
   "runtime_events": [],
   "exit_code": 1,
   "source_inputs_after": {
-    "sha256": "aa2c746e92615276cff5013e1a0d7f8f38dfde4a8b1b2765354ecc3e6190a73f",
+    "sha256": "8c44f4ae99027c29f04b18db7577e7a3ee4b858e8cd51e7a0ba903269333857d",
     "scopes": {
       "app": {
         "files": 156,
@@ -536,37 +561,37 @@
       },
       "sdk": {
         "files": 636,
-        "sha256": "202b49e38d77f22585d38e9b6365bd1aef80a2be83720e5f2f994528c16257ca"
+        "sha256": "3901efd0aa7b084fea8d8971e546d2220f5967975600c0a6fbf5dc78072cfe36"
       }
     }
   },
   "source_drift": [],
   "sources_stable": true,
   "compiler_after": {
-    "sha256": "181c1baa7881680f300b927deb8f00f5432c72726c4da324bdff6c3450151b66",
-    "bytes": 6283984,
-    "mtime_ns": 1797867208268639329
+    "sha256": "90485fe65882c6f9f93940dfa825f1d60ad022237455f2a932ce6869a5e60316",
+    "bytes": 6284032,
+    "mtime_ns": 1797867951604963642
   },
   "compiler_stable": true,
   "cc_stable": true,
   "runtime_stable": false,
-  "finished_at_utc": "2026-12-21T15:35:24.374190+00:00",
+  "finished_at_utc": "2026-12-21T15:56:05.689303+00:00",
   "load_average_after": [
-    25.25732421875,
-    27.76611328125,
-    29.8076171875
+    26.00927734375,
+    25.47412109375,
+    26.68896484375
   ],
-  "runner_stable": false,
-  "ordinary_runner_restored": false,
+  "runner_stable": true,
+  "ordinary_runner_restored": true,
   "complete": false,
   "failure_tail": [
-    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:254:40: TS18046: The value is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:353:20: TS2571: Object is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:399:33: TS18046: The value is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:544:22: TS2571: Object is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/breeze/src/profile/achievements.ts:112:8: TS18046: The value is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/breeze/src/profile/achievements.ts:115:17: TS18046: The value is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/breeze/src/shell/tray.ts:86:11: TS18046: The value is of type 'unknown'.",
-    "/mnt/storage/Projects/waozi/breeze/src/shell/tray.ts:164:23: TS18046: The value is of type 'unknown'."
+    "   23 | static inline ZxValue zx_mesh_field(ZxRuntime *r, ZxValue object, const char *name) {",
+    "      |                                                   ~~~~~~~~^~~~~~",
+    "/mnt/storage/Projects/waozi/entity/account/encrypted/entity.c:188:1: warning: control reaches end of non-void function [-Wreturn-type]",
+    "  188 | }",
+    "      | ^",
+    "ziran: native provider build exited with status 1",
+    "BREEZE_RUNNER {\"stage\": \"after\", \"sha256\": \"536497eb20ff3ceefd085335413913a9141624265e30ff20c8a3c9796bc02619\", \"bytes\": 3362088, \"benchmark_wrapped\": true}",
+    "BREEZE_RUNNER {\"stage\": \"restored\", \"sha256\": \"2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed\", \"bytes\": 3337480, \"benchmark_wrapped\": false}"
   ]
 }

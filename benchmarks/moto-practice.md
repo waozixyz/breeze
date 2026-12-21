@@ -121,11 +121,42 @@ on `parseJson(saved).value`, and TS18046 at line63:31 on assigning
 `current.value`. Numerous TS2571/TS18046 unknown-type diagnostics followed in
 Entity, Breeze, Lumi and Audio. The saved desktop receipt is
 `dca89fc04edd32164701f2f252a1b0ccfe63`; its output was sampled rather than
-rerunning the failed command. The current JSON contains this rejected attempt's
+rerunning the failed command. Commit `1f34b6e30` preserves this rejected attempt's
 full pre/post source-scope and compiler hashes plus the final diagnostic tail.
 No app or SDK source was edited here. Compiler/provider linkage, corrected
 runtime preservation and all 45 timing rows still need verification after the
 owning lane restores app preflight and the coordinator releases another slot.
+
+At 15:53:50–15:56:05 UTC, one post-fix attempt used SDK
+`fb9fb5c6db4a9e9aa02d8fda5b18ef3547afe882`, compiler source
+`6f58cd1e02154c50207ab01ac159e89d359d3377`, and compiler binary SHA-256
+`90485fe65882c6f9f93940dfa825f1d60ad022237455f2a932ce6869a5e60316`.
+`app.tsx` preflight and both O2 host builds passed. Native fixture provider
+compilation then failed (exit1) on undeclared `zx_json_parse` and
+`zx_json_stringify`; the resulting implicit `int` return caused incompatible
+`ZxValue` arguments, assignments and initializers. The earliest sampled error
+was `grants/grants.c:279:20`. Entity diagnostics included
+`account/encrypted/backup_wire.c:51:36` and `57:10`,
+`profile/inbe_sync.c:420:31`, `profile/inbe.c:57:10`, `399:18` and `434:14`,
+`account/encrypted/record.c:245:17`, and `account/encrypted/entity.c:186:51`.
+
+The saved desktop command receipt is `3ee77da8f0a49db847fd9baa0b30cce67bd2`.
+The current JSON contains this attempt's full pre/post scope digests and
+compiler hashes. Sources, compiler and C compiler stayed stable with no drift.
+Both runner hashes matched before/after: ordinary unwrapped
+`2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed`,
+temporary benchmark `536497eb20ff3ceefd085335413913a9141624265e30ff20c8a3c9796bc02619`.
+The ordinary runner was verified restored, managed scratch was removed, and
+the build/source freeze was explicitly released to both coordinators.
+
+This attempt produced zero of 45 rows and no runtime image/library or content
+preservation receipt. Median/p95 and full-content preservation are unverified;
+no performance or lifecycle conclusion follows. Offline evidence checks and
+saved-result assertions passed (`bddf38c779b4d951ea024a4e9015526e37a8`).
+No harness, app or SDK code was changed for this attempt, and no phone action,
+installation or release was performed. The next actionable failure is the
+native JSON provider API mismatch, assigned back to the owning lane; another
+benchmark requires its fix and a fresh coordinated stable timing window.
 
 ## Incoming current build exercise
 
