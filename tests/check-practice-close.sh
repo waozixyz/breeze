@@ -7,11 +7,10 @@ export HARMONY_DESKTOP_RECOVERY=0
 ulimit -c 0
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/breeze-close.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
-export ZIRAN_ROOT="$sdk" BUILD_DIR="$PWD/build"
+export ZIRAN_ROOT="$sdk" BUILD_DIR="$scratch"
 export PKG_CONFIG_PATH="$(sh "$sdk/tools/native-env" --print-pkg-config-path)"
-make -s -C "$sdk" -f Makefile -f - "$BUILD_DIR/ziran-ui" <<MAKE
+make -s -j1 -C "$sdk" -f Makefile -f - "$BUILD_DIR/ziran-ui" <<MAKE
 ZX_VIEW_FLAGS += -O0 -Wl,--wrap=zx_ui_run $PWD/tests/practice-close.c
-$BUILD_DIR/ziran-ui: $PWD/tests/practice-close.c
 MAKE
 export SQLITE_HOME="${SQLITE_HOME:-$HOME/.local/sqlite3}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"

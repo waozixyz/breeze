@@ -4,6 +4,12 @@
 
 - Include the device keyring provider required by the embedded account settings.
 
+- Let the app and navigation sleep between service checks during a quiet
+  floating meditation. Taps and typing still wake the app immediately.
+
+- Update the embedded Practice player so End and Cancel consume the tap and
+  the visible countdown can tick without rebuilding the Diary screen.
+
 - Keep the floating Practice player's circular close button fully inside the
   window. Confirm or cancel inside the player without losing a Diary draft.
 

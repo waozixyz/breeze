@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+sdk=$(cd ../../ziran && pwd -P)
+unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
+export HARMONY_DESKTOP_RECOVERY=0
+ulimit -c 0
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/breeze-end-shell.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+export ZIRAN_ROOT="$sdk" BUILD_DIR="$scratch"
+# Reject application/module errors before spending a native-host build.
+"$sdk/build/ziran-compile" check app.tsx
+export PKG_CONFIG_PATH="$(sh "$sdk/tools/native-env" --print-pkg-config-path)"
+make -s -j1 -C "$sdk" -f Makefile -f - "$BUILD_DIR/ziran-ui" <<MAKE
+ZX_VIEW_FLAGS += -O0 -Wl,--wrap=zx_ui_run -Wl,--wrap=zx_ui_dispatch_click -Wl,--wrap=zx_frame_clock $PWD/tests/practice-end-shell.c
+MAKE
+export SQLITE_HOME="${SQLITE_HOME:-$HOME/.local/sqlite3}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export HOME="$scratch" ZX_NAMESPACE_ROOT="$scratch" XDG_CONFIG_HOME="$scratch/config"
+export XDG_DATA_HOME="$scratch/data" LIBGL_ALWAYS_SOFTWARE=1
+mkdir -p "$XDG_DATA_HOME/ziran/breeze"
+
+xvfb-run -a -s '-screen 0 1024x900x24 -nolisten tcp' \
+  unshare -Urn timeout 120 "$sdk/build/ziran-compile" run app.tsx

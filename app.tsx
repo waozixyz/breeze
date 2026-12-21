@@ -318,7 +318,9 @@ export function App() {
           legacyMigration.value !== "importing"
         ) {
           // Tray actions and panel-loss recovery remain live between polls.
-          return tray.frame(time) || remindersChanged;
+          return (
+            tray.frame(time) || remindersChanged || { nextFrame: lastShellPoll + 100 }
+          );
         }
         lastShellPoll = time;
         polledTab = active;
@@ -341,7 +343,7 @@ export function App() {
         }
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
         const trayChanged = tray.frame(time);
-        return (
+        const changed =
           trayChanged ||
           remindersChanged ||
           themeChanged ||
@@ -349,7 +351,15 @@ export function App() {
           habitsChanged ||
           practiceChanged ||
           diaryChanged ||
-          guestsChanged
+          guestsChanged;
+        return (
+          changed ||
+          ((floating() || active === "diary" || active === "practice") &&
+          !guestsBusy() &&
+          legacyMigration.value !== "loading" &&
+          legacyMigration.value !== "importing"
+            ? { nextFrame: time + 100 }
+            : false)
         );
       }}
     >

@@ -71,19 +71,19 @@ for (const [key, expected] of [
   screen.value = "runner";
   miniPlayer.value = miniExitOpen.value = true;
   calls = [];
-  controls.cancelMiniExit();
-  controls.endMiniSession();
+  assert.equal(controls.cancelMiniExit(), true, "Cancel consumes the visible action");
+  assert.equal(controls.endMiniSession(), true, "Stale End remains consumed");
   assert.deepEqual(calls, [], "Cancel retains runner and resources");
   assert.equal(screen.value, "runner");
   miniExitOpen.value = true;
-  controls.endMiniSession();
+  assert.equal(controls.endMiniSession(), true, "End consumes the visible action");
   assert.deepEqual(calls, [
     "expand",
     ["picture", false],
     "background-stop",
     expected,
   ]);
-  controls.endMiniSession();
+  assert.equal(controls.endMiniSession(), true, "Repeated End remains consumed");
   assert.equal(calls.length, 4, "Repeat confirm cannot save or release twice");
 }
 for (const [flag, value] of [
@@ -96,7 +96,7 @@ for (const [flag, value] of [
   screen.value = "runner";
   flag.value = value;
   calls = [];
-  controls.endMiniSession();
+  assert.equal(controls.endMiniSession(), true, "Guarded End remains consumed");
   assert.deepEqual(
     calls,
     [],
