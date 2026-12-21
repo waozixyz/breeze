@@ -5,6 +5,20 @@ runner with normal O2 host optimization and reuses the production app fixture.
 It records revisions and measurements in `diary-practice-results.json`, including
 failed/incomplete status. Compiler and runtime failures propagate.
 
+For a new measured candidate, supply `--output NAME.json`, for example
+`python3 -B benchmarks/diary-practice.py --trace-input --output diary-practice-retained-css-results.json`.
+The filename must be a simple JSON basename within `benchmarks`. An explicitly
+named existing path is rejected before build/run. Without `--output`, an occupied
+default filename gets the first unused numbered suffix, such as
+`diary-practice-results-1.json`, so the documented command remains usable.
+`BREEZE_OUTPUT` prints the selected name. Exclusive creation also rejects a
+collision at write time. Earlier evidence is preserved.
+
+The [retained CSS candidate comparison](diary-practice-retained-css.md) records a
+second complete instrumented run at SDK `82006c946`. It did not demonstrate a
+Breeze lag improvement: ten retained binding-frame events still took 63–71 ms,
+and the input-triggered tree pattern remained unchanged.
+
 The opt-in `python3 -B benchmarks/diary-practice.py --trace-input` is a distinct
 instrumented verification (`input-trace-v1`). It writes
 `diary-practice-instrumented-results.json` and preserves the ordinary result.

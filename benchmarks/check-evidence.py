@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -175,6 +176,58 @@ assert runner_state.runtime_stable(changed)
 
 # Execute only the existing result-validation AST, never its build subprocess.
 tree = ast.parse((root / 'benchmarks/diary-practice.py').read_text())
+output_functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                    and node.name in ('result_path', 'write_result')]
+assert len(output_functions) == 2
+output_scope = dict(re=re, json=json, Path=Path)
+exec(compile(ast.Module(body=output_functions, type_ignores=[]), '<output>', 'exec'),
+     output_scope)
+with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR'], prefix='benchmark-output-check-') as temporary:
+    directory = Path(temporary)
+    choose = output_scope['result_path']
+    write = output_scope['write_result']
+    assert choose(directory, None, False).name == 'diary-practice-results.json'
+    assert choose(directory, None, True).name == 'diary-practice-instrumented-results.json'
+    default = directory / 'diary-practice-results.json'
+    default.write_bytes(b'preserve default evidence')
+    assert choose(directory, None, False).name == 'diary-practice-results-1.json'
+    (directory / 'diary-practice-results-1.json').symlink_to(directory / 'missing')
+    assert choose(directory, None, False).name == 'diary-practice-results-2.json'
+    assert default.read_bytes() == b'preserve default evidence'
+    for name in ('../outside.json', '/outside.json', 'nested/out.json',
+                 '.hidden.json', 'out.txt', 'bad\\name.json', 'bad\nname.json'):
+        try:
+            choose(directory, name, True)
+            raise AssertionError('unsafe result filename accepted')
+        except ValueError:
+            pass
+    path = choose(directory, 'candidate-results.json', True)
+    write(path, {'complete': False, 'measurements': []})
+    original = path.read_bytes()
+    for operation in (lambda: choose(directory, path.name, True),
+                      lambda: write(path, {'complete': True})):
+        try:
+            operation()
+            raise AssertionError('existing evidence accepted for overwrite')
+        except FileExistsError:
+            pass
+        assert path.read_bytes() == original
+    # A file can appear after the initial path validation and must still survive.
+    race = choose(directory, 'later-results.json', True)
+    race.write_bytes(b'preserve newly arrived evidence')
+    try:
+        write(race, {})
+        raise AssertionError('late collision overwrote evidence')
+    except FileExistsError:
+        pass
+    assert race.read_bytes() == b'preserve newly arrived evidence'
+    link = directory / 'link.json'
+    link.symlink_to(directory / 'absent.json')
+    try:
+        choose(directory, link.name, True)
+        raise AssertionError('dangling result symlink accepted')
+    except FileExistsError:
+        pass
 validation = [node for node in tree.body if isinstance(node, ast.Assign) and (
     any(isinstance(t, ast.Name) and t.id in {'expected', 'actual'} for t in node.targets)
     or any(isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant)

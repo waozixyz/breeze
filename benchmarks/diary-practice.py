@@ -9,6 +9,7 @@ import sys
 import statistics
 import shutil
 import argparse
+import re
 from input_trace import validate as validate_trace, summarize as summarize_trace
 from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256, resolved_sources
 from runner_state import runtime_stable
@@ -18,7 +19,39 @@ sdk, _ = workload_scopes(root)
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--trace-input', action='store_true',
                     help='distinct instrumented run; preserve ordinary result file')
+parser.add_argument('--output', metavar='NAME.json',
+                    help='new result basename inside benchmarks; never overwrite evidence')
 args = parser.parse_args()
+
+
+def result_path(directory, name, trace):
+    if name is None:
+        name = ('diary-practice-instrumented-results.json' if trace
+                else 'diary-practice-results.json')
+        base = Path(name).stem
+        sequence = 0
+        while (directory / name).exists() or (directory / name).is_symlink():
+            sequence += 1
+            name = f'{base}-{sequence}.json'
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*\.json', name):
+        raise ValueError('--output must be a simple JSON basename inside benchmarks')
+    path = directory / name
+    if path.exists() or path.is_symlink():
+        raise FileExistsError(f'Refusing to overwrite benchmark evidence: {path.name}')
+    return path
+
+
+def write_result(path, result):
+    # Exclusive create also protects against another file appearing after preflight.
+    with path.open('x') as output:
+        output.write(json.dumps(result, indent=2) + '\n')
+
+
+try:
+    destination = result_path(root / 'benchmarks', args.output, args.trace_input)
+except (ValueError, FileExistsError) as error:
+    parser.error(str(error))
+print('BREEZE_OUTPUT ' + destination.name, flush=True)
 
 
 def revision(path):
@@ -156,8 +189,5 @@ else:
                 "median_trial_cpu_mean_ms": statistics.median(m["cpu_mean_ms"] for m in rows),
             })
     print("BREEZE_SUMMARY " + json.dumps(result["summary"]))
-(root / ("benchmarks/diary-practice-instrumented-results.json" if args.trace_input
-         else "benchmarks/diary-practice-results.json")).write_text(
-    json.dumps(result, indent=2) + "\n"
-)
+write_result(destination, result)
 sys.exit(0 if result["complete"] else result["exit_code"] or 1)
