@@ -23,6 +23,7 @@ packages = json.loads(Path('ziran.lock').read_text())['packages']
 modules = {'math', 'avif', 'namespace', 'pcre2', 'gdx', 'terminal', 'react', 'ed25519', 'websocket', 'x25519'}
 modules.update(name.split('/')[1] for name in packages if name.startswith('ziran/'))
 subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=6', '--',
+                'src/compiler', 'zx-runtime',
                 *sorted('modules/' + name for name in modules)], check=True)
 
 # The application sources are pinned by Breeze, independently of the SDK.
