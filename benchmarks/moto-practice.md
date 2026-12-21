@@ -93,7 +93,7 @@ both host builds and native provider compilation to pass. The runtime logged
 timing (exit134, zero rows). Compiler/C-compiler and both runner hashes stayed
 stable; the ordinary runner remained unwrapped and managed scratch was removed.
 Only SDK `src/platform/android/{gpu.c,gpu.h,input_timing.h,zx_host.c}` drifted;
-the current result JSON retains those four before/after hashes. The heavy slot
+the failed result in commit `54a3291ad` retains those four before/after hashes. The heavy slot
 and source freeze were released immediately after this attempt.
 
 Source inspection found the harness error: `FieldState` stores uncontrolled
@@ -106,6 +106,26 @@ field and a changed ID. The full 45-row workload remains unverified. Future
 Linux snapshots exclude SDK `src/platform/android/`, which the Linux host does
 not compile, while retaining shared platform and compiler target code. The
 failed result is unchanged by this prospective correction.
+
+At 15:35:22–15:35:24 UTC, the post-JSON exclusive window used SDK
+`41fe4d9f60a683f05d8d18d6695e4ec6e1658672`, compiler source
+`2fd5ceb366921b001a82932a851cf446e87ca195` and compiler binary SHA-256
+`181c1baa7881680f300b927deb8f00f5432c72726c4da324bdff6c3450151b66`.
+`app.tsx` preflight failed (exit1) before either host build; zero rows, no runtime
+content/image/library receipt. Sources, compiler and C compiler stayed stable,
+with no drift. The ordinary runner was untouched, managed scratch was removed,
+and the timing slot was immediately released to both coordinators.
+
+The first diagnostics were TS2571 at `entity/profile/local-style.ts:29:27`
+on `parseJson(saved).value`, and TS18046 at line63:31 on assigning
+`current.value`. Numerous TS2571/TS18046 unknown-type diagnostics followed in
+Entity, Breeze, Lumi and Audio. The saved desktop receipt is
+`dca89fc04edd32164701f2f252a1b0ccfe63`; its output was sampled rather than
+rerunning the failed command. The current JSON contains this rejected attempt's
+full pre/post source-scope and compiler hashes plus the final diagnostic tail.
+No app or SDK source was edited here. Compiler/provider linkage, corrected
+runtime preservation and all 45 timing rows still need verification after the
+owning lane restores app preflight and the coordinator releases another slot.
 
 ## Incoming current build exercise
 

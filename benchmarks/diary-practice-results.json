@@ -1,14 +1,14 @@
 {
-  "started_at_utc": "2026-12-21T14:56:30.277050+00:00",
+  "started_at_utc": "2026-12-21T15:35:22.800405+00:00",
   "logical_cpu_count": 32,
   "load_average_before": [
-    39.3662109375,
-    38.4482421875,
-    39.94482421875
+    25.25732421875,
+    27.76611328125,
+    29.8076171875
   ],
-  "breeze": "f1a5d40de774a115de4b970a5bb586ad3aaa1123",
+  "breeze": "54a3291ad0f55e8bf781c707a850d03304811a73",
   "practice": "14159592a6299e491fe7ed34d7e82ba20c78625f",
-  "sdk": "0c9e4cfed912ad81abec8490acf696d0d55936fc",
+  "sdk": "41fe4d9f60a683f05d8d18d6695e4ec6e1658672",
   "machine": "x86_64",
   "viewport": [
     390,
@@ -23,7 +23,7 @@
     "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
   },
   "source_inputs": {
-    "sha256": "cfc023d35d72606e11d9f94a59dfdff6361125fc8dbca32f947e864e87ac4c62",
+    "sha256": "aa2c746e92615276cff5013e1a0d7f8f38dfde4a8b1b2765354ecc3e6190a73f",
     "scopes": {
       "app": {
         "files": 156,
@@ -35,7 +35,7 @@
       },
       "harness": {
         "files": 7,
-        "sha256": "4b483519eddfb60096fc8e892419ddad0d01a67f9264533efaab75f88895af06"
+        "sha256": "54007ab51717e57a7eb2d251a4a7678f0c9611e69e7c5009a9dca00a482fb7ce"
       },
       "module/waozi/apps": {
         "files": 88,
@@ -43,7 +43,7 @@
       },
       "module/waozi/diary": {
         "files": 147,
-        "sha256": "438a302c65b2d5acb21d6bc7ca055103105c044ca07428d68cc0694df06432b7"
+        "sha256": "6e07baabe67e66fafbd1f6ef3a7f048d60d1982ee4be2dae70d2c5e93fe175b8"
       },
       "module/waozi/entity": {
         "files": 276,
@@ -79,11 +79,11 @@
       },
       "module/ziran/assets": {
         "files": 8,
-        "sha256": "ea33e61dbebfadd25fa472319cf0ffab778a98a2d538f35ea45358500d989623"
+        "sha256": "1efecaf080909021b60b87a4dbf33fd2abf34b416ad0de76331c35259f6bcd19"
       },
       "module/ziran/audio": {
         "files": 25,
-        "sha256": "715173e712de076e1450afcb4f2b44f76aafb731b3d213032203e90bc7ca2bfd"
+        "sha256": "dfc5fbc2876a3b912c583cb582a1e1725e5087b83e2db58798b3f3c2456d5174"
       },
       "module/ziran/avif": {
         "files": 7,
@@ -95,15 +95,15 @@
       },
       "module/ziran/camera": {
         "files": 7,
-        "sha256": "6038ad6b45c0908abdee0c55e0b9dd5ed9a7ef1f02bbce4175e1ae043d417171"
+        "sha256": "1a843039a062aef88595901d8bb5a932e45cd32fc97fed3f4d64efaacfafe5b0"
       },
       "module/ziran/charts": {
         "files": 36,
-        "sha256": "464d463a21e800404529e4874e792061887c576944d8a468cfddaa7da4b52987"
+        "sha256": "1be24b040e950da06bb197daae909944d9a34ac1364f220b5bce8b17951c9151"
       },
       "module/ziran/clipboard": {
         "files": 15,
-        "sha256": "6545a5c2dc2b5189e69abc39cd63d1444006ab2988c559890052850eaa601afd"
+        "sha256": "acf41eafdacdc72dec49908b0355c5d6cf228677640d74271100d8923be68d33"
       },
       "module/ziran/color": {
         "files": 5,
@@ -115,19 +115,19 @@
       },
       "module/ziran/desktop": {
         "files": 8,
-        "sha256": "e163e25109ec04629dac97c0d3421abbc574afd27c96c4c3015c1f1b8ed00f50"
+        "sha256": "0f055b67ba38de202f07aea1b30a7ccaad89f18d27fca8db92066f50808f2839"
       },
       "module/ziran/device-secret": {
         "files": 5,
-        "sha256": "d98be22e8a39f396e260d7ecbbc5d1469aa24c7c784735d96e69fce6facaea2c"
+        "sha256": "61b2531a6e052fb73713f58a4756bdf4b14db38e2d8ef6ff520123c6c9f5c572"
       },
       "module/ziran/embedded-app": {
         "files": 7,
-        "sha256": "468ae3a3612de513a21b153940344ae22f562bc98ec2985b5c008dc51157125e"
+        "sha256": "7914b80b81506b35700bf898cd6ccf6a9a2920114479679f4c98da3628047b37"
       },
       "module/ziran/files": {
         "files": 29,
-        "sha256": "3d736af41729abc68321a0f931c7afc6104fe17a16e53d90f5614e5a8633b547"
+        "sha256": "b068e4cdc6d55ee699bb85f23b8d76c35cfd45f6c25c99a9df505b300f210d9a"
       },
       "module/ziran/formula": {
         "files": 15,
@@ -139,15 +139,15 @@
       },
       "module/ziran/graphics": {
         "files": 8,
-        "sha256": "90142b95668a45ff86e47330d92caf56c395688872731ed0a5a6fee7d7cb5f3a"
+        "sha256": "95dc590ec2859b7c3a3dade6dbfc2a92e4bec3c3952f09246baa861457965f7a"
       },
       "module/ziran/host": {
         "files": 25,
-        "sha256": "02c75b43e8bbcc6bfee59d562c102df5f0e554f25d0771dfb97be98556c98ba5"
+        "sha256": "fd0bbc4f356e8355a5759b82261c7b600f4f47f99610b9fd1e573cde4ee4ad9d"
       },
       "module/ziran/http": {
         "files": 20,
-        "sha256": "436aa477d892273ee97bd8214bea263ee2efb212064d0f41a7eacd22ae7e5558"
+        "sha256": "02a4a7b0ccd01bf1c60ae34f0e730932825bab566a5c44b8040764e7517447bd"
       },
       "module/ziran/i18n": {
         "files": 5,
@@ -155,11 +155,11 @@
       },
       "module/ziran/icons": {
         "files": 16,
-        "sha256": "5990301897e09fd9102244064d683ad80987c1da722e683cc2ac6ce5f5c9d338"
+        "sha256": "5410e6ef9cbddac96a2baa2d41c4d5cb3c074f5effd5a47a371f449e106cd6a9"
       },
       "module/ziran/json": {
         "files": 21,
-        "sha256": "5e03938e39dc425cf2abbbb0551f510b26e1fff0b3b0d6362c7b909fcc0091b9"
+        "sha256": "c0d4d99b7503e421c531f74a14ea783377b8aa64783216186f5cec03689a3f52"
       },
       "module/ziran/math": {
         "files": 26,
@@ -167,7 +167,7 @@
       },
       "module/ziran/mesh": {
         "files": 66,
-        "sha256": "d3e7a65695d20bead4f6e44c9cbd1466ddbce182c75f914e4944453fd6132fa1"
+        "sha256": "b09ceaecee2fa573612e1b0661ecd64a67290cf9d934cc336811bc730f0fd4dd"
       },
       "module/ziran/mldsa44": {
         "files": 5,
@@ -175,11 +175,11 @@
       },
       "module/ziran/mui": {
         "files": 88,
-        "sha256": "dd88c74f84d7ad87b658fed33cf3fbeb2b46853949659bed3e3a5496630271f5"
+        "sha256": "8fa6dcea4d78a26024eea24a562e26435392c1780aaa43a2679f75b87020f1f6"
       },
       "module/ziran/namespace": {
         "files": 20,
-        "sha256": "007b00352df775a226caca5471d234d2944fedbba7b04c4ff78a9d3c034da68d"
+        "sha256": "0c87a8e92345ca5891d01caf77ba09dc8ae88de6a932e134f604c09e16f6a1b7"
       },
       "module/ziran/oqs": {
         "files": 9,
@@ -195,11 +195,11 @@
       },
       "module/ziran/qr": {
         "files": 31,
-        "sha256": "d613b307d7da930d38f7a7bee54221ae40df45c3416380753a5b470e4a8f3c10"
+        "sha256": "52ca2271c027bcc10eb2faef771d19fd144b01c780cedf37613ccfd8b00d8e29"
       },
       "module/ziran/react": {
         "files": 78,
-        "sha256": "fb9b9d1470bf53787d6e09b292c313c926a88e15df60a1a0444c8f65c904169d"
+        "sha256": "12145ee1d03a03e434dbb0acb1652abef677646ffd84783c925364f183acd4ef"
       },
       "module/ziran/records": {
         "files": 9,
@@ -211,7 +211,7 @@
       },
       "module/ziran/scroll": {
         "files": 7,
-        "sha256": "3418ef647dfebc6828e2cebe759801e13cc69ad87c2010df5f47389d7e2c3d28"
+        "sha256": "d5cacad1b30f3a9280fa8596f5b6a7e20427b5a32e7d2dca2345d653d33cbc4c"
       },
       "module/ziran/sqlite": {
         "files": 8,
@@ -223,7 +223,7 @@
       },
       "module/ziran/storage": {
         "files": 17,
-        "sha256": "4577bb4bb0423682efaa244fc471c4a079fc486caf5e5f87a09ebc3b2f3a7540"
+        "sha256": "faf1e5461a9ffa6c7376c190edbf6b6e2d85071f2c90c4a12410779414b6197a"
       },
       "module/ziran/sync": {
         "files": 5,
@@ -239,11 +239,11 @@
       },
       "module/ziran/theme": {
         "files": 10,
-        "sha256": "cbc05b3abbb389b6bdf293566686a2cb50f4b5bd0da82f138978644bdf22a5bb"
+        "sha256": "7c7fea6fc8add44313af38e85064cda7222c792b47ed06d92c1293d5a0a8eece"
       },
       "module/ziran/three": {
         "files": 62,
-        "sha256": "1a7b9bd93557f3d01f58da13680c607557f98b1f0583f5e6eee5cefd40037836"
+        "sha256": "7bd95b7e5b84c896e30451795af46ac454ca60d89232fb53f53a5f83deda150d"
       },
       "module/ziran/time": {
         "files": 22,
@@ -255,11 +255,11 @@
       },
       "module/ziran/ui": {
         "files": 46,
-        "sha256": "4fed4a4f1b05e9760467b4374b60419819bd3d0b36e2331367e2fd9d955dc147"
+        "sha256": "ad4e5be500c8b9c023b2358ffd729cbae38f4983f7a8b58b81ff44d72c9dff75"
       },
       "module/ziran/websocket": {
         "files": 6,
-        "sha256": "0288998e18e658260227c55e584fd21603aea4bfc31fb1a79e490f05cfa5f765"
+        "sha256": "1e456938cdd9b528c16386ddb0c97f95a8b54cb2d1b4f4e673f5c76ddca345c2"
       },
       "module/ziran/x25519": {
         "files": 4,
@@ -267,53 +267,28 @@
       },
       "module/ziran/zip": {
         "files": 14,
-        "sha256": "3a0e365cba9f881a57435b647dfefa3660e45b41e41ca0ccee9c01e96c4a5034"
+        "sha256": "a32bce71e539409757f71fe0c88332101d006807bd05c4c7ab393b0b0c1707b1"
       },
       "sdk": {
-        "files": 643,
-        "sha256": "b304b7303179345feaf43e5b834f8acd953ece2e6f72ac15c9f05e24211c4a89"
+        "files": 636,
+        "sha256": "202b49e38d77f22585d38e9b6365bd1aef80a2be83720e5f2f994528c16257ca"
       }
     }
   },
   "compiler": {
-    "sha256": "38a940da803e608430abb7a959398779419088e070c659f4e2a3a7eefa6e6a17",
-    "bytes": 6292808,
-    "mtime_ns": 1797864765211149012
+    "sha256": "181c1baa7881680f300b927deb8f00f5432c72726c4da324bdff6c3450151b66",
+    "bytes": 6283984,
+    "mtime_ns": 1797867208268639329
   },
   "clock": "60Hz logical clock shared by native editor deadlines and frame callbacks; POSIX wall/CPU clocks measure actual work",
   "prior_invalid_run": "Whole-document text was mistakenly sent to one active RichEditor paragraph. That run is not a performance baseline. The resulting 358x18762 CSS box failure is retained in the GPU regression.",
   "measurements": [],
   "content_preservation": null,
-  "runner_events": [
-    {
-      "stage": "ordinary_before",
-      "sha256": "8e1202b32ef4811f39406e6d471be114541c6e221f6515ab832df046e89912a3",
-      "bytes": 3357960,
-      "benchmark_wrapped": false
-    },
-    {
-      "stage": "before",
-      "sha256": "4a3ed9d278fdda9e3ab6c3012f5f0f63319ba194b3cfe8b1e1280dce806b4b5d",
-      "bytes": 3378472,
-      "benchmark_wrapped": true
-    },
-    {
-      "stage": "after",
-      "sha256": "4a3ed9d278fdda9e3ab6c3012f5f0f63319ba194b3cfe8b1e1280dce806b4b5d",
-      "bytes": 3378472,
-      "benchmark_wrapped": true
-    },
-    {
-      "stage": "restored",
-      "sha256": "8e1202b32ef4811f39406e6d471be114541c6e221f6515ab832df046e89912a3",
-      "bytes": 3357960,
-      "benchmark_wrapped": false
-    }
-  ],
+  "runner_events": [],
   "runtime_events": [],
-  "exit_code": 134,
+  "exit_code": 1,
   "source_inputs_after": {
-    "sha256": "fd01743f4980454bf3f8ed4661e8f86d8b2288f18537c8e9578b5ccc77bc4005",
+    "sha256": "aa2c746e92615276cff5013e1a0d7f8f38dfde4a8b1b2765354ecc3e6190a73f",
     "scopes": {
       "app": {
         "files": 156,
@@ -325,7 +300,7 @@
       },
       "harness": {
         "files": 7,
-        "sha256": "4b483519eddfb60096fc8e892419ddad0d01a67f9264533efaab75f88895af06"
+        "sha256": "54007ab51717e57a7eb2d251a4a7678f0c9611e69e7c5009a9dca00a482fb7ce"
       },
       "module/waozi/apps": {
         "files": 88,
@@ -333,7 +308,7 @@
       },
       "module/waozi/diary": {
         "files": 147,
-        "sha256": "438a302c65b2d5acb21d6bc7ca055103105c044ca07428d68cc0694df06432b7"
+        "sha256": "6e07baabe67e66fafbd1f6ef3a7f048d60d1982ee4be2dae70d2c5e93fe175b8"
       },
       "module/waozi/entity": {
         "files": 276,
@@ -369,11 +344,11 @@
       },
       "module/ziran/assets": {
         "files": 8,
-        "sha256": "ea33e61dbebfadd25fa472319cf0ffab778a98a2d538f35ea45358500d989623"
+        "sha256": "1efecaf080909021b60b87a4dbf33fd2abf34b416ad0de76331c35259f6bcd19"
       },
       "module/ziran/audio": {
         "files": 25,
-        "sha256": "715173e712de076e1450afcb4f2b44f76aafb731b3d213032203e90bc7ca2bfd"
+        "sha256": "dfc5fbc2876a3b912c583cb582a1e1725e5087b83e2db58798b3f3c2456d5174"
       },
       "module/ziran/avif": {
         "files": 7,
@@ -385,15 +360,15 @@
       },
       "module/ziran/camera": {
         "files": 7,
-        "sha256": "6038ad6b45c0908abdee0c55e0b9dd5ed9a7ef1f02bbce4175e1ae043d417171"
+        "sha256": "1a843039a062aef88595901d8bb5a932e45cd32fc97fed3f4d64efaacfafe5b0"
       },
       "module/ziran/charts": {
         "files": 36,
-        "sha256": "464d463a21e800404529e4874e792061887c576944d8a468cfddaa7da4b52987"
+        "sha256": "1be24b040e950da06bb197daae909944d9a34ac1364f220b5bce8b17951c9151"
       },
       "module/ziran/clipboard": {
         "files": 15,
-        "sha256": "6545a5c2dc2b5189e69abc39cd63d1444006ab2988c559890052850eaa601afd"
+        "sha256": "acf41eafdacdc72dec49908b0355c5d6cf228677640d74271100d8923be68d33"
       },
       "module/ziran/color": {
         "files": 5,
@@ -405,19 +380,19 @@
       },
       "module/ziran/desktop": {
         "files": 8,
-        "sha256": "e163e25109ec04629dac97c0d3421abbc574afd27c96c4c3015c1f1b8ed00f50"
+        "sha256": "0f055b67ba38de202f07aea1b30a7ccaad89f18d27fca8db92066f50808f2839"
       },
       "module/ziran/device-secret": {
         "files": 5,
-        "sha256": "d98be22e8a39f396e260d7ecbbc5d1469aa24c7c784735d96e69fce6facaea2c"
+        "sha256": "61b2531a6e052fb73713f58a4756bdf4b14db38e2d8ef6ff520123c6c9f5c572"
       },
       "module/ziran/embedded-app": {
         "files": 7,
-        "sha256": "468ae3a3612de513a21b153940344ae22f562bc98ec2985b5c008dc51157125e"
+        "sha256": "7914b80b81506b35700bf898cd6ccf6a9a2920114479679f4c98da3628047b37"
       },
       "module/ziran/files": {
         "files": 29,
-        "sha256": "3d736af41729abc68321a0f931c7afc6104fe17a16e53d90f5614e5a8633b547"
+        "sha256": "b068e4cdc6d55ee699bb85f23b8d76c35cfd45f6c25c99a9df505b300f210d9a"
       },
       "module/ziran/formula": {
         "files": 15,
@@ -429,15 +404,15 @@
       },
       "module/ziran/graphics": {
         "files": 8,
-        "sha256": "90142b95668a45ff86e47330d92caf56c395688872731ed0a5a6fee7d7cb5f3a"
+        "sha256": "95dc590ec2859b7c3a3dade6dbfc2a92e4bec3c3952f09246baa861457965f7a"
       },
       "module/ziran/host": {
         "files": 25,
-        "sha256": "02c75b43e8bbcc6bfee59d562c102df5f0e554f25d0771dfb97be98556c98ba5"
+        "sha256": "fd0bbc4f356e8355a5759b82261c7b600f4f47f99610b9fd1e573cde4ee4ad9d"
       },
       "module/ziran/http": {
         "files": 20,
-        "sha256": "436aa477d892273ee97bd8214bea263ee2efb212064d0f41a7eacd22ae7e5558"
+        "sha256": "02a4a7b0ccd01bf1c60ae34f0e730932825bab566a5c44b8040764e7517447bd"
       },
       "module/ziran/i18n": {
         "files": 5,
@@ -445,11 +420,11 @@
       },
       "module/ziran/icons": {
         "files": 16,
-        "sha256": "5990301897e09fd9102244064d683ad80987c1da722e683cc2ac6ce5f5c9d338"
+        "sha256": "5410e6ef9cbddac96a2baa2d41c4d5cb3c074f5effd5a47a371f449e106cd6a9"
       },
       "module/ziran/json": {
         "files": 21,
-        "sha256": "5e03938e39dc425cf2abbbb0551f510b26e1fff0b3b0d6362c7b909fcc0091b9"
+        "sha256": "c0d4d99b7503e421c531f74a14ea783377b8aa64783216186f5cec03689a3f52"
       },
       "module/ziran/math": {
         "files": 26,
@@ -457,7 +432,7 @@
       },
       "module/ziran/mesh": {
         "files": 66,
-        "sha256": "d3e7a65695d20bead4f6e44c9cbd1466ddbce182c75f914e4944453fd6132fa1"
+        "sha256": "b09ceaecee2fa573612e1b0661ecd64a67290cf9d934cc336811bc730f0fd4dd"
       },
       "module/ziran/mldsa44": {
         "files": 5,
@@ -465,11 +440,11 @@
       },
       "module/ziran/mui": {
         "files": 88,
-        "sha256": "dd88c74f84d7ad87b658fed33cf3fbeb2b46853949659bed3e3a5496630271f5"
+        "sha256": "8fa6dcea4d78a26024eea24a562e26435392c1780aaa43a2679f75b87020f1f6"
       },
       "module/ziran/namespace": {
         "files": 20,
-        "sha256": "007b00352df775a226caca5471d234d2944fedbba7b04c4ff78a9d3c034da68d"
+        "sha256": "0c87a8e92345ca5891d01caf77ba09dc8ae88de6a932e134f604c09e16f6a1b7"
       },
       "module/ziran/oqs": {
         "files": 9,
@@ -485,11 +460,11 @@
       },
       "module/ziran/qr": {
         "files": 31,
-        "sha256": "d613b307d7da930d38f7a7bee54221ae40df45c3416380753a5b470e4a8f3c10"
+        "sha256": "52ca2271c027bcc10eb2faef771d19fd144b01c780cedf37613ccfd8b00d8e29"
       },
       "module/ziran/react": {
         "files": 78,
-        "sha256": "fb9b9d1470bf53787d6e09b292c313c926a88e15df60a1a0444c8f65c904169d"
+        "sha256": "12145ee1d03a03e434dbb0acb1652abef677646ffd84783c925364f183acd4ef"
       },
       "module/ziran/records": {
         "files": 9,
@@ -501,7 +476,7 @@
       },
       "module/ziran/scroll": {
         "files": 7,
-        "sha256": "3418ef647dfebc6828e2cebe759801e13cc69ad87c2010df5f47389d7e2c3d28"
+        "sha256": "d5cacad1b30f3a9280fa8596f5b6a7e20427b5a32e7d2dca2345d653d33cbc4c"
       },
       "module/ziran/sqlite": {
         "files": 8,
@@ -513,7 +488,7 @@
       },
       "module/ziran/storage": {
         "files": 17,
-        "sha256": "4577bb4bb0423682efaa244fc471c4a079fc486caf5e5f87a09ebc3b2f3a7540"
+        "sha256": "faf1e5461a9ffa6c7376c190edbf6b6e2d85071f2c90c4a12410779414b6197a"
       },
       "module/ziran/sync": {
         "files": 5,
@@ -529,11 +504,11 @@
       },
       "module/ziran/theme": {
         "files": 10,
-        "sha256": "cbc05b3abbb389b6bdf293566686a2cb50f4b5bd0da82f138978644bdf22a5bb"
+        "sha256": "7c7fea6fc8add44313af38e85064cda7222c792b47ed06d92c1293d5a0a8eece"
       },
       "module/ziran/three": {
         "files": 62,
-        "sha256": "1a7b9bd93557f3d01f58da13680c607557f98b1f0583f5e6eee5cefd40037836"
+        "sha256": "7bd95b7e5b84c896e30451795af46ac454ca60d89232fb53f53a5f83deda150d"
       },
       "module/ziran/time": {
         "files": 22,
@@ -545,11 +520,11 @@
       },
       "module/ziran/ui": {
         "files": 46,
-        "sha256": "4fed4a4f1b05e9760467b4374b60419819bd3d0b36e2331367e2fd9d955dc147"
+        "sha256": "ad4e5be500c8b9c023b2358ffd729cbae38f4983f7a8b58b81ff44d72c9dff75"
       },
       "module/ziran/websocket": {
         "files": 6,
-        "sha256": "0288998e18e658260227c55e584fd21603aea4bfc31fb1a79e490f05cfa5f765"
+        "sha256": "1e456938cdd9b528c16386ddb0c97f95a8b54cb2d1b4f4e673f5c76ddca345c2"
       },
       "module/ziran/x25519": {
         "files": 4,
@@ -557,62 +532,41 @@
       },
       "module/ziran/zip": {
         "files": 14,
-        "sha256": "3a0e365cba9f881a57435b647dfefa3660e45b41e41ca0ccee9c01e96c4a5034"
+        "sha256": "a32bce71e539409757f71fe0c88332101d006807bd05c4c7ab393b0b0c1707b1"
       },
       "sdk": {
-        "files": 643,
-        "sha256": "1ded4c04639e5012d84d04a4bc3acf222b393015da65b75315f128d33a2b56ee"
+        "files": 636,
+        "sha256": "202b49e38d77f22585d38e9b6365bd1aef80a2be83720e5f2f994528c16257ca"
       }
     }
   },
-  "source_drift": [
-    {
-      "path": "sdk/src/platform/android/gpu.c",
-      "before": "bf2235b5e11f1a64b4ffcadc5c4b09c32a7e61bcf0b636402e53996f6d883e82",
-      "after": "54b4884a568f670452206edffe3a79011800f840be09f2d392947a031204a566"
-    },
-    {
-      "path": "sdk/src/platform/android/gpu.h",
-      "before": "5c07ec6814b591991c90ed5873c22979c688df455e645e505b668772bd07a019",
-      "after": "9c08bb0019f4b5534b392687097c1f388e5ffb7316b4e7802a8a32dee3e3a14b"
-    },
-    {
-      "path": "sdk/src/platform/android/input_timing.h",
-      "before": "e5202f95bd5ea50baac1bbfcf534e0e51e8f333938f2609eb756f1d1d76fd557",
-      "after": "d0ef3baccd5c2d2d9666b9acb13f60c31be00f5781fb17de76db76d0375a0238"
-    },
-    {
-      "path": "sdk/src/platform/android/zx_host.c",
-      "before": "3204986caf3addf8597626a321a024de38d66c88e5d516a34a72900fd7368ae3",
-      "after": "f4287aa4e8910255e35d5dd0549b943003576f82efbca13f41ed207d2aadd7e2"
-    }
-  ],
-  "sources_stable": false,
+  "source_drift": [],
+  "sources_stable": true,
   "compiler_after": {
-    "sha256": "38a940da803e608430abb7a959398779419088e070c659f4e2a3a7eefa6e6a17",
-    "bytes": 6292808,
-    "mtime_ns": 1797864765211149012
+    "sha256": "181c1baa7881680f300b927deb8f00f5432c72726c4da324bdff6c3450151b66",
+    "bytes": 6283984,
+    "mtime_ns": 1797867208268639329
   },
   "compiler_stable": true,
   "cc_stable": true,
   "runtime_stable": false,
-  "finished_at_utc": "2026-12-21T14:59:16.609817+00:00",
+  "finished_at_utc": "2026-12-21T15:35:24.374190+00:00",
   "load_average_after": [
-    37.85546875,
-    37.74462890625,
-    39.39208984375
+    25.25732421875,
+    27.76611328125,
+    29.8076171875
   ],
-  "runner_stable": true,
-  "ordinary_runner_restored": true,
+  "runner_stable": false,
+  "ordinary_runner_restored": false,
   "complete": false,
   "failure_tail": [
-    " 1228 | static int status_code(ZxRuntime *r, ZxValue reply) {",
-    "      |            ^~~~~~~~~~~",
-    "x11: text input method unavailable; typing without IME",
-    "Diary native fields captured: 0",
-    "practice-close.test.tsx: /mnt/storage/Projects/waozi/breeze/benchmarks/diary-practice.c:90: preserve_content: Assertion `count == content_count && count > 0' failed.",
-    "Aborted",
-    "BREEZE_RUNNER {\"stage\": \"after\", \"sha256\": \"4a3ed9d278fdda9e3ab6c3012f5f0f63319ba194b3cfe8b1e1280dce806b4b5d\", \"bytes\": 3378472, \"benchmark_wrapped\": true}",
-    "BREEZE_RUNNER {\"stage\": \"restored\", \"sha256\": \"8e1202b32ef4811f39406e6d471be114541c6e221f6515ab832df046e89912a3\", \"bytes\": 3357960, \"benchmark_wrapped\": false}"
+    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:254:40: TS18046: The value is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:353:20: TS2571: Object is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:399:33: TS18046: The value is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/lumi/chat/session.ts:544:22: TS2571: Object is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/breeze/src/profile/achievements.ts:112:8: TS18046: The value is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/breeze/src/profile/achievements.ts:115:17: TS18046: The value is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/breeze/src/shell/tray.ts:86:11: TS18046: The value is of type 'unknown'.",
+    "/mnt/storage/Projects/waozi/breeze/src/shell/tray.ts:164:23: TS18046: The value is of type 'unknown'."
   ]
 }
