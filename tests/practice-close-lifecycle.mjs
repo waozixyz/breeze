@@ -1,0 +1,108 @@
+// Run the actual shutdown callbacks against observable host resource boundaries.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const ts = createRequire(
+  new URL("../../../ziran/package.json", import.meta.url),
+)("typescript");
+const source = readFileSync(
+  new URL("../../practice/view.tsx", import.meta.url),
+  "utf8",
+);
+const ast = ts.createSourceFile(
+  "view.tsx",
+  source,
+  ts.ScriptTarget.Latest,
+  true,
+  ts.ScriptKind.TSX,
+);
+const names = ["sessionClose", "cancelMiniExit", "endMiniSession"];
+const selected = ast.statements.filter(
+  (n) => ts.isFunctionDeclaration(n) && names.includes(n.name?.text),
+);
+assert.equal(selected.length, names.length);
+const js = ts.transpileModule(selected.map((n) => n.getText(ast)).join("\n"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const signal = (value) => ({ value });
+const miniExitOpen = signal(true),
+  miniPlayer = signal(true),
+  systemPicture = signal(false);
+const screen = signal("runner"),
+  configured = signal("meditation");
+let calls = [];
+const scope = {
+  miniExitOpen,
+  miniPlayer,
+  systemPicture,
+  screen,
+  configured,
+  expandMiniPlayer: () => {
+    calls.push("expand");
+    miniPlayer.value = miniExitOpen.value = false;
+  },
+  syncPicture: (enabled) => calls.push(["picture", enabled]),
+  hideBackgroundPlayback: () => calls.push("background-stop"),
+  goHome: () => {
+    calls.push("home");
+    screen.value = "home";
+  },
+};
+for (const runner of ["whm", "meditation", "patterns", "astral", "workout"]) {
+  scope[runner + "DismissPicture"] = () => {
+    calls.push(runner);
+    screen.value = "home";
+  };
+}
+const controls = new Function(
+  ...Object.keys(scope),
+  js + ";return {endMiniSession,cancelMiniExit}",
+)(...Object.values(scope));
+for (const [key, expected] of [
+  ["whm", "whm"],
+  ["meditation", "meditation"],
+  ["patterns", "patterns"],
+  ["astral_projection", "astral"],
+  ["workout", "workout"],
+  ["sunsalutation", "home"],
+  ["taichi", "home"],
+]) {
+  configured.value = key;
+  screen.value = "runner";
+  miniPlayer.value = miniExitOpen.value = true;
+  calls = [];
+  controls.cancelMiniExit();
+  controls.endMiniSession();
+  assert.deepEqual(calls, [], "Cancel retains runner and resources");
+  assert.equal(screen.value, "runner");
+  miniExitOpen.value = true;
+  controls.endMiniSession();
+  assert.deepEqual(calls, [
+    "expand",
+    ["picture", false],
+    "background-stop",
+    expected,
+  ]);
+  controls.endMiniSession();
+  assert.equal(calls.length, 4, "Repeat confirm cannot save or release twice");
+}
+for (const [flag, value] of [
+  [systemPicture, true],
+  [miniPlayer, false],
+  [screen, "home"],
+]) {
+  systemPicture.value = false;
+  miniPlayer.value = miniExitOpen.value = true;
+  screen.value = "runner";
+  flag.value = value;
+  calls = [];
+  controls.endMiniSession();
+  assert.deepEqual(
+    calls,
+    [],
+    "Out-of-session/system PiP input has no shutdown effects",
+  );
+}
+console.log(
+  "PASS Practice close lifecycle: seven runners, Cancel, guards, once-only resource shutdown",
+);

@@ -1,0 +1,61 @@
+/* Keep the complete control inside the floating surface's rounded clip.
+   Own its decoration independently of global Practice button rules. */
+.breeze-mini button.breeze-mini-close {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--mui-outline);
+  border-radius: 22px;
+  background: var(--mui-surface-container);
+  color: var(--mui-text);
+  box-shadow: none;
+}
+.breeze-mini .breeze-mini-content button.breeze-mini-expand {
+  top: 8px;
+  right: 56px;
+}
+.breeze-mini .breeze-mini-content .breeze-mini-bar {
+  height: 60px;
+}
+.breeze-mini .practice-mini-exit {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 6px 6px;
+  background: var(--mui-surface-container);
+  color: var(--mui-text);
+}
+.breeze-mini .practice-mini-exit h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.breeze-mini .practice-mini-exit p {
+  margin: 0;
+  font-size: 12px;
+}
+.breeze-mini .practice-mini-exit .practice-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.breeze-mini .practice-mini-exit button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 4px;
+  margin: 0;
+  font-size: 13px;
+}

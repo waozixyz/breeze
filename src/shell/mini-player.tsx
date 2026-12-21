@@ -6,9 +6,10 @@ import {
   miniExitLabel,
   miniExitOpen,
   miniSize,
-  pictureAction
+  pictureAction,
 } from "waozi/practice/embedded";
 import { t } from "../i18n/locale";
+import "./mini-player.css";
 
 const position = signal({ x: 1, y: 1 });
 let start: { x: number; y: number; left: number; top: number } | undefined;
@@ -45,7 +46,7 @@ export function MiniPlayer(props: {
     dragged = true;
     position.value = {
       x: Math.max(0, Math.min(1, (start.left + x) / dx)),
-      y: Math.max(0, Math.min(1, (start.top + y) / dy))
+      y: Math.max(0, Math.min(1, (start.top + y) / dy)),
     };
     return true;
   }
@@ -62,33 +63,35 @@ export function MiniPlayer(props: {
       <div className="breeze-mini-content" height={size + 64}>
         <div className="breeze-mini-bar" aria-hidden={true} />
         {props.children}
-        <button
-          id="breeze-drag-practice"
-          className="breeze-mini-handle"
-          style={"height:" + (size + (action ? 16 : 64)) + "px"}
-          aria-label={t(props.locale, "breeze_move_practice")}
-          onPointerDown={(event) => {
-            start = { x: event.clientX, y: event.clientY, left, top };
-            dragged = false;
-          }}
-          onPointerMove={move}
-          onPointerCancel={() => {
-            start = undefined;
-          }}
-          onPointerUp={(event) => {
-            if (start !== undefined && !move(event)) {
-              props.expand();
-            }
-            start = undefined;
-          }}
-          onClick={(event) => {
-            if (event.detail === 0) {
-              props.expand();
-            }
-            return true;
-          }}
-        />
-        {action ? (
+        {miniExitOpen.value ? undefined : (
+          <button
+            id="breeze-drag-practice"
+            className="breeze-mini-handle"
+            style={"height:" + (size + (action ? 16 : 64)) + "px"}
+            aria-label={t(props.locale, "breeze_move_practice")}
+            onPointerDown={(event) => {
+              start = { x: event.clientX, y: event.clientY, left, top };
+              dragged = false;
+            }}
+            onPointerMove={move}
+            onPointerCancel={() => {
+              start = undefined;
+            }}
+            onPointerUp={(event) => {
+              if (start !== undefined && !move(event)) {
+                props.expand();
+              }
+              start = undefined;
+            }}
+            onClick={(event) => {
+              if (event.detail === 0) {
+                props.expand();
+              }
+              return true;
+            }}
+          />
+        )}
+        {action && !miniExitOpen.value ? (
           <button
             id="breeze-practice-action"
             style={"width:" + Math.max(1, size - 12) + "px"}
@@ -118,12 +121,13 @@ export function MiniPlayer(props: {
         </button>
         <button
           id="breeze-hide-practice"
-          className="breeze-mini-hide mui-icon-button"
+          className="breeze-mini-close"
           title={end}
           aria-label={end}
           onClick={() => {
-            miniExitOpen.value = true;
             start = undefined;
+            miniExitOpen.value = true;
+            return true;
           }}
         >
           <X size={22} />
