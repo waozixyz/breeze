@@ -76,11 +76,13 @@ packages the compiled app and its assets locally with a WebView2 host. Windows
 requires the WebView2 runtime. The catalog job verifies the file list and writes
 `appcast.json` and the SHA-256 manifest.
 
-The timer checks the successful build revision and artifact digests, stages
-the Android release inputs and runs F-Droid locally. The Gitea release workflow
-rechecks the candidate before it creates the version tag. The mirrored tag
+The timer checks the successful build revision and artifact digests, records
+the Android release digests in `android/*.sha256` and runs F-Droid locally.
+After rechecking the candidate it pushes the version tag. The mirrored tag
 triggers `publish.yml`, which verifies every file against the approved catalog
 before publishing the GitHub draft. Retrying reuses matching attachments.
+Platform packages are published on GitHub only; Gitea keeps the source, tags
+and ZX packages.
 
 Store submission is separate. Only run **Publish Inner Breeze to stores**
 for an explicitly requested destination after checking the public release.

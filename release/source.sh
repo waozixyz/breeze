@@ -4,7 +4,7 @@ set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran"
-revision=fcc394437d2464876bd0bab4c8317afbe0cbf4b7
+revision=5ee866e348c41aeab1d989c3fd4c455d6eab571d
 if [ ! -d "$sdk/.git" ]; then
     git init -q "$sdk"
     git -C "$sdk" fetch -q --depth 1 https://git.waozi.xyz/ziran/ziran.git "$revision"
@@ -20,11 +20,9 @@ import sys
 workspace = Path(sys.argv[1])
 sdk = workspace / 'ziran'
 packages = json.loads(Path('ziran.lock').read_text())['packages']
-modules = {'math', 'avif', 'namespace', 'pcre2', 'gdx', 'terminal', 'react', 'ed25519', 'websocket', 'x25519'}
-modules.update(name.split('/')[1] for name in packages if name.startswith('ziran/'))
-subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=6', '--',
-                'src/compiler', 'zx-runtime',
-                *sorted('modules/' + name for name in modules)], check=True)
+# The SDK build and its symlinks read the compiler, runtime, specification and
+# module submodules at the SDK's own pins.
+subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=8'], check=True)
 
 # The application sources are pinned by Breeze, independently of the SDK.
 for name, record in packages.items():
@@ -45,12 +43,6 @@ for name, record in packages.items():
         # Source installs also read historical blobs from the module repositories.
         if subprocess.run(['git', '-C', repo, 'cat-file', '-e', commit]).returncode:
             subprocess.run(['git', '-C', repo, 'fetch', '--depth=1', 'origin', commit], check=True)
-        # prepare.sh links each module's working tree, so it must hold the
-        # locked revision rather than the SDK's own submodule pin.
-        subprocess.run(['git', '-C', repo, 'checkout', '-q', '--detach', commit], check=True)
-        ref = subprocess.check_output(['git', '-C', repo, 'rev-parse', 'HEAD'], text=True).strip()
-        if ref != commit:
-            raise SystemExit('Wrong locked revision for ' + name)
     else:
         raise ValueError(name)
 PY

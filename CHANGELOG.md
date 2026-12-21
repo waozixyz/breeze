@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Publish platform packages on GitHub only and keep Gitea for source, tags
+  and ZX packages.
+
 ## [2.2.0] - 2026-12-20
 
 - Size the embedded Practice banner correctly from its first layout.
