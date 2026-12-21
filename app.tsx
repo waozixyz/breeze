@@ -37,7 +37,7 @@ import {
   tab
 } from "./src/shell/state";
 import type { Tab } from "./src/shell/state";
-import { openPage, page } from "./src/navigation/launcher-state";
+import { loadLauncher, openPage, page } from "./src/navigation/launcher-state";
 import { AppBar } from "./src/navigation/app-bar";
 import { BottomNav } from "./src/navigation/bottom-nav";
 import { Guide } from "./src/shell/guide";
@@ -179,13 +179,6 @@ function runFrame(): boolean {
     if (guestsDebugEnabled()) {
       refreshCatalog();
     }
-    // TEST-ONLY (BREEZE_GUEST_AUTOPEN=1): private-display end-to-end runs
-    // open the Guests page and start the pinned install instead of driving
-    // the launcher by hand. Never set this in a real environment.
-    if (guestsAutoOpen()) {
-      openPage("guests");
-    }
-    return true;
   }
   const changed = frame();
   applyLegacyLanguage();
@@ -270,6 +263,21 @@ function back(): boolean {
 }
 
 export function App() {
+  if (frame === undefined) {
+    // Resolve the local identity before building account-scoped navigation
+    // and Practice's saved home card. Frame callbacks run after that first
+    // tree has already been constructed.
+    runFrame();
+    loadLauncher();
+    practice.frame();
+    appearance.frame(0);
+    // TEST-ONLY (BREEZE_GUEST_AUTOPEN=1): private-display end-to-end runs
+    // open the Guests page and start the pinned install instead of driving
+    // the launcher by hand. Never set this in a real environment.
+    if (guestsAutoOpen()) {
+      openPage("guests");
+    }
+  }
   // The shell stays mounted when Android enters or leaves picture-in-picture.
   const picture = () => practicePicture?.active() === true;
   const floating = () => miniPlayer.value && !picture() && tab.value !== "practice";
