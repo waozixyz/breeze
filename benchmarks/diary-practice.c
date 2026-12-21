@@ -1,0 +1,222 @@
+/* Reuse the production-shell fixture and real native touch helpers. */
+#define __wrap_zx_ui_run close_regression_main
+#include "../tests/practice-close.c"
+#undef __wrap_zx_ui_run
+#include <stdlib.h>
+#include <time.h>
+
+enum { FRAME_SAMPLES = 240, INPUT_SAMPLES = 80, UPDATE_SAMPLES = 30, TRIALS = 5 };
+
+static char input_id[128], initial[4096];
+static uint64_t draft_hash;
+static struct { char *id, *text; } *content;
+static size_t content_count;
+
+static void preserve_content(int capture, const char *active) {
+  size_t count = 0;
+  for (size_t i = 0; i < zx_ui.fields.count; i++) {
+    FieldValue *field = &zx_ui.fields.values[i];
+    if (strncmp(field->id, "diary-entry-text", 16)) continue;
+    count++;
+    if (capture) {
+      content = realloc(content, count * sizeof *content);
+      assert(content);
+      content[count - 1].id = strdup(field->id);
+      content[count - 1].text = strdup(field->text);
+      assert(content[count - 1].id && content[count - 1].text);
+    } else {
+      size_t j = 0;
+      while (j < content_count && strcmp(content[j].id, field->id)) j++;
+      assert(j < content_count);
+      const char *expected = active && !strcmp(field->id, input_id)
+                                 ? active : content[j].text;
+      assert(!strcmp(field->text, expected));
+    }
+  }
+  if (capture) content_count = count;
+  assert(count == content_count && count > 1);
+}
+
+double __wrap_zx_frame_clock(void) {
+  return now;
+}
+
+static uint64_t document_hash(void) {
+  uint64_t result = 0;
+  for (size_t i = 0; i < zx_ui.fields.count; i++) {
+    FieldValue *field = &zx_ui.fields.values[i];
+    if (strncmp(field->id, "diary-entry-text", 16)) {
+      continue;
+    }
+    uint64_t hash = 1469598103934665603ULL;
+    const char *parts[] = {field->id, field->text};
+    for (int j = 0; j < 2; j++) {
+      for (const unsigned char *p = (const unsigned char *)parts[j]; *p; p++) {
+        hash = (hash ^ *p) * 1099511628211ULL;
+      }
+      hash *= 1099511628211ULL;
+    }
+    result ^= hash;
+  }
+  return result;
+}
+
+static void prepare_draft(ZxRuntime *runtime) {
+  char draft[4096] = "";
+  for (int i = 0; i < 48; i++) {
+    strcat(draft, "A local Diary paragraph for the Practice benchmark.\n\n");
+  }
+  tap("fixture-diary");
+  frames();
+  tap("diary-entry-text");
+  zx_ui_text_selection(zx_utf8(runtime, draft), strlen(draft), strlen(draft));
+  frames();
+  snprintf(input_id, sizeof input_id, "%s", zx_ui_focused_input());
+  snprintf(initial, sizeof initial, "%s", zx_ui.editor.value);
+  assert(!strncmp(input_id, "diary-entry-text", 16));
+  draft_hash = document_hash();
+  preserve_content(1, NULL);
+  printf("BREEZE_DRAFT characters=%zu active=%s active_characters=%zu\n", strlen(draft),
+         input_id, strlen(initial));
+}
+
+static double milliseconds(clockid_t clock) {
+  struct timespec value;
+  clock_gettime(clock, &value);
+  return value.tv_sec * 1000.0 + value.tv_nsec / 1000000.0;
+}
+
+static int compare(const void *a, const void *b) {
+  double x = *(const double *)a, y = *(const double *)b;
+  return (x > y) - (x < y);
+}
+
+static void report(const char *mode, const char *work, int trial, double *wall,
+                   double cpu, int count, unsigned long updates) {
+  double sum = 0;
+  for (int i = 0; i < count; i++) {
+    sum += wall[i];
+  }
+  qsort(wall, count, sizeof *wall, compare);
+  printf("BREEZE_BENCH {\"mode\":\"%s\",\"work\":\"%s\",\"trial\":%d,"
+         "\"samples\":%d,\"wall_mean_ms\":%.6f,\"wall_p50_ms\":%.6f,"
+         "\"wall_p95_ms\":%.6f,\"cpu_mean_ms\":%.6f,\"updates\":%lu}\n",
+         mode, work, trial, count, sum / count, wall[count / 2], wall[count * 95 / 100],
+         cpu / count, updates);
+  fflush(stdout);
+}
+
+static void measure(ZxRuntime *runtime, const char *mode, int trial) {
+  zx_ui_input_focus(find(input_id));
+  assert(!strcmp(zx_ui.editor.value, initial) && document_hash() == draft_hash);
+  preserve_content(0, NULL);
+  char draft[4096];
+  strcpy(draft, initial);
+  int length = strlen(draft);
+  for (int i = 0; i < 60; i++) {
+    zx_ui_frame(now += 1000.0 / 60);
+  }
+  double wall[FRAME_SAMPLES], cpu = milliseconds(CLOCK_PROCESS_CPUTIME_ID);
+  unsigned long updates = zx_ui_update_count();
+  char before[1024] = "", after[1024] = "";
+  if (find("practice-picture") >= 0) {
+    text(find("practice-picture"), before, sizeof before);
+  }
+  for (int i = 0; i < FRAME_SAMPLES; i++) {
+    double begin = milliseconds(CLOCK_MONOTONIC);
+    zx_ui_frame(now += 1000.0 / 60);
+    wall[i] = milliseconds(CLOCK_MONOTONIC) - begin;
+  }
+  report(mode, "frame", trial, wall, milliseconds(CLOCK_PROCESS_CPUTIME_ID) - cpu,
+         FRAME_SAMPLES, zx_ui_update_count() - updates);
+  if (find("practice-picture") >= 0) {
+    text(find("practice-picture"), after, sizeof after);
+    if (!strcmp(mode, "floating_ticking")) {
+      assert(strcmp(before, after));
+    } else {
+      assert(!strcmp(before, after));
+    }
+  }
+  cpu = milliseconds(CLOCK_PROCESS_CPUTIME_ID);
+  updates = zx_ui_update_count();
+  for (int i = 0; i < INPUT_SAMPLES; i++) {
+    draft[length++] = 'a' + i % 26;
+    draft[length] = 0;
+    double begin = milliseconds(CLOCK_MONOTONIC);
+    zx_ui_text_selection(zx_utf8(runtime, draft), length, length);
+    zx_ui_frame(now += 1000.0 / 60);
+    wall[i] = milliseconds(CLOCK_MONOTONIC) - begin;
+  }
+  report(mode, "input_and_frame", trial, wall,
+         milliseconds(CLOCK_PROCESS_CPUTIME_ID) - cpu, INPUT_SAMPLES,
+         zx_ui_update_count() - updates);
+  assert(!strcmp(zx_ui.editor.value, draft));
+  preserve_content(0, draft);
+  cpu = milliseconds(CLOCK_PROCESS_CPUTIME_ID);
+  updates = zx_ui_update_count();
+  for (int i = 0; i < UPDATE_SAMPLES; i++) {
+    double begin = milliseconds(CLOCK_MONOTONIC);
+    zx_ui_update_frame(now += 1000.0 / 60, 1);
+    wall[i] = milliseconds(CLOCK_MONOTONIC) - begin;
+  }
+  report(mode, "scene_update", trial, wall,
+         milliseconds(CLOCK_PROCESS_CPUTIME_ID) - cpu, UPDATE_SAMPLES,
+         zx_ui_update_count() - updates);
+  assert(zx_ui_update_count() - updates >= UPDATE_SAMPLES);
+  zx_ui_text_selection(zx_utf8(runtime, initial), strlen(initial), strlen(initial));
+  frames();
+  assert(!strcmp(zx_ui.editor.value, initial) && document_hash() == draft_hash);
+  preserve_content(0, NULL);
+}
+
+static void close_session(void) {
+  tap("breeze-hide-practice");
+  tap("practice-mini-exit-confirm");
+  frames();
+  assert(find("fixture-running") < 0 && find("fixture-mini") < 0);
+  preserve_content(0, NULL);
+}
+
+int __wrap_zx_ui_run(ZxRuntime *runtime) {
+  zx_ui_open(runtime);
+  zx_ui_resize(390, 780);
+  frames();
+  if (find("breeze-guide-close") >= 0) {
+    tap("breeze-guide-close");
+  }
+  prepare_draft(runtime);
+  for (int trial = 0; trial < TRIALS; trial++) {
+    // Reverse order on alternate trials to control warmup and ordering effects.
+    for (int step = 0; step < 3; step++) {
+      int mode = trial % 2 ? 2 - step : step;
+      if (mode == 0) {
+        tap("fixture-diary");
+        frames();
+      } else {
+        floating();
+        if (mode == 2) {
+          tap("breeze-expand-practice");
+          tap("practice-meditation-pause");
+          tap("fixture-diary");
+          frames();
+        }
+      }
+      measure(runtime,
+              mode == 0   ? "diary"
+              : mode == 1 ? "floating_ticking"
+                          : "floating_paused",
+              trial);
+      if (mode) {
+        close_session();
+      }
+    }
+  }
+  zx_ui_close();
+  printf("BREEZE_CONTENT {\"fields\":%zu,\"trials\":15,\"preserved\":true}\n", content_count);
+  for (size_t i = 0; i < content_count; i++) {
+    free(content[i].id);
+    free(content[i].text);
+  }
+  free(content);
+  return 0;
+}
