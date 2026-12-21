@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Include the device keyring provider required by the embedded account settings.
+
 - Keep the floating Practice player's circular close button fully inside the
   window. Confirm or cancel inside the player without losing a Diary draft.
 
