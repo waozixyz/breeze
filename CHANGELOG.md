@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Keep the floating Practice player's circular close button fully inside the
+  window. Confirm or cancel inside the player without losing a Diary draft.
+
 - Publish platform packages on GitHub only and keep Gitea for source, tags
   and ZX packages.
 
