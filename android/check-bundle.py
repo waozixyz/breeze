@@ -4,6 +4,9 @@ from zipfile import ZipFile
 import sys
 import subprocess
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'release'))
+import zx01  # noqa: E402
+
 version = dict(line.split('=') for line in Path('android/version.properties').read_text().splitlines())['versionName']
 base = Path('build') / f'inbe-{version}-gplay-unsigned'
 
@@ -16,9 +19,7 @@ for suffix in suffixes:
                     str(Path('build') / f'inbe-{version}{suffix}-unsigned.apk'),
                     *(['--raw'] if '--raw' in sys.argv else [])], check=True)
     with ZipFile(Path('build') / f'inbe-{version}{suffix}-unsigned.apk') as package:
-        with package.open('assets/app.zx') as image:
-            if image.read(8) != b'ZX01\x01\x00\x00\x00':
-                raise ValueError(f'Expected ZX01 in {package.filename}')
+        zx01.check(package.read('assets/app.zx'), package.filename)
 with ZipFile(str(base) + '.apk') as apk, ZipFile(str(base) + '.aab') as bundle:
     required = {'assets/app.zx', 'lib/arm64-v8a/libziran.so', 'lib/armeabi-v7a/libziran.so'}
     files = {p for p in apk.namelist() if p.startswith(('assets/', 'lib/')) and not p.endswith('/')}

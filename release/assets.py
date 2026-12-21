@@ -3,6 +3,10 @@ from hashlib import file_digest
 import json
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zx01  # noqa: E402
 
 
 def channels(version):
@@ -39,9 +43,7 @@ def assemble(folder, changelog):
     actual = {p.name for p in folder.iterdir() if p.is_file() and p.stat().st_size}
     if actual != set(catalog.values()):
         raise ValueError(f'Incomplete or unexpected release files: {actual ^ set(catalog.values())}')
-    with (folder / 'inbe.zx').open('rb') as image:
-        if image.read(8) != b'ZX01\x01\x00\x00\x00':
-            raise ValueError('Expected a ZX01 image')
+    zx01.check((folder / 'inbe.zx').read_bytes(), 'inbe.zx')
     base = 'https://github.com/waozixyz/breeze/releases/'
     assets = {}
     for key, name in catalog.items():

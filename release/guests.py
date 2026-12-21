@@ -22,11 +22,14 @@ import hashlib
 import json
 import os
 import re
-import struct
 import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zx01  # noqa: E402
 
 DEFAULT_KEY = os.path.expanduser("~/.config/breeze/guests/publisher-private.pem")
 DEFAULT_PUBKEY = os.path.expanduser("~/.config/breeze/guests/publisher-public.pem")
@@ -80,15 +83,10 @@ def build_image(ziran, source, out_path):
 
 def check_image(path):
     # Match zx_image_is_current in the SDK's src/zx/wire.h.
-    header = struct.Struct("<4sIII")
-    with open(path, "rb") as image:
-        data = image.read(header.size)
-        size = os.fstat(image.fileno()).st_size
-    if len(data) != header.size:
-        die(f"truncated ZX01 header: {path}")
-    magic, revision, length, flags = header.unpack(data)
-    if magic != b"ZX01" or revision not in (1, 2) or length != size or flags:
-        die(f"invalid or unsupported ZX01 header: {path}")
+    try:
+        zx01.check(Path(path).read_bytes(), path)
+    except ValueError as error:
+        die(str(error))
 
 
 def public_key_bytes(pubkey_path):

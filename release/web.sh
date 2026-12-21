@@ -9,7 +9,7 @@ mkdir -p "$out"
 npm ci --ignore-scripts
 # The compiler also emits TypeScript declarations beside the image.
 ./ziran build "$app/app.tsx" --target zx01 -o "$RUNNER_TEMP/inbe.zx"
-python3 -c 'import sys; assert open(sys.argv[1], "rb").read(8) == b"ZX01\x01\x00\x00\x00", "Expected ZX01 (revision 1, flags 0)"' "$RUNNER_TEMP/inbe.zx"
+python3 "$app/release/zx01.py" "$RUNNER_TEMP/inbe.zx"
 cp "$RUNNER_TEMP/inbe.zx" "$out/inbe.zx"
 targets=(web extension)
 if [ "${1:-}" = web ]; then targets=(web); fi
