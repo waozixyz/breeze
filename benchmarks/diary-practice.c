@@ -321,8 +321,12 @@ int __wrap_zx_ui_run(ZxRuntime *runtime) {
   zx_ui_update_frame(now, 1);
   input_trace = NULL;
   assert(calibration.trees > 0);
+  assert(calibration.layouts && calibration.controls && calibration.submissions);
+  assert(calibration.tree_ms > 0 && calibration.layout_ms > 0);
   preserve_content(0, NULL);
-  printf("BREEZE_TRACE_CALIBRATION {\"forced_tree_refreshes\":%u}\n", calibration.trees);
+  printf("BREEZE_TRACE_CALIBRATION {\"forced_tree_refreshes\":%u,"
+         "\"layouts\":%u,\"controls\":%u,\"submissions\":%u}\n",
+         calibration.trees, calibration.layouts, calibration.controls, calibration.submissions);
 #endif
   for (int trial = 0; trial < TRIALS; trial++) {
     // Reverse order on alternate trials to control warmup and ordering effects.

@@ -1,5 +1,8 @@
 /* Benchmark-only link wrappers. No SDK or application behavior is replaced. */
 #include "zx/events.h"
+#include "ui/layout/internal.h"
+
+static double milliseconds(clockid_t clock);
 
 enum { TRACE_CAUSES = 64 };
 typedef struct {
@@ -10,6 +13,8 @@ typedef struct {
   unsigned trees, bindings, retained, binding_rebuilds, callbacks, requests;
   int frame_result, callback_result, pending, deadline_due;
   double input_ms, frame_ms;
+  unsigned layouts, controls, submissions;
+  double tree_ms, bindings_ms, layout_ms, submit_ms;
   size_t cause_count;
   TraceCause causes[TRACE_CAUSES];
 } InputTrace;
@@ -17,17 +22,63 @@ static InputTrace *input_trace;
 static const ZxUiFrames *trace_frames;
 static ZxValue trace_events;
 static int trace_event_depth;
+static unsigned trace_layout_depth;
+
+/* Time the outer layout, including any embedded documents, only once. A
+ * control visit counts the actual pass, even if flex remeasures a field. */
+void __real_bundle_layout_all(Bundle *);
+void __wrap_bundle_layout_all(Bundle *bundle) {
+  int timed = input_trace && !trace_layout_depth;
+  double start = timed ? milliseconds(CLOCK_MONOTONIC) : 0;
+  trace_layout_depth++;
+  __real_bundle_layout_all(bundle);
+  trace_layout_depth--;
+  if (timed) {
+    input_trace->layouts++;
+    input_trace->layout_ms += milliseconds(CLOCK_MONOTONIC) - start;
+  }
+}
+
+int __real_layout_input(Bundle *, int, const LayoutBox *);
+int __wrap_layout_input(Bundle *bundle, int index, const LayoutBox *box) {
+  if (input_trace && trace_layout_depth) input_trace->controls++;
+  return __real_layout_input(bundle, index, box);
+}
+
+int __real_platform_apply(const App *);
+int __wrap_platform_apply(const App *scene) {
+  double start = input_trace ? milliseconds(CLOCK_MONOTONIC) : 0;
+  int result = __real_platform_apply(scene);
+  if (input_trace) {
+    input_trace->submissions++;
+    input_trace->submit_ms += milliseconds(CLOCK_MONOTONIC) - start;
+  }
+  return result;
+}
+
+void __real_platform_redraw(const App *);
+void __wrap_platform_redraw(const App *scene) {
+  double start = input_trace ? milliseconds(CLOCK_MONOTONIC) : 0;
+  __real_platform_redraw(scene);
+  if (input_trace) input_trace->submit_ms += milliseconds(CLOCK_MONOTONIC) - start;
+}
 
 void __real_zx_ui_tree_refresh(void);
 void __wrap_zx_ui_tree_refresh(void) {
-  if (input_trace) input_trace->trees++;
+  double start = input_trace ? milliseconds(CLOCK_MONOTONIC) : 0;
   __real_zx_ui_tree_refresh();
+  if (input_trace) {
+    input_trace->trees++;
+    input_trace->tree_ms += milliseconds(CLOCK_MONOTONIC) - start;
+  }
 }
 
 int __real_zx_ui_bindings_frame(int, ZxValue);
 int __wrap_zx_ui_bindings_frame(int index, ZxValue result) {
+  double start = input_trace ? milliseconds(CLOCK_MONOTONIC) : 0;
   int mode = __real_zx_ui_bindings_frame(index, result);
   if (input_trace && mode >= 0) {
+    input_trace->bindings_ms += milliseconds(CLOCK_MONOTONIC) - start;
     input_trace->bindings++;
     if (mode == ZX_FRAME_REBUILD) input_trace->binding_rebuilds++;
     else input_trace->retained++;
@@ -111,6 +162,14 @@ static void trace_string(const char *text) {
   putchar('"');
 }
 
+static void report_phases(const char *name, const InputTrace *trace) {
+  /* Explicit zero spans distinguish an idle stage from lost instrumentation. */
+  printf(",\"%s\":{\"layouts\":%u,\"controls\":%u,\"submissions\":%u,"
+         "\"tree_ms\":%.6f,\"bindings_ms\":%.6f,\"layout_ms\":%.6f,\"submit_ms\":%.6f}",
+         name, trace->layouts, trace->controls, trace->submissions, trace->tree_ms,
+         trace->bindings_ms, trace->layout_ms, trace->submit_ms);
+}
+
 static void report_trace(const char *mode, int trial, int sample,
                          const InputTrace *input, const InputTrace *frame) {
   printf("BREEZE_INPUT_TRACE {\"mode\":\"%s\",\"trial\":%d,\"sample\":%d,"
@@ -135,5 +194,8 @@ static void report_trace(const char *mode, int trial, int sample,
     trace_string(cause->classes);
     putchar('}');
   }
-  puts("]}");
+  putchar(']');
+  report_phases("input_phases", input);
+  report_phases("frame_phases", frame);
+  puts("}");
 }

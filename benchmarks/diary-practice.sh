@@ -5,6 +5,7 @@ trace_flags=
 if [ "$#" -eq 1 ] && [ "$1" = --trace-input ]; then
   export BREEZE_TRACE_INPUT=1
   trace_flags='-DBREEZE_INPUT_TRACE -Wl,--wrap=zx_ui_tree_refresh -Wl,--wrap=zx_ui_bindings_frame -Wl,--wrap=zx_frames_call_with_types -Wl,--wrap=zx_event_call'
+  trace_flags="$trace_flags -Wl,--wrap=bundle_layout_all,--wrap=layout_input,--wrap=platform_apply,--wrap=platform_redraw"
 elif [ "$#" -ne 0 ]; then
   echo 'usage: diary-practice.sh [--trace-input]' >&2
   exit 2

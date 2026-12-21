@@ -11,6 +11,7 @@ import shutil
 import argparse
 import re
 from input_trace import validate as validate_trace, summarize as summarize_trace
+from input_trace import valid_calibration, summarize_phases
 from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256, resolved_sources
 from runner_state import runtime_stable
 
@@ -77,7 +78,7 @@ if overrides:
 cc = Path(shutil.which('cc')).resolve()
 before = snapshot(root)
 result = {
-    "variant": "input-trace-v1" if args.trace_input else "ordinary-v1",
+    "variant": "input-trace-v2" if args.trace_input else "ordinary-v1",
     "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "logical_cpu_count": os.cpu_count(),
     "load_average_before": os.getloadavg(),
@@ -168,12 +169,12 @@ result["complete"] = (result["exit_code"] == 0 and len(result["measurements"]) =
                       and result["content_preservation"].get("fields", 0) > 0
                       and result["content_preservation"].get("text_bytes", 0) > 0)
 if args.trace_input:
-    result['input_trace_complete'] = (validate_trace(result['input_trace'])
-        and result['trace_calibration'] is not None
-        and result['trace_calibration'].get('forced_tree_refreshes', 0) > 0)
+    result['input_trace_complete'] = (validate_trace(result['input_trace'], require_phases=True)
+        and valid_calibration(result['trace_calibration']))
     result['complete'] = result['complete'] and result['input_trace_complete']
     if result['input_trace_complete']:
         result['input_trace_summary'] = summarize_trace(result['input_trace'])
+        result['input_phase_medians'] = summarize_phases(result['input_trace'])
 if not result["complete"]:
     result["failure_tail"] = tail
 else:

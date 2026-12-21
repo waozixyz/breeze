@@ -1,4 +1,6 @@
 /* Exercise the actual trace wrappers with deterministic native-host stubs. */
+#define _POSIX_C_SOURCE 200809L
+#include <time.h>
 #include "zx/ui/internal.h"
 #include <assert.h>
 #include <stdio.h>
@@ -9,6 +11,26 @@ ZxUiState zx_ui;
 static int trees, binding_mode;
 static ZxValue callback_result;
 static ZxHeap object;
+static double tick;
+static double milliseconds(clockid_t clock) {
+  assert(clock == CLOCK_MONOTONIC);
+  return ++tick;
+}
+static int nested;
+int __real_layout_input(Bundle *bundle, int index, const LayoutBox *box) {
+  (void)bundle; (void)box;
+  return index;
+}
+void __real_bundle_layout_all(Bundle *bundle) {
+  assert(__wrap_layout_input(bundle, 13, NULL) == 13);
+  if (!nested) {
+    nested = 1;
+    __wrap_bundle_layout_all(bundle);
+    nested = 0;
+  }
+}
+int __real_platform_apply(const App *scene) { (void)scene; return 5; }
+void __real_platform_redraw(const App *scene) { (void)scene; }
 const CssNode *zx_ui_css_node(int index) {
   (void)index;
   static const CssNode css = {.tag="section", .classes="practice"};
@@ -56,10 +78,17 @@ int main(void) {
   InputTrace trace = {0};
 
   __wrap_zx_ui_tree_refresh();
-  assert(trees == 1 && !trace.trees);
+  __wrap_bundle_layout_all(&bundle);
+  assert(trees == 1 && !trace.trees && !trace.layouts && tick == 0);
   input_trace = &trace;
+  assert(__wrap_layout_input(&bundle, 3, NULL) == 3 && !trace.controls);
+  __wrap_bundle_layout_all(&bundle);
+  assert(trace.layouts == 1 && trace.controls == 2 && trace.layout_ms == 1);
+  assert(__wrap_platform_apply(NULL) == 5);
+  __wrap_platform_redraw(NULL);
+  assert(trace.submissions == 1 && trace.submit_ms == 2);
   __wrap_zx_ui_tree_refresh();
-  assert(trees == 2 && trace.trees == 1);
+  assert(trees == 2 && trace.trees == 1 && trace.tree_ms == 1);
   callback_result = (ZxValue){.type=ZX_OBJECT, .heap=&object};
   binding_mode = ZX_FRAME_LAYOUT;
   __wrap_zx_frames_call_with_types(&frames, &bundle, NULL, events, 1000, NULL);
@@ -69,6 +98,7 @@ int main(void) {
   binding_mode = ZX_FRAME_REBUILD;
   __wrap_zx_frames_call_with_types(&frames, &bundle, NULL, events, 1016, NULL);
   assert(trace.bindings == 2 && trace.binding_rebuilds == 1 && trace.retained == 1);
+  assert(trace.bindings_ms == 2);
   callback_result = (ZxValue){.type=ZX_BOOLEAN, .number=1};
   __wrap_zx_frames_call_with_types(&frames, &bundle, NULL, events, 1032, NULL);
   assert(trace.callbacks == 3 && trace.requests == 1 && trace.cause_count == 3);
@@ -81,6 +111,6 @@ int main(void) {
   __wrap_zx_event_call(NULL, handler, (ZxValue){0});
   assert(trace.callbacks == 4 && trace.requests == 1);
   input_trace = NULL;
-  puts("PASS input trace counts actual tree refreshes, retained/failing bindings and frame requests");
+  puts("PASS input trace measures trees, bindings, nested layout, control visits and submission");
   return 0;
 }

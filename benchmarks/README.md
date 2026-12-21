@@ -6,7 +6,7 @@ It records revisions and measurements in `diary-practice-results.json`, includin
 failed/incomplete status. Compiler and runtime failures propagate.
 
 For a new measured candidate, supply `--output NAME.json`, for example
-`python3 -B benchmarks/diary-practice.py --trace-input --output diary-practice-retained-css-results.json`.
+`python3 -B benchmarks/diary-practice.py --trace-input --output diary-practice-next-trace.json`.
 The filename must be a simple JSON basename within `benchmarks`. An explicitly
 named existing path is rejected before build/run. Without `--output`, an occupied
 default filename gets the first unused numbered suffix, such as
@@ -19,8 +19,71 @@ second complete instrumented run at SDK `82006c946`. It did not demonstrate a
 Breeze lag improvement: ten retained binding-frame events still took 63–71 ms,
 and the input-triggered tree pattern remained unchanged.
 
+### Where typing and timer updates spend time
+
+The [standard editor run](diary-practice-standard-editor-results.json) used
+the ordinary editor with `input-trace-v2` timing probes. All 45 groups and
+1,200 input samples passed the content, source, compiler, runtime and runner
+checks. The ordinary runner was restored. These data identify where to look
+on Linux. Physical Android presentation requires a separate test.
+
+| Standard editor stage | Samples | Median duration | Tree refresh | Binding refresh | Layout | Apply and redraw |
+|---|---:|---:|---:|---:|---:|---:|
+| Input with a tree refresh | 45 | 111.65 ms | 107.71 ms | 0 | 0.53 ms | 3.10 ms |
+| Frame with a retained binding | 10 | 65.89 ms | 0 | 61.04 ms | 0.49 ms | 3.08 ms |
+
+Each trial refreshed the tree on characters 1, 34 and 68. Character 68
+triggered two passes in all 15 trials. A timer tick occurred on characters
+8 and 68 in each ticking trial. The five double refreshes that overlapped
+with a tick had a median combined duration of 270.73 ms. The worst reached
+283.88 ms. The following groups are disjoint. For each edit, sum input and
+frame time and subtract the 60 Hz budget, counting only positive excess.
+
+| Observed work | Over budget | Total excess |
+|---|---:|---:|
+| Tree refresh without retained binding | 40 | 5,067.33 ms |
+| Tree refresh and retained binding | 5 | 1,273.17 ms |
+| Retained binding without tree refresh | 5 | 254.76 ms |
+| Neither | 4 | 10.51 ms |
+
+This accounts for 54 slow samples. The 45 with a tree refresh account for
+96.0% of total excess. This fraction includes any other work in those same
+samples. It is not an estimate of the improvement from removing one pass.
+One earlier attempt was excluded because both the compiler executable and
+its module binding source changed during the run.
+
+### Experimental wrapping
+
+The [measured wrapping experiment](diary-practice-measured-rows-results.json)
+preserves the original `input-trace-v1` capture with extra timing fields for
+active stages. The native host measured actual editor rows. The UI module
+requested this check on eligible edits. Both were local experiments during
+capture. The recorded Git revisions identify the starting trees. See the
+source fingerprints for the measured inputs. The experiment also added timing
+probes, so it cannot isolate the wrapping change.
+
+| Input or frame stage | Samples | Median duration | Tree refresh | Binding refresh | Layout | Apply and redraw |
+|---|---:|---:|---:|---:|---:|---:|
+| Input with a tree refresh | 39 | 209.36 ms | 204.37 ms | 0 | 1.22 ms | 3.04 ms |
+| Frame with a retained binding | 10 | 70.82 ms | 0 | 66.60 ms | 0.55 ms | 3.40 ms |
+
+The experiment and the retained CSS run each had 52 of 1,200 input and frame
+samples over 16.67 ms. Inputs with tree refreshes fell from 45 to 39. Tree
+passes rose from 65 to 73, including 34 inputs with two passes. The document
+retained all 97 fields and 2,544 bytes across 15 trials. No typing speedup
+is established. This Linux measurement excludes physical Android presentation.
+
+All 39 inputs with a tree refresh exceeded the threshold. Ten other samples
+had a retained timer update. Three exceeded the threshold without either
+event. Every trial rebuilt twice at zero-based samples 38 and 74. Four also
+rebuilt twice at sample 0. The median input stage took 0.038 ms without a
+tree refresh, 94.08 ms with one and 214.59 ms with two. These measurements
+do not identify why the runtime requested another pass.
+
+### Collect and check stage timings
+
 The opt-in `python3 -B benchmarks/diary-practice.py --trace-input` is a distinct
-instrumented verification (`input-trace-v1`). It writes
+instrumented verification (`input-trace-v2`). It writes
 `diary-practice-instrumented-results.json` and preserves the ordinary result.
 For all 1,200 input samples it separates native input and subsequent frame wall
 time, records actual `zx_ui_tree_refresh` calls in each stage, retained binding
@@ -32,6 +95,17 @@ idle/paint/scroll/layout/rebuild = 0–4; UI results are unchanged/changed/pixel
 0–2. Binding mode -1 means no attributed attempt (for example covered by an
 ancestor or superseded by an ordinary request). Shared callbacks are marked
 ambiguous rather than assigned to a guessed node.
+
+Every input and frame now records explicit stage timings, including zeroes.
+`tree_ms` times `zx_ui_tree_refresh`. `bindings_ms` times binding attempts
+with an attributed result. `layout_ms` times the outer `bundle_layout_all`
+call, including nested layout. `controls` counts each `layout_input` visit
+during layout, including remeasurement. `submissions` counts `platform_apply`
+calls. `submit_ms` includes their time and time in `platform_redraw`. Spans
+are inclusive and may overlap. Each column in `input_phase_medians` takes
+the median over selected stages, even when a stage performs multiple passes.
+Do not add the medians. Run `python3 -B benchmarks/check-evidence.py` to
+recompute the table from the recorded inputs and check the phase guards.
 
 The trace uses link wrappers and fixed counter buffers; it does not change app
 or SDK sources. It emits rows after each complete input group, outside timing.

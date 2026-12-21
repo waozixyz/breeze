@@ -299,21 +299,24 @@ with patch.dict(os.environ, {'BREEZE_TRACE_INPUT': '1'}), \
     binary.write_bytes(b'offline instrumented symbol fixture')
     symbols = ('zx_ui_run\n__wrap_zx_ui_run\n__wrap_zx_frame_clock\n'
                '__wrap_zx_ui_tree_refresh\n__wrap_zx_ui_bindings_frame\n'
-               '__wrap_zx_frames_call_with_types\n__wrap_zx_event_call\n')
+               '__wrap_zx_frames_call_with_types\n__wrap_zx_event_call\n'
+               '__wrap_bundle_layout_all\n__wrap_layout_input\n'
+               '__wrap_platform_apply\n__wrap_platform_redraw\n')
     with patch.object(runner_state.subprocess, 'Popen') as popen:
         process = popen.return_value.__enter__.return_value
         process.stdout = io.StringIO(symbols)
         process.wait.return_value = 0
         assert runner_state.receipt(binary, 'before')['benchmark_wrapped']
-    with patch.object(runner_state.subprocess, 'Popen') as popen:
-        process = popen.return_value.__enter__.return_value
-        process.stdout = io.StringIO(symbols.replace('__wrap_zx_ui_tree_refresh\n', ''))
-        process.wait.return_value = 0
-        try:
-            runner_state.receipt(binary, 'before')
-            raise AssertionError('missing trace wrapper accepted')
-        except RuntimeError:
-            pass
+    for missing in {'__wrap_zx_ui_tree_refresh'} | runner_state.PHASE_WRAPPERS:
+        with patch.object(runner_state.subprocess, 'Popen') as popen:
+            process = popen.return_value.__enter__.return_value
+            process.stdout = io.StringIO(symbols.replace(missing + '\n', ''))
+            process.wait.return_value = 0
+            try:
+                runner_state.receipt(binary, 'before')
+                raise AssertionError('missing trace wrapper accepted ' + missing)
+            except RuntimeError:
+                pass
 # Check the real saved instrumented receipt without running the native workload.
 instrumented = json.loads((root / 'benchmarks/diary-practice-instrumented-results.json').read_text())
 assert instrumented['variant'] == 'input-trace-v1' and instrumented['complete']
@@ -326,4 +329,88 @@ assert all(instrumented[key] for key in ('sources_stable', 'compiler_stable',
     'cc_stable', 'runtime_stable', 'runner_stable', 'ordinary_runner_restored'))
 assert instrumented['content_preservation']['document_bytes'] == 2544
 assert instrumented['content_preservation']['preserved']
+
+# This unmodified v1 recording already includes spans for the active stages.
+# Later v2 recordings require explicit zeroes even when a stage did no work.
+measured = json.loads((root / 'benchmarks/diary-practice-measured-rows-results.json').read_text())
+rows = measured['input_trace']
+assert measured['complete'] and measured['input_trace_complete']
+assert len(measured['measurements']) == 45 and input_trace.validate(rows)
+assert measured['source_inputs']['sha256'] == measured['source_inputs_after']['sha256']
+assert not measured['source_drift'] and all(measured[k] for k in (
+    'sources_stable', 'compiler_stable', 'cc_stable', 'runtime_stable', 'runner_stable',
+    'ordinary_runner_restored'))
+assert measured['content_preservation'] == dict(fields=97, text_bytes=2448,
+    document_bytes=2544, paragraphs=48, trials=15, preserved=True)
+assert input_trace.summarize(rows) == measured['input_trace_summary']
+assert input_trace.valid_calibration(measured['trace_calibration'])
+for key in measured['trace_calibration']:
+    assert not input_trace.valid_calibration(dict(measured['trace_calibration'], **{key: 0}))
+assert not input_trace.validate(rows, require_phases=True)
+empty = dict(layouts=0, controls=0, submissions=0, tree_ms=0,
+             bindings_ms=0, layout_ms=0, submit_ms=0)
+explicit = [dict({'input_phases': empty, 'frame_phases': empty}, **r) for r in rows]
+assert input_trace.validate(explicit, require_phases=True)
+assert not input_trace.validate(trace_rows, require_phases=True)
+for stage, key in [('input', 'input_trees'), ('frame', 'retained_bindings')]:
+    name = stage + '_phases'
+    index = next(i for i, r in enumerate(explicit) if r[key])
+    original = explicit[index]
+    bad = explicit.copy()
+    bad[index] = {k: v for k, v in original.items() if k != name}
+    assert not input_trace.validate(bad, require_phases=True)
+    for change in (dict(controls=-1), dict(layouts=0), dict(tree_ms=float('nan')),
+                   dict(submit_ms=0), dict(layout_ms=original[stage + '_ms'] + 1),
+                   {('tree_ms' if stage == 'input' else 'bindings_ms'): 0}):
+        bad[index] = dict(original, **{name: dict(original[name], **change)})
+        assert not input_trace.validate(bad, require_phases=True), change
+spans = input_trace.summarize_phases(rows)
+assert input_trace.summarize_phases(explicit) == spans
+for kind, count, times in [('input_trees', 39, [209.36, 204.37, 0, 1.22, 3.04]),
+                           ('retained_bindings', 10, [70.82, 0, 66.60, 0.55, 3.40])]:
+    assert spans[kind]['samples'] == count
+    assert [round(spans[kind][k], 2) for k in (
+        'elapsed_ms', 'tree_ms', 'bindings_ms', 'layout_ms', 'submit_ms')] == times
+assert sum(r['input_trees'] == 2 for r in rows) == 34
+assert sum(r['input_trees'] for r in rows) == 73
+assert sum(r['input_ms'] + r['frame_ms'] > 1000 / 60 for r in rows) == 52
+
+# The standard-editor run used the strict v2 collector from the start.
+with (root / 'benchmarks/diary-practice-standard-editor-results.json').open() as source:
+    standard = json.load(source)
+assert standard['variant'] == 'input-trace-v2' and standard['complete'] and standard['exit_code'] == 0
+assert standard['input_trace_complete'] and input_trace.valid_calibration(standard['trace_calibration'])
+assert standard['content_preservation'] == measured['content_preservation']
+assert not standard['source_drift'] and len(standard['measurements']) == 45
+assert standard['source_inputs']['sha256'] == standard['source_inputs_after']['sha256']
+assert standard['compiler'] == standard['compiler_after'] and all(standard[k] for k in (
+    'sources_stable', 'compiler_stable', 'cc_stable', 'runtime_stable', 'runner_stable',
+    'ordinary_runner_restored'))
+rows = standard['input_trace']
+assert input_trace.validate(rows, require_phases=True)
+assert input_trace.summarize(rows) == standard['input_trace_summary']
+spans = input_trace.summarize_phases(rows)
+assert spans == standard['input_phase_medians']
+for key, count, times in [('input_trees', 45, [111.65, 107.71, 0, 0.53, 3.10]),
+                          ('retained_bindings', 10, [65.89, 0, 61.04, 0.49, 3.08])]:
+    assert spans[key]['samples'] == count
+    assert [round(spans[key][k], 2) for k in (
+        'elapsed_ms', 'tree_ms', 'bindings_ms', 'layout_ms', 'submit_ms')] == times
+assert all((r['input_trees'] > 0) == (r['sample'] in (0, 33, 67)) for r in rows)
+assert all(r['input_trees'] == 2 for r in rows if r['sample'] == 67)
+assert all((r['retained_bindings'] > 0) == (r['mode'] == 'floating_ticking' and
+           r['sample'] in (7, 67)) for r in rows)
+assert sum(r['input_trees'] for r in rows) == 65
+assert sum(r['frame_trees'] for r in rows) == 0
+budget = 1000 / 60
+durations = [r['input_ms'] + r['frame_ms'] for r in rows]
+over = [(r, d - budget) for r, d in zip(rows, durations) if d > budget]
+assert len(over) == 54 and round(max(durations), 2) == 283.88
+for trees, timer, count, excess in [(True, False, 40, 5067.33), (True, True, 5, 1273.17),
+                                    (False, True, 5, 254.76), (False, False, 4, 10.51)]:
+    values = [d for r, d in over if bool(r['input_trees']) == trees
+              and bool(r['retained_bindings']) == timer]
+    assert len(values) == count and round(sum(values), 2) == excess
+print('PASS standard editor trace, independent stage medians, double rebuilds and time over budget')
+print('PASS stage timers, calibration, wrapper coverage, missing and invalid spans, archived medians')
 print('PASS offline identity/model guards, archived counters, submodule body/add/delete/drift, deterministic scopes, strict 45-row and preservation gates')

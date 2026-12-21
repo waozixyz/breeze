@@ -6,6 +6,9 @@ import subprocess
 import sys
 from benchmark_inputs import file_sha256
 
+PHASE_WRAPPERS = {'__wrap_' + name for name in (
+    'bundle_layout_all', 'layout_input', 'platform_apply', 'platform_redraw')}
+
 
 def runtime_stable(events):
     if len(events) != 2 or [e['stage'] for e in events] != ['before', 'after']:
@@ -27,6 +30,7 @@ def runtime_stable(events):
 def receipt(path, stage):
     wanted = {'zx_ui_run', '__wrap_zx_ui_run', '__wrap_zx_frame_clock'}
     if os.environ.get('BREEZE_TRACE_INPUT') == '1':
+        wanted.update(PHASE_WRAPPERS)
         wanted.update('__wrap_' + name for name in (
             'zx_ui_tree_refresh', 'zx_ui_bindings_frame',
             'zx_frames_call_with_types', 'zx_event_call'))
@@ -35,7 +39,7 @@ def receipt(path, stage):
                           text=True) as process:
         for line in process.stdout:
             name = line.split()[-1] if line.split() else ''
-            if name == 'zx_ui_run' or name.startswith('__wrap_zx_'):
+            if name == 'zx_ui_run' or name.startswith('__wrap_zx_') or name in PHASE_WRAPPERS:
                 symbols.add(name)
         if process.wait():
             raise RuntimeError('cannot verify native runner symbols')

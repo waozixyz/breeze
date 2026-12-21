@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Measure tree refresh, binding updates, layout and display submission
+  separately in the Diary and floating Practice input benchmark.
+
 - Verify that ending floating Practice on Android preserves the latest Diary
   edit and releases playback resources after returning from the background.
 
