@@ -61,15 +61,14 @@ if [ "${ZIRAN_ANDROID_COMPRESSION:-}" = maximum ]; then
     export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--O2}
 fi
 
-cache=${XDG_CACHE_HOME:-$HOME/.cache}/ziran/waozi/breeze
-mkdir -p "$cache" "$app/build"
-cache=$(cd "$cache" && pwd -P)
-case "$cache" in
-    "$(pwd -P)"|"$(pwd -P)"/*)
-        echo 'Breeze needs an Android build cache outside the source checkout' >&2
-        exit 1 ;;
-esac
-work=$(mktemp -d "$cache/android.XXXXXXXX")
+# Stage the app's inputs beside the SDK's Android target, in the one build
+# folder. The lock keeps a second build from replacing them underneath this one.
+mkdir -p "$app/build/android"
+work=$(cd "$app/build/android" && pwd -P)/input
+exec 6>"$app/build/.breeze-android.lock"
+flock 6
+rm -rf "$work"
+mkdir -p "$work"
 trap 'rm -rf "$work"' EXIT
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$work/files/assets/figure"
 
@@ -87,7 +86,6 @@ if [ -n "${BREEZE_GUEST_CATALOG_URL:-}" ]; then
 fi
 
 export ZIRAN_ANDROID_ASSETS="$work/files"
-export ZIRAN_ANDROID_BUILD="$work"
 # Merge the project launch theme with density-specific launcher artwork.
 ./ziran icons "$app/assets/icon.png" -o "$work/res"
 cp -R "$app/android/res/." "$work/res/"
