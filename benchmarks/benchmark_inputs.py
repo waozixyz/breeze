@@ -8,10 +8,13 @@ import tomllib
 
 SKIP = {'.git', 'build', 'dist', 'output', 'node_modules', '__pycache__',
         'tests', 'test', 'testdata', 'testsuite', 'testsuites', 'docs', 'doc', 'examples', 'benchmarks', 'site',
-        'release', 'archive', 'backup', 'profiles', 'ignored'}
+        'release', 'archive', 'backup', 'profiles', 'ignored', 'audit'}
 SUFFIXES = {'.c', '.h', '.cc', '.cpp', '.tsx', '.ts', '.css', '.inc', '.def',
             '.S', '.s', '.glsl', '.vert', '.frag', '.json', '.toml', '.lock',
-            '.list', '.txt', '.sh', '.py', '.mjs'}
+            '.list', '.txt', '.sh', '.py', '.mjs', '.mk', '.in', '.generic',
+            '.html', '.xml', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.avif',
+            '.gif', '.ico', '.ttf', '.otf', '.woff', '.woff2', '.bin', '.vrm',
+            '.glb', '.gltf', '.opus', '.ogg', '.wav', '.mp3', '.mp4', '.zx'}
 NAMES = {'Makefile', 'CMakeLists.txt', 'meson.build', 'native-env', 'ziran'}
 HARNESS = ('practice-close.test.tsx', 'tests/practice-close.c',
            'benchmarks/diary-practice.c', 'benchmarks/diary-practice.py',
@@ -25,7 +28,7 @@ def relevant(path):
         or path.name.startswith(('test_', 'README', 'CHANGELOG', 'LICENSE')))
 
 
-def files(path):
+def files(path, skip_tools=False):
     if path.is_file():
         yield path
         return
@@ -40,7 +43,8 @@ def files(path):
             dirs[:] = []
             continue
         seen.add(real)
-        dirs[:] = sorted(d for d in dirs if d not in SKIP and not d.startswith('.'))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP and not d.startswith('.')
+                         and not (skip_tools and d == 'tools'))
         for name in sorted(names):
             item = Path(directory) / name
             if item.is_file() and relevant(item):
@@ -50,11 +54,13 @@ def files(path):
 def workload_scopes(root):
     sources = resolved_sources(root)
     sdk = sources['ziran/ui'].parents[1]
-    scopes = {'app': [root / 'app.tsx', root / 'src'],
+    scopes = {'app': [root / 'app.tsx', root / 'src', root / 'assets'],
               'app-config': [root / name for name in
                              ('ziran.toml', 'ziran.lock', 'tsconfig.json')],
               'harness': [root / name for name in HARNESS],
-              'sdk': [sdk / 'src', sdk / 'Makefile', sdk / 'tools/native-env']}
+              'sdk': [sdk / 'src', sdk / 'Makefile', sdk / 'tools/native-env',
+                      sdk / 'tools/compiler-cache.py', sdk / 'tools/runner/sources.py',
+                      sdk / 'tools/runner/register.c']}
     if (root / 'ziran.local.toml').exists():
         scopes['app-config'].append(root / 'ziran.local.toml')
     # Include local provider C bodies declared by Breeze's service paths.
@@ -102,7 +108,10 @@ def snapshot(root):
     result = {}
     for scope, paths in sorted(scopes.items()):
         for base in paths:
-            for item in files(base):
+            # Module tools are maintenance/test/export utilities, not imported
+            # production bodies. SDK compiler tools remain build inputs. Native
+            # manifests in the audited module set have no tools/ dependencies.
+            for item in files(base, skip_tools=scope.startswith('module/')):
                 # Logical names contain no machine paths or device identifiers.
                 relative = item.relative_to(base) if base.is_dir() else Path(base.name)
                 prefix = base.name + '/' if len(paths) > 1 and base.is_dir() else ''

@@ -101,6 +101,37 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR'], prefix='benchmark-inp
         assert inputs.compact(after) == inputs.compact(dict(reversed(list(after.items()))))
         (module / 'body.c').unlink()
         assert inputs.drift(after, inputs.snapshot(tree))[0]['after'] is None
+    (module / 'tools').mkdir()
+    (module / 'tools/check-local-startup.py').write_text('unrelated check')
+    (module / 'asset.bin').write_bytes(b'\x00\x01\x02\xff')
+    (module / 'frontend.mk').write_text('actual build input')
+    (module / 'config.h.generic').write_text('actual generated-header input')
+    with patch.object(inputs, 'workload_scopes', return_value=(tree, {'module/ziran/ui': [module]})):
+        before = inputs.snapshot(tree)
+        assert 'module/ziran/ui/asset.bin' in before
+        assert 'module/ziran/ui/frontend.mk' in before
+        assert 'module/ziran/ui/config.h.generic' in before
+        assert not any('/tools/' in path for path in before)
+        (module / 'asset.bin').write_bytes(b'\x00\x01\x03\xff')
+        assert inputs.drift(before, inputs.snapshot(tree))[0]['path'] == 'module/ziran/ui/asset.bin'
+    assert any('/tools/' in str(path) for path in inputs.files(module))
+
+events = [dict(stage=stage, image_sha256='image', image_bytes=1,
+               libraries=[dict(name='lib.so', sha256='library', bytes=1)])
+          for stage in ('before', 'after')]
+assert runner_state.runtime_stable(events)
+assert not runner_state.runtime_stable(events[:1])
+for key, value in (('image_sha256', 'changed'), ('image_bytes', 2), ('libraries', [])):
+    changed = [dict(event) for event in events]
+    changed[1][key] = value
+    assert not runner_state.runtime_stable(changed)
+changed = [dict(event) for event in events]
+changed[1]['libraries'] = [dict(name='lib.so', sha256='changed', bytes=1)]
+assert not runner_state.runtime_stable(changed)
+changed[1]['libraries'] = events[1]['libraries'] * 2
+assert not runner_state.runtime_stable(changed)
+changed[1]['libraries'] = events[1]['libraries'] + [dict(name='lazy.so', sha256='new', bytes=1)]
+assert runner_state.runtime_stable(changed)
 
 # Execute only the existing result-validation AST, never its build subprocess.
 tree = ast.parse((root / 'benchmarks/diary-practice.py').read_text())
@@ -116,7 +147,8 @@ rows = [dict(mode=mode, work=work, trial=trial, samples=samples)
         for trial in range(5)]
 def valid(**changes):
     result = dict(exit_code=0, measurements=rows, sources_stable=True,
-                  compiler_stable=True, runner_stable=True, ordinary_runner_restored=True,
+                  compiler_stable=True, cc_stable=True, runtime_stable=True,
+                  runner_stable=True, ordinary_runner_restored=True,
                   content_preservation=dict(preserved=True, paragraphs=48,
                       document_bytes=2544, trials=15, fields=97, text_bytes=2448))
     result.update(changes)
@@ -128,6 +160,8 @@ assert not valid(measurements=rows[:-1] + [rows[0]])
 assert not valid(measurements=[dict(r, samples=1) for r in rows])
 assert not valid(sources_stable=False)
 assert not valid(compiler_stable=False)
+assert not valid(cc_stable=False)
+assert not valid(runtime_stable=False)
 assert not valid(runner_stable=False)
 assert not valid(ordinary_runner_restored=False)
 assert not valid(content_preservation=None)

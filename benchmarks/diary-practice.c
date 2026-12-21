@@ -1,9 +1,14 @@
 /* Reuse the production-shell fixture and real native touch helpers. */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
 #define __wrap_zx_ui_run close_regression_main
 #include "../tests/practice-close.c"
 #undef __wrap_zx_ui_run
 #include <stdlib.h>
 #include <time.h>
+#include <link.h>
+#include "zx/sha256.h"
 
 enum { FRAME_SAMPLES = 240, INPUT_SAMPLES = 80, UPDATE_SAMPLES = 30, TRIALS = 5 };
 
@@ -13,6 +18,49 @@ static const char paragraph[] = "A local Diary paragraph for the Practice benchm
 static size_t initial_text_bytes;
 static struct { char *id, *text; } *content;
 static size_t content_count;
+
+static int library_receipt(struct dl_phdr_info *info, size_t size, void *opaque) {
+  (void)size;
+  int *count = opaque;
+  // The main executable is fingerprinted separately; vDSO has no file.
+  if (!*info->dlpi_name || !strcmp(info->dlpi_name, "linux-vdso.so.1")) return 0;
+  const char *name = strrchr(info->dlpi_name, '/');
+  name = name ? name + 1 : info->dlpi_name;
+  assert(!strpbrk(name, "\"\\\n\r"));
+  FILE *file = fopen(info->dlpi_name, "rb");
+  assert(file);
+  ZxSha256 hash = zx_sha256_begin();
+  unsigned char bytes[65536];
+  size_t length, total = 0;
+  while ((length = fread(bytes, 1, sizeof bytes, file))) {
+    zx_sha256_update(&hash, bytes, length);
+    total += length;
+  }
+  assert(!ferror(file));
+  assert(!fclose(file));
+  char digest[65];
+  zx_sha256_finish(hash, digest);
+  printf("%s{\"name\":\"%s\",\"sha256\":\"%s\",\"bytes\":%zu}",
+         (*count)++ ? "," : "", name, digest, total);
+  return 0;
+}
+
+static void runtime_receipt(ZxRuntime *runtime, const char *stage) {
+  assert(runtime->program.mapped && runtime->program.mapped_size);
+  char digest[65];
+  zx_sha256_hex((const char *)runtime->program.mapped,
+                runtime->program.mapped_size, digest);
+  printf("BREEZE_RUNTIME {\"stage\":\"%s\",\"image_sha256\":\"%s\","
+         "\"image_bytes\":%zu,\"module_count\":%u,\"function_count\":%u,"
+         "\"resource_count\":%u,\"libraries\":[", stage, digest,
+         runtime->program.mapped_size, runtime->program.module_count,
+         runtime->program.function_count, runtime->program.resource_count);
+  int count = 0;
+  dl_iterate_phdr(library_receipt, &count);
+  assert(count);
+  puts("]}");
+  fflush(stdout);
+}
 
 static void preserve_content(int capture, const char *active) {
   size_t count = 0;
@@ -218,6 +266,7 @@ int __wrap_zx_ui_run(ZxRuntime *runtime) {
     tap("breeze-guide-close");
   }
   prepare_draft(runtime);
+  runtime_receipt(runtime, "before");
   for (int trial = 0; trial < TRIALS; trial++) {
     // Reverse order on alternate trials to control warmup and ordering effects.
     for (int step = 0; step < 3; step++) {
@@ -244,6 +293,7 @@ int __wrap_zx_ui_run(ZxRuntime *runtime) {
       }
     }
   }
+  runtime_receipt(runtime, "after");
   zx_ui_close();
   printf("BREEZE_CONTENT {\"fields\":%zu,\"text_bytes\":%zu,\"document_bytes\":2544,\"paragraphs\":48,"
          "\"trials\":15,\"preserved\":true}\n", content_count, initial_text_bytes);

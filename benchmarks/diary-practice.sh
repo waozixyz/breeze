@@ -10,6 +10,7 @@ scratch=$(mktemp -d "${TMPDIR:?managed TMPDIR is required}/breeze-benchmark.XXXX
 ordinary_ready=0
 ordinary="$PWD/build/ziran-ui"
 export ZIRAN_ROOT="$sdk" BUILD_DIR="$scratch"
+export ZIRAN_BUILD_JOBS=1
 export PKG_CONFIG_PATH="$(sh "$sdk/tools/native-env" --print-pkg-config-path)"
 cleanup() {
   status=$?
@@ -21,6 +22,7 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
+"$sdk/build/ziran-compile" check app.tsx
 # Remove the previous shared test wrapper with a normal build first. Only the
 # temporary benchmark runner uses the managed scratch BUILD_DIR.
 BUILD_DIR="$PWD/build" make -s -j1 -C "$sdk" -f Makefile -f - "$ordinary" <<MAKE

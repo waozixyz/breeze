@@ -7,7 +7,9 @@ import platform
 import subprocess
 import sys
 import statistics
+import shutil
 from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256
+from runner_state import runtime_stable
 
 root = Path(__file__).resolve().parents[1]
 sdk, _ = workload_scopes(root)
@@ -25,6 +27,15 @@ def compiler_fingerprint():
             "mtime_ns": path.stat().st_mtime_ns}
 
 
+controlled = ('CC', 'CFLAGS', 'CPPFLAGS', 'LDFLAGS', 'LDLIBS', 'LD_PRELOAD',
+              'LD_LIBRARY_PATH', 'ZIRAN_NATIVE_PROFILE', 'ZIRAN_ZX01_PROFILE',
+              'ZIRAN_ZX01_LLVM', 'ZIRAN_RUNNER_CHECKED', 'ZIRAN_RUN_CONFIG',
+              'ZIRAN_RUN_CONFIG_FD', 'ZIRAN_EMBED_PARENT')
+overrides = [name for name in controlled if name in os.environ]
+if overrides:
+    sys.exit('Benchmark requires standard build/run settings; explicit overrides: '
+             + ', '.join(overrides))
+cc = Path(shutil.which('cc')).resolve()
 before = snapshot(root)
 result = {
     "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -36,6 +47,10 @@ result = {
     "machine": platform.machine(),
     "viewport": [390, 780],
     "host_optimization": "O2",
+    "build_jobs": 1,
+    "native_profiles": "none; profile and launch override environment checked unset",
+    "cc": {"sha256": file_sha256(cc), "bytes": cc.stat().st_size,
+           "version": subprocess.check_output([str(cc), '--version'], text=True).splitlines()[0]},
     "source_inputs": compact(before),
     "compiler": compiler_fingerprint(),
     "clock": "60Hz logical clock shared by native editor deadlines and frame callbacks; POSIX wall/CPU clocks measure actual work",
@@ -43,6 +58,7 @@ result = {
     "measurements": [],
     "content_preservation": None,
     "runner_events": [],
+    "runtime_events": [],
 }
 tail = []
 with subprocess.Popen(
@@ -58,6 +74,8 @@ with subprocess.Popen(
             result["content_preservation"] = json.loads(line[len("BREEZE_CONTENT "):])
         if line.startswith("BREEZE_RUNNER "):
             result["runner_events"].append(json.loads(line[len("BREEZE_RUNNER "):]))
+        if line.startswith("BREEZE_RUNTIME "):
+            result["runtime_events"].append(json.loads(line[len("BREEZE_RUNTIME "):]))
     result["exit_code"] = process.wait()
 after = snapshot(root)
 result["source_inputs_after"] = compact(after)
@@ -65,6 +83,9 @@ result["source_drift"] = drift(before, after)
 result["sources_stable"] = not result["source_drift"]
 result["compiler_after"] = compiler_fingerprint()
 result["compiler_stable"] = result["compiler"] == result["compiler_after"]
+result["cc_stable"] = (result["cc"]["sha256"] == file_sha256(cc)
+                         and result["cc"]["bytes"] == cc.stat().st_size)
+result["runtime_stable"] = runtime_stable(result["runtime_events"])
 result["finished_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
 result["load_average_after"] = os.getloadavg()
 events = result["runner_events"]
@@ -84,6 +105,7 @@ actual = {(m["mode"], m["work"], m["trial"], m["samples"]) for m in result["meas
 result["complete"] = (result["exit_code"] == 0 and len(result["measurements"]) == 45
                       and actual == expected and result["sources_stable"]
                       and result["compiler_stable"]
+                      and result["cc_stable"] and result["runtime_stable"]
                       and result["runner_stable"] and result["ordinary_runner_restored"]
                       and result["content_preservation"] is not None
                       and result["content_preservation"].get("preserved") is True

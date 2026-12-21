@@ -39,15 +39,45 @@ not establish a before/after improvement or predict phone performance.
 Coordinate the heavy build slot before running. The benchmark first forces a
 normal `build/ziran-ui` rebuild to remove the previous shared test wrapper,
 then compiles its own temporary runner in managed TMPDIR. It uses one build
-job and removes that runner and its private profile on exit. Dynamic entry
+job for both host and provider compilation and removes that runner and its
+private profile on exit. `app.tsx` is checked inside the captured run before
+any host build. Dynamic entry
 point checks verify the ordinary runner remains unwrapped, while pre/post
-fingerprints verify the compiler and both runner binaries remain stable.
+fingerprints verify the compiler, C compiler and both runner binaries remain
+stable. Receipts outside the measured sections hash the resident application
+image and loaded native library files. Initially loaded libraries must retain
+their hashes; any lazily loaded libraries are retained in the final receipt.
 Completion also requires all 45 unique sample groups, stable source inputs,
 a nonblank ticking/paused player and exact preservation of all Diary text.
 `benchmark_inputs.py` resolves module locks/local-link overrides and SDK support
 modules, walks their source/submodule bodies, and emits compact scope digests
-plus changed workload paths. Unrelated docs/tests and build trees are omitted.
+plus changed workload paths. Production images, audio, model/binary resources,
+`.mk`/`.in`/`.generic` inputs and native build scripts are included. Unrelated
+docs/tests, audit reports, module maintenance tools and build trees are omitted.
+SDK compiler tools remain included; audited native manifests and C includes
+in the resolved module set do not reference module `tools/` paths.
 Run `python3 -B benchmarks/check-evidence.py` for offline evidence checks.
+
+The freeze must cover Breeze `app.tsx`, `src/`, `assets/`, provider C files,
+app configuration/locks/local links, fixture and harness; every recursively
+resolved module's production source/assets/configuration; SDK `src/`, its
+Makefile and native/compiler-cache/runner build tools; and the SDK compiler
+binary. Both host outputs are exclusively reserved while this run rebuilds
+them. Do not edit or rebuild these inputs between the initial and final
+fingerprints. Documentation and excluded test/tool files can change freely.
+No native/AOT profile, launch injection, compiler flag override or library
+injection is accepted from the environment; profile overrides are checked
+unset and the app receives a fresh temporary empty profile. Use the ordinary
+SDK `run` execution path with its default interpreter/backend behavior.
+
+Reserve up to eight minutes with no concurrent heavy work: earlier two-host
+rebuilds took about 140 seconds, followed by a 300-second fixture/run timeout
+and hashing/cleanup. Start only after coordinated compiler d/e work is released
+and before the JSON lane mutates dependencies. Existing Linux `run` passes
+the image through a memory file but resolves providers on disk; it is not an
+independent immutable snapshot of every execution input. `package` also emits
+AOT code, so it has not been substituted for this workload. A verified capture
+of an equivalent isolated normal-run input set is not yet available.
 
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
 native attempts, current provider/compiler blocker and incoming-build exercise.

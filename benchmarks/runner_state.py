@@ -6,6 +6,23 @@ import sys
 from benchmark_inputs import file_sha256
 
 
+def runtime_stable(events):
+    if len(events) != 2 or [e['stage'] for e in events] != ['before', 'after']:
+        return False
+    before, after = events
+    if (before['image_sha256'] != after['image_sha256']
+            or before['image_bytes'] != after['image_bytes'] or not before['image_bytes']):
+        return False
+    libraries = [{item['name']: (item['sha256'], item['bytes'])
+                  for item in event['libraries']} for event in events]
+    if any(not table or len(table) != len(event['libraries'])
+           for table, event in zip(libraries, events)):
+        return False
+    # A lazy provider may load another library during the exercise. Keep its
+    # final hash too, and require every initially loaded library to survive intact.
+    return all(libraries[1].get(name) == value for name, value in libraries[0].items())
+
+
 def receipt(path, stage):
     wanted = {'zx_ui_run', '__wrap_zx_ui_run', '__wrap_zx_frame_clock'}
     symbols = set()
