@@ -5,6 +5,35 @@ runner with normal O2 host optimization and reuses the production app fixture.
 It records revisions and measurements in `diary-practice-results.json`, including
 failed/incomplete status. Compiler and runtime failures propagate.
 
+The opt-in `python3 -B benchmarks/diary-practice.py --trace-input` is a distinct
+instrumented verification (`input-trace-v1`). It writes
+`diary-practice-instrumented-results.json` and preserves the ordinary result.
+For all 1,200 input samples it separates native input and subsequent frame wall
+time, records actual `zx_ui_tree_refresh` calls in each stage, retained binding
+attempts/successes/rebuild returns, ordinary frame callback requests and their
+mounted node IDs, and the pending-refresh/editor-deadline state after input.
+`zx_ui_update_count` is retained in aggregate rows but also counts restyles;
+it must not be relabeled as the number of full trees. Callback result codes are
+idle/paint/scroll/layout/rebuild = 0–4; UI results are unchanged/changed/pixels =
+0–2. Binding mode -1 means no attributed attempt (for example covered by an
+ancestor or superseded by an ordinary request). Shared callbacks are marked
+ambiguous rather than assigned to a guessed node.
+
+The trace uses link wrappers and fixed counter buffers; it does not change app
+or SDK sources. It emits rows after each complete input group, outside timing.
+It pre-touches the buffers outside timing and requires a forced tree-refresh
+calibration receipt before trials, rejecting a wrapper that never intercepts.
+The extra counter reads and stage clock affect this variant's timing, so its
+numbers are not a direct before/after comparison with the ordinary workload.
+Slow-sample summaries use 16.667 ms as a diagnostic threshold and report
+overlapping observed categories, without attributing uncounted time to a cause.
+Counts describe scene work, not presented frames or physical input latency.
+The trace still requires the full 45-row matrix and complete content/provenance
+guards. Do not run either variant until its own build/sampling slot is released.
+`input-trace-test.c` exercises the actual counter wrappers with native-host stubs;
+it supplies no app benchmark measurements. Build it with the SDK `src` include
+path and run the temporary executable from managed TMPDIR during the test slot.
+
 Controls: private Xvfb, network namespace, temporary empty profile, 390×780
 viewport, 48 identical two-newline paragraphs (2,544 characters), a 60-frame
 warmup, five trials in reversed order on alternate trials. Each mode measures
@@ -90,11 +119,11 @@ AOT code, so it has not been substituted for this workload. A verified capture
 of an equivalent isolated normal-run input set is not yet available.
 
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
-native attempts, current provider/compiler blocker and incoming-build exercise.
-The current results JSON contains all 45 rows from 16:16:52–16:20:36 UTC,
+native attempts, instrumented attribution and incoming-build exercise.
+The ordinary results JSON contains all 45 rows from 16:16:52–16:20:36 UTC,
 with exact preservation of 97 fields reconstructing the 2,544-byte document
 across 15 trials. SDK `fb9fb5c6d`, compiler source `6f58cd1`, compiler binary
-`90485fe6…`, Entity `46b2165` and Grants `2ee2dfb` were used. Current dirty
+`90485fe6…`, Entity `46b2165` and Grants `2ee2dfb` were used. Captured dirty
 SDK/compiler bodies are covered by the source digests; commit IDs alone do not
 describe them. Sources, compiler, C compiler, runners, resident image and
 initially loaded libraries stayed stable with no drift. The ordinary runner
@@ -114,4 +143,19 @@ cause or prove phone performance. End lifecycle/latency remains separate.
 The 15:35 preflight failure remains in commit `1f34b6e30`, and the 15:53 native
 provider failure remains in `53505e141`. The process preflight correction is
 prospective and has offline regression coverage; it was not present in the
-recorded run. No repeat, phone action, install, release or CI pass is claimed.
+ordinary run.
+
+The separate 16:38:49–16:42:08 UTC instrumented run completed all 45 rows and
+1,200 inputs, with stable pre/post sources, compiler, libraries/image, runners
+and complete content. Its native unit test and live interception calibration
+passed. Input spikes at samples 0/33/67 perform full trees inside native text
+replacement. Ticking adds ten successful retained binding/layout frames,
+64.81–71.82 ms each, with zero failed bindings, ordinary frame rebuild requests
+or frame-stage full trees. Ticking median-trial input p95 is 67.31 ms; the largest
+spikes combine over 200 ms input work with about 68 ms retained frame work.
+The [full report](moto-practice.md#instrumented-linux-verification--16381642-utc)
+separates measured stages from internal source hypotheses and lifecycle limits.
+No competing compiler was observed in preflights/two process samples; this is
+not continuous isolation proof, and the 32-CPU host load was about 25–27.
+The build slot was returned immediately. No app optimization, phone action,
+installation, release, before/after improvement or CI pass is claimed.

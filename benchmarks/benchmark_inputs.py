@@ -19,7 +19,8 @@ NAMES = {'Makefile', 'CMakeLists.txt', 'meson.build', 'native-env', 'ziran'}
 HARNESS = ('practice-close.test.tsx', 'tests/practice-close.c',
            'benchmarks/diary-practice.c', 'benchmarks/diary-practice.py',
            'benchmarks/diary-practice.sh', 'benchmarks/benchmark_inputs.py',
-           'benchmarks/runner_state.py', 'benchmarks/process_state.py')
+           'benchmarks/runner_state.py', 'benchmarks/process_state.py',
+           'benchmarks/input-trace.h', 'benchmarks/input_trace.py')
 
 
 def relevant(path):

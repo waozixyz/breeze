@@ -1,6 +1,16 @@
 #!/bin/sh
 # Private native scene/input CPU work; no phone or visible desktop access.
 set -eu
+trace_flags=
+if [ "$#" -eq 1 ] && [ "$1" = --trace-input ]; then
+  export BREEZE_TRACE_INPUT=1
+  trace_flags='-DBREEZE_INPUT_TRACE -Wl,--wrap=zx_ui_tree_refresh -Wl,--wrap=zx_ui_bindings_frame -Wl,--wrap=zx_frames_call_with_types -Wl,--wrap=zx_event_call'
+elif [ "$#" -ne 0 ]; then
+  echo 'usage: diary-practice.sh [--trace-input]' >&2
+  exit 2
+else
+  unset BREEZE_TRACE_INPUT
+fi
 cd "$(dirname "$0")/.."
 sdk=$(cd ../../ziran && pwd -P)
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
@@ -33,10 +43,11 @@ MAKE
 ordinary_ready=1
 python3 -B benchmarks/runner_state.py "$ordinary" ordinary_before
 make -s -j1 -C "$sdk" -f Makefile -f - "$BUILD_DIR/ziran-ui" <<MAKE
-ZX_VIEW_FLAGS += -Wl,--wrap=zx_ui_run -Wl,--wrap=zx_frame_clock $PWD/benchmarks/diary-practice.c
+ZX_VIEW_FLAGS += -Wl,--wrap=zx_ui_run -Wl,--wrap=zx_frame_clock $trace_flags $PWD/benchmarks/diary-practice.c
 .PHONY: breeze-benchmark-runner
 $BUILD_DIR/ziran-ui: breeze-benchmark-runner
 $BUILD_DIR/ziran-ui: $PWD/benchmarks/diary-practice.c $PWD/tests/practice-close.c
+$BUILD_DIR/ziran-ui: $PWD/benchmarks/input-trace.h
 MAKE
 python3 -B benchmarks/runner_state.py "$BUILD_DIR/ziran-ui" before
 set +e

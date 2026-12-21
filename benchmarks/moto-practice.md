@@ -274,3 +274,134 @@ coverage, not a claim that every hashed function executed.
 parsers offline, preserved archived counters, submodule body/add/delete
 detection, deterministic hashing and strict 45-row/preservation gates.
 It performs no device action, native compilation or timing workload.
+## Instrumented Linux verification — 16:38–16:42 UTC
+
+One `input-trace-v1` collection completed at
+2026-12-21T16:38:49.246902Z–16:42:08.957604Z. All 45 aggregate rows and all
+1,200 input rows passed. The native wrapper unit test, instrumented C syntax,
+offline evidence checks, live forced-refresh calibration and content guards
+passed. The original ordinary evidence remains byte-for-byte unchanged at
+SHA-256 `ebae9d2f37aa44a22a09d6f7c1531c25e9e9220d333fd60d4a494c923fcb6a61`.
+Full rows, pre/post hashes and annotations are in
+[`diary-practice-instrumented-results.json`](diary-practice-instrumented-results.json).
+
+### Exact checkpoint and preservation
+
+| Input | Captured value |
+| --- | --- |
+| Breeze base, with owned benchmark changes | `9644317702d166a14e0b137490542cc4bab915a5` |
+| Practice | `14159592a6299e491fe7ed34d7e82ba20c78625f` |
+| SDK base, with captured working sources | `a89febfc6371678d4ad29be86f95d839d0841fc5` |
+| Entity | `46b2165ffb2f954f0829bd4dee81e007342767ce` |
+| Grants | `d36b81d55fcdd7e96f7588a530413fb6b84fb543` |
+| Compiler source | `6f58cd1e02154c50207ab01ac159e89d359d3377` |
+| Compiler binary, 6,284,032 bytes | `90485fe65882c6f9f93940dfa825f1d60ad022237455f2a932ce6869a5e60316` |
+| Combined workload source digest, before and after | `5e92dbfbdac1565e0d6abd55736d00d89b52401ef5a690fb7792d81294ba3d8d` |
+| Runtime image, 19,526,612 bytes | `3d2f0d7c4499c7c044827ce14708c3f2609d3b0724fb9a732a636457b93c8798` |
+| Instrumented runner, 3,366,184 bytes | `217c0161bb3b7463544cb5a42902c83118c2c648f4c54f85156ddf35c3352a30` |
+| Ordinary runner before/restored, 3,337,480 bytes | `2ca7054f859dd3571c73361f354cd0aed4ec67baa0b62fb9a0955ca0b93272ed` |
+
+Git IDs alone do not describe a clean checkout. Captured source digests cover
+the actual linked working bodies; pre/post source drift is empty. Compiler,
+C compiler, resident image, initially loaded libraries and both runner hashes
+are stable. There were 213 initial libraries and 216 final libraries, including
+three lazy additions. The ordinary runner remains unwrapped. Calibration
+intercepted one forced tree refresh. Managed benchmark/test temporaries were
+removed. All 97 native Diary fields, 2,448 field-text bytes and the complete
+2,544-byte reconstructed document, including separators and 48 paragraphs,
+were preserved across all 15 mode trials.
+
+### Frame and input timing
+
+Values below are milliseconds. p50/p95 are medians of five trial percentiles,
+not pooled percentiles. Instrumentation adds counter/clock overhead and one
+pre-trial calibration, so these are a distinct verification, not a measured
+before/after improvement over the earlier ordinary collection.
+
+| Mode | Work | p50 | p95 | Worst trial p95 | Median trial CPU mean |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Diary | Frame | 0.003710 | 4.181925 | 4.202484 | 0.359619 |
+| Ticking | Frame | 0.054730 | 4.282015 | 4.490185 | 2.027895 |
+| Paused | Frame | 0.038800 | 3.849924 | 4.187084 | 0.434832 |
+| Diary | Input + frame | 0.039860 | 12.388304 | 28.419539 | 6.203550 |
+| Ticking | Input + frame | 0.098721 | 67.311544 | 71.864580 | 9.194926 |
+| Paused | Input + frame | 0.085000 | 13.094545 | 13.512267 | 7.991005 |
+| Diary | Forced scene | 99.466226 | 102.031573 | 106.145200 | 104.237456 |
+| Ticking | Forced scene | 107.608423 | 111.965600 | 114.074555 | 111.856847 |
+| Paused | Forced scene | 107.487633 | 113.821436 | 126.928133 | 114.522813 |
+
+The largest observed input spikes occur inside native text replacement,
+before the following frame. Zero-based samples 0, 33 and 67 trigger full tree
+refreshes in every mode/trial. Diary and ticking each count 20 actual input-stage
+tree refreshes over 400 inputs; paused counts 25. Sample 67 performs two trees:
+ticking input takes 200.780197–213.967562 ms, then adds a 66.851984–67.979167 ms
+frame stage. These are retained raw samples, not hidden by the percentile table.
+The RichEditor source deliberately stops deferring native layout on its first
+edit/history change and estimated wrap boundaries. That is consistent with the
+sample pattern; the trace does not separately profile parsing, layout, rendering
+or explain each extra tree pass.
+
+| Worst observed combined sample | Trial / sample (zero-based) | Input ms | Frame ms | Combined ms |
+| --- | --- | ---: | ---: | ---: |
+| Diary | 2 / 67 | 200.455197 | 0.043940 | 200.499137 |
+| Ticking | 2 / 67 | 213.730303 | 67.979167 | 281.709470 |
+| Paused | 3 / 0 | 214.376595 | 11.312489 | 225.689084 |
+
+The additional ticking cost is a successful retained binding path. Its ten
+binding attempts (samples 7 and 67 in each of five trials) all return layout mode
+3, with zero binding failures. Their complete frame stages take
+64.807445–71.821180 ms, median 67.572394 ms. The requesting callback is the mounted
+`main.practice.practice-in-picture`. There are zero ordinary frame rebuild
+requests and zero frame-stage full tree refreshes across all 1,200 inputs.
+Thus the earlier hypothesis of failed retention causing a full frame rebuild
+is not supported by this run. SDK source shows successful binding refresh still
+walks global sibling/style state and the host subsequently runs global layout.
+The trace times this complete path; it does not assign the entire cost to one
+of those internal functions.
+
+Source handoff: `ziran/modules/ui/rich-editor.c` RE_INPUT native-layout hint
+eligibility, `ziran/src/zx/ui/input.c` `zx_ui_text_selection`,
+`ziran/src/zx/ui/tree.c` `zx_ui_bindings_frame`, and
+`ziran/src/zx/ui/view.c` `update_frame`. Application requests originate in
+Practice `view.tsx`'s compact-runner frame handler. These point to implementation
+work; they do not substitute for an internal timing profile.
+
+| Mode, 400 inputs each | Samples over 16.667 ms | With input tree refresh | With retained binding | Without any tree |
+| --- | ---: | ---: | ---: | ---: |
+| Diary | 16 | 15 | 0 | 1 |
+| Ticking | 20 | 15 | 10 | 5 |
+| Paused | 15 | 15 | 0 | 0 |
+
+Categories overlap: five ticking samples contain both input trees and a
+retained binding frame. Diary trial 1/sample 71 has a 28.381239 ms frame with
+no tree, binding or ordinary request; its cause remains unmeasured. No GC,
+scheduler or I/O cause is invented for it. Idle-frame p95 also conceals these
+rare larger input costs. The observed slow paths remain unresolved; this
+verification makes no claim that lag has been removed.
+
+### Lifecycle, interference and handoff
+
+The existing fixture completed ten production End-confirm sequences, asserting
+that Practice running/mini indicators disappear and Diary content survives.
+This is a native fixture lifecycle check, separate from the frame timings.
+It measures no End latency and establishes no Android service, audio-resource,
+process or system PiP lifecycle result. The safe Moto observations above remain
+the only device evidence from this task; no new phone operation occurred.
+
+The parent explicitly opened this window. Both preflights found no competing
+compiler. Saved `ps` observations at 16:39:34.823926 UTC (host build) and
+16:41:01.633976 UTC (workload) found no external build; the latter found no
+compiler at all. These are sampled observations, not continuous isolation proof.
+Host load averages were 26.58/25.78/25.41 before and 25.54/25.74/25.47 after
+on 32 logical CPUs. Unsampled or non-compiler host work cannot be ruled out.
+Timings are neither corrected nor subtracted for interference.
+
+Collection: `desktop_run dd46c3a5129b7bfe15e012d5edebc1903441`, exit 0.
+Verification: `63a5bac548c1aa26b7163d728e9331de2265` and
+`303f9d2c6f63fb6558f6f8b4395b51b7784b`. The build slot was returned directly
+to the parent immediately after completion via `breeze-instrumented-slot-return-1642`,
+and to delivery via `breeze-instrumented-slot-return-delivery-1642`.
+No further build or matrix was started. This task made no app/SDK source,
+device package, owner data or release change. The confirmed input-refresh and
+retained-binding/layout slow paths were reported to the coordinator for the
+next implementation lane.

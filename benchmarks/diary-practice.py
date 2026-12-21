@@ -8,11 +8,17 @@ import subprocess
 import sys
 import statistics
 import shutil
+import argparse
+from input_trace import validate as validate_trace, summarize as summarize_trace
 from benchmark_inputs import compact, drift, snapshot, workload_scopes, file_sha256, resolved_sources
 from runner_state import runtime_stable
 
 root = Path(__file__).resolve().parents[1]
 sdk, _ = workload_scopes(root)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--trace-input', action='store_true',
+                    help='distinct instrumented run; preserve ordinary result file')
+args = parser.parse_args()
 
 
 def revision(path):
@@ -38,6 +44,7 @@ if overrides:
 cc = Path(shutil.which('cc')).resolve()
 before = snapshot(root)
 result = {
+    "variant": "input-trace-v1" if args.trace_input else "ordinary-v1",
     "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "logical_cpu_count": os.cpu_count(),
     "load_average_before": os.getloadavg(),
@@ -58,6 +65,8 @@ result = {
     "clock": "60Hz logical clock shared by native editor deadlines and frame callbacks; POSIX wall/CPU clocks measure actual work",
     "prior_invalid_run": "Whole-document text was mistakenly sent to one active RichEditor paragraph. That run is not a performance baseline. The resulting 358x18762 CSS box failure is retained in the GPU regression.",
     "measurements": [],
+    "input_trace": [],
+    "trace_calibration": None,
     "content_preservation": None,
     "runner_events": [],
     "runtime_events": [],
@@ -67,7 +76,7 @@ result = {
 }
 tail = []
 with subprocess.Popen(
-    ["sh", "benchmarks/diary-practice.sh"], cwd=root,
+    ["sh", "benchmarks/diary-practice.sh"] + (['--trace-input'] if args.trace_input else []), cwd=root,
     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
 ) as process:
     for line in process.stdout:
@@ -75,6 +84,10 @@ with subprocess.Popen(
         tail = (tail + [line.rstrip()])[-8:]
         if line.startswith("BREEZE_BENCH "):
             result["measurements"].append(json.loads(line[len("BREEZE_BENCH "):]))
+        if line.startswith("BREEZE_INPUT_TRACE "):
+            result["input_trace"].append(json.loads(line[len("BREEZE_INPUT_TRACE "):]))
+        if line.startswith("BREEZE_TRACE_CALIBRATION "):
+            result["trace_calibration"] = json.loads(line[len("BREEZE_TRACE_CALIBRATION "):])
         if line.startswith("BREEZE_CONTENT "):
             result["content_preservation"] = json.loads(line[len("BREEZE_CONTENT "):])
         if line.startswith("BREEZE_RUNNER "):
@@ -121,6 +134,13 @@ result["complete"] = (result["exit_code"] == 0 and len(result["measurements"]) =
                       and result["content_preservation"].get("trials") == 15
                       and result["content_preservation"].get("fields", 0) > 0
                       and result["content_preservation"].get("text_bytes", 0) > 0)
+if args.trace_input:
+    result['input_trace_complete'] = (validate_trace(result['input_trace'])
+        and result['trace_calibration'] is not None
+        and result['trace_calibration'].get('forced_tree_refreshes', 0) > 0)
+    result['complete'] = result['complete'] and result['input_trace_complete']
+    if result['input_trace_complete']:
+        result['input_trace_summary'] = summarize_trace(result['input_trace'])
 if not result["complete"]:
     result["failure_tail"] = tail
 else:
@@ -136,7 +156,8 @@ else:
                 "median_trial_cpu_mean_ms": statistics.median(m["cpu_mean_ms"] for m in rows),
             })
     print("BREEZE_SUMMARY " + json.dumps(result["summary"]))
-(root / "benchmarks/diary-practice-results.json").write_text(
+(root / ("benchmarks/diary-practice-instrumented-results.json" if args.trace_input
+         else "benchmarks/diary-practice-results.json")).write_text(
     json.dumps(result, indent=2) + "\n"
 )
 sys.exit(0 if result["complete"] else result["exit_code"] or 1)

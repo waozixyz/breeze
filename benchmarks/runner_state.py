@@ -1,5 +1,6 @@
 """Verify the runner entry points and stream its binary fingerprint."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,10 @@ def runtime_stable(events):
 
 def receipt(path, stage):
     wanted = {'zx_ui_run', '__wrap_zx_ui_run', '__wrap_zx_frame_clock'}
+    if os.environ.get('BREEZE_TRACE_INPUT') == '1':
+        wanted.update('__wrap_' + name for name in (
+            'zx_ui_tree_refresh', 'zx_ui_bindings_frame',
+            'zx_frames_call_with_types', 'zx_event_call'))
     symbols = set()
     with subprocess.Popen(['nm', '-D', '--defined-only', str(path)], stdout=subprocess.PIPE,
                           text=True) as process:

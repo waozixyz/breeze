@@ -12,6 +12,7 @@ from unittest.mock import patch
 import benchmark_inputs as inputs
 import runner_state
 import process_state
+import input_trace
 
 root = Path(__file__).resolve().parents[1]
 
@@ -212,4 +213,64 @@ for key, value in (('paragraphs', 47), ('document_bytes', 2543),
                    trials=15, fields=97, text_bytes=2448)
     receipt[key] = value
     assert not valid(content_preservation=receipt)
+
+# Offline synthetic rows check trace accounting, never performance claims.
+trace_rows = [dict(mode=mode, trial=trial, sample=sample,
+                  input_ms=0.1, frame_ms=0.2, callback_result=0, frame_result=0,
+                  pending_after_input=0, deadline_due=0, causes=[],
+                  **{key: 0 for key in input_trace.COUNTS})
+              for mode in input_trace.MODES for trial in range(5) for sample in range(80)]
+for row in trace_rows:
+    row['callbacks'] = 1
+assert input_trace.validate(trace_rows)
+assert not input_trace.validate(trace_rows[:-1])
+assert not input_trace.validate(trace_rows[:-1] + [trace_rows[0]])
+for key, value in (('input_ms', float('nan')), ('frame_ms', -1),
+                   ('frame_trees', -1), ('binding_calls', 1),
+                   ('ordinary_requests', 1), ('callback_result', 9),
+                   ('frame_result', 9), ('deadline_due', 3), ('callbacks', 0)):
+    assert not input_trace.validate([dict(trace_rows[0], **{key: value})] + trace_rows[1:])
+slow_rows = [dict(trace_rows[0], frame_ms=25, frame_trees=1,
+                 binding_calls=1, binding_rebuilds=1)] + trace_rows[1:]
+assert input_trace.validate(slow_rows)
+summary = input_trace.summarize(slow_rows)[0]
+assert summary['slow_samples'] == summary['slow_with_tree'] == summary['slow_with_binding_rebuild'] == 1
+assert summary['slow_with_retained_bindings'] == summary['slow_without_tree'] == 0
+slow_rows[0].update(frame_trees=0, binding_rebuilds=0, retained_bindings=1)
+summary = input_trace.summarize(slow_rows)[0]
+assert summary['slow_with_retained_bindings'] == summary['slow_without_tree'] == 1
+assert summary['slow_with_tree'] == summary['slow_with_binding_rebuild'] == 0
+with patch.dict(os.environ, {'BREEZE_TRACE_INPUT': '1'}), \
+        tempfile.TemporaryDirectory(dir=os.environ['TMPDIR'], prefix='trace-symbol-check-') as temporary:
+    binary = Path(temporary) / 'runner'
+    binary.write_bytes(b'offline instrumented symbol fixture')
+    symbols = ('zx_ui_run\n__wrap_zx_ui_run\n__wrap_zx_frame_clock\n'
+               '__wrap_zx_ui_tree_refresh\n__wrap_zx_ui_bindings_frame\n'
+               '__wrap_zx_frames_call_with_types\n__wrap_zx_event_call\n')
+    with patch.object(runner_state.subprocess, 'Popen') as popen:
+        process = popen.return_value.__enter__.return_value
+        process.stdout = io.StringIO(symbols)
+        process.wait.return_value = 0
+        assert runner_state.receipt(binary, 'before')['benchmark_wrapped']
+    with patch.object(runner_state.subprocess, 'Popen') as popen:
+        process = popen.return_value.__enter__.return_value
+        process.stdout = io.StringIO(symbols.replace('__wrap_zx_ui_tree_refresh\n', ''))
+        process.wait.return_value = 0
+        try:
+            runner_state.receipt(binary, 'before')
+            raise AssertionError('missing trace wrapper accepted')
+        except RuntimeError:
+            pass
+# Check the real saved instrumented receipt without running the native workload.
+instrumented = json.loads((root / 'benchmarks/diary-practice-instrumented-results.json').read_text())
+assert instrumented['variant'] == 'input-trace-v1' and instrumented['complete']
+assert instrumented['input_trace_complete'] and input_trace.validate(instrumented['input_trace'])
+assert instrumented['source_inputs']['sha256'] == instrumented['source_inputs_after']['sha256']
+assert not instrumented['source_drift']
+assert instrumented['trace_calibration']['forced_tree_refreshes'] > 0
+assert len(instrumented['measurements']) == 45
+assert all(instrumented[key] for key in ('sources_stable', 'compiler_stable',
+    'cc_stable', 'runtime_stable', 'runner_stable', 'ordinary_runner_restored'))
+assert instrumented['content_preservation']['document_bytes'] == 2544
+assert instrumented['content_preservation']['preserved']
 print('PASS offline identity/model guards, archived counters, submodule body/add/delete/drift, deterministic scopes, strict 45-row and preservation gates')

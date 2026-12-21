@@ -9,6 +9,9 @@
 #include <time.h>
 #include <link.h>
 #include "zx/sha256.h"
+#ifdef BREEZE_INPUT_TRACE
+#include "input-trace.h"
+#endif
 
 enum { FRAME_SAMPLES = 240, INPUT_SAMPLES = 80, UPDATE_SAMPLES = 30, TRIALS = 5 };
 
@@ -230,19 +233,51 @@ static void measure(ZxRuntime *runtime, const char *mode, int trial) {
       assert(!strcmp(before, after));
     }
   }
+#ifdef BREEZE_INPUT_TRACE
+  /* Buffer outside timing, then emit after the entire input group. */
+  InputTrace *traces = calloc(INPUT_SAMPLES * 2, sizeof *traces);
+  assert(traces);
+  /* Commit every buffer page before timing, including future cause records. */
+  volatile unsigned char *trace_bytes = (volatile unsigned char *)traces;
+  for (size_t i = 0; i < INPUT_SAMPLES * 2 * sizeof *traces; i++) trace_bytes[i] = 0;
+#endif
   cpu = milliseconds(CLOCK_PROCESS_CPUTIME_ID);
   updates = zx_ui_update_count();
   for (int i = 0; i < INPUT_SAMPLES; i++) {
     draft[length++] = 'a' + i % 26;
     draft[length] = 0;
+#ifdef BREEZE_INPUT_TRACE
+    InputTrace *input = &traces[i * 2], *frame = input + 1;
+    input_trace = input;
+#endif
     double begin = milliseconds(CLOCK_MONOTONIC);
     zx_ui_text_selection(zx_utf8(runtime, draft), length, length);
-    zx_ui_frame(now += 1000.0 / 60);
+#ifdef BREEZE_INPUT_TRACE
+    double input_end = milliseconds(CLOCK_MONOTONIC);
+    input->input_ms = input_end - begin;
+    input->pending = zx_ui.refresh_pending;
+    input->deadline_due = zx_ui.editor_refresh_at &&
+                         now + 1000.0 / 60 >= zx_ui.editor_refresh_at;
+    input_trace = frame;
+#endif
+    int frame_result = zx_ui_frame(now += 1000.0 / 60);
     wall[i] = milliseconds(CLOCK_MONOTONIC) - begin;
+#ifdef BREEZE_INPUT_TRACE
+    frame->frame_ms = wall[i] - input->input_ms;
+    frame->frame_result = frame_result;
+    input_trace = NULL;
+#else
+    (void)frame_result;
+#endif
   }
   report(mode, "input_and_frame", trial, wall,
          milliseconds(CLOCK_PROCESS_CPUTIME_ID) - cpu, INPUT_SAMPLES,
          zx_ui_update_count() - updates);
+#ifdef BREEZE_INPUT_TRACE
+  for (int i = 0; i < INPUT_SAMPLES; i++)
+    report_trace(mode, trial, i, &traces[i * 2], &traces[i * 2 + 1]);
+  free(traces);
+#endif
   assert(!strcmp(zx_ui.editor.value, draft));
   preserve_content(0, draft);
   cpu = milliseconds(CLOCK_PROCESS_CPUTIME_ID);
@@ -280,6 +315,15 @@ int __wrap_zx_ui_run(ZxRuntime *runtime) {
   }
   prepare_draft(runtime);
   runtime_receipt(runtime, "before");
+#ifdef BREEZE_INPUT_TRACE
+  InputTrace calibration = {0};
+  input_trace = &calibration;
+  zx_ui_update_frame(now, 1);
+  input_trace = NULL;
+  assert(calibration.trees > 0);
+  preserve_content(0, NULL);
+  printf("BREEZE_TRACE_CALIBRATION {\"forced_tree_refreshes\":%u}\n", calibration.trees);
+#endif
   for (int trial = 0; trial < TRIALS; trial++) {
     // Reverse order on alternate trials to control warmup and ordering effects.
     for (int step = 0; step < 3; step++) {
