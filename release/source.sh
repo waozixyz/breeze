@@ -4,7 +4,7 @@ set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran"
-revision=054d1ba733368fb1f8b0b1b790634cb690b12079
+revision=fcc394437d2464876bd0bab4c8317afbe0cbf4b7
 if [ ! -d "$sdk/.git" ]; then
     git init -q "$sdk"
     git -C "$sdk" fetch -q --depth 1 https://git.waozi.xyz/ziran/ziran.git "$revision"
@@ -44,6 +44,12 @@ for name, record in packages.items():
         # Source installs also read historical blobs from the module repositories.
         if subprocess.run(['git', '-C', repo, 'cat-file', '-e', commit]).returncode:
             subprocess.run(['git', '-C', repo, 'fetch', '--depth=1', 'origin', commit], check=True)
+        # prepare.sh links each module's working tree, so it must hold the
+        # locked revision rather than the SDK's own submodule pin.
+        subprocess.run(['git', '-C', repo, 'checkout', '-q', '--detach', commit], check=True)
+        ref = subprocess.check_output(['git', '-C', repo, 'rev-parse', 'HEAD'], text=True).strip()
+        if ref != commit:
+            raise SystemExit('Wrong locked revision for ' + name)
     else:
         raise ValueError(name)
 PY

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-20
+
 - Size the embedded Practice banner correctly from its first layout.
 
 - Restore saved Practice selection and navigation before the first screen is drawn.
@@ -61,6 +63,10 @@
 - Retire Library from Apps and saved pins while retaining local reading data.
 - Add More apps with an Inkfinity preview and a Werkzeug link for supported
   installation sources.
+
+- Build releases from the exact module revisions locked by Breeze.
+
+- Include the 2.1.69 changes below, which were not published separately.
 
 ## [2.1.69] - 2026-12-17
 
