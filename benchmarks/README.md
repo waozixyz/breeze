@@ -41,6 +41,10 @@ Coordinate exclusive use of that path before running either script. A managed
 TMPDIR is required; the benchmark compiles with one job and removes its private
 profile on exit. Completion also requires all 45 unique sample groups, stable
 source/compiler fingerprints and exact preservation of all Diary field text.
+`benchmark_inputs.py` resolves module locks/local-link overrides and SDK support
+modules, walks their source/submodule bodies, and emits compact scope digests
+plus changed workload paths. Unrelated docs/tests and build trees are omitted.
+Run `python3 -B benchmarks/check-evidence.py` for offline evidence checks.
 
 See [Moto verification](moto-practice.md) for passive code207 evidence, the
 current native provider compilation blocker and the incoming-build exercise.

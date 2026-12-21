@@ -2,7 +2,7 @@
 
 ## Current evidence — 2026-12-21
 
-Moto e6 play, physical serial `ZE2223BQZT`, USB on desktop. Existing
+Moto e6 play, registry-resolved USB connection on desktop. Existing
 `xyz.waozi.inbe.debug` code207 / 2.2.0, armeabi-v7a. Installed APK SHA-256:
 `d1658ed66cdf4e7f432aca673b5ea958f1dfea64f38d29a30593149b4e44e645`.
 Package remains unchanged. No Pixel access, install, launch, input, force-stop,
@@ -10,7 +10,7 @@ data reset, seeding, profile isolation, counter reset or screen capture occurred
 
 ### Frame timing
 
-`moto-practice-baseline.json` contains two passive dumps, 10.488 seconds apart.
+`moto-practice-baseline.json` contains two passive summaries, 10.488 seconds apart.
 Both report the same three cumulative View frames: three janky, p50 89 ms,
 p95 250 ms. **These are old cumulative counters, not workload measurements.**
 No new View samples appeared in this interval. Native SurfaceView presentation
@@ -19,7 +19,7 @@ before/after improvement can be inferred.
 
 ### Lifecycle
 
-Existing debug activity was foreground RESUMED, PID21741, task4615, not system
+Existing debug activity was foreground RESUMED, not system
 PiP. Package services dumps were empty in both samples. Neither observation
 proves Practice runner shutdown, audio release, callback cancellation or End
 delivery. End/Cancel were not exercised. Existing content and session were
@@ -37,9 +37,12 @@ Exit1, zero measurements, incomplete. Actual fixture/provider compilation:
 - `modules/three/model.c:124,130`: undeclared `zx_table_get` / `zx_table_set`.
 - `modules/three/native.c:8`: undeclared `zx_table`, invalid initializer.
 
-The result JSON preserves 9,139 pre/post source hashes and compiler identity.
-Compiler stayed stable. `ziran/tests/runtime-neutral/lua_removal.py` changed
-during the attempt; sources_stable=false. There are no valid runtime timings
+The result JSON preserves compact deterministic hashes of the original
+workload source subset and compiler identity. Compiler stayed stable. The
+original broad capture reported unrelated test drift (sources_stable=false);
+the retained workload subset did not drift. The historical capture omitted
+linked submodule bodies, which cannot be reconstructed retrospectively.
+It remains incomplete. There are no valid runtime timings
 or content-preservation passes. No upstream/app sources were edited here.
 The End worker's concurrent preflight failed before its wrapper build; it
 confirmed no shared runner mutation. Shared build/heavy slot was handed back.
@@ -57,8 +60,12 @@ wrapper build uses one job. No benchmark worker remains running.
 Installation stays with the coordinator. Do not change or add packages here.
 After the coordinator supplies installation evidence, rediscover Moto and
 verify physical serial, package, actual version and APK hash. Repeat passive
-collection with `python3 benchmarks/moto-practice.py --phase current
---expect-code CODE`. Compare elapsed interval and *new* samples separately
+collection after setting `ANDROID_SERIAL` to the fresh registry-resolved
+endpoint, using `python3 benchmarks/moto-practice.py --phase current
+--expect-code CODE --physical-serial REGISTRY_PHYSICAL_SERIAL`. The collector
+checks physical identity and Moto e6 play model at runtime before collection;
+it never stores the endpoint, physical serial or APK installation path.
+Compare elapsed interval and *new* samples separately
 from cumulative startup counters. This collector does not exercise controls.
 
 Interactive timing/lifecycle remains gated on a demonstrably safe existing
@@ -80,3 +87,21 @@ Retry the native workload only after provider fixes and a fresh exclusive
 `build/ziran-ui` release. Keep its logical-clock frame/input/scene metrics
 separate from End regression results. No release, CI or installation pass
 is claimed by this report.
+
+## Evidence provenance
+
+Future native runs hash app sources/configuration, the fixture and harness,
+SDK compiler/runtime/UI sources and native build inputs, and source modules
+resolved recursively from app/module locks and live local-link overrides,
+plus SDK Makefile support modules. Filesystem
+traversal includes linked and nested submodule bodies; it omits unrelated
+tests, documentation and generated/build directories. Source hashes stay in
+memory; JSON keeps deterministic per-scope digests/counts and any changed,
+added or deleted workload paths with before/after hashes. Compiler binary
+identity is recorded independently. The scope digests are conservative source
+coverage, not a claim that every hashed function executed.
+
+`python3 -B benchmarks/check-evidence.py` checks identity/model guards and
+parsers offline, preserved archived counters, submodule body/add/delete
+detection, deterministic hashing and strict 45-row/preservation gates.
+It performs no device action, native compilation or timing workload.
