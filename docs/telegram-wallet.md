@@ -9,7 +9,7 @@ The checkout reviews exact BTC and Dew amounts, saves the attempt before its
 owner-signed request, links the existing Lumi account explicitly, opens its
 account-bound Telegram handoff and resumes the same order after interruption.
 Opening Telegram never credits Dew. Only authenticated issuer settlement does.
-See the [server contract and activation instructions](https://git.waozi.xyz/ziran/mesh-server/src/branch/master/docs/walt-pay.md).
+See the [server contract and activation instructions](https://git.waozi.xyz/waozi/mesh-server/src/branch/master/docs/walt-pay.md).
 Merchant credentials, approval for this Dew product/handoff, and the documented
 refund/hold procedure remain activation prerequisites. Direct on-chain BTC
 monitoring has a separate native-wallet snapshot issue; this integration does
