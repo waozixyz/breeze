@@ -33,5 +33,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "../../ziran/types/ziran-core.d.ts"],
-  "exclude": ["modules", "build"]
+  "exclude": ["modules", "build", "rn"]
 }

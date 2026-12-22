@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Start the move to standard React Native: `rn/` holds the breathing session
+  written only against React Native 0.88.1 and common React Native libraries.
+  `rn/stock.sh` builds it with the stock toolchain in `build/rn`.
+
 - Breathing patterns: an optional hold tone, one plain growing circle as in the
   original app, the timer only when turned on, and no more stall at each phase.
 
