@@ -20,7 +20,8 @@ import {
   expandMiniPlayer,
   practiceRunning,
   setMiniPlayerHost,
-  practiceScrollKey
+  practiceScrollKey,
+  setToastLocale
 } from "waozi/practice/embedded";
 import {
   applyLegacyLanguage,
@@ -285,6 +286,7 @@ export function App() {
   const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
   const hideNavigation = () =>
     fullscreen() || (tab.value === "habits" && habitArchiveDropVisible());
+  setToastLocale(() => language.value);
   const notice = practiceAlerts?.notice(() => language.value);
   return (
     <main
