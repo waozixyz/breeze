@@ -11,6 +11,8 @@ case $1 in
 esac
 ./ziran check "$app/app.tsx"
 sh modules/audio/prepare-android.sh
+# The SDK links Android OpenSSL from build/android-deps; this builds it there.
+sh modules/mldsa44/prepare-android.sh
 case $1 in
     fdroid) export ZIRAN_ANDROID_EDITION=fdroid ;;
     gplay) export BREEZE_GRADLE=gradle BREEZE_BUNDLE="$output-gplay-unsigned.aab" \
