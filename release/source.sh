@@ -57,6 +57,8 @@ for name, record in packages.items():
     else:
         raise ValueError(name)
 PY
+# Stop here, not deep inside a platform build, when the SDK cannot build them.
+python3 release/check-lock.py "$sdk" "$workspace/packages"
 # The cache excludes Breeze itself. Always package the triggering commit.
 app="$workspace/waozi/breeze"
 mkdir -p "$app"
