@@ -1,20 +1,21 @@
 #!/bin/sh
-# Continue the Android version sequence from the last Gradle release.
+# Take the newest dated changelog version; a new one gets the next Android code.
 set -eu
 cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import pathlib, re
-root = pathlib.Path('.')
-versions = re.findall(r'^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$', (root / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M)
-name = versions[0]
-code = 201 + versions.index('2.1.64')
-if len(set(versions)) != len(versions) or code <= 201:
-    raise SystemExit('Expected a new dated release after 2.1.64')
-file = root / 'android/version.properties'
-if file.exists():
-    old = dict(line.split('=', 1) for line in file.read_text(encoding='utf-8').splitlines())
-    if code < int(old['versionCode']) or (code == int(old['versionCode']) and name != old['versionName']):
-        raise SystemExit('Cannot reuse or decrease the Android version code')
+name = re.search(r'^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$', pathlib.Path('CHANGELOG.md').read_text(encoding='utf-8'), re.M)
+if not name:
+    raise SystemExit('Expected a dated release in CHANGELOG.md')
+name = name[1]
+file = pathlib.Path('android/version.properties')
+old = dict(line.split('=', 1) for line in file.read_text(encoding='utf-8').splitlines())
+code = int(old['versionCode'])
+number = lambda version: tuple(map(int, version.split('.')))
+if number(name) < number(old['versionName']):
+    raise SystemExit(f"{name} is older than the released {old['versionName']}")
+if name != old['versionName']:
+    code += 1
 file.write_text(f'versionName={name}\nversionCode={code}\n', encoding='utf-8', newline='\n')
 print(name, code)
 PY
