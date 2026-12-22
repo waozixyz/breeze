@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Bottom menu names are no longer cut off or in capitals.
 - Dialogs fit on small screens: long text scrolls, buttons stay at the bottom.
 - Accounts without a password can now set one and keep their key.
 - A PIN can protect your account on this device.

@@ -99,6 +99,7 @@
   font-weight: 500;
   letter-spacing: 0.1px;
   text-align: center;
+  text-transform: none;
 }
 
 .breeze-nav-indicator {
@@ -232,11 +233,6 @@
 .breeze .habits .archive-list,
 .breeze .habits .row {
   border-radius: var(--mui-radius-card);
-}
-.breeze .breeze-practice-nav button.breeze-nav-item {
-  text-transform: none;
-  font-size: 14px;
-  max-width: none;
 }
 .breeze .diary-entry-editor .ziran-rich-editor {
   border-radius: var(--mui-radius);
