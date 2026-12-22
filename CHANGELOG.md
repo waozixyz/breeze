@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Fix `ziran install` in a fresh checkout.
 - Map the standard React Native package names to Ziran's packages, so the source
   in `rn/` can build with both toolchains.
 - Breathing patterns: optional tone at each hold.
