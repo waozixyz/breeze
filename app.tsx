@@ -300,6 +300,9 @@ export function App() {
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
+        // A running session needs account changes only once a second; each
+        // poll reads storage, which shows as late frames on slow phones.
+        const interval = practiceRunning() ? 1000 : 100;
         if (
           miniPlayer.value &&
           !picture() &&
@@ -315,13 +318,13 @@ export function App() {
           // account or preferred-node change must invalidate the active scope.
           (floating() || active === "practice" || active === "diary") &&
           time >= lastShellPoll &&
-          time - lastShellPoll < 100 &&
+          time - lastShellPoll < interval &&
           legacyMigration.value !== "loading" &&
           legacyMigration.value !== "importing"
         ) {
           // Tray actions and panel-loss recovery remain live between polls.
           return (
-            tray.frame(time) || remindersChanged || { nextFrame: lastShellPoll + 100 }
+            tray.frame(time) || remindersChanged || { nextFrame: lastShellPoll + interval }
           );
         }
         lastShellPoll = time;

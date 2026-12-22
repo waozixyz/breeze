@@ -7,6 +7,7 @@
   in `rn/` can build with both toolchains.
 - Breathing patterns: optional tone at each hold.
 - Breathing patterns: one plain growing circle, and a timer only when turned on.
+- Fewer late frames during a breathing session: stored history waits until it ends.
 - Sounds no longer stop after the first one on Android 9.
 - Achievements, status and error messages appear as toasts.
 - Ending floating Practice on Android keeps the latest Diary edit.
