@@ -294,6 +294,8 @@
   top: 0;
   width: 100%;
   padding: 0;
+  /* The desktop theme would paint a button over the whole window. */
+  appearance: none;
   background: transparent;
   border: 0;
   box-shadow: none;
