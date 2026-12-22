@@ -55,6 +55,13 @@
   "ziran/websocket":"937a38c7555f4d37aa016d20eb8de14b109fa60c",
   "ziran/x25519":"f929d60c8cc374a783f961125f78adfc8aabc142",
   "ziran/zip":"c6beebd76eca1636dde747fdad691cf23b2ec5b6"},
+  "imports":{
+  "react":"ziran/react",
+  "react-native":"ziran/react/native",
+  "react-native-safe-area-context":"ziran/react/safe-area",
+  "react-native-sound":"ziran/react/sound",
+  "react-native-svg":"ziran/react/svg",
+  "@react-native-async-storage/async-storage":"ziran/react/async-storage"},
   "sources":{
   "waozi/apps":"../apps",
   "waozi/diary":"../diary",

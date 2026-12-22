@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Map the standard React Native package names to Ziran's packages, so the source
+  in `rn/` can build with both toolchains.
 - Breathing patterns: optional tone at each hold.
 - Breathing patterns: one plain growing circle, and a timer only when turned on.
 - Sounds no longer stop after the first one on Android 9.

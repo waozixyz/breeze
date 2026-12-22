@@ -13,6 +13,15 @@ ui = true
 [entries.android]
 "alarms" = "ziran/host/alarms/service.json"
 
+# The standard React Native source in rn/ names the packages the stock build uses.
+[imports]
+"react" = "ziran/react"
+"react-native" = "ziran/react/native"
+"react-native-safe-area-context" = "ziran/react/safe-area"
+"react-native-sound" = "ziran/react/sound"
+"react-native-svg" = "ziran/react/svg"
+"@react-native-async-storage/async-storage" = "ziran/react/async-storage"
+
 [dependencies]
 "waozi/apps" = "fd56cdd4c5952c946c62c6454635ebf5dd88f135"
 "waozi/diary" = "a6b47aa36ca5a50a31e63646210a3b9fbc378c5b"
