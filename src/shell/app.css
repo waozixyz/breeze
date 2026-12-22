@@ -234,6 +234,10 @@
 .breeze .habits .row {
   border-radius: var(--mui-radius-card);
 }
+/* The day buttons are too small for a button's usual padding. */
+.breeze .cell {
+  padding: 0;
+}
 .breeze .diary-entry-editor .ziran-rich-editor {
   border-radius: var(--mui-radius);
 }

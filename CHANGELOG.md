@@ -29,6 +29,7 @@
 - Fixed: pages lost their shape when the keyboard opened on Android 15.
 - Long diary entries no longer close the app.
 - Fixed: habit reminders now arrive on Android.
+- Fixed: the letters on the weekday buttons are readable on Android.
 - Fixed: habits were not carried over from Breeze versions before 2.1.43. They now appear after the update.
 - Gone: making and managing online backups. Restoring one still works.
 
