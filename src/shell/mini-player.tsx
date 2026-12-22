@@ -32,7 +32,10 @@ export function MiniPlayer(props: {
   const dx = Math.max(1, screen.width - size - 24);
   const dy = Math.max(1, screen.height - size - 160);
   const left = Math.round(position.value.x * dx);
-  const top = Math.round(position.value.y * dy);
+  // The question and its two answers need more height than a narrow session
+  // does; the box grows upward so that it stays clear of the bottom menu.
+  const height = miniExitOpen.value ? Math.max(size + 64, 252) : size + 64;
+  const top = Math.max(0, Math.round(position.value.y * dy) - (height - size - 64));
 
   function move(event: PointerEvent): boolean {
     if (start === undefined) {
@@ -60,7 +63,7 @@ export function MiniPlayer(props: {
       width={size}
       position={() => ({ x: left + inset, y: top + inset })}
     >
-      <div className="breeze-mini-content" height={size + 64}>
+      <div className="breeze-mini-content" height={height}>
         <div className="breeze-mini-bar" aria-hidden={true} />
         {props.children}
         {miniExitOpen.value ? undefined : (
