@@ -8,6 +8,12 @@
 - A PIN can protect your account on this device.
 - Breathing: an optional tone at each hold.
 - Breathing: one plain growing circle, with an optional timer.
+- Workouts: the figure moves smoothly from one exercise to the next.
+- Astral lessons are shown in short points.
+- A running session's settings and Customize keep a back arrow in view.
+- A session can be minimized from every page.
+- Buttons show a press at once.
+- Habits: archiving from the editor is confirmed like dragging to the archive.
 - Fewer late frames during a breathing session: stored history waits until it ends.
 - Resuming or discarding an interrupted session is now a dialog.
 - Sounds no longer stop after the first one on Android 9.
