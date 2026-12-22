@@ -76,7 +76,7 @@
 						<li>Habit names, schedules, colors, counters, completion days, and reminders.</li>
 						<li>Break-reminder settings, activity/idle timing state, and break statistics.</li>
 						<li>App preferences, downloaded audio, cached social results, and import or export state.</li>
-						<li>Lumi conversation history and online AI agreement; your provider configuration and API key if you set up your own provider.</li>
+						<li>Lumi conversation history and online AI agreement; your provider configuration if you set up your own provider (its API key is not saved).</li>
 						<li>If you enable sync, your account identifier, public and private key material, server address, and authentication state.</li>
 					</ul>
 					<p>You can use the app's data controls, your browser's site-data controls, or your operating system's app settings to remove local data. Backups you exported remain wherever you saved them.</p>
@@ -119,9 +119,9 @@
 					<div class="policy-service-grid">
 						<article>
 							<h3>Lumi's optional online AI</h3>
-							<p>Lumi starts offline. Online AI requires agreement in the app. Requests include your message, up to three earlier chat messages, and a limited summary of your habits, tasks, settings, open screen, running practice and local time. Information Lumi reads to answer you, such as a diary entry, may also be sent. The agreement lists the context and limits before you choose to connect.</p>
-							<p>With Inner Breeze's service, requests go over HTTPS to api.waozi.xyz through Cloudflare, then to Z.ai's GLM model. Z.ai does not receive your Inner Breeze account ID or your IP address from this route. Its terms govern what it retains. Inner Breeze's service does not store or log AI message, context or answer text; it keeps daily request counts with your account ID and date.</p>
-							<p>With your own compatible provider, chat requests go directly from your device to the provider you configured, with your API key. The key and provider agreement remain on this device. That provider's privacy and retention terms apply. Diary spelling checks and habit icon suggestions still use Inner Breeze's service, sending the text needed for the requested task and counting these requests per account and day.</p>
+							<p>Lumi starts offline. Online AI requires agreement in the app. Requests include your message and up to three earlier messages of the chat, including Lumi's replies. Your habits, tasks, diary and settings are not added. If you turn a voice message into text, its recording is sent too. The agreement says this before you choose to connect.</p>
+							<p>With Inner Breeze's service, requests go over HTTPS to api.waozi.xyz through Cloudflare, then to Z.ai's GLM model. Z.ai does not receive your Inner Breeze account ID or your IP address from this route. Its terms govern what it retains. Recordings are turned into text there and not passed on. Inner Breeze's service does not store or log messages, recordings or answers; it keeps daily request counts with your account ID and date.</p>
+							<p>With your own compatible provider, chat requests go directly from your device to the provider you configured, with your API key and any image you attach. The key is not saved; the provider agreement stays on this device. Voice recordings you turn into text still go to Inner Breeze's service. That provider's privacy and retention terms apply. Diary spelling checks and habit icon suggestions still use Inner Breeze's service, sending the text needed for the requested task and counting these requests per account and day.</p>
 							<p>You can switch Lumi offline or withdraw agreement in Lumi's settings. The service agreement syncs to your account's other devices; your own provider's configuration and agreement stay local.</p>
 						</article>
 						<article>
