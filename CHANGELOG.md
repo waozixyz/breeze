@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-22
+
 - The small window's “End this session?” has room around it and stays above the menu.
 - Bottom menu names are no longer cut off or in capitals.
 - Dialogs fit on small screens: long text scrolls, buttons stay at the bottom.
