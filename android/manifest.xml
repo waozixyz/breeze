@@ -24,6 +24,12 @@
         android:networkSecurityConfig="@xml/ziran_mesh_network_security">
         <service android:name="com.ziran.app.SessionPlaybackService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name="com.ziran.modules.AlarmReceiver" android:exported="false" />
+        <receiver android:name="com.ziran.modules.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <activity android:name="com.ziran.app.ZxActivity" android:exported="true"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
