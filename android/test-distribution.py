@@ -15,10 +15,10 @@ from zipfile import ZipFile
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = ROOT.parents[1] / 'ziran'
 spec = importlib.util.spec_from_file_location('scanner', ROOT / 'android/check-distribution.py')
 scanner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scanner)
+SDK = scanner.release_sdk().parent
 for bad in (b'Wpay-Store-Api-Key', b'https://pay.walt.io/', b'/purchases/walt/intents', b'walt-funding.tsx'):
     try:
         scanner.scan(io.BytesIO(b'x' * (1024 * 1024 - 4) + bad), 'fdroid')

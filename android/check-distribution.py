@@ -2,6 +2,7 @@
 """Check compiled distribution metadata and excluded connector payloads."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -9,12 +10,27 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
+ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTOR = re.compile(rb'\{"version":1,"edition":"(direct|fdroid|gplay|unknown)","waltPay":(true|false)\}')
 FORBIDDEN = re.compile(rb'pay\.walt\.io|wpay/store-api|Wpay-Store-Api-Key|purchases/walt|walt-funding\.(?:tsx|ts)|walt_pay|Pay via Walt|Walt Pay', re.I)
 
 
+def release_sdk():
+    """The Ziran this release is built with: a newer one may not read its image."""
+    source = (ROOT / 'release/source.sh').read_text()
+    revision = re.search(r'^revision=([a-f0-9]{40})$', source, re.M)[1]
+    cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
+    sdk = cache / 'breeze-release-sdk' / revision
+    if not (sdk / 'ziran').is_file():
+        raise SystemExit(f'Check out and build Ziran {revision} at {sdk} first')
+    head = subprocess.check_output(['git', '-C', sdk, 'rev-parse', 'HEAD'], text=True).strip()
+    if head != revision:
+        raise SystemExit(f'{sdk} is at {head}, not at {revision}')
+    return sdk / 'ziran'
+
+
 def graph(path, edition, exclude=False):
-    sdk = Path(__file__).resolve().parents[3] / 'ziran/ziran'
+    sdk = release_sdk()
     # ZX encodes its text pool. Inspect the verified decoded module/resource
     # graph as well as raw bytes; stream large inspection output through disk.
     with tempfile.TemporaryFile() as output:
