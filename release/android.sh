@@ -12,7 +12,11 @@ esac
 ./ziran check "$app/app.tsx"
 sh modules/audio/prepare-android.sh
 # The SDK links Android OpenSSL from build/android-deps; this builds it there.
-sh modules/mldsa44/prepare-android.sh
+# Its script knows the arm ABIs only, so x86 comes from release/openssl-x86.sh.
+case $1 in
+    x86|x86_64) sh "$app/release/openssl-x86.sh" ;;
+    *) sh modules/mldsa44/prepare-android.sh ;;
+esac
 case $1 in
     fdroid) export ZIRAN_ANDROID_EDITION=fdroid ;;
     gplay) export BREEZE_GRADLE=gradle BREEZE_BUNDLE="$output-gplay-unsigned.aab" \
