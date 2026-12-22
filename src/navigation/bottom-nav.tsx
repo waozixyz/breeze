@@ -102,7 +102,7 @@ export function BottomNav(props: {
       }
       id="breeze-bottom-nav"
       aria-label={t(props.locale, "breeze_nav_label")}
-      onFrame={(time) => loadLauncher() || { nextFrame: time + 100 }}
+      onFrame={(time) => loadLauncher() || { nextFrame: time + 1000 }}
     >
       <BottomNavigation
         value={current}

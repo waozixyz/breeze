@@ -46,6 +46,8 @@ export interface TrayOptions {
 
 export interface BreezeTray {
   frame: (time: number) => boolean;
+  /** NEXT, or earlier where a tray icon has events to ask for. */
+  due: (time: number, next: number) => number;
   /** The window's close handler: false keeps Breeze running in the indicator. */
   closeRequest: () => boolean;
   show: () => void;
@@ -243,6 +245,9 @@ export function createTray(options: TrayOptions): BreezeTray {
 
   return {
     show: showWindow,
+    due(time: number, next: number): number {
+      return available ? Math.min(next, time + 100) : next;
+    },
     frame(time: number): boolean {
       if (desktop) {
         checkCompletion();

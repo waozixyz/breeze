@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Tapping a habit reminder opens Breeze on Habits; a running practice goes on.
+- Reminders are set again after an app update or a changed clock.
+- The weekday and month day buttons are equally wide; “Last day of the month” has its own line.
+- Breeze uses much less power while nobody touches it.
+- Names and labels in the accent color are readable in dark themes.
+
 ## [2.2.1] - 2026-12-22
 
 - The small window's “End this session?” has room around it and stays above the menu.

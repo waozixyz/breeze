@@ -172,7 +172,7 @@
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  color: var(--mui-primary-main);
+  color: var(--mui-primary-ink, var(--mui-primary-main));
   border: 1px solid var(--mui-outline);
   border-radius: 12px;
 }

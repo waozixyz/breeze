@@ -3,14 +3,23 @@
 
 import { readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
+import { documents } from "ziran/storage/documents";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
 import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
-import { accountSession, profileLanguage } from "waozi/entity/profile";
-import { App as HabitsPanel, createHabitsModule } from "waozi/habits/embedded";
+import {
+  accountSession,
+  profileLanguage,
+  standaloneAccountsDue
+} from "waozi/entity/profile";
+import {
+  App as HabitsPanel,
+  createHabitsModule,
+  reminderOpened
+} from "waozi/habits/embedded";
 import { createLinkRegistry } from "ziran/app/links";
 import type { LinkOpen } from "ziran/app/links";
 import {
@@ -59,7 +68,11 @@ import {
 } from "./src/guests/install";
 import { env } from "ziran/process/command";
 import { MiniPlayer } from "./src/shell/mini-player";
-import { remindersFrame, setReminderAnnouncement } from "./src/breaks/controller";
+import {
+  remindersDue,
+  remindersFrame,
+  setReminderAnnouncement
+} from "./src/breaks/controller";
 import { BreakNotice } from "./src/breaks/view";
 import "./src/shell/app.css";
 
@@ -87,6 +100,65 @@ function habitsScope() {
 
 let lastShellPoll = -1;
 let polledTab: Tab | undefined;
+let lastShellChange = -1;
+
+// Habits and Practice keep everything in documents: a tick, a finished session or
+// a write by another process counts here and wakes the window.
+const followed = [documents("habits"), documents("practice")];
+let seenDocuments: number | undefined;
+
+function followedChanges(): number | undefined {
+  let count = 0;
+  for (const store of followed) {
+    const changes = store.changes?.();
+    if (changes === undefined) {
+      return undefined;
+    }
+    count += changes;
+  }
+  return count;
+}
+
+/**
+ * When the shell has to look at its services again. Accounts, the diary, the theme
+ * and the documents of Habits and Practice say so themselves and wake the window.
+ * After two seconds without a change, once a second is enough for the rest.
+ */
+function shellDue(time: number): number {
+  if (
+    legacyMigration.value === "loading" ||
+    legacyMigration.value === "importing" ||
+    guestsBusy() ||
+    (tab.value === "profile" && page.value === "guests")
+  ) {
+    return time;
+  }
+  // Each poll reads storage, which shows as late frames in a session on slow phones.
+  if (practiceRunning()) {
+    return lastShellPoll + 1000;
+  }
+  const changes = followedChanges();
+  if (changes !== seenDocuments) {
+    return time;
+  }
+  const settled = changes !== undefined && time - lastShellChange >= 2000;
+  const known = Math.min(standaloneAccountsDue(), diarySession.due()) - Date.now();
+  // Signing in computes a step per frame, so its page does not wait.
+  if (known <= 0 && (tab.value === "profile" || tab.value === "habits")) {
+    return time;
+  }
+  return Math.min(
+    lastShellPoll + (settled ? 1000 : 100),
+    Math.max(time + known, lastShellPoll + 100)
+  );
+}
+
+// The theme and the break reminders are looked at between polls too.
+function sideDue(time: number): number {
+  const theme = appearance.due?.() ?? 0;
+  return Math.min(Math.max(theme, time + 100), Math.max(remindersDue(), time + 100));
+}
+
 const language = signal(0);
 let deviceLanguage = 0;
 let frame: (() => boolean) | undefined;
@@ -300,9 +372,6 @@ export function App() {
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
-        // A running session needs account changes only once a second; each
-        // poll reads storage, which shows as late frames on slow phones.
-        const interval = practiceRunning() ? 1000 : 100;
         if (
           miniPlayer.value &&
           !picture() &&
@@ -311,24 +380,26 @@ export function App() {
           expandPractice();
           return true;
         }
-        if (
-          active === polledTab &&
-          // Practice owns its live clock, media and pending session writes.
-          // Keep polling Entity during fullscreen sessions too: a durable
-          // account or preferred-node change must invalidate the active scope.
-          (floating() || active === "practice" || active === "diary") &&
-          time >= lastShellPoll &&
-          time - lastShellPoll < interval &&
-          legacyMigration.value !== "loading" &&
-          legacyMigration.value !== "importing"
-        ) {
+        if (active === polledTab && time >= lastShellPoll && time < shellDue(time)) {
           // Tray actions and panel-loss recovery remain live between polls.
+          // An open panel follows the same theme, so it is looked at on its own.
+          const themeDue = appearance.due?.() ?? time;
           return (
-            tray.frame(time) || remindersChanged || { nextFrame: lastShellPoll + interval }
+            (themeDue <= time && appearance.frame(time)) ||
+            tray.frame(time) ||
+            remindersChanged || {
+              nextFrame: tray.due(time, Math.min(shellDue(time), sideDue(time)))
+            }
           );
         }
         lastShellPoll = time;
         polledTab = active;
+        // Counted before the services read, so a later write is followed again.
+        const changes = followedChanges();
+        if (changes !== seenDocuments) {
+          seenDocuments = changes;
+          lastShellChange = time;
+        }
         // Resolve colors after the account poll so the palette and selected
         // appearance controls change in the same frame.
         const dataChanged = runFrame();
@@ -347,9 +418,15 @@ export function App() {
           habitsSession.linksChanged();
         }
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
+        // A tapped reminder leads to Habits but never interrupts a practice.
+        const reminded = reminderOpened() && !practiceRunning();
+        if (reminded) {
+          openPage("habits", navigate);
+        }
         const trayChanged = tray.frame(time);
         const changed =
           trayChanged ||
+          reminded ||
           remindersChanged ||
           themeChanged ||
           dataChanged ||
@@ -357,15 +434,12 @@ export function App() {
           practiceChanged ||
           diaryChanged ||
           guestsChanged;
-        return (
-          changed ||
-          ((floating() || active === "diary" || active === "practice") &&
-          !guestsBusy() &&
-          legacyMigration.value !== "loading" &&
-          legacyMigration.value !== "importing"
-            ? { nextFrame: time + 100 }
-            : false)
-        );
+        if (changed || lastShellChange < 0) {
+          lastShellChange = time;
+        }
+        const due = shellDue(time);
+        const next = Math.min(due, sideDue(time));
+        return changed || (due > time ? { nextFrame: tray.due(time, next) } : false);
       }}
     >
       <BreakNotice locale={() => language.value} />

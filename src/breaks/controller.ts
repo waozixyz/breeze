@@ -203,6 +203,11 @@ export function reminderAction(action: string): void {
   breaksChanged.value++;
 }
 
+/** When remindersFrame() next looks at the activity on this device. */
+export function remindersDue(): number {
+  return identity ? nextPoll : Infinity;
+}
+
 export function remindersFrame(time: number, practicing: boolean): boolean {
   const key = accountKey();
   let changed = false;
