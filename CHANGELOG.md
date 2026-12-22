@@ -2,20 +2,23 @@
 
 ## [Unreleased]
 
-- Fix `ziran install` in a fresh checkout.
-- Map the standard React Native package names to Ziran's packages, so the source
-  in `rn/` can build with both toolchains.
-- Breathing patterns: optional tone at each hold.
-- Breathing patterns: one plain growing circle, and a timer only when turned on.
+- Accounts without a password can now set one and keep their key.
+- A PIN can protect your account on this device.
+- Breathing: an optional tone at each hold.
+- Breathing: one plain growing circle, with an optional timer.
 - Fewer late frames during a breathing session: stored history waits until it ends.
+- Resuming or discarding an interrupted session is now a dialog.
 - Sounds no longer stop after the first one on Android 9.
-- Achievements, status and error messages appear as toasts.
 - Ending floating Practice on Android keeps the latest Diary edit.
 - Floating Practice: close and cancel work without rebuilding or losing a Diary draft.
+- Diary: text being typed is kept within two seconds, also if the app is closed hard.
 - Diary: correcting a typo no longer moves the cursor to the end.
-- Choosing Dark, Light or System recolours the app at once.
-- On Android 15, pages keep their shape when the keyboard opens.
-- Downloads are published on GitHub only.
+- Messages now appear at the top right and can be dismissed.
+- Dark, light and system colours change at once.
+- Fixed: pages lost their shape when the keyboard opened on Android 15.
+- Long diary entries no longer close the app.
+- Fixed: habits were not carried over from Breeze versions before 2.1.43. They now appear after the update.
+- Gone: making and managing online backups. Restoring one still works.
 
 ## [2.2.0] - 2026-12-20
 
