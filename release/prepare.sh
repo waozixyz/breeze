@@ -14,7 +14,9 @@ for app in Path('../waozi').glob('*/ziran.toml'):
         continue
     rows = ['[links]']
     for name in sorted(packages.keys() & json.loads(app.with_name('ziran.lock').read_text())['packages'].keys()):
-        source = root / ('../packages' if name.startswith('ziran/') else '../waozi') / name.split('/')[1]
+        # ziran/* comes from the SDK's own modules, which source.sh checked
+        # against the lock: one root per package.
+        source = root / ('modules' if name.startswith('ziran/') else '../waozi') / name.split('/')[1]
         source = source.resolve()
         if not source.is_dir():
             raise ValueError(name)

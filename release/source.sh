@@ -11,13 +11,14 @@ if [ ! -d "$sdk/.git" ]; then
     git -C "$sdk" checkout -q --detach FETCH_HEAD
 fi
 test "$(git -C "$sdk" rev-parse HEAD)" = "$revision"
-python3 - "$workspace" <<'PY'
+python3 - "$workspace" "$revision" <<'PY'
 import json
 from pathlib import Path
 import subprocess
 import sys
 
 workspace = Path(sys.argv[1])
+revision = sys.argv[2]
 sdk = workspace / 'ziran'
 packages = json.loads(Path('ziran.lock').read_text())['packages']
 # The SDK build and its symlinks read the compiler, runtime, specification and
@@ -40,29 +41,21 @@ for name, record in packages.items():
         if ref != commit:
             raise SystemExit('Wrong locked revision for ' + name)
     elif name.startswith('ziran/') and repo == sdk / 'modules' / name.split('/')[1]:
-        # Source installs also read historical blobs from the module repositories.
-        if subprocess.run(['git', '-C', repo, 'cat-file', '-e', commit]).returncode:
-            subprocess.run(['git', '-C', repo, 'fetch', '--depth=1', 'origin', commit], check=True)
-        # The SDK keeps its own module pins for its build. Breeze builds against
-        # its locked revisions, so each one gets its own checkout for prepare.sh.
-        locked = workspace / 'packages' / name.split('/')[1]
-        if not (locked / '.git').is_dir():
-            subprocess.run(['git', 'init', '-q', locked], check=True)
-            subprocess.run(['git', '-C', locked, 'fetch', '-q', '--depth=1',
-                            f'https://git.waozi.xyz/{name}.git', commit], check=True)
-            subprocess.run(['git', '-C', locked, 'checkout', '-q', '--detach', 'FETCH_HEAD'], check=True)
-        ref = subprocess.check_output(['git', '-C', locked, 'rev-parse', 'HEAD'], text=True).strip()
+        # Breeze builds every module from the SDK's own checkout, one root per
+        # package, so the lock must name the commit the SDK pins.
+        ref = subprocess.check_output(['git', '-C', repo, 'rev-parse', 'HEAD'], text=True).strip()
         if ref != commit:
-            raise SystemExit('Wrong locked revision for ' + name)
+            raise SystemExit(f'{name} is locked at {commit} but SDK {revision} pins {ref}; '
+                             f'run release/pin-sdk.py {revision} and ziran update')
     else:
         raise ValueError(name)
 PY
 # Stop here, not deep inside a platform build, when the SDK cannot build them.
-python3 release/check-lock.py "$sdk" "$workspace/packages"
+python3 release/check-lock.py "$sdk" $(python3 -c "import json; print(' '.join('$sdk/modules/' + n.split('/')[1] for n in json.load(open('ziran.lock'))['packages'] if n.startswith('ziran/')))")
 # The cache excludes Breeze itself. Always package the triggering commit.
 app="$workspace/waozi/breeze"
 mkdir -p "$app"
 trap 'rm -rf -- "$app"' EXIT
 git archive HEAD | tar -x -C "$app"
 "$app/release/update-version.sh"
-tar -czf "$RUNNER_TEMP/source.tar.gz" -C "$workspace" ziran waozi packages
+tar -czf "$RUNNER_TEMP/source.tar.gz" -C "$workspace" ziran waozi

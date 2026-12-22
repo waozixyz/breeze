@@ -48,7 +48,8 @@ def strip(text):
 
 
 def main():
-    sdk, packages = Path(sys.argv[1]), Path(sys.argv[2])
+    # The SDK, then the folder of every locked package.
+    sdk, packages = Path(sys.argv[1]), [Path(p) for p in sys.argv[2:]]
     # The SDK provides what its headers declare or define; a name merely used
     # somewhere in the SDK is not something a package can call.
     available = set()
@@ -64,7 +65,7 @@ def main():
             available.update(next(g for g in match.groups() if g)
                              for match in DEFINED.finditer(text))
     calls = {}
-    for package in sorted(p for p in packages.iterdir() if p.is_dir()):
+    for package in sorted(packages):
         # Release builds compile a package's sources, not its tests.
         for path in (p for p in files(package) if 'tests' not in p.relative_to(package).parts):
             text = strip(path.read_text(errors='replace'))
@@ -77,7 +78,7 @@ def main():
                              for match in CONSTANT_DEFINED.finditer(text))
             used = CONDITIONAL.sub(' ', text)
             for name in set(CALL.findall(used)) | set(CONSTANT.findall(used)):
-                calls.setdefault(name, []).append(path.relative_to(packages))
+                calls.setdefault(name, []).append(path.relative_to(package.parent))
         for pattern in SCRIPTS:
             for path in package.rglob(pattern):
                 if '.git' not in path.parts:
