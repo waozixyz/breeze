@@ -13,6 +13,8 @@
 - Ending floating Practice on Android keeps the latest Diary edit.
 - Floating Practice: close and cancel work without rebuilding or losing a Diary draft.
 - Diary: correcting a typo no longer moves the cursor to the end.
+- Choosing Dark, Light or System recolours the app at once.
+- On Android 15, pages keep their shape when the keyboard opens.
 - Downloads are published on GitHub only.
 
 ## [2.2.0] - 2026-12-20
