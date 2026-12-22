@@ -10,6 +10,7 @@
 - Achievements, status and error messages appear as toasts.
 - Ending floating Practice on Android keeps the latest Diary edit.
 - Floating Practice: close and cancel work without rebuilding or losing a Diary draft.
+- Diary: correcting a typo no longer moves the cursor to the end.
 - Downloads are published on GitHub only.
 
 ## [2.2.0] - 2026-12-20
