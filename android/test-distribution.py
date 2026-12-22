@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Exercise the actual Breeze parser and scanners with the current compiler."""
-import hashlib
 import importlib.util
 import io
 import json
@@ -18,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('scanner', ROOT / 'android/check-distribution.py')
 scanner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scanner)
-SDK = scanner.release_sdk().parent
+SDK = Path(os.environ.get('ZIRAN_ROOT') or ROOT.parents[1] / 'ziran').resolve()
+os.environ['BREEZE_ZIRAN'] = str(SDK / 'ziran')
 for bad in (b'Wpay-Store-Api-Key', b'https://pay.walt.io/', b'/purchases/walt/intents', b'walt-funding.tsx'):
     try:
         scanner.scan(io.BytesIO(b'x' * (1024 * 1024 - 4) + bad), 'fdroid')
@@ -29,11 +29,19 @@ for bad in (b'Wpay-Store-Api-Key', b'https://pay.walt.io/', b'/purchases/walt/in
 with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
     root = Path(directory)
     shutil.copyfile(ROOT / 'src/profile/distribution.ts', root / 'distribution.ts')
-    (root / 'ziran.toml').write_text('[dependencies]\n"ziran/host"="latest"\n')
-    (root / 'ziran.local.toml').write_text('[links]\n"ziran/host"=' + json.dumps(str(SDK / 'modules/host')))
-    (root / 'ziran.lock').write_text(json.dumps(dict(format=3, dependencies={'ziran/host':'latest'}, packages={'ziran/host':dict(local=True, dependencies={})})))
-    (root / 'modules').mkdir()
-    (root / 'modules/.ziran-installed').write_text(hashlib.sha256(b'modules/OWNER/NAME.zx-or-directory;cached-hosts-v2\n' + (root / 'ziran.lock').read_bytes()).hexdigest())
+    # The host module Breeze pins, from committed files.
+    packages = json.loads((ROOT / 'ziran.lock').read_text())['packages']
+    sources, pending = {}, ['ziran/host']
+    while pending:
+        name = pending.pop()
+        if name not in sources:
+            sources[name] = os.path.relpath(ROOT / packages[name]['source'], root.resolve())
+            pending += packages[name]['dependencies']
+    (root / 'ziran.toml').write_text(
+        '[dependencies]\n"ziran/host" = "%s"\n[sources]\n' % packages['ziran/host']['commit']
+        + ''.join(f'"{name}" = {json.dumps(path)}\n'
+                  for name, path in sources.items()))
+    subprocess.run([str(SDK / 'ziran'), 'update'], cwd=root, check=True, stdout=subprocess.DEVNULL)
     cases = [None, '', 'null', '{}', '{', '{"version":2,"edition":"direct","waltPay":true}']
     cases += [json.dumps(dict(version=1, edition=e, waltPay=w)) for e in ('gplay','fdroid','direct','unknown','other') for w in (False,True)]
     expressions = ['undefined' if raw is None else json.dumps(raw) for raw in cases]

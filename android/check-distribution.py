@@ -16,7 +16,13 @@ FORBIDDEN = re.compile(rb'pay\.walt\.io|wpay/store-api|Wpay-Store-Api-Key|purcha
 
 
 def release_sdk():
-    """The Ziran this release is built with: a newer one may not read its image."""
+    """The Ziran an image was built with: a newer one may not read it.
+
+    A build names its own in BREEZE_ZIRAN; a finished release was built with
+    the one in release/source.sh.
+    """
+    if os.environ.get('BREEZE_ZIRAN'):
+        return Path(os.environ['BREEZE_ZIRAN'])
     source = (ROOT / 'release/source.sh').read_text()
     revision = re.search(r'^revision=([a-f0-9]{40})$', source, re.M)[1]
     cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')

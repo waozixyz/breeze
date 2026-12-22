@@ -119,13 +119,13 @@ case "${ZIRAN_ANDROID_EDITION:-standard}" in
     fdroid|gplay) distribution=$ZIRAN_ANDROID_EDITION ;;
 esac
 if [ -f "$work/breeze.apk" ]; then
-    python3 "$app/android/check-distribution.py" "$distribution" "$work/breeze.apk"
+    BREEZE_ZIRAN="$PWD/ziran" python3 "$app/android/check-distribution.py" "$distribution" "$work/breeze.apk"
 fi
 
 # The SDK writes a requested Play bundle directly to its final path.
 if [ -n "${ZIRAN_ANDROID_BUNDLE:-}" ]; then
     test -s "$ZIRAN_ANDROID_BUNDLE"
-    python3 "$app/android/check-distribution.py" gplay "$ZIRAN_ANDROID_BUNDLE"
+    BREEZE_ZIRAN="$PWD/ziran" python3 "$app/android/check-distribution.py" gplay "$ZIRAN_ANDROID_BUNDLE"
     exit 0
 fi
 mv -f "$work/breeze.apk" "$app/build/$apk"
