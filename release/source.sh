@@ -43,6 +43,17 @@ for name, record in packages.items():
         # Source installs also read historical blobs from the module repositories.
         if subprocess.run(['git', '-C', repo, 'cat-file', '-e', commit]).returncode:
             subprocess.run(['git', '-C', repo, 'fetch', '--depth=1', 'origin', commit], check=True)
+        # The SDK keeps its own module pins for its build. Breeze builds against
+        # its locked revisions, so each one gets its own checkout for prepare.sh.
+        locked = workspace / 'packages' / name.split('/')[1]
+        if not (locked / '.git').is_dir():
+            subprocess.run(['git', 'init', '-q', locked], check=True)
+            subprocess.run(['git', '-C', locked, 'fetch', '-q', '--depth=1',
+                            f'https://git.waozi.xyz/{name}.git', commit], check=True)
+            subprocess.run(['git', '-C', locked, 'checkout', '-q', '--detach', 'FETCH_HEAD'], check=True)
+        ref = subprocess.check_output(['git', '-C', locked, 'rev-parse', 'HEAD'], text=True).strip()
+        if ref != commit:
+            raise SystemExit('Wrong locked revision for ' + name)
     else:
         raise ValueError(name)
 PY
@@ -52,4 +63,4 @@ mkdir -p "$app"
 trap 'rm -rf -- "$app"' EXIT
 git archive HEAD | tar -x -C "$app"
 "$app/release/update-version.sh"
-tar -czf "$RUNNER_TEMP/source.tar.gz" -C "$workspace" ziran waozi
+tar -czf "$RUNNER_TEMP/source.tar.gz" -C "$workspace" ziran waozi packages
