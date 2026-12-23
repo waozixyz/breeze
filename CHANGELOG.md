@@ -8,6 +8,10 @@
 - Buttons stay readable in a dark Breeze on a light Linux desktop.
 - Pages and practice sessions open at once, also the first time.
 - On Android 5 to 11, Breeze starts with its picture instead of an empty window.
+- Guided sessions no longer skip poses and voice lines when the phone falls behind.
+- Sun Salutation starts with 2 rounds, and finished rounds are always saved, also when you leave early.
+- After signing in, a turning circle shows that your habits are still on their way.
+- Game levels of your other devices arrive on this one.
 - Customize keeps its boxes and colors while it scrolls.
 - Tapping a habit reminder opens Breeze on Habits; a running practice goes on.
 - Reminders are set again after an app update or a changed clock.
@@ -47,15 +51,3 @@
 - Fixed: the letters on the weekday buttons are readable on Android.
 - Fixed: habits were not carried over from Breeze versions before 2.1.43. They now appear after the update.
 - Gone: making and managing online backups. Restoring one still works.
-
-## [2.2.0] - 2026-12-20
-
-- Optional desktop break reminders, with timed quiet and suspend.
-- Desktop notification when a practice finishes, and a results crash fixed.
-- Faster, steadier start: saved Practice selection and light launch screen.
-- Diary typing, selection, scrolling and deletion are smoother in long entries.
-- Habit history is continuous and editable while syncing.
-- Practice follows account changes and background playback preferences.
-- Wim Hof: double tap works during holds, and the screen may sleep when paused.
-- Apps: Library and embedded printing removed, Inkfinity preview added.
-- Android no longer asks for camera permission.
