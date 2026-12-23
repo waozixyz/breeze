@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-23
+
 - The habit list no longer shows empty places while you scroll.
 - Habits ticks faster when you have many habits. Thanks to Peter Willemsen.
 - Habits ticked quickly one after the other are all saved; with a long history some were lost.
