@@ -1,17 +1,42 @@
-// Build app.tsx --target web -o build/backup-web. Run in tools/private-app.
+// Build app.tsx --target web -o build/backup-web, then run one mode at a time:
+// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker] [--music]
+// Set PLAYWRIGHT_BROWSERS_PATH to a Firefox installation cache visible to private-app.
+// --music also requires persistent browser file libraries for Practice.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { existsSync } from "node:fs";
-const { chromium } = createRequire(
+import { existsSync, mkdirSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+const { chromium, firefox } = createRequire(
   new URL("../../../ziran/package.json", import.meta.url)
 )("playwright-core");
 assert.equal(process.env.HARMONY_DESKTOP_RECOVERY, "0");
-const browser = await chromium.launch({
-  executablePath: "/usr/bin/brave-browser",
-  args: ["--enable-unsafe-swiftshader"]
-});
+// Run one mode per private-app invocation. Firefox uses Playwright's Firefox build.
+const mode = process.argv[2] ?? "download";
+assert(["firefox", "download", "picker"].includes(mode));
+const picker = mode === "picker";
+assert(process.env.DISPLAY && !/^:0(\.|$)/.test(process.env.DISPLAY));
+assert.equal(resolve(process.env.XDG_DATA_HOME, ".."), resolve(process.env.HOME, ".."));
+const browser =
+  mode === "firefox"
+    ? await firefox.launch()
+    : await chromium.launch({
+        headless: !picker,
+        executablePath: picker ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
+        args: ["--enable-unsafe-swiftshader"],
+        // Use GTK directly. The private session cannot mount the document portal.
+        env: picker
+          ? {
+              ...process.env,
+              DBUS_SESSION_BUS_ADDRESS:
+                "unix:path=" + process.env.XDG_RUNTIME_DIR + "/unused",
+              GSETTINGS_BACKEND: "memory"
+            }
+          : process.env
+      });
+const prefix = process.env.BREEZE_BACKUP_WEB ?? "backup-web";
+assert(/^[\w-]+$/.test(prefix));
 const errors = [];
 async function profile(width) {
   const page = await browser.newPage({
@@ -27,16 +52,22 @@ async function profile(width) {
     const u = new URL(route.request().url());
     const file = resolve("build", u.pathname.slice(1));
     return u.origin === "http://127.0.0.1" &&
-      /^\/backup-web[\w.-]+$/.test(u.pathname) &&
+      u.pathname.startsWith("/" + prefix) &&
+      /^\/[\w.-]+$/.test(u.pathname) &&
       existsSync(file)
       ? route.fulfill({ path: file })
       : route.abort();
   });
   // Exercise the ordinary download branch in browsers without a save picker.
-  await page.addInitScript(() => {
-    window.showSaveFilePicker = undefined;
-  });
-  await page.goto("http://127.0.0.1/backup-web.html");
+  if (mode === "download")
+    await page.addInitScript(() => {
+      window.showSaveFilePicker = undefined;
+    });
+  await page.goto(`http://127.0.0.1/${prefix}.html`);
+  assert.equal(
+    await page.evaluate(() => typeof window.showSaveFilePicker === "function"),
+    picker
+  );
   try {
     await page.press("#breeze-guide-close", "Enter");
     await page.click("#breeze-tab-profile");
@@ -53,84 +84,209 @@ async function profile(width) {
   }
   return page;
 }
-async function restore(page, file) {
-  const choose = page.waitForEvent("filechooser");
+const apps = ["Diary", "Practice", "Habits", "Lists"];
+async function choose(page, file) {
+  const pending = page.waitForEvent("filechooser");
   await page.click("#breeze-data-import");
-  await (await choose).setFiles(file);
+  await (await pending).setFiles(file);
+}
+async function completed(page) {
+  await page.waitForSelector(
+    "#breeze-backup-done:visible, #breeze-backup-problem:visible",
+    { timeout: 30000 }
+  );
+  if (await page.isVisible("#breeze-backup-problem"))
+    throw Error(await page.innerText("#breeze-backup-problem"));
+}
+async function restore(page, file, only) {
+  await choose(page, file);
   await page.waitForSelector("#breeze-backup-confirm");
-  for (const label of ["Diary", "Practice", "Habits", "Lists"]) {
-    assert((await page.innerText("#breeze-backup")).includes(label + " · 1"));
+  const text = await page.innerText("#breeze-backup");
+  for (const label of apps) {
+    assert.equal(text.includes(label + " · 1"), !only || only === label, text);
   }
   await page.click("#breeze-backup-confirm");
-  await page.waitForSelector("#breeze-backup-done");
-  const result = await page.innerText("#breeze-backup-done");
-  console.log(result);
-  return result;
+  await completed(page);
+  return page.innerText("#breeze-backup-done");
+}
+let serial = 0;
+async function nativeSave(cancel) {
+  // The browser's GTK dialog is outside Playwright. Only use the private X server.
+  const xdo = (...args) => execFileSync("xdotool", args, { encoding: "utf8" }).trim();
+  const dialog = execFileSync(
+    "timeout",
+    [
+      "10",
+      "xdotool",
+      "search",
+      "--sync",
+      "--onlyvisible",
+      "--name",
+      "^(Save( File| As)?|Warning: this site can see edits you make)$"
+    ],
+    { encoding: "utf8" }
+  )
+    .trim()
+    .split("\n")
+    .at(-1);
+  await delay(300);
+  xdo("windowfocus", "--sync", dialog);
+  const downloads = resolve(process.env.HOME, "Downloads");
+  mkdirSync(downloads, { recursive: true });
+  const file = resolve(downloads, `transfer-${++serial}.zip`);
+  if (!cancel) {
+    xdo("key", "ctrl+a");
+    xdo("type", "--delay", "5", file);
+    await delay(300);
+  }
+  xdo("key", cancel ? "Escape" : "alt+s");
+
+  return file;
+}
+async function save(page, only, cancel = false) {
+  await page.click("#breeze-data");
+  await page.click("#breeze-data-export");
+  await page.waitForSelector("#breeze-backup-confirm");
+  if (only)
+    for (const app of apps) {
+      if (app !== only) await page.click("#breeze-backup-" + app.toLowerCase());
+    }
+  await page.click("#breeze-backup-confirm");
+  const pending = picker ? null : page.waitForEvent("download");
+  await page.click("#breeze-backup-save");
+  let file;
+  if (picker) file = await nativeSave(cancel);
+  else {
+    const download = await pending;
+    assert.match(download.suggestedFilename(), /^breeze-\d{4}-\d{2}-\d{2}\.zip$/);
+    file = resolve(process.env.XDG_DATA_HOME, `download-${++serial}.zip`);
+    await download.saveAs(file);
+  }
+  if (cancel) {
+    await page.waitForSelector("#breeze-backup-progress", { state: "hidden" });
+    assert(!existsSync(file));
+    assert(!(await page.isVisible("#breeze-backup-done")));
+    return;
+  }
+  await completed(page);
+  assert.match(
+    await page.innerText("#breeze-backup-done"),
+    picker ? /Export saved/ : /as a download/
+  );
+  assert(existsSync(file));
+  return file;
+}
+function python(...args) {
+  return execFileSync("python3", args, { encoding: "utf8" }).trim();
 }
 try {
-  const legacy = execFileSync("python3", ["tests/check-backup.py", "--fixture"], {
-    encoding: "utf8"
-  }).trim();
-  const a = await profile(400);
-  assert.match(await restore(a, legacy), /Imported entries: [1-9]/);
-  await a.click("#breeze-data");
-  await a.click("#breeze-data-export");
-  await a.waitForSelector("#breeze-backup-confirm");
-  console.log(await a.innerText("#breeze-backup"));
-  await a.click("#breeze-backup-confirm");
-  const pending = a.waitForEvent("download");
-  await a.click("#breeze-backup-save");
-  const download = await pending;
-  assert.match(download.suggestedFilename(), /^breeze-\d{4}-\d{2}-\d{2}\.zip$/);
-  await a.waitForSelector("#breeze-backup-done");
-  console.log(await a.innerText("#breeze-backup-done"));
-  const b = await profile(980);
-  assert.match(await restore(b, await download.path()), /Imported entries: [1-9]/);
-  await b.click("#breeze-data");
-  assert.match(await restore(b, await download.path()), /Nothing new/);
-  const photo = execFileSync("python3", ["tests/check-backup.py", "--fixture-photo"], {
-    encoding: "utf8"
-  }).trim();
-  const c = await profile(520);
-  const chooser = c.waitForEvent("filechooser");
-  await c.click("#breeze-data-import");
-  await (await chooser).setFiles(photo);
-  await c.waitForSelector("#breeze-backup-confirm");
-  assert.match(await c.innerText("#breeze-backup"), /With photos · 1 · 97 KB/);
-  await c.click("#breeze-backup-confirm");
-  const result = c
-    .locator("#breeze-backup-done, #breeze-backup-problem")
-    .filter({ visible: true });
-  await result.first().waitFor();
-  const summary = await result.first().innerText();
-  console.log(summary);
-  assert.match(summary, /Imported entries: 7/);
-  await c.reload();
-  await c.click("#breeze-tab-profile");
-  await c.click("#breeze-account");
-  await c.click("#breeze-data");
-  await c.click("#breeze-data-export");
-  await c.waitForSelector("#breeze-backup-confirm");
-  console.log(await c.innerText("#breeze-backup"));
-  assert.match(await c.innerText("#breeze-backup"), /With photos · 1 · 97 KB/);
-  await c.click("#breeze-backup-confirm");
-  const saved = c.waitForEvent("download");
-  await c.click("#breeze-backup-save");
-  const zip = await (await saved).path();
-  execFileSync("python3", [
-    "-c",
-    `
-import hashlib, sys, zipfile
-with zipfile.ZipFile(sys.argv[1]) as z:
-    photo, = [name for name in z.namelist() if name.startswith('diary/photos/')]
-    assert photo == 'diary/photos/' + hashlib.sha256(z.read(photo)).hexdigest() + '.png'
-`,
-    zip
-  ]);
-  const d = await profile(720);
-  assert.match(await restore(d, zip), /Imported entries: 7/);
+  console.log(mode, browser.version());
+  const source = await profile(400);
+  const legacy = python("tests/check-backup.py", "--fixture");
+  await choose(source, {
+    name: "invalid.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("broken")
+  });
+  await source.waitForSelector("#breeze-backup-problem");
+  assert.match(
+    await source.innerText("#breeze-backup-problem"),
+    /not a valid Inner Breeze export/
+  );
+  await source.click("#breeze-data");
+  await choose(source, legacy);
+  await source.click("#breeze-backup-cancel");
+  await source.click("#breeze-data");
+  assert.match(await restore(source, legacy), /Imported entries: [1-9]/);
+  if (picker) await save(source, undefined, true);
+  const plain = await save(source);
+  const wide = await profile(980);
+  if (mode === "firefox") {
+    // Reload when Practice starts, after Diary has committed its part.
+    await choose(wide, plain);
+    await wide.waitForSelector("#breeze-backup-confirm");
+    await wide.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        if (
+          document
+            .querySelector("#breeze-backup-progress")
+            ?.textContent.includes("2 / 4")
+        ) {
+          observer.disconnect();
+          location.reload();
+        }
+      });
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true
+      });
+    });
+    await wide.click("#breeze-backup-confirm");
+    await wide.waitForSelector("#breeze-backup-problem");
+    assert.match(
+      await wide.innerText("#breeze-backup-problem"),
+      /import was interrupted/
+    );
+    const [retry] = await Promise.all([
+      wide.waitForEvent("filechooser"),
+      wide.press("#breeze-backup-problem-action", "Enter")
+    ]);
+    await retry.setFiles(plain);
+    await wide.click("#breeze-backup-confirm");
+    await completed(wide);
+    assert.match(
+      await wide.innerText("#breeze-backup-done"),
+      /Imported entries: [1-9]/
+    );
+    await wide.reload();
+    await wide.click("#breeze-tab-profile");
+    await wide.click("#breeze-account");
+  } else {
+    assert.match(await restore(wide, plain), /Imported entries: [1-9]/);
+  }
+  await wide.click("#breeze-data");
+  assert.match(await restore(wide, plain), /Nothing new/);
+  if (mode === "firefox") {
+    python("tests/backup-browser-archive.py", plain, await save(wide), "");
+  }
+  await wide.close();
+  await source.close();
+  const seed = await profile(520);
+  assert.match(
+    await restore(seed, python("tests/check-backup.py", "--fixture-photo")),
+    /Imported entries: 7/
+  );
+  await seed.reload();
+  await seed.click("#breeze-tab-profile");
+  await seed.click("#breeze-account");
+  const photo = await save(seed);
+  const mixed = python(
+    "tests/backup-browser-archive.py",
+    photo,
+    process.argv.includes("--music") ? "music" : "photo"
+  );
+  await seed.close();
+  const full = await profile(720);
+  assert.match(await restore(full, mixed), /Imported entries: [1-9]/);
+  for (const only of [undefined, ...apps]) {
+    console.log("Transfer", only ?? "all");
+    const zip = await save(full, only);
+    const check = (path) =>
+      python("tests/backup-browser-archive.py", mixed, path, only?.toLowerCase() ?? "");
+    check(zip);
+    const target = await profile(720);
+    assert.match(await restore(target, zip, only), /Imported entries: [1-9]/);
+    await target.click("#breeze-data");
+    assert.match(await restore(target, zip, only), /Nothing new/);
+    await target.reload();
+    await target.click("#breeze-tab-profile");
+    await target.click("#breeze-account");
+    check(await save(target, only));
+    await target.close();
+  }
   assert.deepEqual(errors, []);
-  console.log("PASS Breeze browser backup");
+  console.log("PASS Breeze browser backup", mode);
 } finally {
   await browser.close();
 }
