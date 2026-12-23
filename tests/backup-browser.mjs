@@ -4,6 +4,8 @@
 // standard build and tests/backup-account-browser.test.tsx built for web as
 // build/backup-account-web. Add --retry to test the new account's import button.
 // Set PLAYWRIGHT_BROWSERS_PATH to a Firefox installation cache visible to private-app.
+// BREEZE_BACKUP_PACKAGE names an inbe-windows.zip or inbe-web.zip release artifact.
+// It exercises the packaged app in the selected browser, without launching the installer.
 // --music also requires persistent browser file libraries for Practice.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -40,6 +42,12 @@ const browser =
           : process.env
       });
 const prefix = process.env.BREEZE_BACKUP_WEB ?? "backup-web";
+const packaged = process.env.BREEZE_BACKUP_PACKAGE;
+if (packaged) {
+  assert(["download", "picker", "firefox", "quota"].includes(mode));
+  assert(/\binbe-(windows|web)\.zip$/.test(packaged));
+}
+const archiveRoot = packaged?.endsWith("inbe-windows.zip") ? "web/" : "";
 const entry = mode === "switch" ? "backup-account-web" : prefix;
 assert(/^[\w-]+$/.test(prefix));
 const errors = [];
@@ -55,9 +63,9 @@ async function profile(width) {
   });
   await page.route("**/*", (route) => {
     const u = new URL(route.request().url());
-    if (mode === "upgrade" && u.origin === "http://127.0.0.1" &&
+    if ((mode === "upgrade" || packaged) && u.origin === "http://127.0.0.1" &&
         /^\/build\/web\/[\w./-]+$/.test(u.pathname)) {
-      const body = execFileSync("unzip", ["-p", "build/inbe-web.zip", u.pathname.slice(1)],
+      const body = execFileSync("unzip", ["-p", packaged ?? "build/inbe-web.zip", archiveRoot + u.pathname.slice(1)],
         { maxBuffer: 32 * 1024 * 1024 });
       const contentType = u.pathname.endsWith(".html") ? "text/html" :
         u.pathname.endsWith(".wasm") ? "application/wasm" :
@@ -97,7 +105,9 @@ async function profile(width) {
     execFileSync("unzip", ["-t", zip]);
     return page;
   }
-  await page.goto(`http://127.0.0.1/${entry}.html`);
+  await page.goto(packaged
+    ? "http://127.0.0.1/build/web/index.html#/start"
+    : `http://127.0.0.1/${entry}.html`);
   assert.equal(
     await page.evaluate(() => typeof window.showSaveFilePicker === "function"),
     picker

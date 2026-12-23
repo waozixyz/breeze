@@ -23,6 +23,7 @@ const mode = documents("breeze").read("backup-case").text;
 // Local clearing restarts the app with no test command or saved guide.
 let started = false;
 let last = "";
+let overlapChecked = false;
 let change:
   | ReturnType<NonNullable<ReturnType<typeof accountSession>>["store"]["create"]>
   | undefined;
@@ -42,6 +43,13 @@ function observe(time: number) {
     change = accountSession()?.store.create("", false);
   change?.poll();
   const confirm = bounds("breeze-backup-confirm");
+  // A second action must leave the original transfer and its selection intact.
+  if (!overlapChecked && confirm && (mode === "export" || mode === "import")) {
+    overlapChecked = true;
+    askToClear();
+    if (mode === "export") openImport();
+    else openExport();
+  }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
     sync:
@@ -62,6 +70,7 @@ function observe(time: number) {
           }
         : undefined,
     editor: mode === "diary" ? bounds("diary-entry-text") : undefined,
+    overlapChecked,
     phase: phase.value,
     notice: notice.value,
     preview: preview.value,

@@ -117,6 +117,8 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
                 line, pending = pending.split(b'\n', 1)
                 if line.startswith(b'BACKUP '):
                     state = json.loads(line[7:])
+                    if mode in ('import', 'export'):
+                        assert not state.get('clear'), 'clearing offered during transfer'
                     if predicate(state):
                         return
                 elif line:
@@ -143,6 +145,7 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
             wait(lambda s: s.get('notice') == expect)
             return state
         wait(lambda s: s.get('phase') == mode and (s.get('confirm') or {}).get('width', 0) > 0)
+        assert state['overlapChecked'], 'overlapping actions were not exercised'
         time.sleep(.25)
         if omit:
             click('habits')
