@@ -103,34 +103,31 @@ def ten_days():
     habits, days = habits_days()
     return days if habits == 5 and len(days) == 10 else None
 
-def is_day_name(name):
-    stem = name[:-5] if name.endswith('.json') else ''
-    parts = stem.split('-')
-    return (len(parts) == 3 and [len(part) for part in parts] == [4, 2, 2]
-            and all(part.isdigit() for part in parts))
-
-def diary_texts():
+def diary_texts(include_draft=True):
+    # Read the current day via its manifest, not old chunks from earlier saves.
     texts = []
     for folder in ('files/ziran/diary', 'files/ziran/diary-local'):
         for path in files(folder):
-            name = path.rsplit('/', 1)[-1]
-            if name != 'draft-v1.json' and not is_day_name(name):
+            if not path.endswith(('draft-v1.json', 'pending-v1.json')):
                 continue
             try:
-                parsed = json.loads(cat(path).decode())
-            except ValueError:
+                parsed = json.loads(cat(path))
+            except ValueError:  # A draft may have been committed since find ran.
                 continue
-            pending = [parsed]
-            while pending:
-                item = pending.pop()
-                if isinstance(item, dict):
-                    for key, value in item.items():
-                        if key == 'text' and isinstance(value, str):
-                            texts.append(value)
-                        else:
-                            pending.append(value)
-                elif isinstance(item, list):
-                    pending.extend(item)
+            if path.endswith('draft-v1.json'):
+                if include_draft:
+                    texts.append(parsed['text'])
+                continue
+            cells = {row['id']: json.loads(json.loads(row['document'])['document'])['value']
+                     for row in parsed['writes'] if row['id'].startswith('cell.diary.')}
+            for key in cells:
+                if key.startswith('cell.diary.file.') and key.endswith('.json'):
+                    manifest = json.loads(cells[key])
+                    prefix = 'cell.diary.chunk.' + manifest['hash'] + '.'
+                    data = b''.join(bytes.fromhex(cells[prefix + str(i)])
+                                    for i in range(manifest['count']))
+                    assert len(data) == manifest['size']
+                    texts.append(json.loads(data)['text'])
     return texts
 
 def tap(x, y):
@@ -171,7 +168,7 @@ def pid_of(line):
 
 def backup_states(app_pid):
     states = []
-    for line in logcat('-d', '-v', 'brief', '-s', 'Ziran').splitlines():
+    for line in logcat('--pid=' + app_pid, '-d', '-v', 'brief', '-s', 'Ziran').splitlines():
         if 'BACKUP ' not in line or pid_of(line) != app_pid:
             continue
         try:
@@ -191,29 +188,33 @@ def habit_flush():
     assert active() == pkg, 'the test app is not in front'
     shell('; '.join('input tap ' + str(x) + ' ' + str(y)
                     for y in rows for x in columns))
-    time.sleep(0.5)
-    print('days saved before Home:', sorted(habits_days()[1]), flush=True)
     home_and_force_stop()
     try:
         days = wait(ten_days, 15, 'the ten taps did not all survive the force-stop')
     except AssertionError:
         raise AssertionError('the ten taps did not all survive; storage now: '
                              + repr(habits_days()))
+    start('habits')
+    wait(lambda: ten_days() == days, 12, 'the ten taps changed after reopening')
     print('all ten taps survived:', len(days), 'days', flush=True)
 
 def diary_flush():
     print('diary: last typed character, Home, force-stop, reopen', flush=True)
     start('diary')
-    time.sleep(2)
-    tap(360, 600)  # the text of the open day
+    editor = wait(lambda: read().get('editor'), 20, 'Diary editor never opened')
+    print('editor bounds', editor, flush=True)
+    time.sleep(.4)
+    tap((editor['x'] + 20) * 1.75, (editor['y'] + 12) * 1.75 + 45)
     assert active() == pkg, 'the test app is not in front before typing'
-    shell('input text Z')
-    time.sleep(0.5)
-    print('stored diary text before Home:', diary_texts(), flush=True)
+    shell('input text hello')
+    wait(lambda: any('hello' in text for text in diary_texts()), 15,
+         'the typing probe never reached Diary storage')
+    assert active() == pkg
+    shell('input text z')
     home_and_force_stop()
     start('diary')
     try:
-        wait(lambda: any('Z' in text for text in diary_texts()), 15,
+        wait(lambda: 'helloz' in diary_texts(include_draft=False), 15,
              'Diary lost the last typed character')
     except AssertionError:
         raise AssertionError('Diary lost the last typed character; stored texts: '
@@ -237,13 +238,14 @@ def local_clearing():
          'the first-run guide did not open in the restarted app')
     assert any(state.get('guide') is False for state in backup_states(old)), 'no pre-clear guide state seen'
     wait(lambda: not habits_days()[1], 15, 'clearing kept the completed habit days')
+    assert not diary_texts(), 'clearing left the diary entry behind'
     assert kept_entity == ('entity' in shell('run-as ' + pkg + ' ls files/ziran').split()), 'the Entity store changed'
     print('clearing restarted into the first-run guide;', cleared_days,
           'completed days are gone', flush=True)
 
 def owned_crash(line):
     inside = pid_of(line)
-    return not inside or inside in pids
+    return inside in pids
 
 if __name__ == '__main__':
     assert adb('get-serialno').decode().strip() == serial, 'the Moto is not attached'
@@ -254,7 +256,7 @@ if __name__ == '__main__':
         habit_flush()
         diary_flush()
         local_clearing()
-        crashes = [line for line in logcat('-b', 'crash', '-d').splitlines()
+        crashes = [line for line in logcat('-b', 'crash', '-v', 'brief', '-d').splitlines()
                    if pkg in line and owned_crash(line)]
         assert not crashes, 'the test app crashed: ' + crashes[0]
         print('background saves and local clearing verified', flush=True)

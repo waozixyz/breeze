@@ -61,6 +61,7 @@ function observe(time: number) {
             confirm: bounds("breeze-sync-confirm")
           }
         : undefined,
+    editor: mode === "diary" ? bounds("diary-entry-text") : undefined,
     phase: phase.value,
     notice: notice.value,
     preview: preview.value,
