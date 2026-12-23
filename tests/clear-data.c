@@ -147,6 +147,16 @@ int main(int argc, char **argv) {
   breeze_erase_cancel();
   assert(breeze_erase_requested() == 0 && there("ziran/habits/deep/record"));
 
+  /* If the directory becomes read-only, a failed request must not run later. */
+  assert(breeze_erase_request(0));
+  assert(chmod(at("ziran"), 0500) == 0);
+  assert(breeze_erase_requested() == -1);
+  assert(chmod(at("ziran"), 0700) == 0);
+  file("ziran/habits/new");
+  assert(breeze_erase_requested() == -1);
+  unchanged("ziran/habits/new");
+  assert(breeze_erase_requested() == 0);
+
   /* An old version without a key goes as a whole. */
   folder("inbe");
   file("inbe/diary.txt");

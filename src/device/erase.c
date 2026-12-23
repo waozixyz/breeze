@@ -183,18 +183,6 @@ int breeze_erase_request(int keep_keys) {
   return done;
 }
 
-void breeze_erase_cancel(void) {
-  int data = open_data();
-  int apps = data >= 0 ? open_folder(data, "ziran") : -1;
-  if (apps >= 0) {
-    unlinkat(apps, note, 0);
-    close(apps);
-  }
-  if (data >= 0) {
-    close(data);
-  }
-}
-
 /* Consume a complete request exactly once, before touching any data. A short
    write, a link or an unreadable note must never authorize dropping the only
    old key. */
@@ -204,14 +192,23 @@ static int take_request(int apps, int *keep_keys) {
     return errno == ENOENT ? 0 : -1;
   }
   int fd = S_ISREG(info.st_mode) && info.st_nlink == 1
-               ? openat(apps, note, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+               ? openat(apps, note, O_RDWR | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
                : -1;
   char text[sizeof "keep keys"];
   ssize_t count = fd >= 0 ? read(fd, text, sizeof text) : -1;
+  int removed = unlinkat(apps, note, 0) == 0;
   if (fd >= 0) {
+    /* Directory permissions can change after the request. Invalidate a stranded
+       note so restoring write access cannot erase later saves. */
+    struct stat current;
+    if (!removed && fstat(fd, &current) == 0 && current.st_nlink == 1 &&
+        current.st_dev == info.st_dev && current.st_ino == info.st_ino &&
+        ftruncate(fd, 0) == 0) {
+      fsync(fd);
+    }
     close(fd);
   }
-  if (unlinkat(apps, note, 0) != 0 || fsync(apps) != 0) {
+  if (!removed || fsync(apps) != 0) {
     return -1;
   }
   if (count < 0 || count != info.st_size || (size_t)count >= sizeof text) {
@@ -223,6 +220,21 @@ static int take_request(int apps, int *keep_keys) {
   }
   *keep_keys = strcmp(text, "keep keys") == 0;
   return *keep_keys || strcmp(text, "all") == 0 ? 1 : -1;
+}
+
+void breeze_erase_cancel(void) {
+  int data = open_data();
+  int apps = data >= 0 ? open_folder(data, "ziran") : -1;
+  if (apps >= 0) {
+    int ignored;
+    if (flock(apps, LOCK_EX) == 0) {
+      take_request(apps, &ignored);
+    }
+    close(apps);
+  }
+  if (data >= 0) {
+    close(data);
+  }
 }
 
 static int mark_cleared(int apps) {
