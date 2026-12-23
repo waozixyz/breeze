@@ -4,6 +4,7 @@
 
 - Add photos to a diary entry, several at once. They are saved smaller, upright and without location, and uploaded encrypted with an account.
 - Pages and practice sessions open at once, also the first time.
+- On Android 5 to 11, Breeze starts with its picture instead of an empty window.
 - Customize keeps its boxes and colors while it scrolls.
 - Tapping a habit reminder opens Breeze on Habits; a running practice goes on.
 - Reminders are set again after an app update or a changed clock.

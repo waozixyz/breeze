@@ -2,7 +2,7 @@
 <resources>
     <color name="breeze_launch_background">#F9F9F9</color>
     <style name="BreezeLaunch" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/breeze_launch_background</item>
+        <item name="android:windowBackground">@drawable/breeze_launch</item>
         <item name="android:statusBarColor">#000000</item>
         <item name="android:navigationBarColor">#000000</item>
         <item name="android:windowLightStatusBar">false</item>

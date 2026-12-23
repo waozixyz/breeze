@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android 5 to 11 show until the first page. A drawable can't be sized before 6. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/breeze_launch_background" />
+    <item>
+        <bitmap android:gravity="center" android:src="@drawable/icon" />
+    </item>
+</layer-list>

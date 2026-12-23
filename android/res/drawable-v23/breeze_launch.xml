@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android 6 to 11 show until the first page: the icon as large as the splash
+     screen of Android 12 shows it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/breeze_launch_background" />
+    <item android:drawable="@drawable/icon" android:gravity="center"
+        android:width="128dp" android:height="128dp" />
+</layer-list>
