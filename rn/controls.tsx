@@ -139,8 +139,6 @@ export function Dialog(props: {
       visible={props.visible}
       transparent
       animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
       onRequestClose={props.onClose}
     >
       <View style={[styles.scrim, { backgroundColor: theme.scrim }]}>
