@@ -47,28 +47,29 @@ with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
     expressions = ['undefined' if raw is None else json.dumps(raw) for raw in cases]
     shutil.copyfile(ROOT / 'src/navigation/releases.ts', root / 'releases.ts')
     website = 'https://werk.waozi.xyz/'
+    direct = 'https://github.com/waozixyz/werk/releases/latest/download/werk-android.apk'
     fdroid = 'https://f-droid.org/packages/xyz.waozi.pass/'
     destinations = {
         None: website,
-        'sideload': website,
-        'com.android.packageinstaller': website,
-        'com.google.android.packageinstaller': website,
-        'com.android.shell': website,
+        'sideload': direct,
+        'com.android.packageinstaller': direct,
+        'com.google.android.packageinstaller': direct,
+        'com.android.shell': direct,
         'org.fdroid.fdroid': fdroid,
         'org.fdroid.basic': fdroid,
-        'com.android.vending': '',
-        'unknown': '',
-        'unverified.store': '',
+        'com.android.vending': website,
+        'unknown': website,
+        'unverified.store': website,
     }
     subprocess.run(['node', str(ROOT / 'android/test-more-apps.mjs'),
                     json.dumps(list(destinations.items()))], check=True)
     checks = [f'print(JSON.stringify(distribution({expr})));' for expr in expressions]
     for source in destinations:
         expr = 'undefined' if source is None else json.dumps(source)
-        checks.append(f'print(JSON.stringify(werkzeugURL({expr})));')
+        checks.append(f'print(JSON.stringify(werkzeug[route({expr})]));')
     (root / 'main.ts').write_text(
         'import {print} from "ziran"; import {distribution} from "./distribution"; '
-        'import {werkzeugURL} from "./releases"; export function main() {\n'
+        'import {route, werkzeug} from "./releases"; export function main() {\n'
         + '\n'.join(checks) + '\n}')
     env = dict(os.environ, ZIRAN_DISTRIBUTION='fdroid', ZIRAN_WALT_PAY='1')
     image = root / 'main.zx'

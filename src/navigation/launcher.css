@@ -156,23 +156,61 @@
   color: var(--mui-primary-contrast);
 }
 
-.breeze-coming {
+/* More apps: a picture, what it is, and where the card leads. */
+.breeze-offers {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--mui-surface-container);
+  gap: 20px;
 }
-.breeze-coming span {
+.breeze .breeze-hub .breeze-offer.breeze-offer {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: var(--mui-surface-container);
+  color: var(--mui-text);
+  box-shadow: var(--mui-elevation-2);
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+}
+.breeze .breeze-hub .breeze-offer.breeze-offer:hover {
+  box-shadow: var(--mui-elevation-8);
+}
+.breeze .breeze-hub .breeze-offer.breeze-offer:active {
+  opacity: 0.8;
+}
+.breeze-offer-face {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.breeze-offer-banner {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+.breeze-offer-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 18px 18px;
+}
+.breeze-offer-text strong {
+  font-size: 20px;
+}
+.breeze-offer-about {
   color: var(--mui-text-secondary);
 }
-.breeze-hub .breeze-website {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  color: var(--mui-primary-ink, var(--mui-primary-main));
-  border: 1px solid var(--mui-outline);
-  border-radius: 12px;
+.breeze-offer-action {
+  margin-top: 8px;
+  padding: 8px 18px;
+  border-radius: var(--mui-radius-pill);
+  background: var(--mui-primary-main);
+  color: var(--mui-primary-contrast);
+  font-weight: 600;
 }

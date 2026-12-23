@@ -21,17 +21,24 @@ compile('releases.ts')(releases);
 const render = compile('more-apps.tsx');
 // null represents an absent host provider in this JSON-compatible matrix.
 // These are isolated policy inputs, never evidence of a store installation.
-const website = 'https://werk.waozi.xyz/';
+const direct = 'https://github.com/waozixyz/werk/releases/latest/download/werk-android.apk';
 const fdroid = 'https://f-droid.org/packages/xyz.waozi.pass/';
+const web = 'https://werk.waozi.xyz/';
 const cases = process.argv[2] ? JSON.parse(process.argv[2]) : [
-  [null, website], ['sideload', website],
-  ['com.android.packageinstaller', website],
-  ['com.google.android.packageinstaller', website], ['com.android.shell', website],
+  [null, web], ['sideload', direct],
+  ['com.android.packageinstaller', direct],
+  ['com.google.android.packageinstaller', direct], ['com.android.shell', direct],
   ['org.fdroid.fdroid', fdroid], ['org.fdroid.basic', fdroid],
-  ['com.android.vending', ''], ['unknown', ''], ['unverified.store', ''],
-  ['', ''], ['null', ''], ['org.fdroid.fdroid.extra', ''],
-  ['com.android.vending.extra', '']
+  ['com.android.vending', web], ['unknown', web], ['unverified.store', web],
+  ['', web], ['null', web], ['org.fdroid.fdroid.extra', web],
+  ['com.android.vending.extra', web]
 ];
+const element = (type, props, ...children) =>
+  typeof type === 'function' ? type({...props, children}) : {type, props, children};
+function texts(node) {
+  if (typeof node === 'string') return [node];
+  return (node?.children ?? []).flat().flatMap(texts);
+}
 for (const [source, expected] of cases) {
   const requests = [];
   const modules = {
@@ -42,31 +49,34 @@ for (const [source, expected] of cases) {
         if (request === 'source') return source ?? undefined;
       };
     } },
-    'ziran/mui/material': { Button: 'Button', Stack: 'Stack' },
-    './launcher-state': { word: (_, key) => words.get('apps_' + key) },
+    './launcher-state': { word: (_, key) => {
+      const text = words.get('apps_' + key);
+      assert.ok(text, key);
+      return text;
+    } },
     './releases': releases
   };
   const view = {};
-  render(view, name => modules[name], (type, props, ...children) => ({type, props, children}));
-  const children = view.MoreApps({locale: 0}).children;
-  // Shovey remains absent until its official F-Droid listing is live.
-  assert.equal(children.length, 2);
-  const [preview, link] = children;
-  assert.deepEqual(preview.children.map(node => node.children[0]), ['Inkfinity', 'Coming Soon']);
+  render(view, name => modules[name] ?? {default: name}, element);
+  const cards = view.MoreApps({locale: 0}).children;
+  assert.deepEqual(cards.map(card => texts(card)[0]), ['Shovey', 'Werkzeug', 'Waozi Shop']);
   assert.deepEqual(requests, ['source']);
-  if (!expected) {
-    assert.equal(link, undefined);
-    continue;
-  }
-  const label = expected.startsWith('https://f-droid.org/') ? 'F-Droid' : 'Website';
-  assert.deepEqual(link.children, [`Werkzeug · ${label} ↗`]);
-  if (source === null) {
-    assert.equal(link.type, 'a');
-    assert.equal(link.props.href, expected);
-  } else {
-    assert.equal(link.type, 'Button');
-    link.props.onClick();
-    assert.deepEqual(requests, ['source', expected]);
+  // Only a direct install is offered package files, and only F-Droid its page.
+  const shovey = expected === direct
+    ? 'https://shovey.xyz/#landing-downloads' : 'https://shovey.xyz/?play';
+  const action = {[direct]: 'Android app', [fdroid]: 'F-Droid', [web]: 'Open in browser'}[expected];
+  assert.equal(texts(cards[1])[2], action);
+  assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Open in browser');
+  const urls = [shovey, expected, 'https://waozi.xyz/shop/'];
+  for (const [index, card] of cards.entries()) {
+    if (source === null) {
+      assert.equal(card.type, 'a');
+      assert.equal(card.props.href, urls[index]);
+    } else {
+      assert.equal(card.type, 'button');
+      card.props.onClick();
+      assert.equal(requests.at(-1), urls[index]);
+    }
   }
 }
-console.log(`PASS ${cases.length} isolated More Apps cases: labels, visibility and link actions (no store-install claim)`);
+console.log(`PASS ${cases.length} isolated More Apps cases: cards and where they lead (no store-install claim)`);

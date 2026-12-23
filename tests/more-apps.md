@@ -18,7 +18,12 @@ Pass ID) and Shovey as `xyz.waozi.shovey`:
 A build recipe, submission or monitor entry does not establish a published
 listing. These public Play responses do not establish availability in every
 country, account or private testing track. Neither Play link is enabled.
-Shovey remains absent; Inkfinity retains **Coming Soon**.
+
+More Apps shows Shovey, Werkzeug and the Waozi shop as cards since 23 December
+2026. Only a direct install leads to package files: Werkzeug's latest APK and
+Shovey's downloads. F-Droid installs get Werkzeug's F-Droid page. Installs from
+Google Play or an unknown store, desktops and browsers get the web versions, and
+F-Droid installs too for Shovey until it's listed. The shop is a website for all.
 
 ## Genuine installer evidence
 
@@ -45,7 +50,6 @@ node android/test-more-apps.mjs
 ```
 
 This transpiles the actual More Apps component and routing function. It checks
-14 isolated policy inputs, exact F-Droid and website destinations, hidden
-Play/unknown destinations, Inkfinity's label, Shovey's absence, and both native
-button and absent-provider anchor actions. The service is intercepted: no URL
-is opened. These cases establish application policy, not installation origin.
+14 isolated policy inputs, the three cards, exact destinations and labels, and
+both native button and absent-provider anchor actions. The service is
+intercepted: no URL is opened. These cases establish application policy, not installation origin.

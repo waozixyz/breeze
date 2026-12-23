@@ -1,31 +1,98 @@
-import { service } from "ziran";
-import { Button, Stack } from "ziran/mui/material";
+import { service, type Element, type Resource } from "ziran";
 import { word } from "./launcher-state";
-import { werkzeugURL } from "./releases";
+import { route, shop, shovey, werkzeug } from "./releases";
+import shopBanner from "./banners/shop.webp";
+import shoveyBanner from "./banners/shovey.webp";
+import werkzeugBanner from "./banners/werkzeug.webp";
 
 const installer = service("breeze-installer");
 const source = installer("source");
+const from = route(source);
+
+interface Offer {
+  id: string;
+  name: string;
+  about: string;
+  action: string;
+  banner: Resource;
+  url: string;
+}
+
+function face(offer: Offer): Element {
+  return (
+    <div className="breeze-offer-face">
+      <img className="breeze-offer-banner" src={offer.banner} alt="" />
+      <div className="breeze-offer-text">
+        <strong>{offer.name}</strong>
+        <span className="breeze-offer-about">{offer.about}</span>
+        <span className="breeze-offer-action">{offer.action}</span>
+      </div>
+    </div>
+  );
+}
+
+// The whole card opens the app. Android opens addresses through the provider.
+function OfferCard(props: { offer: Offer }) {
+  const offer = props.offer;
+  const label = offer.name + " · " + offer.action;
+  return source === undefined ? (
+    <a id={"breeze-" + offer.id} className="breeze-offer" href={offer.url} aria-label={label}>
+      {face(offer)}
+    </a>
+  ) : (
+    <button
+      id={"breeze-" + offer.id}
+      className="breeze-offer"
+      aria-label={label}
+      onClick={() => {
+        installer(offer.url);
+      }}
+    >
+      {face(offer)}
+    </button>
+  );
+}
+
+function action(locale: number, url: string): string {
+  return url.startsWith("https://f-droid.org/")
+    ? "F-Droid"
+    : word(locale, from === "direct" ? "android" : "browser");
+}
 
 export function MoreApps(props: { locale: number }) {
-  const url = werkzeugURL(source);
-  const destination = url.startsWith("https://f-droid.org/")
-    ? "F-Droid" : word(props.locale, "website");
-  const label = "Werkzeug · " + destination + " ↗";
+  const text = (key: string) => word(props.locale, key);
   return (
-    <Stack spacing={2}>
-      <div className="breeze-coming">
-        <strong>Inkfinity</strong>
-        <span className="mui-body2">{word(props.locale, "soon")}</span>
-      </div>
-      {!url ? undefined : source === undefined ? (
-        <a className="breeze-website" id="breeze-werkzeug" href={url}>
-          {label}
-        </a>
-      ) : (
-        <Button id="breeze-werkzeug" variant="outlined" onClick={() => installer(url)}>
-          {label}
-        </Button>
-      )}
-    </Stack>
+    <div className="breeze-offers">
+      <OfferCard
+        offer={{
+          id: "shovey",
+          name: "Shovey",
+          about: text("shovey_about"),
+          action: action(props.locale, shovey[from]),
+          banner: shoveyBanner,
+          url: shovey[from]
+        }}
+      />
+      <OfferCard
+        offer={{
+          id: "werkzeug",
+          name: "Werkzeug",
+          about: text("werkzeug_about"),
+          action: action(props.locale, werkzeug[from]),
+          banner: werkzeugBanner,
+          url: werkzeug[from]
+        }}
+      />
+      <OfferCard
+        offer={{
+          id: "shop",
+          name: text("shop"),
+          about: text("shop_about"),
+          action: text("shop_visit"),
+          banner: shopBanner,
+          url: shop
+        }}
+      />
+    </div>
   );
 }
