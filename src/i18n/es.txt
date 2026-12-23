@@ -283,3 +283,16 @@ backup_missing|Archivos que faltan: %d
 backup_interrupted|La importación se interrumpió. Elige el archivo de nuevo.
 backup_account|Se detuvo porque cambió la cuenta.
 backup_retry|Elegir archivo
+sync_apps|Sincronizar aplicaciones
+sync_hint|Elige qué se sincroniza en este dispositivo. Las aplicaciones en pausa conservan tus cambios locales.
+sync_clear|Borrar datos del servidor
+sync_confirm|¿Borrar estas aplicaciones del servidor?
+sync_all|Todas las aplicaciones
+sync_review|Revisar
+sync_warning|La sincronización se pausará para estas aplicaciones aquí. Este dispositivo conserva su copia. Otros dispositivos pueden perder estos registros, y este también si reanudas la sincronización.
+sync_shared|Tu cuenta y tu biblioteca de fotos compartida siguen en el servidor.
+sync_unavailable|No se pudieron leer los ajustes de sincronización. La sincronización está en pausa.
+sync_clearing|Borrando datos del servidor…
+sync_saved|Ajustes de sincronización guardados
+sync_failed|No se pudieron verificar todos los cambios. Comprueba tu conexión y los ajustes de sincronización.
+sync_cleared|Datos del servidor borrados. La sincronización está en pausa para las aplicaciones seleccionadas.

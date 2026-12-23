@@ -283,3 +283,16 @@ backup_missing|Fehlende Dateien: %d
 backup_interrupted|Der Import wurde unterbrochen. Wähle die Datei noch einmal aus.
 backup_account|Abgebrochen, weil das Konto gewechselt hat.
 backup_retry|Datei wählen
+sync_apps|Apps synchronisieren
+sync_hint|Wähle, was auf diesem Gerät synchronisiert wird. Pausierte Apps behalten deine lokalen Änderungen.
+sync_clear|Serverdaten löschen
+sync_confirm|Diese Apps vom Server löschen?
+sync_all|Alle Apps
+sync_review|Prüfen
+sync_warning|Die Synchronisierung wird für diese Apps hier pausiert. Dieses Gerät behält seine Kopie. Andere Geräte können diese Einträge verlieren, und dieses Gerät ebenfalls, wenn du die Synchronisierung fortsetzt.
+sync_shared|Dein Konto und deine gemeinsame Fotobibliothek bleiben auf dem Server.
+sync_unavailable|Die Synchronisierungseinstellungen konnten nicht gelesen werden. Die Synchronisierung ist pausiert.
+sync_clearing|Serverdaten werden gelöscht…
+sync_saved|Synchronisierungseinstellungen gespeichert
+sync_failed|Es konnten nicht alle Änderungen überprüft werden. Prüfe deine Verbindung und die Synchronisierungseinstellungen.
+sync_cleared|Serverdaten gelöscht. Die Synchronisierung ist für die ausgewählten Apps pausiert.

@@ -283,3 +283,16 @@ backup_missing|Chybějící soubory: %d
 backup_interrupted|Import byl přerušen. Vyberte soubor znovu.
 backup_account|Zastaveno, protože se změnil účet.
 backup_retry|Vybrat soubor
+sync_apps|Synchronizovat aplikace
+sync_hint|Vyberte, co se na tomto zařízení synchronizuje. Pozastavené aplikace si ponechají vaše místní změny.
+sync_clear|Vymazat data na serveru
+sync_confirm|Vymazat tyto aplikace ze serveru?
+sync_all|Všechny aplikace
+sync_review|Zkontrolovat
+sync_warning|Synchronizace se pro tyto aplikace zde pozastaví. Toto zařízení si ponechá svou kopii. Jiná zařízení mohou tyto záznamy ztratit, a to i toto zařízení, pokud synchronizaci obnovíte.
+sync_shared|Váš účet a sdílená fotoknihovna zůstávají na serveru.
+sync_unavailable|Nastavení synchronizace nelze načíst. Synchronizace je pozastavena.
+sync_clearing|Data na serveru se vymazávají…
+sync_saved|Nastavení synchronizace uloženo
+sync_failed|Nepodařilo se ověřit všechny změny. Zkontrolujte připojení a nastavení synchronizace.
+sync_cleared|Data na serveru jsou vymazána. Synchronizace je pozastavena pro vybrané aplikace.
