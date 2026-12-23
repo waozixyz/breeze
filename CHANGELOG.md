@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Add photos to a diary entry, several at once. They are saved smaller, upright and without location.
+- Add photos to a diary entry, several at once. They are saved smaller, upright and without location, and uploaded encrypted with an account.
 - Pages open at once, also the first time.
 - Tapping a habit reminder opens Breeze on Habits; a running practice goes on.
 - Reminders are set again after an app update or a changed clock.
