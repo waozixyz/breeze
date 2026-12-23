@@ -7,14 +7,15 @@ import sys
 
 HEADER = struct.Struct('<4sIII')
 FEATURES = 7  # compact instructions, blocks and exact text
+OPTIONAL = 16 | 32  # parents of kinds of values, and source lines: the reader takes both
 
 
 def check(data, name):
     if len(data) < HEADER.size:
         raise ValueError(f'Truncated ZX01 header: {name}')
     magic, revision, length, features = HEADER.unpack_from(data)
-    if magic != b'ZX01' or revision not in (1, 2) or length != len(data) or features != FEATURES:
-        raise ValueError(f'Expected a current ZX01 image (revision 1 or 2, features {FEATURES}): {name}')
+    if magic != b'ZX01' or revision not in (1, 2) or length != len(data) or features & ~OPTIONAL != FEATURES:
+        raise ValueError(f'Expected a current ZX01 image (revision 1 or 2, features {FEATURES}, not {features}): {name}')
 
 
 if __name__ == '__main__':
