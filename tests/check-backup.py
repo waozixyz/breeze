@@ -130,6 +130,12 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
 
     try:
         win = window('Isolated Breeze backup', p)
+        if mode == 'clear':
+            wait(lambda s: (s.get('clear') or {}).get('width', 0) > 0)
+            time.sleep(.25)
+            click('clear')
+            wait(lambda s: not s.get('clear') and s.get('saved'))
+            return state
         if mode in ('import', 'switch'):
             wait(lambda s: s.get('phase') == 'picking')
             choose('Import data', work / name, p)
@@ -179,6 +185,20 @@ def records(name):
 legacy()
 if sys.argv[1] in ('--fixture', '--fixture-photo'):
     print(work / 'inbe-old.zip')
+    sys.exit(0)
+# Entity recognizes this synthetic locked selection without unsealing it.
+locked = work / 'locked' / 'ziran'
+key = locked / 'entity/account.key'
+key.parent.mkdir(parents=True)
+sealed = 'entity-account-locked-v1\npublic_id=' + 'a' * 64 + '\nsealed=synthetic\n'
+key.write_text(sealed)
+record = locked / 'diary/keep-me'
+record.parent.mkdir()
+record.write_text('synthetic diary entry')
+run('locked', 'clear')
+assert key.read_text() == sealed and record.read_text() == 'synthetic diary entry'
+print('PIN-locked account and local diary retained', flush=True)
+if '--locked-only' in sys.argv:
     sys.exit(0)
 old = run('first', 'import', 'inbe-old.zip')
 apps = ['diary', 'practice', 'habits', 'lists']

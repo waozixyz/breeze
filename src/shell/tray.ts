@@ -38,6 +38,7 @@ const refreshInterval = 1000;
 const labelLimit = 120;
 
 export interface TrayOptions {
+  beforeQuit: () => void;
   locale: () => number;
   habits: HabitsTabSession;
   open: (tab: Tab) => void;
@@ -223,6 +224,7 @@ export function createTray(options: TrayOptions): BreezeTray {
       return false;
     }
     if (id === "quit") {
+      options.beforeQuit();
       hideTray();
       close();
       return false;

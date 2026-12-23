@@ -283,6 +283,7 @@ links.register({
 registerAchievements(practiceSession, habitsSession, diarySession);
 
 const tray = createTray({
+  beforeQuit: diarySession.keepDraft,
   locale: () => language.value,
   habits: habitsSession,
   open: (value) => {
@@ -517,7 +518,6 @@ export function App() {
       }}
     >
       <BreakNotice locale={() => language.value} />
-      <BackupDialog locale={() => language.value} />
       <ClearDataNotice locale={() => language.value} />
       {picture() ? undefined : notice}
       {hideNavigation() ? undefined : (
@@ -561,12 +561,14 @@ export function App() {
           <PracticePanel session={practiceSession} locale={() => language.value} />
         </MiniPlayer>
       ) : undefined}
+      <BackupDialog locale={() => language.value} />
     </main>
   );
 }
 
 /** Desktop hosts and isolated input fixtures share the same close lifecycle. */
 export function closeBreezeWindow(): boolean {
+  diarySession.keepDraft();
   return tray.closeRequest();
 }
 
