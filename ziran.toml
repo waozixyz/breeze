@@ -8,6 +8,7 @@ ui = true
 [services]
 "breeze-installer" = "src/installer"
 "breeze-radio" = "src/radio"
+"breeze-device" = "src/device"
 "breeze-legacy" = "android"
 
 [entries.android]

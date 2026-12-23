@@ -1,0 +1,12 @@
+{
+  "prepare": "zx_breeze_device_prepare",
+  "native": {
+    "sources": ["erase.c", "old_keys.c", "device.c"],
+    "packages": ["sqlite3"]
+  },
+  "web": "web.ts",
+  "android": {
+    "sources": ["erase.c", "old_keys.c", "android.c"],
+    "java": ["BreezeDevice.java"]
+  }
+}

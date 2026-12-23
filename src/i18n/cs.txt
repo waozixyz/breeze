@@ -245,3 +245,20 @@ breaks_mode_suspended|Pozastaveno
 breaks_quiet_15|Tichý režim na 15 minut
 breaks_suspend_15|Pozastavit na 15 minut
 breaks_resume|Obnovit připomenutí
+manage_data|Spravovat data
+data_clear|Vymazat místní data
+data_clear_title|Vymazat místní data?
+data_clear_what|Z tohoto zařízení se vymaže:
+data_clear_practice|Cvičení a nastavení
+data_clear_habits|Návyky a chaty s Lumi
+data_clear_diary|Záznamy a fotky v deníku
+data_clear_lists|Seznamy
+data_clear_files|Vlastní hudba a stažené soubory
+data_clear_account|Budete odhlášeni. Klíč zůstane v tomto zařízení a na serveru se nic nezmění. Co ještě není synchronizováno, se ztratí.
+data_clear_guest|Bez účtu neexistuje žádná další kopie.
+data_clear_shared|Samostatné aplikace Habits, Practice, Diary a Lumi v tomto počítači používají stejná data.
+data_clear_button|Vymazat
+data_cleared|Data vymazána
+data_cleared_partly|Některé soubory se nepodařilo smazat
+data_clear_failed|Data se nepodařilo vymazat
+data_clear_locked|Nejdřív zadejte PIN

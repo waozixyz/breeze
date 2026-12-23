@@ -245,3 +245,20 @@ breaks_mode_suspended|Suspendu
 breaks_quiet_15|Silencieux pendant 15 minutes
 breaks_suspend_15|Suspendre pendant 15 minutes
 breaks_resume|Reprendre les rappels
+manage_data|Gérer les données
+data_clear|Effacer les données locales
+data_clear_title|Effacer les données locales ?
+data_clear_what|Ceci est effacé de cet appareil :
+data_clear_practice|Séances et réglages
+data_clear_habits|Habitudes et discussions avec Lumi
+data_clear_diary|Entrées et photos du journal
+data_clear_lists|Listes
+data_clear_files|Votre musique et vos téléchargements
+data_clear_account|Vous êtes déconnecté. Votre clé reste sur cet appareil et rien ne change sur le serveur. Ce qui n’est pas encore synchronisé est perdu.
+data_clear_guest|Sans compte, il n’existe pas d’autre copie.
+data_clear_shared|Les applications séparées Habits, Practice, Diary et Lumi de cet ordinateur utilisent les mêmes données.
+data_clear_button|Effacer
+data_cleared|Données effacées
+data_cleared_partly|Certains fichiers n’ont pas pu être effacés
+data_clear_failed|Les données n’ont pas pu être effacées
+data_clear_locked|Saisissez d’abord votre code PIN

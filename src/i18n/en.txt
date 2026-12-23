@@ -245,3 +245,20 @@ breaks_mode_suspended|Suspended
 breaks_quiet_15|Quiet for 15 minutes
 breaks_suspend_15|Suspend for 15 minutes
 breaks_resume|Resume reminders
+manage_data|Manage data
+data_clear|Clear local data
+data_clear_title|Clear local data?
+data_clear_what|This is deleted from this device:
+data_clear_practice|Practice sessions and settings
+data_clear_habits|Habits and Lumi chats
+data_clear_diary|Diary entries and photos
+data_clear_lists|Lists
+data_clear_files|Your own music and downloads
+data_clear_account|You are signed out. Your key stays on this device, and nothing changes on the server. What is not synced yet is lost.
+data_clear_guest|Without an account there is no other copy.
+data_clear_shared|The separate Habits, Practice, Diary and Lumi apps on this computer use the same data.
+data_clear_button|Clear
+data_cleared|Data cleared
+data_cleared_partly|Some files could not be deleted
+data_clear_failed|The data could not be cleared
+data_clear_locked|Enter your PIN first

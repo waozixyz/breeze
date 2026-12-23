@@ -245,3 +245,20 @@ breaks_mode_suspended|已暂停
 breaks_quiet_15|静默15分钟
 breaks_suspend_15|暂停15分钟
 breaks_resume|恢复提醒
+manage_data|管理数据
+data_clear|清除本地数据
+data_clear_title|清除本地数据？
+data_clear_what|将从此设备删除：
+data_clear_practice|练习记录和设置
+data_clear_habits|习惯和 Lumi 聊天
+data_clear_diary|日记和照片
+data_clear_lists|清单
+data_clear_files|你自己的音乐和下载内容
+data_clear_account|你将退出登录。密钥会留在此设备上，服务器上的数据不变。尚未同步的内容会丢失。
+data_clear_guest|没有账户就没有其他副本。
+data_clear_shared|此电脑上单独的 Habits、Practice、Diary 和 Lumi 应用使用相同的数据。
+data_clear_button|清除
+data_cleared|数据已清除
+data_cleared_partly|有些文件无法删除
+data_clear_failed|无法清除数据
+data_clear_locked|请先输入 PIN

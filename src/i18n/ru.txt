@@ -245,3 +245,20 @@ breaks_mode_suspended|Приостановлено
 breaks_quiet_15|Тихий режим на 15 минут
 breaks_suspend_15|Приостановить на 15 минут
 breaks_resume|Возобновить напоминания
+manage_data|Управление данными
+data_clear|Очистить локальные данные
+data_clear_title|Очистить локальные данные?
+data_clear_what|С этого устройства будет удалено:
+data_clear_practice|Практики и настройки
+data_clear_habits|Привычки и чаты с Lumi
+data_clear_diary|Записи и фото дневника
+data_clear_lists|Списки
+data_clear_files|Ваша музыка и загрузки
+data_clear_account|Вы выйдете из аккаунта. Ключ останется на этом устройстве, на сервере ничего не изменится. Всё, что ещё не синхронизировано, пропадёт.
+data_clear_guest|Без аккаунта другой копии нет.
+data_clear_shared|Отдельные приложения Habits, Practice, Diary и Lumi на этом компьютере используют те же данные.
+data_clear_button|Очистить
+data_cleared|Данные удалены
+data_cleared_partly|Некоторые файлы не удалось удалить
+data_clear_failed|Не удалось удалить данные
+data_clear_locked|Сначала введите PIN-код

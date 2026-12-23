@@ -31,6 +31,9 @@
 .breeze .entity-profile .entity-account-actions {
   gap: var(--mui-space-1);
 }
+.breeze-data {
+  margin-top: var(--mui-space-1);
+}
 .breeze.mui-compact .entity-profile button.mui-setting-row,
 .breeze.mui-compact .entity-account-actions button.entity-account-action {
   min-height: 48px;

@@ -52,6 +52,7 @@ import { loadLauncher, openPage, page } from "./src/navigation/launcher-state";
 import { AppBar } from "./src/navigation/app-bar";
 import { BottomNav } from "./src/navigation/bottom-nav";
 import { Guide } from "./src/shell/guide";
+import { ClearDataNotice, clearFrame, clearing } from "./src/profile/clear-data";
 import { pageBack, Profile } from "./src/profile/profile";
 import { achievements, registerAchievements } from "./src/profile/achievements";
 import { languageCode } from "./src/i18n/locale";
@@ -131,6 +132,7 @@ function shellDue(time: number): number {
     legacyMigration.value === "loading" ||
     legacyMigration.value === "importing" ||
     guestsBusy() ||
+    clearing() ||
     (tab.value === "profile" && page.value === "guests")
   ) {
     return time;
@@ -255,7 +257,7 @@ function runFrame(): boolean {
       refreshCatalog();
     }
   }
-  const changed = frame();
+  const changed = frame() || clearFrame();
   applyLegacyLanguage();
   applyLegacyStyle();
   const code = profileLanguage() || legacyDisplayLanguage();
@@ -453,6 +455,7 @@ export function App() {
       }}
     >
       <BreakNotice locale={() => language.value} />
+      <ClearDataNotice locale={() => language.value} />
       {picture() ? undefined : notice}
       {hideNavigation() ? undefined : (
         <AppBar active={tab.value} locale={language.value} />

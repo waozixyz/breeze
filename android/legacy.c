@@ -152,6 +152,12 @@ static int stage(LegacySnapshot *state, const char *base) {
     close(root);
     return -1;
   }
+  /* Left by src/device/erase.c: the person has cleared the data of this device. */
+  if (exists(root, "ziran/.breeze-cleared", S_IFREG) == 1) {
+    close(directory);
+    close(root);
+    return 0;
+  }
   state->directory = directory;
   unlinkat(directory, snapshot_name, 0);
   unlinkat(directory, "snapshot.db-journal", 0);

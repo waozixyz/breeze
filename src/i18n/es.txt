@@ -245,3 +245,20 @@ breaks_mode_suspended|Suspendido
 breaks_quiet_15|Silencio durante 15 minutos
 breaks_suspend_15|Suspender durante 15 minutos
 breaks_resume|Reanudar recordatorios
+manage_data|Gestionar datos
+data_clear|Borrar datos locales
+data_clear_title|¿Borrar datos locales?
+data_clear_what|Se borra de este dispositivo:
+data_clear_practice|Sesiones de práctica y ajustes
+data_clear_habits|Hábitos y chats con Lumi
+data_clear_diary|Entradas y fotos del diario
+data_clear_lists|Listas
+data_clear_files|Tu propia música y las descargas
+data_clear_account|Se cierra tu sesión. Tu clave queda en este dispositivo y en el servidor no cambia nada. Se pierde lo que aún no se ha sincronizado.
+data_clear_guest|Sin una cuenta no hay otra copia.
+data_clear_shared|Las aplicaciones separadas Habits, Practice, Diary y Lumi de este ordenador usan los mismos datos.
+data_clear_button|Borrar
+data_cleared|Datos borrados
+data_cleared_partly|No se pudieron borrar algunos archivos
+data_clear_failed|No se pudieron borrar los datos
+data_clear_locked|Introduce primero tu PIN

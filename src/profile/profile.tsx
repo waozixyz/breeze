@@ -2,6 +2,7 @@
 import { Stack } from "ziran/mui/material";
 import { localDistribution } from "./distribution";
 import { Appearance, customAccent, resetDesign } from "./appearance";
+import { Data } from "./data";
 import { Radio } from "../radio/view";
 import { MoreApps } from "../navigation/more-apps";
 import { Lists } from "../lists/view";
@@ -89,6 +90,7 @@ export function Profile(props: {
               accountBack = back;
             }
           }}
+          actions={<Data locale={props.locale} />}
           onAppearanceReset={resetDesign}
           customAccent={customAccent}
           appearanceOptions={
