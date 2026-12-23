@@ -10,6 +10,11 @@ case $1 in
     *) exit 2 ;;
 esac
 ./ziran check "$app/app.tsx"
+# A TLS disconnect from the audio mirrors can interrupt an otherwise valid
+# download. Scope retries to this job. The SDK verifies each archive's digest.
+export CURL_HOME="$RUNNER_TEMP/breeze-curl"
+mkdir -p "$CURL_HOME"
+printf '%s\n' 'retry = 4' 'retry-all-errors' 'retry-max-time = 120' > "$CURL_HOME/.curlrc"
 sh modules/audio/prepare-android.sh
 # The SDK links Android OpenSSL from build/android-deps; this builds it there.
 # Its script knows the arm ABIs only, so x86 comes from release/openssl-x86.sh.

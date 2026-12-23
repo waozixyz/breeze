@@ -23,10 +23,23 @@ tar -xzf "$work/ssl.tar.gz" --strip-components=1 -C "$work/ssl"
 (cd "$work/ssl" && ./Configure --prefix="$work/crypto" --libdir=lib no-tests no-docs && make -j3 build_sw && make install_sw)
 export PKG_CONFIG_PATH="$work/crypto/lib/pkgconfig"
 export LD_LIBRARY_PATH="$work/crypto/lib"
+# The WebSocket provider requires libcurl >= 8.11. Ubuntu 24.04 supplies 8.5.
+# Build against the same OpenSSL as the rest of the app on both architectures.
+mkdir -p "$work/curl"
+curl -fsSL --retry 4 --retry-all-errors https://curl.se/download/curl-8.24.0.tar.xz -o "$work/curl.tar.xz"
+echo "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174  $work/curl.tar.xz" | sha256sum -c -
+tar -xJf "$work/curl.tar.xz" --strip-components=1 -C "$work/curl"
+(cd "$work/curl" && ./configure --prefix="$work/crypto" --libdir="$work/crypto/lib" --with-openssl="$work/crypto" \
+    --enable-websockets --disable-static --disable-docs --disable-ldap --disable-ldaps \
+    --without-libpsl --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt --with-ca-path=/etc/ssl/certs && make -j3 && make install)
+pkg-config --atleast-version=8.11.0 libcurl
+"$work/crypto/bin/curl" --version | grep -w wss
+install -m644 "$work/curl/COPYING" "$bin/LICENSE.curl"
 ./ziran build "$app/app.tsx" --target native -o "$bin/breeze"
 chmod 755 "$bin/breeze"
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$bin/assets/figure"
 ldd "$bin/breeze" > "$work/deps"
+grep -F "libcurl.so.4 => $work/crypto/lib/libcurl.so.4 " "$work/deps"
 if grep 'not found' "$work/deps"; then exit 1; fi
 # Mesa loads the system EGL vendor at runtime. Keep its Wayland ABI together.
 while read -r name path; do
@@ -64,7 +77,7 @@ Release: 1
 Summary: Inner Breeze
 License: BSD-3-Clause
 AutoReqProv: no
-Requires: mesa-libEGL, mesa-dri-drivers, libglvnd-gles, libwayland-client, shared-mime-info
+Requires: mesa-libEGL, mesa-dri-drivers, libglvnd-gles, libwayland-client, shared-mime-info, ca-certificates
 %description
 Breathing, meditation, workouts and habit tracking.
 %install
@@ -84,7 +97,7 @@ Package: inbe
 Version: $versionName
 Architecture: $deb
 Maintainer: Waozi <waozi@proton.me>
-Depends: libc6 (>= 2.39), libegl1, libgles2, libwayland-client0, shared-mime-info
+Depends: libc6 (>= 2.39), libegl1, libgles2, libwayland-client0, shared-mime-info, ca-certificates
 Description: Inner Breeze breathing, meditation and habit tracking
 CONTROL
 dpkg-deb --root-owner-group --build tree "$out/inbe_${versionName}_$deb.deb"
