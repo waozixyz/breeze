@@ -5,8 +5,17 @@ umask 077
 sdk=${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/36.0.0
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-printf '%s' "${KEYSTORE_BASE64:?}" | base64 -d > "$dir/keystore"
-unset KEYSTORE_BASE64
+if [ "${1:-}" = rehearsal ]; then
+    # Checks the packages without the real key. Nobody can install them as an update.
+    export KEY_ALIAS=rehearsal KEYSTORE_PASSWORD=rehearsal KEY_PASSWORD=rehearsal
+    keytool -genkeypair -keystore "$dir/keystore" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" \
+        -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Inner Breeze rehearsal'
+    digest=$(keytool -exportcert -keystore "$dir/keystore" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | sha256sum | cut -d' ' -f1)
+else
+    digest=47648dc7665db12a97c3077a4892ce29072c756bb31b5c331b8924493c888475
+    printf '%s' "${KEYSTORE_BASE64:?}" | base64 -d > "$dir/keystore"
+    unset KEYSTORE_BASE64
+fi
 mkdir -p build/signed
 for suffix in '' -fdroid -gplay -arm64-v8a -armeabi-v7a -x86 -x86_64; do
     name="inbe-$versionName$suffix"
@@ -15,7 +24,7 @@ for suffix in '' -fdroid -gplay -arm64-v8a -armeabi-v7a -x86 -x86_64; do
         --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false \
         --out "$apk" "build/$name-unsigned.apk"
     "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$dir/signer"
-    grep -Fx 'Signer #1 certificate SHA-256 digest: 47648dc7665db12a97c3077a4892ce29072c756bb31b5c331b8924493c888475' "$dir/signer"
+    grep -Fx "Signer #1 certificate SHA-256 digest: $digest" "$dir/signer"
     grep -Fx 'Number of signers: 1' "$dir/signer"
     "$sdk/zipalign" -c -P 16 4 "$apk"
     "$sdk/aapt" dump badging "$apk" > "$dir/package"
@@ -44,5 +53,5 @@ jarsigner -keystore "$dir/keystore" -storepass:env KEYSTORE_PASSWORD -keypass:en
 jarsigner -verify "$bundle" > "$dir/verification"
 grep -Fx 'jar verified.' "$dir/verification"
 keytool -printcert -jarfile "$bundle" > "$dir/certificate"
-grep 'SHA256:' "$dir/certificate" | tr -d ':' | grep -iF '47648dc7665db12a97c3077a4892ce29072c756bb31b5c331b8924493c888475'
+grep 'SHA256:' "$dir/certificate" | tr -d ':' | grep -iF "$digest"
 sha256sum "$bundle"

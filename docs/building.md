@@ -84,6 +84,10 @@ before publishing the GitHub draft. Retrying reuses matching attachments.
 Platform packages are published on GitHub only; Gitea keeps the source, tags
 and ZX packages.
 
+Between releases a push builds the web app only. To try every package, run
+`gh workflow run release.yml -R waozixyz/breeze --ref master -f rehearsal=true`.
+It signs with a key made in the job and leaves nothing that publishing accepts.
+
 Store submission is separate. Only run **Publish Inner Breeze to stores**
 for an explicitly requested destination after checking the public release.
 
