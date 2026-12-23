@@ -9,11 +9,13 @@ import os
 from pathlib import Path
 import select
 import sqlite3
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 import zipfile
+import zlib
 
 
 binary = Path(sys.argv[1]).resolve()
@@ -23,12 +25,29 @@ assert os.environ['DISPLAY'] not in (':0', ':0.0')
 work = Path(tempfile.mkdtemp(dir=base))
 
 
+def picture():
+    # One RGB pixel, with the same chunk format as 2.1.x diary attachments.
+    def chunk(tag, data):
+        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
+    header = struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) +
+            chunk(b'IDAT', zlib.compress(bytes([0, 40, 150, 110]))) + chunk(b'IEND', b''))
+
+
 def legacy():
     # Reuse the synthetic schema and rows in the legacy reader test.
     sql = Path(__file__).with_name('older-backup.test.ts').read_text().split('db.exec(`')[1].split('`')[0]
     db = sqlite3.connect(work / 'sample.db')
     db.executescript(sql)
-    text = json.dumps(dict(version=1, date='2020-09-13', text='Walk by the river', photos=[])).encode()
+    entry = 'Walk by the river'
+    if sys.argv[1] != '--fixture':
+        photo = picture()
+        image = hashlib.sha256(photo).hexdigest()
+        db.executemany("INSERT INTO settings VALUES('local-a',?,?,1600000000)", [
+            ('cell.diary.chunk.' + image + '.0', photo.hex()),
+            ('cell.diary.file.20200913-1.png', json.dumps(dict(hash=image, count=1, size=len(photo))))])
+        entry += ' ![river](diary:20200913-1.png)'
+    text = json.dumps(dict(version=1, date='2020-09-13', text=entry, photos=[])).encode()
     digest = hashlib.sha256(text).hexdigest()
     db.executemany("INSERT INTO settings VALUES('local-a',?,?,1600000000)", [
         ('cell.diary.chunk.' + digest + '.0', text.hex()),
@@ -65,7 +84,7 @@ def choose(name, path, process):
     xdo('key', 'Return')
 
 
-def run(profile, mode, name='', omit=False, expect='', kill=False):
+def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
     print(profile, mode, name, flush=True)
     data = work / profile
     store = data / 'ziran/breeze'
@@ -118,6 +137,10 @@ def run(profile, mode, name='', omit=False, expect='', kill=False):
         if omit:
             click('habits')
             wait(lambda s: not s['checked'])
+        if only:
+            for app in apps:
+                if app != only:
+                    click(app)
         click('confirm')
         if kill:
             wait(lambda s: s.get('progress', '').startswith('1 /'))
@@ -150,11 +173,16 @@ def records(name):
 
 
 legacy()
+if sys.argv[1] in ('--fixture', '--fixture-photo'):
+    print(work / 'inbe-old.zip')
+    sys.exit(0)
 old = run('first', 'import', 'inbe-old.zip')
 apps = ['diary', 'practice', 'habits', 'lists']
 assert all(old['preview'][key] == 1 for key in apps), old
 run('first', 'export', 'all.zip')
 one = records('all.zip')
+assert old['preview']['photoBytes'] == len(picture())
+assert one['diary/photos/' + hashlib.sha256(picture()).hexdigest() + '.png'] == picture()
 assert b'Walk by the river' in one['diary/2020-09-13.md'] and b'42' in one['practice/sessions.csv']
 assert all(b'secret' not in text and b'local-a' not in text for text in one.values())
 run('second', 'import', 'all.zip')
@@ -165,21 +193,38 @@ for key in one:
     if one[key] != two.get(key):
         print(key, one[key][:500], two.get(key, b"")[:500])
 assert one == two, [key for key in one if one[key] != two.get(key)]
+for app in apps:
+    run('first', 'export', app + '.zip', only=app)
+    expected = {k: v for k, v in one.items() if k.startswith(app + '/')}
+    assert records(app + '.zip') == expected
+    preview = run(app, 'import', app + '.zip')['preview']
+    assert all(preview[k] == (1 if k == app else -1) for k in apps)
+    run(app, 'export', 'again-' + app + '.zip', only=app)
+    assert records('again-' + app + '.zip') == expected
 run('first', 'export', 'partial.zip', omit=True)
 assert not any(k.startswith('habits/') for k in records('partial.zip'))
 run('partial', 'import', 'all.zip', omit=True)
 assert run('partial', 'export', 'subset.zip')['preview']['habits'] == 0
-for failure in ['foreign', 'broken', 'unsafe', 'newer', 'huge']:
+for failure in ['foreign', 'broken', 'unsafe', 'newer', 'huge', 'wrong-photo', 'truncated']:
     with zipfile.ZipFile(work / 'bad.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         if failure != 'foreign':
             z.writestr('manifest.json', json.dumps(dict(format='breeze-export', version=2 if failure == 'newer' else 1, apps=dict.fromkeys(apps, 1), missing=0)))
             for key, text in one.items():
-                z.writestr(key, b'{' if key == 'lists/lists.json' and failure == 'broken' else text)
+                if failure == 'wrong-photo' and key.startswith('diary/photos/'):
+                    text = text[:-1] + bytes([text[-1] ^ 1])
+                if failure == 'broken' and key == 'lists/lists.json':
+                    text = b'{'
+                z.writestr(key, text)
         if failure == 'unsafe':
             z.writestr('../escape', 'no')
         if failure == 'huge':
             z.writestr('lists/large.txt', b'0' * (16 * 1024 * 1024))
+    if failure == 'truncated':
+        with (work / 'bad.zip').open('r+b') as damaged:
+            damaged.truncate(100)
     run('bad', 'import', 'bad.zip', expect='backup_newer' if failure == 'newer' else 'backup_invalid')
+empty = run('bad', 'export', 'empty.zip')['preview']
+assert all(empty[k] == 0 for k in apps)
 run('switch', 'switch', 'all.zip', expect='backup_account')
 run('interrupted', 'import', 'all.zip', kill=True)
 run('interrupted', 'recovery', expect='backup_interrupted')

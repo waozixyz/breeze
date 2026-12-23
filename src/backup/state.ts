@@ -22,6 +22,7 @@ import {
   merge,
   pack,
   type Access,
+  type Inspection,
   type Choice
 } from "./archive";
 import type { OlderBackup } from "./older";
@@ -59,6 +60,7 @@ let access: Access | undefined;
 let folder: Workspace | undefined;
 let transfer = -1;
 let file: Archive | undefined;
+let checking: Inspection | undefined;
 let incoming: OlderBackup | undefined;
 let writing: ReturnType<typeof pack> | undefined;
 let reading: ReturnType<typeof merge> | undefined;
@@ -89,6 +91,7 @@ function end(message: string) {
   file = undefined;
   folder?.close();
   folder = undefined;
+  checking = undefined;
   incoming = undefined;
   access = undefined;
   marker = undefined;
@@ -157,13 +160,8 @@ function receive(result: TransferResult) {
       end("backup_invalid");
       return;
     }
-    const info = contents(access, data);
-    if (!info) {
-      end("backup_failed");
-      return;
-    }
-    incoming = data;
-    choose(info, "import");
+    checking = data;
+    phase.value = "working";
   } catch {
     end("backup_invalid");
   }
@@ -283,6 +281,25 @@ export function backupFrame(): boolean {
     }
     if (transfer >= 0) {
       receive(poll(transfer));
+      return true;
+    }
+    if (checking) {
+      const result = checking.verify?.() ?? "done";
+      progress.value = checking.progress?.() ?? "";
+      if (result === "working") return true;
+      if (result === "failed") {
+        end("backup_invalid");
+        return true;
+      }
+      const info = contents(access, checking.data);
+      if (!info) {
+        end("backup_failed");
+        return true;
+      }
+      incoming = checking.data;
+      checking = undefined;
+      progress.value = "";
+      choose(info, "import");
       return true;
     }
     if (marker) {

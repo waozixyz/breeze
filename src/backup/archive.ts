@@ -198,10 +198,22 @@ export function pack(access: Access, choice: Choice, root: string) {
 
 // open() has checked the central directory, sizes, path components and duplicate
 // names. Verify even optional files before offering the first durable write.
-export function inspect(access: Access, archive: Archive, scratch: Workspace) {
+export interface Inspection {
+  data: OlderBackup;
+  verify?: () => Step;
+  progress?: () => string;
+}
+export function inspect(
+  access: Access,
+  archive: Archive,
+  scratch: Workspace
+): Inspection | "newer" | undefined {
   if (!archive.ready()) return undefined;
   const entries = archive.entries();
-  if (!entries.some((e) => e.name === manifest)) return olderBackup(archive);
+  if (!entries.some((e) => e.name === manifest)) {
+    const data = olderBackup(archive);
+    return data ? { data } : undefined;
+  }
   const info = parseJson(archive.readText(manifest, 65536)).value;
   if (!isObject(info) || info.format !== "breeze-export") return undefined;
   if (typeof info.version === "number" && info.version > 1) return "newer";
@@ -241,21 +253,58 @@ export function inspect(access: Access, archive: Archive, scratch: Workspace) {
     )
       return undefined;
   }
-  for (const entry of entries) {
-    const name = entry.name;
-    if (name === manifest || entry.directory) continue;
-    if (!chosen.some((key) => name.startsWith(key + "/"))) return undefined;
-    if (name.startsWith("diary/photos/")) {
-      const hash = name.slice(name.lastIndexOf("/") + 1).split(".")[0];
-      if (!archive.checkEntry(name, entry.size, hash)) return undefined;
-    } else if (name.startsWith("practice/music/")) {
-      archive.extract(name, scratch.root(), "check.bin", { sync: false });
-      scratch.remove("check.bin");
-    } else if (!name.endsWith(".json")) {
-      archive.readText(name, 32 * 1024 * 1024);
+  // Verify media and human-readable copies before offering the merge. Yield
+  // between large files so the account guard and Cancel keep working.
+  const tracks = new Set(data.practice?.music.map((track) => "practice/" + track.file));
+  if (
+    data.practice?.music.some((track) => !track.file.startsWith("music/")) ||
+    tracks.size !== (data.practice?.music.length ?? 0)
+  )
+    return undefined;
+  const json = [
+    "diary/diary.json",
+    "habits/habits.json",
+    listsFile,
+    "practice/sessions.json",
+    "practice/awards.json",
+    "practice/settings.json",
+    "practice/music.json"
+  ];
+  const pending = entries.filter((e) => !e.directory && e.name !== manifest);
+  let index = 0;
+  function verify(): Step {
+    try {
+      const end = Math.min(pending.length, index + 32);
+      while (index < end) {
+        const entry = pending[index++];
+        const name = entry.name;
+        if (!chosen.some((key) => name.startsWith(key + "/"))) return "failed";
+        if (json.includes(name)) continue; // Already checked by its app's reader.
+        if (name.startsWith("diary/photos/")) {
+          const hash = name.slice(name.lastIndexOf("/") + 1).split(".")[0];
+          if (!archive.checkEntry(name, entry.size, hash)) return "failed";
+          break;
+        }
+        if (tracks.has(name)) {
+          archive.extract(name, scratch.root(), "check.bin", { sync: false });
+          scratch.remove("check.bin");
+          break;
+        }
+        if (
+          name !== "practice/sessions.csv" &&
+          !(name.startsWith("diary/") && name.endsWith(".md")) &&
+          !(name.startsWith("diary/drawings/") && name.endsWith(".svg"))
+        )
+          return "failed";
+        archive.readText(name, 32 * 1024 * 1024);
+        if (entry.size >= 262144) break;
+      }
+      return index === pending.length ? "done" : "working";
+    } catch {
+      return "failed";
     }
   }
-  return data;
+  return { data, verify, progress: () => String(index) + " / " + pending.length };
 }
 
 export function merge(

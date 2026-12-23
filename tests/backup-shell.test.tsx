@@ -42,6 +42,9 @@ function observe(time: number) {
     missing: missing.value,
     progress: progress.value,
     checked: selected.habits.value,
+    diary: bounds("breeze-backup-diary"),
+    practice: bounds("breeze-backup-practice"),
+    lists: bounds("breeze-backup-lists"),
     confirm,
     habits
   });
