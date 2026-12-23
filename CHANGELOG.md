@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- An update from an older version keeps your theme, color, text size, contrast and reduced motion.
+- A new profile always starts with its first habits.
+
 ## [2.3.0] - 2026-12-23
 
 - More, once More apps, shows Shovey, Werkzeug and the Waozi shop as cards with pictures. On Android they lead to the Android app; Google Play installs see the shop.
