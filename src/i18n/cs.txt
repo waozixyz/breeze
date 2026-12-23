@@ -262,3 +262,24 @@ data_cleared|Data vymazána
 data_cleared_partly|Některé soubory se nepodařilo smazat
 data_clear_failed|Data se nepodařilo vymazat
 data_clear_locked|Nejdřív zadejte PIN
+backup_export|Exportovat data
+backup_import|Importovat data
+backup_export_button|Exportovat
+backup_import_button|Importovat
+backup_photos|Fotky
+backup_music|Vlastní hudba
+backup_restore|Obnovit smazané záznamy
+backup_exporting|Exportuje se…
+backup_importing|Importuje se…
+backup_failed|Export nebo import selhal. Zkuste to znovu.
+backup_invalid|Toto není platný exportní soubor Inner Breeze.
+backup_newer|Tento soubor pochází z novější verze Inner Breeze. Nejdřív aktualizujte aplikaci.
+backup_ready|Export je připraven k uložení.
+backup_saved|Export uložen
+backup_download|Export byl předán prohlížeči ke stažení.
+backup_imported|Importované záznamy: %d
+backup_unchanged|V tomto souboru není nic nového
+backup_missing|Chybějící soubory: %d
+backup_interrupted|Import byl přerušen. Vyberte soubor znovu.
+backup_account|Zastaveno, protože se změnil účet.
+backup_retry|Vybrat soubor

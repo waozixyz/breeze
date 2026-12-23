@@ -262,3 +262,24 @@ data_cleared|데이터를 지웠습니다
 data_cleared_partly|일부 파일을 지우지 못했습니다
 data_clear_failed|데이터를 지우지 못했습니다
 data_clear_locked|먼저 PIN을 입력하세요
+backup_export|데이터 내보내기
+backup_import|데이터 가져오기
+backup_export_button|내보내기
+backup_import_button|가져오기
+backup_photos|사진
+backup_music|내 음악
+backup_restore|삭제한 항목 되살리기
+backup_exporting|내보내는 중…
+backup_importing|가져오는 중…
+backup_failed|내보내기 또는 가져오기에 실패했습니다. 다시 시도하세요.
+backup_invalid|올바른 Inner Breeze 내보내기 파일이 아닙니다.
+backup_newer|이 파일은 더 새로운 버전의 Inner Breeze에서 만들어졌습니다. 먼저 앱을 업데이트하세요.
+backup_ready|내보낸 파일을 저장할 준비가 되었습니다.
+backup_saved|내보낸 파일을 저장했습니다
+backup_download|내보낸 파일을 브라우저 다운로드로 넘겼습니다.
+backup_imported|가져온 항목: %d
+backup_unchanged|이 파일에 새로운 내용이 없습니다
+backup_missing|빠진 파일: %d
+backup_interrupted|가져오기가 중단되었습니다. 파일을 다시 선택하세요.
+backup_account|계정이 바뀌어 중단했습니다.
+backup_retry|파일 선택

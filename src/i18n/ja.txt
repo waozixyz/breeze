@@ -262,3 +262,24 @@ data_cleared|データを削除しました
 data_cleared_partly|一部のファイルを削除できませんでした
 data_clear_failed|データを削除できませんでした
 data_clear_locked|先にPINを入力してください
+backup_export|データを書き出す
+backup_import|データをインポート
+backup_export_button|書き出す
+backup_import_button|インポート
+backup_photos|写真
+backup_music|自分の音楽
+backup_restore|削除した項目を元に戻す
+backup_exporting|書き出し中…
+backup_importing|インポート中…
+backup_failed|書き出しまたはインポートに失敗しました。もう一度お試しください。
+backup_invalid|Inner Breezeの有効な書き出しファイルではありません。
+backup_newer|このファイルは新しいバージョンのInner Breezeで作成されています。先にアプリを更新してください。
+backup_ready|書き出したデータを保存できます。
+backup_saved|書き出したデータを保存しました
+backup_download|書き出したデータをダウンロードとしてブラウザに渡しました。
+backup_imported|インポートした項目：%d
+backup_unchanged|このファイルに新しいデータはありません
+backup_missing|見つからないファイル：%d
+backup_interrupted|インポートが中断されました。もう一度ファイルを選んでください。
+backup_account|アカウントが変わったため中止しました。
+backup_retry|ファイルを選ぶ

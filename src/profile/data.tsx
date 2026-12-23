@@ -1,16 +1,36 @@
 // The window for the data of this device, and its row in the profile.
 
 import { signal, viewport } from "ziran";
-import { Button } from "ziran/mui/material";
+import { Button, Stack } from "ziran/mui/material";
 import { Dialog, DialogBody } from "ziran/ui/dialog";
 import { ProfileAction } from "waozi/entity/profile";
+import { busy } from "../backup/state";
 import { t } from "../i18n/locale";
+import { openExport, openImport } from "./backup";
 import { askToClear, ClearDataDialog } from "./clear-data";
+
+export { BackupDialog } from "./backup";
 
 const opened = signal(false);
 
 export function Data(props: { locale: () => number }) {
   const text = (key: string) => t(props.locale(), key);
+  // A button reads `disabled` once, when it is made.
+  const clear = (disabled: boolean) => (
+    <Button
+      id="breeze-data-clear"
+      variant="outlined"
+      fullWidth
+      color="error"
+      disabled={disabled}
+      onClick={() => {
+        opened.value = false;
+        askToClear();
+      }}
+    >
+      {() => text("data_clear")}
+    </Button>
+  );
   return (
     <div className="breeze-data">
       <ProfileAction
@@ -43,17 +63,31 @@ export function Data(props: { locale: () => number }) {
       >
         <h2>{() => text("manage_data")}</h2>
         <DialogBody>
-          <Button
-            id="breeze-data-clear"
-            variant="outlined"
-            color="error"
-            onClick={() => {
-              opened.value = false;
-              askToClear();
-            }}
-          >
-            {() => text("data_clear")}
-          </Button>
+          <Stack spacing={1}>
+            <Button
+              id="breeze-data-export"
+              variant="outlined"
+              fullWidth
+              onClick={() => {
+                opened.value = false;
+                openExport();
+              }}
+            >
+              {() => text("backup_export")}
+            </Button>
+            <Button
+              id="breeze-data-import"
+              variant="outlined"
+              fullWidth
+              onClick={() => {
+                opened.value = false;
+                openImport();
+              }}
+            >
+              {() => text("backup_import")}
+            </Button>
+            {busy() ? clear(true) : clear(false)}
+          </Stack>
         </DialogBody>
       </Dialog>
       <ClearDataDialog locale={props.locale} />

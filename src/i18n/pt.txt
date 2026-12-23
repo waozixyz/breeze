@@ -262,3 +262,24 @@ data_cleared|Dados apagados
 data_cleared_partly|Alguns arquivos não puderam ser apagados
 data_clear_failed|Não foi possível apagar os dados
 data_clear_locked|Digite primeiro seu PIN
+backup_export|Exportar dados
+backup_import|Importar dados
+backup_export_button|Exportar
+backup_import_button|Importar
+backup_photos|Fotos
+backup_music|Sua própria música
+backup_restore|Recuperar entradas apagadas
+backup_exporting|Exportando…
+backup_importing|Importando…
+backup_failed|Falha ao exportar ou importar. Tente novamente.
+backup_invalid|Este não é um arquivo de exportação válido do Inner Breeze.
+backup_newer|Este arquivo é de uma versão mais nova do Inner Breeze. Atualize o aplicativo primeiro.
+backup_ready|A exportação está pronta para ser salva.
+backup_saved|Exportação salva
+backup_download|A exportação foi entregue ao navegador como download.
+backup_imported|Entradas importadas: %d
+backup_unchanged|Não há nada novo neste arquivo
+backup_missing|Arquivos ausentes: %d
+backup_interrupted|A importação foi interrompida. Escolha o arquivo novamente.
+backup_account|Interrompido porque a conta mudou.
+backup_retry|Escolher arquivo

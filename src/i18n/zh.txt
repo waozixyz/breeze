@@ -262,3 +262,24 @@ data_cleared|数据已清除
 data_cleared_partly|有些文件无法删除
 data_clear_failed|无法清除数据
 data_clear_locked|请先输入 PIN
+backup_export|导出数据
+backup_import|导入数据
+backup_export_button|导出
+backup_import_button|导入
+backup_photos|照片
+backup_music|你自己的音乐
+backup_restore|恢复已删除的条目
+backup_exporting|正在导出…
+backup_importing|正在导入…
+backup_failed|导出或导入失败。请重试。
+backup_invalid|这不是有效的 Inner Breeze 导出文件。
+backup_newer|此文件来自更新版本的 Inner Breeze。请先更新应用。
+backup_ready|导出文件已准备好，可以保存。
+backup_saved|导出文件已保存
+backup_download|导出文件已交给浏览器下载。
+backup_imported|已导入条目：%d
+backup_unchanged|此文件中没有新内容
+backup_missing|缺少的文件：%d
+backup_interrupted|导入已中断。请重新选择文件。
+backup_account|账户已更改，操作已停止。
+backup_retry|选择文件

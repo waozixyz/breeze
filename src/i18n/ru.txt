@@ -262,3 +262,24 @@ data_cleared|Данные удалены
 data_cleared_partly|Некоторые файлы не удалось удалить
 data_clear_failed|Не удалось удалить данные
 data_clear_locked|Сначала введите PIN-код
+backup_export|Экспорт данных
+backup_import|Импорт данных
+backup_export_button|Экспортировать
+backup_import_button|Импортировать
+backup_photos|Фото
+backup_music|Ваша музыка
+backup_restore|Вернуть удалённые записи
+backup_exporting|Экспорт…
+backup_importing|Импорт…
+backup_failed|Не удалось выполнить экспорт или импорт. Попробуйте ещё раз.
+backup_invalid|Это не файл экспорта Inner Breeze, или он повреждён.
+backup_newer|Этот файл создан в более новой версии Inner Breeze. Сначала обновите приложение.
+backup_ready|Файл экспорта готов к сохранению.
+backup_saved|Экспорт сохранён
+backup_download|Файл экспорта передан браузеру для загрузки.
+backup_imported|Импортировано записей: %d
+backup_unchanged|В этом файле нет ничего нового
+backup_missing|Не хватает файлов: %d
+backup_interrupted|Импорт был прерван. Выберите файл ещё раз.
+backup_account|Остановлено: аккаунт изменился.
+backup_retry|Выбрать файл
