@@ -2,6 +2,7 @@
 
 Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
 ../../ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
+Add --cross-device for the private Mesh node and Diary's photo-sync-device fixture.
 """
 import hashlib
 import json
@@ -29,7 +30,7 @@ def picture():
     # The browser fixture crosses the 64 KiB storage block boundary.
     def chunk(tag, data):
         return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
-    width, height = (256, 128) if sys.argv[1] == '--fixture-photo' else (1, 1)
+    width, height = (256, 128) if sys.argv[1] == '--fixture-photo' or '--device-fixture' in sys.argv else (1, 1)
     rows = (b'\0' + bytes([40, 150, 110]) * width) * height
     header = struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) +
@@ -88,7 +89,7 @@ def choose(name, path, process):
     xdo('key', 'Return')
 
 
-def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
+def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uploaded=None):
     print(profile, mode, name, flush=True)
     data = work / profile
     store = data / 'ziran/breeze'
@@ -132,6 +133,13 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
 
     try:
         win = window('Isolated Breeze backup', p)
+        if mode == 'join':
+            wait(lambda s: s.get('joined'))
+            time.sleep(3)
+            return state
+        if mode == 'retained':
+            wait(lambda s: s.get('retained') == 'same')
+            return state
         if mode == 'clear':
             wait(lambda s: (s.get('clear') or {}).get('width', 0) > 0)
             time.sleep(.25)
@@ -165,9 +173,11 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only=''):
         wait(lambda s: bool(s.get('notice')))
         assert state['notice'] == ('backup_saved' if mode == 'export' else 'backup_imported'), state
         print('  ', state['preview'], state['amount'], flush=True)
-        if name == "inbe-old.zip":
-            # Let the normal two-second achievement poll record the new Habits awards.
+        if mode == 'import' and name in ('inbe-old.zip', 'wide.zip'):
+            # Allow the two-second achievement poll to record new Habits and Diary awards.
             time.sleep(3)
+        if uploaded:
+            wait(lambda _: uploaded())
         return state
     finally:
         if p.poll() is None:
@@ -185,7 +195,89 @@ def records(name):
         return {key: z.read(key) for key in z.namelist() if key != 'manifest.json'}
 
 
+def cross_device():
+    import importlib.util
+    import socket
+    assert {name for _, name in socket.if_nameindex()} == {'lo'}
+    script = Path(__file__).resolve().parents[2] / 'diary/tools/check-day-merge.py'
+    spec = importlib.util.spec_from_file_location('fixture', script)
+    fixture = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixture)
+    account = fixture.Account(work, 19467)
+    try:
+        with sqlite3.connect(work / 'mesh.db') as db:
+            def live():
+                return dict(db.execute('SELECT collection, count(*) FROM server_encrypted_records '
+                                       'WHERE deleted_at=0 GROUP BY collection'))
+
+            def uploaded():
+                counts = live()
+                return all(counts.get('private.inbe.v1.' + name) for name in
+                           ['sessions', 'habits', 'habit-days', 'elist-lists', 'elist-items', 'cells'])
+
+            run('a', 'join')
+            try:
+                run('a', 'import', 'inbe-old.zip', uploaded=uploaded)
+            finally:
+                print('Uploaded collections', live(), flush=True)
+            run('a', 'export', 'source.zip')
+            (account.folder('b') / 'control.json').write_text(json.dumps(dict(origin=account.origin)))
+            run('b', 'join')
+            expected = records('source.zip')
+            # A second device can see the Diary record before its original photo.
+            for attempt in range(6):
+                name = f'restored-{attempt}.zip'
+                exported = run('b', 'export', name)
+                restored = records(name)
+                if not exported['missing'] and exported['preview']['photos'] == 1:
+                    break
+            # Practice syncs sessions and awards. Preferences travel in the ZIP.
+            settings = 'practice/settings.json'
+            assert json.loads(expected[settings])['settings']['whm_rounds'] == '4'
+            assert json.loads(restored[settings])['settings'] == {}
+            assert set(restored) == set(expected)
+            for path, value in expected.items():
+                if path != settings:
+                    assert restored[path] == value, path
+            run('b', 'import', 'source.zip')
+            run('b', 'export', 'complete.zip')
+            assert records('complete.zip') == expected
+            key = work / 'b/ziran/entity/account.key'
+            # Sign-out moves the key into Entity's inactive account list. Open
+            # it through the store so the test also covers device-sealed keys.
+            assert key.is_file()
+            before = live()
+            run('b', 'clear')
+            assert not key.exists()
+            # The test fixture is a diary-* folder and is cleared too. Supply
+            # the expected key again, outside Entity's store, for comparison.
+            for file in ['control.json', 'fixture-keys.json']:
+                (account.folder('b') / file).write_bytes((account.folder('a') / file).read_bytes())
+            run('b', 'retained')
+            assert live() == before
+            print('PASS cross-device import and local clear')
+    finally:
+        account.close()
+
+
 legacy()
+if '--device-fixture' in sys.argv:
+    import runpy
+    phone = runpy.run_path(str(Path(__file__).with_name('check-backup-android.py')))
+    apps = phone['apps']
+    run('fixture', 'import', 'inbe-old.zip')
+    run('fixture', 'export', 'seed.zip')
+    phone['craft_wide'](work / 'seed.zip', work / 'wide.zip')
+    run('fixture', 'import', 'wide.zip')
+    run('fixture', 'export', 'all.zip')
+    for app in apps:
+        run('fixture', 'export', app + '.zip', only=app)
+    for file in [*apps, 'wide', 'all']:
+        (work / (file + '.zip')).rename(base / (file + '.zip'))
+    sys.exit(0)
+if '--cross-device' in sys.argv:
+    cross_device()
+    sys.exit(0)
 if sys.argv[1] in ('--fixture', '--fixture-photo'):
     print(work / 'inbe-old.zip')
     sys.exit(0)

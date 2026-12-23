@@ -22,12 +22,19 @@ import { accountSession } from "waozi/entity/profile";
 const mode = documents("breeze").read("backup-case").text;
 // Local clearing restarts the app with no test command or saved guide.
 let started = false;
+let signedInAt = 0;
+let verifyRetained: (() => string) | undefined;
 let last = "";
 let overlapChecked = false;
 let change:
   | ReturnType<NonNullable<ReturnType<typeof accountSession>>["store"]["create"]>
   | undefined;
 function observe(time: number) {
+  // Allow the initial signed-in services to bind before opening a picker.
+  if (!started && (mode === "import" || mode === "export") && accountSession()?.owner) {
+    if (!signedInAt) signedInAt = Date.now();
+    if (Date.now() - signedInAt < 2500) return true;
+  }
   if (!started && time > 400 && accountKey()) {
     started = true;
     if (mode === "diary") selectTab("diary");
@@ -35,6 +42,29 @@ function observe(time: number) {
     else if (mode) openPage("account");
     if (mode === "sync" && !accountSession()?.owner)
       change = accountSession()?.store.create("", false);
+    if ((mode === "join" || mode === "retained") && !accountSession()?.owner) {
+      const fixture = documents("diary-photo-sync-test");
+      const { origin } = JSON.parse(fixture.read("control.json").text);
+      if (origin !== "http://127.0.0.1:19467") throw new Error("private node required");
+      const keys = JSON.parse(fixture.read("fixture-keys.json").text);
+      const store = accountSession()?.store;
+      if (mode === "retained") {
+        // Open a different, local account to activate the device vault. No
+        // selection here may use the old identity that the test is checking.
+        change = store?.create("", false);
+        verifyRetained = () => {
+          const saved = store?.retained(keys.accountId);
+          return !saved ? "missing" : saved.keys.privateKey === keys.privateKey ? "same" : "different";
+        };
+      } else {
+        change = store?.select(keys, {
+          expectedOwner: "",
+          keepProfile: false,
+          created: false,
+          node: origin
+        });
+      }
+    }
     if (mode === "clear") askToClear();
     if (mode === "export") openExport();
     if (mode === "import" || mode === "switch") openImport();
@@ -52,6 +82,9 @@ function observe(time: number) {
   }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    joined: mode === "join" && !!accountSession()?.owner,
+    retained: verifyRetained?.(),
+    vaultReady: mode === "retained" ? accountSession()?.store.pin().available : undefined,
     sync:
       mode === "sync"
         ? {
@@ -93,7 +126,7 @@ function observe(time: number) {
     if (mode) documents("breeze").write("test-observation", state);
     last = state;
   }
-  return !started || mode === "sync" || phase.value !== "idle";
+  return !started || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
 }
 export default (
   <window title="Isolated Breeze backup" w={720} h={760}>

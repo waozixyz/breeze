@@ -317,21 +317,8 @@ export function merge(
   const parts: (() => Part)[] = [];
   let added = 0;
   let missing = choice.diary ? data.missing : 0;
-  if (choice.diary && diary)
-    parts.push(() => {
-      const job = access.diary.add(diary, {
-        restore: choice.restore,
-        photos: choice.photos ? { archive, folder: "diary/" } : undefined
-      });
-      return {
-        step: job.step,
-        stop: job.stop,
-        finish: () => {
-          added += job.added.days + job.added.photos;
-          missing += job.added.skipped;
-        }
-      };
-    });
+  // Practice stores achievements for all apps. Restore them first so a restart
+  // between batches cannot recreate Diary or Habits awards with new timestamps.
   if (choice.practice && practice)
     parts.push(() => {
       const job = access.practice.add(practice, {
@@ -343,6 +330,21 @@ export function merge(
         stop: job.stop,
         finish: () => {
           added += job.added.sessions + job.added.tracks + job.added.workouts;
+          missing += job.added.skipped;
+        }
+      };
+    });
+  if (choice.diary && diary)
+    parts.push(() => {
+      const job = access.diary.add(diary, {
+        restore: choice.restore,
+        photos: choice.photos ? { archive, folder: "diary/" } : undefined
+      });
+      return {
+        step: job.step,
+        stop: job.stop,
+        finish: () => {
+          added += job.added.days + job.added.photos;
           missing += job.added.skipped;
         }
       };
