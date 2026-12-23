@@ -8,7 +8,7 @@ case "$signing:$mode" in
     debug:build|debug:install|debug:run)
         package=${ZIRAN_ANDROID_PACKAGE:-xyz.waozi.inbe.debug}
         case "$package" in
-            xyz.waozi.inbe.debug|xyz.waozi.inbe.gplay.debug|xyz.waozi.inbe.verification) ;;
+            xyz.waozi.inbe.debug|xyz.waozi.inbe.gplay.debug|xyz.waozi.inbe.verification|xyz.waozi.inbx) ;;
             *) echo 'Choose the Breeze debug or private verification package' >&2; exit 1 ;;
         esac
         export ZIRAN_ANDROID_VERSION_CODE=${ZIRAN_ANDROID_VERSION_CODE:-6}

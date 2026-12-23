@@ -55,6 +55,7 @@ import { pageBack, Profile } from "./src/profile/profile";
 import { achievements, registerAchievements } from "./src/profile/achievements";
 import { languageCode } from "./src/i18n/locale";
 import { createTray } from "./src/shell/tray";
+import { nextPage } from "./src/shell/ahead";
 import { refreshCatalog } from "./src/guests/catalog";
 import { guestsDebugEnabled } from "./src/guests/debug";
 import { flushGuestMetrics } from "./src/guests/runtime";
@@ -439,7 +440,14 @@ export function App() {
         }
         const due = shellDue(time);
         const next = Math.min(due, sideDue(time));
-        return changed || (due > time ? { nextFrame: tray.due(time, next) } : false);
+        if (changed || due <= time) {
+          return changed;
+        }
+        const nextFrame = tray.due(time, next);
+        const quiet =
+          time - lastShellChange >= 1000 && !practiceRunning() && !miniPlayer.value;
+        const prepare = quiet ? nextPage() : undefined;
+        return prepare === undefined ? { nextFrame } : { nextFrame, prepare };
       }}
     >
       <BreakNotice locale={() => language.value} />
