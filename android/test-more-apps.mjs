@@ -39,7 +39,9 @@ function texts(node) {
   if (typeof node === 'string') return [node];
   return (node?.children ?? []).flat().flatMap(texts);
 }
-for (const [source, expected] of cases) {
+for (const [source, expected, edition = 'direct'] of [
+  ...cases, ['sideload', direct, 'gplay'], ['com.android.vending', web, 'gplay']
+]) {
   const requests = [];
   const modules = {
     ziran: { service(name) {
@@ -54,20 +56,26 @@ for (const [source, expected] of cases) {
       assert.ok(text, key);
       return text;
     } },
+    '../profile/distribution': { localDistribution: () => ({edition}) },
     './releases': releases
   };
   const view = {};
   render(view, name => modules[name] ?? {default: name}, element);
-  const cards = view.MoreApps({locale: 0}).children;
-  assert.deepEqual(cards.map(card => texts(card)[0]), ['Shovey', 'Werkzeug', 'Waozi Shop']);
+  const cards = view.MoreApps({locale: 0}).children.filter(Boolean);
   assert.deepEqual(requests, ['source']);
+  // Google Play and unknown stores see only what Google Play lists, and the shop.
+  const apps = edition !== 'gplay' && (source === null || expected !== web);
+  assert.deepEqual(cards.map(card => texts(card)[0]),
+    [...(apps ? ['Shovey', 'Werkzeug'] : []), 'Waozi Shop']);
   // Only a direct install is offered package files, and only F-Droid its page.
   const shovey = expected === direct
     ? 'https://shovey.xyz/#landing-downloads' : 'https://shovey.xyz/?play';
   const action = {[direct]: 'Android app', [fdroid]: 'F-Droid', [web]: 'Open'}[expected];
-  assert.equal(texts(cards[1])[2], action);
-  assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Play now');
-  const urls = [shovey, expected, 'https://waozi.xyz/shop/'];
+  if (apps) {
+    assert.equal(texts(cards[1])[2], action);
+    assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Play now');
+  }
+  const urls = [...(apps ? [shovey, expected] : []), 'https://waozi.xyz/shop/'];
   for (const [index, card] of cards.entries()) {
     if (source === null) {
       assert.equal(card.type, 'a');
@@ -79,4 +87,4 @@ for (const [source, expected] of cases) {
     }
   }
 }
-console.log(`PASS ${cases.length} isolated More Apps cases: cards and where they lead (no store-install claim)`);
+console.log(`PASS ${cases.length + 2} isolated More Apps cases: cards and where they lead (no store-install claim)`);

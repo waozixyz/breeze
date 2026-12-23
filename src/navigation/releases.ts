@@ -3,6 +3,12 @@
 // Google Play or from an unknown store to another store or to a package file.
 export type Route = "fdroid" | "direct" | "web";
 
+// Google Play installs, and stores we don't know, see only apps that Google Play
+// lists. Neither Shovey nor Werkzeug is there yet.
+export function listed(source: string | undefined, edition: string): boolean {
+  return edition !== "gplay" && (source === undefined || route(source) !== "web");
+}
+
 export function route(source: string | undefined): Route {
   if (source === "org.fdroid.fdroid" || source === "org.fdroid.basic") {
     return "fdroid";

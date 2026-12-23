@@ -1,6 +1,7 @@
 import { service, type Element, type Resource } from "ziran";
 import { word } from "./launcher-state";
-import { route, shop, shovey, werkzeug } from "./releases";
+import { localDistribution } from "../profile/distribution";
+import { listed, route, shop, shovey, werkzeug } from "./releases";
 import shopBanner from "./banners/shop.webp";
 import shoveyBanner from "./banners/shovey.webp";
 import werkzeugBanner from "./banners/werkzeug.webp";
@@ -8,6 +9,7 @@ import werkzeugBanner from "./banners/werkzeug.webp";
 const installer = service("breeze-installer");
 const source = installer("source");
 const from = route(source);
+const apps = listed(source, localDistribution().edition);
 
 interface Offer {
   id: string;
@@ -36,7 +38,12 @@ function OfferCard(props: { offer: Offer }) {
   const offer = props.offer;
   const label = offer.name + " · " + offer.action;
   return source === undefined ? (
-    <a id={"breeze-" + offer.id} className="breeze-offer" href={offer.url} aria-label={label}>
+    <a
+      id={"breeze-" + offer.id}
+      className="breeze-offer"
+      href={offer.url}
+      aria-label={label}
+    >
       {face(offer)}
     </a>
   ) : (
@@ -64,26 +71,30 @@ export function MoreApps(props: { locale: number }) {
   const text = (key: string) => word(props.locale, key);
   return (
     <div className="breeze-offers">
-      <OfferCard
-        offer={{
-          id: "shovey",
-          name: "Shovey",
-          about: text("shovey_about"),
-          action: action(props.locale, shovey[from], "play_now"),
-          banner: shoveyBanner,
-          url: shovey[from]
-        }}
-      />
-      <OfferCard
-        offer={{
-          id: "werkzeug",
-          name: "Werkzeug",
-          about: text("werkzeug_about"),
-          action: action(props.locale, werkzeug[from], "open"),
-          banner: werkzeugBanner,
-          url: werkzeug[from]
-        }}
-      />
+      {apps ? (
+        <OfferCard
+          offer={{
+            id: "shovey",
+            name: "Shovey",
+            about: text("shovey_about"),
+            action: action(props.locale, shovey[from], "play_now"),
+            banner: shoveyBanner,
+            url: shovey[from]
+          }}
+        />
+      ) : undefined}
+      {apps ? (
+        <OfferCard
+          offer={{
+            id: "werkzeug",
+            name: "Werkzeug",
+            about: text("werkzeug_about"),
+            action: action(props.locale, werkzeug[from], "open"),
+            banner: werkzeugBanner,
+            url: werkzeug[from]
+          }}
+        />
+      ) : undefined}
       <OfferCard
         offer={{
           id: "shop",

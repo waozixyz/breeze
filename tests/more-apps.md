@@ -22,7 +22,8 @@ country, account or private testing track. Neither Play link is enabled.
 More Apps shows Shovey, Werkzeug and the Waozi shop as cards since 23 December
 2026. Only a direct install leads to package files: Werkzeug's latest APK and
 Shovey's downloads. F-Droid installs get Werkzeug's F-Droid page. Installs from
-Google Play or an unknown store, desktops and browsers get the web versions, and
+Google Play or an unknown store, and the Google Play edition, see only apps that
+Google Play lists: none yet. Desktops and browsers get the web versions, and
 F-Droid installs too for Shovey until it's listed. The shop is a website for all.
 
 ## Genuine installer evidence
@@ -50,6 +51,6 @@ node android/test-more-apps.mjs
 ```
 
 This transpiles the actual More Apps component and routing function. It checks
-14 isolated policy inputs, the three cards, exact destinations and labels, and
+16 isolated policy inputs, the cards each may show, exact destinations and labels, and
 both native button and absent-provider anchor actions. The service is
 intercepted: no URL is opened. These cases establish application policy, not installation origin.
