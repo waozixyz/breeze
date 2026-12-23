@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Habits scrolls and ticks faster when you have many habits. Thanks to Peter Willemsen.
+- Habits ticked quickly one after the other are all saved; with a long history some were lost.
 
 ## [2.3.1] - 2026-12-23
 
