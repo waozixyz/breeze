@@ -1,5 +1,8 @@
 // Build app.tsx --target web -o build/backup-web, then run one mode at a time:
-// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker] [--music]
+// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota]
+// quota uses Chromium with the standard build. switch uses Firefox with both the
+// standard build and tests/backup-account-browser.test.tsx built for web as
+// build/backup-account-web. Add --retry to test the new account's import button.
 // Set PLAYWRIGHT_BROWSERS_PATH to a Firefox installation cache visible to private-app.
 // --music also requires persistent browser file libraries for Practice.
 import assert from "node:assert/strict";
@@ -14,16 +17,17 @@ const { chromium, firefox } = createRequire(
 assert.equal(process.env.HARMONY_DESKTOP_RECOVERY, "0");
 // Run one mode per private-app invocation. Firefox uses Playwright's Firefox build.
 const mode = process.argv[2] ?? "download";
-assert(["firefox", "download", "picker"].includes(mode));
+assert(["firefox", "download", "picker", "switch", "quota"].includes(mode));
 const picker = mode === "picker";
 assert(process.env.DISPLAY && !/^:0(\.|$)/.test(process.env.DISPLAY));
 assert.equal(resolve(process.env.XDG_DATA_HOME, ".."), resolve(process.env.HOME, ".."));
 const browser =
-  mode === "firefox"
+  mode === "firefox" || mode === "switch"
     ? await firefox.launch()
     : await chromium.launch({
         headless: !picker,
-        executablePath: picker ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
+        executablePath:
+          picker || mode === "quota" ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
         args: ["--enable-unsafe-swiftshader"],
         // Use GTK directly. The private session cannot mount the document portal.
         env: picker
@@ -36,6 +40,7 @@ const browser =
           : process.env
       });
 const prefix = process.env.BREEZE_BACKUP_WEB ?? "backup-web";
+const entry = mode === "switch" ? "backup-account-web" : prefix;
 assert(/^[\w-]+$/.test(prefix));
 const errors = [];
 async function profile(width) {
@@ -52,18 +57,18 @@ async function profile(width) {
     const u = new URL(route.request().url());
     const file = resolve("build", u.pathname.slice(1));
     return u.origin === "http://127.0.0.1" &&
-      u.pathname.startsWith("/" + prefix) &&
+      (u.pathname.startsWith("/" + prefix) || u.pathname.startsWith("/" + entry)) &&
       /^\/[\w.-]+$/.test(u.pathname) &&
       existsSync(file)
       ? route.fulfill({ path: file })
       : route.abort();
   });
   // Exercise the ordinary download branch in browsers without a save picker.
-  if (mode === "download")
+  if (mode === "download" || mode === "quota")
     await page.addInitScript(() => {
       window.showSaveFilePicker = undefined;
     });
-  await page.goto(`http://127.0.0.1/${prefix}.html`);
+  await page.goto(`http://127.0.0.1/${entry}.html`);
   assert.equal(
     await page.evaluate(() => typeof window.showSaveFilePicker === "function"),
     picker
@@ -179,8 +184,99 @@ async function save(page, only, cancel = false) {
 function python(...args) {
   return execFileSync("python3", args, { encoding: "utf8" }).trim();
 }
-try {
-  console.log(mode, browser.version());
+async function accountChange() {
+  const page = await profile(400);
+  const file = python("tests/check-backup.py", "--fixture-photo");
+  await choose(page, file);
+  await page.waitForSelector("#breeze-backup-problem");
+  assert.match(
+    await page.innerText("#breeze-backup-problem"),
+    /Stopped because the account changed/
+  );
+  assert(!(await page.isVisible("#breeze-backup-confirm")));
+  // Reopen the same origin in the production app without the account-change hook.
+  await page.goto(`http://127.0.0.1/${prefix}.html`);
+  await page.click("#breeze-tab-profile");
+  await page.click("#breeze-account");
+  await page.click("#breeze-data");
+  await page.waitForSelector("#breeze-data-sync");
+  await page.click("#breeze-data-export");
+  await page.waitForSelector("#breeze-backup-confirm");
+  const preview = await page.innerText("#breeze-backup");
+  for (const label of apps) assert(preview.includes(label + " · 0"), preview);
+  if (!process.argv.includes("--retry")) return;
+  await page.press("#breeze-backup-cancel", "Enter");
+  await page.click("#breeze-data");
+  assert.match(await restore(page, file), /Imported entries: 7/);
+}
+
+async function lowStorage() {
+  const page = await profile(720);
+  // Keep a real record in the destination so a failed write cannot silently
+  // clear existing data and still pass a successful retry.
+  await choose(page, python("tests/check-backup.py", "--fixture"));
+  for (const app of ["diary", "practice", "habits"])
+    await page.click("#breeze-backup-" + app);
+  await page.click("#breeze-backup-confirm");
+  await completed(page);
+  assert.match(await page.innerText("#breeze-backup-done"), /Imported entries: 2\b/);
+  const before = await save(page);
+  const file = python("tests/check-backup.py", "--fixture-photo");
+  await page.click("#breeze-data");
+  await choose(page, file);
+  await page.waitForSelector("#breeze-backup-confirm");
+  const session = await page.context().newCDPSession(page);
+  const origin = new URL(page.url()).origin;
+  try {
+    await session.send("Storage.overrideQuotaForOrigin", { origin, quotaSize: 1 });
+    const usage = await session.send("Storage.getUsageAndQuota", { origin });
+    assert(usage.overrideActive && usage.quota === 1 && usage.usage > 1);
+    // Allow Chromium's cached write allowance to expire. Verify rejection in
+    // the same bucket, since the reported limit alone does not prove enforcement.
+    await delay(33000);
+    const failure = await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const open = indexedDB.open("quota-probe", 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("probe");
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      try {
+        return await new Promise((resolve) => {
+          const tx = db.transaction("probe", "readwrite");
+          tx.onabort = () => resolve(tx.error?.name);
+          tx.oncomplete = () => resolve("committed");
+          tx.objectStore("probe").put("quota", "test");
+        });
+      } finally {
+        db.close();
+      }
+    });
+    assert.equal(failure, "QuotaExceededError");
+    await page.click("#breeze-backup-confirm");
+    await page.waitForSelector(
+      "#breeze-backup-problem:visible, #breeze-backup-done:visible"
+    );
+    assert.match(
+      await page.innerText(
+        "#breeze-backup-problem:visible, #breeze-backup-done:visible"
+      ),
+      /Export or import failed/
+    );
+  } finally {
+    await session.send("Storage.overrideQuotaForOrigin", { origin });
+    await session.detach();
+  }
+  await page.reload();
+  await page.click("#breeze-tab-profile");
+  await page.click("#breeze-account");
+  python("tests/backup-browser-archive.py", before, await save(page), "");
+  await page.click("#breeze-data");
+  assert.match(await restore(page, file), /Imported entries: 5\b/);
+  python("tests/backup-browser-archive.py", await save(page), "photo");
+}
+
+async function transfers() {
   const source = await profile(400);
   const legacy = python("tests/check-backup.py", "--fixture");
   await choose(source, {
@@ -285,6 +381,12 @@ try {
     check(await save(target, only));
     await target.close();
   }
+}
+try {
+  console.log(mode, browser.version());
+  if (mode === "quota") await lowStorage();
+  else if (mode === "switch") await accountChange();
+  else await transfers();
   assert.deepEqual(errors, []);
   console.log("PASS Breeze browser backup", mode);
 } finally {
