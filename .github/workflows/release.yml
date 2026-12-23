@@ -3,6 +3,10 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      windows:
+        description: Build the Windows package as well, between releases
+        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -29,7 +33,7 @@ jobs:
             echo build=yes >> "$GITHUB_OUTPUT"
           elif grep -Fxq '## [Unreleased]' CHANGELOG.md; then
             # Build the current web app between releases. Never change a published tag.
-            echo build=web >> "$GITHUB_OUTPUT"
+            echo build=${{ inputs.windows && 'windows' || 'web' }} >> "$GITHUB_OUTPUT"
           fi
       - if: steps.version.outputs.build != ''
         uses: actions/cache@v4
@@ -165,7 +169,7 @@ jobs:
           compression-level: 0
   windows:
     needs: [source, web]
-    if: needs.source.outputs.build == 'yes'
+    if: needs.source.outputs.build == 'yes' || needs.source.outputs.build == 'windows'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
