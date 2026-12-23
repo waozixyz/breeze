@@ -54,7 +54,7 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
         wait(lambda s, st: s['enabled'] == expected and st.get('data'))
         click('data')
         click('open')
-        wait(lambda s, st: s['page'] == 'settings')
+        wait(lambda s, st: s['page'] == 'settings' and s.get('diary') and not s.get('all'))
         if stage == 'restart':
             click('diary')
             click('save')
@@ -66,10 +66,10 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
         else:
             click('clear')
             click('next')
-            wait(lambda s, st: s['page'] == 'choose')
+            wait(lambda s, st: s['page'] == 'choose' and s.get('all') and not s.get('diary'))
             click('all' if stage == 'cancel' else 'removeLists')
             click('next')
-            wait(lambda s, st: s['page'] == 'confirm')
+            wait(lambda s, st: s['page'] == 'confirm' and not s.get('diary') and not s.get('all'))
             click(stage)
             wait(lambda s, st: not s['page'] and s['enabled'] == (apps[1:] if stage == 'cancel' else apps[1:3]))
         print('PASS', stage, flush=True)

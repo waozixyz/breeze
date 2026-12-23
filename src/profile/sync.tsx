@@ -67,11 +67,12 @@ export function SyncDialog(props: { locale: () => number }) {
       >
         <h2>{title}</h2>
         <DialogBody>
-          <div when={settings}>
+          <div when={settings()}>
             <p className="breeze-sync-hint">{() => text("sync_hint")}</p>
             <div className="breeze-sync-options">
               {apps.map((id) => (
                 <div key={id} className="breeze-sync-row">
+                  <label htmlFor={"breeze-sync-" + id}>{() => label(id)}</label>
                   <Switch
                     id={"breeze-sync-" + id}
                     label={() => label(id)}
@@ -83,7 +84,7 @@ export function SyncDialog(props: { locale: () => number }) {
                 </div>
               ))}
             </div>
-            <div when={() => !dirty()}>
+            <div when={!dirty()}>
               <Button
                 id="breeze-sync-clear"
                 color="error"
@@ -98,7 +99,7 @@ export function SyncDialog(props: { locale: () => number }) {
               </Button>
             </div>
           </div>
-          <div when={choosing}>
+          <div when={choosing()}>
             <Checkbox
               id="breeze-sync-all"
               label={() => text("sync_all")}
@@ -122,7 +123,7 @@ export function SyncDialog(props: { locale: () => number }) {
               ))}
             </div>
           </div>
-          <div when={confirming}>
+          <div when={confirming()}>
             <strong>{() => remove.value.map(label).join(", ")}</strong>
             <p>{() => text("sync_warning")}</p>
             <p>{() => text("sync_shared")}</p>

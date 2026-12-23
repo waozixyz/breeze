@@ -67,7 +67,7 @@ export function Data(props: { locale: () => number }) {
         <h2>{() => text("manage_data")}</h2>
         <DialogBody>
           <Stack spacing={1}>
-            <div when={() => !syncBusy()}>
+            <div when={!syncBusy()}>
               <Stack spacing={1}>
                 <Button
                   id="breeze-data-export"
@@ -94,7 +94,7 @@ export function Data(props: { locale: () => number }) {
               </Stack>
             </div>
             <div
-              when={() =>
+              when={
                 !!signedInAccount.value && !!selectedScope() && !busy() && !syncBusy()
               }
             >
