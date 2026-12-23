@@ -1,18 +1,44 @@
+import type { Signal } from "ziran";
+import { addMenuOpen } from "waozi/habits/embedded";
+import { homeDialogs } from "waozi/practice/embedded";
 import { page, pins } from "../navigation/launcher-state";
 import { tab, type Tab } from "./state";
 
 // Styles, texts and pictures of a page are worked out on its first visit, which takes
-// a slow phone three times as long as every later one. Each page of the bottom bar is
-// therefore built once while nobody touches Breeze.
+// a slow phone three times as long as every later one. Each page of the bottom bar, the
+// diary and what opens over the page in view are therefore built once while nobody
+// touches Breeze.
 const built: Record<string, boolean> = {};
 
+const over: Record<string, Signal<boolean>[] | undefined> = {
+  habits: [addMenuOpen],
+  practice: homeDialogs
+};
+
+type Preparation = () => (finished: boolean) => void;
+
+function nextDialog(shown: string): Preparation | undefined {
+  const dialogs = over[shown] ?? [];
+  const index = dialogs.findIndex((_, at) => !built[shown + "/" + String(at)]);
+  if (index < 0) {
+    return undefined;
+  }
+  return () => {
+    dialogs[index].value = true;
+    return (finished) => {
+      built[shown + "/" + String(index)] = finished;
+      dialogs[index].value = false;
+    };
+  };
+}
+
 /** Shows the next page that was not open yet; its result goes back. */
-export function nextPage(): (() => (finished: boolean) => void) | undefined {
+export function nextPage(): Preparation | undefined {
   const shown = tab.value === "profile" ? page.value : tab.value;
   built[shown] = true;
-  const id = [...pins.value, "apps"].find((candidate) => !built[candidate]);
+  const id = [...pins.value, "apps", "diary"].find((candidate) => !built[candidate]);
   if (id === undefined) {
-    return undefined;
+    return nextDialog(shown);
   }
   return () => {
     const beforeTab: Tab = tab.value;
