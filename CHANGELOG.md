@@ -12,7 +12,7 @@
 - Sun Salutation starts with 2 rounds, and finished rounds are always saved, also when you leave early.
 - After signing in, a turning circle shows that your habits are still on their way.
 - Game levels of your other devices arrive on this one.
-- Text can be typed into the fields of guest apps, and every page under Apps opens at its top.
+- Every page under Apps opens at its top.
 - Customize keeps its boxes and colors while it scrolls.
 - Tapping a habit reminder opens Breeze on Habits; a running practice goes on.
 - Reminders are set again after an app update or a changed clock.
