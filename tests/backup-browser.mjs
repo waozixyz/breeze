@@ -228,7 +228,22 @@ async function accountChange() {
   await page.click("#breeze-tab-profile");
   await page.click("#breeze-account");
   await page.click("#breeze-data");
-  await page.waitForSelector("#breeze-data-sync");
+  await page.click("#breeze-data-sync");
+  for (const label of apps) {
+    const control = page.locator("#breeze-sync-" + label.toLowerCase());
+    assert.equal(await control.getAttribute("aria-checked"), "true");
+    assert((await page.innerText("#breeze-sync")).includes(label));
+  }
+  assert(!(await page.isVisible("#breeze-sync-all")));
+  await page.click("#breeze-sync-clear");
+  assert(!(await page.isVisible("#breeze-sync-diary")));
+  await page.click("#breeze-remove-lists");
+  await page.click("#breeze-sync-next");
+  const warning = await page.innerText("#breeze-sync");
+  assert(warning.includes("Lists") && warning.includes("Other devices"), warning);
+  assert(!warning.includes("Diary"));
+  await page.click("#breeze-sync-cancel");
+  await page.click("#breeze-data");
   await page.click("#breeze-data-export");
   await page.waitForSelector("#breeze-backup-confirm");
   const preview = await page.innerText("#breeze-backup");
