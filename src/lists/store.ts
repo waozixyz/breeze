@@ -1,3 +1,4 @@
+import { syncEnabled } from "../sync/settings";
 import { createListsSession } from "waozi/lists/session";
 import { accountKey, owner } from "../navigation/launcher-state";
 import { originalLists } from "./model";
@@ -7,6 +8,7 @@ export const listSession = createListsSession({
     const key = accountKey();
     return key && key === owner.value ? key : undefined;
   },
+  syncEnabled: () => syncEnabled("lists"),
   namespace: "breeze-lists",
   loadInitial: originalLists,
 });

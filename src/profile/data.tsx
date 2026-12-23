@@ -3,7 +3,10 @@
 import { signal, viewport } from "ziran";
 import { Button, Stack } from "ziran/mui/material";
 import { Dialog, DialogBody } from "ziran/ui/dialog";
-import { ProfileAction } from "waozi/entity/profile";
+import { ProfileAction, signedInAccount } from "waozi/entity/profile";
+import { syncBusy } from "../sync/settings";
+import { selectedScope } from "../shell/state";
+import { SyncDialog, showSync } from "./sync";
 import { busy } from "../backup/state";
 import { t } from "../i18n/locale";
 import { openExport, openImport } from "./backup";
@@ -64,32 +67,54 @@ export function Data(props: { locale: () => number }) {
         <h2>{() => text("manage_data")}</h2>
         <DialogBody>
           <Stack spacing={1}>
-            <Button
-              id="breeze-data-export"
-              variant="outlined"
-              fullWidth
-              onClick={() => {
-                opened.value = false;
-                openExport();
-              }}
+            <div when={() => !syncBusy()}>
+              <Stack spacing={1}>
+                <Button
+                  id="breeze-data-export"
+                  variant="outlined"
+                  fullWidth
+                  onClick={() => {
+                    opened.value = false;
+                    openExport();
+                  }}
+                >
+                  {() => text("backup_export")}
+                </Button>
+                <Button
+                  id="breeze-data-import"
+                  variant="outlined"
+                  fullWidth
+                  onClick={() => {
+                    opened.value = false;
+                    openImport();
+                  }}
+                >
+                  {() => text("backup_import")}
+                </Button>
+              </Stack>
+            </div>
+            <div
+              when={() =>
+                !!signedInAccount.value && !!selectedScope() && !busy() && !syncBusy()
+              }
             >
-              {() => text("backup_export")}
-            </Button>
-            <Button
-              id="breeze-data-import"
-              variant="outlined"
-              fullWidth
-              onClick={() => {
-                opened.value = false;
-                openImport();
-              }}
-            >
-              {() => text("backup_import")}
-            </Button>
-            {busy() ? clear(true) : clear(false)}
+              <Button
+                id="breeze-data-sync"
+                variant="outlined"
+                fullWidth
+                onClick={() => {
+                  opened.value = false;
+                  showSync();
+                }}
+              >
+                {() => text("sync_apps")}
+              </Button>
+            </div>
+            {busy() || syncBusy() ? clear(true) : clear(false)}
           </Stack>
         </DialogBody>
       </Dialog>
+      <SyncDialog locale={props.locale} />
       <ClearDataDialog locale={props.locale} />
     </div>
   );

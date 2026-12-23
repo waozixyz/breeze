@@ -3,6 +3,8 @@ import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
 import { askToClear } from "../src/profile/clear-data";
 import { selectTab, guideOpen } from "../src/shell/state";
+import { syncEnabled, syncNotice, syncPage } from "../src/sync/settings";
+import { apps } from "../src/sync/remote";
 import { App } from "../app";
 import { openPage, accountKey } from "../src/navigation/launcher-state";
 import { openExport, openImport } from "../src/profile/backup";
@@ -30,6 +32,8 @@ function observe(time: number) {
     if (mode === "diary") selectTab("diary");
     else if (mode === "habits") selectTab("habits");
     else if (mode) openPage("account");
+    if (mode === "sync" && !accountSession()?.owner)
+      change = accountSession()?.store.create("", false);
     if (mode === "clear") askToClear();
     if (mode === "export") openExport();
     if (mode === "import" || mode === "switch") openImport();
@@ -40,6 +44,23 @@ function observe(time: number) {
   const confirm = bounds("breeze-backup-confirm");
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    sync:
+      mode === "sync"
+        ? {
+            enabled: apps.filter(syncEnabled),
+            page: syncPage.value,
+            notice: syncNotice.value,
+            open: bounds("breeze-data-sync"),
+            diary: bounds("breeze-sync-diary"),
+            save: bounds("breeze-sync-save"),
+            clear: bounds("breeze-sync-clear"),
+            all: bounds("breeze-sync-all"),
+            removeLists: bounds("breeze-remove-lists"),
+            next: bounds("breeze-sync-next"),
+            cancel: bounds("breeze-sync-cancel"),
+            confirm: bounds("breeze-sync-confirm")
+          }
+        : undefined,
     phase: phase.value,
     notice: notice.value,
     preview: preview.value,
@@ -62,7 +83,7 @@ function observe(time: number) {
     if (mode) documents("breeze").write("test-observation", state);
     last = state;
   }
-  return !started || phase.value !== "idle";
+  return !started || mode === "sync" || phase.value !== "idle";
 }
 export default (
   <window title="Isolated Breeze backup" w={720} h={760}>

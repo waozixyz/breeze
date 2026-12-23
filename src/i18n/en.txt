@@ -283,3 +283,16 @@ backup_missing|Missing files: %d
 backup_interrupted|The import was interrupted. Choose the file again.
 backup_account|Stopped because the account changed.
 backup_retry|Choose file
+sync_apps|Sync apps
+sync_hint|Choose what syncs on this device. Paused apps keep your local changes.
+sync_clear|Clear server data
+sync_confirm|Clear these apps from the server?
+sync_all|All apps
+sync_review|Review
+sync_warning|Sync will pause for these apps here. This device keeps its copy. Other devices may lose these records, and so may this one if you resume sync.
+sync_shared|Your account and shared photo library stay on the server.
+sync_unavailable|Can’t read sync settings. Sync is paused.
+sync_clearing|Clearing server data…
+sync_saved|Sync settings saved
+sync_failed|Couldn’t verify all changes. Check your connection and sync settings.
+sync_cleared|Server data cleared. Sync paused for the selected apps.

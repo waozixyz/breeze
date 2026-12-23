@@ -1,0 +1,15 @@
+.breeze-sync-hint {
+  margin-top: 0;
+  opacity: 0.82;
+}
+.breeze-sync-options {
+  margin: 8px 0 16px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background-color: rgba(85, 148, 153, 0.1);
+}
+.breeze-sync-row {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}

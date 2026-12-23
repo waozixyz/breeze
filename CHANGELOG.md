@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 - Export and import Diary, Practices, Habits and Lists in Profile → Manage data. Older Inner Breeze backups work too.
-- Clear the data on this device: Profile, Manage data. Your account and its key stay.
+- Choose which apps sync with your account or clear their server data in Manage data.
+- Clear local data in Manage data while keeping your account and its key.
 
 ## [2.3.2] - 2026-12-23
 

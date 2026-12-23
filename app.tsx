@@ -1,6 +1,7 @@
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
+import { syncBusy, syncEnabled, syncFrame } from "./src/sync/settings";
 import { createDiaryBackup } from "waozi/diary/backup";
 import { createHabitsBackup } from "waozi/habits/backup";
 import { createPracticeBackup } from "waozi/practice/backup";
@@ -192,7 +193,7 @@ const guestUser = "breeze.guest";
 const practice = createPracticeRuntime(() => {
   const scope = habitsScope();
   if (scope === undefined || scope.owner !== "") {
-    return scope;
+    return scope && { ...scope, syncPaused: !syncEnabled("practice") };
   }
   return { ...scope, localUser: scope.localUser ?? guestUser };
 }, practicePreferences);
@@ -213,22 +214,29 @@ const diarySession = createEmbeddedDiary(
   },
   () => {
     selectTab("diary");
-  }
+  },
+  () => syncEnabled("diary")
 );
 const links = createLinkRegistry(
   () => habitsScope()?.current() === true,
   () => habitsSession.linksChanged()
 );
-const habitsSession = createHabitsModule(habitsScope, {
-  links: links.store,
-  profile: {
-    picture: () => undefined,
-    open: () => {
-      selectTab("profile");
-      return "queued";
+const habitsSession = createHabitsModule(
+  () => {
+    const scope = habitsScope();
+    return scope?.owner ? { ...scope, syncPaused: !syncEnabled("habits") } : scope;
+  },
+  {
+    links: links.store,
+    profile: {
+      picture: () => undefined,
+      open: () => {
+        selectTab("profile");
+        return "queued";
+      }
     }
   }
-});
+);
 connectBackup(
   () => {
     const key = accountKey();
@@ -429,6 +437,7 @@ export function App() {
         }
         if (
           !backupRunning() &&
+          !syncBusy() &&
           active === polledTab &&
           time >= lastShellPoll &&
           time < shellDue(time)
@@ -455,6 +464,8 @@ export function App() {
         // Resolve colors after the account poll so the palette and selected
         // appearance controls change in the same frame.
         const dataChanged = runFrame();
+        const syncChanged = syncFrame();
+        const listsChanged = listSession.pollLists();
         const themeChanged = appearance.frame(time);
         if (!player() && !floating()) {
           practicePicture?.hide();
@@ -478,6 +489,8 @@ export function App() {
         const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);
         const changed =
+          syncChanged ||
+          listsChanged ||
           backupChanged ||
           trayChanged ||
           reminded ||

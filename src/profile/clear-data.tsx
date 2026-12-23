@@ -7,7 +7,10 @@ import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import { accountOwner, accountSession } from "waozi/entity/profile";
 import { toast } from "waozi/practice/embedded";
 import { t } from "../i18n/locale";
+import { busy } from "../backup/state";
+import { syncBusy } from "../sync/settings";
 
+let requested: ReturnType<typeof accountSession>;
 const device = service("breeze-device");
 const alarms = service("alarms");
 const shared = device("shared-data") === "yes";
@@ -16,6 +19,8 @@ const said = signal("");
 let signingOut: (() => { ok: boolean; error?: string } | undefined) | undefined;
 
 export function askToClear(): void {
+  if (busy() || syncBusy() || clearing()) return;
+  requested = accountSession();
   said.value = "";
   asking.value = true;
 }
@@ -48,8 +53,20 @@ let keepKeys = false;
 function clear(): void {
   asking.value = false;
   const session = accountSession();
-  if (session === undefined) {
+  if (
+    !requested?.current() ||
+    session === undefined ||
+    busy() ||
+    syncBusy() ||
+    clearing()
+  ) {
     said.value = "data_clear_failed";
+    return;
+  }
+  const account = session.store.read();
+  if (!account.ok || (account.keys?.accountId ?? "") !== session.owner) {
+    said.value =
+      account.ok && account.locked ? "data_clear_locked" : "data_clear_failed";
     return;
   }
   keepKeys = keepOldKeys();
