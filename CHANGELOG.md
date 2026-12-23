@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-23
+
 - An update from an older version keeps your theme, color, text size, contrast and reduced motion.
 - Diary entries brought over from the older app show at once, not only after the next start.
 - In a browser, files such as your key can be chosen again.
