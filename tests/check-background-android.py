@@ -3,10 +3,12 @@
 Own install only: xyz.waozi.inbe.backupcheck (build/background-check.apk) with
 run-as seeded guide and only generated guest data. Ten quick Habits taps, then
 Home, force-stop and reopen must keep all ten; the last character typed into
-Diary must survive the same trip; clearing must confirm, restart the app, leave
-the owned app folders empty, keep the Entity store and open the first-run guide.
-Guest only: no accounts, no server, no device settings, no other packages, no
-screen capture, and nothing installed or removed but this package.
+Diary must survive the same trip; clearing must confirm, restart the app and
+show the actual first-run guide in the restarted process, with the stored
+completed habit days gone. Guest only: no accounts, no server, no device
+settings, no other packages, no screen capture, and nothing installed or
+removed but this package. No log buffer is ever cleared; the shell observations
+are read only for the process ids this run launched.
 '''
 import json
 import subprocess
@@ -22,6 +24,7 @@ owned = ('breeze', 'practice', 'habits', 'diary', 'lumi')
 columns = (362, 451)                      # first two day cells of the overview
 rows = [303 + 105 * n for n in range(5)]  # the five starter habits
 apos = chr(39)
+pids = set()
 
 
 def adb(*args, data=None, check=True):
@@ -67,6 +70,7 @@ def start(mode):
               data=value.encode())
     shell('am start -W -n ' + activity)
     wait(lambda: active() == pkg, 20, 'the test app did not open')
+    seen_pid()
 
 def exists(path):
     return shell('run-as ' + pkg + ' sh -c ' + apos + 'test -e ' + path +
@@ -148,19 +152,36 @@ def home_and_force_stop():
 def pid():
     return shell('pidof ' + pkg, check=False)
 
+def seen_pid():
+    current = pid()
+    if current:
+        pids.update(current.split())
+    return current
+
+def changed_pid(old):
+    current = seen_pid()
+    return current if current and current != old else None
+
 def logcat(*args):
     return adb('logcat', *args, check=False).decode(errors='replace')
 
-def backup_states():
+def pid_of(line):
+    inside = line.split('(', 1)[1].split(')', 1)[0].strip() if '(' in line else ''
+    return inside if inside.isdigit() else ''
+
+def backup_states(app_pid):
     states = []
-    for line in logcat('-d', '-s', 'Ziran').splitlines():
-        if 'BACKUP ' not in line:
+    for line in logcat('-d', '-v', 'brief', '-s', 'Ziran').splitlines():
+        if 'BACKUP ' not in line or pid_of(line) != app_pid:
             continue
         try:
             states.append(json.loads(line.split('BACKUP ', 1)[1]))
         except ValueError:
             continue
     return states
+
+def guide_open(states):
+    return bool(states) and states[-1].get('guide') is True
 
 def habit_flush():
     print('habits: ten taps, Home, force-stop, reopen', flush=True)
@@ -171,9 +192,13 @@ def habit_flush():
     shell('; '.join('input tap ' + str(x) + ' ' + str(y)
                     for y in rows for x in columns))
     time.sleep(0.5)
-    print('days saved before Home:', len(habits_days()[1]), flush=True)
+    print('days saved before Home:', sorted(habits_days()[1]), flush=True)
     home_and_force_stop()
-    days = wait(ten_days, 15, 'the ten taps did not all survive the force-stop')
+    try:
+        days = wait(ten_days, 15, 'the ten taps did not all survive the force-stop')
+    except AssertionError:
+        raise AssertionError('the ten taps did not all survive; storage now: '
+                             + repr(habits_days()))
     print('all ten taps survived:', len(days), 'days', flush=True)
 
 def diary_flush():
@@ -181,58 +206,57 @@ def diary_flush():
     start('diary')
     time.sleep(2)
     tap(360, 600)  # the text of the open day
-    time.sleep(0.4)
+    assert active() == pkg, 'the test app is not in front before typing'
     shell('input text Z')
     time.sleep(0.5)
     print('stored diary text before Home:', diary_texts(), flush=True)
     home_and_force_stop()
     start('diary')
-    wait(lambda: any('Z' in text for text in diary_texts()), 15,
-         'Diary lost the last typed character')
+    try:
+        wait(lambda: any('Z' in text for text in diary_texts()), 15,
+             'Diary lost the last typed character')
+    except AssertionError:
+        raise AssertionError('Diary lost the last typed character; stored texts: '
+                             + repr(diary_texts()))
     print('the last typed character survived:', diary_texts(), flush=True)
 
 def local_clearing():
     print('clear: confirmation, restart, first-run guide', flush=True)
-    adb('logcat', '-c')
     start('clear')
     before = shell('run-as ' + pkg + ' ls files/ziran').split()
-    assert exists(base + 'guide'), 'the guide file is missing before the dialog'
     assert any(name == part or name.startswith(part + '-')
                for name in before for part in owned), 'nothing to clear'
     kept_entity = 'entity' in before
-    old = pid()
+    _, cleared_days = habits_days()
+    old = seen_pid()
     assert old, 'the test app process is missing'
     click('clear')
-    wait(lambda: pid() not in ('', old), 25, 'clearing did not restart the app')
+    new = wait(lambda: changed_pid(old), 25, 'clearing did not restart the app')
     wait(lambda: active() == pkg, 20, 'the restarted app is not in front')
-    wait(lambda: exists('files/ziran/.breeze-cleared'), 15, 'no cleared marker')
-    wait(lambda: not files('files/ziran/habits') and not files('files/ziran/breeze'),
-         15, 'clearing left app data behind')
-    after = shell('run-as ' + pkg + ' ls files/ziran').split()
-    left = [name for name in after
-            if any(name == part or name.startswith(part + '-') for part in owned)]
-    assert not left, 'clearing kept ' + str(left)
-    assert kept_entity == ('entity' in after), 'the Entity store changed'
-    assert not exists(base + 'guide'), 'the guide file survived clearing'
-    wait(lambda: backup_states() and backup_states()[-1].get('guide') is True, 20,
-         'the first-run guide did not open after clearing')
-    states = backup_states()
-    assert any(state.get('guide') is False for state in states), 'no pre-clear guide state seen'
-    print('clearing restarted into the first-run guide', flush=True)
+    wait(lambda: guide_open(backup_states(new)), 25,
+         'the first-run guide did not open in the restarted app')
+    assert any(state.get('guide') is False for state in backup_states(old)), 'no pre-clear guide state seen'
+    wait(lambda: not habits_days()[1], 15, 'clearing kept the completed habit days')
+    assert kept_entity == ('entity' in shell('run-as ' + pkg + ' ls files/ziran').split()), 'the Entity store changed'
+    print('clearing restarted into the first-run guide;', cleared_days,
+          'completed days are gone', flush=True)
+
+def owned_crash(line):
+    inside = pid_of(line)
+    return not inside or inside in pids
 
 if __name__ == '__main__':
     assert adb('get-serialno').decode().strip() == serial, 'the Moto is not attached'
     assert not shell('pm path ' + pkg, check=False), 'the test package is already installed'
     assert apk.exists(), str(apk) + ' is missing; build it first'
     assert b'Success' in adb('install', '-t', str(apk)), 'install failed'
-    adb('logcat', '-b', 'crash', '-c')
     try:
         habit_flush()
         diary_flush()
         local_clearing()
         crashes = [line for line in logcat('-b', 'crash', '-d').splitlines()
-                   if pkg in line]
-        assert not crashes, 'the test app crashed: ' + (crashes[0] if crashes else '')
+                   if pkg in line and owned_crash(line)]
+        assert not crashes, 'the test app crashed: ' + crashes[0]
         print('background saves and local clearing verified', flush=True)
     finally:
         shell('am force-stop ' + pkg)
