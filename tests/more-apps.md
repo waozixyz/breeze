@@ -23,8 +23,8 @@ More Apps shows Shovey, Werkzeug and the Waozi shop as cards since 23 December
 2026. Only a direct install leads to package files: Werkzeug's latest APK and
 Shovey's downloads. F-Droid installs get Werkzeug's F-Droid page. Installs from
 Google Play or an unknown store, and the Google Play edition, see only apps that
-Google Play lists: none yet. Desktops and browsers get the web versions, and
-F-Droid installs too for Shovey until it's listed. The shop is a website for all.
+Google Play lists: none yet. F-Droid installs see only what F-Droid lists:
+Werkzeug, and Shovey once it's there. Desktops and browsers get the web versions. The shop is a website for all.
 
 ## Genuine installer evidence
 

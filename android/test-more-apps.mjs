@@ -66,16 +66,18 @@ for (const [source, expected, edition = 'direct'] of [
   // Google Play and unknown stores see only what Google Play lists, and the shop.
   const apps = edition !== 'gplay' && (source === null || expected !== web);
   assert.deepEqual(cards.map(card => texts(card)[0]),
-    [...(apps ? ['Shovey', 'Werkzeug'] : []), 'Waozi Shop']);
+    [...(apps && expected !== fdroid ? ['Shovey'] : []), ...(apps ? ['Werkzeug'] : []), 'Waozi Shop']);
   // Only a direct install is offered package files, and only F-Droid its page.
   const shovey = expected === direct
     ? 'https://shovey.xyz/#landing-downloads' : 'https://shovey.xyz/?play';
   const action = {[direct]: 'Android app', [fdroid]: 'F-Droid', [web]: 'Open'}[expected];
   if (apps) {
-    assert.equal(texts(cards[1])[2], action);
-    assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Play now');
+    assert.equal(texts(cards.at(-2))[2], action);
+    if (expected !== fdroid) {
+      assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Play now');
+    }
   }
-  const urls = [...(apps ? [shovey, expected] : []), 'https://waozi.xyz/shop/'];
+  const urls = [...(apps && expected !== fdroid ? [shovey] : []), ...(apps ? [expected] : []), 'https://waozi.xyz/shop/'];
   for (const [index, card] of cards.entries()) {
     if (source === null) {
       assert.equal(card.type, 'a');

@@ -71,7 +71,7 @@ export function MoreApps(props: { locale: number }) {
   const text = (key: string) => word(props.locale, key);
   return (
     <div className="breeze-offers">
-      {apps ? (
+      {apps && shovey[from] !== "" ? (
         <OfferCard
           offer={{
             id: "shovey",
