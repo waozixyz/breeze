@@ -24,7 +24,7 @@ ui = true
 
 [dependencies]
 "waozi/apps" = "9bb211de897d7d21fb5eccb0e0eec6064d211613"
-"waozi/diary" = "2d86eea1fc654992d705e837a059414207d0436a"
+"waozi/diary" = "5a98233de43d579cfa8e8410d30c630531f198d6"
 "waozi/entity" = "035d24112dddcacb29605bb29a83126eb25bc2b9"
 "waozi/grants" = "638b13fe63a238403faccdeaa21849455c648446"
 "waozi/habits" = "865a20e66c5aafe68747b486062f56ef0d93f3f8"

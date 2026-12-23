@@ -96,7 +96,7 @@ try {
   await c.click("#breeze-data-import");
   await (await chooser).setFiles(photo);
   await c.waitForSelector("#breeze-backup-confirm");
-  assert.match(await c.innerText("#breeze-backup"), /With photos · 1 · 1 KB/);
+  assert.match(await c.innerText("#breeze-backup"), /With photos · 1 · 97 KB/);
   await c.click("#breeze-backup-confirm");
   const result = c
     .locator("#breeze-backup-done, #breeze-backup-problem")
@@ -104,7 +104,31 @@ try {
   await result.first().waitFor();
   const summary = await result.first().innerText();
   console.log(summary);
-  assert.match(summary, /Imported entries: 7|Imported entries: 6 · Missing files: 1/);
+  assert.match(summary, /Imported entries: 7/);
+  await c.reload();
+  await c.click("#breeze-tab-profile");
+  await c.click("#breeze-account");
+  await c.click("#breeze-data");
+  await c.click("#breeze-data-export");
+  await c.waitForSelector("#breeze-backup-confirm");
+  console.log(await c.innerText("#breeze-backup"));
+  assert.match(await c.innerText("#breeze-backup"), /With photos · 1 · 97 KB/);
+  await c.click("#breeze-backup-confirm");
+  const saved = c.waitForEvent("download");
+  await c.click("#breeze-backup-save");
+  const zip = await (await saved).path();
+  execFileSync("python3", [
+    "-c",
+    `
+import hashlib, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    photo, = [name for name in z.namelist() if name.startswith('diary/photos/')]
+    assert photo == 'diary/photos/' + hashlib.sha256(z.read(photo)).hexdigest() + '.png'
+`,
+    zip
+  ]);
+  const d = await profile(720);
+  assert.match(await restore(d, zip), /Imported entries: 7/);
   assert.deepEqual(errors, []);
   console.log("PASS Breeze browser backup");
 } finally {

@@ -26,12 +26,14 @@ work = Path(tempfile.mkdtemp(dir=base))
 
 
 def picture():
-    # One RGB pixel, with the same chunk format as 2.1.x diary attachments.
+    # The browser fixture crosses the 64 KiB storage block boundary.
     def chunk(tag, data):
         return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
-    header = struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)
+    width, height = (256, 128) if sys.argv[1] == '--fixture-photo' else (1, 1)
+    rows = (b'\0' + bytes([40, 150, 110]) * width) * height
+    header = struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) +
-            chunk(b'IDAT', zlib.compress(bytes([0, 40, 150, 110]))) + chunk(b'IEND', b''))
+            chunk(b'IDAT', zlib.compress(rows, 0)) + chunk(b'IEND', b''))
 
 
 def legacy():
@@ -43,9 +45,11 @@ def legacy():
     if sys.argv[1] != '--fixture':
         photo = picture()
         image = hashlib.sha256(photo).hexdigest()
-        db.executemany("INSERT INTO settings VALUES('local-a',?,?,1600000000)", [
-            ('cell.diary.chunk.' + image + '.0', photo.hex()),
-            ('cell.diary.file.20200913-1.png', json.dumps(dict(hash=image, count=1, size=len(photo))))])
+        chunks = [(f'cell.diary.chunk.{image}.{i//1024}', photo[i:i+1024].hex())
+                  for i in range(0, len(photo), 1024)]
+        metadata = json.dumps(dict(hash=image, count=len(chunks), size=len(photo)))
+        db.executemany("INSERT INTO settings VALUES('local-a',?,?,1600000000)",
+                       chunks + [('cell.diary.file.20200913-1.png', metadata)])
         entry += ' ![river](diary:20200913-1.png)'
     text = json.dumps(dict(version=1, date='2020-09-13', text=entry, photos=[])).encode()
     digest = hashlib.sha256(text).hexdigest()
