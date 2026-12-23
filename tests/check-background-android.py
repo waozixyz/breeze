@@ -1,11 +1,11 @@
 '''Background saves and local clearing for the disposable debug app on the USB Moto.
 
 Own install only: xyz.waozi.inbe.backupcheck (build/background-check.apk) with
-run-as seeded guide and only generated guest data. Ten quick Habits taps, then
+run-as seeded guide and generated guest and signed-in data. Ten quick Habits taps, then
 Home, force-stop and reopen must keep all ten; the last character typed into
 Diary must survive the same trip; clearing must confirm, restart the app and
 show the actual first-run guide in the restarted process, with the stored
-completed habit days gone. Guest only: no accounts, no server, no device
+completed habit days gone. No network permission, no server, no device
 settings, no other packages, no screen capture, and nothing installed or
 removed but this package. No log buffer is ever cleared; the shell observations
 are read only for the process ids this run launched.
@@ -198,6 +198,30 @@ def habit_flush():
     wait(lambda: ten_days() == days, 12, 'the ten taps changed after reopening')
     print('all ten taps survived:', len(days), 'days', flush=True)
 
+def signed_in():
+    start('sync')
+    wait(lambda: (read().get('sync') or {}).get('enabled') ==
+         ['diary', 'practice', 'habits', 'lists'], 30, 'expected four default sync switches')
+    assert exists('files/ziran/entity/account.key')
+    click('data')
+    click_sync('open')
+    click_sync('diary')
+    click_sync('save')
+    enabled = ['practice', 'habits', 'lists']
+    wait(lambda: read()['sync']['enabled'] == enabled, 20, 'Diary did not pause')
+    start('sync')
+    wait(lambda: (read().get('sync') or {}).get('enabled') == enabled, 20,
+         'the signed-in pause did not survive a restart')
+    print('the synthetic account retained its Diary pause', flush=True)
+
+
+def click_sync(key):
+    box = wait(lambda: (read().get('sync') or {}).get(key), 20, 'missing sync ' + key)
+    time.sleep(.3)
+    tap((box['x'] + box['width'] / 2) * 1.75,
+        (box['y'] + box['height'] / 2) * 1.75 + 45)
+
+
 def diary_flush():
     print('diary: last typed character, Home, force-stop, reopen', flush=True)
     start('diary')
@@ -251,11 +275,16 @@ if __name__ == '__main__':
     assert adb('get-serialno').decode().strip() == serial, 'the Moto is not attached'
     assert not shell('pm path ' + pkg, check=False), 'the test package is already installed'
     assert apk.exists(), str(apk) + ' is missing; build it first'
+    assert b'android.permission.INTERNET' not in subprocess.check_output(['aapt', 'dump', 'permissions', apk])
     assert b'Success' in adb('install', '-t', str(apk)), 'install failed'
     try:
         habit_flush()
         diary_flush()
         local_clearing()
+        signed_in()
+        diary_flush()
+        assert any(p.endswith('pending-v1.json') for p in files('files/ziran/diary'))
+        assert not any(p.endswith('pending-v1.json') for p in files('files/ziran/diary-local'))
         crashes = [line for line in logcat('-b', 'crash', '-v', 'brief', '-d').splitlines()
                    if pkg in line and owned_crash(line)]
         assert not crashes, 'the test app crashed: ' + crashes[0]
