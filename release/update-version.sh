@@ -17,5 +17,6 @@ if number(name) < number(old['versionName']):
 if name != old['versionName']:
     code += 1
 file.write_text(f'versionName={name}\nversionCode={code}\n', encoding='utf-8', newline='\n')
+pathlib.Path("src/version.txt").write_text(name + "\n", encoding="utf-8")
 print(name, code)
 PY
