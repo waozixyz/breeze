@@ -1,6 +1,16 @@
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
+import { createDiaryBackup } from "waozi/diary/backup";
+import { createHabitsBackup } from "waozi/habits/backup";
+import { createPracticeBackup } from "waozi/practice/backup";
+import { listSession } from "./src/lists/store";
+import {
+  backupFrame,
+  connectBackup,
+  running as backupRunning
+} from "./src/backup/state";
+import { BackupDialog } from "./src/profile/data";
 import { readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { documents } from "ziran/storage/documents";
@@ -48,7 +58,12 @@ import {
   tab
 } from "./src/shell/state";
 import type { Tab } from "./src/shell/state";
-import { loadLauncher, openPage, page } from "./src/navigation/launcher-state";
+import {
+  accountKey,
+  loadLauncher,
+  openPage,
+  page
+} from "./src/navigation/launcher-state";
 import { AppBar } from "./src/navigation/app-bar";
 import { BottomNav } from "./src/navigation/bottom-nav";
 import { Guide } from "./src/shell/guide";
@@ -214,6 +229,33 @@ const habitsSession = createHabitsModule(habitsScope, {
     }
   }
 });
+connectBackup(
+  () => {
+    const key = accountKey();
+    listSession.pollLists();
+    const journal = diarySession.diary.backup();
+    const rows = practice.rows();
+    const records = habitsSession.backup();
+    if (!key || !journal || !rows || !records || !listSession.lists.value.length)
+      return undefined;
+    const current = () =>
+      accountKey() === key &&
+      listSession.scope.value === key &&
+      !listSession.failed.value &&
+      journal.current() &&
+      rows.current() &&
+      records.current();
+    return {
+      key,
+      current,
+      diary: createDiaryBackup(journal),
+      practice: createPracticeBackup(rows),
+      habits: createHabitsBackup(records),
+      lists: listSession
+    };
+  },
+  () => language.value
+);
 links.register(diarySession.links);
 links.register({
   ...practice.links,
@@ -385,7 +427,12 @@ export function App() {
           expandPractice();
           return true;
         }
-        if (active === polledTab && time >= lastShellPoll && time < shellDue(time)) {
+        if (
+          !backupRunning() &&
+          active === polledTab &&
+          time >= lastShellPoll &&
+          time < shellDue(time)
+        ) {
           // Tray actions and panel-loss recovery remain live between polls.
           // An open panel follows the same theme, so it is looked at on its own.
           const themeDue = appearance.due?.() ?? time;
@@ -428,8 +475,10 @@ export function App() {
         if (reminded) {
           openPage("habits", navigate);
         }
+        const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);
         const changed =
+          backupChanged ||
           trayChanged ||
           reminded ||
           remindersChanged ||
@@ -455,6 +504,7 @@ export function App() {
       }}
     >
       <BreakNotice locale={() => language.value} />
+      <BackupDialog locale={() => language.value} />
       <ClearDataNotice locale={() => language.value} />
       {picture() ? undefined : notice}
       {hideNavigation() ? undefined : (
