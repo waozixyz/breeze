@@ -9,7 +9,8 @@ mkdir -p "$out"
 npm ci --ignore-scripts
 # The compiler also emits TypeScript declarations beside the image.
 ./ziran build "$app/app.tsx" --target zx01 -o "$RUNNER_TEMP/inbe.zx"
-python3 "$app/release/zx01.py" "$RUNNER_TEMP/inbe.zx"
+# Ziran itself says whether the image is valid.
+./ziran inspect "$RUNNER_TEMP/inbe.zx" > /dev/null
 cp "$RUNNER_TEMP/inbe.zx" "$out/inbe.zx"
 targets=(web extension)
 if [ "${1:-}" = web ]; then targets=(web); fi

@@ -6,7 +6,8 @@ copies the private key; it only passes its path to OpenSSL.
 
     python3 release/guests.py build --ziran /path/to/ziran/ziran --out DIR \
         [--key PATH] [--url-base URL]
-    python3 release/guests.py verify --dir DIR [--pubkey PATH]
+    python3 release/guests.py verify --ziran /path/to/ziran/ziran --dir DIR \
+        [--pubkey PATH]
 
 `build` compiles guest/pacer.tsx to a ZX01 image, hashes it and writes the
 ASCII catalog.json plus its raw ML-DSA-44 signature in hexadecimal
@@ -26,10 +27,6 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from pathlib import Path
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import zx01  # noqa: E402
 
 DEFAULT_KEY = os.path.expanduser("~/.config/breeze/guests/publisher-private.pem")
 DEFAULT_PUBKEY = os.path.expanduser("~/.config/breeze/guests/publisher-public.pem")
@@ -78,15 +75,11 @@ def build_image(ziran, source, out_path):
          "-o", os.path.abspath(out_path)], cwd=sdk_root(ziran))
     if not os.path.isfile(out_path):
         die("build produced no image at " + out_path)
-    check_image(out_path)
+    check_image(ziran, out_path)
 
 
-def check_image(path):
-    # Match zx_image_is_current in the SDK's src/zx/wire.h.
-    try:
-        zx01.check(Path(path).read_bytes(), path)
-    except ValueError as error:
-        die(str(error))
+def check_image(ziran, path):
+    run([ziran, "inspect", os.path.abspath(path)], cwd=sdk_root(ziran))
 
 
 def public_key_bytes(pubkey_path):
@@ -235,7 +228,7 @@ def cmd_verify(args):
         image = os.path.join(directory, entry["file"])
         if not os.path.isfile(image):
             die("missing image " + entry["file"])
-        check_image(image)
+        check_image(args.ziran, image)
         data = open(image, "rb").read()
         digest = hashlib.sha256(data).hexdigest()
         if digest != entry["sha256"]:
@@ -259,6 +252,8 @@ def main():
                        help="report publication base for the catalog")
     build.set_defaults(func=cmd_build)
     verify = sub.add_parser("verify", help="verify a published directory")
+    verify.add_argument("--ziran", required=True,
+                        help="path to the ziran driver, which reads the images")
     verify.add_argument("--dir", required=True, help="directory to verify")
     verify.add_argument("--pubkey", default=DEFAULT_PUBKEY,
                         help="publisher public key")

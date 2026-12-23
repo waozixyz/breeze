@@ -157,7 +157,8 @@ and `--url-base` only reports the publication location. Verify a directory
 before publishing:
 
 ```sh
-python3 release/guests.py verify --dir /tmp/guests-release
+python3 release/guests.py verify --ziran /mnt/storage/Projects/ziran/ziran \
+    --dir /tmp/guests-release
 ```
 
 Hosts pin the raw publisher public key in `src/guests/trusted.ts`. Changing
