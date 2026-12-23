@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - An update from an older version keeps your theme, color, text size, contrast and reduced motion.
+- Diary entries brought over from the older app show at once, not only after the next start.
 - A new profile always starts with its first habits.
 
 ## [2.3.0] - 2026-12-23

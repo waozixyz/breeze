@@ -34,6 +34,7 @@ import {
 } from "waozi/practice/embedded";
 import {
   applyLegacyLanguage,
+  applyLegacyStyle,
   legacyDisplayLanguage,
   legacyLocalUser,
   legacyMigration,
@@ -256,6 +257,7 @@ function runFrame(): boolean {
   }
   const changed = frame();
   applyLegacyLanguage();
+  applyLegacyStyle();
   const code = profileLanguage() || legacyDisplayLanguage();
   let index = deviceLanguage;
   // Entity owns explicit profile language. The scalar stores device language.

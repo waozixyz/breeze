@@ -14,6 +14,7 @@ import {
   accountSession,
   accountStatus,
   migrateProfileLanguage,
+  migrateProfileStyle,
   profile,
   refreshAccount
 } from "waozi/entity/profile";
@@ -76,6 +77,7 @@ export const legacyMigration = signal<Progress>("loading");
 let origin: LegacyOrigin | undefined;
 let preferences: Record<string, string> | undefined;
 let languageSettled = false;
+let styleSettled = false;
 
 export function legacyLocalUser(): string {
   return accountStatus.value === "ok" &&
@@ -243,6 +245,17 @@ export function applyLegacyLanguage(): void {
   }
   const result = migrateProfileLanguage(code);
   languageSettled = result === "ok" || result === "kept";
+}
+
+export function applyLegacyStyle(): void {
+  const mode = styleSettled ? undefined : legacySetting("theme_mode");
+  if (mode === undefined) {
+    return;
+  }
+  const theme = mode === "1" || mode === "2" ? Number(mode) : 0;
+  // The size was kept in tenths: 10 is 100%.
+  const scale = Number(legacySetting("ui_scale") ?? "10") * 10;
+  styleSettled = migrateProfileStyle(theme, scale > 0 ? Math.round(scale) : 100);
 }
 
 export function legacyDisplayLanguage(): string {
