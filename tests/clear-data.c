@@ -4,14 +4,17 @@
 #include "old_keys.h"
 
 #include <assert.h>
+#include <fcntl.h>
 #include <sqlite3.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
-static char root[] = "/tmp/breeze-clear-XXXXXX";
+static const char *root;
 
 static char *at(const char *name) {
   static char path[512];
@@ -32,12 +35,20 @@ static int there(const char *name) {
   return access(at(name), F_OK) == 0;
 }
 
+static void unchanged(const char *name) {
+  char text[16] = {0};
+  FILE *in = fopen(at(name), "r");
+  assert(in && fread(text, 1, sizeof text, in) == 7 && !strcmp(text, "made up"));
+  assert(fclose(in) == 0);
+}
+
 static void old_database(const char *name, const char *id, const char *key) {
   sqlite3 *db;
   char sql[1024];
   assert(sqlite3_open(at(name), &db) == SQLITE_OK);
   snprintf(sql, sizeof sql,
-           "CREATE TABLE settings(user_id TEXT,key TEXT,value TEXT,updated_at INTEGER);"
+           "CREATE TABLE settings(user_id TEXT,key TEXT,value TEXT,updated_at "
+           "INTEGER);"
            "CREATE TABLE sessions(id TEXT,note TEXT);"
            "INSERT INTO sessions VALUES('s','a private note');"
            "INSERT INTO settings VALUES('u','sync_public_id','%s',1),"
@@ -65,13 +76,52 @@ static void fill(void) {
 }
 
 static void others_stay(void) {
-  assert(there("ziran/entity/account.key") && there("ziran/shovey/save"));
+  unchanged("ziran/entity/account.key");
+  assert(there("ziran/shovey/save"));
   assert(there("ziran/libraries/photos/picture") && there("outside/file"));
   assert(there("ziran/breezes") && there("lotus/file"));
 }
 
-int main(void) {
-  assert(mkdtemp(root) && setenv("XDG_DATA_HOME", root, 1) == 0);
+/* Hold the same directory lock as storage/posix.c across a pending rename. */
+static void second_writer(void) {
+  int ready[2], resume[2], status;
+  char byte;
+  folder("ziran/habits");
+  file("ziran/habits/record");
+  assert(pipe(ready) == 0 && pipe(resume) == 0);
+  pid_t child = fork();
+  assert(child >= 0);
+  if (!child) {
+    close(ready[0]);
+    close(resume[1]);
+    int dir = open(at("ziran/habits"), O_RDONLY | O_DIRECTORY);
+    assert(dir >= 0 && flock(dir, LOCK_EX) == 0);
+    file("ziran/habits/pending");
+    assert(write(ready[1], "!", 1) == 1 && read(resume[0], &byte, 1) == 1);
+    assert(renameat(dir, "pending", dir, "saved") == 0);
+    close(dir);
+    _exit(0);
+  }
+  close(ready[1]);
+  close(resume[0]);
+  assert(read(ready[0], &byte, 1) == 1);
+  assert(breeze_erase_request(1) && breeze_erase_requested() == -1);
+  unchanged("ziran/habits/record");
+  assert(write(resume[1], "!", 1) == 1);
+  close(ready[0]);
+  close(resume[1]);
+  assert(waitpid(child, &status, 0) == child && WIFEXITED(status) &&
+         !WEXITSTATUS(status));
+  assert(breeze_erase_requested() == 0);
+  unchanged("ziran/habits/saved");
+  assert(breeze_erase_request(1) && breeze_erase_requested() == 1);
+  assert(!there("ziran/habits"));
+}
+
+int main(int argc, char **argv) {
+  assert(argc == 2);
+  root = argv[1];
+  assert(mkdir(root, 0700) == 0 && setenv("XDG_DATA_HOME", root, 1) == 0);
   assert(!breeze_erase_request(0));
   folder("ziran");
   folder("ziran/libraries");
@@ -120,11 +170,42 @@ int main(void) {
   assert(!there("ziran/habits") && !there("inbe/inbe.db") && !there("inbe/diary.txt"));
   assert(there("inbe/account-key.db"));
   old_keys_are("abc\n");
-  char command[600];
-  snprintf(command, sizeof command, "grep -q 'private note' '%s'",
-           at("inbe/account-key.db"));
-  assert(system(command) != 0);
+  sqlite3 *db;
+  sqlite3_stmt *rows;
+  assert(sqlite3_open_v2(at("inbe/account-key.db"), &db, SQLITE_OPEN_READONLY, NULL) ==
+         SQLITE_OK);
+  assert(sqlite3_prepare_v2(
+             db,
+             "SELECT value FROM settings WHERE key='sync_private_key' "
+             "AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name='sessions') "
+             "AND NOT EXISTS(SELECT 1 FROM settings WHERE key='theme')",
+             -1, &rows, NULL) == SQLITE_OK);
+  assert(sqlite3_step(rows) == SQLITE_ROW &&
+         !strcmp((const char *)sqlite3_column_text(rows, 0), "secret"));
+  assert(sqlite3_finalize(rows) == SQLITE_OK && sqlite3_close(db) == SQLITE_OK);
+  /* Neither a linked nor a malformed request can discard keys. */
+  snprintf(target, sizeof target, "%s", at("ziran/entity/account.key"));
+  assert(link(target, at("ziran/.breeze-clear")) == 0);
+  assert(!breeze_erase_request(0) && breeze_erase_requested() == -1);
+  others_stay();
+  file("ziran/.breeze-clear");
+  assert(breeze_erase_requested() == -1 && breeze_erase_requested() == 0);
+  old_keys_are("abc\n");
+  assert(breeze_erase_request(1) && !breeze_erase_request(0));
+  assert(breeze_erase_requested() == 1);
+  old_keys_are("abc\n");
+  second_writer();
+  folder("ziran/diary");
+  file("ziran/diary/locked");
+  assert(chmod(at("ziran/diary"), 0500) == 0);
+  assert(breeze_erase_request(1) && breeze_erase_requested() == -1);
+  unchanged("ziran/diary/locked");
+  assert(chmod(at("ziran/diary"), 0700) == 0);
+  file("ziran/diary/new");
+  assert(breeze_erase_requested() == 0);
+  unchanged("ziran/diary/new");
   assert(breeze_erase_request(1) && breeze_erase_requested() == 1);
+  assert(!there("ziran/diary"));
   old_keys_are("abc\n");
   others_stay();
 
@@ -134,7 +215,6 @@ int main(void) {
   assert(breeze_erase_request(1) && breeze_erase_requested() == -1);
   assert(there("inbe/breathing.db") && breeze_erase_requested() == 0);
 
-  snprintf(command, sizeof command, "rm -r '%s'", root);
-  assert(system(command) == 0);
+  others_stay();
   puts("clear-data: ok");
 }
