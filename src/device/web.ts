@@ -1,59 +1,99 @@
 // What Breeze asks of a browser.
 
-// "entity" stays: it holds the key of the account.
-const owned = /^(breeze|practice|habits|diary|lumi)(-|$)/;
+// Match the document keys that Ziran migrates from localStorage. Entity holds the
+// account key. The separate /home IDBFS of versions through 2.1.62 can hold one too.
+const owned =
+  /^ziran:(breeze|practice|habits|diary|lumi)(-[\w.-]*)?:document:(?!\.{1,2}$)[\w.-]+$/;
 const notice = "ziran:breeze-cleared";
 
-// The next start says what came of it.
 function restart(said: string): void {
-  sessionStorage.setItem(notice, said);
-  location.reload();
+  try {
+    sessionStorage.setItem(notice, said);
+  } catch {
+    // Keep the preflight failure notice if storage became unavailable.
+  } finally {
+    location.reload();
+  }
+}
+
+function clearLegacyDocuments(): void {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (owned.test(key)) localStorage.removeItem(key);
+    }
+  } catch {
+    restart("partial");
+    return;
+  }
+  restart("done");
 }
 
 function clear(): void {
-  const opening = indexedDB.open("ziran-documents");
-  opening.onerror = () => restart("failed");
+  const opening = indexedDB.open("ziran-documents", 1);
+  // Opening a missing database would otherwise create an empty version 1 and
+  // prevent Ziran from creating its documents and meta stores on the next start.
+  let absent = false;
+  opening.onupgradeneeded = () => {
+    absent = true;
+    opening.transaction!.abort();
+  };
+  opening.onerror = () => {
+    if (absent) clearLegacyDocuments();
+    else restart("failed");
+  };
   opening.onsuccess = () => {
-    const change = opening.result.transaction("documents", "readwrite");
-    const rows = change.objectStore("documents").openCursor();
-    rows.onsuccess = () => {
-      const row = rows.result;
-      if (row) {
-        if (owned.test(row.value.namespace)) {
+    const db = opening.result;
+    try {
+      const change = db.transaction("documents", "readwrite");
+      const rows = change.objectStore("documents").openCursor();
+      change.onabort = () => restart("failed");
+      change.oncomplete = clearLegacyDocuments;
+      rows.onsuccess = () => {
+        const row = rows.result;
+        if (!row) return;
+        if (typeof row.key === "string" && owned.test(row.key)) {
+          if (!row.key.startsWith(`ziran:${row.value?.namespace}:document:`)) {
+            change.abort();
+            return;
+          }
           row.delete();
         }
         row.continue();
-      }
-    };
-    change.onabort = () => restart("failed");
-    change.oncomplete = () => {
-      for (const key of Object.keys(localStorage)) {
-        const namespace = /^ziran:([^:]+):/.exec(key)?.[1];
-        if (namespace !== undefined && owned.test(namespace)) {
-          localStorage.removeItem(key);
-        }
-      }
-      restart("done");
-    };
+      };
+    } catch {
+      restart("failed");
+    } finally {
+      db.close();
+    }
   };
 }
 
 export function prepare() {
+  let clearing = false;
   return {
     call(request: string): string | undefined {
       if (request === "cleared") {
-        const said = sessionStorage.getItem(notice) ?? "";
-        sessionStorage.removeItem(notice);
-        return said;
+        try {
+          const said = sessionStorage.getItem(notice) ?? "";
+          sessionStorage.removeItem(notice);
+          return said;
+        } catch {
+          return "";
+        }
       }
-      // No version up to 2.1.62 is taken over in a browser.
-      if (request === "old-keys") {
-        return "";
-      }
+      if (request === "old-keys") return "";
       if (request === "clear" || request === "clear-keep-keys") {
-        clear();
-        return "started";
+        if (clearing) return "failed";
+        try {
+          // Check that the result can be reported before changing any records.
+          sessionStorage.setItem(notice, "failed");
+          clear();
+          clearing = true;
+          return "started";
+        } catch {
+          return "failed";
+        }
       }
-    }
+    },
   };
 }
