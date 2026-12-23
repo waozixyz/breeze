@@ -71,12 +71,14 @@ function exercise(mode, request = "clear") {
     }
   };
   const opened = [];
-  globalThis.indexedDB = {
+  const database = {
     open(name) {
       opened.push(name);
       return opening;
     }
   };
+  globalThis.indexedDB = database;
+  globalThis.window = { indexedDB: database };
   assert.equal(app.call("old-keys"), "");
   assert.equal(app.call(request), "started");
   assert.equal(app.call(request), "failed");

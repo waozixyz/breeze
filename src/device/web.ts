@@ -29,7 +29,7 @@ function clearLegacyDocuments(): void {
 }
 
 function clear(): void {
-  const opening = indexedDB.open("ziran-documents", 1);
+  const opening = window.indexedDB.open("ziran-documents", 1);
   // Opening a missing database would otherwise create an empty version 1 and
   // prevent Ziran from creating its documents and meta stores on the next start.
   let absent = false;
