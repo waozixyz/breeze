@@ -455,7 +455,16 @@ export function App() {
       {hideNavigation() ? undefined : (
         <AppBar active={tab.value} locale={language.value} />
       )}
-      <div key={player() ? practiceScrollKey() : tab.value} className="breeze-content">
+      <div
+        key={
+          player()
+            ? practiceScrollKey()
+            : tab.value === "profile"
+              ? page.value
+              : tab.value
+        }
+        className="breeze-content"
+      >
         {player() ? (
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
