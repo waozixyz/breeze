@@ -64,9 +64,9 @@ for (const [source, expected] of cases) {
   // Only a direct install is offered package files, and only F-Droid its page.
   const shovey = expected === direct
     ? 'https://shovey.xyz/#landing-downloads' : 'https://shovey.xyz/?play';
-  const action = {[direct]: 'Android app', [fdroid]: 'F-Droid', [web]: 'Open in browser'}[expected];
+  const action = {[direct]: 'Android app', [fdroid]: 'F-Droid', [web]: 'Open'}[expected];
   assert.equal(texts(cards[1])[2], action);
-  assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Open in browser');
+  assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Play now');
   const urls = [shovey, expected, 'https://waozi.xyz/shop/'];
   for (const [index, card] of cards.entries()) {
     if (source === null) {

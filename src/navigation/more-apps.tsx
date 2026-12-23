@@ -53,10 +53,11 @@ function OfferCard(props: { offer: Offer }) {
   );
 }
 
-function action(locale: number, url: string): string {
+// "web" names what the browser version is for: a game is played, tools open.
+function action(locale: number, url: string, web: string): string {
   return url.startsWith("https://f-droid.org/")
     ? "F-Droid"
-    : word(locale, from === "direct" ? "android" : "browser");
+    : word(locale, from === "direct" ? "android" : web);
 }
 
 export function MoreApps(props: { locale: number }) {
@@ -68,7 +69,7 @@ export function MoreApps(props: { locale: number }) {
           id: "shovey",
           name: "Shovey",
           about: text("shovey_about"),
-          action: action(props.locale, shovey[from]),
+          action: action(props.locale, shovey[from], "play_now"),
           banner: shoveyBanner,
           url: shovey[from]
         }}
@@ -78,7 +79,7 @@ export function MoreApps(props: { locale: number }) {
           id: "werkzeug",
           name: "Werkzeug",
           about: text("werkzeug_about"),
-          action: action(props.locale, werkzeug[from]),
+          action: action(props.locale, werkzeug[from], "open"),
           banner: werkzeugBanner,
           url: werkzeug[from]
         }}
