@@ -1,6 +1,6 @@
 import type { Signal } from "ziran";
 import { addMenuOpen } from "waozi/habits/embedded";
-import { homeDialogs } from "waozi/practice/embedded";
+import { homeDialogs, startAhead } from "waozi/practice/embedded";
 import { page, pins } from "../navigation/launcher-state";
 import { tab, type Tab } from "./state";
 
@@ -32,10 +32,29 @@ function nextDialog(shown: string): Preparation | undefined {
   };
 }
 
+// Start is the most likely touch on Practice, so its page comes first.
+function nextStart(shown: string): Preparation | undefined {
+  const start = shown === "practice" ? startAhead() : undefined;
+  if (start === undefined || built["practice/start/" + start.id]) {
+    return undefined;
+  }
+  return () => {
+    const back = start.show();
+    return (finished) => {
+      built["practice/start/" + start.id] = finished;
+      back();
+    };
+  };
+}
+
 /** Shows the next page that was not open yet; its result goes back. */
 export function nextPage(): Preparation | undefined {
   const shown = tab.value === "profile" ? page.value : tab.value;
   built[shown] = true;
+  const start = nextStart(shown);
+  if (start !== undefined) {
+    return start;
+  }
   const id = [...pins.value, "apps", "diary"].find((candidate) => !built[candidate]);
   if (id === undefined) {
     return nextDialog(shown);

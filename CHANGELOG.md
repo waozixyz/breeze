@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Add photos to a diary entry, several at once. They are saved smaller, upright and without location, and uploaded encrypted with an account.
-- Pages open at once, also the first time.
+- Pages and practice sessions open at once, also the first time.
 - Customize keeps its boxes and colors while it scrolls.
 - Tapping a habit reminder opens Breeze on Habits; a running practice goes on.
 - Reminders are set again after an app update or a changed clock.
