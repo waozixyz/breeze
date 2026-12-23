@@ -26,7 +26,7 @@ export SQLITE_HOME="${SQLITE_HOME:-$HOME/.local/sqlite3}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export HOME="$scratch" ZX_NAMESPACE_ROOT="$scratch" XDG_CONFIG_HOME="$scratch/config"
 export XDG_DATA_HOME="$scratch/data" LIBGL_ALWAYS_SOFTWARE=1
-xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
+"$sdk/tools/refuse-user-data" xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
     timeout 120 "$sdk/build/ziran-compile" run app.tsx >"$scratch/result"
 cat "$scratch/result"
 grep -qx 'Embedded Diary navigation passed' "$scratch/result"
@@ -38,6 +38,6 @@ profile="$scratch/returns"
 mkdir -p "$profile/out"
 HOME="$profile" ZX_NAMESPACE_ROOT="$profile" XDG_CONFIG_HOME="$profile/config" \
 XDG_DATA_HOME="$profile/data" DIARY_RETURNS_OUT="$profile/out" \
-    xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
+    "$sdk/tools/refuse-user-data" xvfb-run -a -s '-screen 0 1280x900x24 -nolisten tcp' \
     timeout 600 python3 "$diary/tools/journal_outbox.py" run "$profile" "$profile/out" \
     "$sdk/build/ziran-compile" run app.tsx

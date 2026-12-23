@@ -20,5 +20,5 @@ export HOME="$scratch" ZX_NAMESPACE_ROOT="$scratch" XDG_CONFIG_HOME="$scratch/co
 export XDG_DATA_HOME="$scratch/data" LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p "$XDG_DATA_HOME/ziran/breeze"
 
-xvfb-run -a -s '-screen 0 1024x900x24 -nolisten tcp' \
+"$sdk/tools/refuse-user-data" xvfb-run -a -s '-screen 0 1024x900x24 -nolisten tcp' \
   unshare -Urn timeout 120 "$sdk/build/ziran-compile" run app.tsx

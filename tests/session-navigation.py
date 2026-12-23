@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
         try:
             env['DISPLAY'] = ':' + str(int(display.stdout.readline()))
             with (artifacts / 'state.log').open('wb') as log, subprocess.Popen(
-                ['unshare', '-Urn', 'stdbuf', '-oL', image], cwd=root, env=env,
+                ['../../ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', image], cwd=root, env=env,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT
             ) as app:
                 state = {}

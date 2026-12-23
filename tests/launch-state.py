@@ -84,7 +84,7 @@ def run(image, artifacts, migrated):
                     env=env, stdout=capture_log, stderr=subprocess.STDOUT)
                 try:
                     with (artifacts / (label + '.log')).open('wb') as log:
-                        app = subprocess.Popen(['unshare', '-Urn', 'stdbuf', '-oL', str(image)],
+                        app = subprocess.Popen(['../../ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', str(image)],
                                                cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
                         try:
                             time.sleep(6)

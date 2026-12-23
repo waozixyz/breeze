@@ -109,7 +109,7 @@ def isolated(image, artifacts, reminders=False):
         for launch in range(2):
             state, pending = {}, b''
             with (artifacts / f'lifecycle-{launch}.log').open('wb') as log:
-                app = subprocess.Popen(['stdbuf', '-oL', image], cwd=ROOT,
+                app = subprocess.Popen([ROOT / '../../ziran/tools/refuse-user-data', 'stdbuf', '-oL', image], cwd=ROOT,
                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
                 def pump():
