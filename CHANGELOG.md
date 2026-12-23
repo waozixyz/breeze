@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - Add photos to a diary entry, several at once. They are saved smaller, upright and without location, and uploaded encrypted with an account.
+- Diary photos of your other devices stay on this one, encrypted, and are there offline.
+- Buttons stay readable in a dark Breeze on a light Linux desktop.
 - Pages and practice sessions open at once, also the first time.
 - On Android 5 to 11, Breeze starts with its picture instead of an empty window.
 - Customize keeps its boxes and colors while it scrolls.
