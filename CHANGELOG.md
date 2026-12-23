@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-23
+
 - More, once More apps, shows Shovey, Werkzeug and the Waozi shop as cards with pictures. On Android they lead to the Android app; Google Play installs see the shop.
 - Add photos to a diary entry, several at once. They are saved smaller, upright and without location, and uploaded encrypted with an account.
 - Diary photos of your other devices stay on this one, encrypted, and are there offline.
