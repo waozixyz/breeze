@@ -64,7 +64,7 @@ Release: 1
 Summary: Inner Breeze
 License: BSD-3-Clause
 AutoReqProv: no
-Requires: mesa-libEGL, mesa-dri-drivers, libglvnd-gles, libwayland-client
+Requires: mesa-libEGL, mesa-dri-drivers, libglvnd-gles, libwayland-client, shared-mime-info
 %description
 Breathing, meditation, workouts and habit tracking.
 %install
@@ -84,7 +84,7 @@ Package: inbe
 Version: $versionName
 Architecture: $deb
 Maintainer: Waozi <waozi@proton.me>
-Depends: libc6 (>= 2.39), libegl1, libgles2, libwayland-client0
+Depends: libc6 (>= 2.39), libegl1, libgles2, libwayland-client0, shared-mime-info
 Description: Inner Breeze breathing, meditation and habit tracking
 CONTROL
 dpkg-deb --root-owner-group --build tree "$out/inbe_${versionName}_$deb.deb"
