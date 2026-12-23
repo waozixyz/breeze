@@ -286,7 +286,7 @@ backup_retry|Choose file
 sync_apps|Sync apps
 sync_hint|Choose what syncs on this device. Paused apps keep your local changes.
 sync_clear|Clear server data
-sync_confirm|Clear these apps from the server?
+sync_confirm|Clear the selected data from the server?
 sync_all|All apps
 sync_review|Review
 sync_warning|Sync will pause for these apps here. This device keeps its copy. Other devices may lose these records, and so may this one if you resume sync.

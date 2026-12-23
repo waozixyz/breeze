@@ -286,7 +286,7 @@ backup_retry|Escolher arquivo
 sync_apps|Sincronizar aplicativos
 sync_hint|Escolha o que é sincronizado neste dispositivo. Os aplicativos pausados mantêm suas alterações locais.
 sync_clear|Limpar dados do servidor
-sync_confirm|Limpar esses aplicativos do servidor?
+sync_confirm|Apagar os dados selecionados do servidor?
 sync_all|Todos os aplicativos
 sync_review|Revisar
 sync_warning|A sincronização será pausada para esses aplicativos aqui. Este dispositivo mantém sua cópia. Outros dispositivos podem perder esses registros, e este também se você retomar a sincronização.

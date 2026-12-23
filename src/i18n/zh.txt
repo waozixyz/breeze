@@ -286,7 +286,7 @@ backup_retry|选择文件
 sync_apps|同步应用
 sync_hint|选择此设备上同步的内容。已暂停的应用会保留你的本地更改。
 sync_clear|清除服务器数据
-sync_confirm|清除服务器上的这些应用？
+sync_confirm|从服务器删除选中的数据？
 sync_all|所有应用
 sync_review|查看
 sync_warning|这些应用在此设备上的同步将暂停。此设备会保留自己的副本。其他设备可能会丢失这些记录，恢复同步后此设备也可能丢失。

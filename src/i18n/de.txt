@@ -286,7 +286,7 @@ backup_retry|Datei wählen
 sync_apps|Apps synchronisieren
 sync_hint|Wähle, was auf diesem Gerät synchronisiert wird. Pausierte Apps behalten deine lokalen Änderungen.
 sync_clear|Serverdaten löschen
-sync_confirm|Diese Apps vom Server löschen?
+sync_confirm|Ausgewählte Daten vom Server löschen?
 sync_all|Alle Apps
 sync_review|Prüfen
 sync_warning|Die Synchronisierung wird für diese Apps hier pausiert. Dieses Gerät behält seine Kopie. Andere Geräte können diese Einträge verlieren, und dieses Gerät ebenfalls, wenn du die Synchronisierung fortsetzt.

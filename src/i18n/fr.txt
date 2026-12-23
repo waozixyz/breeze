@@ -286,7 +286,7 @@ backup_retry|Choisir le fichier
 sync_apps|Synchroniser les applications
 sync_hint|Choisissez ce qui est synchronisé sur cet appareil. Les applications en pause conservent vos modifications locales.
 sync_clear|Effacer les données du serveur
-sync_confirm|Effacer ces applications du serveur ?
+sync_confirm|Effacer les données sélectionnées du serveur ?
 sync_all|Toutes les applications
 sync_review|Vérifier
 sync_warning|La synchronisation sera suspendue pour ces applications ici. Cet appareil conserve sa copie. Les autres appareils peuvent perdre ces enregistrements, et celui-ci aussi si vous reprenez la synchronisation.

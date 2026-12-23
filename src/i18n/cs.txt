@@ -286,7 +286,7 @@ backup_retry|Vybrat soubor
 sync_apps|Synchronizovat aplikace
 sync_hint|Vyberte, co se na tomto zařízení synchronizuje. Pozastavené aplikace si ponechají vaše místní změny.
 sync_clear|Vymazat data na serveru
-sync_confirm|Vymazat tyto aplikace ze serveru?
+sync_confirm|Smazat vybraná data ze serveru?
 sync_all|Všechny aplikace
 sync_review|Zkontrolovat
 sync_warning|Synchronizace se pro tyto aplikace zde pozastaví. Toto zařízení si ponechá svou kopii. Jiná zařízení mohou tyto záznamy ztratit, a to i toto zařízení, pokud synchronizaci obnovíte.
