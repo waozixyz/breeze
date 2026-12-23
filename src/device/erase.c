@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <sqlite3.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -95,6 +96,36 @@ static int erase(int parent, const char *name) {
   return done;
 }
 
+/* The archive uses INSERT OR IGNORE. Two old databases can use the same local
+   user id for different accounts. Verify the actual values before unlinking either. */
+static int keys_saved(const char *folder, const char *name) {
+  char path[PATH_MAX];
+  struct stat info;
+  int length = snprintf(path, sizeof path, "%s/%s", folder, name);
+  if (length < 0 || (size_t)length >= sizeof path) {
+    return 0;
+  }
+  if (lstat(path, &info) != 0) {
+    return errno == ENOENT;
+  }
+  sqlite3 *db = NULL;
+  sqlite3_stmt *missing = NULL;
+  char *attach = sqlite3_mprintf("ATTACH '%q/" BREEZE_KEPT_KEYS "' AS kept", folder);
+  const char *compare =
+      "SELECT user_id,key,value FROM main.settings "
+      "WHERE key IN ('sync_private_key','sync_public_id') AND value<>'' "
+      "EXCEPT SELECT user_id,key,value FROM kept.settings";
+  int saved = S_ISREG(info.st_mode) && attach &&
+              sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, NULL) == SQLITE_OK &&
+              sqlite3_exec(db, attach, NULL, NULL, NULL) == SQLITE_OK &&
+              sqlite3_prepare_v2(db, compare, -1, &missing, NULL) == SQLITE_OK &&
+              sqlite3_step(missing) == SQLITE_DONE;
+  sqlite3_free(attach);
+  sqlite3_finalize(missing);
+  sqlite3_close(db);
+  return saved;
+}
+
 /* A folder of the versions up to 2.1.62. */
 static int erase_old(int data, const char *name, int keep_keys) {
   int folder = open_folder(data, name);
@@ -113,7 +144,9 @@ static int erase_old(int data, const char *name, int keep_keys) {
   }
   if (done) {
     sprintf(path + length, "/%s", name);
-    done = breeze_keep_old_keys(path) && erase_entries(folder, 1, BREEZE_KEPT_KEYS);
+    done = breeze_keep_old_keys(path) && keys_saved(path, "inbe.db") &&
+           keys_saved(path, "breathing.db") &&
+           erase_entries(folder, 1, BREEZE_KEPT_KEYS);
   }
   close(folder);
   return done;

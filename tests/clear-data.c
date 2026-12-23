@@ -209,6 +209,13 @@ int main(int argc, char **argv) {
   old_keys_are("abc\n");
   others_stay();
 
+  /* An older key archive can already have the same local user id. A skipped
+     INSERT must not cost the only copy of the second account. */
+  old_database("inbe/inbe.db", "other", "other-secret");
+  assert(breeze_erase_request(1) && breeze_erase_requested() == -1);
+  old_keys_are("other\nabc\n");
+  assert(unlink(at("inbe/inbe.db")) == 0);
+
   /* A database that cannot be read may hold a key, so it stays. */
   file("inbe/breathing.db");
   old_keys_are("?\nabc\n");
