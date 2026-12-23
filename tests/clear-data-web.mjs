@@ -71,10 +71,14 @@ function exercise(mode, request = "clear") {
     }
   };
   const opened = [];
+  const requests = [];
   const database = {
     open(name) {
       opened.push(name);
-      return opening;
+      if (name === "ziran-documents") return opening;
+      const request = {};
+      requests.push(request);
+      return request;
     }
   };
   globalThis.indexedDB = database;
@@ -117,19 +121,51 @@ function exercise(mode, request = "clear") {
     }
   }
   const done = mode === "success" || mode === "legacy only";
+  if (["success", "legacy only", "denied", "library error"].includes(mode)) {
+    for (const name of ["practice-music", "breeze-guests"]) {
+      assert.equal(reloads, 0);
+      assert.equal(opened.at(-1), "/ziran/libraries/" + name);
+      const request = requests.shift();
+      if (name === "breeze-guests") {
+        let cancelled = false;
+        request.transaction = { abort() { cancelled = true; } };
+        request.onupgradeneeded();
+        assert(cancelled);
+        request.onerror();
+      } else {
+        let cleared = false;
+        const store = { clear() { cleared = true; } };
+        const tx = { objectStore: () => store };
+        request.result = {
+          transaction(table, access) {
+            assert.equal(table, "FILE_DATA");
+            assert.equal(access, "readwrite");
+            return tx;
+          },
+          close() {}
+        };
+        request.onsuccess();
+        assert(cleared);
+        if (mode === "library error") tx.onabort();
+        else tx.oncomplete();
+      }
+    }
+    assert.equal(opened.length, 3);
+  }
   assert.equal(reloads, 1);
   assert.equal(
     app.call("cleared"),
-    done ? "done" : mode === "denied" ? "partial" : "failed"
+    done ? "done" : ["denied", "library error"].includes(mode) ? "partial" : "failed"
   );
   assert.equal(app.call("cleared"), "");
   for (const key of kept) assert.equal(localStorage[key], "synthetic");
   for (const key of owned)
-    assert.equal(localStorage[key], done ? undefined : "synthetic");
+    assert.equal(localStorage[key], done || mode === "library error" ? undefined : "synthetic");
 }
 for (const mode of [
   "success",
   "legacy only",
+  "library error",
   "denied",
   "abort",
   "open error",

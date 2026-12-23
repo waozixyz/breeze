@@ -1,5 +1,5 @@
 // Build app.tsx --target web -o build/backup-web, then run one mode at a time:
-// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota]
+// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade]
 // quota uses Chromium with the standard build. switch uses Firefox with both the
 // standard build and tests/backup-account-browser.test.tsx built for web as
 // build/backup-account-web. Add --retry to test the new account's import button.
@@ -17,12 +17,12 @@ const { chromium, firefox } = createRequire(
 assert.equal(process.env.HARMONY_DESKTOP_RECOVERY, "0");
 // Run one mode per private-app invocation. Firefox uses Playwright's Firefox build.
 const mode = process.argv[2] ?? "download";
-assert(["firefox", "download", "picker", "switch", "quota"].includes(mode));
+assert(["firefox", "download", "picker", "switch", "quota", "upgrade"].includes(mode));
 const picker = mode === "picker";
 assert(process.env.DISPLAY && !/^:0(\.|$)/.test(process.env.DISPLAY));
 assert.equal(resolve(process.env.XDG_DATA_HOME, ".."), resolve(process.env.HOME, ".."));
 const browser =
-  mode === "firefox" || mode === "switch"
+  mode === "firefox" || mode === "switch" || mode === "upgrade"
     ? await firefox.launch()
     : await chromium.launch({
         headless: !picker,
@@ -55,6 +55,15 @@ async function profile(width) {
   });
   await page.route("**/*", (route) => {
     const u = new URL(route.request().url());
+    if (mode === "upgrade" && u.origin === "http://127.0.0.1" &&
+        /^\/build\/web\/[\w./-]+$/.test(u.pathname)) {
+      const body = execFileSync("unzip", ["-p", "build/inbe-web.zip", u.pathname.slice(1)],
+        { maxBuffer: 32 * 1024 * 1024 });
+      const contentType = u.pathname.endsWith(".html") ? "text/html" :
+        u.pathname.endsWith(".wasm") ? "application/wasm" :
+        /\.m?js$/.test(u.pathname) ? "text/javascript" : "application/octet-stream";
+      return route.fulfill({ body, contentType });
+    }
     const file = resolve("build", u.pathname.slice(1));
     return u.origin === "http://127.0.0.1" &&
       (u.pathname.startsWith("/" + prefix) || u.pathname.startsWith("/" + entry)) &&
@@ -68,6 +77,26 @@ async function profile(width) {
     await page.addInitScript(() => {
       window.showSaveFilePicker = undefined;
     });
+  if (mode === "upgrade") {
+    const archive = execFileSync("sha256sum", ["build/inbe-web.zip"], { encoding: "utf8" });
+    assert.equal(archive.split(" ")[0], "120f55e4b17fb9bce3a192b65b754122095003636e1907878569fc59cb9717fa");
+    await page.goto("http://127.0.0.1/build/web/index.html");
+    await page.press("#breeze-guide-close", "Enter");
+    await page.click("#breeze-tab-habits");
+    const button = await page.waitForSelector('[id^="habit-day-"][aria-pressed="false"]');
+    const id = "#" + (await button.getAttribute("id"));
+    await button.click();
+    await page.waitForSelector(id + '[aria-pressed="true"]');
+    await delay(1500);
+    await page.goto(`http://127.0.0.1/${prefix}.html`);
+    await page.click("#breeze-tab-habits");
+    await page.waitForSelector(id + '[aria-pressed="true"]');
+    await page.click("#breeze-tab-profile");
+    await page.click("#breeze-account");
+    const zip = await save(page, "Habits");
+    execFileSync("unzip", ["-t", zip]);
+    return page;
+  }
   await page.goto(`http://127.0.0.1/${entry}.html`);
   assert.equal(
     await page.evaluate(() => typeof window.showSaveFilePicker === "function"),
@@ -384,7 +413,8 @@ async function transfers() {
 }
 try {
   console.log(mode, browser.version());
-  if (mode === "quota") await lowStorage();
+  if (mode === "upgrade") await profile(720);
+  else if (mode === "quota") await lowStorage();
   else if (mode === "switch") await accountChange();
   else await transfers();
   assert.deepEqual(errors, []);

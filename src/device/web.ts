@@ -16,16 +16,51 @@ function restart(said: string): void {
   }
 }
 
+// IDBFS keeps one database per library. Clear its records in a transaction,
+// since deleting an open database would block on the app's own connection.
+const libraries = ["/ziran/libraries/practice-music", "/ziran/libraries/breeze-guests"];
+function clearLibrary(index: number, partial: boolean): void {
+  if (index === libraries.length) {
+    restart(partial ? "partial" : "done");
+    return;
+  }
+  const next = (failed: boolean) => clearLibrary(index + 1, partial || failed);
+  try {
+    const opening = window.indexedDB.open(libraries[index]);
+    let absent = false;
+    opening.onupgradeneeded = () => {
+      absent = true;
+      opening.transaction!.abort();
+    };
+    opening.onerror = () => next(!absent);
+    opening.onsuccess = () => {
+      const db = opening.result;
+      try {
+        const change = db.transaction("FILE_DATA", "readwrite");
+        change.objectStore("FILE_DATA").clear();
+        change.onabort = () => next(true);
+        change.oncomplete = () => next(false);
+      } catch {
+        next(true);
+      } finally {
+        db.close();
+      }
+    };
+  } catch {
+    next(true);
+  }
+}
+
 function clearLegacyDocuments(): void {
   try {
     for (const key of Object.keys(localStorage)) {
       if (owned.test(key)) localStorage.removeItem(key);
     }
   } catch {
-    restart("partial");
+    clearLibrary(0, true);
     return;
   }
-  restart("done");
+  clearLibrary(0, false);
 }
 
 function clear(): void {
