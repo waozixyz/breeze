@@ -352,7 +352,7 @@ async function transfers() {
   const plain = await save(source);
   const wide = await profile(980);
   if (mode === "firefox") {
-    // Reload when Practice starts, after Diary has committed its part.
+    // Reload after Practice has restored shared achievements and Diary starts.
     await choose(wide, plain);
     await wide.waitForSelector("#breeze-backup-confirm");
     await wide.evaluate(() => {

@@ -62,9 +62,12 @@ must not be used in app source.
 
 ## GitHub releases
 
-To request a release, replace the `## [Unreleased]` heading in `CHANGELOG.md`
-with a new `## [X.Y.Z] - YYYY-MM-DD` heading, run `./release/update-version.sh` and push
-on `master` from Omega. Keep work in progress under `Unreleased`. A new dated
+For an approved release, add `## [X.Y.Z] - YYYY-MM-DD` under `## [Unreleased]`
+in `CHANGELOG.md` and move the finished entries under the new date. On Omega run
+`./release/update-version.sh --check-host` before pushing `master`. This checks
+the pinned SDK, Android verification tools and release timer before changing the
+version files. Run `python3 -B release/check-host.py` to check the host alone.
+Keep work in progress under `Unreleased`. A new dated
 version starts the release automatically. Edits to notes for the current version
 and undated entries do not publish another APK.
 
@@ -84,7 +87,15 @@ before publishing the GitHub draft. Retrying reuses matching attachments.
 Platform packages are published on GitHub only; Gitea keeps the source, tags
 and ZX packages.
 
-Between releases a push builds the web app only. To try every package, run
+Between releases a push builds the web app only. Documentation and generated
+receipt changes alone skip the build. App changes and releases run the backup
+suite against the packaged web ZIP in Firefox. This includes interrupted imports,
+photos, music and repeat imports for each app. To run the same test locally with
+Playwright’s Firefox installed, set `PLAYWRIGHT_BROWSERS_PATH` to its cache
+and run `bash release/check-web.sh build/inbe-web.zip`.
+
+Let the version push build the release once. For a separate packaging experiment
+between releases, run
 `gh workflow run release.yml -R waozixyz/breeze --ref master -f rehearsal=true`.
 It signs with a key made in the job and leaves nothing that publishing accepts.
 

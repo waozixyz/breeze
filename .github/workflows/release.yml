@@ -12,6 +12,8 @@ on:
       - android/play.sha256
       - android/chrome.sha256
       - android/signed.sha256
+      - docs/**
+      - README.md
   workflow_dispatch:
     inputs:
       rehearsal:
@@ -28,14 +30,24 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       build: ${{ steps.version.outputs.build }}
+      backups: ${{ steps.version.outputs.backups }}
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+          fetch-depth: 2
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
         run: |
+          # Include every release, manual run and multi-commit push. Only skip
+          # the browser suite when a known single change cannot affect the app.
+          if [[ -z "$BEFORE" || $(git rev-parse HEAD^) != "$BEFORE" ]] ||
+             ! git diff --quiet "$BEFORE" HEAD -- app.tsx src modules assets tests release site android \
+                  ziran.lock ziran.toml .github/workflows/release.yml; then
+            echo backups=yes >> "$GITHUB_OUTPUT"
+          fi
           ./release/update-version.sh
           . android/version.properties
           gh api 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
@@ -189,6 +201,15 @@ jobs:
           cd ziran
           bash ../waozi/breeze/release/prepare.sh meson ninja-build nasm zip
           bash ../waozi/breeze/release/web.sh '${{ needs.source.outputs.build }}'
+      - name: Check local data clearing and backup transfers in the packaged app
+        if: needs.source.outputs.build == 'yes' || needs.source.outputs.backups == 'yes'
+        timeout-minutes: 6
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/breeze-browsers
+        run: |
+          node waozi/breeze/tests/clear-data-web.mjs
+          ziran/node_modules/.bin/playwright-core install --with-deps firefox
+          bash waozi/breeze/release/check-web.sh "$PWD/ziran/dist/inbe-web.zip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dist-web

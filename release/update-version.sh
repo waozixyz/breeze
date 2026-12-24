@@ -2,6 +2,11 @@
 # Take the newest dated changelog version; a new one gets the next Android code.
 set -eu
 cd "$(dirname "$0")/.."
+case ${1:-} in
+    --check-host) python3 -B release/check-host.py ;;
+    '') ;;
+    *) echo 'Usage: release/update-version.sh [--check-host]' >&2; exit 2 ;;
+esac
 python3 - <<'PY'
 import pathlib, re
 name = re.search(r'^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$', pathlib.Path('CHANGELOG.md').read_text(encoding='utf-8'), re.M)
