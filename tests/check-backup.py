@@ -83,12 +83,15 @@ def window(name, process):
 
 def choose(name, path, process):
     dialog = window(name, process)
-    time.sleep(.3)
+    large = '--large-habits' in sys.argv
+    time.sleep(2 if large else .3)
     xdo('windowfocus', '--sync', dialog)
     if name == 'Import data':
         xdo('key', 'ctrl+l')
+        if large:
+            time.sleep(.35)
     xdo('key', 'ctrl+a')
-    xdo('type', '--delay', 2, path)
+    xdo('type', '--delay', 8 if large else 2, path)
     time.sleep(.3)
     xdo('key', 'Return')
 
@@ -105,9 +108,11 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
     p = subprocess.Popen(['stdbuf', '-oL', binary], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     pending, state = b'', {}
 
+    percentages = set()
+
     def wait(predicate):
         nonlocal pending, state
-        until = time.monotonic() + 20
+        until = time.monotonic() + (180 if '--large-habits' in sys.argv else 20)
         while time.monotonic() < until:
             if predicate(state):
                 return
@@ -122,6 +127,8 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
                 line, pending = pending.split(b'\n', 1)
                 if line.startswith(b'BACKUP '):
                     state = json.loads(line[7:])
+                    if state.get('progress', '').endswith('%'):
+                        percentages.add(state['progress'])
                     if mode in ('import', 'export'):
                         assert not state.get('clear'), 'clearing offered during transfer'
                     if predicate(state):
@@ -166,6 +173,9 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
             for app in apps:
                 if app != only:
                     click(app)
+        if '--large-habits' in sys.argv:
+            assert len(percentages) > 1, percentages
+            percentages.clear()
         click('confirm')
         if kill:
             wait(lambda s: s.get('progress', '').startswith('1 /'))
@@ -176,6 +186,8 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
             choose('Export data', work / name, p)
         wait(lambda s: bool(s.get('notice')))
         assert state['notice'] == ('backup_saved' if mode == 'export' else 'backup_imported'), state
+        if '--large-habits' in sys.argv:
+            assert len(percentages) > 1, percentages
         print('  ', state['preview'], state['amount'], flush=True)
         if mode == 'import' and name in ('inbe-old.zip', 'wide.zip'):
             # Allow the two-second achievement poll to record new Habits and Diary awards.
@@ -263,6 +275,10 @@ def check_legacy_audio():
     finally:
         launch['stop'](app)
         target.chmod(0o700)
+    # A killed copy has no title or completion receipt. Retry must replace it.
+    cue = next(iter(snapshot())).name
+    assert cue.endswith('-1'), cue
+    (target / (cue[:-1] + '4')).write_bytes(sample[:1])
     for attempt in range(2):
         app = subprocess.Popen([str(binary)], env=env)
         try:
@@ -410,6 +426,15 @@ def cross_device():
         account.close()
 
 
+if '--large-habits' in sys.argv:
+    from large_habits import fixture
+    fixture(work / 'large.zip')
+    for expected in (43860, 0):
+        started = time.monotonic()
+        result = run('large', 'import', 'large.zip')
+        assert result['amount'] == expected and result['preview']['habits'] == 60, result
+        print('PASS large Habits import', expected, 'in', round(time.monotonic() - started, 2), 'seconds')
+    sys.exit(0)
 if '--reminder-delivery' in sys.argv:
     check_delivery()
     sys.exit(0)
