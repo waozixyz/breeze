@@ -4,6 +4,7 @@ import { Stack } from "ziran/mui/material";
 import { localDistribution } from "./distribution";
 import { Appearance, customAccent, resetDesign } from "./appearance";
 import { Data } from "./data";
+import { DiarySpelling } from "./spelling";
 import { Radio } from "../radio/view";
 import { MoreApps } from "../navigation/more-apps";
 import { Lists } from "../lists/view";
@@ -95,6 +96,7 @@ export function Profile(props: {
           actions={
             <div>
               <Data locale={props.locale} />
+              <DiarySpelling locale={props.locale} />
               <PracticeReminders locale={props.locale} />
               <VersionLine locale={props.locale} />
             </div>
