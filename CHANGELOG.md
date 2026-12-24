@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Open the Habits tab sooner after launch, especially with years of check-ins.
 - Drag apps with a mouse, swipe to scroll on touchscreens, or hold to edit with clearer pin buttons.
 
 ## [2.3.4] - 2026-12-24
