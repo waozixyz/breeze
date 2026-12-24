@@ -90,6 +90,8 @@ function readable(color: string, background: string, surface = background): stri
 export function paletteStyle(colors: ThemeColors): string {
   const { background, surface } = colors;
   const text = readable(colors.text, background, surface);
+  // Move away from the card toward white in light presets and black in dark ones.
+  const field = mixColor(background, foregroundOn(background) === "#ffffff" ? "#000000" : "#ffffff", 0.8);
   const secondary = readable(mixColor(text, background, 0.35), background, surface);
   return (
     "--mui-background:" + colors.background +
@@ -98,7 +100,7 @@ export function paletteStyle(colors: ThemeColors): string {
     ";--mui-surface-raised:" + colors.surface +
     // The system theme pins independent input colors. Replace the pair together
     // when a preset replaces the surface, including fields inside dialogs.
-    ";--mui-field:" + surface +
+    ";--mui-field:" + field +
     ";--mui-field-text:" + text +
     ";--mui-placeholder:" + secondary +
     ";--mui-text:" + text +
@@ -137,6 +139,11 @@ export function importLegacyTheme(
   design.value = { ...design.value, theme: name, color: "" };
   hex.value = "";
   return true;
+}
+
+export function designSpacing() {
+  const density = design.value.density;
+  return density === "compact" ? 5 : density === "comfortable" ? 11 : 8;
 }
 
 let previousSurface = "";
@@ -180,7 +187,7 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
     mode: night ? "dark" : "light",
     palette: color || palette ? { primary: color || palette!.button } : undefined,
     density,
-    spacing: density === "compact" ? 5 : density === "comfortable" ? 11 : 8,
+    spacing: designSpacing(),
     radius,
     buttonRadius: radius
   })!;

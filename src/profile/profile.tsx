@@ -95,7 +95,7 @@ export function Profile(props: {
             }
           }}
           actions={
-            <div>
+            <div className="breeze-profile-actions">
               <BadgeGallery registry={props.achievements} locale={props.locale}
                 active={() => props.active() && page.value === "account"} />
               <Data locale={props.locale} />

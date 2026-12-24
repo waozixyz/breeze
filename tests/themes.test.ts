@@ -45,7 +45,9 @@ for (const name of themeNames) {
         check(contrastRatio(value(css, role), surface) >= 4.5, name + " " + role + " on " + surface);
       }
     }
-    check(value(css, "field") === colors.surface, name + " field uses the preset surface");
+    for (const panel of [colors.surface, colors.background]) {
+      check(contrastRatio(value(css, "field"), panel) >= 1.07, name + " distinct field on " + panel);
+    }
     check(value(css, "field-text") === value(css, "text"), name + " input follows preset text");
     for (const role of ["field-text", "placeholder", "primary-ink"]) {
       check(contrastRatio(value(css, role), value(css, "field")) >= 4.5, name + " field " + role);
@@ -97,7 +99,7 @@ for (const preset of ["cherry", "mint", "cherry"]) {
   restoreDesign({ theme: preset });
   for (const dark of [false, true]) {
     const style = breezeTheme(system, dark, "#ffffff").style;
-    check(value(style, "field") === themeColors(preset, dark)!.surface, preset + " replaces system fill");
+    check(value(style, "field") === value(paletteStyle(themeColors(preset, dark)!), "field"), preset + " replaces system fill");
     check(value(style, "field-text") === value(style, "text"), preset + " replaces system ink");
   }
 }

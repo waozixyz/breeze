@@ -3,10 +3,10 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  border: 3px solid #835329;
-  border-radius: 16px;
-  background: linear-gradient(#fff2cb, #edcf95);
-  color: #472b20;
+  border: 3px solid var(--mui-outline);
+  border-radius: var(--mui-radius-dialog);
+  background: var(--mui-background);
+  color: var(--mui-text);
   overflow: hidden;
 }
 .badge-strip {
@@ -15,9 +15,9 @@
   flex-shrink: 0;
   gap: 6px;
   padding: 5px 8px;
-  background: linear-gradient(#893c97, #542362);
-  border-bottom: 3px solid #d6a04e;
-  color: #fff8e0;
+  background: var(--mui-surface-container);
+  border-bottom: 3px solid var(--mui-divider);
+  color: var(--mui-text);
 }
 .badge-strip h2 {
   margin: 0 0 0 50px;
@@ -39,12 +39,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  color: white;
-  background: linear-gradient(#ce5241, #972d29);
-  border: 2px solid #f0bd70;
+  border-radius: var(--mui-radius);
+  color: var(--mui-primary-contrast);
+  background: var(--mui-primary-main);
+  border: 2px solid var(--mui-divider);
 }
-#badge-back { background: #482152; }
 #badge-tabs {
   display: flex;
   flex-shrink: 0;
@@ -55,18 +54,19 @@
 #badge-tabs button.mui-tab {
   flex: 1;
   min-width: 78px;
+  min-height: 44px;
   width: auto;
   padding: 8px 4px;
   font-size: 14px;
   font-weight: 600;
-  color: #603d2b;
+  color: var(--mui-text);
   background: transparent;
-  border-bottom: 3px solid #ceab70;
+  border-bottom: 3px solid var(--mui-divider);
 }
 #badge-tabs button.mui-tab[aria-selected="true"] {
-  border-bottom-color: #772d83;
-  color: #692571;
-  background: #f5dca8;
+  border-bottom-color: var(--mui-primary-ink, var(--mui-primary-main));
+  color: var(--mui-primary-ink, var(--mui-primary-main));
+  background: var(--mui-surface);
 }
 .badge-scroll {
   overflow-y: auto;
@@ -78,7 +78,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 7px;
+  gap: var(--mui-space-1);
   padding: 5px 6px;
 }
 .badge-grid button.badge-card {
@@ -93,26 +93,24 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  border-radius: 8px;
-  border: 3px solid #57341e;
+  border-radius: var(--mui-radius-card);
+  border: 3px solid var(--mui-outline);
   overflow: hidden;
-  background: #231827;
-  color: #fff3c8;
-  box-shadow: 0 2px 0 #b79050;
+  background: var(--mui-surface);
+  color: var(--mui-text);
+  box-shadow: 0 2px 0 var(--mui-divider);
 }
-.badge-card img { opacity: 0.77; }
-.badge-grid button.badge-card.earned { border-color: #ffa916; }
-.badge-card.earned img { opacity: 1; }
-.badge-book button:focus-visible { outline: 3px solid #07766c; outline-offset: 1px; }
-.badge-grid button.badge-card:active { border-color: #fff2a6; }
+.badge-grid button.badge-card.earned { border-color: var(--mui-primary-ink, var(--mui-primary-main)); }
+.badge-book button:focus-visible { outline: 3px solid var(--mui-primary-ink, var(--mui-primary-main)); outline-offset: 1px; }
+.badge-grid button.badge-card:active { border-color: var(--mui-primary-ink, var(--mui-primary-main)); }
 .badge-mark {
   position: absolute;
   right: 0;
   bottom: 0;
   padding: 1px 4px;
-  border-radius: 8px 0 0 0;
-  background: #ffa916;
-  color: #35190e;
+  border-radius: var(--mui-radius-card) 0 0 0;
+  background: var(--mui-primary-container);
+  color: var(--mui-primary-on-container);
   font-size: 14px;
   font-weight: 800;
 }
@@ -120,7 +118,7 @@
   text-align: center;
   flex-shrink: 0;
   margin: 8px 16px 0;
-  border-top: 1px solid #c09759;
+  border-top: 1px solid var(--mui-divider);
   padding: 10px 0 13px;
   font-size: 15px;
   font-weight: 700;
@@ -141,11 +139,11 @@
 .badge-portrait {
   display: flex;
   overflow: hidden;
-  border: 4px solid #9b652c;
-  border-radius: 16px;
-  box-shadow: 0 4px 0 #c29955;
+  border: 4px solid var(--mui-outline);
+  border-radius: var(--mui-radius-dialog);
+  box-shadow: 0 4px 0 var(--mui-divider);
 }
 .badge-page h3 { font-size: 23px; font-weight: 800; margin: 6px 0 0; }
 .badge-page p { line-height: 1.45; font-size: 16px; margin: 0; }
-.badge-meter { width: 80%; height: 9px; background: #ceb079; border-radius: 5px; overflow: hidden; }
-.badge-meter div { height: 9px; background: #6c3279; }
+.badge-meter { width: 80%; height: 9px; background: var(--mui-surface-container); border-radius: 5px; overflow: hidden; }
+.badge-meter div { height: 9px; background: var(--mui-primary-ink, var(--mui-primary-main)); }

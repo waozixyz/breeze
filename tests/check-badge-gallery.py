@@ -44,6 +44,9 @@ with tempfile.TemporaryDirectory() as folder:
         window = mouse('search', '--sync', '--onlyvisible', '--name', '^Private badge gallery$')
         grid = wait(lambda s: s['rows'] == 60 and 'first' in s)
         assert grid['first']['y'] == grid['fourth']['y'] < grid['fifth']['y']
+        click(grid["locked"])
+        click(wait(lambda s: "back" in s)["back"])
+        grid = wait(lambda s: "back" not in s and "first" in s)
         click(grid['first'])
         detail = wait(lambda s: 'back' in s)
         assert detail['back']['y'] == grid['close']['y']
@@ -64,7 +67,10 @@ with tempfile.TemporaryDirectory() as folder:
             click(wait(lambda s: 'back' in s)['back'])
             restored = wait(lambda s: 'back' not in s and group in s)
         click(restored['close'])
-        wait(lambda s: s['tab'] == '' and s['rows'] == 0)
+        profile = wait(lambda s: s['tab'] == '' and s['rows'] == 0)
+        for before, after in [('dew', 'gallery'), ('gallery', 'data'), ('data', 'reminders')]:
+            gap = profile[after]['y'] - profile[before]['y'] - profile[before]['height']
+            assert gap >= 8, (before, after, gap)
         print('PASS 100 badges, tabs, scrolling, detail, Back, Escape and close')
     finally:
         app.terminate()

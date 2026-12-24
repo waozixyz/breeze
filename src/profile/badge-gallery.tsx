@@ -3,6 +3,7 @@ import { Tabs } from "ziran/mui/tabs";
 import { dateText } from "ziran/time/time";
 import { ProfileAction, type Achievement, type AchievementRegistry } from "waozi/entity/profile";
 import { t } from "../i18n/locale";
+import { designSpacing } from "./theme";
 import { badgeArt } from "./badge-art";
 import "./badge-gallery.css";
 
@@ -26,7 +27,8 @@ function galleryHeight() {
 function tileEdge() {
   const width = galleryWidth();
   const columns = width < 280 ? 3 : width < 464 ? 4 : 5;
-  return Math.max(1, Math.floor((width - 42 - 7 * (columns - 1)) / columns));
+  const gap = designSpacing();
+  return Math.max(1, Math.floor((width - 42 - gap * (columns - 1)) / columns));
 }
 
 export function BadgeGallery(props: {
@@ -49,6 +51,27 @@ export function BadgeGallery(props: {
     const source = badgeArt[item.id];
     return source === undefined ? group()?.icon?.(item.icon_source) :
       <img src={source} alt="" width={edge} height={edge} />;
+  }
+  function tiles() {
+    const edge = tileEdge();
+    return book.rows.value.map((item) => tile(item, edge));
+  }
+  function tile(item: Achievement, edge: number) {
+    return (
+      <button type="button" key={item.id} id={"badge-" + item.id}
+        className={item.awarded ? "badge-card earned" : "badge-card"}
+        style={"width:" + edge + "px;height:" + edge + "px"}
+        aria-label={item.title + ", " + value(item, props.locale())}
+        onClick={() => { focus.value = item.id; }}>
+        {item.awarded ? art(item, Math.max(1, edge - 6)) : (
+          <svg width={28} height={28} viewBox="0 0 24 24" aria-hidden={true}>
+            <path d="M7 10V7A5 5 0 0 1 17 7V10M5 10H19V21H5ZM12 15V17"
+              fill="none" stroke="currentColor" stroke-width={2} stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        )}
+        <span className="badge-mark" when={item.awarded} aria-hidden={true}>✓</span>
+      </button>
+    );
   }
   function detail(item: Achievement) {
     const edge = Math.max(1, Math.min(240, galleryWidth() - 72, Math.floor(viewport().height * 0.35)));
@@ -94,16 +117,7 @@ export function BadgeGallery(props: {
           value={() => book.selected.value} onChange={book.select} />
         <div className="badge-scroll" id="badge-scroll" key={book.selected.value} role="tabpanel" aria-label={group()?.label(props.locale()) ?? ""}>
           <div className="badge-grid">
-            {book.rows.value.map((item) => (
-              <button type="button" key={item.id} id={"badge-" + item.id}
-                className={item.awarded ? "badge-card earned" : "badge-card"}
-                style={"width:" + tileEdge() + "px;height:" + tileEdge() + "px"}
-                aria-label={item.title + ", " + value(item, props.locale())}
-                onClick={() => { focus.value = item.id; }}>
-                {art(item, Math.max(1, tileEdge() - 6))}
-                <span className="badge-mark" when={item.awarded} aria-hidden={true}>✓</span>
-              </button>
-            ))}
+            {tiles()}
           </div>
         </div>
         <div className="badge-tally" when={book.rows.value.length > 0}>

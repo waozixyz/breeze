@@ -224,6 +224,13 @@
 .breeze-touch .mui-field-control {
   min-height: 56px;
 }
+.breeze-profile-actions {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--mui-space-1);
+  gap: var(--mui-space-1);
+}
+
 .breeze-theme input::placeholder,
 .breeze-theme textarea::placeholder {
   color: var(--mui-placeholder);
