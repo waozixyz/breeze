@@ -8,6 +8,7 @@ import { MoreApps } from "../navigation/more-apps";
 import { Lists } from "../lists/view";
 import { Guests } from "../guests/page";
 import { BreakSettings, BreakSettingsLink } from "../breaks/view";
+import { VersionLine } from "./update-view";
 
 import { viewport, type Element } from "ziran";
 import { practiceBack } from "waozi/practice/embedded";
@@ -90,7 +91,12 @@ export function Profile(props: {
               accountBack = back;
             }
           }}
-          actions={<Data locale={props.locale} />}
+          actions={
+            <div>
+              <Data locale={props.locale} />
+              <VersionLine locale={props.locale} />
+            </div>
+          }
           onAppearanceReset={resetDesign}
           customAccent={customAccent}
           appearanceOptions={
