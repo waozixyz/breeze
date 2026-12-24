@@ -494,6 +494,7 @@ export function App() {
           return (
             (themeDue <= time && appearance.frame(time)) ||
             tray.frame(time) ||
+            displayChanged ||
             remindersChanged || {
               nextFrame: tray.due(time, Math.min(shellDue(time), sideDue(time)))
             }

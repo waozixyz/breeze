@@ -32,7 +32,7 @@ const browser =
         executablePath:
           picker || mode === "quota" || mode === "recovery" ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
         args: ["--enable-unsafe-swiftshader", ...(mode === "recovery" ?
-          ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] : [])],
+          ["--enable-automation", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] : [])],
         // Use GTK directly. The private session cannot mount the document portal.
         env: picker
           ? {

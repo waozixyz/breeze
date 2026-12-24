@@ -2,10 +2,10 @@
 
 ## [Unreleased]
 
-- Attach photos in the browser and open HEIC photos on Linux without a separate decoder.
+- Take photos directly in mobile browsers and keep them after a reload. Open HEIC photos offline on Android and Linux.
 - Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
 - Use the Breeze menus in Italian and Indonesian.
-- Choose screen orientation and use F11 or Escape for full screen on Linux.
+- Choose screen orientation and use F11 or Escape for full screen on Linux. A refused browser rotation now restores the previous selection.
 - Choose from 13 light and dark palettes with readable text and buttons, and keep your theme on upgrade.
 - Keep independent edits to your name, intention and servers when devices sync.
 - Set up to 16 daily practice reminders and recover the last seven days of break history on upgrade.

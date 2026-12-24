@@ -41,7 +41,11 @@ if sys.argv[2] == 'picked':
     photo, = diary['photos']
     day, = diary['days']
     assert photo['hash'] in day['text']
-    for part, size in [(photo, (800, 600)), (photo['small'], (512, 384))]:
+    size = tuple(map(int, sys.argv[3:])) if len(sys.argv) > 3 else (800, 600)
+    assert len(size) == 2 and 0 < min(size) <= max(size) <= 2560
+    scale = min(1, 512 / max(size))
+    preview = tuple(max(1, int(edge * scale + 0.5)) for edge in size)
+    for part, size in [(photo, size), (photo['small'], preview)]:
         data = original['diary/' + part['file']]
         assert len(data) == part['size'] and hashlib.sha256(data).hexdigest() == part['hash']
         with Image.open(io.BytesIO(data)) as image:

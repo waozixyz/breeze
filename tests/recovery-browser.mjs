@@ -13,6 +13,7 @@ export async function checkRecovery(browser, prefix, cases, serveBuild) {
   for (const name of cases) {
     const context = await browser.newContext({
       viewport: { width: 720, height: 830 },
+      hasTouch: name === "camera",
       locale: "en-US",
     });
     const page = await context.newPage();
@@ -117,15 +118,29 @@ export async function checkRecovery(browser, prefix, cases, serveBuild) {
           );
           await options.first().waitFor({ state: "visible" });
         }
-        // Desktop Chromium rejects lock requests. A refused change must not stick.
-        for (const [index, expected] of [
-          [1, 0],
-          [2, 0],
-          [3, 3],
-          [0, 0],
-        ]) {
+        // Wait for Chromium's actual reply before checking whether Breeze
+        // kept or rolled back the requested orientation.
+        await page.evaluate(() => {
+          const orientation = screen.orientation;
+          const lock = orientation.lock.bind(orientation);
+          orientation.lock = (type) => {
+            const result = lock(type);
+            window.orientationReply = result.then(() => true, () => false);
+            return result;
+          };
+        });
+        let expected = 0;
+        for (const index of [1, 2, 3, 0]) {
+          await page.evaluate(() => { window.orientationReply = undefined; });
           await options.nth(index).click();
-          await delay(650);
+          if (index === 1 || index === 2) {
+            await page.waitForFunction(() => !!window.orientationReply);
+            if (await page.evaluate(() => window.orientationReply)) expected = index;
+          } else expected = index;
+          console.log("Orientation request", index, "expected", expected);
+          await page.waitForFunction((i) =>
+            document.querySelectorAll(".breeze-display .breeze-options [aria-pressed]")[i]
+              ?.getAttribute("aria-pressed") === "true", expected);
           assert.deepEqual(
             await options.evaluateAll((nodes) =>
               nodes.map((node) => node.getAttribute("aria-pressed")),
@@ -144,49 +159,40 @@ export async function checkRecovery(browser, prefix, cases, serveBuild) {
             flags.includes("--use-fake-device-for-media-stream"),
             "Refusing to use a real camera",
           );
+          await context.grantPermissions(["camera"], { origin: origin.origin });
         }
         await open("diary");
-        const buffer =
-          name === "photos"
-            ? execFileSync(
-                "python3",
-                [
-                  "-c",
-                  "import sys; sys.path.insert(0,'tests'); from large_diary import picture; sys.stdout.buffer.write(picture(64,800,600))",
-                ],
-                { maxBuffer: 2000000 },
-              )
-            : Buffer.from(
-                await page.evaluate(async () => {
-                  const stream = await navigator.mediaDevices.getUserMedia({
-                    video: true,
-                  });
-                  try {
-                    const video = document.createElement("video");
-                    video.srcObject = stream;
-                    video.muted = true;
-                    await video.play();
-                    const canvas = document.createElement("canvas");
-                    canvas.width = 800;
-                    canvas.height = 600;
-                    canvas.getContext("2d").drawImage(video, 0, 0, 800, 600);
-                    return Array.from(
-                      new Uint8Array(
-                        await (
-                          await new Promise((cb) => canvas.toBlob(cb))
-                        ).arrayBuffer(),
-                      ),
-                    );
-                  } finally {
-                    stream.getTracks().forEach((track) => track.stop());
-                  }
-                }),
-              );
-        await select("diary-photos", {
-          name: "sample.png",
-          mimeType: "image/png",
-          buffer,
-        });
+        let dimensions = [800, 600];
+        if (name === "camera") {
+          await click("diary-photos");
+          const dialog = page.locator("dialog[open]");
+          await dialog.getByRole("button", { name: "Camera", exact: true }).tap();
+          const shutter = dialog.getByRole("button", { name: "Insert photo" });
+          await shutter.waitFor();
+          dimensions = await dialog.locator("video").evaluate((video) => {
+            window.cameraTracks = video.srcObject.getTracks();
+            return [video.videoWidth, video.videoHeight];
+          });
+          assert(dimensions.every((edge) => edge > 0));
+          await shutter.tap();
+          await page.waitForFunction(() =>
+            window.cameraTracks.every((track) => track.readyState === "ended"),
+          );
+        } else {
+          const buffer = execFileSync(
+            "python3",
+            [
+              "-c",
+              "import sys; sys.path.insert(0,'tests'); from large_diary import picture; sys.stdout.buffer.write(picture(64,800,600))",
+            ],
+            { maxBuffer: 2000000 },
+          );
+          await select("diary-photos", {
+            name: "sample.png",
+            mimeType: "image/png",
+            buffer,
+          });
+        }
         await page.waitForSelector("#diary-photos-smaller");
         await delay(1600);
         await page.reload({ timeout: 45000 });
@@ -196,10 +202,13 @@ export async function checkRecovery(browser, prefix, cases, serveBuild) {
           "tests/backup-browser-archive.py",
           file,
           "picked",
+          ...dimensions.map(String),
         ]);
       } else if (name === "lists") {
         await open("lists");
-        await page.fill("#lists-add", "Pack boots");
+        await click("lists-add");
+        await page.keyboard.type("Pack boots");
+        assert.equal(await page.inputValue("#lists-add"), "Pack boots");
         await page.press("#lists-add", "Enter");
         await page.waitForSelector(".lists-title");
         await delay(550);
