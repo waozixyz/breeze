@@ -3,6 +3,7 @@ import { PracticeReminders } from "../reminders/view";
 import { Stack } from "ziran/mui/material";
 import { localDistribution } from "./distribution";
 import { Appearance, customAccent, resetDesign } from "./appearance";
+import { BadgeGallery } from "./badge-gallery";
 import { Data } from "./data";
 import { Radio } from "../radio/view";
 import { MoreApps } from "../navigation/more-apps";
@@ -63,6 +64,7 @@ export function Profile(props: {
     leaveLumi();
   }
   if (!props.active() || current !== "account") {
+    if (accountPage !== undefined) props.achievements.close();
     accountPage = undefined;
     accountBack = undefined;
   }
@@ -82,7 +84,6 @@ export function Profile(props: {
           active={() => props.active() && page.value === "account"}
           onBack={() => openPage("apps")}
           locale={props.locale}
-          achievements={props.achievements}
           dew={{
             app: "breeze",
             purchaseApp: "inbe",
@@ -95,6 +96,8 @@ export function Profile(props: {
           }}
           actions={
             <div>
+              <BadgeGallery registry={props.achievements} locale={props.locale}
+                active={() => props.active() && page.value === "account"} />
               <Data locale={props.locale} />
               <PracticeReminders locale={props.locale} />
             </div>

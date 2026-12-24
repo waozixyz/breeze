@@ -103,85 +103,85 @@ apps_write_error|Could not save changes.
 apps_command|What would you like to open?
 apps_play_button|PLAY
 badge.habits.created.1.title|An intention takes shape
-badge.habits.created.1.description|Record 1 distinct results: a valid saved habit.
+badge.habits.created.1.description|Save your first habit.
 badge.habits.days.1.title|First habit day
-badge.habits.days.1.description|Do this on 1 distinct dates: a completed habit day.
+badge.habits.days.1.description|Complete a habit for the first time.
 badge.habits.days.3.title|Three habit days
-badge.habits.days.3.description|Do this on 3 distinct dates: a completed habit day.
+badge.habits.days.3.description|Complete a habit on 3 different days.
 badge.habits.days.7.title|Seven habit days
-badge.habits.days.7.description|Do this on 7 distinct dates: a completed habit day.
+badge.habits.days.7.description|Complete a habit on 7 different days.
 badge.habits.days.14.title|Fourteen habit days
-badge.habits.days.14.description|Do this on 14 distinct dates: a completed habit day.
+badge.habits.days.14.description|Complete a habit on 14 different days.
 badge.habits.days.30.title|Thirty habit days
-badge.habits.days.30.description|Do this on 30 distinct dates: a completed habit day.
+badge.habits.days.30.description|Complete a habit on 30 different days.
 badge.habits.days.60.title|Sixty habit days
-badge.habits.days.60.description|Do this on 60 distinct dates: a completed habit day.
+badge.habits.days.60.description|Complete a habit on 60 different days.
 badge.habits.days.100.title|One hundred habit days
-badge.habits.days.100.description|Do this on 100 distinct dates: a completed habit day.
+badge.habits.days.100.description|Complete a habit on 100 different days.
 badge.habits.days.180.title|A habit history
-badge.habits.days.180.description|Do this on 180 distinct dates: a completed habit day.
+badge.habits.days.180.description|Complete a habit on 180 different days.
 badge.habits.days.365.title|A year of habit days
-badge.habits.days.365.description|Do this on 365 distinct dates: a completed habit day.
+badge.habits.days.365.description|Complete a habit on 365 different days.
 badge.habits.completions.10.title|Ten completions
-badge.habits.completions.10.description|Record 10 distinct results: a completed habit day.
+badge.habits.completions.10.description|Complete habits 10 times in total.
 badge.habits.completions.50.title|Fifty completions
-badge.habits.completions.50.description|Record 50 distinct results: a completed habit day.
+badge.habits.completions.50.description|Complete habits 50 times in total.
 badge.habits.completions.100.title|One hundred completions
-badge.habits.completions.100.description|Record 100 distinct results: a completed habit day.
+badge.habits.completions.100.description|Complete habits 100 times in total.
 badge.habits.completions.500.title|Five hundred completions
-badge.habits.completions.500.description|Record 500 distinct results: a completed habit day.
+badge.habits.completions.500.description|Complete habits 500 times in total.
 badge.habits.single_scheduled_days.7.title|One habit, seven times
-badge.habits.single_scheduled_days.7.description|For one habit, do this on 7 scheduled dates: a completed scheduled habit day.
+badge.habits.single_scheduled_days.7.description|Complete the same habit on 7 scheduled days.
 badge.habits.single_scheduled_days.30.title|One habit, thirty times
-badge.habits.single_scheduled_days.30.description|For one habit, do this on 30 scheduled dates: a completed scheduled habit day.
+badge.habits.single_scheduled_days.30.description|Complete the same habit on 30 scheduled days.
 badge.habits.single_scheduled_days.100.title|One habit, one hundred times
-badge.habits.single_scheduled_days.100.description|For one habit, do this on 100 scheduled dates: a completed scheduled habit day.
+badge.habits.single_scheduled_days.100.description|Complete the same habit on 100 scheduled days.
 badge.habits.counter_target.1.title|A target met
-badge.habits.counter_target.1.description|Record 1 distinct results: a counting habit’s target reached.
+badge.habits.counter_target.1.description|Reach the target for a counting habit.
 badge.habits.question_answer.1.title|An answer recorded
-badge.habits.question_answer.1.description|Record 1 distinct results: a genuine saved answer to a habit question.
+badge.habits.question_answer.1.description|Save an answer to a habit question.
 badge.habits.ended_span.1.title|A span recorded
-badge.habits.ended_span.1.description|Record 1 distinct results: a saved habit span with a valid start and end.
+badge.habits.ended_span.1.description|Record a habit with a start and an end time.
 badge.diary.days.1.title|First page
-badge.diary.days.1.description|Do this on 1 distinct dates: a nonempty saved diary entry.
+badge.diary.days.1.description|Write in your diary for the first time.
 badge.diary.days.3.title|Three pages
-badge.diary.days.3.description|Do this on 3 distinct dates: a nonempty saved diary entry.
+badge.diary.days.3.description|Write in your diary on 3 different days.
 badge.diary.days.7.title|Seven pages
-badge.diary.days.7.description|Do this on 7 distinct dates: a nonempty saved diary entry.
+badge.diary.days.7.description|Write in your diary on 7 different days.
 badge.diary.days.14.title|Fourteen pages
-badge.diary.days.14.description|Do this on 14 distinct dates: a nonempty saved diary entry.
+badge.diary.days.14.description|Write in your diary on 14 different days.
 badge.diary.days.30.title|Thirty pages
-badge.diary.days.30.description|Do this on 30 distinct dates: a nonempty saved diary entry.
+badge.diary.days.30.description|Write in your diary on 30 different days.
 badge.diary.days.60.title|Sixty pages
-badge.diary.days.60.description|Do this on 60 distinct dates: a nonempty saved diary entry.
+badge.diary.days.60.description|Write in your diary on 60 different days.
 badge.diary.days.100.title|One hundred pages
-badge.diary.days.100.description|Do this on 100 distinct dates: a nonempty saved diary entry.
+badge.diary.days.100.description|Write in your diary on 100 different days.
 badge.diary.days.180.title|An unfolding story
-badge.diary.days.180.description|Do this on 180 distinct dates: a nonempty saved diary entry.
+badge.diary.days.180.description|Write in your diary on 180 different days.
 badge.diary.days.365.title|A year of pages
-badge.diary.days.365.description|Do this on 365 distinct dates: a nonempty saved diary entry.
+badge.diary.days.365.description|Write in your diary on 365 different days.
 badge.diary.weeks.2.title|Two weeks remembered
-badge.diary.weeks.2.description|Do this in 2 distinct Monday–Sunday calendar weeks: a nonempty saved diary entry.
+badge.diary.weeks.2.description|Write in your diary in 2 different weeks.
 badge.diary.weeks.4.title|Four weeks remembered
-badge.diary.weeks.4.description|Do this in 4 distinct Monday–Sunday calendar weeks: a nonempty saved diary entry.
+badge.diary.weeks.4.description|Write in your diary in 4 different weeks.
 badge.diary.weeks.12.title|Twelve weeks remembered
-badge.diary.weeks.12.description|Do this in 12 distinct Monday–Sunday calendar weeks: a nonempty saved diary entry.
+badge.diary.weeks.12.description|Write in your diary in 12 different weeks.
 badge.diary.weeks.26.title|Twenty-six weeks remembered
-badge.diary.weeks.26.description|Do this in 26 distinct Monday–Sunday calendar weeks: a nonempty saved diary entry.
+badge.diary.weeks.26.description|Write in your diary in 26 different weeks.
 badge.diary.months.3.title|Three months remembered
-badge.diary.months.3.description|Do this in 3 distinct calendar months: a nonempty saved diary entry.
+badge.diary.months.3.description|Write in your diary in 3 different months.
 badge.diary.months.6.title|Six months remembered
-badge.diary.months.6.description|Do this in 6 distinct calendar months: a nonempty saved diary entry.
+badge.diary.months.6.description|Write in your diary in 6 different months.
 badge.diary.months.12.title|Twelve months remembered
-badge.diary.months.12.description|Do this in 12 distinct calendar months: a nonempty saved diary entry.
+badge.diary.months.12.description|Write in your diary in 12 different months.
 badge.diary.photo_days.1.title|A picture in your story
-badge.diary.photo_days.1.description|Do this on 1 distinct dates: a saved diary entry containing a valid photo.
+badge.diary.photo_days.1.description|Add a photo to a diary entry.
 badge.diary.photo_days.5.title|Five illustrated days
-badge.diary.photo_days.5.description|Do this on 5 distinct dates: a saved diary entry containing a valid photo.
+badge.diary.photo_days.5.description|Add photos to diary entries on 5 different days.
 badge.diary.photo_days.20.title|Twenty illustrated days
-badge.diary.photo_days.20.description|Do this on 20 distinct dates: a saved diary entry containing a valid photo.
+badge.diary.photo_days.20.description|Add photos to diary entries on 20 different days.
 badge.diary.return.14.title|A new page again
-badge.diary.return.14.description|Return after at least 14 full days without this activity: a nonempty saved diary entry.
+badge.diary.return.14.description|Write in your diary after at least 14 days away.
 theme_label|Theme
 theme_sky|Sky
 theme_ocean|Ocean
@@ -335,3 +335,4 @@ orientation_portrait|Portrait
 orientation_landscape|Landscape
 orientation_sensor|Sensor
 fullscreen_label|Fullscreen
+badge_earned|Earned

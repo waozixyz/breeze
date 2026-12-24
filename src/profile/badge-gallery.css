@@ -1,0 +1,151 @@
+.badge-book {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 3px solid #835329;
+  border-radius: 16px;
+  background: linear-gradient(#fff2cb, #edcf95);
+  color: #472b20;
+  overflow: hidden;
+}
+.badge-strip {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 5px 8px;
+  background: linear-gradient(#893c97, #542362);
+  border-bottom: 3px solid #d6a04e;
+  color: #fff8e0;
+}
+.badge-strip h2 {
+  margin: 0 0 0 50px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+#badge-detail .badge-strip h2 { margin: 0 50px 0 0; }
+.badge-strip button {
+  appearance: none;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: white;
+  background: linear-gradient(#ce5241, #972d29);
+  border: 2px solid #f0bd70;
+}
+#badge-back { background: #482152; }
+#badge-tabs {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: row;
+  margin: 6px 12px 8px;
+  overflow-x: auto;
+}
+#badge-tabs button.mui-tab {
+  flex: 1;
+  min-width: 78px;
+  width: auto;
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #603d2b;
+  background: transparent;
+  border-bottom: 3px solid #ceab70;
+}
+#badge-tabs button.mui-tab[aria-selected="true"] {
+  border-bottom-color: #772d83;
+  color: #692571;
+  background: #f5dca8;
+}
+.badge-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+.badge-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 6px;
+}
+.badge-grid button.badge-card {
+  appearance: none;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  border: 3px solid #57341e;
+  overflow: hidden;
+  background: #231827;
+  color: #fff3c8;
+  box-shadow: 0 2px 0 #b79050;
+}
+.badge-card img { opacity: 0.77; }
+.badge-grid button.badge-card.earned { border-color: #ffa916; }
+.badge-card.earned img { opacity: 1; }
+.badge-book button:focus-visible { outline: 3px solid #07766c; outline-offset: 1px; }
+.badge-grid button.badge-card:active { border-color: #fff2a6; }
+.badge-mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 4px;
+  border-radius: 8px 0 0 0;
+  background: #ffa916;
+  color: #35190e;
+  font-size: 14px;
+  font-weight: 800;
+}
+.badge-tally {
+  text-align: center;
+  flex-shrink: 0;
+  margin: 8px 16px 0;
+  border-top: 1px solid #c09759;
+  padding: 10px 0 13px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#badge-detail .badge-scroll { display: flex; flex-direction: column; }
+.badge-page {
+  box-sizing: border-box;
+  flex-grow: 1;
+  flex-shrink: 0;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 24px;
+  text-align: center;
+}
+.badge-portrait {
+  display: flex;
+  overflow: hidden;
+  border: 4px solid #9b652c;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 #c29955;
+}
+.badge-page h3 { font-size: 23px; font-weight: 800; margin: 6px 0 0; }
+.badge-page p { line-height: 1.45; font-size: 16px; margin: 0; }
+.badge-meter { width: 80%; height: 9px; background: #ceb079; border-radius: 5px; overflow: hidden; }
+.badge-meter div { height: 9px; background: #6c3279; }
