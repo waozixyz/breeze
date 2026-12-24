@@ -3,6 +3,16 @@
 Open **Break reminders** from the notification-area menu or Profile's appearance
 settings. Reminders start disabled. Each account or local identity owns its
 settings; the daily activity total and daily skip survive an application restart.
+Today's per-timer counters and the last seven completed days survive a restart
+too. The settings page shows, per timer, **Last 7 days (taken / skipped /
+postponed)** — taken includes natural rests — or **No break statistics yet**
+while empty. `src/breaks/controller` exports `importBreakDays(rows, day)` for
+the migration step: rows are legacy `break_days` rows already filtered to the
+account's user (`localDate`, `breakType` 0 micro / 1 rest / 2 daily, optional
+`taken`, `natural`, `skipped`, `postponed`, `updatedAt`); `day` is `today()`.
+Rows for completed days fill missing days inside the window without touching
+recorded history; rows for today are added to the live timers, so the call is
+not idempotent. It returns whether anything was applied.
 The three timers retain the legacy defaults: short break after 180 seconds of
 activity with 30 seconds of rest, rest after 2700 seconds with 600 seconds of
 rest, and a daily limit of 14400 seconds. Intervals, rest, postponement, prompt
@@ -39,8 +49,8 @@ preferences remain intact and disable reminder writes. Daily progress resets on
 a change of local calendar day, without changing monotonic activity accounting.
 
 Remaining legacy work includes reminder sounds, input-blocking modes, a separate
-HUD/window, weekly history, practice shortcuts within a reminder,
-and browser/Wayland/device providers. This increment does
+HUD/window, practice shortcuts within a reminder, and browser/Wayland/device
+providers. This increment does
 not establish full legacy or installed-target parity. Android Practice timers,
 background playback and habit alarms are separate systems.
 
@@ -51,6 +61,8 @@ Run these serially from Breeze:
 ZIRAN_ANDROID_SIGNING=debug ZIRAN_ANDROID_ABIS=arm64-v8a sh android/build.sh build
 ../../ziran/ziran build tests/break-rules.test.ts --target native -o /absolute/scratch/break-rules
 /absolute/scratch/break-rules
+../../ziran/ziran build tests/break-history.test.ts --target native -o /absolute/scratch/break-history
+/absolute/scratch/break-history
 python3 tests/tray-lifecycle.py --reminders --artifacts /absolute/scratch/breeze-reminders
 python3 tests/session-navigation.py --case all --image /absolute/scratch/breeze-reminders/session-navigation --artifacts /absolute/scratch/breeze-navigation
 ```

@@ -1,5 +1,7 @@
 // Local reminder decisions. Only the host supplies idle and monotonic clocks;
 // rendering cadence, civil time and application focus never stand in for input.
+import { calendarDate, dayOrdinal } from "ziran/time/calendar";
+
 export type Activity = { idleMs: number; elapsedMs: number; awakeMs: number };
 export type ReminderMode = "normal" | "quiet" | "suspended";
 export type TimerOptions = {
@@ -32,9 +34,29 @@ export type Timer = {
   skippedCount: number;
   postponed: number;
 };
+export type DayCounts = {
+  taken: number;
+  natural: number;
+  skipped: number;
+  postponed: number;
+};
+export type DayHistory = { day: number; counts: DayCounts[] };
+export type WeekTotals = { taken: number; skipped: number; postponed: number };
+/** One legacy `break_days(user_id, local_date, break_type, ...)` row. */
+export type BreakDayRow = {
+  localDate: string;
+  breakType: number;
+  taken?: number;
+  natural?: number;
+  skipped?: number;
+  postponed?: number;
+  updatedAt?: number;
+};
 export type BreakEngine = {
   options: BreakOptions;
   timers: Timer[];
+  /** Completed local days, ascending, at most the last seven. */
+  week: DayHistory[];
   day: number;
   mode: ReminderMode;
   modeUntil: number;
@@ -44,6 +66,9 @@ export type BreakEngine = {
 };
 
 export const timerNames = ["micro", "rest", "daily"];
+
+const historyDays = 7;
+const countLimit = 1000000;
 
 export function defaultOptions(): BreakOptions {
   return {
@@ -152,6 +177,7 @@ export function createEngine(options: BreakOptions): BreakEngine {
   return {
     options,
     timers: [timer(), timer(), timer()],
+    week: [],
     day: 0,
     mode: "normal",
     modeUntil: 0,
@@ -159,6 +185,89 @@ export function createEngine(options: BreakOptions): BreakEngine {
     readingActive: false,
     serial: 0
   };
+}
+
+/** Snapshot today's per-timer counters exactly as the timers hold them. */
+export function dayCounts(engine: BreakEngine): DayCounts[] {
+  return engine.timers.map((current) => ({
+    taken: current.taken,
+    natural: current.natural,
+    skipped: current.skippedCount,
+    postponed: current.postponed
+  }));
+}
+
+/** Add converted counters onto the live timers, clamped to sane values. */
+export function addLiveCounts(engine: BreakEngine, counts: DayCounts[]): void {
+  for (let index = 0; index < 3 && index < counts.length; index++) {
+    const added = counts[index];
+    if (!added) continue;
+    const current = engine.timers[index];
+    current.taken = Math.min(countLimit, current.taken + added.taken);
+    current.natural = Math.min(countLimit, current.natural + added.natural);
+    current.skippedCount = Math.min(
+      countLimit,
+      current.skippedCount + added.skipped
+    );
+    current.postponed = Math.min(
+      countLimit,
+      current.postponed + added.postponed
+    );
+  }
+}
+
+/** Replace or append one completed day, keep ascending order and the window. */
+export function addHistoryDay(
+  engine: BreakEngine,
+  day: number,
+  counts: DayCounts[]
+): void {
+  const entries = engine.week.filter((entry) => entry.day !== day);
+  entries.push({ day, counts: counts.map((entry) => ({ ...entry })) });
+  entries.sort((first, second) => first.day - second.day);
+  engine.week = entries.slice(-historyDays);
+}
+
+/** Sort ascending, drop repeated days keeping the newest, keep the last seven. */
+export function normalizeHistory(history: DayHistory[]): DayHistory[] {
+  const entries = history.slice();
+  entries.sort((first, second) => first.day - second.day);
+  const unique: DayHistory[] = [];
+  for (const entry of entries) {
+    const previous = unique[unique.length - 1];
+    if (previous && previous.day === entry.day) {
+      unique[unique.length - 1] = entry;
+    } else {
+      unique.push(entry);
+    }
+  }
+  return unique.slice(-historyDays);
+}
+
+/** Last 7 days for one timer; taken includes natural. Empty means no data. */
+export function weekTotals(
+  engine: BreakEngine,
+  index: number
+): WeekTotals | undefined {
+  let taken = 0;
+  let skipped = 0;
+  let postponed = 0;
+  const current = engine.timers[index];
+  if (current) {
+    taken += current.taken + current.natural;
+    skipped += current.skippedCount;
+    postponed += current.postponed;
+  }
+  for (const entry of engine.week) {
+    const counts = entry.counts[index];
+    if (!counts) continue;
+    taken += counts.taken + counts.natural;
+    skipped += counts.skipped;
+    postponed += counts.postponed;
+  }
+  return taken === 0 && skipped === 0 && postponed === 0
+    ? undefined
+    : { taken, skipped, postponed };
 }
 
 export function setTimedMode(
@@ -289,6 +398,10 @@ export function setDay(engine: BreakEngine, day: number): boolean {
   if (engine.day === day) {
     return false;
   }
+  // Move the finished day into the rolling window before the counters clear.
+  if (engine.day !== 0) {
+    addHistoryDay(engine, engine.day, dayCounts(engine));
+  }
   engine.day = day;
   // A point sample cannot allocate an unsampled interval across local days.
   // Establish a fresh baseline instead of charging yesterday to today's limit.
@@ -301,6 +414,152 @@ export function setDay(engine: BreakEngine, day: number): boolean {
   reset(engine.timers[2]);
   engine.timers[2].skipped = false;
   return true;
+}
+
+/** Strict structure for one saved day's per-timer counters. */
+export function validCounts(value: unknown): value is DayCounts[] {
+  if (!Array.isArray(value) || value.length !== 3) {
+    return false;
+  }
+  for (const entry of value) {
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+      return false;
+    }
+    const counts = entry as DayCounts;
+    for (const key of ["taken", "natural", "skipped", "postponed"]) {
+      const count = counts[key as "taken"];
+      if (!Number.isInteger(count) || count < 0 || count > countLimit) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/** Strict structure for the saved seven-day window. */
+export function validHistory(value: unknown): value is DayHistory[] {
+  if (!Array.isArray(value) || value.length > historyDays) {
+    return false;
+  }
+  for (const entry of value) {
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+      return false;
+    }
+    const day = (entry as DayHistory).day;
+    if (
+      !Number.isInteger(day) ||
+      day <= 0 ||
+      day > 99999999 ||
+      !validCounts((entry as DayHistory).counts)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Strictly validate one legacy `break_days` row; damaged rows are skipped. */
+export function parseBreakDayRow(
+  row: BreakDayRow
+): { day: number; index: number; counts: DayCounts } | undefined {
+  if (row === null || typeof row !== "object" || Array.isArray(row)) {
+    return undefined;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(row.localDate));
+  if (!match) {
+    return undefined;
+  }
+  const date =
+    Number(match[1]) * 10000 + Number(match[2]) * 100 + Number(match[3]);
+  const day = dayOrdinal(date);
+  if (date < 10101 || !Number.isInteger(day) || calendarDate(day) !== date) {
+    return undefined;
+  }
+  const index = row.breakType;
+  if (index !== 0 && index !== 1 && index !== 2) {
+    return undefined;
+  }
+  const counts: DayCounts = { taken: 0, natural: 0, skipped: 0, postponed: 0 };
+  for (const key of ["taken", "natural", "skipped", "postponed"] as const) {
+    const value = row[key];
+    if (value === undefined || value === null) continue;
+    if (!Number.isInteger(value) || value < 0 || value > countLimit) {
+      return undefined;
+    }
+    counts[key] = value;
+  }
+  if (
+    row.updatedAt !== undefined &&
+    row.updatedAt !== null &&
+    (!Number.isInteger(row.updatedAt) || row.updatedAt < 0)
+  ) {
+    return undefined;
+  }
+  return { day, index, counts };
+}
+
+/**
+ * Merge legacy `break_days` rows into the rolling window. Rows for completed
+ * days fill missing days without overwriting recorded history; rows for today
+ * come back separately for the caller to add to the live timers. Rows outside
+ * the seven-day window are dropped and malformed rows are skipped.
+ */
+export function mergeBreakDays(
+  history: DayHistory[],
+  rows: BreakDayRow[],
+  today: number
+): { history: DayHistory[]; todayCounts: DayCounts[] } {
+  const merged = new Map<number, DayCounts[]>();
+  for (const entry of history) {
+    merged.set(entry.day, entry.counts.map((counts) => ({ ...counts })));
+  }
+  const recorded = new Set<number>(merged.keys());
+  const empty = (): DayCounts => ({
+    taken: 0,
+    natural: 0,
+    skipped: 0,
+    postponed: 0
+  });
+  const todayCounts: DayCounts[] = [empty(), empty(), empty()];
+  if (!Number.isInteger(today) || today <= 0) {
+    return { history: normalizeHistory(history), todayCounts };
+  }
+  const revisions = new Map<number, number>();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const parsed = parseBreakDayRow(row);
+    if (!parsed || parsed.day > today) {
+      continue;
+    }
+    const revision =
+      row.updatedAt === undefined || row.updatedAt === null ? 0 : row.updatedAt;
+    const key = parsed.day * 3 + parsed.index;
+    const seen = revisions.get(key);
+    if (seen !== undefined && revision < seen) {
+      continue;
+    }
+    revisions.set(key, revision);
+    if (parsed.day === today) {
+      todayCounts[parsed.index] = parsed.counts;
+      continue;
+    }
+    // Days this Breeze already recorded stay untouched; imports fill gaps.
+    if (recorded.has(parsed.day)) {
+      continue;
+    }
+    let counts = merged.get(parsed.day);
+    if (!counts) {
+      counts = [empty(), empty(), empty()];
+      merged.set(parsed.day, counts);
+    }
+    counts[parsed.index] = parsed.counts;
+  }
+  const result: DayHistory[] = [];
+  for (const entry of merged) {
+    if (entry[0] >= today - historyDays + 1 && entry[0] < today) {
+      result.push({ day: entry[0], counts: entry[1] });
+    }
+  }
+  return { history: normalizeHistory(result), todayCounts };
 }
 
 export function observeActivity(

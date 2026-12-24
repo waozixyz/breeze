@@ -14,7 +14,12 @@ import {
   reminderMode,
   reminderStatus
 } from "./controller";
-import { timerNames, type BreakOptions, type TimerOptions } from "./rules";
+import {
+  timerNames,
+  weekTotals,
+  type BreakOptions,
+  type TimerOptions
+} from "./rules";
 import "./view.css";
 
 function update(change: (options: BreakOptions) => void): void {
@@ -245,6 +250,20 @@ export function BreakSettings(props: { locale: number }) {
               {text("next") +
                 " " +
                 duration(entry.limit - reminderEngine().timers[index].active / 1000)}
+            </p>
+            <p id={"breeze-break-week-" + name}>
+              {() => {
+                const stats = weekTotals(reminderEngine(), index);
+                return stats
+                  ? text("week_stats") +
+                      " " +
+                      stats.taken +
+                      " / " +
+                      stats.skipped +
+                      " / " +
+                      stats.postponed
+                  : text("no_data");
+              }}
             </p>
           </section>
         );

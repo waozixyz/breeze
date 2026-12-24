@@ -5,8 +5,13 @@ import { accountKey } from "../navigation/launcher-state";
 import { legacySetting } from "../migration/legacy";
 import {
   activeBreak,
+  addLiveCounts,
+  addHistoryDay,
   createEngine,
+  dayCounts,
   defaultOptions,
+  mergeBreakDays,
+  normalizeHistory,
   observeActivity,
   postponeBreak,
   setDay,
@@ -16,10 +21,18 @@ import {
   importOptions,
   validOptions,
   setTimedMode,
+  type BreakDayRow,
+  type DayCounts,
+  type DayHistory,
+  validCounts,
+  validHistory,
   type ReminderMode,
   type BreakEngine,
   type BreakOptions
 } from "./rules";
+
+// Other tasks merge legacy data through importBreakDays below.
+export type { BreakDayRow, DayCounts, DayHistory };
 
 export const breaksChanged = signal(0);
 let identity = "";
@@ -48,20 +61,34 @@ function restore(): void {
   engine = createEngine(options);
   setDay(engine, today());
   if (value && typeof value === "object" && !Array.isArray(value)) {
-    const state = value as { day?: number; active?: number; skipped?: boolean };
+    const state = value as {
+      day?: number;
+      active?: number;
+      skipped?: boolean;
+      counts?: unknown;
+      week?: unknown;
+    };
+    const baseline =
+      state.day !== undefined ||
+      state.active !== undefined ||
+      state.skipped !== undefined;
     if (
-      (state.day !== undefined ||
-        state.active !== undefined ||
-        state.skipped !== undefined) &&
-      (!Number.isInteger(state.day) ||
-        typeof state.active !== "number" ||
-        !Number.isInteger(state.active) ||
-        state.active < 0 ||
-        state.active > 9007199254740991 ||
-        typeof state.skipped !== "boolean")
+      (baseline || state.counts !== undefined || state.week !== undefined) &&
+      ((baseline &&
+        (!Number.isInteger(state.day) ||
+          typeof state.active !== "number" ||
+          !Number.isInteger(state.active) ||
+          state.active < 0 ||
+          state.active > 9007199254740991 ||
+          typeof state.skipped !== "boolean")) ||
+        (state.counts !== undefined && !validCounts(state.counts)) ||
+        (state.week !== undefined && !validHistory(state.week)))
     ) {
       error = "preferences";
       return;
+    }
+    if (state.week !== undefined && validHistory(state.week)) {
+      engine.week = normalizeHistory(state.week);
     }
     if (
       state.day === engine.day &&
@@ -73,6 +100,19 @@ function restore(): void {
     ) {
       engine.timers[2].active = state.active;
       engine.timers[2].skipped = state.skipped;
+      // Same local day: the saved counters are today's numbers.
+      if (state.counts !== undefined && validCounts(state.counts)) {
+        addLiveCounts(engine, state.counts);
+      }
+    } else if (
+      Number.isInteger(state.day) &&
+      (state.day as number) > 0 &&
+      (state.day as number) < engine.day &&
+      state.counts !== undefined &&
+      validCounts(state.counts)
+    ) {
+      // Restart after midnight: keep the finished day in the window.
+      addHistoryDay(engine, state.day as number, state.counts);
     }
   } else {
     const day = Number(legacySetting("break_daily_state_day"));
@@ -100,9 +140,39 @@ function save(): void {
       options: engine.options,
       day: engine.day,
       active: engine.timers[2].active,
-      skipped: engine.timers[2].skipped
+      skipped: engine.timers[2].skipped,
+      counts: dayCounts(engine),
+      week: engine.week
     })
   );
+}
+
+/**
+ * Merge legacy `break_days` rows for this account into the seven-day history.
+ * Call once per account after the migration receipt; rows must already be
+ * filtered to the matching user. Rows for today are added to the live timers
+ * and are not idempotent. Returns whether anything was applied.
+ */
+export function importBreakDays(rows: BreakDayRow[], day: number): boolean {
+  if (
+    !identity ||
+    identity !== accountKey() ||
+    error === "preferences" ||
+    !Array.isArray(rows) ||
+    !Number.isInteger(day) ||
+    day <= 0
+  ) {
+    return false;
+  }
+  const merged = mergeBreakDays(engine.week, rows, day);
+  if (!validHistory(merged.history)) {
+    return false;
+  }
+  engine.week = merged.history;
+  addLiveCounts(engine, merged.todayCounts);
+  save();
+  breaksChanged.value++;
+  return true;
 }
 
 export function reminderEngine(): BreakEngine {
