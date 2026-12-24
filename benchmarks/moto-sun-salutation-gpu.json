@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-24",
+  "exercise": "Sun Salutation, Android shortcut practice_id 2, cold launch into an empty profile",
+  "device": "Moto e6 play, Android 9, armeabi-v7a",
+  "renderer": "PowerVR Rogue GE8320",
+  "gl": "OpenGL ES 3.2 build 1.10@5130912",
+  "package": "xyz.waozi.inbx",
+  "version_code": 6,
+  "version_name": "0.1.5",
+  "build": "Android AOT debug, ZIRAN_ANDROID_FRAME_TIMING=1 and ZIRAN_ANDROID_INPUT_TIMING=1",
+  "checkout": {
+    "breeze": "ee0bef4d180d92a24e3185c29b00020070a54343",
+    "practice": "04267b0251486eb1c023159231aa164d0d900cb0",
+    "async_ziran": "a4722acd3ca81221687e220a58f3cdfeea77ec1e",
+    "async_three": "d35461303d3d3ba1ccb5095a528d3c97f966c883"
+  },
+  "provenance": "Current local checkouts, including concurrent work on page preparation. Initial and probe runs used the synchronous shader path with on-device frame logging. Probe added temporary timing around GLES calls exceeding 1 ms. Each installed APK hash matched the recorded build and the test package was removed between runs.",
+  "measurement": "Match the first nonempty ZX_THREE draw timestamp to a successful ZX_FRAME interval in the same process. Frame duration ends at EGL swap return. Gaps are between successive swap returns. These are single instrumented samples. The first 3D frame duration excludes time waiting for the figure. Screen scanout and touch latency were not measured.",
+  "first_scene": {
+    "meshes": 31,
+    "target_pixels": [
+      664,
+      790
+    ],
+    "unused_rgba8_target_bytes_avoided": 2098240
+  },
+  "runs": [
+    {
+      "name": "initial",
+      "pid": 26921,
+      "apk_sha256": "6b688c75bd264adfba2cd84c98c5cd5003d4d7ac8dfc323977b9633bb2d5c9b3",
+      "swaps": 911,
+      "first_3d_frame_ms": 599.12,
+      "first_3d_swap_gap_ms": 600.15,
+      "first_swap_to_first_3d_swap_ms": 1435.83,
+      "observed_ms": 18615.32,
+      "median_swap_gap_ms": 17.56,
+      "p95_swap_gap_ms": 32.26,
+      "max_swap_gap_ms": 600.15,
+      "after_first_3d_max_swap_gap_ms": 290.55
+    },
+    {
+      "name": "probe",
+      "pid": 28078,
+      "apk_sha256": "12b84559299c40b5b6a3cf5be8864172dd50c4f63a2e0e15b074d0178ef53840",
+      "swaps": 433,
+      "first_3d_frame_ms": 588.63,
+      "first_3d_swap_gap_ms": 590.56,
+      "first_swap_to_first_3d_swap_ms": 1466.46,
+      "observed_ms": 9631.66,
+      "median_swap_gap_ms": 17.72,
+      "p95_swap_gap_ms": 33.4,
+      "max_swap_gap_ms": 590.56,
+      "after_first_3d_max_swap_gap_ms": 56.01,
+      "compile_and_link_calls_over_1ms_total_ms": 556.72
+    },
+    {
+      "name": "async",
+      "pid": 29580,
+      "apk_sha256": "9adcd4f90831efd11c28135789d930a4985f6876406ee0a79a89dabd2ca3397a",
+      "swaps": 941,
+      "first_3d_frame_ms": 30.85,
+      "first_3d_swap_gap_ms": 34.07,
+      "first_swap_to_first_3d_swap_ms": 1375.17,
+      "observed_ms": 18650.86,
+      "median_swap_gap_ms": 17.57,
+      "p95_swap_gap_ms": 32.17,
+      "max_swap_gap_ms": 366.1,
+      "after_first_3d_max_swap_gap_ms": 276.63,
+      "shader_mask": "31",
+      "shader_worker_ms": 643.72,
+      "swaps_during_compile": 35,
+      "max_interval_within_compile_ms": 32.52
+    }
+  ],
+  "limits": "The longest gap in the async run was between the first two swaps, before shader compilation. Other gaps also remain after the first 3D draw. No general frame-rate guarantee follows from these runs.",
+  "background_resume": {
+    "apk_sha256": "9adcd4f90831efd11c28135789d930a4985f6876406ee0a79a89dabd2ca3397a",
+    "pid": 30130,
+    "test": "Home requested during startup. Brought the same activity back to the foreground. The actual background transition followed the first figure draw.",
+    "successful_swaps": 425,
+    "nonempty_draws_in_swaps": 19,
+    "unique_scene_serials": 4,
+    "same_process": true,
+    "target_pixels_in_order": [
+      [
+        664,
+        790
+      ],
+      [
+        692,
+        692
+      ],
+      [
+        214,
+        214
+      ],
+      [
+        186,
+        228
+      ],
+      [
+        554,
+        1076
+      ],
+      [
+        664,
+        790
+      ]
+    ],
+    "shader_batches": 1
+  }
+}
