@@ -8,6 +8,7 @@ import {
   resetUpdates,
   setUpdateChannel,
   setUpdateTransport,
+  updateDue,
   updateChannel,
   updateFrame,
   updateStatus,
@@ -154,6 +155,32 @@ for (let now = 0; now < 200000; now += 10000) {
   updateFrame(now);
 }
 check(requestsMade() === 0, "Store builds never check");
+
+// Wake times are deltas from the frame clock, because that clock restarts
+// with the process; the gate itself keeps persistent Unix seconds.
+setUpdateChannel("direct");
+check(updateDue(10000, 500000) === 10100, "An uninitialized check wakes soon");
+setUpdateChannel("store");
+updateFrame(1000);
+check(updateDue(10000, 500000) === Infinity, "A store build never wakes the check");
+stored = JSON.stringify({ lastUnix: 1000 });
+setUpdateChannel("direct");
+updateFrame(2000);
+check(
+  updateDue(10000, 2000) === 10000 + 85400 * 1000,
+  "An idle check wakes at its stored next day"
+);
+stored = "";
+queue = [{ state: "pending" }, { state: "done", status: 200, body: '{"version":"9.0.0"}' }];
+setUpdateChannel("direct");
+updateFrame(5000);
+check(updateDue(10000, 5000) === 11000, "A running check wakes at its poll deadline");
+updateFrame(5001);
+updateFrame(5002);
+check(
+  updateDue(10000, 5001) === Infinity && updateStatus() === "available",
+  "A visible update stops waking the check"
+);
 
 print(
   "PASS update check: versions, appcast parsing, editions, daily gate, restart, failures"
