@@ -6,6 +6,7 @@ import runpy
 import select
 import subprocess
 import tempfile
+import time
 
 
 HERE = Path(__file__).resolve().parent
@@ -42,12 +43,28 @@ def _timing(event, stamps):
                 durable_upper_ms=(confirmed - low + 9999) // 10000 / 100)
 
 
+def _saved_event(previous, read_events):
+    # Small writes can finish before the runner flushes its input trace.
+    # Poll logcat only. Keep the original observer timestamps and tap once.
+    deadline = time.monotonic() + 3
+    while True:
+        events = [e for e in read_events() if e['event_id'] > previous]
+        if len(events) > 1:
+            raise RuntimeError('Multiple new inputs during one check-in')
+        if events and events[0]['outcome'] == 'presented':
+            return events[0]
+        if time.monotonic() >= deadline:
+            raise RuntimeError('No presented check-in after input ' + str(previous))
+        time.sleep(.05)
+
+
 def observe_write(path, x, y, pid, input_trace, foreground):
     """Tap once. Bound the save from finger lift through directory sync."""
     if not re.fullmatch(r'files/ziran/habits/[a-zA-Z0-9_.-]*habits-v1\.json', path):
         raise ValueError('Expected the disposable guest history')
     collect = runpy.run_path(str(HERE / '../../../ziran/tests/benchmarks/platform-runners/input_latency.py'))['collect']
-    previous = {int(line.split('\t')[3]) for line in input_trace(pid) if line.startswith('ZX_INPUT\t1\tinput\t')}
+    previous = max((int(line.split('\t')[3]) for line in input_trace(pid)
+                    if line.startswith('ZX_INPUT\t1\tinput\t')), default=0)
     with subprocess.Popen(GUEST + [WATCH, *path.rsplit('/', 1)], stdout=subprocess.PIPE) as proc:
         try:
             if not select.select([proc.stdout], [], [], 5)[0] or proc.stdout.readline().strip() != b'READY':
@@ -60,7 +77,5 @@ def observe_write(path, x, y, pid, input_trace, foreground):
         finally:
             if proc.poll() is None:
                 proc.kill()
-    events = [e for e in collect(input_trace(pid))['events'] if e['event_id'] not in previous]
-    if len(events) != 1:
-        raise RuntimeError('Expected exactly one measured check-in')
-    return _timing(events[0], map(int, output.split()))
+    event = _saved_event(previous, lambda: collect(input_trace(pid))['events'])
+    return _timing(event, map(int, output.split()))

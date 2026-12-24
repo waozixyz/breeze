@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import struct
 
-from habits_watch import _timing
+from habits_watch import _saved_event, _timing
 
 
 def load():
@@ -19,6 +19,19 @@ def load():
 def check(condition, message):
     if not condition:
         raise SystemExit('FAIL ' + message)
+
+
+def test_delayed_trace():
+    old = dict(event_id=2, outcome='presented')
+    new = dict(event_id=3, outcome='presented')
+    events = iter([[old], [dict(new, outcome='incomplete_dispatch')], [new]])
+    check(_saved_event(2, lambda: next(events)) == new, 'wait for the original input frame')
+    try:
+        _saved_event(1, lambda: [old, new])
+    except RuntimeError:
+        pass
+    else:
+        raise SystemExit('FAIL accepted ambiguous inputs')
 
 
 def test_durability():
@@ -134,6 +147,7 @@ def test_stored_days(m):
 
 
 load_and_run = load()
+test_delayed_trace()
 test_durability()
 test_stored_days(load_and_run)
 test_present_bounds(load_and_run)
