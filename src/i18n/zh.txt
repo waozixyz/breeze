@@ -269,10 +269,11 @@ data_clear_practice|练习记录和设置
 data_clear_habits|习惯和 Lumi 聊天
 data_clear_diary|日记和照片
 data_clear_lists|清单
-data_clear_files|你自己的音乐和下载内容
+data_clear_files|你自己的音乐、声音和下载内容
 data_clear_account|你将退出登录。密钥会留在此设备上，服务器上的数据不变。尚未同步的内容会丢失。
 data_clear_guest|没有账户就没有其他副本。
 data_clear_shared|此电脑上单独的 Habits、Practice、Diary 和 Lumi 应用使用相同的数据。
+data_clear_legacy|旧版本保存在浏览器中的数据会留在此设备上。
 data_clear_button|清除
 data_cleared|数据已清除
 data_cleared_partly|有些文件无法删除

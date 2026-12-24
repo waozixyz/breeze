@@ -17,8 +17,8 @@ breeze_guide_next|Avanti
 breeze_guide_finish|Fine
 breeze_guide_again|Mostra di nuovo la guida
 breeze_guide_step|Passo %d di %d
-breeze_guide_unavailable|Larchiviazione della guida non è disponibile, quindi per ora i progressi non possono essere salvati.
-apps_search|Cerca unapp
+breeze_guide_unavailable|L’archiviazione della guida non è disponibile, quindi per ora i progressi non possono essere salvati.
+apps_search|Cerca un’app
 apps_clear_search|Cancella la ricerca
 apps_list_view|Vista elenco
 apps_grid_view|Vista griglia
@@ -27,7 +27,7 @@ apps_no_results|Nessuna app trovata
 apps_open|Apri
 apps_pin|Fissa
 apps_unpin|Sblocca
-apps_move_app|Sposta lapp
+apps_move_app|Sposta l’app
 apps_previous|Precedente
 apps_next|Successiva
 apps_tab_profile|Profilo
@@ -55,8 +55,8 @@ apps_elist_add_item|Aggiungi
 apps_elist_delete_list|Elimina elenco
 apps_elist_settings|Impostazioni elenco
 apps_elist_delete_question|Eliminare questo elenco?
-apps_elist_undo|Annulla leliminazione
-apps_elist_add_item_placeholder|Aggiungi unattività…
+apps_elist_undo|Annulla l’eliminazione
+apps_elist_add_item_placeholder|Aggiungi un’attività…
 apps_elist_item_name_placeholder|Nome attività
 apps_elist_new_list_placeholder|Dai un nome al tuo nuovo elenco
 apps_elist_list_name_placeholder|Nome elenco
@@ -102,8 +102,8 @@ apps_local_lists|Salvati su questo dispositivo
 apps_write_error|Impossibile salvare le modifiche.
 apps_command|Cosa vuoi aprire?
 apps_play_button|GIOCA
-badge.habits.created.1.title|Unintenzione prende forma
-badge.habits.created.1.description|Registra 1 risultato distinto: unabitudine valida salvata.
+badge.habits.created.1.title|Un’intenzione prende forma
+badge.habits.created.1.description|Registra 1 risultato distinto: un’abitudine valida salvata.
 badge.habits.days.1.title|Prima giornata di abitudini
 badge.habits.days.1.description|Fai questo in 1 data distinta: una giornata di abitudine completata.
 badge.habits.days.3.title|Tre giornate di abitudini
@@ -130,14 +130,14 @@ badge.habits.completions.100.title|Cento completamenti
 badge.habits.completions.100.description|Registra 100 risultati distinti: una giornata di abitudine completata.
 badge.habits.completions.500.title|Cinquecento completamenti
 badge.habits.completions.500.description|Registra 500 risultati distinti: una giornata di abitudine completata.
-badge.habits.single_scheduled_days.7.title|Unabitudine, sette volte
-badge.habits.single_scheduled_days.7.description|Per unabitudine, fai questo in 7 date pianificate distinte: una giornata pianificata di abitudine completata.
-badge.habits.single_scheduled_days.30.title|Unabitudine, trenta volte
-badge.habits.single_scheduled_days.30.description|Per unabitudine, fai questo in 30 date pianificate distinte: una giornata pianificata di abitudine completata.
-badge.habits.single_scheduled_days.100.title|Unabitudine, cento volte
-badge.habits.single_scheduled_days.100.description|Per unabitudine, fai questo in 100 date pianificate distinte: una giornata pianificata di abitudine completata.
+badge.habits.single_scheduled_days.7.title|Un’abitudine, sette volte
+badge.habits.single_scheduled_days.7.description|Per un’abitudine, fai questo in 7 date pianificate distinte: una giornata pianificata di abitudine completata.
+badge.habits.single_scheduled_days.30.title|Un’abitudine, trenta volte
+badge.habits.single_scheduled_days.30.description|Per un’abitudine, fai questo in 30 date pianificate distinte: una giornata pianificata di abitudine completata.
+badge.habits.single_scheduled_days.100.title|Un’abitudine, cento volte
+badge.habits.single_scheduled_days.100.description|Per un’abitudine, fai questo in 100 date pianificate distinte: una giornata pianificata di abitudine completata.
 badge.habits.counter_target.1.title|Un obiettivo raggiunto
-badge.habits.counter_target.1.description|Registra 1 risultato distinto: lobiettivo di conteggio di unabitudine raggiunto.
+badge.habits.counter_target.1.description|Registra 1 risultato distinto: l’obiettivo di conteggio di un’abitudine raggiunto.
 badge.habits.question_answer.1.title|Una risposta registrata
 badge.habits.question_answer.1.description|Registra 1 risultato distinto: una risposta sincera salvata a una domanda di abitudine.
 badge.habits.ended_span.1.title|Un periodo registrato
@@ -174,7 +174,7 @@ badge.diary.months.6.title|Sei mesi ricordati
 badge.diary.months.6.description|Fai questo in 6 mesi di calendario distinti: una voce di diario salvata non vuota.
 badge.diary.months.12.title|Dodici mesi ricordati
 badge.diary.months.12.description|Fai questo in 12 mesi di calendario distinti: una voce di diario salvata non vuota.
-badge.diary.photo_days.1.title|Unimmagine nella tua storia
+badge.diary.photo_days.1.title|Un’immagine nella tua storia
 badge.diary.photo_days.1.description|Fai questo in 1 data distinta: una voce di diario salvata con una foto valida.
 badge.diary.photo_days.5.title|Cinque giorni illustrati
 badge.diary.photo_days.5.description|Fai questo in 5 date distinte: una voce di diario salvata con una foto valida.
@@ -228,11 +228,11 @@ breaks_description|I promemoria usano il tempo di inattività del desktop, anche
 breaks_enabled|Attiva i promemoria
 breaks_reading|Conta la lettura come attività
 breaks_micro_counts|Conta le pause brevi come attività
-breaks_block|Blocca linput
+breaks_block|Blocca l’input
 breaks_sounds|Riproduci i suoni dei promemoria
-breaks_advanced_unavailable|Il blocco dellinput e i suoni dei promemoria non sono disponibili. Modifica quelle opzioni prima di attivare i promemoria.
+breaks_advanced_unavailable|Il blocco dell’input e i suoni dei promemoria non sono disponibili. Modifica quelle opzioni prima di attivare i promemoria.
 breaks_preferences_error|Impossibile leggere le impostazioni dei promemoria salvate. I dati originali restano conservati per la riparazione.
-breaks_host_unavailable|Il tempo di inattività dellintera sessione non è disponibile su questo host. Usa una sessione desktop X11 supportata.
+breaks_host_unavailable|Il tempo di inattività dell’intera sessione non è disponibile su questo host. Usa una sessione desktop X11 supportata.
 breaks_micro|Pausa breve
 breaks_rest|Pausa di riposo
 breaks_daily|Limite giornaliero
@@ -252,7 +252,7 @@ breaks_start|Inizia la pausa
 breaks_done|Fatto
 breaks_later|Rimanda
 breaks_skip|Salta
-breaks_temporary_modes|Silenzioso nasconde gli avvisi; sospeso mette in pausa anche lattività. Entrambi durano 15 minuti in questa sessione dellapp.
+breaks_temporary_modes|Silenzioso nasconde gli avvisi; sospeso mette in pausa anche l’attività. Entrambi durano 15 minuti in questa sessione dell’app.
 breaks_mode_normal|Promemoria normali
 breaks_mode_quiet|Silenzioso
 breaks_mode_suspended|Sospeso
@@ -269,10 +269,11 @@ data_clear_practice|Sessioni di pratica e impostazioni
 data_clear_habits|Abitudini e chat con Lumi
 data_clear_diary|Voci e foto del diario
 data_clear_lists|Elenchi
-data_clear_files|La tua musica e i tuoi download
+data_clear_files|La tua musica, i tuoi suoni e i tuoi download
 data_clear_account|Vieni disconnesso. La tua chiave resta su questo dispositivo e sul server non cambia nulla. Ciò che non è ancora sincronizzato va perso.
-data_clear_guest|Senza account non esiste unaltra copia.
+data_clear_guest|Senza account non esiste un’altra copia.
 data_clear_shared|Le app separate Habits, Practice, Diary e Lumi su questo computer usano gli stessi dati.
+data_clear_legacy|Ciò che una versione precedente ha salvato nel browser resta su questo dispositivo.
 data_clear_button|Cancella
 data_cleared|Dati cancellati
 data_cleared_partly|Non è stato possibile cancellare alcuni file
@@ -289,15 +290,15 @@ backup_exporting|Esportazione…
 backup_importing|Importazione…
 backup_failed|Esportazione o importazione non riuscita. Riprova.
 backup_invalid|Questo non è un file di esportazione valido di Inner Breeze.
-backup_newer|Questo file proviene da una versione più recente di Inner Breeze. Aggiorna prima lapp.
-backup_ready|Lesportazione è pronta per essere salvata.
+backup_newer|Questo file proviene da una versione più recente di Inner Breeze. Aggiorna prima l’app.
+backup_ready|L’esportazione è pronta per essere salvata.
 backup_saved|Esportazione salvata
-backup_download|Lesportazione è stata consegnata al browser come download.
+backup_download|L’esportazione è stata consegnata al browser come download.
 backup_imported|Voci importate: %d
 backup_unchanged|Niente di nuovo in questo file
 backup_missing|File mancanti: %d
-backup_interrupted|Limportazione è stata interrotta. Scegli di nuovo il file.
-backup_account|Interrotto perché laccount è cambiato.
+backup_interrupted|L’importazione è stata interrotta. Scegli di nuovo il file.
+backup_account|Interrotto perché l’account è cambiato.
 backup_retry|Scegli il file
 sync_apps|Sincronizza le app
 sync_hint|Scegli cosa sincronizzare su questo dispositivo. Le app in pausa conservano le tue modifiche locali.

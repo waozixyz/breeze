@@ -269,10 +269,11 @@ data_clear_practice|練習の記録と設定
 data_clear_habits|習慣とLumiのチャット
 data_clear_diary|日記と写真
 data_clear_lists|リスト
-data_clear_files|自分の音楽とダウンロード
+data_clear_files|自分の音楽・サウンド・ダウンロード
 data_clear_account|ログアウトします。鍵はこの端末に残り、サーバーのデータは変わりません。まだ同期していないデータは失われます。
 data_clear_guest|アカウントがないため、ほかにコピーはありません。
 data_clear_shared|このコンピューターにある単独のHabits、Practice、Diary、Lumiも同じデータを使います。
+data_clear_legacy|古いバージョンがブラウザーに保存したデータは、この端末に残ります。
 data_clear_button|クリア
 data_cleared|データを削除しました
 data_cleared_partly|一部のファイルを削除できませんでした

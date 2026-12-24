@@ -3,6 +3,7 @@ import { clearPracticeAlarms } from "../reminders/controller";
 // server and its key are not touched.
 
 import { service, signal, viewport } from "ziran";
+import { Platform } from "react-native";
 import { Button } from "ziran/mui/material";
 import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import { accountOwner, accountSession } from "waozi/entity/profile";
@@ -128,6 +129,9 @@ export function ClearDataDialog(props: { locale: () => number }) {
         <p>
           {() => text(accountOwner.value ? "data_clear_account" : "data_clear_guest")}
         </p>
+        {Platform.OS === "web" ? (
+          <p>{() => text("data_clear_legacy")}</p>
+        ) : undefined}
         {shared ? <p>{() => text("data_clear_shared")}</p> : undefined}
       </DialogBody>
       <DialogActions>

@@ -97,7 +97,7 @@ const expected: Array<[string, string]> = [
   ["data_clear_habits", "Habits and Lumi chats"],
   ["data_clear_diary", "Diary entries and photos"],
   ["data_clear_lists", "Lists"],
-  ["data_clear_files", "Your own music and downloads"],
+  ["data_clear_files", "Your own music, sounds and downloads"],
   [
     "data_clear_account",
     "You are signed out. Your key stays on this device, and nothing changes on the server. What is not synced yet is lost."
@@ -106,6 +106,10 @@ const expected: Array<[string, string]> = [
   [
     "data_clear_shared",
     "The separate Habits, Practice, Diary and Lumi apps on this computer use the same data."
+  ],
+  [
+    "data_clear_legacy",
+    "What an older version saved in the browser stays on this device."
   ],
   ["data_clear_button", "Clear"],
   ["data_cleared", "Data cleared"],

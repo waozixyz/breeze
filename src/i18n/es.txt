@@ -269,10 +269,11 @@ data_clear_practice|Sesiones de práctica y ajustes
 data_clear_habits|Hábitos y chats con Lumi
 data_clear_diary|Entradas y fotos del diario
 data_clear_lists|Listas
-data_clear_files|Tu propia música y las descargas
+data_clear_files|Tu propia música, sonidos y las descargas
 data_clear_account|Se cierra tu sesión. Tu clave queda en este dispositivo y en el servidor no cambia nada. Se pierde lo que aún no se ha sincronizado.
 data_clear_guest|Sin una cuenta no hay otra copia.
 data_clear_shared|Las aplicaciones separadas Habits, Practice, Diary y Lumi de este ordenador usan los mismos datos.
+data_clear_legacy|Lo que guardó una versión anterior en el navegador se queda en este dispositivo.
 data_clear_button|Borrar
 data_cleared|Datos borrados
 data_cleared_partly|No se pudieron borrar algunos archivos

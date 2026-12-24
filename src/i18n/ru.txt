@@ -269,10 +269,11 @@ data_clear_practice|Практики и настройки
 data_clear_habits|Привычки и чаты с Lumi
 data_clear_diary|Записи и фото дневника
 data_clear_lists|Списки
-data_clear_files|Ваша музыка и загрузки
+data_clear_files|Ваша музыка, звуки и загрузки
 data_clear_account|Вы выйдете из аккаунта. Ключ останется на этом устройстве, на сервере ничего не изменится. Всё, что ещё не синхронизировано, пропадёт.
 data_clear_guest|Без аккаунта другой копии нет.
 data_clear_shared|Отдельные приложения Habits, Practice, Diary и Lumi на этом компьютере используют те же данные.
+data_clear_legacy|То, что сохранила в браузере старая версия, остаётся на этом устройстве.
 data_clear_button|Очистить
 data_cleared|Данные удалены
 data_cleared_partly|Некоторые файлы не удалось удалить
