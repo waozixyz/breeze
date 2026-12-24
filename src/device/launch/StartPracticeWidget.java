@@ -18,15 +18,19 @@ public class StartPracticeWidget extends AppWidgetProvider {
         if (pending == null) {
             return;
         }
-        // The build compiles resources without a generated R class.
+        // Debug and local installs can have a different application ID while
+        // aapt keeps the manifest's resource package. RemoteViews needs the
+        // installed package, but resource lookup needs the resource package.
+        String resources = context.getResources().getResourcePackageName(
+            context.getApplicationInfo().icon);
         int layout = context.getResources().getIdentifier(
-            "widget_breathe", "layout", context.getPackageName());
+            "widget_breathe", "layout", resources);
         if (layout == 0) {
             return;
         }
         RemoteViews views = new RemoteViews(context.getPackageName(), layout);
         int root = context.getResources().getIdentifier(
-            "widget_root", "id", context.getPackageName());
+            "widget_root", "id", resources);
         if (root != 0) {
             views.setOnClickPendingIntent(root, pending);
         }

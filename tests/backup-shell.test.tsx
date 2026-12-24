@@ -2,7 +2,8 @@
 import { iconChoice, readIcon, selectIcon } from "../src/launch/controls";
 import { practiceStartId, runningPractice } from "waozi/practice/embedded";
 import { checkListsBackup } from "./lists-session";
-import { bounds, print } from "ziran";
+import { bounds, print, viewport } from "ziran";
+import { orientationOn, setOrientation } from "../src/profile/display";
 import { documents } from "ziran/storage/documents";
 import { rows, showReminders, supported } from "../src/reminders/controller";
 import { askToClear } from "../src/profile/clear-data";
@@ -25,6 +26,7 @@ import { accountSession } from "waozi/entity/profile";
 
 const mode = documents("breeze").read("backup-case").text;
 // Local clearing restarts the app with no test command or saved guide.
+const display = mode?.startsWith("display-") ?? false;
 let started = false;
 let signedInAt = 0;
 let verifyRetained: (() => string) | undefined;
@@ -41,7 +43,11 @@ function observe(time: number) {
   }
   if (!started && time > 400 && accountKey()) {
     started = true;
-    if (mode === "launch" || mode === "change-icon") {
+    if (display) {
+      if (mode !== "display-saved" && !setOrientation(Number(mode?.slice(8)))) {
+        throw new Error("orientation request refused");
+      }
+    } else if (mode === "launch" || mode === "change-icon") {
       if (!readIcon()) throw new Error("no launcher service");
       if (mode === "change-icon" && !selectIcon(1 - iconChoice.value)) throw new Error("icon change failed");
     }
@@ -92,6 +98,9 @@ function observe(time: number) {
   }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    display: display && started ? {
+      mode: orientationOn.value, width: viewport().width, height: viewport().height
+    } : undefined,
     launch: started && (mode === "launch" || mode === "change-icon") ? {
       icon: iconChoice.value, practice: runningPractice(0) ?? "", home: practiceStartId()
     } : undefined,
@@ -145,7 +154,7 @@ function observe(time: number) {
     if (mode) documents("breeze").write("test-observation", state);
     last = state;
   }
-  return !started || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
+  return !started || display || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
 }
 export default (
   <window title="Isolated Breeze backup" w={720} h={760}>

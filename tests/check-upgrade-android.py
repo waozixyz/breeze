@@ -1,4 +1,9 @@
-"""Run with the Moto lock and the offline APK from tests/build-backup-android.sh."""
+"""Run with the Moto lock and the offline APK from tests/build-backup-android.sh.
+
+Build tests/android/build-window-check.sh first for --system-window, --widget,
+--split or --denied. The last case blocks notifications for the test package.
+--tile adds and removes the test package's Quick Settings tile.
+"""
 from datetime import date, timedelta
 from pathlib import Path
 import json
@@ -56,6 +61,72 @@ def uncommitted():
     assert not any('practice_music_track_meditation' in k for k in settings)
     assert 'v:Keep me' in settings.values() and 'v:Cue B' in settings.values()
     assert not recordings('music')
+
+
+def system_window(scenario):
+    widget = scenario == 'widget'
+    probe = 'xyz.waozi.inbe.windowcheck'
+    path = 'build/window-check.apk'
+    assert not shell('pm path ' + probe, check=False), 'instrumentation already installed'
+    permissions = subprocess.check_output(['aapt', 'dump', 'permissions', path], text=True)
+    assert 'package: ' + probe in permissions.splitlines() and 'android.permission.INTERNET' not in permissions
+    assert b'Success' in adb('install', '-t', path)
+    try:
+        options = ['-e', 'case', scenario]
+        if widget:
+            put(h['base'] + 'backup-case', b'launch')
+            put(h['base'] + 'guide', b'{"version":1,"step":3,"done":true}')
+            shell('appwidget grantbind --package ' + pkg)
+        result = subprocess.run(['adb', '-s', h['serial'], 'shell', 'am', 'instrument', '-w', *options,
+                                 probe + '/.WindowCheck'], capture_output=True, text=True, timeout=210, check=True)
+        print(result.stdout[:1000])
+        if scenario == 'denied':
+            assert 'denied=reported' in result.stdout
+        elif scenario == 'split':
+            assert 'split=protected' in result.stdout
+        elif widget:
+            assert 'widget=started' in result.stdout
+        else:
+            assert 'reminder=delivered' in result.stdout and 'picture=protected' in result.stdout
+        assert 'INSTRUMENTATION_CODE: -1' in result.stdout
+    finally:
+        if widget:
+            shell('appwidget revokebind --package ' + pkg, check=False)
+        assert b'Success' in adb('uninstall', probe)
+        print('Removed test instrumentation')
+
+
+def quick_tile():
+    # The package was absent before this test, so this component cannot
+    # belong to an existing tile. Leave every other tile in place.
+    component = pkg + '/xyz.waozi.inbe.StartPracticeTile'
+    h['start']('launch')
+    wait(lambda: (h['read']().get('launch') or {}).get('home'), 25, 'no home card')
+    assert not h['read']()['launch']['practice']
+    try:
+        shell('cmd statusbar add-tile ' + component)
+        time.sleep(2)
+        shell('cmd statusbar click-tile ' + component)
+        practice = wait(lambda: (h['read']().get('launch') or {}).get('practice'), 20,
+                        'tile did not start a practice')
+        print('PASS Quick Settings tile', practice)
+    finally:
+        shell('cmd statusbar remove-tile ' + component)
+
+
+def display_controls():
+    def matches():
+        state = h['read']().get('display') or {}
+        if state.get('mode') != desired or min(state['width'], state['height']) <= 0:
+            return False
+        if desired in (1, 2) and (state['width'] > state['height']) != (desired == 2):
+            return False
+        return state
+
+    for mode, desired in [('2', 2), ('saved', 2), ('1', 1), ('saved', 1), ('3', 3), ('0', 0)]:
+        h['start']('display-' + mode)
+        state = wait(matches, 25, f'orientation {mode} not applied')
+        print('PASS', mode, state)
 
 
 def launch_controls():
@@ -121,8 +192,15 @@ def launch_controls():
     time.sleep(2)
     assert state()['practice'] == active, state()
     print('PASS cold pinned shortcut and reminder ignored during', active)
+    stop()
+    with tempfile.TemporaryDirectory() as temp:
+        synthetic = Path(temp)
+        runpy.run_path(str(Path(__file__).with_name('launch-state.py')))['seed'](synthetic)
+        card = next((synthetic / 'practice').glob('account-*-home-cards-v1.json'))
+        put('files/ziran/practice/' + card.name, card.read_bytes())
     home = invoke(-1, cold=True)
-    print('PASS widget/tile intent', state()['home'], home)
+    assert state()['home'] == 'practice-start-taichi' and 'tai' in home.lower(), state()
+    print('PASS widget/tile intent for saved home practice', home)
     h['local_clearing']()
     assert 'breeze-reminder-0' not in rules()
     print('PASS clearing removed the practice alarm')
@@ -190,7 +268,13 @@ if __name__ == '__main__':
     assert b'android.permission.INTERNET' not in subprocess.check_output(['aapt', 'dump', 'permissions', apk])
     assert b'Success' in adb('install', '-t', str(apk)), 'test install failed'
     try:
-        if '--launch' in sys.argv:
+        if sys.argv[-1] in ('--system-window', '--widget', '--split', '--denied'):
+            system_window(sys.argv[-1][2:])
+        elif '--tile' in sys.argv:
+            quick_tile()
+        elif '--display' in sys.argv:
+            display_controls()
+        elif '--launch' in sys.argv:
             launch_controls()
         else:
             exercise()

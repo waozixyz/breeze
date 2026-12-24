@@ -1,0 +1,229 @@
+package xyz.waozi.inbe.windowcheck;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.app.UiAutomation;
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.provider.Settings;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PictureInPictureParams;
+import android.appwidget.AppWidgetHost;
+import android.appwidget.AppWidgetHostView;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.view.View;
+import java.io.File;
+import java.nio.file.Files;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.os.ParcelFileDescriptor;
+import android.service.notification.StatusBarNotification;
+import java.util.Calendar;
+import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONObject;
+
+/** Instrument the offline fixture only. Read only its own active notifications. */
+public final class WindowCheck extends Instrumentation {
+    private static final String TARGET = "xyz.waozi.inbe.backupcheck";
+    private static final String ID = "fixture-practice-reminder";
+    private Context app;
+    private Activity activity;
+
+    private String scenario;
+
+    @Override public void onCreate(Bundle args) {
+        scenario = args.getString("case", "reminder");
+        super.onCreate(args);
+        start();
+    }
+
+    private Object bind(String name) throws Exception {
+        return app.getClassLoader().loadClass(name)
+            .getConstructor(Context.class, AtomicReference.class)
+            .newInstance(app, new AtomicReference<>(activity));
+    }
+
+    private static String call(Object service, String request) throws Exception {
+        return (String) service.getClass().getMethod("call", String.class).invoke(service, request);
+    }
+
+    private void reminder() throws Exception {
+        Object alarms = bind("com.ziran.modules.Alarms");
+        NotificationManager manager = app.getSystemService(NotificationManager.class);
+        Calendar fire = Calendar.getInstance();
+        fire.add(Calendar.SECOND, 70);
+        JSONObject request = new JSONObject().put("op", "daily").put("id", ID)
+            .put("title", "Breeze test").put("text", "Meditation")
+            .put("hour", fire.get(Calendar.HOUR_OF_DAY)).put("minute", fire.get(Calendar.MINUTE))
+            .put("open", "breeze-reminder-0-meditation").put("availableAfter", 0);
+        String reply = call(alarms, request.toString());
+        if (!"scheduled".equals(new JSONObject(reply).optString("state"))) throw new AssertionError(reply);
+        try {
+            long until = SystemClock.elapsedRealtime() + 155000;
+            while (SystemClock.elapsedRealtime() < until) {
+                for (StatusBarNotification item : manager.getActiveNotifications()) {
+                    Notification n = item.getNotification();
+                    if (TARGET.equals(item.getPackageName()) && n.contentIntent != null
+                        && TARGET.equals(n.contentIntent.getCreatorPackage())
+                        && "Breeze test".equals(n.extras.getString(Notification.EXTRA_TITLE))
+                        && "Meditation".equals(n.extras.getString(Notification.EXTRA_TEXT))) return;
+                }
+                SystemClock.sleep(500);
+            }
+            throw new AssertionError("No scheduled notification");
+        } finally {
+            call(alarms, new JSONObject().put("op", "daily-cancel").put("id", ID).toString());
+        }
+    }
+
+    /** Exercise Android 9's per-app switch on the throwaway package only. */
+    private void denied() throws Exception {
+        NotificationManager manager = app.getSystemService(NotificationManager.class);
+        if (!manager.areNotificationsEnabled()) throw new AssertionError("Already blocked");
+        UiAutomation automation = getUiAutomation();
+        AccessibilityServiceInfo info = automation.getServiceInfo();
+        info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+        automation.setServiceInfo(info);
+        Intent settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .setPackage("com.android.settings").putExtra(Settings.EXTRA_APP_PACKAGE, TARGET);
+        activity.startActivity(settings);
+        boolean changed = false;
+        for (int i = 0; i < 25 && !changed; i++) {
+            SystemClock.sleep(250);
+            AccessibilityNodeInfo page = automation.getRootInActiveWindow();
+            if (page == null || !"com.android.settings".contentEquals(page.getPackageName())) continue;
+            if (page.findAccessibilityNodeInfosByText("Inner Breeze").isEmpty()) continue;
+            // Only the master switch on this app's notification page, never
+            // individual channels, other apps or general device settings.
+            for (AccessibilityNodeInfo bar : page.findAccessibilityNodeInfosByViewId(
+                    "com.android.settings:id/switch_bar")) {
+                for (AccessibilityNodeInfo control : bar.findAccessibilityNodeInfosByViewId(
+                        "com.android.settings:id/switch_widget")) {
+                    if (control.isChecked() && control.isClickable() && control.isEnabled()
+                            && control.isVisibleToUser()) {
+                        changed = control.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                        break;
+                    }
+                }
+                if (changed) break;
+            }
+        }
+        if (!changed) throw new AssertionError("No app notification switch");
+        for (int i = 0; i < 20 && manager.areNotificationsEnabled(); i++) SystemClock.sleep(100);
+        if (manager.areNotificationsEnabled()) throw new AssertionError("Notifications not blocked");
+        Object alarms = bind("com.ziran.modules.Alarms");
+        String status = call(alarms, new JSONObject().put("op", "daily-status").toString());
+        if (!"notifications-disabled".equals(new JSONObject(status).optString("error")))
+            throw new AssertionError(status);
+        activity.startActivity(new Intent().setClassName(TARGET, "com.ziran.app.ZxActivity"));
+    }
+
+    private void split() throws Exception {
+        // Both halves are throwaway test activities. Never move an existing task.
+        for (String launch : new String[]{
+            "3 -n xyz.waozi.inbe.windowcheck/android.app.Activity",
+            "4 -n " + TARGET + "/com.ziran.app.ZxActivity"}) {
+            ParcelFileDescriptor pipe = getUiAutomation().executeShellCommand(
+                "am start -W --windowingMode " + launch);
+            try (ParcelFileDescriptor.AutoCloseInputStream stream =
+                    new ParcelFileDescriptor.AutoCloseInputStream(pipe)) {
+                byte[] buffer = new byte[1024];
+                while (stream.read(buffer) != -1) { /* wait for launch */ }
+            }
+        }
+        for (int i = 0; i < 25 && !activity.isInMultiWindowMode(); i++) SystemClock.sleep(200);
+        if (!activity.isInMultiWindowMode() || activity.isInPictureInPictureMode())
+            throw new AssertionError("Split window unavailable");
+        assertProtected(bind("xyz.waozi.inbe.BreezeDevice"));
+    }
+
+    private void picture() throws Exception {
+        Object device = bind("xyz.waozi.inbe.BreezeDevice");
+        runOnMainSync(() -> activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build()));
+        for (int i = 0; i < 30 && !activity.isInPictureInPictureMode(); i++) SystemClock.sleep(200);
+        if (!activity.isInPictureInPictureMode()) throw new AssertionError("PiP unavailable");
+        assertProtected(device);
+    }
+
+    private void assertProtected(Object device) throws Exception {
+        int before = activity.getRequestedOrientation();
+        String reply = call(device, "orientation:2");
+        waitForIdleSync();
+        if (!"windowed".equals(reply) || activity.getRequestedOrientation() != before)
+            throw new AssertionError("Orientation changed inside a shared window");
+    }
+
+    // Use an isolated widget host so the user's launcher remains untouched.
+    private void widget() throws Exception {
+        AppWidgetManager manager = AppWidgetManager.getInstance(app);
+        AppWidgetHost host = new AppWidgetHost(app, 42);
+        int id = host.allocateAppWidgetId();
+        try {
+            ComponentName component = new ComponentName(TARGET, "xyz.waozi.inbe.StartPracticeWidget");
+            if (!manager.bindAppWidgetIdIfAllowed(id, component)) throw new AssertionError("bind denied");
+            AtomicReference<AppWidgetHostView> widget = new AtomicReference<>();
+            runOnMainSync(() -> {
+                host.startListening();
+                widget.set(host.createView(activity, id, manager.getAppWidgetInfo(id)));
+            });
+            String resources = app.getResources().getResourcePackageName(app.getApplicationInfo().icon);
+            int root = app.getResources().getIdentifier("widget_root", "id", resources);
+            if (root == 0) throw new AssertionError("Widget resource missing");
+            AtomicReference<Boolean> tapped = new AtomicReference<>(false);
+            for (int i = 0; i < 50 && !tapped.get(); i++) {
+                SystemClock.sleep(200);
+                runOnMainSync(() -> {
+                    View button = widget.get().findViewById(root);
+                    if (button != null && button.hasOnClickListeners()) tapped.set(button.performClick());
+                });
+            }
+            if (!tapped.get()) throw new AssertionError("Widget button missing");
+            File state = new File(app.getFilesDir(), "ziran/breeze/test-observation");
+            for (int i = 0; i < 75; i++) {
+                SystemClock.sleep(200);
+                if (!state.exists()) continue;
+                JSONObject launch = new JSONObject(new String(Files.readAllBytes(state.toPath()), "UTF-8"))
+                    .optJSONObject("launch");
+                if (launch != null && !launch.optString("practice").isEmpty()) return;
+            }
+            throw new AssertionError("Widget did not start a practice");
+        } finally {
+            host.stopListening();
+            host.deleteHost();
+        }
+    }
+
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        try {
+            app = getTargetContext();
+            if (!TARGET.equals(app.getPackageName())) throw new AssertionError("Unexpected target");
+            Intent intent = new Intent().setClassName(TARGET, "com.ziran.app.ZxActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity = startActivitySync(intent);
+            if ("denied".equals(scenario)) {
+                denied();
+                result.putString("denied", "reported");
+            } else if ("split".equals(scenario)) {
+                split();
+                result.putString("split", "protected");
+            } else if ("widget".equals(scenario)) {
+                widget();
+                result.putString("widget", "started");
+            } else {
+                reminder();
+                result.putString("reminder", "delivered");
+                picture();
+                result.putString("picture", "protected");
+            }
+            finish(Activity.RESULT_OK, result);
+        } catch (Throwable failure) {
+            result.putString("failure", failure.toString());
+            finish(Activity.RESULT_CANCELED, result);
+        }
+    }
+}
