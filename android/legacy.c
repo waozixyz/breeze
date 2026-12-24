@@ -2,6 +2,7 @@
 #include "zx/json.h"
 #include "zx/sha256.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -339,6 +340,373 @@ static ZxValue photo_chunks(ZxRuntime *runtime, LegacySnapshot *state,
   return zx_utf8(runtime, encoded);
 }
 
+static const char *const audio_exts[] = {"wav",  "ogg", "qoa", "mp3",
+                                         "flac", "m4a", "opus"};
+static const char audio_prefix[] = "/ziran/libraries/";
+
+/* Only recordings of 2.1.62 in the old app-private folder are offered:
+   exact custom-NN.wav-style names directly inside audio/music or
+   audio/sounds. Links, other names and nested files never match. */
+static int audio_kind(const char *kind) {
+  if (strcmp(kind, "music") == 0 || strcmp(kind, "sounds") == 0) {
+    return 0;
+  }
+  return -1;
+}
+
+static int audio_name(const char *name) {
+  size_t length = strlen(name);
+  if (length < 13 || strncmp(name, "custom-", 7) != 0 || name[7] < '0' ||
+      name[7] > '9' || name[8] < '0' || name[8] > '9' || name[9] != '.') {
+    return 0;
+  }
+  const char *ext = name + 10;
+  for (size_t index = 0; index < sizeof audio_exts / sizeof *audio_exts; index++) {
+    if (strcmp(ext, audio_exts[index]) == 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static int open_audio_dir(const char *kind) {
+  char home_root[PATH_MAX];
+  const char *base = data_root(home_root);
+  int root = base ? open_entry(AT_FDCWD, base, S_IFDIR) : -1;
+  if (root < 0) {
+    return root;
+  }
+  char source[PATH_MAX];
+  int found = source_path(root, base, source);
+  if (found != 1) {
+    close(root);
+    return found == 0 ? -2 : -1;
+  }
+  *strrchr(source, '/') = '\0';
+  int folder = open_entry(root, strrchr(source, '/') + 1, S_IFDIR);
+  close(root);
+  if (folder < 0) {
+    return folder;
+  }
+  int audio = open_entry(folder, "audio", S_IFDIR);
+  close(folder);
+  if (audio < 0) {
+    return audio;
+  }
+  int kind_dir = open_entry(audio, kind, S_IFDIR);
+  close(audio);
+  return kind_dir;
+}
+
+typedef struct {
+  char name[32];
+  unsigned long long size;
+} AudioEntry;
+
+static int compare_audio(const void *left, const void *right) {
+  return strcmp(((const AudioEntry *)left)->name, ((const AudioEntry *)right)->name);
+}
+
+/* Lines of "name size" for the regular files of the old folder. */
+static const char *list_audio(const char *kind) {
+  static char text[128 * 32];
+  int directory = open_audio_dir(kind);
+  if (directory < 0) {
+    return directory == -2 ? "missing" : "failed";
+  }
+  DIR *stream = fdopendir(directory);
+  if (!stream) {
+    close(directory);
+    return "failed";
+  }
+  AudioEntry found[128];
+  size_t count = 0;
+  int failed = 0;
+  struct dirent *item;
+  for (;;) {
+    errno = 0;
+    item = readdir(stream);
+    if (!item) {
+      failed = errno != 0;
+      break;
+    }
+    if (!audio_name(item->d_name)) {
+      continue;
+    }
+    struct stat info;
+    if (fstatat(directory, item->d_name, &info, AT_SYMLINK_NOFOLLOW) != 0 ||
+        !S_ISREG(info.st_mode) || info.st_uid != geteuid()) {
+      continue;
+    }
+    if (count == sizeof found / sizeof *found) {
+      failed = 1;
+      break;
+    }
+    size_t length = strlen(item->d_name);
+    if (length >= sizeof found[count].name) {
+      failed = 1;
+      break;
+    }
+    memcpy(found[count].name, item->d_name, length + 1);
+    found[count].size = (unsigned long long)info.st_size;
+    count++;
+  }
+  closedir(stream);
+  if (failed) {
+    return "failed";
+  }
+  qsort(found, count, sizeof *found, compare_audio);
+  size_t used = 0;
+  for (size_t index = 0; index < count; index++) {
+    int written = snprintf(text + used, sizeof text - used, "%s%s %llu",
+                           index ? "\n" : "", found[index].name, found[index].size);
+    if (written < 0 || (size_t)written >= sizeof text - used) {
+      return "failed";
+    }
+    used += (size_t)written;
+  }
+  return text;
+}
+
+/* Hashes the file while copying it, so the caller can check the copy. */
+static int stream_audio(int in, int out, char digest[65], size_t *total) {
+  ZxSha256 hash = zx_sha256_begin();
+  char buffer[64 * 1024];
+  size_t sum = 0;
+  for (;;) {
+    ssize_t count = read(in, buffer, sizeof buffer);
+    if (count < 0) {
+      if (errno == EINTR) {
+        continue;
+      }
+      return -1;
+    }
+    if (count == 0) {
+      break;
+    }
+    if (out >= 0) {
+      size_t done = 0;
+      while (done < (size_t)count) {
+        ssize_t put = write(out, buffer + done, (size_t)count - done);
+        if (put < 0) {
+          if (errno == EINTR) {
+            continue;
+          }
+          return -1;
+        }
+        done += (size_t)put;
+      }
+    }
+    zx_sha256_update(&hash, buffer, (size_t)count);
+    sum += (size_t)count;
+  }
+  zx_sha256_finish(hash, digest);
+  *total = sum;
+  return 0;
+}
+
+static const char *hash_audio(const char *kind, const char *name) {
+  static char hex[65];
+  if (!audio_name(name)) {
+    return "failed";
+  }
+  int directory = open_audio_dir(kind);
+  if (directory < 0) {
+    return directory == -2 ? "missing" : "failed";
+  }
+  int file = open_entry(directory, name, S_IFREG);
+  close(directory);
+  if (file < 0) {
+    return file == -2 ? "missing" : "failed";
+  }
+  size_t total;
+  int done = stream_audio(file, -1, hex, &total);
+  close(file);
+  return done == 0 ? hex : "failed";
+}
+
+static int plain_segment(const char *start, size_t length) {
+  if (length == 0 || length > 127) {
+    return 0;
+  }
+  if (length == 1 && start[0] == '.') {
+    return 0;
+  }
+  if (length == 2 && start[0] == '.' && start[1] == '.') {
+    return 0;
+  }
+  for (size_t index = 0; index < length; index++) {
+    char value = start[index];
+    if (!((value >= 'a' && value <= 'z') || (value >= 'A' && value <= 'Z') ||
+          (value >= '0' && value <= '9') || value == '.' || value == '_' ||
+          value == '-')) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+/* Copies one old recording into the app's own libraries, never over an
+   existing file and never through a link. Returns the SHA-256 it wrote. */
+static const char *copy_audio(const char *kind, const char *name,
+                              const char *destination) {
+  static char hex[65];
+  if (!audio_name(name)) {
+    return "failed";
+  }
+  char home_root[PATH_MAX];
+  const char *base = data_root(home_root);
+  size_t base_length = base ? strlen(base) : 0;
+  if (!base || strncmp(destination, base, base_length) != 0 ||
+      strncmp(destination + base_length, audio_prefix, sizeof audio_prefix - 1) != 0) {
+    return "failed";
+  }
+  const char *rest = destination + base_length + sizeof audio_prefix - 1;
+  int depth = 1;
+  for (const char *scan = rest; *scan; scan++) {
+    if (*scan == '/') {
+      depth++;
+    }
+  }
+  if (depth < 2 || depth > 8) {
+    return "failed";
+  }
+  int in_directory = open_audio_dir(kind);
+  if (in_directory < 0) {
+    return in_directory == -2 ? "missing" : "failed";
+  }
+  int in = open_entry(in_directory, name, S_IFREG);
+  close(in_directory);
+  if (in < 0) {
+    return in == -2 ? "missing" : "failed";
+  }
+  int directory = open_entry(AT_FDCWD, base, S_IFDIR);
+  if (directory < 0) {
+    close(in);
+    return "failed";
+  }
+  static const char *const owned[] = {"ziran", "libraries"};
+  for (size_t index = 0; index < 2; index++) {
+    if (mkdirat(directory, owned[index], 0700) != 0 && errno != EEXIST) {
+      close(directory);
+      close(in);
+      return "failed";
+    }
+    int child = open_entry(directory, owned[index], S_IFDIR);
+    close(directory);
+    directory = child;
+    if (directory < 0) {
+      close(in);
+      return "failed";
+    }
+  }
+  const char *start = rest;
+  for (int index = 0; index < depth; index++) {
+    const char *end = strchr(start, '/');
+    size_t length = end ? (size_t)(end - start) : strlen(start);
+    char part[128];
+    if (!plain_segment(start, length) || length >= sizeof part) {
+      close(directory);
+      close(in);
+      return "failed";
+    }
+    memcpy(part, start, length);
+    part[length] = '\0';
+    if (index == depth - 1) {
+      int out = openat(directory, part,
+                       O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+      if (out < 0) {
+        close(directory);
+        close(in);
+        return "failed";
+      }
+      struct stat before;
+      int bad = fstat(in, &before) != 0;
+      size_t total = 0;
+      if (!bad && stream_audio(in, out, hex, &total) != 0) {
+        bad = 1;
+      }
+      struct stat after;
+      if (!bad && (fstat(in, &after) != 0 || after.st_size != before.st_size ||
+                   total != (size_t)before.st_size)) {
+        bad = 1;
+      }
+      if (close(out) != 0) {
+        bad = 1;
+      }
+      close(in);
+      if (bad) {
+        unlinkat(directory, part, 0);
+        close(directory);
+        return "failed";
+      }
+      close(directory);
+      return hex;
+    }
+    int child = open_entry(directory, part, S_IFDIR);
+    close(directory);
+    directory = child;
+    if (directory < 0) {
+      close(in);
+      return "failed";
+    }
+    start = end + 1;
+  }
+  close(in);
+  return "failed";
+}
+
+static const char *audio_action(const char *action) {
+  return audio_kind(action) != 0 ? "failed" : list_audio(action);
+}
+
+static const char *hash_action(const char *action) {
+  const char *split = strchr(action, ':');
+  if (!split || split == action || !split[1] || strchr(split + 1, ':')) {
+    return "failed";
+  }
+  char kind[8];
+  size_t length = (size_t)(split - action);
+  if (length >= sizeof kind) {
+    return "failed";
+  }
+  memcpy(kind, action, length);
+  kind[length] = '\0';
+  if (audio_kind(kind) != 0) {
+    return "failed";
+  }
+  return hash_audio(kind, split + 1);
+}
+
+static const char *copy_action(const char *action) {
+  const char *first = strchr(action, ':');
+  if (!first || first == action) {
+    return "failed";
+  }
+  const char *second = strchr(first + 1, ':');
+  if (!second || second == first + 1 || !second[1]) {
+    return "failed";
+  }
+  char kind[8];
+  size_t length = (size_t)(first - action);
+  if (length >= sizeof kind) {
+    return "failed";
+  }
+  memcpy(kind, action, length);
+  kind[length] = '\0';
+  if (audio_kind(kind) != 0) {
+    return "failed";
+  }
+  size_t name_length = (size_t)(second - first) - 1;
+  char name[64];
+  if (name_length >= sizeof name) {
+    return "failed";
+  }
+  memcpy(name, first + 1, name_length);
+  name[name_length] = '\0';
+  return copy_audio(kind, name, second + 1);
+}
+
 static ZxValue request(ZxRuntime *runtime, void *data, ZxValue input) {
   LegacySnapshot *state = data;
   size_t size = 0;
@@ -360,6 +728,21 @@ static ZxValue request(ZxRuntime *runtime, void *data, ZxValue input) {
     free(action);
     clear_photo(state);
     return zx_void();
+  }
+  if (size > 6 && memcmp(action, "audio:", 6) == 0) {
+    const char *result = audio_action(action + 6);
+    free(action);
+    return zx_utf8(runtime, result);
+  }
+  if (size > 11 && memcmp(action, "audio-hash:", 11) == 0) {
+    const char *result = hash_action(action + 11);
+    free(action);
+    return zx_utf8(runtime, result);
+  }
+  if (size > 11 && memcmp(action, "copy-audio:", 11) == 0) {
+    const char *result = copy_action(action + 11);
+    free(action);
+    return zx_utf8(runtime, result);
   }
   int release = size == 7 && memcmp(action, "release", 7) == 0;
   int snapshot = size == 8 && memcmp(action, "snapshot", 8) == 0;
