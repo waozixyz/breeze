@@ -437,3 +437,51 @@ restoring write access also passed. At 200 habits the first check-in frame
 was slower than in the baseline run. Every save still exceeded 200 ms.
 The 60-habit upward fling had two content gaps of 173 and 121 ms. All other
 gaps above 50 ms were scrollbar fades.
+
+### Incremental check-in saves
+
+On the same offline Moto, a large local history now has a separate, immutable
+base. The first edit writes that base and conditionally replaces the original
+document. Subsequent edits reuse the base. The observer times the final
+commit, reads the base independently, checks its digest and reconstructs the
+saved completion set. The bounds and frame estimates above still apply.
+
+In the first trial the app submitted repeat writes during input dispatch.
+APK `1f5583503ce45132fd89d58daa8bb6ec7df6072a7ae2a4249bbc179b9acda770`
+used the new guest store before the signed-in order fix in Habits `f80708f`.
+All six later saves finished within 83 ms, but five of their six frame
+estimates exceeded 100 ms. Initial conversion took 649–661 ms at 60 habits
+and 1,239–1,254 ms at 200. All eight toggles matched. The 60-habit rollback
+and undo passed. At 200 the observer could not correlate the control tap
+after rollback. It now waits for the original input to reach a successful
+swap and rejects multiple new events.
+
+The second trial used Habits `73c6b36` and delayed every write for a preview
+frame. APK `fbf9f0362929ddf331672d3f27f3dfc2391578fde165bbb79510b2f6cc32ce47`
+used the shared SDK and local sibling sources, as did the first. Both trials
+used one start and three repeat taps per size. The table gives the range of
+frame estimates and the **upper bounds** for confirmed repeat saves.
+
+| Submission | Habits | Repeat frame | Repeat save upper bounds | Main file after four taps |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate | 60 | 93–122 ms | 53, 60, 72 ms | 33,738 bytes |
+| Immediate | 200 | 106–133 ms | 44, 39, 83 ms | 109,959 bytes |
+| Delayed | 60 | 93–122 ms | 132, 109, 181 ms | 33,738 bytes |
+| Delayed | 200 | 91–158 ms | 240, 116, 197 ms | 109,959 bytes |
+
+After the second trial's four toggles at each size, the probe force-stopped
+and reopened Breeze. Both histories stayed intact through a failed save,
+dismissal of its error, a control edit and undo. Content gaps on 60-habit
+flings reached 104 and 191 ms in the first trial and 122 and 226 ms in the
+second. Neither 200-habit run had a content gap over 50 ms. The samples do
+not estimate the frequency of stalls or signed-in performance.
+
+Habits `a84cf19` keeps immediate submission for small edits. Deferral gave
+no consistent display improvement and increased the time to a confirmed
+save. First conversions and large documents still preview before encoding.
+
+On Linux the final Habits revision passed six alternating `tick-rows.ts`
+runs with 730 rows per habit. At 60 and 200 habits median repeat receipts
+took 1 and 3 ms respectively. Cold receipts took 30–37 and 109–153 ms.
+All runs verified ordering, rollback and zero blank rows. These times end
+at the storage receipt or model update and exclude screen presentation.

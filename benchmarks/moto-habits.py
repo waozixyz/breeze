@@ -474,7 +474,15 @@ def measure(apk, iteration, timing, sizes, rollback_only):
             print(json.dumps(result), flush=True)
             time.sleep(2)
             if timing is not None:
-                print(json.dumps(dict(run=iteration, habits=size,
+                # Exercise the cold reader too. The following control edit and
+                # undo must preserve every completion across process death.
+                old_pid = shell(f'pidof {PACKAGE}')
+                shell('am force-stop ' + PACKAGE)
+                launch(6)
+                tap(270, 1410, 5)
+                if shell(f'pidof {PACKAGE}') == old_pid:
+                    raise RuntimeError('Expected a new process for the saved history')
+                print(json.dumps(dict(run=iteration, habits=size, reopened=True,
                                       rollback=rollback_probe(paths[0], 362, 415, data, timing, size))),
                       flush=True)
     finally:
