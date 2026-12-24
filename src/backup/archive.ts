@@ -48,9 +48,13 @@ export function counts(access: Access) {
     deleted: 0
   };
 }
-export function contents(access: Access, data: OlderBackup, h?: HabitsPlan) {
+export function contents(
+  access: Access,
+  data: OlderBackup,
+  h: HabitsPlan | undefined,
+  d: ReturnType<DiaryBackupAccess["plan"]>
+) {
   const { diary, habits, practice, lists } = data;
-  const d = diary && access.diary.plan(diary, false);
   const audio = [...(practice?.music ?? []), ...(practice?.sounds ?? [])];
   const p = practice && access.practice.plan(practice);
   if ((diary && !d) || (habits && !h) || (practice && !p)) return undefined;

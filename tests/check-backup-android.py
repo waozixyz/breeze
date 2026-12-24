@@ -3,6 +3,7 @@
 Build tests/build-backup-android.sh with ZIRAN_ANDROID_APK=$PWD/build/background-check.apk.
 Run with nice -n 15 flock -w 600 ~/.cache/harmony/moto.lock python3 -Bu tests/check-backup-android.py.
 Use --from-linux build/backup-shell for cross-platform imports.
+Use --large-habits APK to check interruption and recovery with 43,800 daily rows.
 
 Checks the system save and open dialogs, exports of all four
 apps and each alone with photos and music, imports into fresh profiles, repeat
@@ -598,6 +599,67 @@ def recovery(combined):
     compare(records(resumed), records(combined), 'recovered data')
 
 
+def large_habits():
+    from large_habits import fixture
+    path = work / 'large.zip'
+    fixture(path)
+    available = int(shell('df -k /data | tail -1').split()[3])
+    print('free before test', available // 1024, 'MiB')
+    assert available > 256 * 1024, 'insufficient room for the disposable app and test data'
+    install(first=True)
+    name = upload('Large', path.read_bytes())
+    def preview():
+        start('import')
+        pick(name)
+        then = time.monotonic()
+        def ready():
+            state = read()
+            if state.get('progress', '').endswith('%'):
+                seen.add(state['progress'])
+            return (state.get('confirm') or {}).get('width', 0) > 0 or state.get('notice')
+        seen = set()
+        wait(ready, 240)
+        assert len(seen) > 1, seen
+        state = read()
+        assert state['preview']['habits'] == 60 and not state.get('notice'), state
+        print('preview seconds', round(time.monotonic() - then, 2))
+    def merge():
+        then = time.monotonic()
+        click('confirm')
+        def finished():
+            state = read()
+            if state.get('progress', '').endswith('%'):
+                seen.add(state['progress'])
+            return state.get('phase') == 'idle' and state.get('notice')
+        seen = set()
+        wait(finished, 240)
+        assert len(seen) > 1, seen
+        state = read()
+        print('merge seconds', round(time.monotonic() - then, 2), state['notice'], state['amount'])
+        return state
+    # Stop a real merge after the preview. The only profile belongs to this test.
+    preview()
+    click('confirm')
+    wait(lambda: read().get('phase') == 'working' and read().get('progress'), 45)
+    shell('am force-stop ' + pkg)
+    start('reopened')
+    wait(lambda: read().get('notice') == 'backup_interrupted', 30)
+    print('PASS interrupted import was reported')
+    preview()
+    # Only the app-private Habits folder becomes read-only, never fill the phone.
+    directory = 'files/ziran/habits'
+    shell(f'run-as {pkg} chmod 500 {directory}')
+    try:
+        assert merge()['notice'] == 'backup_failed'
+    finally:
+        shell(f'run-as {pkg} chmod 700 {directory}')
+    for expected in (43860, 0):
+        preview()
+        state = merge()
+        assert state['notice'] == 'backup_imported' and state['amount'] == expected, state
+    print('PASS failed write, retry, 60 habits, 43,800 days, unchanged repeat')
+
+
 def cleanup():
     # No directory sweep. Only the paths reserved for this run may be removed.
     try:
@@ -634,6 +696,8 @@ if __name__ == '__main__':
         raise SystemExit('The device checks require Python assertions')
     assert adb('get-serialno').decode().strip() == serial
     assert not shell('pm path ' + pkg, check=False), 'test package already present'
+    if len(sys.argv) == 3 and sys.argv[1] == '--large-habits':
+        apk = sys.argv[2]
     permissions = subprocess.check_output(['aapt', 'dump', 'permissions', apk])
     assert ('package: ' + pkg).encode() in permissions.splitlines()
     assert b'android.permission.INTERNET' not in permissions
@@ -642,6 +706,8 @@ if __name__ == '__main__':
         if len(sys.argv) == 3 and sys.argv[1] in ('--from-linux', '--recovery'):
             from_linux(sys.argv[2])
             print('PASS Linux to Moto', sys.argv[1])
+        elif len(sys.argv) == 3 and sys.argv[1] == '--large-habits':
+            large_habits()
         elif len(sys.argv) == 1:
             run()
             print('PASS Moto backup transfer matrix')

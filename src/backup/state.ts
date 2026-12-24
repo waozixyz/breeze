@@ -63,6 +63,7 @@ let transfer = -1;
 let file: Archive | undefined;
 let checking: Inspection | undefined;
 let habitsPreview: ReturnType<typeof previewHabits> | undefined;
+let diaryPreview: ReturnType<Access["diary"]["preview"]>;
 let incoming: OlderBackup | undefined;
 let writing: ReturnType<typeof pack> | undefined;
 let reading: ReturnType<typeof merge> | undefined;
@@ -89,6 +90,7 @@ function end(message: string) {
   reading?.stop();
   writing = undefined;
   reading = undefined;
+  diaryPreview = undefined;
   habitsPreview?.stop();
   habitsPreview = undefined;
   file?.close();
@@ -310,7 +312,20 @@ export function backupFrame(): boolean {
         end("backup_invalid");
         return true;
       }
-      const info = contents(access, checking.data, habitsPreview?.result());
+      if (checking.data.diary) {
+        if (!diaryPreview) diaryPreview = access.diary.preview(checking.data.diary);
+        const planned = diaryPreview?.step();
+        if (planned === "working") {
+          progress.value = "";
+          return true;
+        }
+        if (planned !== "done") {
+          end("backup_failed");
+          return true;
+        }
+      }
+      const info = contents(access, checking.data, habitsPreview?.result(), diaryPreview?.plan());
+      diaryPreview = undefined;
       habitsPreview = undefined;
       if (!info) {
         end("backup_failed");
