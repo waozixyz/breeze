@@ -4,7 +4,7 @@
 
 - See the last seven days of breaks in Settings.
 - Choose up to eight personal sounds for breathing cues and include them in backups.
-- Sync large Diary, Habits and Lists histories in fewer requests.
+- Sync large histories in fewer requests, see photo import progress and cancel large Habits previews.
 - Keep separate changes to a practice’s mood and rounds when devices sync.
 - Keep independent list edits when two devices sync or two windows save together.
 

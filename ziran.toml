@@ -24,10 +24,10 @@ ui = true
 
 [dependencies]
 "waozi/apps" = "9bb211de897d7d21fb5eccb0e0eec6064d211613"
-"waozi/diary" = "208eb0ea6d7347bc7b4b7e3c11f284f4c5b85f3c"
+"waozi/diary" = "c50c4b498200ebc6f22451b142337c265e6504f0"
 "waozi/entity" = "7fa0f5787c5b6ce00b4bca2dce8a5715affc050f"
 "waozi/grants" = "638b13fe63a238403faccdeaa21849455c648446"
-"waozi/habits" = "e1e9f2ea4e7ce784a896ab19cb7b638e40387a13"
+"waozi/habits" = "1e9808280197e154236b8f249fb2bc4eca871c63"
 "waozi/lists" = "4726b91d86a55bca7a7569d43601aeb87b916938"
 "waozi/lumi" = "51512ff4afa2120be85389bcf31202760b705bd5"
 "waozi/practice" = "5bd42b4ffd12bf02571b6618142dbb0aae1794c4"

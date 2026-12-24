@@ -77,6 +77,7 @@ interface Part {
   step: () => Step;
   stop?: () => void;
   finish?: () => void;
+  pictures?: { photos: number; done: number };
 }
 // Start the next app only after the preceding app's durable write has settled.
 function sequence(
@@ -123,7 +124,13 @@ function sequence(
       return "failed";
     }
   }
-  return { step, stop, progress: () => String(total - parts.length) + " / " + total };
+  function progress() {
+    const pictures = active?.pictures;
+    return pictures && pictures.photos > 0
+      ? String(pictures.done) + " / " + pictures.photos
+      : String(total - parts.length) + " / " + total;
+  }
+  return { step, stop, progress };
 }
 
 export function pack(access: Access, choice: Choice, root: string) {
@@ -131,18 +138,16 @@ export function pack(access: Access, choice: Choice, root: string) {
   const parts: (() => Part)[] = [];
   const saved: Record<string, number> = {};
   let missing = 0;
-  let pictures: { photos: number; done: number } | undefined;
   if (choice.diary)
     parts.push(() => {
       saved.diary = access.diary.count().days;
       const job = access.diary.write(zip, "diary/", choice.photos);
-      pictures = job.progress;
       return {
+        pictures: job.progress,
         step: job.step,
         stop: job.stop,
         finish: () => {
           missing = job.progress.missing;
-          pictures = undefined;
         }
       };
     });
@@ -196,10 +201,7 @@ export function pack(access: Access, choice: Choice, root: string) {
     step: job.step,
     stop: job.stop,
     missing: () => missing,
-    progress: () =>
-      pictures && pictures.photos > 0
-        ? String(pictures.done) + " / " + pictures.photos
-        : job.progress()
+    progress: job.progress
   };
 }
 
@@ -354,6 +356,7 @@ export function merge(
         photos: choice.photos ? { archive, folder: "diary/" } : undefined
       });
       return {
+        pictures: job.progress,
         step: job.step,
         stop: job.stop,
         finish: () => {
