@@ -457,6 +457,8 @@ if '--large-diary' in sys.argv:
     with zipfile.ZipFile(work / 'pictures.zip') as source:
         originals = {n for n in source.namelist() if n.startswith('diary/photos/')}
     with zipfile.ZipFile(work / 'pictures-again.zip') as exported:
+        days = json.loads(exported.read('diary/diary.json'))['days']
+        assert json.loads(exported.read('manifest.json'))['apps']['diary'] == len(days) == 200
         names = [n for n in exported.namelist() if n.startswith('diary/photos/')]
         assert len(names) == 400 and set(names) == originals
         for path in names:

@@ -147,13 +147,13 @@ export function pack(access: Access, choice: Choice, root: string) {
   let missing = 0;
   if (choice.diary)
     parts.push(() => {
-      saved.diary = access.diary.count().days;
       const job = access.diary.write(zip, "diary/", choice.photos);
       return {
         pictures: job.progress,
         step: job.step,
         stop: job.stop,
         finish: () => {
+          saved.diary = job.progress.days;
           missing = job.progress.missing;
         }
       };
