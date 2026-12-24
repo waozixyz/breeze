@@ -1,0 +1,324 @@
+breeze_nav_label|Navigasi
+breeze_tab_practice|Practice
+breeze_tab_diary|Diary
+breeze_tab_habits|Habits
+breeze_tab_profile|Aplikasi
+breeze_expand_practice|Perbesar latihan
+breeze_hide_practice|Sembunyikan jendela latihan
+breeze_move_practice|Pindahkan jendela latihan
+breeze_guide_title|Selamat datang di Breeze
+breeze_guide_welcome|Gesek spanduk latihan atau gunakan panah untuk memilih sesi, lalu pilih Mulai.
+breeze_guide_tabs|Gunakan bilah bawah untuk aplikasi yang disematkan. Buka Aplikasi untuk menemukan Diary dan Lists, lalu ketuk ikon pensil untuk mengubah sematan Anda.
+breeze_guide_account|Buka Profil di Aplikasi untuk mengelola akun, node penyimpanan, dan bahasa. Buka Setelan untuk preferensi latihan.
+breeze_guide_done|Gunakan tab di atas karosel ini untuk memilih kategori latihan.
+breeze_guide_back|Kembali
+breeze_guide_skip|Lewati
+breeze_guide_next|Lanjut
+breeze_guide_finish|Selesai
+breeze_guide_again|Tampilkan panduan lagi
+breeze_guide_step|Langkah %d dari %d
+breeze_guide_unavailable|Penyimpanan panduan tidak tersedia, sehingga progres tidak bisa disimpan saat ini.
+apps_search|Cari aplikasi
+apps_clear_search|Hapus pencarian
+apps_list_view|Tampilan daftar
+apps_grid_view|Tampilan kisi
+apps_favorites|Disematkan
+apps_no_results|Tidak ada aplikasi yang cocok
+apps_open|Buka
+apps_pin|Sematkan
+apps_unpin|Lepas sematan
+apps_move_app|Pindahkan aplikasi
+apps_previous|Sebelumnya
+apps_next|Berikutnya
+apps_tab_profile|Profil
+apps_tab_habits|Kebiasaan
+apps_tab_practice|Latihan
+apps_tab_diary|Diari
+apps_tab_elist|Daftar
+apps_achievement_group_lumi|Lumi
+apps_app_name_library|Perpustakaan
+apps_app_name_radio|Radio
+apps_launcher_title|Aplikasi
+apps_settings_title|Setelan
+apps_launcher_edit_apps|Edit aplikasi
+apps_done_button|Selesai
+apps_back_button|Kembali
+apps_cancel_button|Batal
+apps_save_button|Simpan
+apps_delete_button|Hapus
+apps_clear_button|Bersihkan
+apps_achievements_title|Pencapaian
+apps_elist_default_list|Kotak masuk
+apps_elist_new_list|Daftar baru
+apps_elist_create_list|Buat daftar
+apps_elist_add_item|Tambah
+apps_elist_delete_list|Hapus daftar
+apps_elist_settings|Setelan daftar
+apps_elist_delete_question|Hapus daftar ini?
+apps_elist_undo|Batalkan penghapusan
+apps_elist_add_item_placeholder|Tambahkan tugas…
+apps_elist_item_name_placeholder|Nama tugas
+apps_elist_new_list_placeholder|Beri nama daftar baru Anda
+apps_elist_list_name_placeholder|Nama daftar
+apps_elist_priority_label|Prioritas
+apps_elist_edit_task|Edit
+apps_elist_check_task|Tandai
+apps_review_note|Catatan
+apps_review_completed|Selesai
+apps_library_contents|Daftar isi
+apps_library_font_size|Ukuran huruf
+apps_library_note|Catatan tentang bagian ini
+apps_library_annotations|Anotasi
+apps_library_font|Huruf
+apps_library_layout|Tata letak
+apps_library_highlight|Sorot pilihan
+apps_library_typeface|Jenis huruf
+apps_library_font_system|Huruf sistem
+apps_library_serif|Serif
+apps_library_margins|Margin
+apps_library_line_spacing|Jarak baris
+apps_library_select_passage|Pilih bagian untuk dianotasi
+apps_library_hide_images|Sembunyikan gambar
+apps_library_show_images|Tampilkan gambar
+apps_library_light|Terang
+apps_library_dark|Gelap
+apps_library_close|Tutup
+apps_radio_stop|Hentikan radio
+apps_radio_stopped|Berhenti
+apps_radio_connecting|Menghubungkan…
+apps_radio_playing|Memutar siaran langsung
+apps_radio_error|Tidak bisa memutar. Ketuk Putar untuk mencoba lagi.
+apps_music_volume_label|Volume musik
+apps_android|Aplikasi Android
+apps_play_now|Mainkan sekarang
+apps_shovey_about|Permainan puzzle: dorong peti-peti ke rumahnya
+apps_werkzeug_about|Kata sandi, kode, kalkulator, dan jam
+apps_shop|Toko Waozi
+apps_shop_about|Diario dan buklet cetak, dikirim di Paraguay
+apps_shop_visit|Kunjungi toko
+apps_more|Lainnya
+apps_practice_history|Riwayat latihan
+apps_local_lists|Tersimpan di perangkat ini
+apps_write_error|Tidak bisa menyimpan perubahan.
+apps_command|Apa yang ingin Anda buka?
+apps_play_button|PUTAR
+badge.habits.created.1.title|Niat yang mulai berbentuk
+badge.habits.created.1.description|Catat 1 hasil yang berbeda: kebiasaan sah yang tersimpan.
+badge.habits.days.1.title|Hari kebiasaan pertama
+badge.habits.days.1.description|Lakukan ini pada 1 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.3.title|Tiga hari kebiasaan
+badge.habits.days.3.description|Lakukan ini pada 3 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.7.title|Tujuh hari kebiasaan
+badge.habits.days.7.description|Lakukan ini pada 7 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.14.title|Empat belas hari kebiasaan
+badge.habits.days.14.description|Lakukan ini pada 14 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.30.title|Tiga puluh hari kebiasaan
+badge.habits.days.30.description|Lakukan ini pada 30 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.60.title|Enam puluh hari kebiasaan
+badge.habits.days.60.description|Lakukan ini pada 60 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.100.title|Seratus hari kebiasaan
+badge.habits.days.100.description|Lakukan ini pada 100 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.180.title|Riwayat kebiasaan
+badge.habits.days.180.description|Lakukan ini pada 180 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.days.365.title|Setahun hari kebiasaan
+badge.habits.days.365.description|Lakukan ini pada 365 tanggal berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.completions.10.title|Sepuluh penuntasan
+badge.habits.completions.10.description|Catat 10 hasil berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.completions.50.title|Lima puluh penuntasan
+badge.habits.completions.50.description|Catat 50 hasil berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.completions.100.title|Seratus penuntasan
+badge.habits.completions.100.description|Catat 100 hasil berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.completions.500.title|Lima ratus penuntasan
+badge.habits.completions.500.description|Catat 500 hasil berbeda: satu hari kebiasaan yang dituntaskan.
+badge.habits.single_scheduled_days.7.title|Satu kebiasaan, tujuh kali
+badge.habits.single_scheduled_days.7.description|Untuk satu kebiasaan, lakukan ini pada 7 tanggal terjadwal: satu hari kebiasaan terjadwal yang dituntaskan.
+badge.habits.single_scheduled_days.30.title|Satu kebiasaan, tiga puluh kali
+badge.habits.single_scheduled_days.30.description|Untuk satu kebiasaan, lakukan ini pada 30 tanggal terjadwal: satu hari kebiasaan terjadwal yang dituntaskan.
+badge.habits.single_scheduled_days.100.title|Satu kebiasaan, seratus kali
+badge.habits.single_scheduled_days.100.description|Untuk satu kebiasaan, lakukan ini pada 100 tanggal terjadwal: satu hari kebiasaan terjadwal yang dituntaskan.
+badge.habits.counter_target.1.title|Satu target tercapai
+badge.habits.counter_target.1.description|Catat 1 hasil berbeda: target kebiasaan hitungan yang tercapai.
+badge.habits.question_answer.1.title|Satu jawaban tercatat
+badge.habits.question_answer.1.description|Catat 1 hasil berbeda: jawaban tulus yang tersimpan untuk pertanyaan kebiasaan.
+badge.habits.ended_span.1.title|Satu rentang tercatat
+badge.habits.ended_span.1.description|Catat 1 hasil berbeda: rentang kebiasaan tersimpan dengan awal dan akhir yang sah.
+badge.diary.days.1.title|Halaman pertama
+badge.diary.days.1.description|Lakukan ini pada 1 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.3.title|Tiga halaman
+badge.diary.days.3.description|Lakukan ini pada 3 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.7.title|Tujuh halaman
+badge.diary.days.7.description|Lakukan ini pada 7 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.14.title|Empat belas halaman
+badge.diary.days.14.description|Lakukan ini pada 14 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.30.title|Tiga puluh halaman
+badge.diary.days.30.description|Lakukan ini pada 30 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.60.title|Enam puluh halaman
+badge.diary.days.60.description|Lakukan ini pada 60 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.100.title|Seratus halaman
+badge.diary.days.100.description|Lakukan ini pada 100 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.180.title|Kisah yang terus terbentang
+badge.diary.days.180.description|Lakukan ini pada 180 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.days.365.title|Setahun penuh halaman
+badge.diary.days.365.description|Lakukan ini pada 365 tanggal berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.weeks.2.title|Dua minggu yang diingat
+badge.diary.weeks.2.description|Lakukan ini dalam 2 minggu kalender Senin–Minggu yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.weeks.4.title|Empat minggu yang diingat
+badge.diary.weeks.4.description|Lakukan ini dalam 4 minggu kalender Senin–Minggu yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.weeks.12.title|Dua belas minggu yang diingat
+badge.diary.weeks.12.description|Lakukan ini dalam 12 minggu kalender Senin–Minggu yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.weeks.26.title|Dua puluh enam minggu yang diingat
+badge.diary.weeks.26.description|Lakukan ini dalam 26 minggu kalender Senin–Minggu yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.months.3.title|Tiga bulan yang diingat
+badge.diary.months.3.description|Lakukan ini dalam 3 bulan kalender yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.months.6.title|Enam bulan yang diingat
+badge.diary.months.6.description|Lakukan ini dalam 6 bulan kalender yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.months.12.title|Dua belas bulan yang diingat
+badge.diary.months.12.description|Lakukan ini dalam 12 bulan kalender yang berbeda: catatan diari tersimpan yang tidak kosong.
+badge.diary.photo_days.1.title|Sebuah gambar dalam kisah Anda
+badge.diary.photo_days.1.description|Lakukan ini pada 1 tanggal berbeda: catatan diari tersimpan yang memuat foto sah.
+badge.diary.photo_days.5.title|Lima hari bergambar
+badge.diary.photo_days.5.description|Lakukan ini pada 5 tanggal berbeda: catatan diari tersimpan yang memuat foto sah.
+badge.diary.photo_days.20.title|Dua puluh hari bergambar
+badge.diary.photo_days.20.description|Lakukan ini pada 20 tanggal berbeda: catatan diari tersimpan yang memuat foto sah.
+badge.diary.return.14.title|Kembali ke halaman baru
+badge.diary.return.14.description|Kembali setelah sekurang-kurangnya 14 hari penuh tanpa aktivitas ini: catatan diari tersimpan yang tidak kosong.
+theme_label|Tema
+theme_sky|Langit
+theme_ocean|Samudra
+theme_forest|Hutan
+theme_sunset|Senja
+theme_lavender|Lavender
+theme_cherry|Ceri
+theme_dawn|Fajar
+theme_sage|Sage
+theme_sepia|Sepia
+theme_mono|Mono
+theme_mint|Mint
+theme_cobalt|Kobalt
+theme_sweet|Manis
+theme_color|Warna kustom
+theme_radius|Radius sudut
+theme_density|Kepadatan
+theme_compact|Ringkas
+theme_standard|Bawaan
+theme_comfortable|Lega
+breeze_tray_show|Tampilkan Inner Breeze
+breeze_tray_hide|Sembunyikan Inner Breeze
+breeze_tray_start_practice|Mulai Latihan
+breeze_tray_habits|Kebiasaan Hari Ini
+breeze_tray_quit|Keluar dari Inner Breeze
+breeze_tray_running|%s sedang berjalan
+apps_guests|Tamu
+guests_install|Pasang
+guests_update|Perbarui
+guests_open|Buka
+guests_close|Tutup
+guests_remove|Hapus
+guests_status_not_installed|Belum terpasang
+guests_status_installing|Memasang
+guests_status_ready|Siap
+guests_status_revoked|Dicabut
+guests_status_error|Galat
+guests_diagnostics|Diagnostik
+guests_metrics|Metrik
+guests_last_error|Galat terakhir
+guests_unavailable|Tamu yang diunduh tidak tersedia di platform ini.
+breaks_title|Pengingat istirahat
+breaks_description|Pengingat memakai waktu kosong desktop, termasuk masukan di aplikasi lain. Latihan menjedanya.
+breaks_enabled|Aktifkan pengingat
+breaks_reading|Hitung membaca sebagai aktivitas
+breaks_micro_counts|Hitung istirahat singkat sebagai aktivitas
+breaks_block|Blokir masukan
+breaks_sounds|Putar suara pengingat
+breaks_advanced_unavailable|Pemblokiran masukan dan suara pengingat tidak tersedia. Ubah opsi tersebut sebelum mengaktifkan pengingat.
+breaks_preferences_error|Tidak bisa membaca setelan pengingat yang tersimpan. Data aslinya disimpan untuk diperbaiki.
+breaks_host_unavailable|Waktu kosong seluruh sesi tidak tersedia di host ini. Gunakan sesi desktop X11 yang didukung.
+breaks_micro|Istirahat singkat
+breaks_rest|Istirahat
+breaks_daily|Batas harian
+breaks_timer_enabled|Aktifkan pewaktu ini
+breaks_limit|Interval dalam detik
+breaks_duration|Istirahat dalam detik
+breaks_postpone|Penundaan dalam detik
+breaks_max_prompts|Pengingat sebelum istirahat
+breaks_show_skip|Tampilkan Lewati
+breaks_show_postpone|Tampilkan Tunda
+breaks_next|Pengingat berikutnya dalam
+breaks_rest_now|Istirahat sekarang
+breaks_due|Saatnya istirahat.
+breaks_daily_due|Batas aktivitas harian Anda sudah tercapai.
+breaks_resting|Tinggalkan desktop sejenak. Waktu kosong menuntaskan istirahat ini.
+breaks_start|Mulai istirahat
+breaks_done|Selesai
+breaks_later|Tunda
+breaks_skip|Lewati
+breaks_temporary_modes|Senyap menyembunyikan notifikasi; ditangguhkan juga menjeda aktivitas. Keduanya berlaku 15 menit dalam sesi aplikasi ini.
+breaks_mode_normal|Pengingat normal
+breaks_mode_quiet|Senyap
+breaks_mode_suspended|Ditangguhkan
+breaks_quiet_15|Senyap selama 15 menit
+breaks_suspend_15|Tangguhkan selama 15 menit
+breaks_week_stats|7 hari terakhir (dilakukan / dilewati / ditunda)
+breaks_no_data|Belum ada statistik istirahat
+breaks_resume|Lanjutkan pengingat
+manage_data|Kelola data
+data_clear|Hapus data lokal
+data_clear_title|Hapus data lokal?
+data_clear_what|Ini yang dihapus dari perangkat ini:
+data_clear_practice|Sesi dan setelan latihan
+data_clear_habits|Kebiasaan dan chat Lumi
+data_clear_diary|Catatan dan foto diari
+data_clear_lists|Daftar
+data_clear_files|Musik dan unduhan Anda sendiri
+data_clear_account|Anda keluar dari akun. Kunci Anda tetap ada di perangkat ini, dan tidak ada yang berubah di server. Yang belum tersinkron akan hilang.
+data_clear_guest|Tanpa akun, tidak ada salinan lain.
+data_clear_shared|Aplikasi terpisah Habits, Practice, Diary, dan Lumi di komputer ini memakai data yang sama.
+data_clear_button|Hapus
+data_cleared|Data dihapus
+data_cleared_partly|Beberapa berkas tidak bisa dihapus
+data_clear_failed|Data tidak bisa dihapus
+data_clear_locked|Masukkan PIN Anda lebih dulu
+backup_export|Ekspor data
+backup_import|Impor data
+backup_export_button|Ekspor
+backup_import_button|Impor
+backup_photos|Dengan foto
+backup_music|Musik dan suara
+backup_restore|Kembalikan entri yang terhapus
+backup_exporting|Mengekspor…
+backup_importing|Mengimpor…
+backup_failed|Ekspor atau impor gagal. Silakan coba lagi.
+backup_invalid|Ini bukan berkas ekspor Inner Breeze yang sah.
+backup_newer|Berkas ini berasal dari versi Inner Breeze yang lebih baru. Perbarui aplikasinya lebih dulu.
+backup_ready|Ekspor siap disimpan.
+backup_saved|Ekspor tersimpan
+backup_download|Ekspor diserahkan ke browser sebagai unduhan.
+backup_imported|Entri yang diimpor: %d
+backup_unchanged|Tidak ada yang baru di berkas ini
+backup_missing|Berkas yang hilang: %d
+backup_interrupted|Impor terhenti. Pilih berkasnya lagi.
+backup_account|Dihentikan karena akunnya berubah.
+backup_retry|Pilih berkas
+sync_apps|Sinkronkan aplikasi
+sync_hint|Pilih apa yang disinkronkan di perangkat ini. Aplikasi yang dijeda menyimpan perubahan lokal Anda.
+sync_clear|Hapus data server
+sync_confirm|Hapus data yang dipilih dari server?
+sync_all|Semua aplikasi
+sync_review|Tinjau
+sync_warning|Sinkronisasi akan dijeda untuk aplikasi ini di sini. Perangkat ini menyimpan salinannya. Perangkat lain bisa kehilangan catatan ini, dan perangkat ini pun bisa kehilangannya jika Anda melanjutkan sinkronisasi.
+sync_shared|Akun dan pustaka foto bersama Anda tetap ada di server.
+sync_unavailable|Tidak bisa membaca setelan sinkronisasi. Sinkronisasi dijeda.
+sync_clearing|Menghapus data server…
+sync_saved|Setelan sinkronisasi tersimpan
+sync_failed|Tidak bisa memastikan semua perubahan. Periksa koneksi dan setelan sinkronisasi Anda.
+sync_cleared|Data server dihapus. Sinkronisasi dijeda untuk aplikasi yang dipilih.
+settings_tab_about|Tentang
+update_available_row|Pembaruan tersedia
+update_available_toast|Versi baru tersedia. Lihat Setelan -> Tentang.
+update_download|Unduh
+reminder_add|Tambah pengingat
+notifications_reminders_section|Pengingat
+reminder_title|Pengingat
+habit_reminder_label|Ingatkan saya pada
+reminder_allow|Izinkan pengingat
+reminder_failed|Pengingat tidak bisa disimpan.

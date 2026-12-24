@@ -13,6 +13,8 @@ import catalogRu from "./ru.txt";
 import catalogJa from "./ja.txt";
 import catalogKo from "./ko.txt";
 import catalogZh from "./zh.txt";
+import catalogId from "./id.txt";
+import catalogIt from "./it.txt";
 
 const translated: Record<string, string> = {
   en: catalogEn,
@@ -24,7 +26,9 @@ const translated: Record<string, string> = {
   ru: catalogRu,
   ja: catalogJa,
   ko: catalogKo,
-  zh: catalogZh
+  zh: catalogZh,
+  id: catalogId,
+  it: catalogIt
 };
 
 export const t = createI18n(languageCodes.map((code) => translated[code] ?? catalogEn));

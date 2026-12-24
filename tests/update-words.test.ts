@@ -9,6 +9,8 @@ import catalogRu from "../src/i18n/ru.txt";
 import catalogJa from "../src/i18n/ja.txt";
 import catalogKo from "../src/i18n/ko.txt";
 import catalogZh from "../src/i18n/zh.txt";
+import catalogId from "../src/i18n/id.txt";
+import catalogIt from "../src/i18n/it.txt";
 
 function check(condition: boolean, message: string): void {
   if (!condition) {
@@ -55,7 +57,9 @@ const catalogs: Array<[string, string]> = [
   ["ru", catalogRu],
   ["ja", catalogJa],
   ["ko", catalogKo],
-  ["zh", catalogZh]
+  ["zh", catalogZh],
+  ["id", catalogId],
+  ["it", catalogIt]
 ];
 for (const [code, catalog] of catalogs) {
   for (const key of keys) {
