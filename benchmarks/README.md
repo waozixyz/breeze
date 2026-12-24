@@ -273,3 +273,42 @@ the reverse swipe. `over_50_ms` counts presentation intervals over 50 ms
 within each observation window. The window can include settling and idle
 frames. This measures neither continuous motion nor the time until a specific
 check mark appears. Runs with fewer than three frames abort.
+
+## Moto results, 24 December 2026
+
+The Moto e6 play ran 2.3.1 and the candidate at 5596b2509 in alternating
+order, three pairs total. The current app used locked packages, no local
+package links and the shared SDK compiler with development edits. It was
+built for ARMv7 with AOT. Both original APKs were repackaged for the same
+disposable app ID. SHA-256 before repackaging was
+`3292e43180f12d381ff3e41bb3434bf7878d159a7d87d87b8bac35df11fe8228` for
+2.3.1 and `0357e65985e624947ec2aead119cac0ca25c99396ec04736b02086d1c67a5b60`
+for the candidate.
+
+Each pair of numbers below is the upward swipe followed by the downward swipe.
+
+| Run | Build | Habits | Frames | Gaps over 50 ms | Longest gap in ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | 2.3.1 | 60 | 11 / 18 | 10 / 17 | 103.97 / 225.11 |
+| 1 | 2.3.1 | 200 | 10 / 22 | 9 / 2 | 277.00 / 415.59 |
+| 1 | Current | 60 | 66 / 81 | 3 / 0 | 363.73 / 17.48 |
+| 1 | Current | 200 | 71 / 75 | 3 / 1 | 329.08 / 415.64 |
+| 2 | 2.3.1 | 60 | 12 / 18 | 11 / 15 | 121.34 / 242.44 |
+| 2 | 2.3.1 | 200 | 11 / 22 | 10 / 2 | 104.14 / 398.37 |
+| 2 | Current | 60 | 66 / 80 | 3 / 0 | 363.79 / 17.64 |
+| 2 | Current | 200 | 68 / 92 | 3 / 0 | 363.67 / 17.58 |
+| 3 | 2.3.1 | 60 | 11 / 23 | 10 / 16 | 104.04 / 415.61 |
+| 3 | 2.3.1 | 200 | 11 / 24 | 10 / 2 | 104.10 / 415.65 |
+| 3 | Current | 60 | 61 / 81 | 1 / 0 | 606.33 / 34.65 |
+| 3 | Current | 200 | 67 / 82 | 3 / 0 | 363.64 / 34.70 |
+
+At 60 habits the count over 50 ms fell from 79 to 7. At 200 it fell from
+35 to 10. The candidate missed the zero-gap goal, with a worst interval of
+606.33 ms compared with 415.65 ms for 2.3.1.
+
+In a separate candidate run, the first gap over 50 ms on the upward swipe
+began 820 ms after the shell input command returned with 60 habits and 813 ms
+with 200. SurfaceFlinger timestamps alone cannot show whether the list was
+still moving then. After a tap, the first frame appeared at least 221 ms and
+533 ms after the respective commands returned. Both guest profiles gained
+one saved day. This probe did not time the check mark or the disk write.
