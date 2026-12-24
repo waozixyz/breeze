@@ -382,9 +382,10 @@ the observer obtains the directory lock after the writer and confirms directory
 sync. Later columns span all three trials. All eight save intervals exceeded
 200 ms. Three of the six later frame estimates exceeded 100 ms.
 
-The largest delay occurred before input dispatch. Profile the startup work in
-`app.tsx` and the initial Habits read and decode in `data/document.ts` to
-attribute that time. The trace alone cannot divide it among startup services.
+The largest delay occurred before input dispatch. Linux measurements in
+[Habits](https://git.waozi.xyz/waozi/habits/src/commit/3a8e53cc2ee2e1fcac84020b5b766a8023ff979e/benchmarks/README.md#startup-with-two-years-of-check-ins)
+identified the two JSON reads, validation and award recount as major costs.
+The phone trace alone cannot divide that wait among startup services.
 For saves, `data/snapshot.ts` reuses encoded pages but still assembles the
 entire document. `data/store.ts` submits a conditional replacement to storage.
 At 200 habits the temporary file first appeared more than 450 ms after every
@@ -406,3 +407,33 @@ Use the build flags above with version `2.3.4-timing` and code `234`. The
 observer needs the Android NDK. `--habits 60` or `--habits 200` selects one
 history. Add `--rollback-only` to `--timing` to isolate a failed save.
 `python3 -B benchmarks/moto-habits-test.py` checks the analysis offline.
+
+### Startup after sharing the history index
+
+The first change read compact v1 day rows directly and reused calendar work
+while counting achievements and coins. With Habits `0ebaf83`, the early tap
+reached a tab frame in 0.66 s at 60 habits and 2.06 s at 200. The second
+change shared the overview's day index with awards and skipped a second read
+when the same store reported an unchanged document version. Other layouts
+still use the full v1 reader. Stores without a version still read the file.
+
+The final offline timing build used Breeze `5cd06241e`, Habits `3a8e53c`
+and the local SDK and sibling sources. Its APK SHA-256 was
+`8d91c6e9c084abf9d93c3b22b249d1783bfaab329c01ad82a073c3a651cd7a15`.
+Each size had one fresh process start on the same Moto. The taps came 0.98 s
+and 1.01 s after the first app swap, followed by check-ins 0.95 s and 1.42 s
+after tab presentation. Times below use the same estimates and save bounds
+as above. The samples show a shorter delay opening the tab. They cannot
+establish how often a slow frame or save occurs.
+
+| Habits | Tap to tab frame | Waiting for dispatch | Dispatch | First check-in frame | Later frames | First durable save | Later durable saves |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 512–514 ms | 3.75 ms | 398 ms | 126–129 ms | 97–103 ms | 349–428 ms | 201–341 ms |
+| 200 | 1,033–1,036 ms | 121 ms | 787 ms | 171–174 ms | 86–117 ms | 1,030–1,430 ms | 440–786 ms |
+
+All eight toggles persisted correctly. Both failed writes rolled back, showed
+a dismissible error and left the history unchanged. Editing and undoing after
+restoring write access also passed. At 200 habits the first check-in frame
+was slower than in the baseline run. Every save still exceeded 200 ms.
+The 60-habit upward fling had two content gaps of 173 and 121 ms. All other
+gaps above 50 ms were scrollbar fades.
