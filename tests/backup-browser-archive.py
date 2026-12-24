@@ -35,6 +35,19 @@ def content(key, payload):
 
 
 original = records(sys.argv[1])
+if sys.argv[2] == 'picked':
+    from PIL import Image
+    diary = json.loads(original['diary/diary.json'])
+    photo, = diary['photos']
+    day, = diary['days']
+    assert photo['hash'] in day['text']
+    for part, size in [(photo, (800, 600)), (photo['small'], (512, 384))]:
+        data = original['diary/' + part['file']]
+        assert len(data) == part['size'] and hashlib.sha256(data).hexdigest() == part['hash']
+        with Image.open(io.BytesIO(data)) as image:
+            assert image.format == 'JPEG' and image.size == size and not image.getexif()
+    print('PASS picked photo and preview survived reload and export')
+    sys.exit(0)
 if len(sys.argv) == 3:
     photo, = [key for key in original if key.startswith('diary/photos/')]
     assert photo == 'diary/photos/' + hashlib.sha256(original[photo]).hexdigest() + '.png'

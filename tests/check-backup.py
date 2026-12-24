@@ -473,6 +473,8 @@ if '--heic' in sys.argv:
     run('heic', 'picture', sample.relative_to(work))
     state = run('heic', 'export', 'photo.zip')
     assert state['preview']['photos'] == 1 and sample.read_bytes() == original
+    subprocess.run([sys.executable, Path(__file__).with_name('backup-browser-archive.py'),
+                    work / 'photo.zip', 'picked'], check=True)
     exported = records('photo.zip')
     photos = [data for name, data in exported.items() if name.startswith('diary/photos/')]
     assert len(photos) == 2, exported.keys()

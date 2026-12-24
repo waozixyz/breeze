@@ -1,5 +1,5 @@
 // Build app.tsx --target web -o build/backup-web, then run one mode at a time:
-// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade]
+// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade|photos]
 // quota uses Chromium with the standard build. switch uses Firefox with both the
 // standard build and tests/backup-account-browser.test.tsx built for web as
 // build/backup-account-web. Add --retry to test the new account's import button.
@@ -19,7 +19,7 @@ const { chromium, firefox } = createRequire(
 assert.equal(process.env.HARMONY_DESKTOP_RECOVERY, "0");
 // Run one mode per private-app invocation. Firefox uses Playwright's Firefox build.
 const mode = process.argv[2] ?? "download";
-assert(["firefox", "download", "picker", "switch", "quota", "upgrade"].includes(mode));
+assert(["firefox", "download", "picker", "switch", "quota", "upgrade", "photos"].includes(mode));
 const picker = mode === "picker";
 assert(process.env.DISPLAY && !/^:0(\.|$)/.test(process.env.DISPLAY));
 assert.equal(resolve(process.env.XDG_DATA_HOME, ".."), resolve(process.env.HOME, ".."));
@@ -81,7 +81,7 @@ async function profile(width) {
       : route.abort();
   });
   // Exercise the ordinary download branch in browsers without a save picker.
-  if (mode === "download" || mode === "quota")
+  if (mode === "download" || mode === "quota" || mode === "photos")
     await page.addInitScript(() => {
       window.showSaveFilePicker = undefined;
     });
@@ -114,6 +114,7 @@ async function profile(width) {
   );
   try {
     await page.press("#breeze-guide-close", "Enter");
+    if (mode === "photos") return page;
     await page.click("#breeze-tab-profile");
     await page.click("#breeze-account");
     await page.click("#breeze-data");
@@ -222,6 +223,26 @@ async function save(page, only, cancel = false) {
 }
 function python(...args) {
   return execFileSync("python3", args, { encoding: "utf8" }).trim();
+}
+async function pickedPhotos() {
+  const page = await profile(720);
+  await page.click("#breeze-tab-diary");
+  const pending = page.waitForEvent("filechooser");
+  await page.click("#diary-photos");
+  const chooser = await pending;
+  assert.equal(await chooser.element().getAttribute("accept"), "image/*");
+  const sample = execFileSync("python3", [
+    "-c",
+    "import sys; sys.path.insert(0, 'tests'); from large_diary import picture; sys.stdout.buffer.write(picture(64,800,600))"
+  ], { maxBuffer: 2000000 });
+  await chooser.setFiles({ name: "sample.png", mimeType: "image/png", buffer: sample });
+  await page.waitForSelector("#diary-photos-smaller");
+  await delay(1500);
+  await page.reload();
+  await page.click("#breeze-tab-profile");
+  await page.click("#breeze-account");
+  python("tests/backup-browser-archive.py", await save(page, "Diary"), "picked");
+  await page.close();
 }
 async function accountChange() {
   const page = await profile(400);
@@ -439,6 +460,7 @@ async function transfers() {
 try {
   console.log(mode, browser.version());
   if (mode === "upgrade") await profile(720);
+  else if (mode === "photos") await pickedPhotos();
   else if (mode === "quota") await lowStorage();
   else if (mode === "switch") await accountChange();
   else await transfers();
