@@ -20,7 +20,7 @@ function applyColor(value: string) {
   hex.value = value;
   const color = normalizeColor(value);
   if (value === "" || color) {
-    updateDesign({ ...design.value, color });
+    updateDesign({ ...design.value, color, theme: color ? "" : design.value.theme });
   }
 }
 

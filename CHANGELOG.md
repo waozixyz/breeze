@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Choose from 13 light and dark palettes and keep your previous Breeze theme on upgrade.
 - Keep independent edits to your name, intention and servers when devices sync.
 - Set up to 16 daily practice reminders and see seven days of break history.
 - See the app version in Profile and get update notices on direct installs.

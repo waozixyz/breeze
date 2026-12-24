@@ -4,7 +4,7 @@ import { accountOwner, accountStatus } from "waozi/entity/profile";
 import { legacyLocalUser, legacyMigration, legacySetting } from "../migration/legacy";
 import { selectTab, type Tab } from "../shell/state";
 import { loadRadio } from "../radio/player";
-import { design, restoreDesign, type Design } from "../profile/theme";
+import { design, importLegacyTheme, restoreDesign, type Design } from "../profile/theme";
 import { t } from "../i18n/locale";
 import { guestsDebugEnabled } from "../guests/debug";
 
@@ -119,6 +119,7 @@ export function loadLauncher(): boolean {
       grid.value = value.grid;
       restoreDesign(value.design);
     } else {
+      importLegacyTheme(legacySetting("theme"), legacySetting("theme_source"));
       pins.value = importedPins();
       grid.value = legacySetting("launcher_grid_view") === "1";
     }

@@ -110,26 +110,12 @@ export function importLegacyTheme(
   theme: string | undefined,
   source: string | undefined
 ): boolean {
-  const legacy = [
-    "sky",
-    "ocean",
-    "forest",
-    "sunset",
-    "lavender",
-    "cherry",
-    "dawn",
-    "sage",
-    "sepia",
-    "mono",
-    "mint",
-    "cobalt",
-    "sweet"
-  ];
   const number = Number(theme);
-  if (source !== "0" || !Number.isInteger(number) || number < 0 || number > 12) {
+  if (source !== "0" || !theme?.trim() || !Number.isInteger(number) ||
+      number < 0 || number >= themeNames.length) {
     return false;
   }
-  const name = legacy[number];
+  const name = themeNames[number];
   if (design.value.theme === name) {
     return false;
   }
