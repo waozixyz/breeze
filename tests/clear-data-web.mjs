@@ -6,6 +6,7 @@ import { prepare } from "../src/device/web.ts";
 const owned = ["breeze-lists", "habits", "practice", "diary-1", "lumi"].map(
   (name) => `ziran:${name}:document:record`
 );
+owned.push(`ziran:diary-${"a".repeat(40)}:document:${"b".repeat(64)}.jpg.65536`);
 const kept = [
   "ziran:entity:document:key",
   "ziran:breezes:document:x",
@@ -122,7 +123,7 @@ function exercise(mode, request = "clear") {
   }
   const done = mode === "success" || mode === "legacy only";
   if (["success", "legacy only", "denied", "library error"].includes(mode)) {
-    for (const name of ["practice-music", "breeze-guests"]) {
+    for (const name of ["practice-music", "practice-sounds", "breeze-guests"]) {
       assert.equal(reloads, 0);
       assert.equal(opened.at(-1), "/ziran/libraries/" + name);
       const request = requests.shift();
@@ -150,7 +151,7 @@ function exercise(mode, request = "clear") {
         else tx.oncomplete();
       }
     }
-    assert.equal(opened.length, 3);
+    assert.equal(opened.length, 4);
   }
   assert.equal(reloads, 1);
   assert.equal(

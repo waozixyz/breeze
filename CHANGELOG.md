@@ -7,6 +7,7 @@
 - Set up to 16 daily practice reminders and recover the last seven days of break history on upgrade.
 - See the app version in Profile and get update notices only on direct installs.
 - Recover custom music and breath sounds after an interrupted upgrade and include them in backups.
+- Clear custom practice sounds along with music when removing local browser data.
 - Sync large histories in fewer requests, see photo import progress and cancel large Habits previews.
 - Keep separate changes to a practice’s mood and rounds when devices sync.
 - Keep independent list edits when two devices sync or two windows save together.

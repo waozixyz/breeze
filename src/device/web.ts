@@ -18,7 +18,11 @@ function restart(said: string): void {
 
 // IDBFS keeps one database per library. Clear its records in a transaction,
 // since deleting an open database would block on the app's own connection.
-const libraries = ["/ziran/libraries/practice-music", "/ziran/libraries/breeze-guests"];
+const libraries = [
+  "/ziran/libraries/practice-music",
+  "/ziran/libraries/practice-sounds",
+  "/ziran/libraries/breeze-guests"
+];
 function clearLibrary(index: number, partial: boolean): void {
   if (index === libraries.length) {
     restart(partial ? "partial" : "done");

@@ -71,6 +71,10 @@ static void fill(void) {
   folder("ziran/habits/deep");
   file("ziran/habits/deep/record");
   folder("ziran/practice-music");
+  folder("ziran/libraries/practice-sounds");
+  file("ziran/libraries/practice-sounds/cue.wav");
+  folder("ziran/libraries/practice-music");
+  file("ziran/libraries/practice-music/track.wav");
   folder("ziran/libraries/diary-1");
   file("ziran/libraries/diary-1/photo");
 }
@@ -165,6 +169,7 @@ int main(int argc, char **argv) {
   assert(breeze_erase_request(0) && breeze_erase_requested() == 1);
   assert(!there("ziran/breeze") && !there("ziran/breeze-lists"));
   assert(!there("ziran/habits") && !there("ziran/practice-music"));
+  assert(!there("ziran/libraries/practice-sounds") && !there("ziran/libraries/practice-music"));
   assert(!there("ziran/libraries/diary-1") && !there("ziran/lumi") && !there("inbe"));
   assert(there("ziran/.breeze-cleared"));
   others_stay();
