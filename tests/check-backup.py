@@ -83,7 +83,7 @@ def window(name, process):
 
 def choose(name, path, process):
     dialog = window(name, process)
-    large = '--large-habits' in sys.argv
+    large = '--large-habits' in sys.argv or '--large-diary' in sys.argv
     time.sleep(2 if large else .3)
     xdo('windowfocus', '--sync', dialog)
     if name == 'Import data':
@@ -112,7 +112,7 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
 
     def wait(predicate):
         nonlocal pending, state
-        until = time.monotonic() + (180 if '--large-habits' in sys.argv else 20)
+        until = time.monotonic() + (180 if '--large-habits' in sys.argv or '--large-diary' in sys.argv else 20)
         while time.monotonic() < until:
             if predicate(state):
                 return
@@ -426,6 +426,25 @@ def cross_device():
         account.close()
 
 
+if '--large-diary' in sys.argv:
+    from large_diary import fixture
+    size = fixture(work / 'pictures.zip')
+    for expected in (400, 0):
+        started = time.monotonic()
+        result = run('pictures', 'import', 'pictures.zip')
+        assert result['amount'] == expected and result['preview']['diary'] == 200, result
+        assert result['preview']['photos'] == 200 and result['preview']['photoBytes'] == size
+        print('PASS Diary import', expected, 'in', round(time.monotonic() - started, 2), 'seconds')
+    run('pictures', 'export', 'pictures-again.zip')
+    with zipfile.ZipFile(work / 'pictures.zip') as source:
+        originals = {n for n in source.namelist() if n.startswith('diary/photos/')}
+    with zipfile.ZipFile(work / 'pictures-again.zip') as exported:
+        names = [n for n in exported.namelist() if n.startswith('diary/photos/')]
+        assert len(names) == 400 and set(names) == originals
+        for path in names:
+            assert hashlib.sha256(exported.read(path)).hexdigest() == Path(path).stem, path
+    print('PASS all 200 originals and 200 thumbnails match')
+    sys.exit(0)
 if '--large-habits' in sys.argv:
     from large_habits import fixture
     fixture(work / 'large.zip')
