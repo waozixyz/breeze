@@ -35,9 +35,13 @@ SOURCES = ('*.c', '*.h')
 SCRIPTS = ('*.js', '*.mjs')
 
 
-def files(root):
-    for pattern in SOURCES:
-        yield from (p for p in root.rglob(pattern) if '.git' not in p.parts and p.is_file())
+def files(root, patterns=SOURCES):
+    for pattern in patterns:
+        for path in root.rglob(pattern):
+            parts = path.relative_to(root).parts
+            # Generated hosts in a module's build/ can reference a different SDK.
+            if parts[0] != 'build' and '.git' not in parts and path.is_file():
+                yield path
 
 
 def strip(text):
@@ -79,10 +83,8 @@ def main():
             used = CONDITIONAL.sub(' ', text)
             for name in set(CALL.findall(used)) | set(CONSTANT.findall(used)):
                 calls.setdefault(name, []).append(path.relative_to(package.parent))
-        for pattern in SCRIPTS:
-            for path in package.rglob(pattern):
-                if '.git' not in path.parts:
-                    available.update(NAME.findall(path.read_text(errors='replace')))
+        for path in files(package, SCRIPTS):
+            available.update(NAME.findall(path.read_text(errors='replace')))
     missing = {name: where for name, where in calls.items()
                if name not in available and name not in types}
     if missing:

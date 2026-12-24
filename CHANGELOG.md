@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Check off habits faster with long histories and keep the latest check-in after sync.
+
 - Take photos directly in mobile browsers and keep them after a reload. Open HEIC photos offline on Android and Linux.
 - Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
 - Use the Breeze menus in Italian and Indonesian.
