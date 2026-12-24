@@ -2,6 +2,7 @@
 
 Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
 ../../ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
+Use --heic with the packaged Linux photo loader to attach a synthetic photo and export it.
 Use --legacy-audio for the upgrade and restart check.
 Use --reminder-delivery to check the private desktop notification service.
 Add --cross-device for the private Mesh node and Diary's photo-sync-device fixture.
@@ -144,6 +145,30 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
 
     try:
         win = window('Isolated Breeze backup', p)
+        if mode == 'picture':
+            wait(lambda s: (s.get('addPhoto') or {}).get('width', 0) > 0)
+            time.sleep(.6)
+            click('addPhoto')
+            dialog = window('Attach photo', p)
+            time.sleep(1)
+            xdo('windowfocus', '--sync', dialog, 'key', 'ctrl+l')
+            time.sleep(.6)
+            xdo('key', 'ctrl+a')
+            xdo('type', '--delay', 15, str((work / name).parent) + '/')
+            time.sleep(.7)
+            xdo('key', 'Return')
+            time.sleep(1.5)
+            # GTK can already accept the only photo when completing the path.
+            if xdo('search', '--onlyvisible', '--name', '^Attach photo$'):
+                xdo('key', 'ctrl+a')
+                time.sleep(.4)
+                xdo('key', 'Return')
+            for _ in range(125):
+                if len(list(data.rglob('*.jpg'))) >= 2:
+                    time.sleep(1.5)
+                    return state
+                time.sleep(.1)
+            raise AssertionError('no photo and preview in the isolated journal')
         if mode == 'diary':
             # Capture only this fixture's private X window. The thumbnail is
             # salmon and its original is green, so a full-size decode cannot pass.
@@ -437,6 +462,29 @@ def cross_device():
         account.close()
 
 
+if '--heic' in sys.argv:
+    from PIL import Image
+    (work / 'camera').mkdir()
+    sample = work / 'camera/photo.heic'
+    subprocess.run(['magick', '-limit', 'thread', '2', '-size', '800x600', 'xc:blue',
+                    '-fill', 'red', '-draw', 'rectangle 0,0 199,149', '-depth', '12', sample], check=True,
+                   env={k: v for k, v in os.environ.items() if k != 'LIBHEIF_PLUGIN_PATH'})
+    original = sample.read_bytes()
+    run('heic', 'picture', sample.relative_to(work))
+    state = run('heic', 'export', 'photo.zip')
+    assert state['preview']['photos'] == 1 and sample.read_bytes() == original
+    exported = records('photo.zip')
+    photos = [data for name, data in exported.items() if name.startswith('diary/photos/')]
+    assert len(photos) == 2, exported.keys()
+    sizes = []
+    for data in photos:
+        with Image.open(io.BytesIO(data)) as image:
+            assert image.format == 'JPEG' and not image.getexif()
+            assert image.getpixel((20, 20))[0] > 200 and image.getpixel((300, 200))[2] > 200
+            sizes.append(image.size)
+    assert sorted(sizes) == [(512, 384), (800, 600)], sizes
+    print('PASS HEIC selected, saved, reopened and exported with its preview')
+    sys.exit(0)
 if '--offline-thumbnail' in sys.argv:
     from datetime import date
     from large_diary import fixture

@@ -4,6 +4,7 @@
 #include "display.h"
 
 #include <fcntl.h>
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <linux/close_range.h>
 #include <signal.h>
 #include <stdio.h>
@@ -102,6 +103,10 @@ static ZxValue request(ZxRuntime *runtime, void *state, ZxValue input) {
 
 void zx_breeze_device_prepare(ZxRuntime *runtime, void *platform) {
   (void)platform;
+  const char *loaders = getenv("BREEZE_PHOTO_LOADERS");
+  if (loaders && *loaders) {
+    gdk_pixbuf_init_modules(loaders, NULL);
+  }
   BreezeDevice *device = calloc(1, sizeof *device);
   if (device) {
     device->erased = breeze_erase_requested();

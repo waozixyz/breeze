@@ -28,20 +28,22 @@ install -m644 "$work/crypto/LICENSE.curl" "$bin/LICENSE.curl"
 ./ziran build "$app/app.tsx" --target native -o "$bin/breeze"
 chmod 755 "$bin/breeze"
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$bin/assets/figure"
-ldd "$bin/breeze" > "$work/deps"
+bash "$app/release/photo-loader.sh" "$bin"
+ldd "$bin/breeze" "$bin/lib/libpixbufloader-heif.so" "$bin/lib/heif/libheif-libde265.so" > "$work/deps"
 grep -F "libcurl.so.4 => $work/crypto/lib/libcurl.so.4 " "$work/deps"
 if grep 'not found' "$work/deps"; then exit 1; fi
 # Mesa loads the system EGL vendor at runtime. Keep its Wayland ABI together.
 while read -r name path; do
     case "$name" in libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libresolv.so.*|libEGL.so.*|libGLESv2.so.*|libGLdispatch.so.*|libwayland-client.so.*) continue ;; esac
     cp -L "$path" "$bin/lib/$name"
-done < <(awk '$2=="=>" && $3 ~ /^\// {print $1, $3}' "$work/deps")
+done < <(awk '$2=="=>" && $3 ~ /^\// && !seen[$1]++ {print $1, $3}' "$work/deps")
 cat > "$prefix/bin/inbe" <<'SH'
 #!/bin/sh
 set -eu
 app=$(dirname "$(readlink -f "$0")")/../lib/inbe
 unset ZIRAN_INSTALLED_APP
 export ZIRAN_ASSETS_BESIDE_EXECUTABLE=1
+export BREEZE_PHOTO_LOADERS="$app/lib" LIBHEIF_PLUGIN_PATH="$app/lib/heif"
 export LD_LIBRARY_PATH="$app/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$app/breeze" "$@"
 SH

@@ -51,7 +51,7 @@ function observe(time: number) {
       if (!readIcon()) throw new Error("no launcher service");
       if (mode === "change-icon" && !selectIcon(1 - iconChoice.value)) throw new Error("icon change failed");
     }
-    else if (mode === "diary") selectTab("diary");
+    else if (mode === "diary" || mode === "picture") selectTab("diary");
     else if (mode === "habits") selectTab("habits");
     else if (mode) openPage("account");
     if (mode === "sync" && !accountSession()?.owner)
@@ -129,6 +129,7 @@ function observe(time: number) {
             confirm: bounds("breeze-sync-confirm")
           }
         : undefined,
+    addPhoto: mode === "picture" ? bounds("diary-photos") : undefined,
     editor: mode === "diary" ? bounds("diary-entry-text") : undefined,
     overlapChecked,
     phase: phase.value,
@@ -154,7 +155,7 @@ function observe(time: number) {
     if (mode) documents("breeze").write("test-observation", state);
     last = state;
   }
-  return !started || display || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
+  return !started || display || mode === "picture" || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
 }
 export default (
   <window title="Isolated Breeze backup" w={720} h={760}>

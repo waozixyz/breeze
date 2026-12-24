@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Add HEIC photos to Diary on Linux without installing a separate decoder.
 - Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
 - Use the Breeze menus in Italian and Indonesian.
 - Choose screen orientation and use F11 or Escape for full screen on Linux.
