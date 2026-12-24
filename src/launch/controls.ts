@@ -6,6 +6,7 @@ import { parseJson, service, signal } from "ziran";
 import { isObject } from "ziran/json/json";
 import { now } from "ziran/time/time";
 import { practiceStartId } from "waozi/practice/embedded";
+import { accountKey } from "../navigation/launcher-state";
 import { launchKey } from "./keys";
 
 const launch = service("breeze-launch");
@@ -26,7 +27,8 @@ function call(request: Record<string, unknown>) {
 /** The practice a launcher tap asked for, read at most once a second. */
 export function launchTarget(): string {
   const second = now();
-  if (absent || polled === second) return "";
+  // Let the account load its saved home card before consuming a cold start.
+  if (absent || polled === second || !accountKey()) return "";
   polled = second;
   const answer = call({ op: "take" });
   if (answer === undefined) {

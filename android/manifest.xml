@@ -48,8 +48,8 @@
             </intent-filter>
         </activity-alias>
         <!-- The launcher of 2.1.62; old pinned shortcuts start this component. -->
-        <activity-alias android:name="xyz.waozi.inbe.MainActivity"
-            android:targetActivity="com.ziran.app.ZxActivity" android:exported="true" />
+        <activity android:name="xyz.waozi.inbe.MainActivity" android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" android:noHistory="true" />
         <receiver android:name="xyz.waozi.inbe.StartPracticeWidget" android:exported="false"
             android:label="@string/widget_breathe_label">
             <intent-filter>

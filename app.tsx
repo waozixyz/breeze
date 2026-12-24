@@ -213,6 +213,28 @@ const practice = createPracticeRuntime(() => {
   return { ...scope, localUser: scope.localUser ?? guestUser };
 }, practicePreferences);
 const practiceSession = practice.session;
+// Practice selects its account on its own first frame. Starting before that
+// frame would immediately reset the runner when the selection changes.
+let requestedPractice: { key: string; owner: string; binding?: string; until: number } | undefined;
+
+function startRequestedPractice(): boolean {
+  const request = requestedPractice;
+  if (!request) return false;
+  if (request.owner !== accountKey() || tab.value !== "practice" || practiceRunning() ||
+      Date.now() >= request.until) {
+    requestedPractice = undefined;
+    return false;
+  }
+  const binding = practiceSession.unlockContext();
+  if (!binding || !binding.current()) return false;
+  if (request.binding === undefined) {
+    request.binding = binding.key;
+    return true;
+  }
+  requestedPractice = undefined;
+  return request.binding === binding.key && startExercise(request.key);
+}
+
 const practiceAlerts = practiceSession.achievementAlertUI;
 const practicePicture = practiceSession.pictureInPictureUI;
 const practiceBackground = practiceSession.backgroundPlaybackUI;
@@ -456,6 +478,7 @@ export function App() {
           return true;
         }
         if (
+          requestedPractice === undefined &&
           !backupRunning() &&
           (!audioMigrationBusy() || practiceRunning() || backupBusy()) &&
           !syncBusy() &&
@@ -504,18 +527,15 @@ export function App() {
         }
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
         const target = reminderTarget(language.value);
-        const reminded = target !== "" && !practiceRunning();
-        if (reminded && target === "habits") openPage("habits", navigate);
+        const launched = launchTarget();
+        const requested = target || launched;
+        const reminded = requested !== "" && !practiceRunning();
+        if (reminded && requested === "habits") openPage("habits", navigate);
         else if (reminded) {
           openPage("practice", navigate);
-          startExercise(target);
+          requestedPractice = { key: requested, owner: accountKey(), until: Date.now() + 10000 };
         }
-        const launched = launchTarget();
-        const launchStarted = launched !== "" && !practiceRunning();
-        if (launchStarted) {
-          openPage("practice", navigate);
-          startExercise(launched);
-        }
+        const launchStarted = startRequestedPractice();
         const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);
         const changed =

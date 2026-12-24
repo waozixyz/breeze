@@ -8,12 +8,17 @@ export ZIRAN_ANDROID_APK=${ZIRAN_ANDROID_APK:-$PWD/build/backup-check.apk}
 export ZIRAN_ANDROID_TARGET_SDK=36
 export ZIRAN_ANDROID_JOBS=1 ZIRAN_BUILD_JOBS=1 MAKEFLAGS=-j1
 # This test can create a synthetic account. Keep it offline even on a connected phone.
-manifest=$(mktemp "${TMPDIR:-/tmp}/breeze-test-manifest.XXXXXXXX")
-trap 'rm -f -- "$manifest"' EXIT
-sed -e 's|<manifest |<manifest xmlns:tools="http://schemas.android.com/tools" |' \
+work=$(mktemp -d "${TMPDIR:-/tmp}/breeze-test-manifest.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+# Use the release components, including both aliases, without letting any
+# shortcut address a real installation.
+sed -e 's|<application |<application android:debuggable="true" |' \
     -e '/<uses-sdk/i\    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />' \
-    ../../ziran/android/ZxManifest.xml > "$manifest"
-export ZIRAN_ANDROID_MANIFEST="$manifest"
+    android/manifest.xml > "$work/manifest.xml"
+../../ziran/ziran icons assets/icon.png -o "$work/res"
+cp -R android/res/. "$work/res/"
+sed -i "s/android:targetPackage=\"xyz.waozi.inbe\"/android:targetPackage=\"$ZIRAN_ANDROID_PACKAGE\"/g" "$work/res/xml/shortcuts.xml"
+export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml" ZIRAN_ANDROID_RES="$work/res"
 ../../ziran/android/build.sh build ../waozi/breeze/tests/backup-shell.test.tsx
 permissions=$(aapt dump permissions "$ZIRAN_ANDROID_APK")
 if printf '%s\n' "$permissions" | grep -q android.permission.INTERNET; then

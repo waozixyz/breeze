@@ -1,6 +1,7 @@
 """Run with the Moto lock and the offline APK from tests/build-backup-android.sh."""
 from datetime import date, timedelta
 from pathlib import Path
+import json
 import runpy
 import sqlite3
 import subprocess
@@ -57,6 +58,77 @@ def uncommitted():
     assert not recordings('music')
 
 
+def launch_controls():
+    # Only the disposable installation handles these intents. Exercise the
+    # original shortcut component and the current widget/tile action directly.
+    def state():
+        return h['read']().get('launch') or {}
+    def notification():
+        shell(f'am start -W -n {h["activity"]} --es com.ziran.modules.OPEN breeze-reminder-0-meditation')
+    def rules():
+        return json.loads(h['cat']('files/ziran-alarms.json') or b'{}').get('daily', {})
+    def invoke(identifier, cold=False, old=False):
+        if cold:
+            stop()
+            shell(f"run-as {pkg} rm -f {h['base']}test-observation")
+        component = 'xyz.waozi.inbe.MainActivity' if old else 'com.ziran.app.ZxActivity'
+        kind = '--es' if old else '--es com.ziran.modules.OPEN breeze-launch --ei'
+        answer = shell(f'am start -W -n {pkg}/{component} -a xyz.waozi.inbe.action.START_PRACTICE '
+                       f'{kind} practice_id {identifier}')
+        assert 'Error' not in answer, answer
+        return wait(lambda: state().get('practice'), 30, 'practice not started')
+    for mode, expected in [('launch', 0), ('change-icon', 1), ('launch', 1), ('change-icon', 0)]:
+        h['start'](mode)
+        wait(lambda: state().get('icon') == expected, 30, 'icon selection was lost')
+        assert not state()['practice'], state()
+        name = 'InkAndAirLauncher' if expected else 'SkyCradleLauncher'
+        result = shell(f'cmd package resolve-activity --brief -a android.intent.action.MAIN '
+                       f'-c android.intent.category.LAUNCHER {pkg}')
+        assert name in result, result
+    print('PASS both launcher icons across restarts')
+    stop()
+    settings = {'version': 1, 'rows': [dict(slot=0, practice=1, hour=8, enabled=True, lastDay=0)]}
+    with tempfile.TemporaryDirectory() as temp:
+        db = Path(temp) / 'state.db'
+        path = 'files/ziran/breeze/data.db'
+        for suffix in ('', '-wal'):
+            if h['exists'](path + suffix):
+                (Path(temp) / ('state.db' + suffix)).write_bytes(h['cat'](path + suffix))
+        with sqlite3.connect(db) as conn:
+            conn.execute('INSERT OR REPLACE INTO app_state VALUES(?,?,?,?,?)',
+                         ('main', 'reminders-local-guest', 1, 0, json.dumps(settings)))
+        conn.close()
+        for suffix in ('-wal', '-shm'):
+            shell(f'run-as {pkg} rm -f {path}{suffix}')
+        put(path, db.read_bytes())
+    h['start']('launch')
+    wait(lambda: state().get('home'), 30, 'missing home card')
+    wait(lambda: 'breeze-reminder-0' in rules(), 20, 'practice alarm was not scheduled')
+    notification()
+    wait(lambda: 'meditat' in state().get('practice', '').lower(), 20, 'notification ignored')
+    print('PASS Android daily alarm persisted and reminder intent opened Meditation')
+    h['start']('launch')
+    wait(lambda: state().get('home'), 30, 'missing home card')
+    meditation = invoke(1, old=True)
+    assert 'meditat' in meditation.lower(), meditation
+    invoke(0)
+    time.sleep(2)
+    assert state()['practice'] == meditation, state()
+    print('PASS warm shortcut and no interruption during practice')
+    active = invoke(0, cold=True, old=True)
+    assert active != meditation, active
+    notification()
+    time.sleep(2)
+    assert state()['practice'] == active, state()
+    print('PASS cold pinned shortcut and reminder ignored during', active)
+    home = invoke(-1, cold=True)
+    print('PASS widget/tile intent', state()['home'], home)
+    h['local_clearing']()
+    assert 'breeze-reminder-0' not in rules()
+    print('PASS clearing removed the practice alarm')
+    stop()
+
+
 def exercise():
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -84,9 +156,13 @@ def exercise():
     finally:
         shell(f'run-as {pkg} chmod 700 {lib}music')
     print('PASS unavailable destination keeps original files and allows retry')
+    cue = Path(recordings('sounds')[0]).name
+    assert cue.endswith('-1'), cue
+    partial = lib + 'music/' + cue[:-1] + '4'
+    put(partial, sample[:1])
     for attempt in range(2):
         launch()
-        wait(lambda: len(recordings('music')) == 1, 35, 'track not imported')
+        wait(lambda: h['cat'](partial) == sample, 35, 'partial track not replaced')
         time.sleep(2)
         stop()
         verify(values('breeze'), values('practice'))
@@ -114,7 +190,10 @@ if __name__ == '__main__':
     assert b'android.permission.INTERNET' not in subprocess.check_output(['aapt', 'dump', 'permissions', apk])
     assert b'Success' in adb('install', '-t', str(apk)), 'test install failed'
     try:
-        exercise()
+        if '--launch' in sys.argv:
+            launch_controls()
+        else:
+            exercise()
     finally:
         stop()
         assert b'Success' in adb('uninstall', pkg), 'test uninstall failed'

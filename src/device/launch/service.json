@@ -6,6 +6,7 @@
     "sources": ["launch.c"],
     "java": [
       "LaunchControls.java",
+      "MainActivity.java",
       "LauncherIcons.java",
       "StartPracticeWidget.java",
       "StartPracticeTile.java"

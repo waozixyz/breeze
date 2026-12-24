@@ -90,10 +90,7 @@ public final class LaunchControls {
         intent.removeExtra(OPEN);
         String id = "";
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
-            int practiceId = intent.getIntExtra(EXTRA_PRACTICE_ID, NOTHING);
-            if (practiceId == NOTHING) {
-                practiceId = parse(intent.getStringExtra(EXTRA_PRACTICE_ID));
-            }
+            int practiceId = practiceId(intent);
             if (practiceId != NOTHING) {
                 id = String.valueOf(practiceId);
             }
@@ -106,7 +103,10 @@ public final class LaunchControls {
     /** The practice id that never starts anything. */
     private static final int NOTHING = Integer.MIN_VALUE;
 
-    private static int parse(String raw) {
+    static int practiceId(Intent intent) {
+        int number = intent.getIntExtra(EXTRA_PRACTICE_ID, NOTHING);
+        if (number != NOTHING) return number;
+        String raw = intent.getStringExtra(EXTRA_PRACTICE_ID);
         if (raw == null) {
             return NOTHING;
         }

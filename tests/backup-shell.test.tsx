@@ -1,4 +1,6 @@
 // Production shell for private Linux tests and disposable Android test installs.
+import { iconChoice, readIcon, selectIcon } from "../src/launch/controls";
+import { practiceStartId, runningPractice } from "waozi/practice/embedded";
 import { checkListsBackup } from "./lists-session";
 import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
@@ -39,7 +41,11 @@ function observe(time: number) {
   }
   if (!started && time > 400 && accountKey()) {
     started = true;
-    if (mode === "diary") selectTab("diary");
+    if (mode === "launch" || mode === "change-icon") {
+      if (!readIcon()) throw new Error("no launcher service");
+      if (mode === "change-icon" && !selectIcon(1 - iconChoice.value)) throw new Error("icon change failed");
+    }
+    else if (mode === "diary") selectTab("diary");
     else if (mode === "habits") selectTab("habits");
     else if (mode) openPage("account");
     if (mode === "sync" && !accountSession()?.owner)
@@ -86,6 +92,9 @@ function observe(time: number) {
   }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    launch: started && (mode === "launch" || mode === "change-icon") ? {
+      icon: iconChoice.value, practice: runningPractice(0) ?? "", home: practiceStartId()
+    } : undefined,
     listsChecked: mode === "lists-check" && started,
     reminders: mode === "upgrade" ? {
       supported: supported.value, rows: rows.value,
@@ -119,6 +128,7 @@ function observe(time: number) {
     amount: amount.value,
     missing: missing.value,
     progress: progress.value,
+    cancelImport: bounds("breeze-backup-progress-action"),
     checked: selected.habits.value,
     diary: bounds("breeze-backup-diary"),
     practice: bounds("breeze-backup-practice"),
