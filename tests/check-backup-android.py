@@ -3,6 +3,7 @@
 Build tests/build-backup-android.sh with ZIRAN_ANDROID_APK=$PWD/build/background-check.apk.
 Run with nice -n 15 flock -w 600 ~/.cache/harmony/moto.lock python3 -Bu tests/check-backup-android.py.
 Use --from-linux build/backup-shell for cross-platform imports.
+Use --large-diary APK for 200 original photos and thumbnails.
 Use --large-habits APK to check interruption and recovery with 43,800 daily rows.
 
 Checks the system save and open dialogs, exports of all four
@@ -599,6 +600,55 @@ def recovery(combined):
     compare(records(resumed), records(combined), 'recovered data')
 
 
+def large_diary():
+    from large_diary import fixture
+    path = work / 'pictures.zip'
+    size = fixture(path)
+    available = int(shell('df -k /data | tail -1').split()[3])
+    assert available > 1024 * 1024, 'insufficient room for the disposable photo test'
+    install(first=True)
+    name = upload('Pictures', path.read_bytes())
+    for expected in (None, 400, 0):
+        start('import')
+        pick(name)
+        then = time.monotonic()
+        wait(lambda: (read().get('confirm') or {}).get('width', 0) > 0 or read().get('notice'), 240)
+        state = read()
+        assert not state['notice'] and state['preview']['diary'] == 200, state
+        assert state['preview']['photos'] == 200 and state['preview']['photoBytes'] == size, state
+        print('photo preview seconds', round(time.monotonic() - then, 2))
+        then = time.monotonic()
+        click('confirm')
+        seen = set()
+
+        def progress():
+            state = read()
+            match = re.fullmatch(r'(\d+) / 200', state.get('progress', ''))
+            if match:
+                count = int(match[1])
+                seen.add(count)
+                if expected is None and 0 < count < 200 and (state.get('cancelImport') or {}).get('width'):
+                    return True
+            return state.get('phase') == 'idle' and state.get('notice')
+
+        wait(progress, 240)
+        if expected is None:
+            assert seen and max(seen) < 200, seen
+            click('cancelImport')
+            wait(lambda: read().get('phase') == 'idle', 30)
+            assert not read()['notice'], read()
+            print('PASS cancelled during photo writes at', max(seen))
+            continue
+        state = read()
+        assert state['notice'] == 'backup_imported' and state['amount'] == expected, state
+        assert not state['missing'] and (not expected or len(seen) > 1), state
+        elapsed = round(time.monotonic() - then, 2)
+        pid = shell('pidof ' + pkg)
+        assert pid.isdecimal(), pid
+        peak = shell(f'run-as {pkg} grep VmHWM /proc/{pid}/status', check=False)
+        print('PASS photo merge', expected, 'in', elapsed, 'seconds', peak or 'peak unavailable')
+
+
 def large_habits():
     from large_habits import fixture
     path = work / 'large.zip'
@@ -696,7 +746,7 @@ if __name__ == '__main__':
         raise SystemExit('The device checks require Python assertions')
     assert adb('get-serialno').decode().strip() == serial
     assert not shell('pm path ' + pkg, check=False), 'test package already present'
-    if len(sys.argv) == 3 and sys.argv[1] == '--large-habits':
+    if len(sys.argv) == 3 and sys.argv[1] in ('--large-habits', '--large-diary'):
         apk = sys.argv[2]
     permissions = subprocess.check_output(['aapt', 'dump', 'permissions', apk])
     assert ('package: ' + pkg).encode() in permissions.splitlines()
@@ -708,6 +758,8 @@ if __name__ == '__main__':
             print('PASS Linux to Moto', sys.argv[1])
         elif len(sys.argv) == 3 and sys.argv[1] == '--large-habits':
             large_habits()
+        elif len(sys.argv) == 3 and sys.argv[1] == '--large-diary':
+            large_diary()
         elif len(sys.argv) == 1:
             run()
             print('PASS Moto backup transfer matrix')
