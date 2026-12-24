@@ -78,6 +78,7 @@ export function Profile(props: {
       // Material inputs receive the current selection on every change.
       accountPage = (
         <ProfileScreen
+          appName="Inner Breeze"
           active={() => props.active() && page.value === "account"}
           onBack={() => openPage("apps")}
           locale={props.locale}

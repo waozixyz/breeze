@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use the eye icon to check a PIN or password. The wrong PIN limit is optional and starts off. Export your key in Profile.
+- New layered artwork moves gently on the 4-minute workout, martial arts, yoga, meditation and astral projection banners.
 - More has its own icon in Apps and can be pinned like the other apps.
 - Find About and available updates at the bottom of Profile.
 - Profile keeps sign-in and key import for signed-out users and shows the server address in Nodes. Dew rounds storage up to whole MB.
