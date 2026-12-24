@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="radial" android:gradientRadius="210dp"
+        android:startColor="#49699A" android:centerColor="#263E6B"
+        android:endColor="@color/breeze_launch_background" />
+</shape>

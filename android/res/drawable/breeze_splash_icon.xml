@@ -2,5 +2,5 @@
 <!-- Fractional padding follows the bounds assigned by the system splash. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/icon"
-    android:insetLeft="27.7778%" android:insetTop="27.7778%"
-    android:insetRight="27.7778%" android:insetBottom="27.7778%" />
+    android:insetLeft="22.2222%" android:insetTop="22.2222%"
+    android:insetRight="22.2222%" android:insetBottom="22.2222%" />
