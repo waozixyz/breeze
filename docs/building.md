@@ -185,22 +185,25 @@ python3 release/guests.py verify --ziran /mnt/storage/Projects/ziran/ziran \
 Hosts pin the raw publisher public key in `src/guests/trusted.ts`. Changing
 `BREEZE_GUEST_CATALOG_URL` for development or tests only changes where the app
 fetches the signed files. On Linux, set the variable when starting the app.
-On Android, set it when building the debug APK. The build packages the URL as
-`guest-catalog-url.txt` and rejects the override for distribution builds.
+On Android, only the Moto verification APK accepts a guest catalog URL.
+Regular development installs, including wireless Pixel updates, omit both
+the Guests tile and the catalog URL. The package scanner checks this.
 
 For local Android testing, serve only the verified catalog directory on
 `127.0.0.1`, map the selected phone's port with `adb -s "$ANDROID_SERIAL"
 reverse tcp:18417 tcp:18417`, and build from the Breeze root.
 
 ```sh
-BREEZE_GUEST_CATALOG_URL=http://127.0.0.1:18417/catalog.json \
+ANDROID_SERIAL=ZE2223BQZT ZIRAN_ANDROID_SIGNING=debug \
+  ZIRAN_ANDROID_PACKAGE=xyz.waozi.inbe.verification \
+  BREEZE_GUEST_CATALOG_URL=http://127.0.0.1:18417/catalog.json \
   sh android/build.sh build
 ```
 
 Guest Apps are available only in debug builds. On Linux, start Breeze with
 `BREEZE_GUEST_DEBUG=1` (the explicit `BREEZE_GUEST_AUTOPEN=1` test also enables
-the page). Android debug APKs include `guest-debug.txt`; unsigned distribution
-builds omit it. Normal builds do not show the tile or fetch its catalog.
+the page). Use `BREEZE_GUEST_DEBUG=1` in place of the URL to test the
+standard catalog in the Moto verification APK.
 
 Open Apps → Guests in a debug build and install Breeze Pacer. Check that Complete round updates
 the count and that Close followed by Open preserves it. Remove the test port

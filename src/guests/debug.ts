@@ -2,7 +2,7 @@ import { assetText } from "ziran/assets/assets";
 import { env } from "ziran/process/command";
 
 // Downloaded guest apps are developer tools, not a normal Breeze app.
-// Android debug builds carry the marker because they cannot inherit env.
+// Only the Moto verification build can opt in to the Android marker.
 export function guestsDebugEnabled(): boolean {
   try {
     if (env("ANDROID_ROOT") !== null) {

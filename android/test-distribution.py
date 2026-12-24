@@ -107,6 +107,20 @@ with tempfile.TemporaryDirectory(prefix='breeze-distribution-') as directory:
     subprocess.run([str(SDK / 'ziran'), 'build', 'main.ts', '-o', str(direct)], cwd=root,
                    env=dict(env, ZIRAN_DISTRIBUTION='direct', ZIRAN_WALT_PAY='0'), check=True)
     scanner.check(direct, 'direct')
+    for marker in ('guest-debug.txt', 'guest-catalog-url.txt'):
+        for suffix, prefix in (('.apk', 'assets/'), ('.aab', 'base/assets/')):
+            test = root / ('guests' + suffix)
+            with ZipFile(test, 'w') as archive:
+                archive.write(direct, prefix + 'app.zx')
+                archive.writestr(prefix + marker, b'1')
+            try:
+                scanner.check(test, 'direct', decoded=False)
+            except ValueError as error:
+                assert 'Moto' in str(error)
+            else:
+                raise AssertionError('Guest asset accepted in a regular build')
+            if suffix == '.apk' and marker == 'guest-debug.txt':
+                scanner.check(test, 'direct', decoded=False, moto_guests=True)
     package = root / 'direct-off.apk'
     with ZipFile(package, 'w') as archive:
         archive.write(direct, 'assets/app.zx')

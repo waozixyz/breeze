@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Open Habits sooner and save repeat check-ins faster with years of history.
+- Hide the experimental Guests tile on Android outside Moto verification builds.
 - Drag apps with a mouse, swipe to scroll on touchscreens, or hold to edit with clearer pin buttons.
 
 ## [2.3.4] - 2026-12-24

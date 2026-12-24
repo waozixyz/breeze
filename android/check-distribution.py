@@ -77,12 +77,17 @@ def scan(handle, edition, image=False, exclude=False):
         return descriptors[0]
 
 
-def check(path, edition, decoded=True):
+def check(path, edition, decoded=True, moto_guests=False):
     path = Path(path)
     if path.suffix in (".apk", ".aab"):
         with ZipFile(path) as archive:
             names = archive.namelist()
             app_image = 'base/assets/app.zx' if path.suffix == '.aab' else 'assets/app.zx'
+            guest_files = {Path(n).name for n in names} & {'guest-debug.txt', 'guest-catalog-url.txt'}
+            if guest_files and not (moto_guests and path.suffix == '.apk' and edition == 'direct'):
+                raise ValueError('Guests are restricted to Moto verification APKs')
+            if moto_guests and 'assets/guest-debug.txt' not in names:
+                raise ValueError('Missing Moto guest marker')
             if app_image not in names:
                 raise ValueError("Portable image missing")
             with archive.open(app_image) as handle:
@@ -112,6 +117,7 @@ if __name__ == "__main__":
     parser.add_argument("artifact", type=Path)
     parser.add_argument("--raw", action="store_true",
                         help="scan payloads only; the build job inspected the decoded image")
+    parser.add_argument("--moto-guests", action="store_true")
     args = parser.parse_args()
-    check(args.artifact, args.edition, not args.raw)
+    check(args.artifact, args.edition, not args.raw, args.moto_guests)
     print("Distribution metadata and connector scan passed:", args.edition)
