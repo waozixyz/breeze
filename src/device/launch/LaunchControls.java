@@ -51,6 +51,10 @@ public final class LaunchControls {
         }
     }
 
+    // Required by the host. Both references are owned by the host window.
+    public void close() {
+    }
+
     public String call(String request) {
         try {
             JSONObject query = new JSONObject(request);
