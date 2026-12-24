@@ -1,19 +1,21 @@
 import { service } from "ziran";
 import { openReadOnly } from "ziran/sqlite/sqlite";
+import type { OldRows } from "waozi/lists/backup";
 import { accountKey } from "../navigation/launcher-state";
 import { legacyLocalUser } from "../migration/legacy";
-import type { TaskList } from "waozi/lists/model";
+import { readLegacyLists } from "./legacy";
 export { decodeLists } from "waozi/lists/model";
 export type { Task, TaskList } from "waozi/lists/model";
 
-// Read only the selected user's live rows. Older installs may already have
-// completed the one-time Practice migration before Lists was installed.
+// Read the selected user's rows, including deleted ones. Older installs may
+// already have completed the one-time Practice migration before Lists was
+// installed.
 const source = service("breeze-legacy");
 
-export function originalLists(): TaskList[] | undefined {
+export function originalLists(): OldRows | undefined {
   const root = source("snapshot");
   if (root === undefined || root === "missing") {
-    return [];
+    return { lists: [], tasks: [] };
   }
   if (!root.startsWith("/")) {
     return undefined;
@@ -29,7 +31,7 @@ export function originalLists(): TaskList[] | undefined {
         [],
       );
       if (!tables.length) {
-        return [];
+        return { lists: [], tasks: [] };
       }
       if (tables.length !== 2) {
         return undefined;
@@ -57,49 +59,9 @@ export function originalLists(): TaskList[] | undefined {
       if (
         owner ? accountKey() !== "owner-" + owner : user !== legacyLocalUser()
       ) {
-        return [];
+        return { lists: [], tasks: [] };
       }
-      const lists: TaskList[] = [];
-      const byId: Record<string, TaskList> = {};
-      for (const row of db.query(
-        "SELECT id,title FROM elist_lists WHERE user_id=? AND deleted_at=0 ORDER BY sort_order,id",
-        [user],
-      )) {
-        if (
-          typeof row.id !== "string" ||
-          !row.id ||
-          typeof row.title !== "string"
-        ) {
-          return undefined;
-        }
-        const item: TaskList = { id: row.id, name: row.title, tasks: [] };
-        lists.push(item);
-        byId["$" + item.id] = item;
-      }
-      for (const row of db.query(
-        "SELECT id,list_id,title,comment,done FROM elist_items WHERE user_id=? AND deleted_at=0 ORDER BY sort_order,id",
-        [user],
-      )) {
-        if (
-          typeof row.id !== "string" ||
-          !row.id ||
-          typeof row.list_id !== "string" ||
-          typeof row.title !== "string" ||
-          typeof row.comment !== "string"
-        ) {
-          return undefined;
-        }
-        const parent = byId["$" + row.list_id];
-        if (parent) {
-          parent.tasks.push({
-            id: row.id,
-            title: row.title,
-            note: row.comment,
-            done: row.done === 1,
-          });
-        }
-      }
-      return lists;
+      return readLegacyLists(db, user);
     } finally {
       db.close();
     }

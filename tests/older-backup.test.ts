@@ -2,9 +2,10 @@ import { print } from "ziran";
 import { encodeHex } from "ziran/bytes/hex";
 import { sha256 } from "ziran/crypto/sha256";
 import { workspace } from "ziran/files/workspace";
-import { openAt } from "ziran/sqlite/sqlite";
+import { openAt, openReadOnly } from "ziran/sqlite/sqlite";
 import { encodeUtf8 } from "ziran/text/utf8";
 import { create, open } from "ziran/zip/zip";
+import { readLegacyLists } from "../src/lists/legacy";
 import { olderBackup } from "../src/backup/older";
 
 function check(value: boolean, label: string): void {
@@ -88,6 +89,37 @@ function read(entries: string[], broken = false) {
 }
 try {
   fixture();
+  const direct = openReadOnly(root, "sample.db");
+  try {
+    const old = readLegacyLists(direct, "local-a");
+    check(
+      old?.lists.length === 1 &&
+        old.lists[0].id === "l" &&
+        old.lists[0].title === "Trip" &&
+        old.lists[0].sort_order === 0 &&
+        old.lists[0].updated_at === 1 &&
+        old.lists[0].deleted_at === 0,
+      "legacy lists"
+    );
+    check(
+      old?.tasks.length === 2 &&
+        old.tasks[0].id === "t" &&
+        old.tasks[0].done &&
+        old.tasks[0].comment === "boots" &&
+        old.tasks[0].sort_order === 0 &&
+        old.tasks[0].updated_at === 1 &&
+        old.tasks[0].deleted_at === 0 &&
+        old.tasks[1].id === "x" &&
+        old.tasks[1].done === false &&
+        old.tasks[1].comment === "" &&
+        old.tasks[1].sort_order === 1 &&
+        old.tasks[1].updated_at === 2 &&
+        old.tasks[1].deleted_at === 2,
+      "legacy tasks"
+    );
+  } finally {
+    direct.close();
+  }
   for (const path of [current, previous]) {
     const result = read([path]);
     check(
@@ -116,7 +148,8 @@ try {
     );
     const lists = result?.lists;
     check(
-      lists?.length === 1 &&
+      Array.isArray(lists) &&
+        lists.length === 1 &&
         lists[0].tasks.length === 1 &&
         lists[0].tasks[0].done &&
         lists[0].tasks[0].note === "boots",
@@ -135,6 +168,12 @@ try {
     damaged.close();
   }
   const partial = read([current]);
+  const broken = openReadOnly(root, "sample.db");
+  try {
+    check(readLegacyLists(broken, "local-a") === undefined, "legacy damaged");
+  } finally {
+    broken.close();
+  }
   check(
     partial?.diary?.days.length === 1 &&
       partial?.habits?.days.length === 1 &&

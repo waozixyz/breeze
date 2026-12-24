@@ -1,17 +1,19 @@
 import { olderDiaryBackup } from "waozi/diary/backup";
 import { olderHabitsBackup } from "waozi/habits/backup";
+import type { ListsBackup } from "waozi/lists/backup";
 import type { TaskList } from "waozi/lists/model";
 import type { PracticeBackupAccess } from "waozi/practice/backup";
 import { workspace } from "ziran/files/workspace";
 import { openReadOnly, type Database } from "ziran/sqlite/sqlite";
 import type { Archive } from "ziran/zip/zip";
+import { readLegacyLists } from "../lists/legacy";
 import { readLegacyRecords, type LegacyPractice } from "../migration/records";
 
 export interface OlderBackup {
   diary?: ReturnType<typeof olderDiaryBackup>["backup"];
   habits?: NonNullable<ReturnType<typeof olderHabitsBackup>>;
   practice?: NonNullable<ReturnType<PracticeBackupAccess["read"]>>;
-  lists?: TaskList[];
+  lists?: ListsBackup;
   missing: number;
 }
 
@@ -105,42 +107,24 @@ function practiceBackup(source: LegacyPractice): OlderBackup["practice"] {
   return { rows, settings, home: [], workouts: [], music: [] };
 }
 
-function listsBackup(db: Database, user: string): TaskList[] | undefined {
+function listsBackup(db: Database, user: string): ListsBackup | undefined {
   try {
+    const old = readLegacyLists(db, user);
+    if (!old) return undefined;
     const lists = new Map<string, TaskList>();
-    for (const row of db.query(
-      "SELECT id,title FROM elist_lists WHERE user_id=? AND deleted_at=0 ORDER BY sort_order,id",
-      [user]
-    )) {
-      if (
-        typeof row.id !== "string" ||
-        !row.id ||
-        lists.has(row.id) ||
-        typeof row.title !== "string"
-      )
-        return undefined;
-      lists.set(row.id, { id: row.id, name: row.title, tasks: [] });
+    for (const row of old.lists) {
+      if (row.deleted_at === 0)
+        lists.set(row.id, { id: row.id, name: row.title, tasks: [] });
     }
-    for (const row of db.query(
-      "SELECT id,list_id,title,comment,done FROM elist_items WHERE user_id=? AND deleted_at=0 ORDER BY sort_order,id",
-      [user]
-    )) {
-      if (
-        typeof row.id !== "string" ||
-        !row.id ||
-        typeof row.list_id !== "string" ||
-        typeof row.title !== "string" ||
-        typeof row.comment !== "string" ||
-        (row.done !== 0 && row.done !== 1)
-      )
-        return undefined;
+    for (const row of old.tasks) {
+      if (row.deleted_at !== 0) continue;
       lists
         .get(row.list_id)
         ?.tasks.push({
           id: row.id,
           title: row.title,
           note: row.comment,
-          done: row.done === 1
+          done: row.done
         });
     }
     return [...lists.values()];

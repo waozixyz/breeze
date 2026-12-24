@@ -5,7 +5,7 @@ import { create, type Archive } from "ziran/zip/zip";
 import type { DiaryBackupAccess } from "waozi/diary/backup";
 import { habitsInBackup, type HabitsBackupAccess } from "waozi/habits/backup";
 import type { PracticeBackupAccess } from "waozi/practice/backup";
-import { countLists, readListsBackup, writeListsBackup } from "waozi/lists/backup";
+import { listsInBackup, readListsArchive, type ListsBackup } from "waozi/lists/backup";
 import type { ListsSession } from "waozi/lists/session";
 import { olderBackup, type OlderBackup } from "./older";
 import version from "../version.txt";
@@ -43,7 +43,7 @@ export function counts(access: Access) {
     tracks: practice.tracks,
     trackBytes: practice.trackBytes,
     habits: access.habits.count().habits,
-    lists: countLists(access.lists.lists.value).lists,
+    lists: listsInBackup(access.lists.lists.value).lists,
     deleted: 0
   };
 }
@@ -63,8 +63,12 @@ export function contents(access: Access, data: OlderBackup) {
     tracks: practice?.music.length ?? 0,
     trackBytes: practice?.music.reduce((sum, track) => sum + track.size, 0) ?? 0,
     habits: habits ? habitsInBackup(habits).habits : -1,
-    lists: lists ? countLists(lists).lists : -1,
-    deleted: (d?.deleted ?? 0) + (p?.deleted ?? 0) + (h?.deleted ?? 0)
+    lists: lists ? listsInBackup(lists).lists : -1,
+    deleted:
+      (d?.deleted ?? 0) +
+      (p?.deleted ?? 0) +
+      (h?.deleted ?? 0) +
+      (lists ? access.lists.previewLists(lists, access.key)?.deleted ?? 0 : 0)
   };
 }
 
@@ -155,9 +159,12 @@ export function pack(access: Access, choice: Choice, root: string) {
   if (choice.lists)
     parts.push(() => ({
       step: () => {
-        const lists = access.lists.lists.value;
-        saved.lists = countLists(lists).lists;
-        zip.writestr(listsFile, writeListsBackup(lists));
+        const text = access.lists.exportLists(access.key);
+        if (text === undefined) return "failed";
+        const parsed = readListsArchive(text);
+        if (!parsed) return "failed";
+        saved.lists = listsInBackup(parsed).lists;
+        zip.writestr(listsFile, text);
         return "done";
       }
     }));
@@ -244,7 +251,7 @@ export function inspect(
     }
     if (key === "habits") data.habits = access.habits.read(archive, "habits/");
     if (key === "lists")
-      data.lists = readListsBackup(archive.readText(listsFile, 32 * 1024 * 1024));
+      data.lists = readListsArchive(archive.readText(listsFile, 32 * 1024 * 1024));
     if (
       (key === "diary" && !data.diary) ||
       (key === "practice" && !data.practice) ||
@@ -362,7 +369,7 @@ export function merge(
     });
   if (choice.lists && lists)
     parts.push(() => {
-      const count = access.lists.importLists(lists, access.key);
+      const count = access.lists.importLists(lists, access.key, choice.restore);
       return {
         step: () => {
           if (count === undefined) return "failed";

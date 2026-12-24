@@ -10,7 +10,7 @@ export const listSession = createListsSession({
   },
   syncEnabled: () => syncEnabled("lists"),
   namespace: "breeze-lists",
-  loadInitial: originalLists,
+  loadOriginal: originalLists,
 });
 export const {
   lists,
