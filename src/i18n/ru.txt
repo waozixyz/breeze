@@ -244,6 +244,8 @@ breaks_mode_quiet|Тихий режим
 breaks_mode_suspended|Приостановлено
 breaks_quiet_15|Тихий режим на 15 минут
 breaks_suspend_15|Приостановить на 15 минут
+breaks_week_stats|Последние 7 дней (взято / пропущено / отложено)
+breaks_no_data|Статистики пока нет
 breaks_resume|Возобновить напоминания
 manage_data|Управление данными
 data_clear|Очистить локальные данные
@@ -267,7 +269,7 @@ backup_import|Импорт данных
 backup_export_button|Экспортировать
 backup_import_button|Импортировать
 backup_photos|С фотографиями
-backup_music|Ваша музыка
+backup_music|Музыка и звуки
 backup_restore|Вернуть удалённые записи
 backup_exporting|Экспорт…
 backup_importing|Импорт…

@@ -2,7 +2,7 @@ import { parseJson, readData, signal, writeData } from "ziran";
 import { desktopActivity } from "ziran/desktop/desktop";
 import { today } from "ziran/time/time";
 import { accountKey } from "../navigation/launcher-state";
-import { legacySetting } from "../migration/legacy";
+import { legacySetting, legacySupplement } from "../migration/legacy";
 import {
   activeBreak,
   addLiveCounts,
@@ -36,6 +36,7 @@ export type { BreakDayRow, DayCounts, DayHistory };
 
 export const breaksChanged = signal(0);
 let identity = "";
+let historyImported = false;
 let engine = createEngine(defaultOptions());
 let error = "";
 let available = false;
@@ -67,7 +68,9 @@ function restore(): void {
       skipped?: boolean;
       counts?: unknown;
       week?: unknown;
+      historyImported?: boolean;
     };
+    historyImported = state.historyImported === true;
     const baseline =
       state.day !== undefined ||
       state.active !== undefined ||
@@ -142,19 +145,20 @@ function save(): void {
       active: engine.timers[2].active,
       skipped: engine.timers[2].skipped,
       counts: dayCounts(engine),
-      week: engine.week
+      week: engine.week,
+      historyImported
     })
   );
 }
 
 /**
  * Merge legacy `break_days` rows for this account into the seven-day history.
- * Call once per account after the migration receipt; rows must already be
- * filtered to the matching user. Rows for today are added to the live timers
- * and are not idempotent. Returns whether anything was applied.
+ * Store the import marker together with today’s counters. Reopening after
+ * an interrupted write either reapplies both or sees both in place.
  */
 export function importBreakDays(rows: BreakDayRow[], day: number): boolean {
   if (
+    historyImported ||
     !identity ||
     identity !== accountKey() ||
     error === "preferences" ||
@@ -170,6 +174,7 @@ export function importBreakDays(rows: BreakDayRow[], day: number): boolean {
   }
   engine.week = merged.history;
   addLiveCounts(engine, merged.todayCounts);
+  historyImported = true;
   save();
   breaksChanged.value++;
   return true;
@@ -283,6 +288,7 @@ export function remindersFrame(time: number, practicing: boolean): boolean {
   let changed = false;
   if (key !== identity) {
     identity = key;
+    historyImported = false;
     engine = createEngine(defaultOptions());
     if (key) {
       restore();
@@ -303,6 +309,10 @@ export function remindersFrame(time: number, practicing: boolean): boolean {
     return changed;
   }
   nextPoll = time + 1000;
+  if (!historyImported) {
+    const saved = legacySupplement();
+    if (saved && importBreakDays(saved.breaks, today())) changed = true;
+  }
   const sample = desktopActivity();
   const beforeStatus = reminderStatus();
   available = sample.ok;

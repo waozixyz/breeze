@@ -611,7 +611,9 @@ function readDiaryRecords(
   return { rows, entityRows, photos, partial };
 }
 
-export function readLegacyRecords(db: Database): LegacyRecords | undefined {
+// Also used by the supplemental migration. Do not read keys or load the
+// session and diary histories again when only the missing preferences are needed.
+export function readLegacyIdentity(db: Database) {
   db.exec("PRAGMA trusted_schema=OFF");
   const checked = db.query("PRAGMA quick_check(1)", []);
   if (checked.length !== 1 || checked[0].quick_check !== "ok") {
@@ -665,6 +667,13 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
   const nodes = preferenceNodes(all);
   const node = owner === "" ? "" : (nodes[0] ?? "");
   const syncEnabled = all["$sync_enabled"] === "1";
+  return { user, owner, node, syncEnabled, settings, nodes, multiple: users.length > 1 };
+}
+
+export function readLegacyRecords(db: Database): LegacyRecords | undefined {
+  const identity = readLegacyIdentity(db);
+  if (!identity) return undefined;
+  const { user, owner, node, syncEnabled, settings, nodes } = identity;
   const keys =
     syncEnabled && node !== "" ? readAccountKeys(db, user, owner) : undefined;
 
@@ -712,7 +721,7 @@ export function readLegacyRecords(db: Database): LegacyRecords | undefined {
     []
   );
   let partial =
-    users.length > 1 || (owner !== "" && node === "") || incompleteText.length > 0;
+    identity.multiple || (owner !== "" && node === "") || incompleteText.length > 0;
   for (let index = 0; index < sessions.length; index++) {
     const session = sessions[index];
     const rounds: SqlRow[] = [];

@@ -244,6 +244,8 @@ breaks_mode_quiet|Tichý režim
 breaks_mode_suspended|Pozastaveno
 breaks_quiet_15|Tichý režim na 15 minut
 breaks_suspend_15|Pozastavit na 15 minut
+breaks_week_stats|Posledních 7 dní (absolvováno / přeskočeno / odloženo)
+breaks_no_data|Zatím žádné statistiky
 breaks_resume|Obnovit připomenutí
 manage_data|Spravovat data
 data_clear|Vymazat místní data
@@ -267,7 +269,7 @@ backup_import|Importovat data
 backup_export_button|Exportovat
 backup_import_button|Importovat
 backup_photos|Včetně fotek
-backup_music|Vlastní hudba
+backup_music|Hudba a zvuky
 backup_restore|Obnovit smazané záznamy
 backup_exporting|Exportuje se…
 backup_importing|Importuje se…

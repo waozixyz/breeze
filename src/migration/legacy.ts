@@ -8,7 +8,8 @@ import { nodeOrigin } from "ziran/mesh/origin";
 import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
 import { documents } from "ziran/storage/documents";
 import type { DocumentWrite } from "ziran/storage/documents";
-import { now } from "ziran/time/time";
+import { now, today } from "ziran/time/time";
+import { decodeSupplement, recoverSupplement, type Supplement } from "./supplement";
 import {
   accountOwner,
   accountSession,
@@ -67,6 +68,7 @@ interface HistoryImport {
 
 const storage = documents("breeze");
 const accountReceipt = "legacy-android-v1.account.json";
+const supplementReceipt = "legacy-v1.settings.json";
 const historyReceipt = "legacy-android-v1.history.json";
 const awardsReceipt = "legacy-android-v2.profile-awards.json";
 const alertsReceipt = "legacy-android-v1.practice-alerts.json";
@@ -76,6 +78,7 @@ const marker = '{"version":1}';
 export const legacyMigration = signal<Progress>("loading");
 let origin: LegacyOrigin | undefined;
 let preferences: Record<string, string> | undefined;
+let supplement: Supplement | undefined;
 let languageSettled = false;
 let styleSettled = false;
 
@@ -107,7 +110,7 @@ export function legacySetting(name: string): string | undefined {
   ) {
     return undefined;
   }
-  return preferences?.["$" + name];
+  return preferences?.["$" + name] ?? supplement?.settings[name];
 }
 
 const practiceKeys: Record<string, string> = {
@@ -289,6 +292,10 @@ function currentOrigin(scope: LegacyOrigin): boolean {
   }
   const selected = session.store.profile(scope.owner).read();
   return selected.ok && selected.value.nodes[selected.value.preferred] === scope.node;
+}
+
+export function legacySupplement(): Supplement | undefined {
+  return supplement && currentOrigin(supplement) ? supplement : undefined;
 }
 
 function storeOnce(name: string, text: string): LegacyReceipt {
@@ -610,6 +617,27 @@ function restoreHabits(
 // Drive migration before publishing the Practice panel's account scope. The
 // provider owns the write receipt and merges against its current durable rows.
 export function startLegacyImport(providers: LegacyProviders): () => boolean {
+  let extra: Supplement | undefined;
+  let writingExtra: LegacyReceipt | undefined;
+  let extraStatus: ReceiptStatus = "pending";
+  function supplementFrame(scope: LegacyOrigin): ReceiptStatus {
+    if (!writingExtra) {
+      const previous = storage.read(supplementReceipt);
+      if (!previous.ok) return "failed";
+      if (!previous.missing) {
+        supplement = decodeSupplement(previous.text, scope);
+        return supplement ? "done" : "failed";
+      }
+      const found = recoverSupplement(scope, today());
+      if (found === "missing") return "done";
+      if (!found || !currentOrigin(scope)) return "failed";
+      extra = found;
+      writingExtra = storeOnce(supplementReceipt, JSON.stringify(found));
+    }
+    const outcome = writingExtra();
+    if (outcome === "done") supplement = extra;
+    return outcome;
+  }
   let source: LegacyRecords | undefined;
   let account: LegacyReceipt | undefined;
   let history: HistoryImport | undefined;
@@ -924,6 +952,15 @@ export function startLegacyImport(providers: LegacyProviders): () => boolean {
       } else if (diaryStatus === "partial" || habitsStatus === "partial") {
         status = "partial";
       }
+    }
+    // This runs for both the first upgrade and installations with every v1
+    // receipt. Never open another user's snapshot to fill a missing receipt.
+    if (status === "done" && origin && extraStatus !== "done") {
+      if (extraStatus === "pending" && currentOrigin(origin)) {
+        extraStatus = supplementFrame(origin);
+        if (extraStatus === "pending") status = "importing";
+      }
+      if (extraStatus === "failed") status = "partial";
     }
     if (legacyMigration.value === status) {
       return false;

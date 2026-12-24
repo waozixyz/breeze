@@ -244,6 +244,8 @@ breaks_mode_quiet|Silencioso
 breaks_mode_suspended|Suspenso
 breaks_quiet_15|Silenciar por 15 minutos
 breaks_suspend_15|Suspender por 15 minutos
+breaks_week_stats|Últimos 7 dias (feitas / puladas / adiadas)
+breaks_no_data|Ainda sem estatísticas
 breaks_resume|Retomar lembretes
 manage_data|Gerenciar dados
 data_clear|Limpar dados locais
@@ -267,7 +269,7 @@ backup_import|Importar dados
 backup_export_button|Exportar
 backup_import_button|Importar
 backup_photos|Com fotos
-backup_music|Sua própria música
+backup_music|Música e sons
 backup_restore|Recuperar entradas apagadas
 backup_exporting|Exportando…
 backup_importing|Importando…

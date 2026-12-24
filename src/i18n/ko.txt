@@ -244,6 +244,8 @@ breaks_mode_quiet|무음
 breaks_mode_suspended|일시 중지됨
 breaks_quiet_15|15분 동안 무음
 breaks_suspend_15|15분 동안 일시 중지
+breaks_week_stats|최근 7일 (완료 / 건너뜀 / 미룸)
+breaks_no_data|아직 통계가 없습니다
 breaks_resume|알림 다시 시작
 manage_data|데이터 관리
 data_clear|로컬 데이터 지우기
@@ -267,7 +269,7 @@ backup_import|데이터 가져오기
 backup_export_button|내보내기
 backup_import_button|가져오기
 backup_photos|사진 포함
-backup_music|내 음악
+backup_music|음악 및 소리
 backup_restore|삭제한 항목 되살리기
 backup_exporting|내보내는 중…
 backup_importing|가져오는 중…

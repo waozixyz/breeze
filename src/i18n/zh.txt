@@ -244,6 +244,8 @@ breaks_mode_quiet|静默
 breaks_mode_suspended|已暂停
 breaks_quiet_15|静默15分钟
 breaks_suspend_15|暂停15分钟
+breaks_week_stats|最近7天（完成/跳过/推迟）
+breaks_no_data|暂无统计数据
 breaks_resume|恢复提醒
 manage_data|管理数据
 data_clear|清除本地数据
@@ -267,7 +269,7 @@ backup_import|导入数据
 backup_export_button|导出
 backup_import_button|导入
 backup_photos|包含照片
-backup_music|你自己的音乐
+backup_music|音乐和声音
 backup_restore|恢复已删除的条目
 backup_exporting|正在导出…
 backup_importing|正在导入…

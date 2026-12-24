@@ -244,6 +244,8 @@ breaks_mode_quiet|静音
 breaks_mode_suspended|一時停止中
 breaks_quiet_15|15分間静音にする
 breaks_suspend_15|15分間一時停止する
+breaks_week_stats|過去7日間（取得/スキップ/延期）
+breaks_no_data|統計はまだありません
 breaks_resume|リマインダーを再開
 manage_data|データを管理
 data_clear|ローカルデータをクリア
@@ -267,7 +269,7 @@ backup_import|データをインポート
 backup_export_button|書き出す
 backup_import_button|インポート
 backup_photos|写真を含める
-backup_music|自分の音楽
+backup_music|音楽とサウンド
 backup_restore|削除した項目を元に戻す
 backup_exporting|書き出し中…
 backup_importing|インポート中…
