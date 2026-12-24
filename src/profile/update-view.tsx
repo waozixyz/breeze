@@ -9,6 +9,7 @@ import {
   updateSource,
   updateStatus
 } from "./update";
+import "./update.css";
 
 /** The About line: the running version and, on direct installs, an update
     row that opens the release page. Store builds show only the version. */

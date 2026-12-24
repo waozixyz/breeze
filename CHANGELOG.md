@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Find About and available updates at the bottom of Profile.
 - Profile keeps sign-in and key import for signed-out users and shows the server address in Nodes. Dew rounds storage up to whole MB.
 - Diary asks before the first AI spelling check. Its switch is gone from Profile.
 

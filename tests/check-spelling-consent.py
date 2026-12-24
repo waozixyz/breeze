@@ -92,6 +92,9 @@ def check_profile(mode, language=None):
         assert visible('nodes') and visible('exportKey') == signed, state
         assert visible('signIn') != signed and visible('importKey') != signed, state
         assert visible('signOut') == signed, state
+        last = 'exportKey' if signed else 'restore'
+        assert visible(last) and visible('about'), state
+        assert state['about']['y'] >= state[last]['y'] + state[last]['height'], state
         for key in ['otherSignIn', 'settingsImport', 'spelling', 'dialog']:
             assert not visible(key), (key, state)
         assert not state['agreed'] and not state['consent'] and not state['busy']

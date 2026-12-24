@@ -84,7 +84,9 @@ function observe(): boolean {
     importKey: bounds("entity-import-key"),
     settingsImport: bounds("entity-settings-import-key"),
     exportKey: bounds("entity-export-key"),
+    restore: bounds("entity-restore-copy-open"),
     data: bounds("breeze-data"),
+    about: bounds("breeze-version"),
     spelling: bounds("diary-spelling-allowed"),
     dialog: bounds("diary-spelling-consent")
   });

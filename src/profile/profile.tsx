@@ -96,9 +96,9 @@ export function Profile(props: {
             <div>
               <Data locale={props.locale} />
               <PracticeReminders locale={props.locale} />
-              <VersionLine locale={props.locale} />
             </div>
           }
+          footer={<VersionLine locale={props.locale} />}
           onAppearanceReset={resetDesign}
           customAccent={customAccent}
           appearanceOptions={

@@ -1,0 +1,11 @@
+.breeze-update {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mui-divider);
+}
+.breeze-update p {
+  margin: 0;
+  text-align: center;
+  font-size: var(--mui-font-13);
+  color: var(--mui-text-secondary);
+}
