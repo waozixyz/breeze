@@ -427,14 +427,22 @@ def export_zip(name, uncheck=()):
     wait(lambda: read().get('notice') == 'backup_saved', 60)
 
 
+def wait_cancelled():
+    # Android can resume the activity before the next frame polls the picker.
+    wait(lambda: active() == pkg)
+    def settled():
+        state = read()
+        return state if state.get('phase') == 'idle' or state.get('notice') else None
+    state = wait(settled, 5)
+    assert state.get('phase') == 'idle' and not state.get('notice'), state
+
+
 def cancel_open():
     start('import')
     wait(lambda: active() in pickers, 30)
     time.sleep(1)
     shell('input keyevent 4')
-    wait(lambda: active() == pkg)
-    state = read()
-    assert state.get('phase') == 'idle' and not state.get('notice'), state
+    wait_cancelled()
     assert not shell(f'run-as {pkg} test -e {base}import && echo marker', check=False), \
         'cancel left an import marker'
     print('  open dialog cancel ok', flush=True)
@@ -454,9 +462,7 @@ def cancel_save():
         hit(cancel)
     else:
         shell('input keyevent 4')
-    wait(lambda: read().get('phase') == 'idle')
-    state = read()
-    assert not state.get('notice'), state
+    wait_cancelled()
     added = {n for n in download_listing() if own.fullmatch(n)} - before
     assert not added, ('cancel saved a file', added)
     print('  save dialog cancel ok', flush=True)
@@ -555,11 +561,16 @@ def run():
 def finish(solos, combined):
     for app, (solo, expected) in solos.items():
         install(first=not installed)
-        if isinstance(solo, Path):
+        from_host = isinstance(solo, Path)
+        if from_host:
             solo = upload(app.capitalize(), solo.read_bytes())
         state = import_zip(solo)
         assert state['preview'][app] > 0, state
         assert all(state['preview'][a] == -1 for a in apps if a != app), state
+        if from_host and app == apps[0]:
+            # Cross-platform fixtures skip run(), including its cancellation checks.
+            cancel_open()
+            cancel_save()
         again = prefix + app.capitalize() + '2.zip'
         export_zip(again, uncheck=[a for a in apps if a != app])
         compare(records(pull(again)), expected, app + ' re-export')
