@@ -2,13 +2,11 @@
 
 ## [Unreleased]
 
-- Open Habits sooner and save the first check-in faster with years of history.
-- Hide the experimental Guests tile on Android outside Moto verification builds.
-- Drag apps with a mouse, swipe to scroll on touchscreens, or hold to edit with clearer pin buttons.
-
 ## [2.3.4] - 2026-12-24
 
-- Scroll through long habit lists more smoothly and see the first check-in sooner. Sync keeps the latest check-in.
+- Open Habits sooner, scroll long lists more smoothly and save the first check-in faster, even with years of history. Sync keeps the latest check-in.
+- Hide the experimental Guests tile in regular Android builds.
+- Drag apps with a mouse, swipe to scroll on touchscreens, or hold to edit with clearer pin buttons.
 - Take photos directly in mobile browsers and keep them after a reload. Open HEIC photos offline on Android and Linux.
 - Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
 - Use the Breeze menus in Italian and Indonesian.
