@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Check off habits faster with long histories and keep the latest check-in after sync.
+- Scroll through long habit lists more smoothly and see the first check-in sooner. Sync keeps the latest check-in.
 
 - Take photos directly in mobile browsers and keep them after a reload. Open HEIC photos offline on Android and Linux.
 - Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
