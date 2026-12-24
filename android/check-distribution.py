@@ -26,13 +26,15 @@ def release_sdk():
     source = (ROOT / 'release/source.sh').read_text()
     revision = re.search(r'^revision=([a-f0-9]{40})$', source, re.M)[1]
     cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
-    sdk = cache / 'breeze-release-sdk' / revision
-    if not (sdk / 'ziran').is_file():
-        raise SystemExit(f'Check out and build Ziran {revision} at {sdk} first')
-    head = subprocess.check_output(['git', '-C', sdk, 'rev-parse', 'HEAD'], text=True).strip()
-    if head != revision:
-        raise SystemExit(f'{sdk} is at {head}, not at {revision}')
-    return sdk / 'ziran'
+    # A release on the build host can use the canonical SDK directly. Never
+    # select a different revision just because its executable is available.
+    for sdk in (cache / 'breeze-release-sdk' / revision, ROOT.parents[1] / 'ziran'):
+        if not (sdk / 'ziran').is_file():
+            continue
+        head = subprocess.check_output(['git', '-C', sdk, 'rev-parse', 'HEAD'], text=True).strip()
+        if head == revision:
+            return sdk / 'ziran'
+    raise SystemExit(f'Ziran {revision} is required for release verification')
 
 
 def graph(path, edition, exclude=False):

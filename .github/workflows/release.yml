@@ -2,6 +2,16 @@ name: Build Inner Breeze release
 on:
   push:
     branches: [master]
+    # The tag workflow publishes the original run. Its receipt commit contains
+    # only these generated files and can land before the public release exists.
+    paths-ignore:
+      - release/receipt.json
+      - release/assets.sha256
+      - android/unsigned.sha256
+      - android/bundle.sha256
+      - android/play.sha256
+      - android/chrome.sha256
+      - android/signed.sha256
   workflow_dispatch:
     inputs:
       rehearsal:
@@ -69,8 +79,17 @@ jobs:
         if: matrix.edition == 'gplay'
         with:
           gradle-version: '8.13'
-      - run: |
-          tar -xzf source.tar.gz
+      - run: tar -xzf source.tar.gz
+      # The two stores use the same ARM libraries. Keep each single-ABI build
+      # separate. Hash the recipes after unpacking the pinned SDK and app.
+      - uses: actions/cache@v4
+        id: native
+        with:
+          path: ziran/build/android-deps
+          key: android-deps-ubuntu24-${{ runner.arch }}-${{ (matrix.edition == 'fdroid' || matrix.edition == 'gplay') && 'arm-pair' || matrix.edition }}-${{ hashFiles('waozi/breeze/release/android*.sh', 'waozi/breeze/release/prepare.sh', 'ziran/modules/audio/prepare-android.sh', 'ziran/modules/audio/pack-sinc-table.py', 'ziran/modules/mldsa44/prepare-android.sh') }}
+      - env:
+          BREEZE_ANDROID_DEPS_HIT: ${{ steps.native.outputs.cache-hit }}
+        run: |
           cd ziran
           bash ../waozi/breeze/release/prepare.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
