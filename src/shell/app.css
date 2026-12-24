@@ -224,6 +224,16 @@
 .breeze-touch .mui-field-control {
   min-height: 56px;
 }
+.breeze-theme input::placeholder,
+.breeze-theme textarea::placeholder {
+  color: var(--mui-placeholder);
+}
+/* A preset's button fill can be too faint for the thin focus ring. */
+.breeze-theme input,
+.breeze-theme textarea,
+.breeze-theme select {
+  --mui-tone: var(--mui-primary-ink);
+}
 .breeze-custom-accent button.mui-primary.mui-text:enabled,
 .breeze-custom-accent button.mui-primary.mui-outlined:enabled {
   color: var(--mui-primary-ink);

@@ -96,6 +96,11 @@ export function paletteStyle(colors: ThemeColors): string {
     ";--mui-surface:" + colors.surface +
     ";--mui-surface-container:" + mixColor(colors.surface, colors.background, 0.5) +
     ";--mui-surface-raised:" + colors.surface +
+    // The system theme pins independent input colors. Replace the pair together
+    // when a preset replaces the surface, including fields inside dialogs.
+    ";--mui-field:" + surface +
+    ";--mui-field-text:" + text +
+    ";--mui-placeholder:" + secondary +
     ";--mui-text:" + text +
     ";--mui-text-secondary:" + secondary +
     ";--mui-text-disabled:" + mixColor(text, colors.background, 0.55) +

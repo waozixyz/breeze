@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Text fields, placeholders and focus rings follow Cherry and all other theme presets.
 - Explore 100 illustrated badges in Achievements. Tap a badge for its goal, progress and earned date.
 - Use the eye icon to check a PIN or password. The wrong PIN limit is optional and starts off. Export your key in Profile.
 - New layered artwork moves gently on the 4-minute workout, martial arts, yoga, meditation and astral projection banners.

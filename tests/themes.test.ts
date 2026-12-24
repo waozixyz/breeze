@@ -45,6 +45,11 @@ for (const name of themeNames) {
         check(contrastRatio(value(css, role), surface) >= 4.5, name + " " + role + " on " + surface);
       }
     }
+    check(value(css, "field") === colors.surface, name + " field uses the preset surface");
+    check(value(css, "field-text") === value(css, "text"), name + " input follows preset text");
+    for (const role of ["field-text", "placeholder", "primary-ink"]) {
+      check(contrastRatio(value(css, role), value(css, "field")) >= 4.5, name + " field " + role);
+    }
     check(contrastRatio(value(css, "primary-on-container"), colors.circle) >= 4.5, name + " circle");
     check(contrastRatio(value(css, "primary-contrast"), colors.button) >= 4.5, name + " button");
   }
@@ -79,7 +84,7 @@ const style = paletteStyle(themeColors("sky", false)!);
 check(style.includes("--mui-background:#e2eefc;"), "The palette styles the background");
 check(style.includes("--mui-primary-container:#7eb7e6;"), "The palette styles the container");
 
-const system = { className: "mui-platform-android", style: "--mui-text:#111111;", spacing: 8 };
+const system = { className: "mui-platform-android", style: "--mui-text:#111111;--mui-field:#ffffff;--mui-field-text:#111111;--mui-placeholder:#666666;", spacing: 8 };
 restoreDesign({});
 check(breezeTheme(system, false, "#ffffff").style === system.style, "system colors preserved");
 restoreDesign({ theme: "sky" });
@@ -88,6 +93,14 @@ for (const dark of [false, true, false]) {
   check(value(result.style, "background") === themeColors("sky", dark)!.background, "mode changed");
   check(result.className.includes("breeze-touch"), "touch styling retained");
 }
+for (const preset of ["cherry", "mint", "cherry"]) {
+  restoreDesign({ theme: preset });
+  for (const dark of [false, true]) {
+    const style = breezeTheme(system, dark, "#ffffff").style;
+    check(value(style, "field") === themeColors(preset, dark)!.surface, preset + " replaces system fill");
+    check(value(style, "field-text") === value(style, "text"), preset + " replaces system ink");
+  }
+}
 const high = { ...system, className: "mui-high-contrast" };
 check(breezeTheme(high, true, "#000000").style === high.style, "high contrast wins");
 restoreDesign({ color: "#ffffff" });
@@ -95,4 +108,4 @@ for (const surface of ["#ffffff", "#000000"]) {
   const ink = value(breezeTheme(system, false, surface).style, "primary-ink");
   check(contrastRatio(ink, surface) >= 4.5, "accent on changed surface");
 }
-print("PASS 13 palettes, readable text and actions, system colors and mode changes");
+print("PASS 13 palettes, readable text, input fields, placeholders and actions, system colors and mode changes");
