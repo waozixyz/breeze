@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Profile keeps sign-in and key import for signed-out users and shows the server address in Nodes. Dew rounds storage up to whole MB.
+- Diary asks before the first AI spelling check. Its switch is gone from Profile.
+
 ## [2.3.4] - 2026-12-24
 
 - Open Habits sooner, scroll long lists more smoothly and save the first check-in faster, even with years of history. Sync keeps the latest check-in.

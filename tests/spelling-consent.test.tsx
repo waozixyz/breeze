@@ -1,12 +1,11 @@
-// Synthetic profile for the spelling consent withdrawal check. Production
+// Profile controls and first-use consent with synthetic accounts. Production
 // shell, a synthetic account on a chosen node, no owner data. Run it with
 // tests/check-spelling-consent.py inside ziran/tools/private-app.
-import { bounds, print, readData } from "ziran";
+import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
 import { createKeys } from "ziran/mesh/keys";
 import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
-import { languageCodes } from "ziran/i18n/languages";
-import { accountSession, profileLanguage } from "waozi/entity/profile";
+import { accountSession } from "waozi/entity/profile";
 import {
   spellingAgreed,
   spellingBusy,
@@ -14,7 +13,6 @@ import {
   spellingStatus,
   spellingWaiting
 } from "waozi/diary/spelling.ts";
-import { t as diaryT } from "waozi/diary/locale.ts";
 import { App } from "../app";
 import { accountKey, openPage, page } from "../src/navigation/launcher-state";
 import { tab } from "../src/shell/state";
@@ -25,30 +23,16 @@ const store = documents("breeze");
 const mode = store.read("spelling-case").text;
 const provider = { generate, publicKey, sign, verify };
 let started = false;
-let deviceLanguage = 0;
 let owner = "";
 let last = "";
 let change:
   | ReturnType<NonNullable<ReturnType<typeof accountSession>>["store"]["select"]>
   | undefined;
 
-// The same language the profile passes on to Diary's controls.
-function localeIndex(): number {
-  const code = profileLanguage();
-  if (code !== "") {
-    const at = languageCodes.indexOf(code);
-    if (at >= 0) {
-      return at;
-    }
-  }
-  return deviceLanguage;
-}
-
 function observe(): boolean {
   const session = accountSession();
   if (!started && session !== undefined && accountKey() !== "") {
     started = true;
-    deviceLanguage = readData("entity", "language", 0);
     if (mode === "eligible" || mode === "foreign") {
       const created = createKeys(provider);
       if (!created.ok) {
@@ -92,13 +76,17 @@ function observe(): boolean {
     busy: spellingBusy.value,
     waiting: spellingWaiting(),
     status: spellingStatus.value,
-    title: diaryT(localeIndex(), "diary_spelling_title"),
     consent: consent !== undefined && consent.ok && !consent.missing ? consent.text : "",
-    key: bounds("diary-spelling-allowed"),
-    dialog: bounds("diary-spelling-consent"),
-    agree: bounds("diary-spelling-agree"),
-    decline: bounds("diary-spelling-decline"),
-    result: bounds("diary-spelling-result")
+    nodes: bounds("entity-nodes-open"),
+    signIn: bounds("entity-sign-in"),
+    otherSignIn: bounds("entity-other-sign-in"),
+    signOut: bounds("entity-sign-out"),
+    importKey: bounds("entity-import-key"),
+    settingsImport: bounds("entity-settings-import-key"),
+    exportKey: bounds("entity-export-key"),
+    data: bounds("breeze-data"),
+    spelling: bounds("diary-spelling-allowed"),
+    dialog: bounds("diary-spelling-consent")
   });
   if (last !== state) {
     print("SPELLING " + state);
