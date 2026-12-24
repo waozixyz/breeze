@@ -20,6 +20,7 @@ import { languageCodes } from "ziran/i18n/languages";
 import { documents } from "ziran/storage/documents";
 import { profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
+import { displayFrame, displayKey } from "./src/profile/display";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
@@ -457,10 +458,11 @@ export function App() {
     <main
       className={appearance.className() + " breeze"}
       style={appearance.style()}
-      onKeyDown={(event) => event.key === "Escape" && back()}
+      onKeyDown={(event) => displayKey(event) || (event.key === "Escape" && back())}
       onFrame={(time) => {
         // The guest page may have unmounted since the last interaction.
         flushGuestMetrics();
+        const displayChanged = displayFrame();
         const remindersChanged = remindersFrame(time, practiceRunning());
         // The daily update check throttles itself; this only drives it. The
         // frame clock restarts with the process, so the persistent gate uses
@@ -539,6 +541,7 @@ export function App() {
         const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);
         const changed =
+          displayChanged ||
           syncChanged ||
           listsChanged ||
           backupChanged ||

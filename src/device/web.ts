@@ -109,8 +109,44 @@ function clear(): void {
 
 export function prepare() {
   let clearing = false;
+  // A late result belongs only to the request that created it. The same
+  // orientation can be requested again after an unlock or an account change.
+  let pending: { mode: number; answer: string } | undefined;
+  function lockOrientation(mode: number): string {
+    pending = undefined;
+    try {
+      if (typeof screen === "undefined") return "";
+      const orientation = screen.orientation;
+      if (!orientation || typeof orientation.unlock !== "function") return "";
+      if (mode === 0 || mode === 3) {
+        orientation.unlock();
+        return "ok";
+      }
+      if (typeof orientation.lock !== "function") return "";
+      const request = { mode, answer: "later" };
+      orientation.lock(mode === 1 ? "portrait" : "landscape").then(
+        () => { request.answer = "ok"; },
+        () => { request.answer = ""; }
+      );
+      pending = request;
+      return "later";
+    } catch {
+      return "";
+    }
+  }
+
   return {
     call(request: string): string | undefined {
+      if (request === "platform") return "web";
+      if (request.startsWith("orientation:")) {
+        const mode = Number(request.slice("orientation:".length));
+        if (!Number.isInteger(mode) || mode < 0 || mode > 3) return "";
+        return lockOrientation(mode);
+      }
+      if (request.startsWith("orientation-confirm:")) {
+        const mode = Number(request.slice("orientation-confirm:".length));
+        return pending?.mode === mode ? pending.answer : "";
+      }
       if (request === "cleared") {
         try {
           const said = sessionStorage.getItem(notice) ?? "";
@@ -133,6 +169,6 @@ export function prepare() {
           return "failed";
         }
       }
-    },
+    }
   };
 }

@@ -4,6 +4,7 @@
 
 - Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
 - Use the Breeze menus in Italian and Indonesian.
+- Choose screen orientation and use F11 or Escape for full screen on Linux.
 - Choose from 13 light and dark palettes with readable text and buttons, and keep your theme on upgrade.
 - Keep independent edits to your name, intention and servers when devices sync.
 - Set up to 16 daily practice reminders and recover the last seven days of break history on upgrade.

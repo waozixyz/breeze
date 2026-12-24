@@ -35,7 +35,7 @@ void zx_breeze_device_prepare(ZxRuntime *runtime, void *platform) {
   BreezeDevice *device = calloc(1, sizeof *device);
   if (device) {
     device->erased = breeze_erase_requested();
-    device->platform = zx_java_service(platform, "xyz/waozi/inbe/BreezeDevice");
+    device->platform = zx_java_window_service(platform, "xyz/waozi/inbe/BreezeDevice");
     zx_register_service(runtime, "breeze-device", request, device, dispose);
   }
 }

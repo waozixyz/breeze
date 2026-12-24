@@ -1,6 +1,7 @@
 /* What Breeze asks of a Linux desktop. */
 #define _GNU_SOURCE
 #include "device.h"
+#include "display.h"
 
 #include <fcntl.h>
 #include <linux/close_range.h>
@@ -66,6 +67,17 @@ static void restart(void) {
 
 static ZxValue request(ZxRuntime *runtime, void *state, ZxValue input) {
   BreezeDevice *device = state;
+  if (breeze_is(runtime, input, "platform")) {
+    return zx_utf8(runtime, "desktop");
+  }
+  if (breeze_is(runtime, input, "fullscreen?") ||
+      breeze_is(runtime, input, "fullscreen-on") ||
+      breeze_is(runtime, input, "fullscreen-off")) {
+    char *name = zx_to_utf8_bytes(runtime, input, NULL);
+    const char *answer = name ? breeze_display_fullscreen(name) : "";
+    free(name);
+    return zx_utf8(runtime, answer);
+  }
   if (breeze_is(runtime, input, "cleared")) {
     return zx_utf8(runtime, breeze_cleared(device));
   }

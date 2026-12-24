@@ -12,6 +12,7 @@ import {
   word
 } from "../navigation/launcher-state";
 import { LauncherIcon } from "./launch-ui";
+import { DisplayOptions } from "./display-ui";
 import { t } from "../i18n/locale";
 
 const densities: Design["density"][] = ["compact", "standard", "comfortable"];
@@ -38,10 +39,9 @@ export function resetDesign() {
 function setTheme(name: string) {
   hex.value = "";
   updateDesign({
+    ...design.value,
     color: "",
-    theme: design.value.theme === name ? "" : name,
-    radius: design.value.radius,
-    density: design.value.density
+    theme: design.value.theme === name ? "" : name
   });
 }
 
@@ -50,6 +50,7 @@ export function Appearance(props: { locale: () => number }) {
   const night = nightMode.value;
   return (
     <div className="mui-stack breeze-appearance">
+      <DisplayOptions locale={props.locale} />
       <div className="mui-row breeze-color-field">
         <TextField
           id="breeze-color"

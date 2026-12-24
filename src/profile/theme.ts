@@ -13,19 +13,32 @@ export interface Design {
   theme: string;
   radius: number;
   density: "compact" | "standard" | "comfortable";
+  orientation: number;
+  fullscreen: boolean;
 }
 
 export const defaults: Design = {
   color: "",
   theme: "",
   radius: 6,
-  density: "standard"
+  density: "standard",
+  orientation: 0,
+  fullscreen: false
 };
 export const design = signal(defaults);
 export const hex = signal("");
 // The resolved mode of the last breezeTheme call, for views that paint
 // palette previews before the shell theme reaches them.
 export const nightMode = signal(false);
+
+function savedOrientation(value: unknown): number {
+  return typeof value === "number" &&
+    value >= 0 &&
+    value <= 3 &&
+    Math.floor(value) === value
+    ? value
+    : defaults.orientation;
+}
 
 export function restoreDesign(saved: unknown) {
   const data = isObject(saved) ? saved : defaults;
@@ -49,7 +62,9 @@ export function restoreDesign(saved: unknown) {
         ? "compact"
         : density === "comfortable"
           ? "comfortable"
-          : "standard"
+          : "standard",
+    orientation: savedOrientation(data.orientation),
+    fullscreen: data.fullscreen === true
   };
   hex.value = color;
 }

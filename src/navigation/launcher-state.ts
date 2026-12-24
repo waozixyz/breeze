@@ -5,6 +5,7 @@ import { legacyLocalUser, legacyMigration, legacySetting } from "../migration/le
 import { selectTab, type Tab } from "../shell/state";
 import { loadRadio } from "../radio/player";
 import { design, importLegacyTheme, restoreDesign, type Design } from "../profile/theme";
+import { importLegacyDisplay } from "../profile/display-rules";
 import { t } from "../i18n/locale";
 import { guestsDebugEnabled } from "../guests/debug";
 
@@ -120,6 +121,11 @@ export function loadLauncher(): boolean {
       restoreDesign(value.design);
     } else {
       importLegacyTheme(legacySetting("theme"), legacySetting("theme_source"));
+      importLegacyDisplay(
+        design,
+        legacySetting("orientation_mode"),
+        legacySetting("fullscreen")
+      );
       pins.value = importedPins();
       grid.value = legacySetting("launcher_grid_view") === "1";
     }
