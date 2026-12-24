@@ -37,6 +37,7 @@ check(parseAppcast('{"version":"2.x"}') === undefined, "A non-numeric version is
 check(parseAppcast('{"version":"2..0"}') === undefined, "An empty segment is malformed");
 
 // Google Play, F-Droid, unknown stores and the web show only the version.
+check(updateChannel("direct", undefined, true) === "store", "The web never checks, even on a direct build");
 check(updateChannel("direct", undefined) === "direct", "Desktop direct installs check");
 check(updateChannel("direct", "sideload") === "direct", "Android sideloads check");
 check(updateChannel("direct", "com.android.packageinstaller") === "direct", "Package installer is direct");

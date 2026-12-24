@@ -42,6 +42,13 @@ On Android, Radio
 uses a single native player for the three original stations. It stops on loss
 of audio focus, account change or host shutdown.
 
+## Syncing across versions
+
+Update all your devices before editing the same Diary entry or habit on two
+of them. An older version can discard unsynced text or a tick when the other
+device sends its changes first. Until both devices are updated, let each one
+finish syncing before you switch.
+
 ## Upgrading from Inner Breeze
 
 On Android, the upgrade requires the original `xyz.waozi.inbe` package and

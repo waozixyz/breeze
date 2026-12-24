@@ -278,7 +278,9 @@ export function migrateLegacyAudio(access: LegacyAudioAccess): {
     // Built-ins keep their keys. Track 3 corresponds to custom-01.
     if (!Number.isSafeInteger(old) || old < 3 || old > 18) return;
     const item = musicByNumber.get(musicAliases.get(old - 2) ?? (old - 2));
-    access.chooseMusic(practice, item?.slot ?? -1);
+    // An explicit choice is never replaced on a later launch. If a copy was
+    // interrupted or ran out of space, leave the choice open for recovery.
+    if (item) access.chooseMusic(practice, item.slot);
   }
 
   function finish(): "working" | "done" | "failed" {

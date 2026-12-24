@@ -1,5 +1,6 @@
 // Version display and the daily update check. Store builds and the web page
 // show only the version; direct installs and desktop check once per day.
+import { Platform } from "react-native";
 import { signal } from "ziran";
 import { readData, writeData } from "ziran";
 import { now } from "ziran/time/time";
@@ -62,13 +63,14 @@ export function parseAppcast(text: string): string | undefined {
 /** Google Play, F-Droid, unknown stores and the web only show the version. */
 export function updateChannel(
   edition: string,
-  source: string | undefined
+  source: string | undefined,
+  web = false
 ): UpdateChannel {
-  if (edition !== "direct") {
+  if (web || edition !== "direct") {
     return "store";
   }
   if (source === undefined) {
-    return "direct"; // Desktop and web builds have no installer provider.
+    return "direct"; // Desktop builds have no installer provider.
   }
   return route(source) === "direct" ? "direct" : "store";
 }
@@ -82,7 +84,7 @@ function installerSource(): string | undefined {
 }
 
 export function localUpdateChannel(): UpdateChannel {
-  return updateChannel(localDistribution().edition, installerSource());
+  return updateChannel(localDistribution().edition, installerSource(), Platform.OS === "web");
 }
 
 // The request seam is injectable so the daily gate and result handling are

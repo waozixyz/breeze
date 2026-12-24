@@ -16,7 +16,7 @@ import {
   practiceSettingsScope,
   restoreLegacyMusic
 } from "waozi/practice/legacy";
-import { legacyPracticeSetting, legacySetting, legacySupplement } from "./legacy";
+import { legacySetting, legacySupplement } from "./legacy";
 
 import { migrateLegacyAudio, type LegacyAudioFile } from "./audio-plan";
 
@@ -79,7 +79,7 @@ export function legacyAudioMigration(): ReturnType<typeof migrateLegacyAudio> {
     scope: practiceSettingsScope,
     setting: (name) => legacySupplement()?.settings[name],
     cue: legacySetting,
-    practiceTrack: (key) => legacyPracticeSetting("practice_music_track_" + key),
+    practiceTrack: (key) => legacySetting("practice_music_track_" + key),
     list: (kind) => parseList(legacy("audio:" + kind)),
     hash: (kind, name) => parseHash(legacy("audio-hash:" + kind + colon + name)),
     copy: (kind, name, root, file) =>

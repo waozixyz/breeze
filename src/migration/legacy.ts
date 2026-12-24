@@ -226,7 +226,11 @@ export function legacyPracticeSetting(name: string): string | undefined {
     return value === "0" || value === "1" ? value : undefined;
   }
   const previous = practiceKeys[name];
-  return previous === undefined ? undefined : legacySetting(previous);
+  const saved = previous === undefined ? undefined : legacySetting(previous);
+  // Only the audio importer can map a custom slot. Its old number might now
+  // point to a different recording, including while the migration is retrying.
+  if (name.startsWith("practice_music_track_") && Number(saved) >= 3) return "-1";
+  return saved;
 }
 
 export function applyLegacyLanguage(): void {

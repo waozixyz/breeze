@@ -296,7 +296,7 @@ function testHappy(): void {
     "first custom slot and untouched built-in choice"
   );
   check(fix.choices.sunsalutation === 4, "second custom practice choice");
-  check(fix.choices.workout === -1, "missing custom practice choice");
+  check(fix.choices.workout === undefined, "missing custom practice choice");
   const restored = migrateLegacyAudio(fix.access);
   let answer2: string = "working";
   for (let frames = 0; frames < 100 && answer2 === "working"; frames++) {
@@ -409,6 +409,27 @@ function testDuplicateAndLimit(): void {
   check(duplicate.sounds[0].cues.includes("bell"), "retain cue pointing to duplicate");
 }
 
+function testRecovery(): void {
+  const fix = happy();
+  const first = migrateLegacyAudio(fix.access);
+  check(first.step() === "working", "started before shutdown");
+  first.stop();
+  check(fix.cancelled.length === 1 && !fix.stagedMusic.length, "cancelled and removed pending copy");
+  const copy = fix.access.copy;
+  fix.access.copy = (kind, name, root, file) =>
+    kind === "music" && name === "custom-01.wav" ? undefined : copy(kind, name, root, file);
+  const partial = run(fix);
+  check(partial.migration.taken().skipped === 1, "failed copy counted");
+  check(fix.choices.whm === undefined, "no permanent choice on failed copy");
+  check(fix.choices.sunsalutation === 3, "other track uses the free slot");
+  fix.access.copy = copy;
+  const retry = run(fix);
+  check(retry.migration.taken().tracks === 1 && retry.migration.taken().skipped === 0,
+        "recovered only the failed copy");
+  check(fix.choices.whm === 4 && fix.choices.sunsalutation === 3, "recovered both choices");
+}
+
+testRecovery();
 testHappy();
 testFailures();
 testScope();

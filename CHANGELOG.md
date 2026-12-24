@@ -5,8 +5,8 @@
 - Choose from 13 light and dark palettes with readable text and buttons, and keep your theme on upgrade.
 - Keep independent edits to your name, intention and servers when devices sync.
 - Set up to 16 daily practice reminders and see seven days of break history.
-- See the app version in Profile and get update notices on direct installs.
-- Keep personal music and breath sounds on upgrade and include them in backups.
+- See the app version in Profile and get update notices only on direct installs.
+- Recover custom music and breath sounds after an interrupted upgrade and include them in backups.
 - Sync large histories in fewer requests, see photo import progress and cancel large Habits previews.
 - Keep separate changes to a practice’s mood and rounds when devices sync.
 - Keep independent list edits when two devices sync or two windows save together.
