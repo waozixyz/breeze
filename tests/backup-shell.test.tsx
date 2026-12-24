@@ -1,4 +1,5 @@
 // Production shell for private Linux tests and disposable Android test installs.
+import { checkListsBackup } from "./lists-session";
 import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
 import { rows, showReminders, supported } from "../src/reminders/controller";
@@ -66,6 +67,7 @@ function observe(time: number) {
         });
       }
     }
+    if (mode === "lists-check") checkListsBackup();
     if (mode === "clear") askToClear();
     if (mode === "export") openExport();
     if (mode === "import" || mode === "switch") openImport();
@@ -84,6 +86,7 @@ function observe(time: number) {
   }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    listsChecked: mode === "lists-check" && started,
     reminders: mode === "upgrade" ? {
       supported: supported.value, rows: rows.value,
       button: bounds("breeze-reminder-0-practice")
