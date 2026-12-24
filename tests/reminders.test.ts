@@ -1,4 +1,5 @@
 import { print } from "ziran";
+import { calendarDate, dayOrdinal } from "ziran/time/calendar";
 import { fromLocalMinute } from "ziran/time/time";
 import {
   addReminder, availableAfter, destination, originalReminders, readReminders, upcoming,
@@ -28,8 +29,16 @@ export function main() {
   const spring = fromLocalMinute(20260308, 0);
   const fall = fromLocalMinute(20261101, 0);
   const next = upcoming(rows, 20260308, spring);
-  check(next.length === 1 && next[0].at === (spring + 23 * 3600) * 1000, "spring midnight");
-  check(upcoming(rows, 20261101, fall)[0].at === (fall + 25 * 3600) * 1000, "fall midnight");
+  // The queue targets the next local wall-clock midnight: a 23- or 25-hour
+  // day where the host moves the clock, 24 hours where it never does.
+  check(next.length === 1 &&
+    next[0].at === fromLocalMinute(calendarDate(dayOrdinal(20260308) + 1), 0) * 1000,
+    "spring midnight");
+  check(
+    upcoming(rows, 20261101, fall)[0].at ===
+      fromLocalMinute(calendarDate(dayOrdinal(20261101) + 1), 0) * 1000,
+    "fall midnight"
+  );
   check(availableAfter(2026365, 20261231) === fromLocalMinute(20270101, 0) * 1000, "New Year");
   check(availableAfter(2024060, 20240229) === fromLocalMinute(20240301, 0) * 1000, "leap day");
   print("PASS reminder migration, edits, routing, restart and daylight saving");
