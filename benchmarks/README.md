@@ -312,3 +312,44 @@ with 200. SurfaceFlinger timestamps alone cannot show whether the list was
 still moving then. After a tap, the first frame appeared at least 221 ms and
 533 ms after the respective commands returned. Both guest profiles gained
 one saved day. This probe did not time the check mark or the disk write.
+
+## Moto follow-up with GPU and input timing
+
+On 24 December 2026, the Moto e6 play on Android 9 ran the local ARMv7 AOT
+build of Breeze `86c803636`, Habits `49ef03d` and Ziran `ff48e150b`. The build
+used the current sibling checkouts, including SDK development edits. Its APK
+SHA-256 was `772adbccf8c62350adbebad6fd0e04fed25011bec7e51b9d9bac77791122f56c`.
+The diagnostic flags add logging overhead. This was one pair of swipes per
+history size, separate from the three earlier pairs.
+
+| Habits | Frames up / down | Only intervals over 50 ms, up / down | Repaint area after each interval | Three taps to EGL swap, upper bounds |
+| ---: | ---: | ---: | ---: | ---: |
+| 60 | 75 / 66 | 398.35 / 415.59 ms | 10 × 179 px | 104.8, 88.5, 95.3 ms |
+| 200 | 74 / 75 | 398.25 / 415.71 ms | 10 × 56 px | 95.9, 79.9, 88.4 ms |
+
+All four long intervals ended with a narrow rectangle at x = 661, where the
+scrollbar fades after 400 ms of rest. The nearest preceding GPU swap finished
+3–14 ms before each presentation. No gap over 50 ms coincided with list
+movement in this run. The earlier 606 ms interval had no damage trace and
+cannot be classified retroactively.
+
+The runtime received each tap and began dispatch within 5.4 ms. The slowest
+input-to-swap interval was 102.7–104.8 ms. The check starts on finger lift
+and ends when EGL returns. Physical display time and the precise disk write
+time remain unmeasured. Each of the six taps replaced the history file by the
+two-second check. After three taps on the same cell, exactly one completion
+had changed in each synthetic profile. The fixtures had settled before the
+swipes and taps, so this run does not measure a tap during initial loading.
+
+Build and run from Breeze with a free, unlocked Moto. The disposable debug
+package has no Internet permission. The script saves process-specific input
+logs and JSON under the timing directory and prints swipe results to stdout.
+
+```sh
+nice -n 15 env ZIRAN_BUILD_JOBS=4 ZIRAN_ANDROID_JOBS=4 \
+  ZIRAN_ANDROID_ABIS=armeabi-v7a ZIRAN_ANDROID_EXECUTION=aot \
+  ZIRAN_ANDROID_SIGNING=debug ZIRAN_ANDROID_PACKAGE=xyz.waozi.inbx \
+  ZIRAN_ANDROID_VERSION_NAME=2.3.3-timing ZIRAN_ANDROID_VERSION_CODE=233 \
+  ZIRAN_ANDROID_INPUT_TIMING=1 ZIRAN_ANDROID_FRAME_TIMING=1 sh android/build.sh build
+nice -n 15 python3 -B benchmarks/moto-habits.py --timing build/tick-latency build/breeze-timing.apk
+```

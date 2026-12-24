@@ -93,6 +93,15 @@ cp -R "$app/android/res/." "$work/res/"
 sed -i "s/android:targetPackage=\"xyz.waozi.inbe\"/android:targetPackage=\"$package\"/g" "$work/res/xml/shortcuts.xml"
 export ZIRAN_ANDROID_RES="$work/res"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
+# Allow run-as only for the disposable Moto benchmark. Debug signing alone
+# does not make the APK debuggable. Keep synthetic profiles offline.
+if [ "$signing" = debug ] && [ "$package" = xyz.waozi.inbx ]; then
+    sed -e 's|<application |<application android:debuggable="true" |' \
+        -e '/<uses-sdk/i\    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />' \
+        "$ZIRAN_ANDROID_MANIFEST" > "$work/manifest.xml"
+    export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
+    apk=breeze-timing.apk
+fi
 if [ "$signing" = local ]; then
     python3 - "$ZIRAN_ANDROID_MANIFEST" "$work/manifest.xml" <<'PYXML'
 import sys
