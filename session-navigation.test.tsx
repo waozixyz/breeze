@@ -82,8 +82,8 @@ function changeNode(restore: boolean): boolean {
     if (!originalNode) originalNode = value.nodes[value.preferred];
     const node = restore ? originalNode : "https://waozi.xyz";
     if (!value.nodes.includes(node)) value.nodes.push(node);
+    // Entity stamps the server list and preferred server together on local edits.
     value.preferred = value.nodes.indexOf(node);
-    value.nodes_changed++;
     return true;
   });
   if (!result.ok) throw "Local node write rejected";
