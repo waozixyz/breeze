@@ -11,7 +11,7 @@ import { selectTab, guideOpen } from "../src/shell/state";
 import { syncEnabled, syncNotice, syncPage } from "../src/sync/settings";
 import { apps } from "../src/sync/remote";
 import { App } from "../app";
-import { openPage, accountKey } from "../src/navigation/launcher-state";
+import { openPage, accountKey, editing, grid, pins } from "../src/navigation/launcher-state";
 import { openExport, openImport } from "../src/profile/backup";
 import {
   amount,
@@ -52,6 +52,7 @@ function observe(time: number) {
       if (mode === "change-icon" && !selectIcon(1 - iconChoice.value)) throw new Error("icon change failed");
     }
     else if (mode === "diary" || mode === "picture") selectTab("diary");
+    else if (mode === "apps") openPage("apps");
     else if (mode === "habits") selectTab("habits");
     else if (mode) openPage("account");
     if (mode === "sync" && !accountSession()?.owner)
@@ -98,6 +99,12 @@ function observe(time: number) {
   }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    launcher: mode === "apps" && started ? {
+      editing: editing.value, grid: grid.value, pins: pins.value,
+      lumi: bounds("breeze-open-lumi"), habits: bounds("breeze-open-habits"),
+      edit: bounds("breeze-edit-apps"), done: bounds("breeze-edit-done"),
+      pin: bounds("breeze-pin-lists"), layout: bounds("breeze-layout")
+    } : undefined,
     display: display && started ? {
       mode: orientationOn.value, width: viewport().width, height: viewport().height
     } : undefined,

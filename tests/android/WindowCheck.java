@@ -15,6 +15,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.view.View;
+import android.view.MotionEvent;
 import java.io.File;
 import java.nio.file.Files;
 import android.content.Intent;
@@ -197,6 +198,53 @@ public final class WindowCheck extends Instrumentation {
         }
     }
 
+    private JSONObject launcher() throws Exception {
+        File state = new File(app.getFilesDir(), "ziran/breeze/test-observation");
+        for (int i = 0; i < 100; i++) {
+            SystemClock.sleep(150);
+            if (!state.exists()) continue;
+            JSONObject view = new JSONObject(new String(Files.readAllBytes(state.toPath()), "UTF-8"))
+                .optJSONObject("launcher");
+            if (view != null && view.has("lumi") && view.has("habits")) return view;
+        }
+        throw new AssertionError("Apps did not open");
+    }
+
+    private void pointer(long down, int action, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+        try {
+            sendPointerSync(event);
+        } finally {
+            event.recycle();
+        }
+    }
+
+    // Replay the same path once as a swipe and once after a deliberate hold.
+    private void launcherGestures() throws Exception {
+        JSONObject view = launcher();
+        float scale = app.getResources().getDisplayMetrics().density;
+        int[] offset = new int[2];
+        runOnMainSync(() -> activity.findViewById(android.R.id.content).getLocationOnScreen(offset));
+        for (boolean hold : new boolean[]{false, true}) {
+            JSONObject first = view.getJSONObject("lumi"), second = view.getJSONObject("habits");
+            float x = offset[0] + scale * (first.getInt("x") + first.getInt("width") / 2f);
+            float y = offset[1] + scale * (first.getInt("y") + first.getInt("height") / 2f);
+            float dy = scale * (second.getInt("y") - first.getInt("y"));
+            long down = SystemClock.uptimeMillis();
+            pointer(down, MotionEvent.ACTION_DOWN, x, y);
+            if (hold) SystemClock.sleep(1100);
+            for (int step = 1; step <= 6; step++) {
+                SystemClock.sleep(25);
+                pointer(down, MotionEvent.ACTION_MOVE, x, y + dy * step / 6);
+            }
+            pointer(down, MotionEvent.ACTION_UP, x, y + dy);
+            SystemClock.sleep(600);
+            view = launcher();
+            if (view.getBoolean("editing") != hold || !view.getJSONArray("pins").getString(0)
+                    .equals(hold ? "habits" : "lumi")) throw new AssertionError("hold=" + hold + " " + view);
+        }
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -205,7 +253,10 @@ public final class WindowCheck extends Instrumentation {
             Intent intent = new Intent().setClassName(TARGET, "com.ziran.app.ZxActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             activity = startActivitySync(intent);
-            if ("denied".equals(scenario)) {
+            if ("apps".equals(scenario)) {
+                launcherGestures();
+                result.putString("apps", "reordered");
+            } else if ("denied".equals(scenario)) {
                 denied();
                 result.putString("denied", "reported");
             } else if ("split".equals(scenario)) {

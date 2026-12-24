@@ -1,6 +1,6 @@
 """Run with the Moto lock and the offline APK from tests/build-backup-android.sh.
 
-Build tests/android/build-window-check.sh first for --system-window, --widget,
+Build tests/android/build-window-check.sh first for --apps, --system-window, --widget,
 --split or --denied. The last case blocks notifications for the test package.
 --tile adds and removes the test package's Quick Settings tile.
 """
@@ -73,6 +73,9 @@ def system_window(scenario):
     assert b'Success' in adb('install', '-t', path)
     try:
         options = ['-e', 'case', scenario]
+        if scenario == 'apps':
+            put(h['base'] + 'backup-case', b'apps')
+            put(h['base'] + 'guide', b'{"version":1,"step":3,"done":true}')
         if widget:
             put(h['base'] + 'backup-case', b'launch')
             put(h['base'] + 'guide', b'{"version":1,"step":3,"done":true}')
@@ -80,7 +83,9 @@ def system_window(scenario):
         result = subprocess.run(['adb', '-s', h['serial'], 'shell', 'am', 'instrument', '-w', *options,
                                  probe + '/.WindowCheck'], capture_output=True, text=True, timeout=210, check=True)
         print(result.stdout[:1000])
-        if scenario == 'denied':
+        if scenario == 'apps':
+            assert 'apps=reordered' in result.stdout
+        elif scenario == 'denied':
             assert 'denied=reported' in result.stdout
         elif scenario == 'split':
             assert 'split=protected' in result.stdout
@@ -207,6 +212,36 @@ def launch_controls():
     stop()
 
 
+def launcher_controls():
+    system_window('apps')
+    h['start']('apps')
+
+    def view():
+        return h['read']().get('launcher', {})
+
+    def tap(control):
+        box = wait(lambda: view().get(control), 12, 'missing ' + control)
+        h['tap']((box['x'] + box['width'] / 2) * 1.75,
+                 (box['y'] + box['height'] / 2) * 1.75 + 45)
+
+    wait(lambda: view().get('edit'))
+    assert view()['pins'] == ['habits', 'lumi', 'practice'] and not view()['editing']
+    for grid in (False, True):
+        if grid:
+            tap('layout')
+            wait(lambda: view().get('grid'))
+        tap('edit')
+        wait(lambda: view().get('pin'))
+        assert min(view()['pin']['width'], view()['pin']['height']) >= 48
+        tap('pin')
+        wait(lambda: 'lists' in view().get('pins', []))
+        tap('pin')
+        wait(lambda: view().get('pins') == ['habits', 'lumi', 'practice'])
+        tap('done')
+        wait(lambda: view().get('edit'))
+    print('PASS swipe, hold to reorder, restart, pin and unpin in list and grid')
+
+
 def exercise():
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -270,6 +305,8 @@ if __name__ == '__main__':
     try:
         if sys.argv[-1] in ('--system-window', '--widget', '--split', '--denied'):
             system_window(sys.argv[-1][2:])
+        elif '--apps' in sys.argv:
+            launcher_controls()
         elif '--tile' in sys.argv:
             quick_tile()
         elif '--display' in sys.argv:
