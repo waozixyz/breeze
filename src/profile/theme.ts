@@ -7,24 +7,37 @@ import {
   normalizeColor
 } from "ziran/mui/colors";
 import { createTheme, type Theme } from "ziran/mui/theme";
+import { themeColors, themeNames, type ThemeColors } from "./themes";
 
 export interface Design {
   color: string;
+  theme: string;
   radius: number;
   density: "compact" | "standard" | "comfortable";
 }
 
-export const defaults: Design = { color: "", radius: 6, density: "standard" };
+export const defaults: Design = {
+  color: "",
+  theme: "",
+  radius: 6,
+  density: "standard"
+};
 export const design = signal(defaults);
 export const hex = signal("");
+// The resolved mode of the last breezeTheme call, for views that paint
+// palette previews before the shell theme reaches them.
+export const nightMode = signal(false);
 
 export function restoreDesign(saved: unknown) {
   const data = isObject(saved) ? saved : defaults;
   const color = typeof data.color === "string" ? normalizeColor(data.color) : "";
+  const theme = data.theme;
   const radius = data.radius;
   const density = data.density;
   design.value = {
     color,
+    theme:
+      typeof theme === "string" && themeNames.includes(theme) ? theme : "",
     radius:
       typeof radius === "number" &&
       radius >= 0 &&
@@ -55,6 +68,76 @@ function ink(color: string, surface: string) {
   return target;
 }
 
+/* A palette keeps its text only while it stays readable on the background. */
+function readable(color: string, background: string): string {
+  const target = contrastText(background);
+  for (let step = 0; step < 20; step++) {
+    const shade = mixColor(color, target, step / 20);
+    if (contrastRatio(shade, background) >= 4.5) {
+      return shade;
+    }
+  }
+  return target;
+}
+
+// One old palette becomes the Material variables the shell paints with.
+export function paletteStyle(colors: ThemeColors): string {
+  const text = readable(colors.text, colors.background);
+  return (
+    "--mui-background:" + colors.background +
+    ";--mui-surface:" + colors.surface +
+    ";--mui-surface-container:" + mixColor(colors.surface, colors.background, 0.5) +
+    ";--mui-surface-raised:" + colors.surface +
+    ";--mui-text:" + text +
+    ";--mui-text-secondary:" + mixColor(text, colors.background, 0.35) +
+    ";--mui-text-disabled:" + mixColor(text, colors.background, 0.55) +
+    ";--mui-divider:" + mixColor(text, colors.background, 0.8) +
+    ";--mui-outline:" + mixColor(text, colors.background, 0.6) +
+    ";--mui-hover:" + mixColor(colors.surface, text, 0.07) +
+    ";--mui-selected:" + mixColor(colors.surface, colors.button, 0.14) +
+    ";--mui-pressed:" + mixColor(colors.surface, text, 0.14) +
+    ";--mui-disabled:" + mixColor(colors.surface, text, 0.11) +
+    ";--mui-on-disabled:" + mixColor(text, colors.background, 0.5) +
+    ";--mui-primary-container:" + colors.circle +
+    ";--mui-primary-on-container:" + contrastText(colors.circle) +
+    ";"
+  );
+}
+
+// The old app numbered its themes 0 to 12 and kept a theme only when the
+// user, not the device, had chosen it. Returns whether the design changed.
+export function importLegacyTheme(
+  theme: string | undefined,
+  source: string | undefined
+): boolean {
+  const legacy = [
+    "sky",
+    "ocean",
+    "forest",
+    "sunset",
+    "lavender",
+    "cherry",
+    "dawn",
+    "sage",
+    "sepia",
+    "mono",
+    "mint",
+    "cobalt",
+    "sweet"
+  ];
+  const number = Number(theme);
+  if (source !== "0" || !Number.isInteger(number) || number < 0 || number > 12) {
+    return false;
+  }
+  const name = legacy[number];
+  if (design.value.theme === name) {
+    return false;
+  }
+  design.value = { ...design.value, theme: name, color: "" };
+  hex.value = "";
+  return true;
+}
+
 let previousBase: Theme | undefined;
 let previousDesign: Design | undefined;
 let resolved: Theme | undefined;
@@ -67,12 +150,18 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
   if (resolved && base === previousBase && current === previousDesign) {
     return resolved;
   }
-  const { color, radius, density } = current;
+  nightMode.value = night;
+  const { color, theme: themeName, radius, density } = current;
   previousBase = base;
   previousDesign = current;
+  // System high contrast wins over a ready-made palette.
+  const palette =
+    base.className.includes("mui-high-contrast")
+      ? undefined
+      : themeColors(themeName, night);
   // Practice uses Entity's system/profile theme directly. Keep that exact
   // default across the shell and every embedded app until a design is chosen.
-  if (!color && radius === defaults.radius && density === defaults.density) {
+  if (!color && !palette && radius === defaults.radius && density === defaults.density) {
     resolved = {
       ...base,
       className:
@@ -83,7 +172,7 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
   }
   const theme = createTheme({
     mode: night ? "dark" : "light",
-    palette: color ? { primary: color } : undefined,
+    palette: color || palette ? { primary: color || palette!.button } : undefined,
     density,
     spacing: density === "compact" ? 5 : density === "comfortable" ? 11 : 8,
     radius,
@@ -93,11 +182,15 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
   // scales card and dialog corners relative to the field radius.
   const corners =
     "--mui-radius-card:" + radius + "px;--mui-radius-dialog:" + radius + "px;";
-  const foreground = color ? "--mui-primary-ink:" + ink(color, surface) + ";" : "";
+  const foreground = color
+    ? "--mui-primary-ink:" + ink(color, surface) + ";"
+    : palette
+      ? paletteStyle(palette)
+      : "";
   resolved = {
     className:
       theme.className +
-      (color ? " breeze-custom-accent" : "") +
+      (color ? " breeze-custom-accent" : palette ? " breeze-theme" : "") +
       (base.className.includes("mui-high-contrast") ? " mui-high-contrast" : "") +
       (base.className.includes("mui-reduced-motion") ? " mui-reduced-motion" : "") +
       (base.className.includes("mui-platform-android") ? " breeze-touch" : ""),

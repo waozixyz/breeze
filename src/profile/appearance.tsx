@@ -2,7 +2,8 @@ import { IconButton, ToggleButton, ToggleButtonGroup } from "ziran/mui/material"
 import { TextField } from "ziran/mui/text-field";
 import { Slider } from "ziran/mui/slider";
 import { normalizeColor } from "ziran/mui/colors";
-import { design, defaults, hex, type Design } from "./theme";
+import { design, defaults, hex, nightMode, type Design } from "./theme";
+import { themeColors, themeNames } from "./themes";
 import {
   grid,
   pins,
@@ -19,7 +20,7 @@ function applyColor(value: string) {
   hex.value = value;
   const color = normalizeColor(value);
   if (value === "" || color) {
-    updateDesign({ color, radius: design.value.radius, density: design.value.density });
+    updateDesign({ ...design.value, color });
   }
 }
 
@@ -33,8 +34,19 @@ export function resetDesign() {
   updateLayout(pins.value, grid.value, defaults);
 }
 
+function setTheme(name: string) {
+  hex.value = "";
+  updateDesign({
+    color: "",
+    theme: design.value.theme === name ? "" : name,
+    radius: design.value.radius,
+    density: design.value.density
+  });
+}
+
 export function Appearance(props: { locale: () => number }) {
   const text = (key: string) => t(props.locale(), key);
+  const night = nightMode.value;
   return (
     <div className="mui-stack breeze-appearance">
       <div className="mui-row breeze-color-field">
@@ -67,6 +79,31 @@ export function Appearance(props: { locale: () => number }) {
           </IconButton>
         ))}
       </div>
+      <h3>{text("theme_label")}</h3>
+      <div className="mui-row breeze-themes" role="group" aria-label={text("theme_label")}>
+        {themeNames.map((name) => {
+          const colors = themeColors(name, night)!;
+          return (
+            <button
+              key={name}
+              type="button"
+              className="breeze-theme-chip"
+              aria-pressed={design.value.theme === name}
+              onClick={() => setTheme(name)}
+            >
+              <span
+                aria-hidden="true"
+                style={
+                  "background:" + colors.background +
+                  ";border-color:" + colors.circle +
+                  ";box-shadow:inset 0 0 0 3px " + colors.button
+                }
+              />
+              {text("theme_" + name)}
+            </button>
+          );
+        })}
+      </div>
       <h3>{text("theme_radius") + " · " + design.value.radius + " px"}</h3>
       <Slider
         id="breeze-radius"
@@ -76,11 +113,7 @@ export function Appearance(props: { locale: () => number }) {
         step={1}
         value={() => design.value.radius}
         onChange={(value) =>
-          updateDesign({
-            color: design.value.color,
-            radius: Number(value),
-            density: design.value.density
-          })
+          updateDesign({ ...design.value, radius: Number(value) })
         }
       />
       <h3>{text("theme_density")}</h3>
@@ -91,11 +124,7 @@ export function Appearance(props: { locale: () => number }) {
         className="breeze-options"
         onChange={(_, density: Design["density"] | null) => {
           if (density) {
-            updateDesign({
-              color: design.value.color,
-              radius: design.value.radius,
-              density
-            });
+            updateDesign({ ...design.value, density });
           }
         }}
       >

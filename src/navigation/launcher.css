@@ -116,6 +116,31 @@
   outline: var(--mui-focus-width) solid var(--mui-primary-ink);
   outline-offset: var(--mui-focus-inset);
 }
+.breeze-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.breeze-theme-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-1);
+  padding: 6px 10px;
+  border: 1px solid var(--mui-outline);
+  border-radius: var(--mui-radius-pill);
+  background: var(--mui-surface);
+  color: var(--mui-text);
+}
+.breeze-theme-chip span {
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: var(--mui-radius-pill);
+}
+.breeze-theme-chip[aria-pressed="true"] {
+  outline: var(--mui-focus-width) solid var(--mui-primary-ink);
+  outline-offset: var(--mui-focus-inset);
+}
 .breeze-appearance .breeze-options {
   display: flex;
   flex-wrap: wrap;
