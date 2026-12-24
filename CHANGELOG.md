@@ -5,7 +5,7 @@
 - Preset text fields stand out from panels. Profile buttons have space between them.
 - Achievements follows your theme and shows locks until you earn each badge. Tap to see the artwork and progress.
 - Use the eye icon to check a PIN or password. The wrong PIN limit is optional and starts off. Export your key in Profile.
-- New layered artwork moves gently on the 4-minute workout, martial arts, yoga, meditation and astral projection banners.
+- Tilt your phone to move the scenery. Practice has lighter swipe animations, refreshed art and a floating astral figure.
 - More has its own icon in Apps and can be pinned like the other apps.
 - Find About and available updates at the bottom of Profile.
 - Profile keeps sign-in and key import for signed-out users and shows the server address in Nodes. Dew rounds storage up to whole MB.
