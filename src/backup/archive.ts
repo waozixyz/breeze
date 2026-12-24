@@ -3,7 +3,7 @@ import { isObject } from "ziran/json/json";
 import type { Workspace } from "ziran/files/workspace";
 import { create, type Archive } from "ziran/zip/zip";
 import type { DiaryBackupAccess } from "waozi/diary/backup";
-import { habitsInBackup, type HabitsBackupAccess } from "waozi/habits/backup";
+import { habitsInBackup, type HabitsBackupAccess, type HabitsPlan, type HabitsRead } from "waozi/habits/backup";
 import type { PracticeBackupAccess } from "waozi/practice/backup";
 import { listsInBackup, readListsArchive, type ListsBackup } from "waozi/lists/backup";
 import type { ListsSession } from "waozi/lists/session";
@@ -47,10 +47,10 @@ export function counts(access: Access) {
     deleted: 0
   };
 }
-export function contents(access: Access, data: OlderBackup) {
+export function contents(access: Access, data: OlderBackup, h?: HabitsPlan) {
   const { diary, habits, practice, lists } = data;
   const d = diary && access.diary.plan(diary, false);
-  const h = habits && access.habits.plan(habits, false);
+  const audio = [...(practice?.music ?? []), ...(practice?.sounds ?? [])];
   const p = practice && access.practice.plan(practice);
   if ((diary && !d) || (habits && !h) || (practice && !p)) return undefined;
   return {
@@ -60,8 +60,8 @@ export function contents(access: Access, data: OlderBackup) {
     practice:
       practice?.rows.filter((row) => row.collection === "private.inbe.v1.sessions")
         .length ?? -1,
-    tracks: practice?.music.length ?? 0,
-    trackBytes: practice?.music.reduce((sum, track) => sum + track.size, 0) ?? 0,
+    tracks: audio.length,
+    trackBytes: audio.reduce((sum, track) => sum + track.size, 0),
     habits: habits ? habitsInBackup(habits).habits : -1,
     lists: lists ? listsInBackup(lists).lists : -1,
     deleted:
@@ -206,6 +206,7 @@ export function pack(access: Access, choice: Choice, root: string) {
 // open() has checked the central directory, sizes, path components and duplicate
 // names. Verify even optional files before offering the first durable write.
 export interface Inspection {
+  habitsReader?: HabitsRead;
   data: OlderBackup;
   verify?: () => Step;
   progress?: () => string;
@@ -235,6 +236,7 @@ export function inspect(
   const chosen = Object.keys(info.apps);
   if (!chosen.length || chosen.some((key) => !apps.includes(key))) return undefined;
   const data: OlderBackup = { missing: info.missing };
+  let habitsReader: HabitsRead | undefined;
   for (const key of chosen) {
     const count = info.apps[key];
     if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
@@ -249,23 +251,26 @@ export function inspect(
         return undefined;
       data.practice = access.practice.read(archive, "practice/");
     }
-    if (key === "habits") data.habits = access.habits.read(archive, "habits/");
+    if (key === "habits") habitsReader = access.habits.readJob(archive, "habits/");
     if (key === "lists")
       data.lists = readListsArchive(archive.readText(listsFile, 32 * 1024 * 1024));
     if (
       (key === "diary" && !data.diary) ||
       (key === "practice" && !data.practice) ||
-      (key === "habits" && !data.habits) ||
+      (key === "habits" && !habitsReader) ||
       (key === "lists" && !data.lists)
     )
       return undefined;
   }
   // Verify media and human-readable copies before offering the merge. Yield
   // between large files so the account guard and Cancel keep working.
-  const tracks = new Set(data.practice?.music.map((track) => "practice/" + track.file));
+  const sounds = data.practice?.sounds ?? [];
+  const music = data.practice?.music ?? [];
+  const tracks = new Set([...music, ...sounds].map((track) => "practice/" + track.file));
   if (
-    data.practice?.music.some((track) => !track.file.startsWith("music/")) ||
-    tracks.size !== (data.practice?.music.length ?? 0)
+    music.some((track) => !track.file.startsWith("music/")) ||
+    sounds.some((sound) => !sound.file.startsWith("sounds/")) ||
+    tracks.size !== music.length + sounds.length
   )
     return undefined;
   const json = [
@@ -275,7 +280,8 @@ export function inspect(
     "practice/sessions.json",
     "practice/awards.json",
     "practice/settings.json",
-    "practice/music.json"
+    "practice/music.json",
+    "practice/sounds.json"
   ];
   const pending = entries.filter((e) => !e.directory && e.name !== manifest);
   let index = 0;
@@ -311,7 +317,7 @@ export function inspect(
       return "failed";
     }
   }
-  return { data, verify, progress: () => String(index) + " / " + pending.length };
+  return { data, habitsReader, verify, progress: () => String(index) + " / " + pending.length };
 }
 
 export function merge(

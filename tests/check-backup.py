@@ -5,6 +5,7 @@ Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
 Add --cross-device for the private Mesh node and Diary's photo-sync-device fixture.
 """
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import wave
 import zipfile
 import zlib
 
@@ -195,6 +197,29 @@ def records(name):
         return {key: z.read(key) for key in z.namelist() if key != 'manifest.json'}
 
 
+def check_cues():
+    # Silent PCM, matching the Practice backup test. No personal media.
+    audio = io.BytesIO()
+    with wave.open(audio, 'wb') as pcm:
+        pcm.setparams((1, 2, 8000, 0, 'NONE', 'NONE'))
+        pcm.writeframes(bytes(1600))
+    sample = audio.getvalue()
+    cue = dict(slot=1, title='Silent.wav', file='sounds/1', size=len(sample),
+               cues=['breath_in', 'bell'])
+    with zipfile.ZipFile(work / 'practice.zip') as source, zipfile.ZipFile(work / 'cue.zip', 'w') as target:
+        for name in source.namelist():
+            target.writestr(name, source.read(name))
+        target.writestr('practice/sounds.json', json.dumps(dict(version=1, sounds=[cue])))
+        target.writestr('practice/sounds/1', sample)
+    info = run('cues', 'import', 'cue.zip')['preview']
+    assert (info['tracks'], info['trackBytes']) == (1, len(sample)), info
+    assert run('cues', 'import', 'cue.zip')['amount'] == 0
+    run('cues', 'export', 'restored-cue.zip', only='practice')
+    restored = records('restored-cue.zip')
+    assert restored['practice/sounds/1'] == sample
+    assert json.loads(restored['practice/sounds.json'])['sounds'] == [cue]
+
+
 def cross_device():
     import importlib.util
     import socket
@@ -320,6 +345,7 @@ for app in apps:
     assert all(preview[k] == (1 if k == app else -1) for k in apps)
     run(app, 'export', 'again-' + app + '.zip', only=app)
     assert records('again-' + app + '.zip') == expected
+check_cues()
 run('first', 'export', 'partial.zip', omit=True)
 assert not any(k.startswith('habits/') for k in records('partial.zip'))
 run('partial', 'import', 'all.zip', omit=True)

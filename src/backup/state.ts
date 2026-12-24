@@ -25,6 +25,7 @@ import {
   type Inspection,
   type Choice
 } from "./archive";
+import { previewHabits } from "./preview";
 import type { OlderBackup } from "./older";
 
 export const phase = signal("idle");
@@ -61,6 +62,7 @@ let folder: Workspace | undefined;
 let transfer = -1;
 let file: Archive | undefined;
 let checking: Inspection | undefined;
+let habitsPreview: ReturnType<typeof previewHabits> | undefined;
 let incoming: OlderBackup | undefined;
 let writing: ReturnType<typeof pack> | undefined;
 let reading: ReturnType<typeof merge> | undefined;
@@ -87,6 +89,8 @@ function end(message: string) {
   reading?.stop();
   writing = undefined;
   reading = undefined;
+  habitsPreview?.stop();
+  habitsPreview = undefined;
   file?.close();
   file = undefined;
   folder?.close();
@@ -161,6 +165,7 @@ function receive(result: TransferResult) {
       return;
     }
     checking = data;
+    habitsPreview = previewHabits(access.habits, data.data, data.habitsReader);
     phase.value = "working";
   } catch {
     end("backup_invalid");
@@ -285,13 +290,21 @@ export function backupFrame(): boolean {
     }
     if (checking) {
       const result = checking.verify?.() ?? "done";
-      progress.value = checking.progress?.() ?? "";
+      progress.value = result === "working" ? checking.progress?.() ?? "" : "";
       if (result === "working") return true;
       if (result === "failed") {
         end("backup_invalid");
         return true;
       }
-      const info = contents(access, checking.data);
+      checking.verify = undefined;
+      const state = habitsPreview?.step();
+      if (state === "working") return true;
+      if (state !== "done") {
+        end("backup_invalid");
+        return true;
+      }
+      const info = contents(access, checking.data, habitsPreview?.result());
+      habitsPreview = undefined;
       if (!info) {
         end("backup_failed");
         return true;

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- See the last seven days of breaks in Settings.
+- Choose up to eight personal sounds for breathing cues and include them in backups.
+- Sync large Diary, Habits and Lists histories in fewer requests.
+- Keep separate changes to a practice’s mood and rounds when devices sync.
+- Keep independent list edits when two devices sync or two windows save together.
+
 ## [2.3.3] - 2026-12-23
 
 - Keep recent Diary text and quick Habits taps when you leave the app.
