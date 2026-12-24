@@ -494,6 +494,9 @@ static int stream_audio(int in, int out, char digest[65], size_t *total) {
           }
           return -1;
         }
+        if (put == 0) {
+          return -1;
+        }
         done += (size_t)put;
       }
     }
