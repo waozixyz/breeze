@@ -2,7 +2,6 @@ import { signal } from "ziran";
 import { isObject } from "ziran/json/json";
 import {
   contrastRatio,
-  contrastText,
   mixColor,
   normalizeColor
 } from "ziran/mui/colors";
@@ -55,25 +54,17 @@ export function restoreDesign(saved: unknown) {
   hex.value = color;
 }
 
-// Keep the chosen fill exact. Icons and unfilled actions need a readable
-// shade of that same color, even for white on a light surface or black on dark.
-function ink(color: string, surface: string) {
-  const target = contrastText(surface);
-  for (let step = 0; step < 20; step++) {
-    const shade = mixColor(color, target, step / 20);
-    if (contrastRatio(shade, surface) >= 4.5) {
-      return shade;
-    }
-  }
-  return target;
+// mixColor takes opaque hex values. Material's contrastText may return
+// translucent black and uses a 3:1 threshold, too low for normal text.
+function foregroundOn(surface: string): string {
+  return contrastRatio("#ffffff", surface) >= 4.5 ? "#ffffff" : "#000000";
 }
 
-/* A palette keeps its text only while it stays readable on the background. */
-function readable(color: string, background: string): string {
-  const target = contrastText(background);
+function readable(color: string, background: string, surface = background): string {
+  const target = foregroundOn(background);
   for (let step = 0; step < 20; step++) {
     const shade = mixColor(color, target, step / 20);
-    if (contrastRatio(shade, background) >= 4.5) {
+    if (contrastRatio(shade, background) >= 4.5 && contrastRatio(shade, surface) >= 4.5) {
       return shade;
     }
   }
@@ -82,14 +73,16 @@ function readable(color: string, background: string): string {
 
 // One old palette becomes the Material variables the shell paints with.
 export function paletteStyle(colors: ThemeColors): string {
-  const text = readable(colors.text, colors.background);
+  const { background, surface } = colors;
+  const text = readable(colors.text, background, surface);
+  const secondary = readable(mixColor(text, background, 0.35), background, surface);
   return (
     "--mui-background:" + colors.background +
     ";--mui-surface:" + colors.surface +
     ";--mui-surface-container:" + mixColor(colors.surface, colors.background, 0.5) +
     ";--mui-surface-raised:" + colors.surface +
     ";--mui-text:" + text +
-    ";--mui-text-secondary:" + mixColor(text, colors.background, 0.35) +
+    ";--mui-text-secondary:" + secondary +
     ";--mui-text-disabled:" + mixColor(text, colors.background, 0.55) +
     ";--mui-divider:" + mixColor(text, colors.background, 0.8) +
     ";--mui-outline:" + mixColor(text, colors.background, 0.6) +
@@ -99,7 +92,9 @@ export function paletteStyle(colors: ThemeColors): string {
     ";--mui-disabled:" + mixColor(colors.surface, text, 0.11) +
     ";--mui-on-disabled:" + mixColor(text, colors.background, 0.5) +
     ";--mui-primary-container:" + colors.circle +
-    ";--mui-primary-on-container:" + contrastText(colors.circle) +
+    ";--mui-primary-on-container:" + foregroundOn(colors.circle) +
+    ";--mui-primary-contrast:" + foregroundOn(colors.button) +
+    ";--mui-primary-ink:" + readable(colors.link, background, surface) +
     ";"
   );
 }
@@ -124,6 +119,8 @@ export function importLegacyTheme(
   return true;
 }
 
+let previousSurface = "";
+let previousNight = false;
 let previousBase: Theme | undefined;
 let previousDesign: Design | undefined;
 let resolved: Theme | undefined;
@@ -133,12 +130,15 @@ let resolved: Theme | undefined;
 // Material painting so native widgets cannot override its chosen palette.
 export function breezeTheme(base: Theme, night: boolean, surface: string): Theme {
   const current = design.value;
-  if (resolved && base === previousBase && current === previousDesign) {
+  if (resolved && base === previousBase && current === previousDesign &&
+      night === previousNight && surface === previousSurface) {
     return resolved;
   }
   nightMode.value = night;
   const { color, theme: themeName, radius, density } = current;
   previousBase = base;
+  previousNight = night;
+  previousSurface = surface;
   previousDesign = current;
   // System high contrast wins over a ready-made palette.
   const palette =
@@ -169,7 +169,8 @@ export function breezeTheme(base: Theme, night: boolean, surface: string): Theme
   const corners =
     "--mui-radius-card:" + radius + "px;--mui-radius-dialog:" + radius + "px;";
   const foreground = color
-    ? "--mui-primary-ink:" + ink(color, surface) + ";"
+    ? "--mui-primary-ink:" + readable(color, surface) +
+      ";--mui-primary-contrast:" + foregroundOn(color) + ";"
     : palette
       ? paletteStyle(palette)
       : "";

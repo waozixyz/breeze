@@ -1,5 +1,7 @@
 import { print } from "ziran";
+import { contrastRatio } from "ziran/mui/colors";
 import {
+  breezeTheme,
   defaults,
   design,
   hex,
@@ -15,6 +17,15 @@ function check(condition: boolean, message: string): void {
   }
 }
 
+function value(style: string, property: string) {
+  const marker = "--mui-" + property + ":";
+  const start = style.lastIndexOf(marker) + marker.length;
+  check(start >= marker.length, "Missing " + property);
+  const color = style.slice(start, style.indexOf(";", start));
+  check(/^#[0-9a-f]{6}$/.test(color), property + " has a valid color: " + color);
+  return color;
+}
+
 // The ported palette keeps its exact old colours in both modes.
 const sky = themeColors("sky", false);
 check(sky !== undefined, "Sky exists in the light catalog");
@@ -28,7 +39,14 @@ for (const name of themeNames) {
   check(light !== undefined && dark !== undefined, name + " resolves in both modes");
   for (const colors of [light!, dark!]) {
     check(/^#[0-9a-f]{6}$/.test(colors.background), name + " background is a colour");
-    check(colors.text !== colors.background, name + " text differs from background");
+    const css = paletteStyle(colors);
+    for (const role of ["text", "text-secondary", "primary-ink"]) {
+      for (const surface of [colors.background, colors.surface]) {
+        check(contrastRatio(value(css, role), surface) >= 4.5, name + " " + role + " on " + surface);
+      }
+    }
+    check(contrastRatio(value(css, "primary-on-container"), colors.circle) >= 4.5, name + " circle");
+    check(contrastRatio(value(css, "primary-contrast"), colors.button) >= 4.5, name + " button");
   }
 }
 check(themeNames.length === 13, "The catalog keeps the old thirteen themes");
@@ -61,4 +79,20 @@ const style = paletteStyle(themeColors("sky", false)!);
 check(style.includes("--mui-background:#e2eefc;"), "The palette styles the background");
 check(style.includes("--mui-primary-container:#7eb7e6;"), "The palette styles the container");
 
-print("themes.test.ts done");
+const system = { className: "mui-platform-android", style: "--mui-text:#111111;", spacing: 8 };
+restoreDesign({});
+check(breezeTheme(system, false, "#ffffff").style === system.style, "system colors preserved");
+restoreDesign({ theme: "sky" });
+for (const dark of [false, true, false]) {
+  const result = breezeTheme(system, dark, "#ffffff");
+  check(value(result.style, "background") === themeColors("sky", dark)!.background, "mode changed");
+  check(result.className.includes("breeze-touch"), "touch styling retained");
+}
+const high = { ...system, className: "mui-high-contrast" };
+check(breezeTheme(high, true, "#000000").style === high.style, "high contrast wins");
+restoreDesign({ color: "#ffffff" });
+for (const surface of ["#ffffff", "#000000"]) {
+  const ink = value(breezeTheme(system, false, surface).style, "primary-ink");
+  check(contrastRatio(ink, surface) >= 4.5, "accent on changed surface");
+}
+print("PASS 13 palettes, readable text and actions, system colors and mode changes");
