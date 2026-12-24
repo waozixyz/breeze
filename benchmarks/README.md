@@ -485,3 +485,32 @@ runs with 730 rows per habit. At 60 and 200 habits median repeat receipts
 took 1 and 3 ms respectively. Cold receipts took 30–37 and 109–153 ms.
 All runs verified ordering, rollback and zero blank rows. These times end
 at the storage receipt or model update and exclude screen presentation.
+
+### Native storage comparison on 24 December 2026
+
+Breeze `46f68084b`, Habits `a84cf19` and Ziran storage `25db16c` ran with
+local development links. The offline Moto timing APK and the ARM64 development
+build contained the same portable image, SHA-256
+`4fbbf9bcd9b43129abf262bc148bd6017aeb1d802c84dfbc0dd70723bddbe2a3`.
+The Moto APK was `364819844b7aae1606ca9e9e0642fac2c9a931c2aa540a909fce65c626993f12`.
+
+Each synthetic guest history had one cold start and four taps. Times below
+are milliseconds from finger lift. The table uses the same presentation
+estimates and directory sync bounds as above.
+
+| Habits | Tab frame | First checkmark frame | First durable save | Repeat frames | Repeat save upper bounds |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 518–520 | 124–126 | 440.63–449.40 | 94–111 | 37.44, 44.87, 28.59 |
+| 200 | 928–930 | 148–150 | 1,204.45–1,218.90 | 103–124 | 46.01, 37.72, 42.56 |
+
+All eight saved completion sets matched. The first conversion still exceeded
+200 ms at both sizes, especially with 200 habits. The earlier immediate run
+used a different Habits revision, so the two phone runs cannot isolate the
+storage change. In six alternating Linux runs, cold receipts took 24–29 ms
+and 92–119 ms respectively. Median repeat receipts stayed at 1 and 3 ms.
+
+Both histories survived a forced stop, restart, failed save, alert dismissal,
+control edit and undo. The 60-habit upward fling had two 121 ms content gaps.
+At 200 habits no content gap exceeded 50 ms. The longer waits before scrollbar
+fades are excluded. Signed-in histories and interruption during conversion
+remain unmeasured.
