@@ -1,4 +1,5 @@
 """Offline checks for the pure parts of benchmarks/moto-habits.py."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -113,8 +114,28 @@ def test_screencap_header(m):
         raise SystemExit('FAIL short screencap accepted')
 
 
+def test_stored_days(m):
+    old = dict(habit_id='b', local_date=20261223, completed=True)
+    edit = dict(old, completed=False)
+    inserted = dict(old, habit_id='a')
+    for body in ([old], json.dumps([old])):
+        base = json.dumps(body).encode()
+        history = dict(id='1' * 64, digest=hashlib.sha256(base).hexdigest(), count=1,
+                       positions=[dict(at=0, inserted=True), dict(at=1, inserted=False)])
+        head = json.dumps(dict(version=2, history=history,
+                               document=dict(records=json.dumps(dict(days=[inserted, edit])))))
+        check(m.stored_days(head, lambda key: base) == [inserted, edit], 'ordered history edits')
+        try:
+            m.stored_days(head, lambda key: base[:-1])
+        except ValueError:
+            pass
+        else:
+            raise SystemExit('FAIL corrupt history accepted')
+
+
 load_and_run = load()
 test_durability()
+test_stored_days(load_and_run)
 test_present_bounds(load_and_run)
 test_presented(load_and_run)
 test_frame_kind(load_and_run)

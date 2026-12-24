@@ -245,8 +245,42 @@ def tick_pixels(frame, x, y):
     return count
 
 
-def completions(raw):
-    days = json.loads(json.loads(raw)['records'])['days']
+def stored_days(raw, read_base):
+    """Reconstruct the saved order independently of the app's decoder."""
+    head = json.loads(raw)
+    if head.get('version') != 2:
+        return json.loads(head['records'])['days']
+    history = head['history']
+    if not re.fullmatch('[0-9a-f]{64}', history['id']):
+        raise ValueError('Unexpected history id')
+    base = read_base(history['id'])
+    if hashlib.sha256(base).hexdigest() != history['digest']:
+        raise ValueError('History digest mismatch')
+    days = json.loads(base)
+    if isinstance(days, str):
+        days = json.loads(days)
+    if len(days) != history['count']:
+        raise ValueError('Wrong day count')
+    edits = json.loads(head['document']['records'])['days']
+    previous = -1
+    for pos, row in zip(history['positions'], edits, strict=True):
+        at = pos['at']
+        if not previous < at <= len(days):
+            raise ValueError('Bad day position')
+        previous = at
+        if pos['inserted']:
+            days.insert(at, row)
+        elif all(days[at][k] == row[k] for k in ('habit_id', 'local_date')):
+            days[at] = row
+        else:
+            raise ValueError('Changed the wrong day')
+    return days
+
+
+def completions(raw, path=None):
+    def read_base(key):
+        return adb('exec-out', 'run-as', PACKAGE, 'cat', path + '-days-' + key)
+    days = stored_days(raw, read_base)
     return {(row['habit_id'], row['local_date']) for row in days if row['completed']}
 
 
@@ -292,7 +326,7 @@ def rollback_probe(path, x, y, seeded, folder, size):
     if after_sha != before_sha:
         raise RuntimeError('The failed save still changed the stored history')
     original = completions(seeded)
-    if completions(saved) != original:
+    if completions(saved, path) != original:
         raise RuntimeError('The failed tap left a completion behind')
     # The toast may expire between the storage checks and this capture.
     for _ in range(3):
@@ -303,11 +337,11 @@ def rollback_probe(path, x, y, seeded, folder, size):
         raise RuntimeError('The failure toast would not dismiss')
     # Check that this position really is interactive with a successful edit.
     control = observe_write(path, x, y, pid, input_trace, foreground)
-    checked = completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path))
+    checked = completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path), path)
     if not original < checked or len(checked) != len(original) + 1:
         raise RuntimeError('Expected a single new completion after restoring writes')
     observe_write(path, x, y, pid, input_trace, foreground)
-    if completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path)) != original:
+    if completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path), path) != original:
         raise RuntimeError('The control and undo taps did not restore the fixture')
     result = dict(cell=[x, y], history_unchanged=True, toast_seen=True, toast_gone=True,
                   preview_pixels=tick_pixels(during, x, y), restored_pixels=tick_pixels(after, x, y),
@@ -371,7 +405,9 @@ def first_check_in(apk, path, data, size, iteration, folder):
                        tab_to_check_in_ms=[round((t - shown) / 1e6, 2) for t in (low, high)])
         samples.append(row)
         print(json.dumps(row), flush=True)
-        current = completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path))
+        head = adb('exec-out', 'run-as', PACKAGE, 'cat', path)
+        row['document_bytes'] = len(head)
+        current = completions(head, path)
         if not attempt:
             if len(current - before) != 1 or before - current:
                 raise RuntimeError('First tap did not check one new day')
