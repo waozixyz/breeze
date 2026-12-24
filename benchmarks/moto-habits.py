@@ -1,4 +1,10 @@
-"""Measure Habits on the physical Moto using disposable verification APKs only."""
+"""Measure Habits on the Moto with a disposable, offline verification APK.
+
+With --timing, tap Habits after the first launch frame, compare the first
+check-in with three settled ones, and time the save through directory sync.
+Record normal swipes and long flings, then force a failed write to check the
+alert and rollback. Only synthetic guest records are used.
+"""
 import argparse
 import datetime as dt
 import fcntl
@@ -9,9 +15,12 @@ import random
 import re
 import runpy
 import shlex
+import struct
 import subprocess
 import time
 import zipfile
+
+from habits_watch import install_observer, observe_write
 
 
 PACKAGE = 'xyz.waozi.inbx'
@@ -29,6 +38,14 @@ def shell(command):
 def foreground():
     if not shell(f'dumpsys activity activities | grep mResumedActivity | grep -F {PACKAGE}/'):
         raise RuntimeError('Test package left the foreground')
+
+
+def wake():
+    if 'Awake' not in shell('dumpsys power | grep mWakefulness='):
+        shell('input keyevent 224')  # KEYCODE_WAKEUP
+        time.sleep(1)
+    if 'Awake' not in shell('dumpsys power | grep mWakefulness='):
+        raise RuntimeError('The Moto screen did not wake')
 
 
 def tap(x, y, delay):
@@ -81,10 +98,81 @@ def presented(report):
             if len(row := line.split()) == 3 and row[1].isdigit() and 0 < int(row[1]) < 2**63-1}
 
 
-def swipe(layer, start, end, timing):
+def find_layer():
+    found = [name.strip() for name in shell('dumpsys SurfaceFlinger --list').splitlines()
+             if name.strip().startswith('SurfaceView') and PACKAGE in name
+             and 'Background' not in name]
+    if len(found) != 1:
+        raise RuntimeError(f'Expected one app presentation layer, found {len(found)}')
+    return found[0]
+
+
+def input_trace(pid):
+    raw = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_INPUT:I', '*:S').decode()
+    return [line for line in raw.splitlines() if line.startswith('ZX_INPUT\t')]
+
+
+def input_collector():
+    return runpy.run_path(
+        '../../ziran/tests/benchmarks/platform-runners/input_latency.py')['collect']
+
+
+def input_marker(pid):
+    """Anchor probes on the last event id: the logcat ring may drop old lines,
+    so a line count from an earlier dump is not a stable boundary."""
+    lines = input_trace(pid)
+    if not lines:
+        return 0
+    return input_collector()(lines)['events'][-1]['event_id']
+
+
+def input_events(pid, marker):
+    collect = input_collector()
+    events = []
+    for e in collect(input_trace(pid))['events']:
+        if e['event_id'] <= marker:
+            continue
+        swaps = [s['swap_end_ns'] for s in e.get('scenes', [])
+                 if s.get('outcome') == 'presented']
+        events.append(dict(event_id=e['event_id'], outcome=e['outcome'],
+                           receive_to_dispatch_ms=e.get('receive_to_dispatch_ms'),
+                           dispatch_ms=e.get('dispatch_ms'),
+                           input_to_swap_bounds_ms=e.get('input_to_swap_bounds_ms'),
+                           event_monotonic_bounds_ns=e.get('event_monotonic_bounds_ns'),
+                           first_swap_ns=min(swaps) if swaps else None))
+    return events
+
+
+def present_bounds(frames, event):
+    """Estimate time to the next SurfaceFlinger presentation in milliseconds.
+
+    The interval covers input clock uncertainty. The first frame shown after
+    the swap may still be an older queued buffer.
+    """
+    bounds = event.get('event_monotonic_bounds_ns')
+    if not bounds or len(bounds) != 2:
+        raise RuntimeError('The tap event has no monotonic bounds')
+    swap = event.get('first_swap_ns')
+    if not swap:
+        raise RuntimeError('The tap has no successful swap')
+    shown = sorted(t for t in frames if t > swap)
+    if not shown:
+        raise RuntimeError('No presented frame followed the tap swap')
+    return [round(max(0, shown[0] - bounds[1]) / 1e6, 2),
+            round((shown[0] - bounds[0]) / 1e6, 2)]
+
+
+def frame_kind(rect):
+    # A scrollbar fade redraws only its narrow strip; content damage is wider.
+    if rect is None:
+        return 'unattributed'
+    return 'scrollbar_fade' if rect[2] <= 16 else 'content'
+
+
+def swipe(layer, start, end, timing, ms=200):
     foreground()
     report = f'dumpsys SurfaceFlinger --latency {shlex.quote(layer)}'
-    before, after = shell(f'{report}; echo BEGIN; input swipe 582 {start} 582 {end} 200; '
+    before, after = shell(f'{report}; echo BEGIN; input swipe 582 {start} 582 {end} {ms}; '
                           f'sleep 1.5; {report}').split('BEGIN')
     times = sorted(presented(after) - presented(before))
     foreground()
@@ -109,75 +197,214 @@ def swipe(layer, start, end, timing):
                 continue
             shown = times[index + 1]
             swap = max((end for end in swaps if end <= shown), default=None)
+            rect = damage.get(swap)
             result['late_frames'].append(dict(index=index + 1, gap_ms=gap,
                 swap_age_ms=round((shown - swap) / 1e6, 2) if swap else None,
-                rect=damage.get(swap)))
+                rect=rect, kind=frame_kind(rect)))
     time.sleep(1.8)
     return result
 
 
-def ticks(apk, path, size, folder, seeded):
-    # Restrict logcat and data to this disposable, seeded process.
+def screen_frame(data):
+    """Parse a raw screencap: fields start at offset 0 with a 12- or 16-byte header."""
+    width, height, _ = struct.unpack_from('<3I', data, 0)
+    if not 0 < width < 4096 or not 0 < height < 8192:
+        raise RuntimeError('Unreadable screencap header')
+    for header in (12, 16):
+        if len(data) == header + width * height * 4:
+            return (width, height, header, data)
+    raise RuntimeError('Unreadable screencap length')
+
+
+def screencap(folder, name):
+    """Capture the raw screen and keep the frame for local evidence."""
+    foreground()
+    frame = screen_frame(subprocess.check_output(
+        ['adb', '-s', SERIAL, 'exec-out', 'screencap'], timeout=90))
+    (Path(folder) / f'{name}.raw').write_bytes(frame[3])
+    return frame
+
+
+def snackbar_open(frame):
+    """The dark toast spans most of the screen above the second day row."""
+    width, _, lo, data = frame
+    row = lo + 240 * width * 4
+    return sum(data[row + x * 4] < 120 for x in range(0, width, 8)) > width / 16
+
+
+def tick_pixels(frame, x, y):
+    # Count the blue fill, excluding the green focus ring left by the tap.
+    width, height, lo, data = frame
+    if not 40 <= x < width - 40 or not 55 <= y < height - 55:
+        raise RuntimeError('Day cell is outside the test screen')
+    count = 0
+    for py in range(y - 50, y + 50):
+        offset = lo + 4 * (py * width + x - 30)
+        for r, g, b, _ in struct.iter_unpack('4B', data[offset:offset + 240]):
+            count += b > g + 24 and b > r + 65
+    return count
+
+
+def completions(raw):
+    days = json.loads(json.loads(raw)['records'])['days']
+    return {(row['habit_id'], row['local_date']) for row in days if row['completed']}
+
+
+def rollback_probe(path, x, y, seeded, folder, size):
+    """Fail one save and verify its rollback and toast without trusting coordinates.
+
+    The probe taps the cell while the history directory is read-only, verifies
+    the history bytes stayed untouched, then proves the coordinates hit an
+    interactive day cell with a control tap that also measures the durable
+    save, and undoes that tap to restore the original completions.
+    """
+    q = shlex.quote
+    parent = path.rsplit('/', 1)[0]
     pid = shell(f'pidof {PACKAGE}')
     if not pid.isdigit():
         raise RuntimeError('Expected one test process')
-
-    def completions(raw):
-        days = json.loads(json.loads(raw)['records'])['days']
-        return {(row['habit_id'], row['local_date']) for row in days if row['completed']}
-
-    def trace():
-        raw = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_INPUT:I', '*:S').decode()
-        return [line for line in raw.splitlines() if line.startswith('ZX_INPUT\t')]
-
-    def inode():
-        # Atomic replacement is cheap to observe. Dumping a 14 MB history
-        # between every two taps competes with the phone for memory and I/O.
-        return shell(f'run-as {PACKAGE} stat -c %i {path}')
-
-    previous = inode()
-    before = sum(line.startswith('ZX_INPUT\t1\tinput\t') for line in trace())
-    for _ in range(3):
-        tap(362, 303, 2)
-        current = inode()
-        if current == previous:
-            raise RuntimeError('Check-in did not change the stored history')
-        previous = current
-    if shell(f'pidof {PACKAGE}') != pid:
-        raise RuntimeError('Test process restarted')
-    lines = trace()
+    mode = shell(f'run-as {PACKAGE} stat -c %a {q(parent)}')
+    if not mode.isdigit():
+        raise RuntimeError('Could not read the history directory mode')
+    pre = screencap(folder, f'rollback-{size}-pre')
+    if snackbar_open(pre) or tick_pixels(pre, x, y):
+        raise RuntimeError('Expected an unchecked day and no toast before the tap')
+    before_sha = shell(f'run-as {PACKAGE} sha256sum {q(path)}').split()[0]
+    shell(f'run-as {PACKAGE} chmod 555 {q(parent)}')
+    try:
+        tap(x, y, .25)
+        during = screencap(folder, f'rollback-{size}-during')
+        for _ in range(12):
+            time.sleep(.8)
+            after = screencap(folder, f'rollback-{size}-after')
+            if snackbar_open(after) and not tick_pixels(after, x, y):
+                break
+        else:
+            raise RuntimeError('Did not see the failure notice with a restored cell')
+    finally:
+        shell(f'run-as {PACKAGE} chmod {mode} {q(parent)}')
+        if shell(f'run-as {PACKAGE} stat -c %a {q(parent)}') != mode:
+            raise RuntimeError('Could not restore the history directory mode')
     saved = adb('exec-out', 'run-as', PACKAGE, 'cat', path)
-    if len(completions(saved) ^ completions(seeded)) != 1:
-        raise RuntimeError('Three taps did not toggle exactly one saved day')
+    after_sha = hashlib.sha256(saved).hexdigest()
+    if shell(f'run-as {PACKAGE} sha256sum {q(path)}').split()[0] != after_sha:
+        raise RuntimeError('The saved history does not match its on-device digest')
+    if after_sha != before_sha:
+        raise RuntimeError('The failed save still changed the stored history')
+    original = completions(seeded)
+    if completions(saved) != original:
+        raise RuntimeError('The failed tap left a completion behind')
+    # The toast may expire between the storage checks and this capture.
+    for _ in range(3):
+        if not snackbar_open(screencap(folder, f'rollback-{size}-dismiss')):
+            break
+        tap(656, 240, 1.2)
+    else:
+        raise RuntimeError('The failure toast would not dismiss')
+    # Check that this position really is interactive with a successful edit.
+    control = observe_write(path, x, y, pid, input_trace, foreground)
+    checked = completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path))
+    if not original < checked or len(checked) != len(original) + 1:
+        raise RuntimeError('Expected a single new completion after restoring writes')
+    observe_write(path, x, y, pid, input_trace, foreground)
+    if completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path)) != original:
+        raise RuntimeError('The control and undo taps did not restore the fixture')
+    result = dict(cell=[x, y], history_unchanged=True, toast_seen=True, toast_gone=True,
+                  preview_pixels=tick_pixels(during, x, y), restored_pixels=tick_pixels(after, x, y),
+                  control=control)
+    return result
+
+
+def first_check_in(apk, path, data, size, iteration, folder):
+    """Open Habits on the first rendered screen. Tap the first day as soon as
+    the tab has swapped, then compare the very same cell after idle preparation.
+    """
+    before = completions(data)
+    install_observer()
+    launch(.3)
+    pid = shell(f'pidof {PACKAGE}')
+    if not pid.isdigit():
+        raise RuntimeError('Missing timing process')
+    deadline = time.monotonic() + 35
+    while True:
+        frames = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_FRAME:I', '*:S')
+        first = re.search(rb'^ZX_FRAME\t\d+\t(\d+)\t1$', frames, re.M)
+        if first:
+            break
+        if time.monotonic() >= deadline:
+            raise RuntimeError('No launch frame')
+        time.sleep(.1)
+    layer = find_layer()
+    report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(layer)
+    marker = input_marker(pid)
+    tap(270, 1410, 0)
+    deadline = time.monotonic() + 25
+    while time.monotonic() < deadline:
+        logs = input_trace(pid)
+        if any(line.startswith('ZX_INPUT\t1\tswap\t') for line in logs):
+            tab = input_events(pid, marker)
+            if len(tab) == 1 and tab[0]['first_swap_ns']:
+                break
+        time.sleep(.05)
+    else:
+        raise RuntimeError('No Habits tab swap')
+    samples = []
+    for attempt in range(4):
+        if attempt:
+            time.sleep((15 if size == 60 else 25) if attempt == 1 else 1)
+        saved = observe_write(path, 362, 303, pid, input_trace, foreground)
+        times = sorted(presented(shell(report)))
+        events = input_events(pid, marker)
+        day = events[-1]
+        if day['event_id'] != saved['event_id'] or not day['first_swap_ns']:
+            raise RuntimeError('Check-in has no correlated swap')
+        low, high = day['event_monotonic_bounds_ns']
+        row = dict(run=iteration, habits=size, attempt=attempt, write=saved,
+                   dispatch_ms=day['dispatch_ms'], swap_ms=day['input_to_swap_bounds_ms'],
+                   presentation_ms=present_bounds(times, day))
+        if not attempt:
+            shown = next(t for t in times if t > tab[0]['first_swap_ns'])
+            row.update(tab_wait_ms=tab[0]['receive_to_dispatch_ms'],
+                       tab_dispatch_ms=tab[0]['dispatch_ms'],
+                       tab_presentation_ms=present_bounds(times, tab[0]),
+                       first_frame_to_tab_ms=round((tab[0]['event_monotonic_bounds_ns'][0] - int(first[1])) / 1e6, 2),
+                       tab_to_check_in_ms=[round((t - shown) / 1e6, 2) for t in (low, high)])
+        samples.append(row)
+        print(json.dumps(row), flush=True)
+        current = completions(adb('exec-out', 'run-as', PACKAGE, 'cat', path))
+        if not attempt:
+            if len(current - before) != 1 or before - current:
+                raise RuntimeError('First tap did not check one new day')
+            checked = current
+        if current != (before if attempt % 2 else checked):
+            raise RuntimeError('Repeated taps did not toggle the same day')
+    lines = input_trace(pid)
     stem = folder / f'habits-{size}-{pid}'
     with stem.with_suffix('.log').open('x') as log:
         log.write('\n'.join(lines) + '\n')
-    collect = runpy.run_path('../../ziran/tests/benchmarks/platform-runners/input_latency.py')['collect']
-    report = collect(lines)
+    report = input_collector()(lines)
     with zipfile.ZipFile(apk) as archive:
         image = hashlib.sha256(archive.read('assets/app.zx')).hexdigest()
     report.update(package=PACKAGE, pid=int(pid), android=shell('getprop ro.build.version.release'),
                   habits=size, apk_sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),
-                  image_sha256=image, input_timing=True)
+                  image_sha256=image, input_timing=True, check_ins=samples)
     with stem.with_suffix('.json').open('x') as out:
         json.dump(report, out, indent=2)
-    events = report['events'][before:]
-    if len(events) != 3 or any(e['outcome'] != 'presented' for e in events):
-        raise RuntimeError('Incomplete input trace')
-    return [{k: e.get(k) for k in ('event_id', 'outcome', 'dispatch_ms',
-                                  'input_to_swap_bounds_ms')} for e in events]
 
 
-def measure(apk, iteration, timing):
+def measure(apk, iteration, timing, sizes, rollback_only):
     badging = subprocess.check_output(['aapt', 'dump', 'badging', apk], text=True)
     info = badging.splitlines()[0]
     if f"name='{PACKAGE}'" not in info or 'application-debuggable' not in badging:
         raise RuntimeError('Use a separate, debuggable verification APK')
+    if 'android.permission.INTERNET' in badging:
+        raise RuntimeError('The timing APK must not request Internet access')
     if shell('getprop ro.serialno') != SERIAL or shell('pm list packages ' + PACKAGE):
         raise RuntimeError('Expected the Moto with no existing verification install')
     if 'Success' not in adb('install', apk).decode():
         raise RuntimeError('Install failed')
     try:
+        wake()
         launch(11)
         tap(628, 125, 1)  # Dismiss first-run guide.
         tap(270, 1410, 5)
@@ -187,21 +414,33 @@ def measure(apk, iteration, timing):
         if len(paths) != 1:
             raise RuntimeError('Expected a unique disposable guest document')
         template = adb('exec-out', 'run-as', PACKAGE, 'cat', paths[0])
-        for size in (60, 200):
+        for size in sizes:
             data, days = fixture(template, size)
             seed(paths[0], data)
-            launch((32 if size == 200 else 17) if timing else (26 if size == 200 else 12))
-            tap(270, 1410, (23 if size == 200 else 13) if timing else (20 if size == 200 else 10))
+            if rollback_only:
+                install_observer()
+                launch(32 if size == 200 else 17)
+                tap(270, 1410, 23 if size == 200 else 13)
+                print(json.dumps(rollback_probe(paths[0], 362, 415, data, timing, size)), flush=True)
+                continue
+            if timing is not None:
+                first_check_in(apk, paths[0], data, size, iteration, timing)
+            else:
+                launch(26 if size == 200 else 12)
+                tap(270, 1410, 20 if size == 200 else 10)
             foreground()
-            layers = shell('dumpsys SurfaceFlinger --list').splitlines()
-            layer, = [name for name in layers if PACKAGE in name and name.startswith('SurfaceView')
-                      and 'Background' not in name]
+            layer = find_layer()
             result = dict(run=iteration, version=info.split("versionName='")[1].split("'")[0],
                           habits=size, days=days, up=swipe(layer, 1200, 500, timing),
-                          down=swipe(layer, 500, 1200, timing))
+                          down=swipe(layer, 500, 1200, timing),
+                          fling_up=swipe(layer, 1300, 250, timing, 90),
+                          fling_down=swipe(layer, 250, 1300, timing, 90))
             print(json.dumps(result), flush=True)
+            time.sleep(2)
             if timing is not None:
-                print(json.dumps(ticks(apk, paths[0], size, timing, data)), flush=True)
+                print(json.dumps(dict(run=iteration, habits=size,
+                                      rollback=rollback_probe(paths[0], 362, 415, data, timing, size))),
+                      flush=True)
     finally:
         if 'Success' not in adb('uninstall', PACKAGE).decode():
             raise RuntimeError('Could not remove the disposable test installation')
@@ -212,14 +451,19 @@ def main():
     parser.add_argument('apk', nargs='+', type=Path)
     parser.add_argument('--runs', type=int, choices=range(1, 4), default=1)
     parser.add_argument('--timing', type=Path, help='Record taps on an input-timing build in this folder')
+    parser.add_argument('--habits', type=int, choices=(60, 200), help='Run just one history size')
+    parser.add_argument('--rollback-only', action='store_true', help='Isolate failed-write checks')
     args = parser.parse_args()
+    if args.rollback_only and not args.timing:
+        parser.error('--rollback-only requires --timing')
     if args.timing is not None:
         args.timing.mkdir(parents=True, exist_ok=True)
     with (Path.home() / '.cache/harmony/moto.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for iteration in range(1, args.runs + 1):
             for apk in args.apk:
-                measure(apk, iteration, args.timing)
+                measure(apk, iteration, args.timing, [args.habits] if args.habits else (60, 200),
+                        args.rollback_only)
 
 
 if __name__ == '__main__':

@@ -353,3 +353,56 @@ nice -n 15 env ZIRAN_BUILD_JOBS=4 ZIRAN_ANDROID_JOBS=4 \
   ZIRAN_ANDROID_INPUT_TIMING=1 ZIRAN_ANDROID_FRAME_TIMING=1 sh android/build.sh build
 nice -n 15 python3 -B benchmarks/moto-habits.py --timing build/tick-latency build/breeze-timing.apk
 ```
+
+## Moto startup, check-ins and long flings
+
+On 24 December 2026 the Moto e6 play ran the offline ARMv7 AOT diagnostic
+build `2.3.4-timing` from Breeze `08c13f0dd`, Habits `5695a40` and the local
+SDK with development edits. APK SHA-256 was
+`19a8f6b1df6c949636664f61256751a1a49bbbe63ad9c7a52c4812622dc16ad6`.
+Breeze 2.3.4 already pins `49ef03d`, which contains the scrolling and
+check-in changes. The subsequent Habits commit changed tests and documentation.
+
+One process start per synthetic two-year history, with the Habits tab tapped
+0.90 and 1.02 seconds after the first successful app swap, respectively.
+The first check-in followed the tab presentation by 0.88 and 1.38 seconds.
+Three more taps toggled the same cell after at least 15 and 25 seconds of
+idle preparation. Each saved completion set matched the expected state.
+
+| Habits | Recorded days | Tap to tab frame | Waiting for dispatch | Dispatch | First check-in frame | Later frames | First durable save | Later durable saves |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 26,356 | 3.06 s | 2.32 s | 623 ms | 210–212 ms | 82–104 ms | 469–521 ms | 200.51–332.10 ms |
+| 200 | 87,833 | 14.06 s | 12.34 s | 1,565 ms | 147–149 ms | 97–107 ms | 877–1,161 ms | 451.78–877.76 ms |
+
+Times start at Android finger lift. Frame estimates use the first SurfaceFlinger
+presentation after the input's successful EGL swap. Clock bounds do not identify
+which pixels reached the panel. An older buffer may still be queued. The save
+interval starts with the temporary file observed before rename and ends when
+the observer obtains the directory lock after the writer and confirms directory
+sync. Later columns span all three trials. All eight save intervals exceeded
+200 ms. Three of the six later frame estimates exceeded 100 ms.
+
+The largest delay occurred before input dispatch. Profile the startup work in
+`app.tsx` and the initial Habits read and decode in `data/document.ts` to
+attribute that time. The trace alone cannot divide it among startup services.
+For saves, `data/snapshot.ts` reuses encoded pages but still assembles the
+entire document. `data/store.ts` submits a conditional replacement to storage.
+At 200 habits the temporary file first appeared more than 450 ms after every
+settled tap. Optimizing only the final sync would leave that delay in place.
+
+Each history got one pair of 700 px swipes in 200 ms and one pair of 1,050 px
+flings in 90 ms. Every normal-swipe gap over 50 ms ended with a 10 px wide
+scrollbar repaint. The 60-habit upward fling had two wider repaints after
+121.28 and 104.02 ms. Both 200-habit flings had no such gaps. Damage is from
+the nearest preceding swap. These samples do not establish a frequency.
+
+With the guest directory read-only, both sizes showed a temporary check,
+then cleared it and displayed the save error. The history digest stayed
+unchanged. After restoring write access the control edit and undo succeeded.
+The 200-habit rollback check ran separately after correcting the detector to
+ignore the focus ring that remains on an unchecked day.
+
+Use the build flags above with version `2.3.4-timing` and code `234`. The
+observer needs the Android NDK. `--habits 60` or `--habits 200` selects one
+history. Add `--rollback-only` to `--timing` to isolate a failed save.
+`python3 -B benchmarks/moto-habits-test.py` checks the analysis offline.

@@ -1,0 +1,124 @@
+"""Offline checks for the pure parts of benchmarks/moto-habits.py."""
+import importlib.util
+import json
+from pathlib import Path
+import struct
+
+from habits_watch import _timing
+
+
+def load():
+    spec = importlib.util.spec_from_file_location(
+        'moto_habits', Path(__file__).with_name('moto-habits.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit('FAIL ' + message)
+
+
+def test_durability():
+    event = {'event_id': 4, 'event_monotonic_bounds_ns': [1000000, 3000000]}
+    stamps = [9999999, 9999999, 12000000, 14000001]
+    result = _timing(event, stamps)
+    check(result['durable_lower_ms'] == 6.99 and result['durable_upper_ms'] == 13.01,
+          'round both bounds outwards')
+    stamps[0] = 0
+    check(_timing(event, stamps)['durable_lower_ms'] is None, 'observer missed the temporary file')
+    try:
+        _timing(event, [0, 100000, 200000, 300000])
+    except RuntimeError:
+        pass
+    else:
+        raise SystemExit('FAIL accepted a stale write')
+
+
+def test_present_bounds(m):
+    ms = 10**6
+    event = {'event_monotonic_bounds_ns': [1000 * ms, 1004 * ms],
+             'first_swap_ns': 1050 * ms}
+    frames = [1020 * ms, 1060 * ms, 1080 * ms]
+    check(m.present_bounds(frames, event) == [56.0, 60.0],
+          'bound starts after the swap and before the first present')
+    plain = dict(event, first_swap_ns=None)
+    try:
+        m.present_bounds(frames, plain)
+    except RuntimeError:
+        pass
+    else:
+        raise SystemExit('FAIL accepted unrelated presentation without an input swap')
+
+
+def test_presented(m):
+    report = '123\n'
+    report += '0\t0\t0\n'                     # pending placeholder, skipped
+    report += '17129153\t1712915300000000\t1712915300000000\n'  # a real frame
+    report += '17129153\t9223372036854775807\t1712915310000000\n'  # pending frame
+    report += 'junk line\n'
+    report += '17129153\t1712915345000000\t1712915345000000\n'
+    frames = m.presented(report)
+    check(frames == {1712915300000000, 1712915345000000}, 'presented picks actual-present ns')
+
+
+def test_frame_kind(m):
+    check(m.frame_kind([661, 100, 10, 179]) == 'scrollbar_fade', 'narrow rect is a scrollbar fade')
+    check(m.frame_kind([0, 300, 640, 200]) == 'content', 'wide rect is content damage')
+    check(m.frame_kind(None) == 'unattributed', 'missing damage is unattributed')
+
+
+def test_fixture(m):
+    # The documented deterministic fixture sizes from benchmarks/README.md.
+    document = json.dumps({'records': json.dumps({'habits': [{
+        'id': 'real', 'name': 'Real', 'sort_order': 0, 'counter_enabled': False,
+        'updated_at': 0, 'deleted_at': 0, 'deactivated': False}]})})
+    data, days60 = m.fixture(document, 60)
+    data2, days200 = m.fixture(document, 200)
+    check(days60 == 26356, f'60-habit fixture holds 26356 days, got {days60}')
+    check(days200 == 87833, f'200-habit fixture holds 87833 days, got {days200}')
+    first = json.loads(json.loads(data)['records'])
+    second = json.loads(json.loads(data2)['records'])
+    check(len(first['habits']) == 60 and len(second['habits']) == 200, 'habit counts')
+    check(all(h['name'].startswith('Fixture ') for h in first['habits']), 'synthetic names')
+
+
+def test_rollback(m):
+    pixels = bytearray([250, 250, 250, 255]) * (720 * 540)
+    frame = (720, 540, 0, pixels)
+    check(not m.snackbar_open(frame), 'no toast')
+    pixels[240*720*4:241*720*4] = bytes([32, 32, 32, 255]) * 720
+    check(m.snackbar_open(frame), 'dark toast')
+    o = (415*720 + 362)*4
+    pixels[o:o+4] = bytes([151, 205, 199, 255])
+    check(not m.tick_pixels(frame, 362, 415), 'focus does not count as a tick')
+    pixels[o:o+4] = bytes([126, 183, 232, 255])
+    check(m.tick_pixels(frame, 362, 415) == 1, 'tick fill')
+
+
+def test_screencap_header(m):
+    width, height = 720, 1560
+    pixels = b'\x01' * (width * height * 4)
+    for header in (struct.pack('<3I', width, height, 1),
+                   struct.pack('<4I', width, height, 1, 0)):
+        parsed = m.screen_frame(header + pixels)
+        check(parsed[:3] == (width, height, len(header)),
+              f'screencap {len(header)}-byte header parses')
+    try:
+        m.screen_frame(struct.pack('<3I', width, height, 1) + pixels[:-1])
+    except RuntimeError:
+        check(True, 'short screencap is rejected')
+    else:
+        raise SystemExit('FAIL short screencap accepted')
+
+
+load_and_run = load()
+test_durability()
+test_present_bounds(load_and_run)
+test_presented(load_and_run)
+test_frame_kind(load_and_run)
+test_fixture(load_and_run)
+test_rollback(load_and_run)
+test_screencap_header(load_and_run)
+print('PASS moto-habits offline checks')

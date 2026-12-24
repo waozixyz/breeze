@@ -14,7 +14,7 @@ GUEST = ADB + ['run-as', 'xyz.waozi.inbx']
 WATCH = './cache/habits-write-watch'
 
 
-def _install():
+def install_observer():
     sdk = Path(os.getenv('ANDROID_SDK_ROOT') or os.getenv('ANDROID_HOME') or Path.home() / 'Android/Sdk')
     ndk = os.getenv('ANDROID_NDK_HOME') or os.getenv('ANDROID_NDK_ROOT')
     root = Path(ndk) if ndk else max(
@@ -46,7 +46,6 @@ def observe_write(path, x, y, pid, input_trace, foreground):
     """Tap once. Bound the save from finger lift through directory sync."""
     if not re.fullmatch(r'files/ziran/habits/[a-zA-Z0-9_.-]*habits-v1\.json', path):
         raise ValueError('Expected the disposable guest history')
-    _install()
     collect = runpy.run_path(str(HERE / '../../../ziran/tests/benchmarks/platform-runners/input_latency.py'))['collect']
     previous = {int(line.split('\t')[3]) for line in input_trace(pid) if line.startswith('ZX_INPUT\t1\tinput\t')}
     with subprocess.Popen(GUEST + [WATCH, *path.rsplit('/', 1)], stdout=subprocess.PIPE) as proc:
