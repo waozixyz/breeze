@@ -5,23 +5,27 @@ import { createRequire } from "node:module";
 const ts = createRequire(
   new URL("../../../ziran/package.json", import.meta.url),
 )("typescript");
-const source = readFileSync(
-  new URL("../../practice/view.tsx", import.meta.url),
-  "utf8",
-);
-const ast = ts.createSourceFile(
-  "view.tsx",
-  source,
-  ts.ScriptTarget.Latest,
-  true,
-  ts.ScriptKind.TSX,
-);
-const names = ["sessionClose", "cancelMiniExit", "endMiniSession"];
-const selected = ast.statements.filter(
-  (n) => ts.isFunctionDeclaration(n) && names.includes(n.name?.text),
-);
-assert.equal(selected.length, names.length);
-const js = ts.transpileModule(selected.map((n) => n.getText(ast)).join("\n"), {
+function callbacks(file, names) {
+  const ast = ts.createSourceFile(
+    file,
+    readFileSync(new URL(`../../practice/${file}`, import.meta.url), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  return names.map((name) => {
+    const fn = ast.statements.find(
+      (n) => ts.isFunctionDeclaration(n) && n.name?.text === name,
+    );
+    assert.ok(fn, `Missing ${name} in ${file}`);
+    return fn.getText(ast).replace(/^export /, "");
+  });
+}
+const selected = [
+  ...callbacks("view.tsx", ["sessionClose", "cancelMiniExit", "endMiniSession"]),
+  ...callbacks("runners/salutation.tsx", ["salutationLeave"]),
+];
+const js = ts.transpileModule(selected.join("\n"), {
   compilerOptions: { target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const signal = (value) => ({ value });
@@ -31,7 +35,13 @@ const miniExitOpen = signal(true),
 const screen = signal("runner"),
   configured = signal("meditation");
 let calls = [];
+let rounds = 0;
 const scope = {
+  completedRounds: () => rounds,
+  salutationFinish: () => {
+    calls.push("results");
+    screen.value = "results";
+  },
   miniExitOpen,
   miniPlayer,
   systemPicture,
@@ -58,15 +68,17 @@ const controls = new Function(
   ...Object.keys(scope),
   js + ";return {endMiniSession,cancelMiniExit}",
 )(...Object.values(scope));
-for (const [key, expected] of [
+for (const [key, expected, completed = 0] of [
   ["whm", "whm"],
   ["meditation", "meditation"],
   ["patterns", "patterns"],
   ["astral_projection", "astral"],
   ["workout", "workout"],
   ["sunsalutation", "home"],
+  ["sunsalutation", "results", 2],
   ["taichi", "home"],
 ]) {
+  rounds = completed;
   configured.value = key;
   screen.value = "runner";
   miniPlayer.value = miniExitOpen.value = true;
