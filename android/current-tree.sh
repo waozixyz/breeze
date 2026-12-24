@@ -22,7 +22,17 @@ link_source() {
 for app in apps habits diary practice entity lumi lists; do
     link_source breeze "waozi/$app" "../waozi/$app"
 done
-for module in app assets audio files http device-secret embedded-app process gltf scroll ui zip mesh mui charts icons text three tray; do
+# Resolve the shell and its embedded apps against the same SDK sources.
+# Mixing a locked time module with a linked time module defines its exports twice.
+modules=$(python3 - "$sdk/../waozi/breeze/ziran.toml" <<'PYMODULES'
+import sys, tomllib
+with open(sys.argv[1], "rb") as manifest:
+    for name in tomllib.load(manifest)["dependencies"]:
+        if name.startswith("ziran/"):
+            print(name.removeprefix("ziran/"))
+PYMODULES
+)
+for module in $modules; do
     link_source breeze "ziran/$module" "modules/$module"
 done
 for app in habits diary practice entity; do
