@@ -5,7 +5,7 @@ import {
   migrateLegacyAudio,
   type LegacyAudioAccess,
   type LegacyAudioFile
-} from "../src/migration/audio";
+} from "../src/migration/audio-plan";
 
 function check(value: boolean, label: string): void {
   if (!value) throw label;
@@ -42,15 +42,14 @@ function harness(fix: Partial<Fixture> = {}) {
   const copied: string[] = [];
   const cancelled: string[] = [];
   const choices: Record<string, number> = {};
-  const selected: Record<string, number> = {};
   const music: PlacedTrack[] = [];
   const stagedMusic: PlacedTrack[] = [];
-  const musicMeta = new Map<PlacedTrack, { size: number; hash: string }>();
+  const musicMeta = new Map<number, { size: number; hash: string }>();
   const musicTitles = new Map<number, string>();
   const musicFiles = new Map<string, number>();
   const sounds: PlacedSound[] = [];
   const stagedSounds: PlacedSound[] = [];
-  const soundMeta = new Map<PlacedSound, { size: number; hash: string }>();
+  const soundMeta = new Map<number, { size: number; hash: string }>();
   const soundTitles = new Map<number, string>();
   const soundFiles = new Map<string, number>();
   const droppedTracks: PlacedTrack[] = [];
@@ -70,7 +69,7 @@ function harness(fix: Partial<Fixture> = {}) {
     scope: () => current.scope,
     setting: (name) => state.settings[name],
     cue: (name) => state.settings[name],
-    practiceTrack: (key) => state.settings["practice_" + key],
+    practiceTrack: (key) => state.settings["practice_music_track_" + key],
     list: (kind) => state.files[kind],
     hash: (kind, name) => state.hashes[kind + "/" + name],
     copy: (kind, name, library, file) => {
@@ -98,8 +97,8 @@ function harness(fix: Partial<Fixture> = {}) {
     placeTrack: (title, size, taken, same, unpack) => {
       if (current.scope === undefined || !title || size <= 0) return undefined;
       for (const item of music) {
-        const saved = musicMeta.get(item);
-        if (item.title === title && saved?.size === size && same(saved.hash)) {
+        const saved = musicMeta.get(item.slot);
+        if (item.title === title && saved !== undefined && saved.size === size && same(saved.hash)) {
           return { slot: item.slot, title };
         }
       }
@@ -115,7 +114,7 @@ function harness(fix: Partial<Fixture> = {}) {
       }
       musicFiles.set(file, size);
       const item: PlacedTrack = { slot, title, added: file };
-      musicMeta.set(item, {
+      musicMeta.set(item.slot, {
         size,
         hash: copyByFile.get(file) ?? "x"
       });
@@ -125,9 +124,9 @@ function harness(fix: Partial<Fixture> = {}) {
     placeSound: (title, size, taken, same, unpack) => {
       if (current.scope === undefined || !title || size <= 0) return undefined;
       for (const item of sounds) {
-        const saved = soundMeta.get(item);
-        if (item.title === title && saved?.size === size && same(saved.hash)) {
-          return { ...item, cues: [] };
+        const saved = soundMeta.get(item.slot);
+        if (item.title === title && saved !== undefined && saved.size === size && same(saved.hash)) {
+          return { slot: item.slot, title, scope: current.scope, cues: [] };
         }
       }
       let slot = freeSlot(1, 8, taken);
@@ -148,14 +147,14 @@ function harness(fix: Partial<Fixture> = {}) {
         scope: current.scope,
         cues: []
       };
-      soundMeta.set(item, {
+      soundMeta.set(item.slot, {
         size,
         hash: copyByFile.get(file) ?? "x"
       });
       stagedSounds.push(item);
       return item;
     },
-    checkSound: () => access.validate("sounds", { slot: 0, title: "checked" }),
+    release: () => undefined,
     publishTracks: (items) => {
       for (const item of items) {
         if (item.added === undefined) continue;
@@ -203,16 +202,14 @@ function harness(fix: Partial<Fixture> = {}) {
     },
     chooseMusic: (practice, track) => {
       choices[practice] = track;
-      selected[practice] = track;
-    },
-    selectedMusic: (practice) =>
-      selected[practice] ?? (practice === "meditation" ? 0 : -1)
+    }
   };
 
   return {
     access,
     state,
     choices,
+    sounds,
     copied,
     cancelled,
     musicTitles,
@@ -258,7 +255,7 @@ function happy(): ReturnType<typeof harness> {
       practice_music_track_wim_hof: "3",
       practice_music_track_meditation: "0",
       practice_music_track_sun_salutation: "4",
-      practice_music_track_workout: "7"
+      practice_music_track_6: "7"
     },
     files: {
       music: [
@@ -287,7 +284,7 @@ function testHappy(): void {
   check(answer === "done", "happy done");
   check(
     JSON.stringify(migration.taken()) === '{"tracks":2,"sounds":1,"skipped":0}',
-    "happy counts"
+    "happy counts: " + JSON.stringify(migration.taken())
   );
   check(fix.publishedTracks === 2 && fix.publishedSounds === 1, "publish calls");
   check(titleFor(fix.musicTitles, 3) === "Calm", "saved music title");
@@ -295,8 +292,8 @@ function testHappy(): void {
   check(titleFor(fix.soundTitles, 1) === "Custom cue", "sound title");
   check(fix.copied.length === 3, "copy count");
   check(
-    fix.choices.whm === 3 && fix.choices.meditation === 0,
-    "built-in practice choices"
+    fix.choices.whm === 3 && fix.choices.meditation === undefined,
+    "first custom slot and untouched built-in choice"
   );
   check(fix.choices.sunsalutation === 4, "second custom practice choice");
   check(fix.choices.workout === -1, "missing custom practice choice");
@@ -308,7 +305,7 @@ function testHappy(): void {
   check(answer2 === "done", "second run done");
   check(
     JSON.stringify(restored.taken()) === '{"tracks":0,"sounds":0,"skipped":0}',
-    "second run adds nothing"
+    "second run adds nothing: " + JSON.stringify(restored.taken()) + JSON.stringify(fix.copied)
   );
   check(fix.copied.length === 3, "second run copies nothing");
 }
@@ -342,7 +339,7 @@ function testFailures(): void {
   const { answer, migration } = run(fix);
   check(answer === "done", "damaged files do not fail the run");
   check(migration.taken().tracks === 0, "damaged music removed");
-  check(migration.taken().skipped === 3, "missing, decoder and hash skips");
+  check(migration.taken().skipped === 4, "missing sound, missing hash, decoder and copy errors");
   check(fix.droppedTracks.length === 1, "decoder drop");
   check(fix.stagedMusic.length === 0, "no damaged music stays staged");
 }
@@ -394,15 +391,22 @@ function testDuplicateAndLimit(): void {
     files.push({ name, size: 100 });
     settings["audio_custom_sound_" + index + "_path"] = name;
     settings["audio_custom_sound_" + index + "_title"] = "Same";
-    hashes["sounds/" + name] = hash;
+    hashes["sounds/" + name] = String(index) + hash.slice(1);
   }
   const fix = harness({ settings, files: { music: [], sounds: files }, hashes });
   const { answer, migration } = run(fix);
   check(answer === "done", "sound limit done");
   check(migration.taken().sounds === 8, "at most eight sounds");
-  check(migration.taken().skipped === 3, "beyond limit and duplicate skipped");
+  check(migration.taken().skipped === 0, "only eight legacy slots are valid");
   check(fix.soundTitles.size === 8, "eight slots used");
   check(fix.stagedSounds.length === 0, "sounds published");
+  hashes["sounds/custom-02.wav"] = hashes["sounds/custom-01.wav"];
+  settings.audio_cue_bell = "2";
+  const duplicate = harness({ settings, files: { music: [], sounds: files }, hashes });
+  const again = run(duplicate);
+  check(again.answer === "done" && again.migration.taken().sounds === 7,
+    "identical files with identical titles share a slot");
+  check(duplicate.sounds[0].cues.includes("bell"), "retain cue pointing to duplicate");
 }
 
 testHappy();

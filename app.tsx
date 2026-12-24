@@ -10,6 +10,7 @@ import { listSession } from "./src/lists/store";
 import {
   backupFrame,
   connectBackup,
+  busy as backupBusy,
   running as backupRunning
 } from "./src/backup/state";
 import { BackupDialog } from "./src/profile/data";
@@ -95,6 +96,11 @@ import {
   setReminderAnnouncement
 } from "./src/breaks/controller";
 import { updateDue, updateFrame } from "./src/profile/update";
+import {
+  AudioMigrationNotice,
+  audioMigrationBusy,
+  audioMigrationFrame
+} from "./src/migration/audio-frame";
 import { UpdateNotice } from "./src/profile/update-view";
 import { BreakNotice } from "./src/breaks/view";
 import "./src/shell/app.css";
@@ -450,6 +456,7 @@ export function App() {
         }
         if (
           !backupRunning() &&
+          (!audioMigrationBusy() || practiceRunning() || backupBusy()) &&
           !syncBusy() &&
           active === polledTab &&
           time >= lastShellPoll &&
@@ -477,6 +484,7 @@ export function App() {
         // Resolve colors after the account poll so the palette and selected
         // appearance controls change in the same frame.
         const dataChanged = runFrame();
+        const audioChanged = audioMigrationFrame(backupBusy() || practiceRunning() || clearing());
         const syncChanged = syncFrame();
         const listsChanged = listSession.pollLists();
         const themeChanged = appearance.frame(time);
@@ -507,6 +515,7 @@ export function App() {
           syncChanged ||
           listsChanged ||
           backupChanged ||
+          audioChanged ||
           trayChanged ||
           reminded ||
           remindersChanged ||
@@ -533,6 +542,7 @@ export function App() {
     >
       <BreakNotice locale={() => language.value} />
       <ClearDataNotice locale={() => language.value} />
+      <AudioMigrationNotice locale={() => language.value} />
       <UpdateNotice locale={() => language.value} />
       {picture() ? undefined : notice}
       {hideNavigation() ? undefined : (
