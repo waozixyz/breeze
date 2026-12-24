@@ -258,7 +258,9 @@ export function weekTotals(
     skipped += current.skippedCount;
     postponed += current.postponed;
   }
+  const first = engine.day ? calendarDate(dayOrdinal(engine.day) - historyDays + 1) : 0;
   for (const entry of engine.week) {
+    if (entry.day < first || entry.day >= engine.day) continue;
     const counts = entry.counts[index];
     if (!counts) continue;
     taken += counts.taken + counts.natural;
@@ -495,7 +497,8 @@ export function parseBreakDayRow(
   ) {
     return undefined;
   }
-  return { day, index, counts };
+  // The controller and persisted history use local dates (YYYYMMDD).
+  return { day: date, index, counts };
 }
 
 /**
@@ -524,10 +527,11 @@ export function mergeBreakDays(
   if (!Number.isInteger(today) || today <= 0) {
     return { history: normalizeHistory(history), todayCounts };
   }
+  const first = calendarDate(dayOrdinal(today) - historyDays + 1);
   const revisions = new Map<number, number>();
   for (const row of Array.isArray(rows) ? rows : []) {
     const parsed = parseBreakDayRow(row);
-    if (!parsed || parsed.day > today) {
+    if (!parsed || parsed.day < first || parsed.day > today) {
       continue;
     }
     const revision =
@@ -555,7 +559,7 @@ export function mergeBreakDays(
   }
   const result: DayHistory[] = [];
   for (const entry of merged) {
-    if (entry[0] >= today - historyDays + 1 && entry[0] < today) {
+    if (entry[0] >= first && entry[0] < today) {
       result.push({ day: entry[0], counts: entry[1] });
     }
   }

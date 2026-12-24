@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
-import wave
+from upgrade_fixture import silent_fixture
 import zipfile
 import zlib
 
@@ -198,46 +198,15 @@ def records(name):
         return {key: z.read(key) for key in z.namelist() if key != 'manifest.json'}
 
 
-def silent_fixture():
-    # Silent PCM, matching the Practice backup test. No personal media.
-    audio = io.BytesIO()
-    with wave.open(audio, 'wb') as pcm:
-        pcm.setparams((1, 2, 8000, 0, 'NONE', 'NONE'))
-        pcm.writeframes(bytes(1600))
-    return audio.getvalue()
-
-
 def check_legacy_audio():
-    # Start from an upgrade on which the older history import already finished.
     import runpy
+    from datetime import date, timedelta
+    from upgrade_fixture import seed, verify
     launch = runpy.run_path(str(Path(__file__).with_name('launch-state.py')))
     data = work / 'audio-upgrade'
     store = data / 'ziran'
-    launch['seed'](store, True)
-    # A newer local recording occupies the slot used by the 2.1.62 library.
-    scope = 'practice.scope:' + launch['encoded'](['', '', 'launch-fixture'])
-    with sqlite3.connect(store / 'practice/data.db') as db:
-        db.execute('CREATE TABLE app_state(instance TEXT NOT NULL,key TEXT NOT NULL,'
-                   'kind INTEGER NOT NULL,value INTEGER NOT NULL,text TEXT,'
-                   'PRIMARY KEY(instance,key)) WITHOUT ROWID')
-        db.execute('INSERT INTO app_state VALUES(?,?,?,?,?)',
-                   ('main', launch['encoded']([scope, 'local_track_3']), 1, 0, 'v:Keep me'))
-    history = store / 'breeze/legacy-android-v1.history.json'
-    old = json.loads(history.read_text())
-    old['settings'].update(audio_cue_bell='1', practice_music_track_meditation='3')
-    history.write_text(json.dumps(old))
-    old.update(breaks=[], settings=dict(audio_custom_music_count='1',
-               audio_custom_music_0_title='Track A', audio_custom_sound_count='1',
-               audio_custom_sound_0_title='Cue B'))
-    (store / 'breeze/legacy-v1.settings.json').write_text(json.dumps(old))
     source = data / 'inbe'
-    source.mkdir()
-    (source / 'inbe.db').touch()
-    sample = silent_fixture()
-    for kind in ('music', 'sounds'):
-        folder = source / 'audio' / kind
-        folder.mkdir(parents=True)
-        (folder / 'custom-01.wav').write_bytes(sample)
+    sample = seed(data, (date.today() - timedelta(days=1)).isoformat())
     env = dict(os.environ, XDG_DATA_HOME=str(data), ZX_NAMESPACE_ROOT=str(data / 'files'))
     def values(name):
         db = store / name / 'data.db'
@@ -250,13 +219,34 @@ def check_legacy_audio():
         return {f.relative_to(files): (f.stat().st_mtime_ns, f.read_bytes())
                 for f in files.glob('practice-*/*') if f.is_file()}
     receipt = 'legacy-audio-v1-local-launch-fixture'
+    # Reject the first recording without publishing its old slot. Retrying
+    # with a readable file must restore the choice and leave the cue intact.
+    track = source / 'audio/music/custom-01.wav'
+    track.write_bytes(b'not a supported recording')
+    app = subprocess.Popen([str(binary)], env=env)
+    try:
+        for _ in range(150):
+            time.sleep(.1)
+            assert app.poll() is None
+            if 'v:Cue B' in values('practice').values():
+                break
+        else:
+            raise AssertionError('the supported cue was not imported')
+        assert receipt not in values('breeze')
+        assert not any('practice_music_track_meditation' in k for k in values('practice'))
+        assert len(snapshot()) == 1, list(snapshot())
+        app.kill()
+        app.wait(timeout=5)
+    finally:
+        launch['stop'](app)
+    track.write_bytes(sample)
     for attempt in range(2):
         app = subprocess.Popen([str(binary)], env=env)
         try:
             for _ in range(150):
                 time.sleep(.1)
                 assert app.poll() is None, 'upgrade exited early'
-                if values('breeze').get(receipt) == 'done':
+                if values('breeze').get(receipt) == 'done' and 'breaks-local-launch-fixture' in values('breeze'):
                     break
             else:
                 raise AssertionError(('no completion receipt', list(snapshot())))
@@ -266,17 +256,12 @@ def check_legacy_audio():
             else:
                 before = snapshot()
                 assert len(before) == 2 and all(v[1] == sample for v in before.values()), list(before)
-                settings = {json.loads(k)[1]: v for k, v in values('practice').items() if k.startswith('[')}
-                assert settings.get('local_track_3') == 'v:Keep me', settings
-                assert settings.get('local_track_4') == 'v:Track A', settings
-                assert settings.get('practice_music_track_meditation') == 'v:4', settings
-                assert settings.get('local_sound_1') == 'v:Cue B', settings
-                assert settings.get('local_cue_bell') == 'v:1', settings
+            verify(values('breeze'), values('practice'))
         finally:
             launch['stop'](app)
     for kind in ('music', 'sounds'):
         assert (source / 'audio' / kind / 'custom-01.wav').read_bytes() == sample
-    print('PASS legacy audio in the real shell, original files and restart')
+    print('PASS unsupported recording, retry, occupied slot, cue, break history and restart')
 
 
 def check_cues():

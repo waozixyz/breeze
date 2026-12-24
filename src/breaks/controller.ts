@@ -68,9 +68,11 @@ function restore(): void {
       skipped?: boolean;
       counts?: unknown;
       week?: unknown;
-      historyImported?: boolean;
+      historyVersion?: number;
     };
-    historyImported = state.historyImported === true;
+    // The original boolean marker was written even when the date mismatch
+    // discarded every legacy row. Retry those upgrades once.
+    historyImported = state.historyVersion === 2;
     const baseline =
       state.day !== undefined ||
       state.active !== undefined ||
@@ -146,7 +148,7 @@ function save(): void {
       skipped: engine.timers[2].skipped,
       counts: dayCounts(engine),
       week: engine.week,
-      historyImported
+      historyVersion: historyImported ? 2 : 0
     })
   );
 }

@@ -1,5 +1,4 @@
 import { print } from "ziran";
-import { dayOrdinal } from "ziran/time/calendar";
 import {
   addHistoryDay,
   addLiveCounts,
@@ -41,7 +40,7 @@ check(weekTotals(fresh, 1) === undefined, "No data must stay empty");
 
 // Midnight moves the finished day into the window before clearing counters.
 const engine = createEngine(defaultOptions());
-setDay(engine, 100);
+setDay(engine, 20261201);
 takeBreak(engine, 0);
 postponeBreak(engine, 0);
 takeBreak(engine, 1, true);
@@ -54,10 +53,10 @@ check(
     snapshot[2].skipped === 1,
   "Snapshots preserve today's per-timer counters"
 );
-setDay(engine, 101);
+setDay(engine, 20261202);
 check(
   engine.week.length === 1 &&
-    engine.week[0].day === 100 &&
+    engine.week[0].day === 20261201 &&
     engine.week[0].counts[0].taken === 1 &&
     engine.week[0].counts[0].postponed === 1 &&
     engine.week[0].counts[1].natural === 1 &&
@@ -85,20 +84,36 @@ check(
 );
 
 // The window keeps only the last seven days.
-for (let day = 102; day <= 112; day++) {
+for (let day = 20261203; day <= 20261213; day++) {
   setDay(engine, day);
   takeBreak(engine, 1);
 }
 check(
   engine.week.length === 7 &&
-    engine.week[0].day === 105 &&
-    engine.week[6].day === 111,
+    engine.week[0].day === 20261206 &&
+    engine.week[6].day === 20261212,
   "Only the last seven days remain in the window"
 );
 check(
   validHistory(JSON.parse(JSON.stringify(engine.week))),
   "A saved window validates strictly"
 );
+
+check(weekTotals(engine, 1)!.taken === 7, "Today counts as one of seven days");
+setDay(engine, 20270101);
+check(weekTotals(engine, 1) === undefined, "A long gap expires stale counters");
+const newYear = mergeBreakDays([], [
+  { localDate: "2026-12-26", breakType: 0, taken: 1 },
+  { localDate: "2026-12-25", breakType: 0, taken: 2 }
+], 20270101);
+check(newYear.history.length === 1 && newYear.history[0].day === 20261226,
+  "The week crosses a year boundary");
+const leap = mergeBreakDays([], [
+  { localDate: "2024-02-29", breakType: 0, taken: 1 },
+  { localDate: "2024-02-28", breakType: 0, taken: 2 }
+], 20240306);
+check(leap.history.length === 1 && leap.history[0].day === 20240229,
+  "Leap day counts in a seven-day window");
 
 // Normalizing sorts ascending, keeps the newest repeat and trims the window.
 const messy: DayHistory[] = [];
@@ -155,7 +170,7 @@ const clamped: number = live.timers[0].taken;
 check(clamped === 1000000, "Counters clamp to sane values");
 
 // Legacy break_days rows parse strictly against the shared calendar.
-const day22 = dayOrdinal(20261222);
+const day22 = 20261222;
 const good = parseBreakDayRow({
   localDate: "2026-12-22",
   breakType: 1,
@@ -171,7 +186,7 @@ check(
     good.index === 1 &&
     good.counts.taken === 3 &&
     good.counts.natural === 1,
-  "A legacy row converts local_date through the day ordinal"
+  "A legacy row converts local_date to the same date as the live timers"
 );
 check(
   parseBreakDayRow({ localDate: "2026-13-40", breakType: 0 }) === undefined &&
@@ -187,7 +202,7 @@ check(
 );
 
 // Merging fills the window, keeps the newest revision and skips bad rows.
-const today = dayOrdinal(20261223);
+const today = 20261223;
 const rows: BreakDayRow[] = [
   { localDate: "2026-12-22", breakType: 0, taken: 2, postponed: 1 },
   { localDate: "2026-12-22", breakType: 0, taken: 9, updatedAt: 2 },
@@ -207,7 +222,7 @@ check(
   "Only days inside the seven-day window are kept"
 );
 check(
-  merged.history[0].day === dayOrdinal(20261217) &&
+  merged.history[0].day === 20261217 &&
     merged.history[0].counts[2].skipped === 6,
   "The oldest day of the window is kept"
 );

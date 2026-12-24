@@ -1,6 +1,7 @@
 // Production shell for private Linux tests and disposable Android test installs.
 import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
+import { rows, showReminders, supported } from "../src/reminders/controller";
 import { askToClear } from "../src/profile/clear-data";
 import { selectTab, guideOpen } from "../src/shell/state";
 import { syncEnabled, syncNotice, syncPage } from "../src/sync/settings";
@@ -72,6 +73,7 @@ function observe(time: number) {
   if (mode === "switch" && phase.value === "import" && !change)
     change = accountSession()?.store.create("", false);
   change?.poll();
+  if (mode === "upgrade" && started && supported.value) showReminders();
   const confirm = bounds("breeze-backup-confirm");
   // A second action must leave the original transfer and its selection intact.
   if (!overlapChecked && confirm && (mode === "export" || mode === "import")) {
@@ -82,6 +84,10 @@ function observe(time: number) {
   }
   const habits = bounds("breeze-backup-habits");
   const state = JSON.stringify({
+    reminders: mode === "upgrade" ? {
+      supported: supported.value, rows: rows.value,
+      button: bounds("breeze-reminder-0-practice")
+    } : undefined,
     joined: mode === "join" && !!accountSession()?.owner,
     retained: verifyRetained?.(),
     vaultReady: mode === "retained" ? accountSession()?.store.pin().available : undefined,
@@ -126,7 +132,7 @@ function observe(time: number) {
     if (mode) documents("breeze").write("test-observation", state);
     last = state;
   }
-  return !started || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
+  return !started || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
 }
 export default (
   <window title="Isolated Breeze backup" w={720} h={760}>
