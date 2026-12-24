@@ -1,5 +1,5 @@
 // Build app.tsx --target web -o build/backup-web, then run one mode at a time:
-// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade|photos]
+// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade|photos|recovery]
 // quota uses Chromium with the standard build. switch uses Firefox with both the
 // standard build and tests/backup-account-browser.test.tsx built for web as
 // build/backup-account-web. Add --retry to test the new account's import button.
@@ -7,6 +7,7 @@
 // BREEZE_BACKUP_PACKAGE names an inbe-windows.zip or inbe-web.zip release artifact.
 // It exercises the packaged app in the selected browser, without launching the installer.
 // --music also requires persistent browser file libraries for Practice.
+import { checkRecovery } from "./recovery-browser.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -19,7 +20,7 @@ const { chromium, firefox } = createRequire(
 assert.equal(process.env.HARMONY_DESKTOP_RECOVERY, "0");
 // Run one mode per private-app invocation. Firefox uses Playwright's Firefox build.
 const mode = process.argv[2] ?? "download";
-assert(["firefox", "download", "picker", "switch", "quota", "upgrade", "photos"].includes(mode));
+assert(["firefox", "download", "picker", "switch", "quota", "upgrade", "photos", "recovery"].includes(mode));
 const picker = mode === "picker";
 assert(process.env.DISPLAY && !/^:0(\.|$)/.test(process.env.DISPLAY));
 assert.equal(resolve(process.env.XDG_DATA_HOME, ".."), resolve(process.env.HOME, ".."));
@@ -29,8 +30,9 @@ const browser =
     : await chromium.launch({
         headless: !picker,
         executablePath:
-          picker || mode === "quota" ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
-        args: ["--enable-unsafe-swiftshader"],
+          picker || mode === "quota" || mode === "recovery" ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
+        args: ["--enable-unsafe-swiftshader", ...(mode === "recovery" ?
+          ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] : [])],
         // Use GTK directly. The private session cannot mount the document portal.
         env: picker
           ? {
@@ -51,16 +53,7 @@ const archiveRoot = packaged?.endsWith("inbe-windows.zip") ? "web/" : "";
 const entry = mode === "switch" ? "backup-account-web" : prefix;
 assert(/^[\w-]+$/.test(prefix));
 const errors = [];
-async function profile(width) {
-  const page = await browser.newPage({
-    viewport: { width, height: 800 },
-    locale: "en-US"
-  });
-  page.setDefaultTimeout(12000);
-  page.on("pageerror", (e) => {
-    errors.push(e.message);
-    console.error(e.message.slice(0, 300));
-  });
+async function serveBuild(page) {
   await page.route("**/*", (route) => {
     const u = new URL(route.request().url());
     if ((mode === "upgrade" || packaged) && u.origin === "http://127.0.0.1" &&
@@ -80,6 +73,18 @@ async function profile(width) {
       ? route.fulfill({ path: file })
       : route.abort();
   });
+}
+async function profile(width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 800 },
+    locale: "en-US"
+  });
+  page.setDefaultTimeout(12000);
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.error(e.message.slice(0, 300));
+  });
+  await serveBuild(page);
   // Exercise the ordinary download branch in browsers without a save picker.
   if (mode === "download" || mode === "quota" || mode === "photos")
     await page.addInitScript(() => {
@@ -226,7 +231,8 @@ function python(...args) {
 }
 async function pickedPhotos() {
   const page = await profile(720);
-  await page.click("#breeze-tab-diary");
+  await page.click("#breeze-tab-profile");
+  await page.click("#breeze-open-diary");
   const pending = page.waitForEvent("filechooser");
   await page.click("#diary-photos");
   const chooser = await pending;
@@ -460,6 +466,8 @@ async function transfers() {
 try {
   console.log(mode, browser.version());
   if (mode === "upgrade") await profile(720);
+  else if (mode === "recovery")
+    await checkRecovery(browser, prefix, ["clear", "orientation", "lists", "camera"], serveBuild);
   else if (mode === "photos") await pickedPhotos();
   else if (mode === "quota") await lowStorage();
   else if (mode === "switch") await accountChange();
