@@ -17,10 +17,10 @@ def picture(index, width, height):
             chunk(b'IDAT', zlib.compress(rows, 0)) + chunk(b'IEND', b''))
 
 
-def fixture(path):
+def fixture(path, count=200, first=date(2024, 1, 1)):
     version = (Path(__file__).parents[1] / 'src/version.txt').read_text().strip()
     manifest = dict(format='breeze-export', version=1, appVersion=version,
-                    created=1766400000000, apps=dict(diary=200), missing=0)
+                    created=1766400000000, apps=dict(diary=count), missing=0)
     days, photos = [], []
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
         def add(folder, data):
@@ -29,10 +29,11 @@ def fixture(path):
             archive.writestr('diary/' + filename, data)
             return dict(file=filename, hash=digest, size=len(data), type='image/png')
         archive.writestr('manifest.json', json.dumps(manifest))
-        for i in range(200):
-            day = (date(2024, 1, 1) + timedelta(days=i)).isoformat()
+        for i in range(count):
+            day = (first + timedelta(days=i)).isoformat()
             photo = add('', picture(i, 800, 500))
-            photo['small'] = add('small/', picture(i, 128, 80))
+            # Distinguish the displayed thumbnail from the full-resolution file.
+            photo['small'] = add('small/', picture(255 - i, 128, 80))
             photos.append(photo)
             image = 'photos/' + day.replace('-', '/') + '/' + photo['hash'] + '.png'
             days.append(dict(date=day, updated=day + 'T12:00:00Z', versions=[],

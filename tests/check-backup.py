@@ -144,6 +144,17 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
 
     try:
         win = window('Isolated Breeze backup', p)
+        if mode == 'diary':
+            # Capture only this fixture's private X window. The thumbnail is
+            # salmon and its original is green, so a full-size decode cannot pass.
+            until = time.monotonic() + 15
+            while time.monotonic() < until:
+                pixels = subprocess.check_output(['import', '-window', win, '-depth', '8', 'rgb:-'])
+                if pixels.count(bytes([255, 150, 110])) > 500:
+                    print('PASS restored thumbnail rendered offline after restart')
+                    return state
+                time.sleep(.3)
+            raise AssertionError(('missing thumbnail', pixels.count(bytes([0, 150, 110]))))
         if mode == 'join':
             wait(lambda s: s.get('joined'))
             time.sleep(3)
@@ -426,6 +437,13 @@ def cross_device():
         account.close()
 
 
+if '--offline-thumbnail' in sys.argv:
+    from datetime import date
+    from large_diary import fixture
+    fixture(work / 'offline.zip', count=1, first=date.today())
+    assert run('offline', 'import', 'offline.zip')['amount'] == 2
+    run('offline', 'diary')
+    sys.exit(0)
 if '--large-diary' in sys.argv:
     from large_diary import fixture
     size = fixture(work / 'pictures.zip')
