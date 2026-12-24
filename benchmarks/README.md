@@ -247,3 +247,29 @@ No competing compiler was observed in preflights/two process samples; this is
 not continuous isolation proof, and the 32-CPU host load was about 25–27.
 The build slot was returned immediately. No app optimization, phone action,
 installation, release, before/after improvement or CI pass is claimed.
+
+# Habits scrolling on the Moto e6 play
+
+Use two isolated, debuggable APKs with package ID `xyz.waozi.inbx`, the first
+from 2.3.1 and the second from the candidate. Check that the USB Moto is free,
+unlocked and on its 720 × 1560 portrait display. With the standard English
+first-run layout, run the following from Breeze.
+
+```sh
+nice -n 15 python3 -B benchmarks/moto-habits.py --runs 3 "$baseline" "$candidate"
+```
+
+The script takes the Moto lock, checks the physical serial and refuses an
+existing test package. Each installation gets a fresh guest profile. It writes
+only the disposable guest's Habits document, verifies the fixture digest,
+checks the foreground package before input and removes the test install on
+exit. The deterministic 730-day sample has 26,356 completed days across 60
+habits and 87,833 across 200. The Linux model benchmark has denser histories.
+
+Each 200 ms swipe covers 700 physical pixels. The script reads the app's
+SurfaceView presentation times before the swipe and 1.5 s after input ends.
+It excludes old, duplicate and pending frames and waits a further 1.8 s before
+the reverse swipe. `over_50_ms` counts presentation intervals over 50 ms
+within each observation window. The window can include settling and idle
+frames. This measures neither continuous motion nor the time until a specific
+check mark appears. Runs with fewer than three frames abort.
