@@ -7,7 +7,7 @@
 - Achievements follows your theme and shows locks until you earn each badge. Tap to see the artwork and progress.
 - Use the eye icon to check a PIN or password. The wrong PIN limit is optional and starts off. Export your key in Profile.
 - Tilt moves the scenery. The astral figure floats gently. Meditation and Breathing Patterns share the Wim Hof guide.
-- Android shows the Inner Breeze cloud on an indigo background until the first screen is ready.
+- Android shows the Inner Breeze cloud over a twilight lake while the first screen opens.
 - More has its own icon in Apps and can be pinned like the other apps.
 - Find About and available updates at the bottom of Profile.
 - Profile keeps sign-in and key import for signed-out users and shows the server address in Nodes. Dew rounds storage up to whole MB.

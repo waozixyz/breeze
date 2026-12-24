@@ -22,6 +22,7 @@
     </queries>
     <application android:icon="@drawable/icon" android:label="Inner Breeze" android:theme="@style/BreezeLaunch" android:allowBackup="false" android:extractNativeLibs="true"
         android:networkSecurityConfig="@xml/ziran_mesh_network_security">
+        <meta-data android:name="com.ziran.app.launchLayout" android:resource="@layout/ziran_launch" />
         <service android:name="com.ziran.app.SessionPlaybackService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <activity android:name="com.ziran.app.ZxActivity" android:exported="true"
