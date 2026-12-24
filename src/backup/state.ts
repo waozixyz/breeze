@@ -230,6 +230,8 @@ export function confirmBackup() {
         end("backup_failed");
         return;
       }
+      // This run owns the marker. Only a subsequent launch should report an interruption.
+      checked = access.key;
       reading = merge(access, choice, file, incoming);
     } else return;
     phase.value = "working";
@@ -290,15 +292,20 @@ export function backupFrame(): boolean {
     }
     if (checking) {
       const result = checking.verify?.() ?? "done";
-      progress.value = result === "working" ? checking.progress?.() ?? "" : "";
-      if (result === "working") return true;
+      if (result === "working") {
+        progress.value = checking.progress?.() ?? "";
+        return true;
+      }
       if (result === "failed") {
         end("backup_invalid");
         return true;
       }
       checking.verify = undefined;
       const state = habitsPreview?.step();
-      if (state === "working") return true;
+      if (state === "working") {
+        progress.value = habitsPreview?.progress() ?? "";
+        return true;
+      }
       if (state !== "done") {
         end("backup_invalid");
         return true;
@@ -333,6 +340,7 @@ export function backupFrame(): boolean {
     progress.value = job.progress();
     if (result === "working") return true;
     if (result === "failed") {
+      if (reading) markers.remove("import");
       end("backup_failed");
       return true;
     }

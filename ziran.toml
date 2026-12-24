@@ -10,6 +10,7 @@ ui = true
 "breeze-radio" = "src/radio"
 "breeze-device" = "src/device"
 "breeze-legacy" = "android"
+"breeze-launch" = "src/device/launch"
 
 [entries.android]
 "alarms" = "ziran/host/alarms/service.json"
@@ -27,7 +28,7 @@ ui = true
 "waozi/diary" = "26d0206f60919ce60b959c8a58ef67ee3e505dc6"
 "waozi/entity" = "c2e07517d7bfb94d7a87cfbf291f47a92fa06638"
 "waozi/grants" = "638b13fe63a238403faccdeaa21849455c648446"
-"waozi/habits" = "77f3c47e7258bbfbc603d8ff24dcd14831ccb3bb"
+"waozi/habits" = "005bee30bcb3f6bf48b0ca8df3c0640e9e4f78ad"
 "waozi/lists" = "9119f9e684d5412481f9c53a22a2acc901d49c96"
 "waozi/lumi" = "89e3057140a50fb225d1427098a34dfdae021039"
 "waozi/practice" = "e68478cf6c23c9e73aa4058a1f32c3f7fbc65be1"

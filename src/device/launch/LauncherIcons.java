@@ -10,26 +10,15 @@ final class LauncherIcons {
     static final int SKY_CRADLE = 0;
     static final int INK_AND_AIR = 1;
     private static final String[] ALIASES = {"SkyCradleLauncher", "InkAndAirLauncher"};
-    /** Release alias names; local verification builds rename the whole id. */
-    private static final String DEFAULT_PACKAGE = "xyz.waozi.inbe";
-
     private LauncherIcons() {
     }
 
     private static ComponentName component(Context context, int icon) {
-        PackageManager manager = context.getPackageManager();
-        String suffix = ALIASES[icon];
-        String[] packages = {DEFAULT_PACKAGE, context.getPackageName()};
-        for (String base : packages) {
-            ComponentName name = new ComponentName(base, base + "." + suffix);
-            try {
-                manager.getActivityInfo(name, PackageManager.MATCH_DISABLED_COMPONENTS);
-                return name;
-            } catch (PackageManager.NameNotFoundException absent) {
-                // Try the next candidate.
-            }
-        }
-        return new ComponentName(DEFAULT_PACKAGE, DEFAULT_PACKAGE + "." + suffix);
+        // Aliases have fully qualified names even in a renamed debug package.
+        // Only ever look up or change components in the calling installation.
+        String owner = context.getPackageName();
+        String base = "xyz.waozi.inbe.local".equals(owner) ? owner : "xyz.waozi.inbe";
+        return new ComponentName(owner, base + "." + ALIASES[icon]);
     }
 
     private static boolean enabled(Context context, int icon) {

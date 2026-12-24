@@ -2,13 +2,15 @@
 
 ## [Unreleased]
 
+- Start a practice from Android shortcuts, the widget or Quick Settings, and choose either launcher icon.
+- Use the Breeze menus in Italian and Indonesian.
 - Choose from 13 light and dark palettes with readable text and buttons, and keep your theme on upgrade.
 - Keep independent edits to your name, intention and servers when devices sync.
 - Set up to 16 daily practice reminders and recover the last seven days of break history on upgrade.
 - See the app version in Profile and get update notices only on direct installs.
 - Recover custom music and breath sounds after an interrupted upgrade and include them in backups.
 - Clear custom practice sounds along with music when removing local browser data.
-- Sync large histories in fewer requests, see photo import progress and cancel large Habits previews.
+- Sync large histories in fewer requests and track or cancel large Habits and photo imports.
 - Keep separate changes to a practice’s mood and rounds when devices sync.
 - Keep independent list edits when two devices sync or two windows save together.
 

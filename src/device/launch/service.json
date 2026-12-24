@@ -1,5 +1,7 @@
 {
   "prepare": "zx_breeze_launch_prepare",
+  "native": null,
+  "web": null,
   "android": {
     "sources": ["launch.c"],
     "java": [

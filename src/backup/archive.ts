@@ -8,6 +8,7 @@ import type { PracticeBackupAccess } from "waozi/practice/backup";
 import { listsInBackup, readListsArchive, type ListsBackup } from "waozi/lists/backup";
 import type { ListsSession } from "waozi/lists/session";
 import { olderBackup, type OlderBackup } from "./older";
+import { percentage, runHabitsStep } from "./preview";
 import version from "../version.txt";
 
 export const limits = { maxBytes: 2147483647, maxEntries: 65535 };
@@ -77,6 +78,7 @@ interface Part {
   step: () => Step;
   stop?: () => void;
   finish?: () => void;
+  fraction?: () => number;
   pictures?: { photos: number; done: number };
 }
 // Start the next app only after the preceding app's durable write has settled.
@@ -125,6 +127,7 @@ function sequence(
     }
   }
   function progress() {
+    if (active?.fraction) return percentage(active.fraction());
     const pictures = active?.pictures;
     return pictures && pictures.photos > 0
       ? String(pictures.done) + " / " + pictures.photos
@@ -369,7 +372,8 @@ export function merge(
     parts.push(() => {
       const job = access.habits.add(habits, choice.restore);
       return {
-        step: job.step,
+        step: () => runHabitsStep(job.step),
+        fraction: job.progress,
         stop: job.stop,
         finish: () => {
           added += job.added.habits + job.added.days;
