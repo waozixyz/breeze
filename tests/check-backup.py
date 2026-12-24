@@ -2,6 +2,7 @@
 
 Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
 ../../ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
+Use --apps to verify mouse reordering in list and grid layouts.
 Use --heic with the packaged Linux photo loader to attach a synthetic photo and export it.
 Use --legacy-audio for the upgrade and restart check.
 Use --reminder-delivery to check the private desktop notification service.
@@ -145,6 +146,35 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
 
     try:
         win = window('Isolated Breeze backup', p)
+        if mode == 'apps':
+            def center(key):
+                box = state['launcher'][key]
+                return round(box['x'] + box['width']/2), round(box['y'] + box['height']/2)
+
+            def reorder(expected):
+                start, end = center('lumi'), center('habits')
+                xdo('windowfocus', win, 'mousemove', '--window', win, *start, 'mousedown', 1)
+                try:
+                    xdo('mousemove', '--window', win, *end)
+                    time.sleep(.35)  # allow edit mode to appear if the regression returns
+                finally:
+                    xdo('mouseup', 1)
+                wait(lambda s: s['launcher']['pins'] == expected)
+                assert not state['launcher']['editing'] and state['launcher'].get('layout')
+
+            wait(lambda s: (s.get('launcher') or {}).get('habits'))
+            reorder(['habits', 'lumi', 'practice'])
+            xdo('mousemove', '--window', win, *center('layout'), 'click', 1)
+            wait(lambda s: s['launcher']['grid'] and
+                 s['launcher']['lumi']['x'] > s['launcher']['habits']['x'])
+            reorder(['lumi', 'habits', 'practice'])
+            xdo('mousemove', '--window', win, *center('edit'), 'click', 1)
+            wait(lambda s: s['launcher'].get('pin'))
+            xdo('mousemove', '--window', win, *center('pin'), 'click', 1)
+            wait(lambda s: 'lists' in s['launcher']['pins'])
+            xdo('mousemove', '--window', win, *center('done'), 'click', 1)
+            wait(lambda s: s['launcher'].get('edit'))
+            return state
         if mode == 'picture':
             wait(lambda s: (s.get('addPhoto') or {}).get('width', 0) > 0)
             time.sleep(.6)
@@ -461,6 +491,11 @@ def cross_device():
     finally:
         account.close()
 
+
+if '--apps' in sys.argv:
+    run('launcher', 'apps')
+    print('PASS list and grid drags stay in Apps, explicit editing pins Lists')
+    sys.exit(0)
 
 if '--heic' in sys.argv:
     from PIL import Image
