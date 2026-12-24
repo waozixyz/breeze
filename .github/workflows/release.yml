@@ -166,10 +166,25 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: source
-      - run: |
+      - id: toolchain
+        run: |
           tar -xzf source.tar.gz
           cd ziran
           bash ../waozi/breeze/release/prepare.sh libavif-dev libcurl4-openssl-dev libgtk-3-dev libopusfile-dev libogg-dev libvorbis-dev libsamplerate0-dev libpulse-dev libsndfile1-dev libasound2-dev libsecret-1-dev rpm flatpak squashfs-tools desktop-file-utils libfuse2t64
+          # Include the install path because pkg-config embeds absolute paths.
+          fingerprint=$( { echo "$RUNNER_TEMP"; cc -dumpmachine; cc -dumpfullversion; dpkg-query -W libc6-dev binutils; } | sha256sum)
+          echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: native
+        with:
+          path: |
+            ${{ runner.temp }}/packaging/crypto
+            ${{ runner.temp }}/packaging/crypto.sha256
+          key: linux-deps-${{ matrix.runner }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('waozi/breeze/release/linux-deps.sh', 'waozi/breeze/release/prepare.sh') }}
+      - env:
+          BREEZE_LINUX_DEPS_HIT: ${{ steps.native.outputs.cache-hit }}
+        run: |
+          cd ziran
           bash ../waozi/breeze/release/linux.sh
       - name: Start the packages on a bare system
         run: |

@@ -13,28 +13,18 @@ work=$RUNNER_TEMP/packaging
 out=$PWD/dist
 prefix=$work/tree/usr
 bin=$prefix/lib/inbe
-mkdir -p "$bin/lib" "$prefix/bin" "$out" "$work/ssl"
+mkdir -p "$bin/lib" "$prefix/bin" "$out"
 install -m644 "$app/LICENSE" "$bin/LICENSE"
-# The ML-DSA service requires the 3.5 provider, newer than Ubuntu 24.04's.
-version=3.5.10
-curl -fsSL --retry 3 "https://github.com/openssl/openssl/releases/download/openssl-$version/openssl-$version.tar.gz" -o "$work/ssl.tar.gz"
-echo "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  $work/ssl.tar.gz" | sha256sum -c -
-tar -xzf "$work/ssl.tar.gz" --strip-components=1 -C "$work/ssl"
-(cd "$work/ssl" && ./Configure --prefix="$work/crypto" --libdir=lib no-tests no-docs && make -j3 build_sw && make install_sw)
+started=$SECONDS
+bash "$app/release/linux-deps.sh"
+if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+    result=built
+    if [[ ${BREEZE_LINUX_DEPS_HIT:-} == true ]]; then result='restored and verified'; fi
+    printf 'Linux %s · OpenSSL and curl %s in %d seconds.\n' "$arch" "$result" "$((SECONDS - started))" >> "$GITHUB_STEP_SUMMARY"
+fi
 export PKG_CONFIG_PATH="$work/crypto/lib/pkgconfig"
 export LD_LIBRARY_PATH="$work/crypto/lib"
-# The WebSocket provider requires libcurl >= 8.11. Ubuntu 24.04 supplies 8.5.
-# Build against the same OpenSSL as the rest of the app on both architectures.
-mkdir -p "$work/curl"
-curl -fsSL --retry 4 --retry-all-errors https://curl.se/download/curl-8.24.0.tar.xz -o "$work/curl.tar.xz"
-echo "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174  $work/curl.tar.xz" | sha256sum -c -
-tar -xJf "$work/curl.tar.xz" --strip-components=1 -C "$work/curl"
-(cd "$work/curl" && ./configure --prefix="$work/crypto" --libdir="$work/crypto/lib" --with-openssl="$work/crypto" \
-    --enable-websockets --disable-static --disable-docs --disable-ldap --disable-ldaps \
-    --without-libpsl --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt --with-ca-path=/etc/ssl/certs && make -j3 && make install)
-pkg-config --atleast-version=8.11.0 libcurl
-"$work/crypto/bin/curl" --version | grep -w wss
-install -m644 "$work/curl/COPYING" "$bin/LICENSE.curl"
+install -m644 "$work/crypto/LICENSE.curl" "$bin/LICENSE.curl"
 ./ziran build "$app/app.tsx" --target native -o "$bin/breeze"
 chmod 755 "$bin/breeze"
 python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$bin/assets/figure"

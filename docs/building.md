@@ -79,6 +79,12 @@ packages the compiled app and its assets locally with a WebView2 host. Windows
 requires the WebView2 runtime. The catalog job verifies the file list and writes
 `appcast.json` and the SHA-256 manifest.
 
+The Linux jobs cache OpenSSL and curl separately for each architecture and
+compiler. Changes to the build recipe or toolchain invalidate the cache. The
+job verifies the installed files and links before loading the libraries. Its
+summary reports whether they were built or restored and how long that took.
+The DEB and AppImage still start on a bare system for each release.
+
 The timer checks the successful build revision and artifact digests, records
 the Android release digests in `android/*.sha256` and runs F-Droid locally.
 After rechecking the candidate it pushes the version tag. The mirrored tag
