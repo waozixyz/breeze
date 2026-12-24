@@ -514,3 +514,47 @@ control edit and undo. The 60-habit upward fling had two 121 ms content gaps.
 At 200 habits no content gap exceeded 50 ms. The longer waits before scrollbar
 fades are excluded. Signed-in histories and interruption during conversion
 remain unmeasured.
+
+### Background history preparation and first saves
+
+Breeze `53ac8be80`, Habits `dec0130`, storage `337b9ac`, SQLite `578dc31`
+and the local Android host from Ziran `f01a89083` were measured with sibling
+source links. The offline ARMv7 Moto timing APK and ARM64 development build
+236 had the same portable image. Its SHA-256 was
+`8c98aba2155255cff64af5aeea9a1988c497ded1b2418f580ebaeb3f00bb5b4a`.
+The timing APK was `9a7c71048dd776fd6f6a30949630ba6302ee43fe74f6248fc21225fef8d4b254`.
+
+The native worker streams and hashes the existing day rows while the list
+opens. The first edit journals the new head and the pending snapshot rename.
+One earlier trial also journaled every subsequent one-file write, taking up
+to 204 ms at 60 habits. Build 236 uses a single atomic replacement for those
+writes. The observer confirms directory sync after the JSON replacement.
+The first SQLite commit happens earlier, so the observer gives only an upper
+bound for the first durable edit. Times start at finger lift and exclude the
+preparation already completed. First taps came 0.93 and 1.00 seconds after
+the tab frame. Each size has one first tap and three repeat taps.
+
+| Habits | Tab frame, ms | First checkmark frame, ms | First save upper bound, ms | Repeat frames, ms | Repeat save upper bounds, ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 509–512 | 176–179 | 291.50 | 95–112 | 88.56, 64.42, 29.07 |
+| 200 | 937–940 | 141–144 | 257.26 | 106–135 | 45.23, 48.24, 41.35 |
+
+Both first-save upper bounds fell from the previous run. Neither establishes
+that the 200 ms target was met. The 60-habit first frame was slower, and
+only one of the eight estimated checkmark frames was under 100 ms. The Linux
+selector measurements alone do not predict frame time on this phone.
+
+A separate Linux check used synthetic signed-in accounts with 730 rows per
+habit, a fresh sync outbox and no network. Reading took 155 and 245 ms at 60
+and 200 habits. Submitting the first edit immediately after that read took
+16 and 68 ms, and the durable receipt arrived at 19 and 69 ms from submission
+start. Both edits reopened and were queued for upload. This is one sample
+per size. The storage tests also killed a fixture writer immediately after
+the SQLite commit and after the snapshot rename. Both recovered, and a newer
+document survived replay.
+
+On the Moto all eight toggles matched the expected completions. Both profiles
+survived a force-stop and restart, a refused save with rollback, dismissal of
+the alert, a successful check-in and undo. Only the 60-habit flings showed
+content gaps above 50 ms, at 104 ms up and 190 ms down. The harness removed
+the disposable package after testing.
