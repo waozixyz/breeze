@@ -62,6 +62,7 @@ let folder: Workspace | undefined;
 let transfer = -1;
 let file: Archive | undefined;
 let checking: Inspection | undefined;
+let counting: ReturnType<Access["diary"]["countJob"]> | undefined;
 let habitsPreview: ReturnType<typeof previewHabits> | undefined;
 let diaryPreview: ReturnType<Access["diary"]["preview"]>;
 let incoming: OlderBackup | undefined;
@@ -98,6 +99,7 @@ function end(message: string) {
   folder?.close();
   folder = undefined;
   checking = undefined;
+  counting = undefined;
   incoming = undefined;
   access = undefined;
   marker = undefined;
@@ -193,7 +195,8 @@ function begin(importing: boolean) {
         importStream(picker("backup_import"), scratch.root(), filename, limits.maxBytes)
       );
     } else {
-      choose(counts(source), "export");
+      counting = source.diary.countJob();
+      phase.value = "working";
     }
   } catch {
     end("backup_failed");
@@ -290,6 +293,16 @@ export function backupFrame(): boolean {
     }
     if (transfer >= 0) {
       receive(poll(transfer));
+      return true;
+    }
+    if (counting) {
+      const state = counting.step();
+      if (state === "failed") end("backup_failed");
+      else if (state === "done") {
+        const info = counts(access, counting.result);
+        counting = undefined;
+        choose(info, "export");
+      }
       return true;
     }
     if (checking) {

@@ -11,7 +11,7 @@
 - See the app version in Profile and get update notices only on direct installs.
 - Recover custom music and breath sounds after an interrupted upgrade and include them in backups.
 - Clear custom practice sounds along with music when removing local browser data.
-- Sync large histories in fewer requests and track or cancel large Habits and photo imports.
+- Sync in fewer requests, keep large Diary backups responsive and track or cancel restores.
 - Keep separate changes to a practice’s mood and rounds when devices sync.
 - Keep independent list edits when two devices sync or two windows save together.
 

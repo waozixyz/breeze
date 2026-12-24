@@ -33,8 +33,7 @@ export interface Choice {
   music: boolean;
   restore: boolean;
 }
-export function counts(access: Access) {
-  const diary = access.diary.count();
+export function counts(access: Access, diary: ReturnType<DiaryBackupAccess["count"]>) {
   const practice = access.practice.count();
   return {
     diary: diary.days,
