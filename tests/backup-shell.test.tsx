@@ -11,7 +11,7 @@ import { selectTab, guideOpen } from "../src/shell/state";
 import { syncEnabled, syncNotice, syncPage } from "../src/sync/settings";
 import { apps } from "../src/sync/remote";
 import { App } from "../app";
-import { openPage, accountKey, editing, grid, pins } from "../src/navigation/launcher-state";
+import { openPage, accountKey, editing, grid, page, pins } from "../src/navigation/launcher-state";
 import { openExport, openImport } from "../src/profile/backup";
 import {
   amount,
@@ -101,6 +101,7 @@ function observe(time: number) {
   const state = JSON.stringify({
     launcher: mode === "apps" && started ? {
       editing: editing.value, grid: grid.value, pins: pins.value,
+      more: bounds("breeze-open-more"), page: page.value,
       lumi: bounds("breeze-open-lumi"), habits: bounds("breeze-open-habits"),
       edit: bounds("breeze-edit-apps"), done: bounds("breeze-edit-done"),
       pin: bounds("breeze-pin-lists"), layout: bounds("breeze-layout")

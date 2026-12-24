@@ -188,7 +188,7 @@
 }
 
 /* The guests tile reuses the shared icon atlas, tinted by the card. */
-.breeze .breeze-guest-tile {
+.breeze .breeze-symbol-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;

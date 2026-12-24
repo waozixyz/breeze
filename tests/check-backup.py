@@ -152,6 +152,8 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
                 return round(box['x'] + box['width']/2), round(box['y'] + box['height']/2)
 
             def reorder(expected):
+                for dimension in ('width', 'height'):
+                    assert state['launcher']['more'][dimension] == state['launcher']['habits'][dimension]
                 start, end = center('lumi'), center('habits')
                 xdo('windowfocus', win, 'mousemove', '--window', win, *start, 'mousedown', 1)
                 try:
@@ -174,6 +176,8 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
             wait(lambda s: 'lists' in s['launcher']['pins'])
             xdo('mousemove', '--window', win, *center('done'), 'click', 1)
             wait(lambda s: s['launcher'].get('edit'))
+            xdo('mousemove', '--window', win, *center('more'), 'click', 1)
+            wait(lambda s: s['launcher']['page'] == 'more')
             return state
         if mode == 'picture':
             wait(lambda s: (s.get('addPhoto') or {}).get('width', 0) > 0)
@@ -494,7 +498,7 @@ def cross_device():
 
 if '--apps' in sys.argv:
     run('launcher', 'apps')
-    print('PASS list and grid drags stay in Apps, explicit editing pins Lists')
+    print('PASS list and grid drags stay in Apps, explicit editing pins Lists and More opens as a tile')
     sys.exit(0)
 
 if '--heic' in sys.argv:

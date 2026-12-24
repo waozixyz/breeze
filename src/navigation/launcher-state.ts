@@ -26,6 +26,7 @@ export const installed = ["lumi", "habits", "practice", "lists", "diary"];
 if (guestsDebugEnabled()) {
   installed.push("guests");
 }
+installed.push("more");
 const defaults = ["lumi", "habits", "practice"];
 const routes: Record<string, string> = {
   "1": "habits",
@@ -95,7 +96,7 @@ export function loadLauncher(): boolean {
   owner.value = key;
   const available = loadRadio(key);
   if (available && !installed.includes("radio")) {
-    installed.push("radio");
+    installed.splice(installed.indexOf("more"), 0, "radio");
   }
   if (!available && installed.includes("radio")) {
     installed.splice(installed.indexOf("radio"), 1);
@@ -177,7 +178,6 @@ export function openPage(
   if (
     id !== "apps" &&
     id !== "account" &&
-    id !== "more" &&
     id !== "breaks" &&
     !installed.includes(id)
   ) {

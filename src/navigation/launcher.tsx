@@ -35,11 +35,13 @@ const icons: Record<string, Resource> = {
 
 // The guests tile reuses an existing atlas icon; no new artwork.
 const GUEST_ICON_ID = 96;
-function guestTile(size: number): Element {
+function tileIcon(id: string, size: number): Element {
+  if (id !== "guests" && id !== "more") return artwork(icons[id], size);
+  const mark = Math.round(size * 0.6);
   return (
     <span
       aria-hidden={true}
-      className="breeze-guest-tile"
+      className="breeze-symbol-tile"
       style={
         "width:" +
         size +
@@ -50,7 +52,11 @@ function guestTile(size: number): Element {
         "px"
       }
     >
-      <Icon id={() => GUEST_ICON_ID} size={Math.round(size * 0.6)} />
+      {id === "more" ? (
+        appIcon(id, mark)
+      ) : (
+        <Icon id={() => GUEST_ICON_ID} size={mark} />
+      )}
     </span>
   );
 }
@@ -358,7 +364,7 @@ export function Launcher(props: { locale: number }) {
       }}
       pins={order}
       open={(id) => openPage(id)}
-      icon={(id) => (id === "guests" ? guestTile(size) : artwork(icons[id], size))}
+      icon={(id) => tileIcon(id, size)}
       gesture={(item: AppEntry) => ({
         pointerYields: () => touch && !drag.moving.value,
         onPointerDown: (event: PointerEvent) => press(item.id, event),
@@ -408,11 +414,6 @@ export function Launcher(props: { locale: number }) {
       }
       footer={
         <div>
-          {!edit && !search.value.trim() ? (
-            <Button id="breeze-more" variant="outlined" onClick={() => openPage("more")}>
-              {text("more")}
-            </Button>
-          ) : undefined}
           {menu.value.id ? <AppMenu locale={locale} /> : undefined}
           <div when={drag.active.value !== ""} onFrame={frame} />
           <Popover
@@ -445,11 +446,7 @@ export function Launcher(props: { locale: number }) {
               style={"height:" + (face.value.height - 2) + "px"}
               aria-hidden={true}
             >
-              {moving === ""
-                ? undefined
-                : moving === "guests"
-                  ? guestTile(size)
-                  : artwork(icons[moving], size)}
+              {moving === "" ? undefined : tileIcon(moving, size)}
               <span className="mui-button apps-name">
                 {moving === "" ? "" : title(locale, moving)}
               </span>
