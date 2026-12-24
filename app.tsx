@@ -1,3 +1,4 @@
+import { reminderTarget } from "./src/reminders/controller";
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
 
@@ -28,14 +29,14 @@ import {
 } from "waozi/entity/profile";
 import {
   App as HabitsPanel,
-  createHabitsModule,
-  reminderOpened
+  createHabitsModule
 } from "waozi/habits/embedded";
 import { createLinkRegistry } from "ziran/app/links";
 import type { LinkOpen } from "ziran/app/links";
 import {
   App as PracticePanel,
   createPracticeRuntime,
+  startExercise,
   miniPlayer,
   expandMiniPlayer,
   practiceRunning,
@@ -493,10 +494,12 @@ export function App() {
           habitsSession.linksChanged();
         }
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
-        // A tapped reminder leads to Habits but never interrupts a practice.
-        const reminded = reminderOpened() && !practiceRunning();
-        if (reminded) {
-          openPage("habits", navigate);
+        const target = reminderTarget(language.value);
+        const reminded = target !== "" && !practiceRunning();
+        if (reminded && target === "habits") openPage("habits", navigate);
+        else if (reminded) {
+          openPage("practice", navigate);
+          startExercise(target);
         }
         const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);

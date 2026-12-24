@@ -1,3 +1,4 @@
+import { PracticeReminders } from "../reminders/view";
 // Composes the Breeze launcher and the selected embedded page.
 import { Stack } from "ziran/mui/material";
 import { localDistribution } from "./distribution";
@@ -94,6 +95,7 @@ export function Profile(props: {
           actions={
             <div>
               <Data locale={props.locale} />
+              <PracticeReminders locale={props.locale} />
               <VersionLine locale={props.locale} />
             </div>
           }

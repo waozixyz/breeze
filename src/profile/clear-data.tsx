@@ -1,3 +1,4 @@
+import { clearPracticeAlarms } from "../reminders/controller";
 // Clears what Breeze and the apps in it keep on this device. The account on the
 // server and its key are not touched.
 
@@ -39,6 +40,7 @@ function keepOldKeys(): boolean {
 }
 
 function erase(keepKeys: boolean): void {
+  clearPracticeAlarms();
   for (const prefix of ["reminder-", "breeze-session-"]) {
     alarms(JSON.stringify({ op: "replace", prefix, alarms: [] }));
   }
