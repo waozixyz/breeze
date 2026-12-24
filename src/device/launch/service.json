@@ -1,0 +1,12 @@
+{
+  "prepare": "zx_breeze_launch_prepare",
+  "android": {
+    "sources": ["launch.c"],
+    "java": [
+      "LaunchControls.java",
+      "LauncherIcons.java",
+      "StartPracticeWidget.java",
+      "StartPracticeTile.java"
+    ]
+  }
+}

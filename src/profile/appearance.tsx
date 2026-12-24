@@ -11,6 +11,7 @@ import {
   updateLayout,
   word
 } from "../navigation/launcher-state";
+import { LauncherIcon } from "./launch-ui";
 import { t } from "../i18n/locale";
 
 const densities: Design["density"][] = ["compact", "standard", "comfortable"];
@@ -134,6 +135,7 @@ export function Appearance(props: { locale: () => number }) {
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
+      <LauncherIcon locale={props.locale} />
     </div>
   );
 }

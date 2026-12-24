@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The old pinned shortcuts keep their ids. The OPEN extra makes a running
+     app accept the tap: ZxActivity only rereads an intent that carries it. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="start_wim_hof"
+        android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/shortcut_whm">
+        <intent
+            android:action="xyz.waozi.inbe.action.START_PRACTICE"
+            android:targetPackage="xyz.waozi.inbe"
+            android:targetClass="com.ziran.app.ZxActivity">
+            <extra
+                android:name="com.ziran.modules.OPEN"
+                android:value="breeze-launch" />
+            <extra
+                android:name="practice_id"
+                android:value="0" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="start_meditation"
+        android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/shortcut_meditation">
+        <intent
+            android:action="xyz.waozi.inbe.action.START_PRACTICE"
+            android:targetPackage="xyz.waozi.inbe"
+            android:targetClass="com.ziran.app.ZxActivity">
+            <extra
+                android:name="com.ziran.modules.OPEN"
+                android:value="breeze-launch" />
+            <extra
+                android:name="practice_id"
+                android:value="1" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="start_sun_salutation"
+        android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/shortcut_sun_salutation">
+        <intent
+            android:action="xyz.waozi.inbe.action.START_PRACTICE"
+            android:targetPackage="xyz.waozi.inbe"
+            android:targetClass="com.ziran.app.ZxActivity">
+            <extra
+                android:name="com.ziran.modules.OPEN"
+                android:value="breeze-launch" />
+            <extra
+                android:name="practice_id"
+                android:value="2" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="start_patterns"
+        android:enabled="true"
+        android:icon="@drawable/icon"
+        android:shortcutShortLabel="@string/shortcut_patterns">
+        <intent
+            android:action="xyz.waozi.inbe.action.START_PRACTICE"
+            android:targetPackage="xyz.waozi.inbe"
+            android:targetClass="com.ziran.app.ZxActivity">
+            <extra
+                android:name="com.ziran.modules.OPEN"
+                android:value="breeze-launch" />
+            <extra
+                android:name="practice_id"
+                android:value="3" />
+        </intent>
+    </shortcut>
+</shortcuts>

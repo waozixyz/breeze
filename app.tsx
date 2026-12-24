@@ -1,3 +1,4 @@
+import { launchTarget } from "./src/launch/controls";
 import { reminderTarget } from "./src/reminders/controller";
 // The Breeze shell: one window, one Entity account and one storage identity,
 // with every Waozi sub-app embedded through its published public contract.
@@ -509,6 +510,12 @@ export function App() {
           openPage("practice", navigate);
           startExercise(target);
         }
+        const launched = launchTarget();
+        const launchStarted = launched !== "" && !practiceRunning();
+        if (launchStarted) {
+          openPage("practice", navigate);
+          startExercise(launched);
+        }
         const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);
         const changed =
@@ -518,6 +525,7 @@ export function App() {
           audioChanged ||
           trayChanged ||
           reminded ||
+          launchStarted ||
           remindersChanged ||
           themeChanged ||
           dataChanged ||

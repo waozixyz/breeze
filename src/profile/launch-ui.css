@@ -1,0 +1,43 @@
+.breeze-launcher-icon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.breeze-launcher-icon > button {
+  flex: 1;
+}
+.breeze-launcher-current {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.breeze-launcher-choices {
+  display: flex;
+  gap: 12px;
+}
+.breeze-launcher-choice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--mui-outline);
+  border-radius: var(--mui-radius-card);
+  background: var(--mui-surface);
+  color: var(--mui-text);
+}
+.breeze-launcher-choice img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+.breeze-launcher-choice[aria-pressed="true"] {
+  outline: var(--mui-focus-width) solid var(--mui-primary-ink);
+  outline-offset: var(--mui-focus-inset);
+}
+.breeze-launcher-note {
+  margin: 0;
+  color: var(--mui-text);
+  font-size: 13px;
+}

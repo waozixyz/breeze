@@ -31,6 +31,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity-alias android:name="xyz.waozi.inbe.SkyCradleLauncher"
             android:targetActivity="com.ziran.app.ZxActivity" android:exported="true">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -38,11 +39,30 @@
         </activity-alias>
         <activity-alias android:name="xyz.waozi.inbe.InkAndAirLauncher"
             android:targetActivity="com.ziran.app.ZxActivity" android:exported="true"
+            android:icon="@mipmap/ic_launcher_air" android:roundIcon="@mipmap/ic_launcher_air_round"
             android:enabled="false">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- The launcher of 2.1.62; old pinned shortcuts start this component. -->
+        <activity-alias android:name="xyz.waozi.inbe.MainActivity"
+            android:targetActivity="com.ziran.app.ZxActivity" android:exported="true" />
+        <receiver android:name="xyz.waozi.inbe.StartPracticeWidget" android:exported="false"
+            android:label="@string/widget_breathe_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_breathe_info" />
+        </receiver>
+        <service android:name="xyz.waozi.inbe.StartPracticeTile" android:exported="true"
+            android:icon="@drawable/icon" android:label="@string/tile_breathe_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

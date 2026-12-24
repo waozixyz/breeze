@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher controls keep the 2.1.62 wording; the app translates its own
+     labels in src/i18n. -->
+<resources>
+    <string name="widget_breathe_label">Breathe</string>
+    <string name="widget_breathe_app">Inner Breeze</string>
+    <string name="widget_breathe_action">Breathe</string>
+    <string name="tile_breathe_label">Breathe</string>
+    <string name="shortcut_whm">Wim Hof</string>
+    <string name="shortcut_meditation">Meditation</string>
+    <string name="shortcut_sun_salutation">Sun salutation</string>
+    <string name="shortcut_patterns">Breathing patterns</string>
+</resources>
