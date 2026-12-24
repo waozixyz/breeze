@@ -298,3 +298,7 @@ sync_clearing|Clearing server data…
 sync_saved|Sync settings saved
 sync_failed|Couldn’t verify all changes. Check your connection and sync settings.
 sync_cleared|Server data cleared. Sync paused for the selected apps.
+settings_tab_about|About
+update_available_row|Update available
+update_available_toast|A new version is available. See Settings -> About.
+update_download|Download

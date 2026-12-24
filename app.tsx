@@ -86,12 +86,15 @@ import {
   startInstall
 } from "./src/guests/install";
 import { env } from "ziran/process/command";
+import { now } from "ziran/time/time";
 import { MiniPlayer } from "./src/shell/mini-player";
 import {
   remindersDue,
   remindersFrame,
   setReminderAnnouncement
 } from "./src/breaks/controller";
+import { updateDue, updateFrame } from "./src/profile/update";
+import { UpdateNotice } from "./src/profile/update-view";
 import { BreakNotice } from "./src/breaks/view";
 import "./src/shell/app.css";
 
@@ -176,7 +179,11 @@ function shellDue(time: number): number {
 // The theme and the break reminders are looked at between polls too.
 function sideDue(time: number): number {
   const theme = appearance.due?.() ?? 0;
-  return Math.min(Math.max(theme, time + 100), Math.max(remindersDue(), time + 100));
+  return Math.min(
+    Math.max(theme, time + 100),
+    Math.max(remindersDue(), time + 100),
+    Math.max(updateDue(time), time + 100)
+  );
 }
 
 const language = signal(0);
@@ -425,6 +432,10 @@ export function App() {
         // The guest page may have unmounted since the last interaction.
         flushGuestMetrics();
         const remindersChanged = remindersFrame(time, practiceRunning());
+        // The daily update check throttles itself; this only drives it. The
+        // frame clock restarts with the process, so the persistent gate uses
+        // Unix seconds from now() instead.
+        updateFrame(now());
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
@@ -519,6 +530,7 @@ export function App() {
     >
       <BreakNotice locale={() => language.value} />
       <ClearDataNotice locale={() => language.value} />
+      <UpdateNotice locale={() => language.value} />
       {picture() ? undefined : notice}
       {hideNavigation() ? undefined : (
         <AppBar active={tab.value} locale={language.value} />

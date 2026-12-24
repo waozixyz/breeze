@@ -2,6 +2,7 @@
 // show only the version; direct installs and desktop check once per day.
 import { signal } from "ziran";
 import { readData, writeData } from "ziran";
+import { now } from "ziran/time/time";
 import { service } from "ziran/host/host";
 import { start, poll, cancel, type Request, type Result } from "ziran/http/text";
 import version from "../version.txt";
@@ -247,6 +248,28 @@ export function updateFrame(now: number): void {
   status = "checking";
   nextPoll = now + 1;
   updateChanged.value++;
+}
+
+/** When the shell should wake this check again. The result is a delta from
+    the frame scheduler's own milliseconds, so it works with a clock that
+    restarts with the process; the gate itself uses persistent Unix seconds. */
+export function updateDue(timeMs: number, seconds: number = now()): number {
+  if (channel === undefined) {
+    return timeMs + 100;
+  }
+  if (channel !== "direct") {
+    return Infinity;
+  }
+  if (request !== undefined) {
+    return timeMs + Math.max(0, nextPoll - seconds) * 1000;
+  }
+  if (status === "available") {
+    return Infinity;
+  }
+  if (last >= 0) {
+    return timeMs + Math.max(0, last + daySeconds - seconds) * 1000;
+  }
+  return timeMs + 100;
 }
 
 /** Open the release page through the Android provider; desktop uses a link. */

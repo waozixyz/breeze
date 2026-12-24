@@ -298,3 +298,7 @@ sync_clearing|サーバーのデータをクリア中…
 sync_saved|同期設定を保存しました
 sync_failed|すべての変更を確認できませんでした。接続と同期設定を確認してください。
 sync_cleared|サーバーのデータをクリアしました。選択したアプリの同期は一時停止中です。
+settings_tab_about|アプリについて
+update_available_row|アップデートがあります
+update_available_toast|新しいバージョンがあります。設定 -> アプリについて をご覧ください。
+update_download|ダウンロード

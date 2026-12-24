@@ -298,3 +298,7 @@ sync_clearing|Borrando datos del servidor…
 sync_saved|Ajustes de sincronización guardados
 sync_failed|No se pudieron verificar todos los cambios. Comprueba tu conexión y los ajustes de sincronización.
 sync_cleared|Datos del servidor borrados. La sincronización está en pausa para las aplicaciones seleccionadas.
+settings_tab_about|Acerca de
+update_available_row|Actualización disponible
+update_available_toast|Hay una versión nueva. Consulta Configuración -> Acerca de.
+update_download|Descargar

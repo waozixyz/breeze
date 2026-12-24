@@ -298,3 +298,7 @@ sync_clearing|서버 데이터를 지우는 중…
 sync_saved|동기화 설정이 저장되었습니다
 sync_failed|모든 변경 사항을 확인하지 못했습니다. 연결과 동기화 설정을 확인하세요.
 sync_cleared|서버 데이터가 지워졌습니다. 선택한 앱의 동기화가 일시 중지되었습니다.
+settings_tab_about|정보
+update_available_row|업데이트 가능
+update_available_toast|새 버전이 있습니다. 설정 -> 정보를 확인하세요.
+update_download|다운로드

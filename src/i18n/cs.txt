@@ -298,3 +298,7 @@ sync_clearing|Data na serveru se vymazávají…
 sync_saved|Nastavení synchronizace uloženo
 sync_failed|Nepodařilo se ověřit všechny změny. Zkontrolujte připojení a nastavení synchronizace.
 sync_cleared|Data na serveru jsou vymazána. Synchronizace je pozastavena pro vybrané aplikace.
+settings_tab_about|O aplikaci
+update_available_row|Dostupná aktualizace
+update_available_toast|Je dostupná nová verze. Viz Nastavení -> O aplikaci.
+update_download|Stáhnout

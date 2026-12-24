@@ -298,3 +298,7 @@ sync_clearing|Effacement des données du serveur…
 sync_saved|Réglages de synchronisation enregistrés
 sync_failed|Impossible de vérifier toutes les modifications. Vérifiez votre connexion et les réglages de synchronisation.
 sync_cleared|Données du serveur effacées. La synchronisation est suspendue pour les applications sélectionnées.
+settings_tab_about|A propos
+update_available_row|Mise à jour disponible
+update_available_toast|Une nouvelle version est disponible. Voir Réglages -> A propos.
+update_download|Télécharger

@@ -298,3 +298,7 @@ sync_clearing|正在清除服务器数据…
 sync_saved|同步设置已保存
 sync_failed|无法确认所有更改。请检查你的网络连接和同步设置。
 sync_cleared|服务器数据已清除。所选应用的同步已暂停。
+settings_tab_about|关于
+update_available_row|有可用更新
+update_available_toast|有新版本。请在“设置”->“关于”中查看。
+update_download|下载

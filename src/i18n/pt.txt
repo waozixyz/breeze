@@ -298,3 +298,7 @@ sync_clearing|Limpando dados do servidor…
 sync_saved|Configurações de sincronização salvas
 sync_failed|Não foi possível verificar todas as alterações. Verifique sua conexão e as configurações de sincronização.
 sync_cleared|Dados do servidor limpos. A sincronização está pausada para os aplicativos selecionados.
+settings_tab_about|Sobre
+update_available_row|Atualização disponível
+update_available_toast|Há uma versão nova. Veja Configurações -> Sobre.
+update_download|Baixar

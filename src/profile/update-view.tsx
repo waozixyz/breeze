@@ -35,7 +35,6 @@ export function VersionLine(props: { locale: () => number }) {
           )}
         </div>
       ) : undefined}
-      <UpdateNotice locale={props.locale} />
     </div>
   );
 }
