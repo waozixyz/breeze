@@ -1,0 +1,5 @@
+/* Fixture-only style. The production reader dialog fills the window, so the
+   backdrop check constrains it to leave real presses beside it possible. */
+#library-reader {
+  width: 700px !important;
+}

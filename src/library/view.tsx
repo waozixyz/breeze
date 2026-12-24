@@ -111,6 +111,7 @@ function Tool(props: {
 }) {
   return (
     <button
+      id={"library-tool-" + props.name}
       className={props.pressed ? "library-tool library-pressed" : "library-tool"}
       aria-label={props.label}
       aria-pressed={props.pressed}
@@ -641,15 +642,23 @@ function ContentsPanel() {
   const chapter = reader.pages.length > 0 ? page().chapter : -1;
   return (
     <div className="library-panel-body">
-      {chapters.map((book, index) => (
-        <Choice
-          key={"chapter-" + index}
-          id={"library-chapter-" + index}
-          label={book.title}
-          selected={index === chapter}
-          onClick={() => openChapter(index)}
-        />
-      ))}
+      {chapters.map((book, index) => {
+        const choice = (
+          <Choice
+            key={"chapter-" + index}
+            id={"library-chapter-" + index}
+            label={book.title}
+            selected={index === chapter}
+            onClick={() => openChapter(index)}
+          />
+        );
+        // Reveal the current chapter without making Enter restart it.
+        return index === chapter ? (
+          <div key={"current-" + index} id="library-current-chapter" tabIndex={-1}>
+            {choice}
+          </div>
+        ) : choice;
+      })}
     </div>
   );
 }

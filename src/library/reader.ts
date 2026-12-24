@@ -401,7 +401,7 @@ export function openPanel(panel: string) {
     reader.selectEnd = 0;
   }
   if (panel === "contents" && reader.pages.length > 0) {
-    focus("library-chapter-" + page().chapter);
+    focus("library-current-chapter");
   }
   changed();
 }
