@@ -43,7 +43,8 @@ def seed(data, yesterday):
     (store / 'breeze/backup-case').write_text('upgrade')
     source = data / 'inbe'
     source.mkdir()
-    (source / 'inbe.db').touch()
+    with sqlite3.connect(source / 'inbe.db') as db:
+        db.execute('CREATE TABLE settings(user_id TEXT,key TEXT,value TEXT,updated_at INTEGER)')
     sample = silent_fixture()
     for kind in ('music', 'sounds'):
         folder = source / 'audio' / kind
@@ -64,3 +65,11 @@ def verify(breeze, practice):
     assert settings.get('practice_music_track_meditation') == 'v:4', settings
     assert settings.get('local_sound_1') == 'v:Cue B', settings
     assert settings.get('local_cue_bell') == 'v:1', settings
+
+
+def verify_reminder(state, width):
+    assert state['supported'], state
+    assert state['rows'] == [dict(slot=0, practice=1, hour=8, enabled=False, lastDay=0)], state
+    button = state.get('button')
+    assert button and button['x'] >= 0 and button['width'] > 0, state
+    assert button['x'] + button['width'] <= width, button

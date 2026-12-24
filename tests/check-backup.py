@@ -3,6 +3,7 @@
 Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
 ../../ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
 Use --legacy-audio for the upgrade and restart check.
+Use --reminder-delivery to check the private desktop notification service.
 Add --cross-device for the private Mesh node and Diary's photo-sync-device fixture.
 """
 import hashlib
@@ -201,7 +202,7 @@ def records(name):
 def check_legacy_audio():
     import runpy
     from datetime import date, timedelta
-    from upgrade_fixture import seed, verify
+    from upgrade_fixture import seed, verify, verify_reminder
     launch = runpy.run_path(str(Path(__file__).with_name('launch-state.py')))
     data = work / 'audio-upgrade'
     store = data / 'ziran'
@@ -232,6 +233,15 @@ def check_legacy_audio():
                 break
         else:
             raise AssertionError('the supported cue was not imported')
+        dialog = window('Isolated Breeze backup', app)
+        xdo('windowsize', '--sync', dialog, 360, 740)
+        observation = store / 'breeze/test-observation'
+        for _ in range(50):
+            time.sleep(.1)
+            state = json.loads(observation.read_text())['reminders']
+            if state.get('button') and state['button']['x'] < 180:
+                break
+        verify_reminder(state, 360)
         assert receipt not in values('breeze')
         assert not any('practice_music_track_meditation' in k for k in values('practice'))
         assert len(snapshot()) == 1, list(snapshot())
@@ -240,6 +250,19 @@ def check_legacy_audio():
     finally:
         launch['stop'](app)
     track.write_bytes(sample)
+    target = files / 'practice-music'
+    target.mkdir(exist_ok=True)
+    target.chmod(0o500)
+    app = subprocess.Popen([str(binary)], env=env)
+    try:
+        window('Isolated Breeze backup', app)
+        time.sleep(2)
+        assert app.poll() is None
+        assert receipt not in values('breeze') and len(snapshot()) == 1
+        assert not any('practice_music_track_meditation' in k for k in values('practice'))
+    finally:
+        launch['stop'](app)
+        target.chmod(0o700)
     for attempt in range(2):
         app = subprocess.Popen([str(binary)], env=env)
         try:
@@ -261,7 +284,47 @@ def check_legacy_audio():
             launch['stop'](app)
     for kind in ('music', 'sounds'):
         assert (source / 'audio' / kind / 'custom-01.wav').read_bytes() == sample
-    print('PASS unsupported recording, retry, occupied slot, cue, break history and restart')
+    print('PASS unsupported recording, write denial, retry, occupied slot, cue, break history, 360 px reminder and restart')
+
+
+def check_delivery():
+    # Put only this private process twelve seconds before the next 08:00 alarm.
+    # The system clock, desktop bus and user notification preferences stay untouched.
+    from datetime import date, timedelta
+    from upgrade_fixture import seed
+    import runpy
+    stop = runpy.run_path(str(Path(__file__).with_name('launch-state.py')))['stop']
+    data = work / 'alarm'
+    seed(data, (date.today() - timedelta(days=1)).isoformat())
+    folder = data / 'ziran/breeze'
+    settings = folder / 'legacy-v1.settings.json'
+    content = json.loads(settings.read_text())
+    content['settings']['reminder_0_enabled'] = '1'
+    settings.write_text(json.dumps(content))
+    match = "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"
+    with (data / 'notifications').open('w+') as log:
+        monitor = subprocess.Popen(['dbus-monitor', '--session', match], stdout=log)
+        try:
+            offset = int(time.time()) % 86400 - (8 * 3600 - 12)
+            hours, rest = divmod(abs(offset), 3600)
+            zone = f"TST{'-' if offset < 0 else '+'}{hours:02}:{rest//60:02}:{rest%60:02}"
+            env = dict(os.environ, XDG_DATA_HOME=str(data), ZX_NAMESPACE_ROOT=str(data / 'files'),
+                       TZ=zone, LC_ALL='C.UTF-8')
+            app = subprocess.Popen([str(binary)], env=env)
+            try:
+                for _ in range(80):
+                    time.sleep(.25)
+                    assert app.poll() is None and monitor.poll() is None
+                    text = (data / 'notifications').read_text()
+                    if 'Meditation' in text:
+                        break
+                assert text.count('member=Notify') == 1 and 'Meditation' in text, (text[-500:],
+                    json.loads((folder / 'test-observation').read_text())['reminders'])
+                print('PASS desktop notification delivered for the restored meditation reminder')
+            finally:
+                stop(app)
+        finally:
+            stop(monitor)
 
 
 def check_cues():
@@ -347,6 +410,9 @@ def cross_device():
         account.close()
 
 
+if '--reminder-delivery' in sys.argv:
+    check_delivery()
+    sys.exit(0)
 if '--legacy-audio' in sys.argv:
     check_legacy_audio()
     sys.exit(0)
