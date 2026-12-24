@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Drag apps with a mouse, swipe to scroll on touchscreens, or hold to edit with clearer pin buttons.
+
 ## [2.3.4] - 2026-12-24
 
 - Scroll through long habit lists more smoothly and see the first check-in sooner. Sync keeps the latest check-in.

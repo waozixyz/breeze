@@ -26,8 +26,13 @@
   color: var(--mui-text);
 }
 /* Editing: every card shows whether it is pinned, and can be carried. */
-.breeze-hub .breeze-card-editing {
-  border-color: var(--mui-outline);
+.breeze .breeze-hub button.breeze-edit-done {
+  border-radius: var(--mui-radius-pill);
+  padding: 8px 18px;
+  text-transform: none;
+}
+.breeze-hub .apps-list .breeze-card-editing button.apps-open {
+  padding-right: 58px;
 }
 .breeze-hub .breeze-card-carried {
   border-style: dashed;
@@ -37,30 +42,40 @@
 .breeze-hub .breeze-card-carried button.apps-open {
   opacity: 0.25;
 }
-.breeze-hub button.breeze-pin {
+.breeze .breeze-hub button.breeze-pin {
+  appearance: none;
   display: flex;
   align-items: center;
   justify-content: center;
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  min-height: 28px;
+  top: 0;
+  right: 0;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
   padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.breeze-hub .breeze-pin-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border-radius: var(--mui-radius-pill);
-  background: var(--mui-primary-main);
+  color: var(--mui-text-secondary);
+  background: var(--mui-hover);
+}
+.breeze-hub .breeze-pin-remove .breeze-pin-mark {
   color: var(--mui-primary-contrast);
-  box-shadow: var(--mui-elevation-2);
+  background: var(--mui-primary-main);
 }
-.breeze-hub button.breeze-pin-remove {
-  background: var(--mui-surface-container);
-  color: var(--mui-text);
-}
-.breeze-hub .apps-list button.breeze-pin {
-  top: 17px;
-  right: 12px;
+.breeze .breeze-hub .apps-list button.breeze-pin {
+  top: 7px;
+  right: 6px;
 }
 .breeze-hub .breeze-card-carried button.breeze-pin {
   opacity: 0;
@@ -77,13 +92,13 @@
   flex-direction: row;
   align-items: center;
   gap: 13px;
-  padding: 8px 13px;
+  padding: 0 13px;
 }
 .breeze-carried-grid {
   flex-direction: column;
   justify-content: center;
   gap: 7px;
-  padding: 13px 7px;
+  padding: 0 7px;
 }
 .breeze-expand,
 .breeze-color-field .mui-field,

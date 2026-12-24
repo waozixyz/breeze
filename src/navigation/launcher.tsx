@@ -58,6 +58,8 @@ function guestTile(size: number): Element {
 // The pin order shown while a card is carried. Dropping makes it the layout.
 const carried = signal<string[] | undefined>(undefined);
 const face = signal({ width: 0, height: 0 });
+let touch = false;
+let dragOwner = "";
 let grabX = 0,
   grabY = 0;
 
@@ -72,10 +74,14 @@ function over(id: string, point: DragPoint, margin = 0): boolean {
   );
 }
 
+function canArrange(): boolean {
+  return !!dragOwner && dragOwner === owner.value && !search.value.trim();
+}
+
 // A carried card takes the place of the pinned card under the pointer. Over
 // the other apps it leaves the pins; over the pinned group it joins them.
 function arrange(id: string, point: DragPoint): void {
-  if (search.value.trim()) {
+  if (!canArrange()) {
     return;
   }
   const order = carried.value ?? pins.value;
@@ -100,18 +106,22 @@ function arrange(id: string, point: DragPoint): void {
 }
 
 const drag = dragGesture({
-  handle: true,
   tap: (id) => {
     if (!editing.value) {
       openPage(id);
     }
   },
   move: arrange,
-  drop: (id, point) => {
-    arrange(id, point);
+  // dragGesture has already delivered the final pointer position to move.
+  drop: (_id, point) => {
     const next = carried.value;
     carried.value = undefined;
-    if (next !== undefined) {
+    if (
+      next &&
+      canArrange() &&
+      next.join() !== pins.value.join() &&
+      (over("breeze-group-pinned", point, 5) || over("breeze-group-catalog", point, 5))
+    ) {
       updateLayout(next, grid.value);
     }
   },
@@ -242,6 +252,8 @@ function press(id: string, event: PointerEvent): void {
   if (!box) {
     return;
   }
+  touch = event.pointerType === "touch";
+  dragOwner = owner.value;
   grabX = event.clientX - box.x;
   grabY = event.clientY - box.y;
   face.value = { width: box.width, height: box.height };
@@ -253,8 +265,13 @@ function frame(time: number): boolean {
   if (drag.active.value === "") {
     return false;
   }
+  if (dragOwner !== owner.value) {
+    release();
+    return true;
+  }
   let changed = drag.frame(time);
-  if (!editing.value && owner.value !== "" && drag.moving.value) {
+  // Only a deliberate touch hold enters edit mode. Mouse drags stand alone.
+  if (touch && !editing.value && canArrange() && drag.moving.value) {
     editing.value = true;
     changed = true;
   }
@@ -290,7 +307,7 @@ export function Launcher(props: { locale: number }) {
   const width = Math.max(1, Math.min(840, viewport().width - 32));
   const edit = editing.value;
   const picture = profilePicture("entity");
-  const moving = drag.moving.value ? drag.active.value : "";
+  const moving = drag.moving.value && canArrange() ? drag.active.value : "";
   const order = carried.value ?? pins.value;
   const size = grid.value ? 52 : 44;
   return (
@@ -311,6 +328,29 @@ export function Launcher(props: { locale: number }) {
       width={width}
       columns={width >= 510 ? 3 : width < 275 ? 1 : 2}
       grid={grid.value}
+      toolbar={
+        !edit && owner.value ? (
+          <IconButton
+            id="breeze-edit-apps"
+            className="apps-icon"
+            title={text("launcher_edit_apps")}
+            aria-label={text("launcher_edit_apps")}
+            onClick={() => {
+              editing.value = true;
+            }}
+          >
+            <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden={true}>
+              <path
+                d="M4 16L16 4Q17.5 2.5 19 4L20 5Q21.5 6.5 20 8L8 20L3 21ZM14 6L18 10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width={2}
+                stroke-linejoin="round"
+              />
+            </svg>
+          </IconButton>
+        ) : undefined
+      }
       changeLayout={edit ? undefined : (tiles) => updateLayout(pins.value, tiles)}
       query={search.value}
       search={(value) => {
@@ -320,6 +360,7 @@ export function Launcher(props: { locale: number }) {
       open={(id) => openPage(id)}
       icon={(id) => (id === "guests" ? guestTile(size) : artwork(icons[id], size))}
       gesture={(item: AppEntry) => ({
+        pointerYields: () => touch && !drag.moving.value,
         onPointerDown: (event: PointerEvent) => press(item.id, event),
         onContextMenu: (event: PointerEvent) => showMenu(item.id, event),
         onPointerMove: drag.move,
@@ -334,7 +375,12 @@ export function Launcher(props: { locale: number }) {
       }
       end={
         edit ? (
-          <Button id="breeze-edit-done" onClick={leaveEditing}>
+          <Button
+            id="breeze-edit-done"
+            variant="contained"
+            className="breeze-edit-done"
+            onClick={leaveEditing}
+          >
             {text("done_button")}
           </Button>
         ) : (
@@ -396,7 +442,7 @@ export function Launcher(props: { locale: number }) {
               className={
                 grid.value ? "breeze-carried breeze-carried-grid" : "breeze-carried"
               }
-              style={"height:" + face.value.height + "px"}
+              style={"height:" + (face.value.height - 2) + "px"}
               aria-hidden={true}
             >
               {moving === ""
@@ -425,15 +471,18 @@ export function Launcher(props: { locale: number }) {
             title={toggle}
             onClick={() => togglePin(id)}
           >
-            <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden={true}>
-              <path
-                d={pinned ? "M6 12H18" : "M6 12H18M12 6V18"}
-                fill="none"
-                stroke="currentColor"
-                stroke-width={2.6}
-                stroke-linecap="round"
-              />
-            </svg>
+            <span className="breeze-pin-mark" aria-hidden={true}>
+              <svg viewBox="0 0 24 24" width={20} height={20}>
+                <path
+                  d="M14 3L21 10L19 11L17 11L13 16L13 19L5 11L8 11L13 7L13 5ZM9 15L3 21"
+                  fill={pinned ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  stroke-width={1.9}
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
           </IconButton>
         );
       }}

@@ -24,7 +24,7 @@ ui = true
 "@react-native-async-storage/async-storage" = "ziran/react/async-storage"
 
 [dependencies]
-"waozi/apps" = "9bb211de897d7d21fb5eccb0e0eec6064d211613"
+"waozi/apps" = "6b5abbb74326b5345c456d7c58f24cc0c29081ed"
 "waozi/diary" = "63a1dc141e58b481c34036ef3de3466ff944f592"
 "waozi/entity" = "abeab3db41cc320c931b61533c8498f5043db3a4"
 "waozi/grants" = "40df2c817a60e60050954037d0036abeb9aeca15"
