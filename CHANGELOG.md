@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- On Android, the scrollbar follows fast swipes and the list stays in place when you stop it with another touch.
+- Habits prepares real rows above and below the screen to prevent empty gaps when you swipe or reverse direction.
+
 ## [2.3.5] - 2026-12-25
 
 - The Apps screen shows your @username on the Profile button when you’re signed in and have a username.
