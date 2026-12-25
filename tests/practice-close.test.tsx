@@ -5,8 +5,8 @@ import {
   practiceRunning,
   startExercise,
 } from "waozi/practice/embedded";
-import { App } from "./app";
-import { selectTab, tab } from "./src/shell/state";
+import { App } from "../app";
+import { selectTab, tab } from "../src/shell/state";
 
 if (documents("breeze").read("isolated-close").text !== "1") {
   throw "Run tests/check-practice-close.sh";

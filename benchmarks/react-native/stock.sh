@@ -1,15 +1,15 @@
 #!/bin/sh
 # Build the React Native source in this folder with the stock toolchain:
 # Metro, Hermes and Gradle. The generated project lives in build/rn.
-#   rn/stock.sh setup              create the project and install its packages
-#   rn/stock.sh build [ABI...]     release APK, armeabi-v7a unless told otherwise
-#   rn/stock.sh check              type-check against React Native's own types
+#   benchmarks/react-native/stock.sh setup              create the project and install its packages
+#   benchmarks/react-native/stock.sh build [ABI...]     release APK, armeabi-v7a unless told otherwise
+#   benchmarks/react-native/stock.sh check              type-check against React Native's own types
 set -eu
 
 version=0.88.1
 package=${BREEZE_RN_PACKAGE:-xyz.waozi.breeze.bench.rn}
 src=$(cd "$(dirname "$0")" && pwd)
-app=$(dirname "$src")/build/rn
+app=$(dirname "$(dirname "$src")")/build/rn
 
 setup() {
   mkdir -p "$app"
@@ -31,7 +31,7 @@ const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
 const defaults = getDefaultConfig(__dirname);
 
 module.exports = mergeConfig(defaults, {
-  watchFolders: [path.resolve(__dirname, "../../rn")],
+  watchFolders: [path.resolve(__dirname, "../../benchmarks/react-native")],
   resolver: {
     assetExts: [...defaults.resolver.assetExts, "opus"],
     nodeModulesPaths: [path.resolve(__dirname, "node_modules")]
@@ -44,7 +44,7 @@ METRO
   sed -i \
     -e "s/applicationId \".*\"/applicationId \"$package\"/" \
     -e "s|storeFile file(.*)|storeFile file(System.getProperty(\"user.home\") + \"/.android/debug.keystore\")|" \
-    -e 's|^react {|react {\n    entryFile = file("../../../../rn/index.js")|' \
+    -e 's|^react {|react {\n    entryFile = file("../../../../benchmarks/react-native/index.js")|' \
     -e 's|^android {|android {\n    androidResources { noCompress "opus" }|' \
     app/build.gradle
   sed -i 's/HelloWorld/Breeze/' app/src/main/java/com/helloworld/MainActivity.kt
@@ -71,7 +71,7 @@ case $command in
   build) build "$@" ;;
   check) check ;;
   *)
-    echo "rn/stock.sh: unknown command $command" >&2
+    echo "benchmarks/react-native/stock.sh: unknown command $command" >&2
     exit 2
     ;;
 esac

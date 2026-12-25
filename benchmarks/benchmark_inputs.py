@@ -16,7 +16,7 @@ SUFFIXES = {'.c', '.h', '.cc', '.cpp', '.tsx', '.ts', '.css', '.inc', '.def',
             '.gif', '.ico', '.ttf', '.otf', '.woff', '.woff2', '.bin', '.vrm',
             '.glb', '.gltf', '.opus', '.ogg', '.wav', '.mp3', '.mp4', '.zx'}
 NAMES = {'Makefile', 'CMakeLists.txt', 'meson.build', 'native-env', 'ziran'}
-HARNESS = ('practice-close.test.tsx', 'tests/practice-close.c',
+HARNESS = ('tests/practice-close.test.tsx', 'tests/practice-close.c',
            'benchmarks/diary-practice.c', 'benchmarks/diary-practice.py',
            'benchmarks/diary-practice.sh', 'benchmarks/benchmark_inputs.py',
            'benchmarks/runner_state.py', 'benchmarks/process_state.py',

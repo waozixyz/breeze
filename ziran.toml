@@ -15,12 +15,13 @@ ui = true
 [entries.android]
 "alarms" = "ziran/host/alarms/service.json"
 
-# The standard React Native source in rn/ names the packages the stock build uses.
+# The standard React Native source in benchmarks/react-native/ names the packages the stock build uses.
 [imports]
 "react" = "ziran/react"
 "react-native" = "ziran/react/native"
 "react-native-safe-area-context" = "ziran/react/safe-area"
 "react-native-svg" = "ziran/react/svg"
+"react-native-sound" = "ziran/react/sound"
 "@react-native-async-storage/async-storage" = "ziran/react/async-storage"
 
 [dependencies]

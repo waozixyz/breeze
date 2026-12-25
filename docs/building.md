@@ -12,6 +12,8 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 - `src/i18n` holds the locale selector and translations. `src/migration` imports existing data.
 - `assets` contains shared artwork and practice models.
 - `android`, `extensions` and `site` contain platform integrations.
+- `tests` holds test entry points, fixture styles and their runners.
+- `benchmarks/react-native` contains the breathing session used to compare stock React Native and Ziran. The stock build writes generated files to `build/rn`.
 - `release` builds and verifies the distribution packages. GitHub and Gitea workflows live in their respective workflow directories.
 
 ## Development

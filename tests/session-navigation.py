@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
     artifacts.mkdir(parents=True, exist_ok=True)
     image = args.image.resolve() if args.image else artifacts / 'session-navigation'
     if not args.image:
-        subprocess.run(['../../ziran/ziran', 'build', 'session-navigation.test.tsx',
+        subprocess.run(['../../ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
                         '--target', 'native', '-o', image], cwd=root, env=env, check=True)
     store = data / 'ziran/breeze'
     store.mkdir(parents=True)

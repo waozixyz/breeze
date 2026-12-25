@@ -121,7 +121,7 @@ def main():
     image = args.image.resolve() if args.image else root / 'build/launch-state'
     image.parent.mkdir(parents=True, exist_ok=True)
     if not args.image:
-        subprocess.run(['../../ziran/ziran', 'build', 'launch-state.test.tsx',
+        subprocess.run(['../../ziran/ziran', 'build', 'tests/launch-state.test.tsx',
                         '--target', 'native', '-o', str(image)], cwd=root, check=True)
     try:
         for migrated in (False, True):

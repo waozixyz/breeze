@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the stock React Native build of rn/ with its Ziran build on one phone.
+"""Compare the stock React Native build of benchmarks/react-native/ with its Ziran build on one phone.
 
 Both APKs come from the same source and run under their own package names, so an
 installed Breeze stays untouched. Runs alternate between the apps. The script only

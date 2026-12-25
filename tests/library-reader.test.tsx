@@ -4,11 +4,11 @@
 // tests/library-reader.py under a private display.
 import { bounds, print, signal } from "ziran";
 import { documents } from "ziran/storage/documents";
-import { App } from "./app";
-import { Library } from "./src/library/view";
-import { reader, reading, revision } from "./src/library/reader";
-import { owner, page } from "./src/navigation/launcher-state";
-import { tab } from "./src/shell/state";
+import { App } from "../app";
+import { Library } from "../src/library/view";
+import { reader, reading, revision } from "../src/library/reader";
+import { owner, page } from "../src/navigation/launcher-state";
+import { tab } from "../src/shell/state";
 import "./library-reader.test.css";
 
 if (documents("breeze").read("isolated-library").text !== "1") {

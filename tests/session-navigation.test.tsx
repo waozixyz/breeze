@@ -6,10 +6,10 @@ import type { DocumentWrite } from "ziran/storage/documents";
 import { accountOwner, accountSession, accountStatus } from "waozi/entity/profile";
 import { handleRequest } from "waozi/habits/embedded";
 import { miniPlayer, practiceRunning, startExercise } from "waozi/practice/embedded";
-import { App, closeBreezeWindow } from "./app";
-import { selectedScope, selectTab, tab } from "./src/shell/state";
-import { reminderEngine, reminderIndex, reminderStatus } from "./src/breaks/controller";
-import { accountKey, openPage } from "./src/navigation/launcher-state";
+import { App, closeBreezeWindow } from "../app";
+import { selectedScope, selectTab, tab } from "../src/shell/state";
+import { reminderEngine, reminderIndex, reminderStatus } from "../src/breaks/controller";
+import { accountKey, openPage } from "../src/navigation/launcher-state";
 
 if (documents("breeze").read("isolated-navigation").text !== "1") {
   throw "Run tests/session-navigation.py";

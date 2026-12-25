@@ -3,8 +3,8 @@
 import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
 import { practiceStartId } from "waozi/practice/embedded";
-import { App, closeBreezeWindow } from "./app";
-import { accountKey, pins } from "./src/navigation/launcher-state";
+import { App, closeBreezeWindow } from "../app";
+import { accountKey, pins } from "../src/navigation/launcher-state";
 
 if (documents("breeze").read("isolated-launch").text !== "1") {
   throw "Run tests/launch-state.py";

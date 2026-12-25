@@ -34,5 +34,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "../../ziran/types/ziran-core.d.ts"],
-  "exclude": ["modules", "build", "rn"]
+  "exclude": ["modules", "build", "benchmarks/react-native"]
 }

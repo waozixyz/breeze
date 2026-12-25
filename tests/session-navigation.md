@@ -1,7 +1,7 @@
 # Local session navigation
 
 Run `python3 tests/session-navigation.py` from the Breeze checkout. It builds
-`session-navigation.test.tsx`, which mounts the production `App`, then uses
+`tests/session-navigation.test.tsx`, which mounts the production `App`, then uses
 actual pointer and text input on a private Xvfb display. A private HOME and
 network namespace isolate generated Entity accounts and Habits documents.
 Every child process is joined on success or failure. No desktop capture,

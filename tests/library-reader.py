@@ -120,7 +120,7 @@ def main():
         return
     with tempfile.TemporaryDirectory(prefix='reader-') as tmp:
         image = Path(tmp) / 'library-reader'
-        subprocess.run([SDK / 'ziran', 'build', 'library-reader.test.tsx', '--target', 'native',
+        subprocess.run([SDK / 'ziran', 'build', 'tests/library-reader.test.tsx', '--target', 'native',
                         '-o', image], cwd=ROOT, check=True)
         subprocess.run([SDK / 'tools/private-app', '--folder', image.parent / 'sandbox',
                         sys.executable, Path(__file__).resolve(), image], cwd=ROOT, check=True, timeout=75)
