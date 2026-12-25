@@ -77,6 +77,19 @@ def test_presented(m):
     check(frames == {1712915300000000, 1712915345000000}, 'presented picks actual-present ns')
 
 
+def test_late_frames(m):
+    log = ('ZX_DAMAGE\t100000000\t0\t0\t10\t55\n'
+           'ZX_FRAME\t95000000\t100000000\t1\n'
+           'ZX_FRAME\t138000000\t150000000\t0\n'
+           'ZX_DAMAGE\t230000000\t0\t0\t600\t1200\n'
+           'ZX_FRAME\t224500000\t230000000\t1\n')
+    stale, fresh = m.late_frames([100000000, 170000000, 240000000], log)
+    check(stale['kind'] == 'unattributed' and stale['draw_and_swap_ms'] is None,
+          'ignore swaps before the gap and failed swaps')
+    check(fresh['kind'] == 'content' and fresh['draw_and_swap_ms'] == 5.5
+          and fresh['swap_age_ms'] == 10, 'distinguish drawing from presentation')
+
+
 def test_frame_kind(m):
     check(m.frame_kind([661, 100, 10, 179]) == 'scrollbar_fade', 'narrow rect is a scrollbar fade')
     check(m.frame_kind([0, 300, 640, 200]) == 'content', 'wide rect is content damage')
@@ -153,6 +166,7 @@ test_stored_days(load_and_run)
 test_present_bounds(load_and_run)
 test_presented(load_and_run)
 test_frame_kind(load_and_run)
+test_late_frames(load_and_run)
 test_fixture(load_and_run)
 test_rollback(load_and_run)
 test_screencap_header(load_and_run)

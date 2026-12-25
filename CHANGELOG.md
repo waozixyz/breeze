@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Habits keeps the next screen ready when you reverse direction at either end of the list.
+- Habits keeps nearby rows ready on reversals and does less work to draw repeated text while scrolling.
 - Sun Salutation opens its controls while the 3D figure loads.
 - Desktop apps keep running while an update replaces native libraries.
 - Checking off a habit does less work to update the screen.

@@ -169,6 +169,31 @@ def frame_kind(rect):
     return 'scrollbar_fade' if rect[2] <= 16 else 'content'
 
 
+def late_frames(times, log):
+    """Correlate gaps with successful swaps inside them, never a stale redraw."""
+    damage, swaps = {}, {}
+    for line in log.splitlines():
+        fields = line.split()
+        if line.startswith('ZX_DAMAGE\t') and len(fields) == 6:
+            damage[int(fields[1])] = list(map(int, fields[2:]))
+        elif line.startswith('ZX_FRAME\t') and len(fields) == 4 and fields[3] == '1':
+            swaps[int(fields[2])] = int(fields[1])
+    late = []
+    for index, (previous, shown) in enumerate(zip(times, times[1:]), 1):
+        gap = round((shown - previous) / 1e6, 2)
+        if gap <= 50:
+            continue
+        # SurfaceFlinger can queue frames. The latest swap is a diagnostic,
+        # not proof that it supplied the buffer presented at this instant.
+        swap = max((end for end in swaps if previous < end <= shown), default=None)
+        rect = damage.get(swap)
+        late.append(dict(index=index, gap_ms=gap,
+                         swap_age_ms=round((shown - swap) / 1e6, 2) if swap else None,
+                         draw_and_swap_ms=round((swap - swaps[swap]) / 1e6, 2) if swap else None,
+                         rect=rect, kind=frame_kind(rect)))
+    return late
+
+
 def swipe(layer, start, end, timing, ms=200):
     foreground()
     report = f'dumpsys SurfaceFlinger --latency {shlex.quote(layer)}'
@@ -185,22 +210,7 @@ def swipe(layer, start, end, timing, ms=200):
         if not pid.isdigit():
             raise RuntimeError('Expected one test process')
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
-        damage = {int(fields[1]): list(map(int, fields[2:])) for line in log.splitlines()
-                  if line.startswith('ZX_DAMAGE\t') and len(fields := line.split()) == 6}
-        swaps = [int(fields[2]) for line in log.splitlines() if line.startswith('ZX_FRAME\t')
-                 and len(fields := line.split()) == 4 and fields[3] == '1']
-        # Keep raw presentation gaps, including idle time before a scrollbar fades.
-        # Report damage from the closest preceding swap as a diagnostic only.
-        result['late_frames'] = []
-        for index, gap in enumerate(gaps):
-            if gap <= 50:
-                continue
-            shown = times[index + 1]
-            swap = max((end for end in swaps if end <= shown), default=None)
-            rect = damage.get(swap)
-            result['late_frames'].append(dict(index=index + 1, gap_ms=gap,
-                swap_age_ms=round((shown - swap) / 1e6, 2) if swap else None,
-                rect=rect, kind=frame_kind(rect)))
+        result['late_frames'] = late_frames(times, log)
     time.sleep(1.8)
     return result
 
