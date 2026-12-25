@@ -4,6 +4,7 @@
 #   benchmarks/react-native/stock.sh setup              create the project and install its packages
 #   benchmarks/react-native/stock.sh build [ABI...]     release APK, armeabi-v7a unless told otherwise
 #   benchmarks/react-native/stock.sh check              type-check against React Native's own types
+#   benchmarks/react-native/stock.sh src                type-check and Metro-bundle the portable production components in src/ (no Gradle)
 set -eu
 
 version=0.88.1
@@ -64,12 +65,56 @@ check() {
   "$app/node_modules/.bin/tsc" --project "$src/tsconfig.json" --noEmit
 }
 
-command=${1:?setup, build or check}
+# Type-check and bundle the portable production components in src/ with the
+# stock toolchain. The entry imports the real source files, never the
+# benchmark's duplicated copies, so both steps fail if an import outside the
+# benchmark folder stops resolving.
+src_check() {
+  # 1. stock TypeScript check against React Native's own types
+  "$app/node_modules/.bin/tsc" --project "$src/src-tsconfig.json" --noEmit
+
+  # 2. stock Metro bundle for Android
+  bundle=$app/_bundle/src-entry.android.bundle
+  mkdir -p "$app/_bundle"
+  (cd "$app" && ./node_modules/.bin/react-native bundle \
+    --config "$src/src-metro.config.js" \
+    --entry-file "$src/src-entry.tsx" \
+    --platform android --dev false \
+    --bundle-output "$bundle")
+  [ -s "$bundle" ] || {
+    echo "benchmarks/react-native/stock.sh: Metro wrote no bundle" >&2
+    exit 1
+  }
+
+  # 3. the bundle must carry the real src component, not a substitute: every
+  # SVG path literal from the production source has to survive minification
+  root=$(dirname "$(dirname "$src")")
+  for literal in $(grep -oE '"M[^"]+"' "$root/src/navigation/app-icon.tsx" | sort -u); do
+    if ! grep -qF -- "$literal" "$bundle"; then
+      echo "benchmarks/react-native/stock.sh: bundle is missing src/navigation/app-icon.tsx literal $literal" >&2
+      exit 1
+    fi
+  done
+  for marker in tablist breeze-tab- accessibilityLabel src-check-first; do
+    if ! grep -qF -- "$marker" "$bundle"; then
+      echo "benchmarks/react-native/stock.sh: bundle is missing src/navigation/tab-bar.tsx marker $marker" >&2
+      exit 1
+    fi
+  done
+  cp "$bundle" "$bundle.js"
+  node --check "$bundle.js"
+  rm "$bundle.js"
+  paths=$(grep -oE '"M[^"]+"' "$bundle" | wc -l)
+  echo "src check ok: $(wc -c < "$bundle") bytes, $paths SVG paths present"
+}
+
+command=${1:?setup, build, check or src}
 shift
 case $command in
   setup) setup ;;
   build) build "$@" ;;
   check) check ;;
+  src) src_check ;;
   *)
     echo "benchmarks/react-native/stock.sh: unknown command $command" >&2
     exit 2

@@ -1,0 +1,18 @@
+{
+  "extends": "../../build/rn/node_modules/@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "react": ["../../build/rn/node_modules/@types/react"],
+      "react/*": ["../../build/rn/node_modules/@types/react/*"],
+      "react-native": ["../../build/rn/node_modules/react-native/types_generated"],
+      "react-native/*": ["../../build/rn/node_modules/react-native/types_generated/*"],
+      "*": ["../../build/rn/node_modules/*"]
+    }
+  },
+  "include": [
+    "src-entry.tsx",
+    "../src/navigation/app-icon.tsx",
+    "../src/navigation/tab-bar.tsx"
+  ]
+}
