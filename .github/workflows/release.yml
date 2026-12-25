@@ -2,18 +2,8 @@ name: Build Inner Breeze release
 on:
   push:
     branches: [master]
-    # The tag workflow publishes the original run. Its receipt commit contains
-    # only these generated files and can land before the public release exists.
-    paths-ignore:
-      - release/receipt.json
-      - release/assets.sha256
-      - android/unsigned.sha256
-      - android/bundle.sha256
-      - android/play.sha256
-      - android/chrome.sha256
-      - android/signed.sha256
-      - docs/**
-      - README.md
+    # Only the release preparation commit opts into the package matrix.
+    paths: ['android/version.properties']
   workflow_dispatch:
     inputs:
       rehearsal:
@@ -22,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: breeze-release-${{ github.sha }}
+  group: breeze-release-${{ inputs.rehearsal && github.sha || github.ref }}
   cancel-in-progress: false
 jobs:
   source:
@@ -30,30 +20,20 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       build: ${{ steps.version.outputs.build }}
-      backups: ${{ steps.version.outputs.backups }}
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
-          fetch-depth: 2
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
         run: |
-          # Include every release, manual run and multi-commit push. Only skip
-          # the browser suite when a known single change cannot affect the app.
-          if [[ -z "$BEFORE" || $(git rev-parse HEAD^) != "$BEFORE" ]] ||
-             ! git diff --quiet "$BEFORE" HEAD -- app.tsx src modules assets tests release site android \
-                  ziran.lock ziran.toml .github/workflows/release.yml; then
-            echo backups=yes >> "$GITHUB_OUTPUT"
-          fi
           ./release/update-version.sh
           . android/version.properties
           gh api 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
           if ! grep -Fxq "v$versionName" "$RUNNER_TEMP/tags"; then
             echo build=yes >> "$GITHUB_OUTPUT"
-          elif grep -Fxq '## [Unreleased]' CHANGELOG.md; then
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             # Build the current web app between releases. Never change a published tag.
             echo build=${{ inputs.rehearsal && 'yes' || 'web' }} >> "$GITHUB_OUTPUT"
           fi
@@ -217,7 +197,6 @@ jobs:
           bash ../waozi/breeze/release/prepare.sh meson ninja-build nasm zip
           bash ../waozi/breeze/release/web.sh '${{ needs.source.outputs.build }}'
       - name: Check local data clearing and backup transfers in the packaged app
-        if: needs.source.outputs.build == 'yes' || needs.source.outputs.backups == 'yes'
         timeout-minutes: 6
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/breeze-browsers

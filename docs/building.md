@@ -119,8 +119,14 @@ before publishing the GitHub draft. Retrying reuses matching attachments.
 Platform packages are published on GitHub only; Gitea keeps the source, tags
 and ZX packages.
 
-Between releases a push builds the web app only. Documentation and generated
-receipt changes alone skip the build. App changes and releases run the backup
+Only pushes to `master` that change `android/version.properties` start an
+automatic release build. Ordinary commits and generated receipts do not run
+GitHub checks. Keep the candidate at the tip of `master` until its receipt
+lands. If a fix moves the tip, explicitly request verification of the corrected
+candidate with `gh workflow run release.yml -R waozixyz/breeze --ref master`.
+The timer requires a successful build of the exact revision it signs.
+
+Releases and manual web checks run the backup
 suite against the packaged web ZIP in Firefox. This includes interrupted imports,
 photos, music and repeat imports for each app. To run the same test locally with
 Playwright’s Firefox installed, set `PLAYWRIGHT_BROWSERS_PATH` to its cache
