@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.4] - 2026-12-24
+
 - Android prepares banner artwork ahead of swipes and reuses layers, captions and theme styles to speed up the first practice switch.
 - Preset text fields stand out from panels. Profile buttons have space between them.
 - Achievements follows your theme and shows locks until you earn each badge. Tap to see the artwork and progress.
@@ -12,9 +14,6 @@
 - Find About and available updates at the bottom of Profile.
 - Profile keeps sign-in and key import for signed-out users and shows the server address in Nodes. Dew rounds storage up to whole MB.
 - Diary asks before the first AI spelling check. Its switch is gone from Profile.
-
-## [2.3.4] - 2026-12-24
-
 - Open Habits sooner, scroll long lists more smoothly and save the first check-in faster, even with years of history. Sync keeps the latest check-in.
 - Hide the experimental Guests tile in regular Android builds.
 - Drag apps with a mouse, swipe to scroll on touchscreens, or hold to edit with clearer pin buttons.
