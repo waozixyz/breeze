@@ -1,0 +1,15 @@
+{
+  "id":"inner-breeze-one-breath", "title":"One breath, four sides", "project":"waozi/breeze",
+  "length":23, "fps":30, "poster":1.6,
+  "formats":{"portrait":[1080,1920]}, "root":"../../..", "page":"index.html",
+  "output":"../../../build/videos/one-breath", "export":"~/Videos/Inner Breeze/One Breath",
+  "score":{"prompt":"Original wind and a single bowl struck at each corner, without narration."},
+  "scenes":[
+    {"key":"invite","from":0,"to":3,"focal":"Meditator framed by the breathing square","focus":[0.32,0.4,0.31,0.24]},
+    {"key":"inhale","from":3,"to":7,"focal":"Meditator within the rising trace","focus":[0.32,0.4,0.31,0.24]},
+    {"key":"hold","from":7,"to":11,"focal":"Meditator inside the square","focus":[0.32,0.4,0.31,0.24]},
+    {"key":"exhale","from":11,"to":15,"focal":"Meditator within the descending trace","focus":[0.32,0.4,0.31,0.24]},
+    {"key":"pause","from":15,"to":19,"focal":"Meditator above the closing trace","focus":[0.32,0.4,0.31,0.24]},
+    {"key":"close","from":19,"to":23,"focal":"Seated meditator by the lake","focus":[0.32,0.4,0.31,0.24]}
+  ]
+}

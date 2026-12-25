@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><title>One breath, four sides</title>
+<canvas width="1080" height="1920"></canvas>
+<script type="module">
+import {run} from '/.video/runtime.js'
+const canvas = document.querySelector('canvas')
+const c = canvas.getContext('2d', {willReadFrequently:true})
+const [lake, person] = await Promise.all(['landscape','character'].map(async name => {
+  const img = new Image()
+  img.src = `/site/static/images/hero/meditation-${name}.webp`
+  await img.decode()
+  return img
+}))
+const sky = c.createLinearGradient(0,0,0,1200)
+sky.addColorStop(0,'#94bed3')
+sky.addColorStop(.48,'#d7e8e6')
+sky.addColorStop(1,'#fff6df')
+const ink = '#123e42', jade = '#226858', cream = '#fff9e9'
+const clamp = x => Math.min(1, Math.max(0,x))
+const ease = x => .5-.5*Math.cos(Math.PI*clamp(x))
+function type(s,y,font,color=ink,tracking=0) {
+  c.font=font
+  c.textAlign='center'
+  c.letterSpacing=tracking+'px'
+  c.fillStyle=color
+  c.fillText(s,510,y)
+}
+function disk(x,y,r,color) {
+  c.fillStyle=color
+  c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill()
+}
+// One side per phase, beginning at the lower left.
+const points=[[207,1290],[207,684],[813,684],[813,1290],[207,1290]]
+function trace(p,width,color) {
+  c.beginPath(); c.moveTo(...points[0])
+  let x,y
+  for(let i=0;i<4;i++) {
+    const [a,b]=points[i], [u,v]=points[i+1], q=clamp(p-i)
+    x=a+(u-a)*q; y=b+(v-b)*q
+    c.lineTo(x,y)
+    if(q<1) break
+  }
+  c.lineJoin=c.lineCap='round'; c.lineWidth=width; c.strokeStyle=color; c.stroke()
+  return [x,y]
+}
+// Bring the illustrated rock shelf under the cushion. Blend only over water.
+const shore = document.createElement('canvas')
+shore.width=1080; shore.height=730
+const ground=shore.getContext('2d')
+ground.drawImage(lake, -2000, -1810, 5080, 2540)
+const edge=ground.createLinearGradient(0,0,0,102)
+edge.addColorStop(0,'transparent'); edge.addColorStop(1,'black')
+ground.globalCompositeOperation='destination-in'
+ground.fillStyle=edge; ground.fillRect(0,0,1080,880)
+function draw(t) {
+  c.fillStyle=sky; c.fillRect(0,0,1080,1920)
+  const p=clamp((t-3)/16)*4
+  const breath=ease(p)-ease(p-2)
+  disk(510,950,179+78*breath,'#fff3d8')
+  c.drawImage(lake,-1026,384,3072,1536)
+  // Short glints move with the wind across the water.
+  for(let i=0;i<72;i++) {
+    const a=i*83.7+t*(.9+i%5*.21)
+    c.fillStyle=`rgba(249,255,240,${.12+.12*Math.sin(a)})`
+    c.fillRect(i*173%1080+12*Math.cos(a),1060+i*47%75,10+i%29,2)
+  }
+  c.drawImage(shore,0,1040,1080,880)
+  c.fillStyle="#392f3980"
+  c.beginPath(); c.ellipse(510,1220,218,24,0,0,Math.PI*2); c.fill()
+  c.drawImage(person,600,212,336,430,308,729,404,517)
+  c.save()
+  c.globalAlpha=1-ease((t-19)/.65)
+  trace(4,12,'#173e455e'); trace(4,6,'#fff9e9ce')
+  const progress=t<3?4*ease(t/2.35):p
+  if(t<3) c.globalAlpha=1-ease((t-2.35)/.6)
+  trace(progress,17,cream); const [x,y]=trace(progress,10,jade)
+  c.globalAlpha=1-ease((t-19)/.65)
+  for(const pt of points.slice(1)) disk(...pt,10,cream)
+  disk(x,y,39+6*Math.sin(t*Math.PI*2),'#fff7de66')
+  disk(x,y,29,ink); disk(x,y,23,'#ffae62'); disk(x-6,y-7,7,cream)
+  c.restore()
+  const end=t>=19, start=t<3
+  const phase=Math.floor(p), beat=(t-3)%4
+  c.save()
+  c.globalAlpha=end?ease((t-19)/.52):start?1-ease((t-2.68)/.32):1
+  type(end?'BOX BREATHING':'INNER BREEZE',282,'bold 34px Arial',jade,7)
+  if(start) {
+    type('One breath.',428,'106px Georgia')
+    type('Four sides.',548,'italic 106px Georgia')
+  } else if(end) {
+    type('Inner Breeze',443,'111px Georgia')
+    type('innerbreeze.org',548,'48px Arial',jade)
+  } else {
+    c.globalAlpha=.8+.2*ease(beat/.15)
+    type(['Breathe in','Hold','Breathe out','Hold'][phase],465,'112px Georgia')
+    for(let i=0;i<4;i++) {
+      const r=12+6*Math.sin(Math.PI*clamp(beat-i))
+      disk(402+i*72,560,r,i<=beat?jade:'#93b5b6')
+    }
+  }
+  c.restore()
+}
+run({length:23,fps:30,canvas,draw})
+</script>
