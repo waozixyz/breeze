@@ -196,6 +196,11 @@ def late_frames(times, log, threshold_ms=50):
 
 def swipe(layer, start, end, timing, ms=200):
     foreground()
+    if timing is not None:
+        pid = shell(f'pidof {PACKAGE}')
+        if not pid.isdigit():
+            raise RuntimeError('Expected one test process')
+        marker = input_marker(pid)
     report = f'dumpsys SurfaceFlinger --latency {shlex.quote(layer)}'
     before, after = shell(f'{report}; echo BEGIN; input swipe 582 {start} 582 {end} {ms}; '
                           f'sleep 1.5; {report}').split('BEGIN')
@@ -208,9 +213,11 @@ def swipe(layer, start, end, timing, ms=200):
                   over_30_ms=sum(ns > 30_000_000 for ns in intervals),
                   over_50_ms=sum(ns > 50_000_000 for ns in intervals))
     if timing is not None:
-        pid = shell(f'pidof {PACKAGE}')
-        if not pid.isdigit():
-            raise RuntimeError('Expected one test process')
+        events = input_events(pid, marker)
+        if len(events) != 1 or events[0]['dispatch_ms'] is None:
+            raise RuntimeError('Expected one dispatched swipe in the timing trace')
+        result['receive_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
+        result['dispatch_ms'] = events[0]['dispatch_ms']
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
         misses = late_frames(times, log, 30)
         result['over_30_ms_by_kind'] = {
@@ -411,6 +418,7 @@ def first_check_in(apk, path, data, size, iteration, folder):
             raise RuntimeError('Check-in has no correlated swap')
         low, high = day['event_monotonic_bounds_ns']
         row = dict(run=iteration, habits=size, attempt=attempt, write=saved,
+                   receive_to_dispatch_ms=day['receive_to_dispatch_ms'],
                    dispatch_ms=day['dispatch_ms'], swap_ms=day['input_to_swap_bounds_ms'],
                    presentation_ms=present_bounds(times, day))
         if not attempt:
