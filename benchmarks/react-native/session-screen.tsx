@@ -1,3 +1,8 @@
+import {
+  PatternAction,
+  PatternExitActions,
+  canSavePattern
+} from "../../../practice/runners/pattern-actions";
 import { useCallback, useEffect, useState } from "react";
 import {
   Animated,
@@ -8,12 +13,12 @@ import {
   View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Dialog, IconButton } from "./controls";
+import { Dialog, IconButton } from "./controls";
 import {
   PatternSession,
   patternDimensions
 } from "../../../practice/runners/pattern-session";
-import { ClockIcon } from "./icons";
+import { PatternFace, PatternProgress } from "../../../practice/runners/pattern-face";
 import {
   canStepBack,
   clockText,
@@ -22,7 +27,6 @@ import {
   EXHALE,
   INHALE,
   patternFor,
-  PHASES,
   type Pace,
   type Pattern
 } from "./pattern";
@@ -38,9 +42,6 @@ export interface Result {
   cycles: number;
   seconds: number;
 }
-
-/** Shorter sessions are not worth keeping. */
-const SAVED_SECONDS = 60;
 
 export function SessionScreen(props: {
   settings: Settings;
@@ -119,7 +120,15 @@ export function SessionScreen(props: {
     window.width,
     window.height - insets.top - insets.bottom
   );
-  const saved = pace.elapsed >= SAVED_SECONDS;
+  const count = phaseCountdown(pace, pattern);
+  const title = preset === "box" ? strings.title : strings[preset];
+  const saved = canSavePattern(pace.elapsed);
+  const colors = {
+    primary: theme.primary,
+    onPrimary: theme.onPrimary,
+    tonal: theme.tonal,
+    onTonal: theme.text
+  };
   return (
     <View
       style={[
@@ -132,7 +141,7 @@ export function SessionScreen(props: {
       ]}
     >
       <PatternSession
-        title={preset === "box" ? strings.title : strings[preset]}
+        title={title}
         color={theme.text}
         divider={theme.divider}
         labels={{ back: strings.back, settings: strings.settings }}
@@ -140,19 +149,52 @@ export function SessionScreen(props: {
         settings={() => setConfiguring(true)}
         stageHeight={dimensions.stage}
         face={
-          <Disc
+          <PatternFace
             size={dimensions.size}
-            breath={session.breath}
-            pace={pace}
-            pattern={pattern}
+            compact={false}
+            dark={theme.dark}
+            title={title}
+            ringValue={cyclePercent(pace, pattern)}
+            valueText={`${phaseNames[pace.phase]} ${count}`}
+            phaseLabel={phaseNames[pace.phase]}
+            countText={String(count)}
+            disc={
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  {
+                    borderRadius: dimensions.size / 2,
+                    backgroundColor: theme.primary,
+                    transform: [
+                      {
+                        scale: session.breath.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0.5, 1]
+                        })
+                      }
+                    ]
+                  }
+                ]}
+              />
+            }
           />
         }
         progress={
-          <Progress
-            pace={pace}
-            pattern={pattern}
-            minutes={minutes}
-            timer={settings.timers[preset] ?? false}
+          <PatternProgress
+            cycleText={`${strings.cycle} ${pace.cycle + 1}`}
+            showTimer={settings.timers[preset] ?? false}
+            timeText={clockText(
+              Math.max(0, minutes > 0 ? minutes * 60 - pace.elapsed : pace.elapsed)
+            )}
+            color={theme.text}
+            timerStyle={{ color: theme.muted }}
+            parts={pattern}
+            phase={pace.phase}
+            phaseStyles={{
+              current: { backgroundColor: theme.primary },
+              complete: { backgroundColor: theme.primary, opacity: 0.45 },
+              idle: { backgroundColor: theme.divider }
+            }}
           />
         }
         controls={
@@ -188,9 +230,9 @@ export function SessionScreen(props: {
         title={strings.settings}
         onClose={() => setConfiguring(false)}
         actions={
-          <Button
-            testID="settings-done"
-            kind="filled"
+          <PatternAction
+            id="practice-patterns-config-done"
+            colors={colors}
             label={strings.done}
             onPress={() => setConfiguring(false)}
           />
@@ -203,31 +245,21 @@ export function SessionScreen(props: {
         title={strings.exitTitle}
         onClose={() => setLeaving(false)}
         actions={
-          <>
-            {saved ? (
-              <Button
-                testID="exit-save"
-                kind="filled"
-                label={strings.save}
-                onPress={() => finish(pace)}
-              />
-            ) : null}
-            <Button
-              testID="exit-discard"
-              kind="tonal"
-              label={strings.exit}
-              onPress={() => {
-                stopCues();
-                onEnd();
-              }}
-            />
-            <Button
-              testID="exit-cancel"
-              kind="text"
-              label={strings.cancel}
-              onPress={() => setLeaving(false)}
-            />
-          </>
+          <PatternExitActions
+            seconds={pace.elapsed}
+            colors={colors}
+            labels={{
+              save: strings.save,
+              discard: strings.exit,
+              cancel: strings.cancel
+            }}
+            onSave={() => finish(pace)}
+            onDiscard={() => {
+              stopCues();
+              onEnd();
+            }}
+            onCancel={() => setLeaving(false)}
+          />
         }
       >
         <Text style={[styles.message, { color: theme.text }]}>
@@ -238,122 +270,8 @@ export function SessionScreen(props: {
   );
 }
 
-function Progress(props: {
-  pace: Pace;
-  pattern: Pattern;
-  minutes: number;
-  timer: boolean;
-}) {
-  const theme = useTheme();
-  const { pace, pattern, minutes, timer } = props;
-  const time = minutes > 0 ? minutes * 60 - pace.elapsed : pace.elapsed;
-  return (
-    <View style={styles.progress}>
-      <View style={styles.summary}>
-        <Text testID="cycle" style={[styles.cycle, { color: theme.text }]}>
-          {strings.cycle} {pace.cycle + 1}
-        </Text>
-        {timer ? (
-          <View style={styles.timer}>
-            <ClockIcon color={theme.muted} />
-            <Text testID="timer" style={[styles.time, { color: theme.muted }]}>
-              {clockText(Math.max(0, time))}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.phases} accessibilityElementsHidden>
-        {PHASES.filter((phase) => pattern[phase] > 0).map((phase) => (
-          <View
-            key={phase}
-            style={[
-              styles.phase,
-              {
-                backgroundColor: phase > pace.phase ? theme.divider : theme.primary,
-                opacity: phase < pace.phase ? 0.45 : 1
-              }
-            ]}
-          />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function Disc(props: {
-  size: number;
-  breath: Animated.Value;
-  pace: Pace;
-  pattern: Pattern;
-}) {
-  const theme = useTheme();
-  const { size, breath, pace, pattern } = props;
-  const count = phaseCountdown(pace, pattern);
-  const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
-  return (
-    <View
-      testID="disc"
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityValue={{
-        min: 0,
-        max: 100,
-        now: Math.round(cyclePercent(pace, pattern)),
-        text: `${phaseNames[pace.phase]} ${count}`
-      }}
-      style={[styles.face, { width: size, height: size }]}
-    >
-      <Animated.View
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            borderRadius: size / 2,
-            backgroundColor: theme.primary,
-            transform: [{ scale }]
-          }
-        ]}
-      />
-      <View style={[styles.cue, { width: Math.floor(size * 0.48) }]}>
-        <Text testID="phase" style={[styles.phaseName, { color: theme.onDisc }]}>
-          {phaseNames[pace.phase]}
-        </Text>
-        <Text
-          testID="count"
-          style={[
-            styles.count,
-            { color: theme.onDisc, fontSize: Math.min(40, Math.floor(size * 0.15)) }
-          ]}
-        >
-          {count}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: "center", gap: 12, paddingHorizontal: 16 },
-  progress: {
-    width: "100%",
-    maxWidth: 400,
-    gap: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 4
-  },
-  summary: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between"
-  },
-  cycle: { fontSize: 18, fontWeight: "600" },
-  timer: { flexDirection: "row", alignItems: "center", gap: 6 },
-  time: { fontSize: 16, fontWeight: "500", fontVariant: ["tabular-nums"] },
-  phases: { flexDirection: "row", gap: 6 },
-  phase: { flex: 1, height: 5, borderRadius: 3 },
-  face: { alignItems: "center", justifyContent: "center" },
-  cue: { alignItems: "center", gap: 3 },
-  phaseName: { fontSize: 16, fontWeight: "600", textAlign: "center" },
-  count: { fontWeight: "600", textAlign: "center", fontVariant: ["tabular-nums"] },
   transport: { flexDirection: "row", alignItems: "center", gap: 28 },
   message: { fontSize: 16 }
 });

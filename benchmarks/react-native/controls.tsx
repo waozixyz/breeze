@@ -92,39 +92,6 @@ export function Row(props: { label: string; children: ReactNode }) {
   );
 }
 
-export function Stepper(props: {
-  label: string;
-  value: number;
-  text?: string;
-  min: number;
-  max: number;
-  step?: number;
-  onChange: (value: number) => void;
-  testID?: string;
-}) {
-  const theme = useTheme();
-  const { label, value, text = String(value), min, max, step = 1, testID } = props;
-  return (
-    <Row label={label}>
-      <IconButton
-        testID={testID && `${testID}-less`}
-        icon="minus"
-        label={`${label} −`}
-        disabled={value <= min}
-        onPress={() => props.onChange(Math.max(min, value - step))}
-      />
-      <Text style={[styles.stepperValue, { color: theme.text }]}>{text}</Text>
-      <IconButton
-        testID={testID && `${testID}-more`}
-        icon="plus"
-        label={`${label} +`}
-        disabled={value >= max}
-        onPress={() => props.onChange(Math.min(max, value + step))}
-      />
-    </Row>
-  );
-}
-
 export function Dialog(props: {
   visible: boolean;
   title: string;
@@ -181,7 +148,6 @@ const styles = StyleSheet.create({
   iconButton: { alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
   rowLabel: { flex: 1, fontSize: 16 },
-  stepperValue: { minWidth: 36, fontSize: 16, textAlign: "center" },
   scrim: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16 },
   dialog: {
     width: "100%",

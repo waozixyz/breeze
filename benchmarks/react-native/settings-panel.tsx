@@ -1,19 +1,17 @@
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
-import { Button, Row, Stepper } from "./controls";
+import { PatternSettings } from "../../../practice/runners/pattern-settings";
+import { StyleSheet, Switch, Text, View } from "react-native";
+import { Button, Row } from "./controls";
 import {
   EXHALE,
   HOLD_IN,
   HOLD_OUT,
   INHALE,
-  MAX_SECONDS,
-  minimumSeconds,
-  patternFor,
   PHASES,
   PRESETS,
   type Pattern,
   type Phase
 } from "./pattern";
-import { MAX_MINUTES, MINUTE_STEP, type Settings } from "./settings";
+import { type Settings } from "./settings";
 import { playCue, type Cue } from "./sounds";
 import { strings } from "./strings";
 import { useTheme } from "./theme";
@@ -49,70 +47,40 @@ export function SettingsPanel(props: {
   const track = { false: theme.divider, true: theme.primary };
   return (
     <View style={styles.panel}>
-      <Text style={[styles.heading, { color: theme.primary }]}>{strings.pattern}</Text>
-      {PRESETS.map((each) => {
-        const selected = each === preset;
-        const color = selected ? theme.onPrimary : theme.text;
-        return (
-          <Pressable
-            key={each}
-            testID={`preset-${each}`}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            onPress={() => onChange({ preset: each })}
-            style={[
-              styles.preset,
-              { backgroundColor: selected ? theme.primary : theme.tonal }
-            ]}
-          >
-            <Text style={[styles.presetName, { color }]}>{strings[each]}</Text>
-            <Text style={[styles.presetTimes, { color }]}>
-              {patternFor(each, custom).join("–")}
-            </Text>
-          </Pressable>
-        );
-      })}
-      {preset === "custom" ? (
-        <View>
-          <Text style={[styles.heading, { color: theme.primary }]}>
-            {strings.customSeconds}
-          </Text>
-          {PHASES.map((phase) => (
-            <Stepper
-              key={phase}
-              testID={`custom-${phase}`}
-              label={phaseNames[phase]}
-              value={custom[phase]}
-              min={minimumSeconds(phase)}
-              max={MAX_SECONDS}
-              onChange={(value) =>
-                onChange({ custom: withSeconds(custom, phase, value) })
-              }
-            />
-          ))}
-        </View>
-      ) : null}
-      <Row label={strings.showTimer}>
-        <Switch
-          testID="show-timer"
-          accessibilityLabel={strings.showTimer}
-          trackColor={track}
-          thumbColor={theme.surface}
-          value={timers[preset] ?? false}
-          onValueChange={(value) =>
-            onChange({ timers: { ...timers, [preset]: value } })
-          }
-        />
-      </Row>
-      <Stepper
-        testID="minutes"
-        label={strings.minutes}
-        value={minutes}
-        text={minutes === 0 ? strings.open : undefined}
-        min={0}
-        max={MAX_MINUTES}
-        step={MINUTE_STEP}
-        onChange={(value) => onChange({ minutes: value })}
+      <PatternSettings
+        presetName={strings[preset]}
+        labels={{
+          preset: strings.pattern,
+          timer: strings.showTimer,
+          custom: strings.customSeconds,
+          savedHint: strings.savedHint,
+          duration: strings.minutes,
+          durationOpen: strings.open,
+          phases: [strings.inhale, strings.holdIn, strings.exhale, strings.holdOut]
+        }}
+        customVisible={preset === "custom"}
+        showTimer={timers[preset] ?? false}
+        customParts={custom}
+        durationMinutes={minutes}
+        theme={{
+          label: theme.text,
+          value: theme.text,
+          hint: theme.muted,
+          button: theme.tonal,
+          buttonText: theme.text,
+          buttonDisabled: theme.divider,
+          buttonDisabledText: theme.muted
+        }}
+        onCyclePreset={() =>
+          onChange({ preset: PRESETS[(PRESETS.indexOf(preset) + 1) % PRESETS.length] })
+        }
+        onShowTimerChange={(value) =>
+          onChange({ timers: { ...timers, [preset]: value } })
+        }
+        onCustomPart={(part, value) =>
+          onChange({ custom: withSeconds(custom, PHASES[part], value) })
+        }
+        onDurationChange={(minutes) => onChange({ minutes })}
       />
       <Text style={[styles.heading, { color: theme.primary }]}>{strings.sounds}</Text>
       <Row label={strings.holdTone}>
@@ -143,17 +111,5 @@ export function SettingsPanel(props: {
 const styles = StyleSheet.create({
   panel: { gap: 8 },
   heading: { fontSize: 15, fontWeight: "600", marginTop: 4 },
-  preset: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    minHeight: 44,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 8
-  },
-  presetName: { flexShrink: 1, fontSize: 16, fontWeight: "500" },
-  presetTimes: { fontSize: 16, fontWeight: "500" },
   previews: { flexDirection: "row", flexWrap: "wrap", gap: 8 }
 });
