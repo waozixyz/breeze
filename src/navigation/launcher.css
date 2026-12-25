@@ -14,23 +14,17 @@
   min-width: 0;
   gap: var(--mui-space-1);
 }
-.breeze-hub button.breeze-account {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-shrink: 0;
-  max-width: 55%;
-  min-height: 44px;
-  padding: 8px 12px;
-  text-transform: none;
+.breeze-hub #breeze-account {
   color: var(--mui-text);
+  background: transparent;
+  border-radius: var(--mui-radius-pill);
+  box-shadow: none;
 }
-.breeze-account-label {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.breeze-hub #breeze-account:hover {
+  background: var(--mui-hover);
+}
+.breeze-hub #breeze-account:active {
+  background: var(--mui-pressed);
 }
 /* Editing: every card shows whether it is pinned, and can be carried. */
 .breeze .breeze-hub button.breeze-edit-done {

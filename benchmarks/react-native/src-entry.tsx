@@ -1,6 +1,7 @@
 // Stock Android bundle check for the production navigation components.
 import { useState } from "react";
 import { AppRegistry, View } from "react-native";
+import { AccountButton } from "../../src/navigation/account-button";
 import { PageHeader } from "../../src/navigation/page-header";
 import { TabBar } from "../../src/navigation/tab-bar";
 
@@ -19,6 +20,13 @@ function SrcEntry() {
         color="#101418"
         divider="#607080"
         back={{ label: "Back", onPress: () => select(ITEMS[0].id) }}
+      />
+      <AccountButton
+        signedIn={true}
+        username="waozi"
+        fallback="Profile"
+        color="#101418"
+        onPress={() => select("account")}
       />
       <TabBar
         items={ITEMS}
