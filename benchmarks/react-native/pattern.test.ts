@@ -3,6 +3,8 @@ import { test } from "node:test";
 import {
   breathAt,
   canStepBack,
+  cyclePercent,
+  phaseCountdown,
   EXHALE,
   HOLD_IN,
   HOLD_OUT,
@@ -63,4 +65,14 @@ test("the disc grows, holds, shrinks and stays small", () => {
 test("titles drop the empty last hold", () => {
   assert.equal(patternTitle(patternFor("478", custom)), "4-7-8");
   assert.equal(patternTitle(patternFor("box", custom)), "4-4-4-4");
+});
+
+test("countdown and cycle progress follow skipped holds and reset at the wrap", () => {
+  const pattern = patternFor("coherent", custom);
+  let pace = START;
+  for (let second = 0; second <= 10; second++) {
+    assert.equal(cyclePercent(pace, pattern), (second % 10) * 10);
+    assert.equal(phaseCountdown(pace, pattern), 5 - (second % 5));
+    pace = tick(pace, pattern);
+  }
 });

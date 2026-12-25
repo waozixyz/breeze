@@ -13,6 +13,8 @@ import { ClockIcon } from "./icons";
 import {
   canStepBack,
   clockText,
+  cyclePercent,
+  phaseCountdown,
   EXHALE,
   INHALE,
   patternFor,
@@ -278,12 +280,7 @@ function Disc(props: { breath: Animated.Value; pace: Pace; pattern: Pattern }) {
   const height = window.height - insets.top - insets.bottom;
   const stage = Math.max(112, Math.min(height * 0.55, height - 315));
   const size = Math.max(112, Math.min(240, window.width - 48, Math.floor(stage) - 2));
-  const count = Math.max(1, pattern[pace.phase] - pace.second);
-  const spent = PHASES.reduce<number>(
-    (sum, phase) => (phase < pace.phase ? sum + pattern[phase] : sum),
-    pace.second
-  );
-  const total = pattern.reduce((sum, seconds) => sum + seconds, 0);
+  const count = phaseCountdown(pace, pattern);
   const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
   return (
     <View style={[styles.stage, { height: stage }]}>
@@ -294,7 +291,7 @@ function Disc(props: { breath: Animated.Value; pace: Pace; pattern: Pattern }) {
         accessibilityValue={{
           min: 0,
           max: 100,
-          now: Math.round((100 * spent) / total),
+          now: Math.round(cyclePercent(pace, pattern)),
           text: `${phaseNames[pace.phase]} ${count}`
         }}
         style={[styles.face, { width: size, height: size }]}

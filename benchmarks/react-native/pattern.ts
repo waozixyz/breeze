@@ -11,6 +11,8 @@ import {
   patternParts,
   patternPartMinimum,
   patternPaceStart,
+  patternPhaseCountdown,
+  patternRingValue,
   patternTick,
   phaseExhale,
   phaseHoldIn,
@@ -18,7 +20,6 @@ import {
   phaseInhale,
   presetBox,
   presetCoherent,
-  presetCustom,
   presetExtendedExhale,
   preset478,
   stepPhase
@@ -102,14 +103,26 @@ export function step(pace: Pace, pattern: Pattern, direction: 1 | -1): Pace {
   return { ...pace, phase: next.phase as Phase, cycle: next.cycle, second: 0 };
 }
 
-/** One second passes. */
-export function tick(pace: Pace, pattern: Pattern): Pace {
-  const next = {
+function productionPace(pace: Pace) {
+  return {
     phase: pace.phase,
     cycle: pace.cycle,
     phaseSecond: pace.second,
     elapsedSeconds: pace.elapsed
   };
+}
+
+export function phaseCountdown(pace: Pace, pattern: Pattern): number {
+  return patternPhaseCountdown(pace.second, pattern[pace.phase]);
+}
+
+export function cyclePercent(pace: Pace, pattern: Pattern): number {
+  return patternRingValue(productionPace(pace), 0, [...pattern]);
+}
+
+/** One second passes. */
+export function tick(pace: Pace, pattern: Pattern): Pace {
+  const next = productionPace(pace);
   patternTick(next, [...pattern], 0, false);
   return {
     phase: next.phase as Phase,
@@ -120,12 +133,7 @@ export function tick(pace: Pace, pattern: Pattern): Pace {
 }
 
 export function canStepBack(pace: Pace): boolean {
-  return productionCanStepBack({
-    phase: pace.phase,
-    cycle: pace.cycle,
-    phaseSecond: pace.second,
-    elapsedSeconds: pace.elapsed
-  });
+  return productionCanStepBack(productionPace(pace));
 }
 
 /** The disc's size when a phase has run for SECONDS: 0 is empty, 1 is full.
