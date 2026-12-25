@@ -6,6 +6,10 @@
 import {
   canStepBack as productionCanStepBack,
   clampPatternPart,
+  phaseCue,
+  cueInhale,
+  cueExhale,
+  cueHold,
   patternBreathSize,
   patternMaxSeconds,
   patternParts,
@@ -45,6 +49,14 @@ export const PRESETS: readonly Preset[] = [
   "extended",
   "custom"
 ];
+
+export function soundForPhase(phase: Phase, holdTone: boolean) {
+  const cue = phaseCue(phase, holdTone);
+  if (cue === cueInhale) return "inhale";
+  if (cue === cueExhale) return "exhale";
+  if (cue === cueHold) return "hold";
+  return undefined;
+}
 
 export const MAX_SECONDS = patternMaxSeconds;
 

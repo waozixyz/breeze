@@ -24,8 +24,7 @@ import {
   clockText,
   cyclePercent,
   phaseCountdown,
-  EXHALE,
-  INHALE,
+  soundForPhase,
   patternFor,
   type Pace,
   type Pattern
@@ -57,13 +56,8 @@ export function SessionScreen(props: {
 
   const onPhase = useCallback(
     ({ phase }: Pace) => {
-      if (phase === INHALE) {
-        playCue("inhale");
-      } else if (phase === EXHALE) {
-        playCue("exhale");
-      } else if (holdTone) {
-        playCue("hold");
-      }
+      const cue = soundForPhase(phase, holdTone);
+      if (cue) playCue(cue);
     },
     [holdTone]
   );

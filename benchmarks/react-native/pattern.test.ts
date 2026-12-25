@@ -5,6 +5,7 @@ import {
   canStepBack,
   cyclePercent,
   phaseCountdown,
+  soundForPhase,
   EXHALE,
   HOLD_IN,
   HOLD_OUT,
@@ -81,4 +82,13 @@ test("fixed presets retain identity across renders and custom edits take effect"
   const edited: Pattern = [3, 0, 7, 0];
   assert.equal(patternFor("box", custom), patternFor("box", edited));
   assert.equal(patternFor("custom", edited), edited);
+});
+
+test("the sound host follows Practice's optional hold cues", () => {
+  assert.equal(soundForPhase(INHALE, false), "inhale");
+  assert.equal(soundForPhase(EXHALE, true), "exhale");
+  for (const phase of [HOLD_IN, HOLD_OUT] as const) {
+    assert.equal(soundForPhase(phase, false), undefined);
+    assert.equal(soundForPhase(phase, true), "hold");
+  }
 });
