@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Check off a habit without waiting for other tabs to load or the whole list to refresh.
 - Drag the Practice banner left or right with a mouse on desktop.
 - Pair devices on the same local network from your account settings without using a Waozi node.
 

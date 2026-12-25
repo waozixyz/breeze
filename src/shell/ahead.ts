@@ -1,5 +1,4 @@
 import type { Signal } from "ziran";
-import { addMenuOpen } from "waozi/habits/embedded";
 import { homeDialogs, startAhead } from "waozi/practice/embedded";
 import { page, pins } from "../navigation/launcher-state";
 import { tab, type Tab } from "./state";
@@ -11,7 +10,6 @@ import { tab, type Tab } from "./state";
 const built: Record<string, boolean> = {};
 
 const over: Record<string, Signal<boolean>[] | undefined> = {
-  habits: [addMenuOpen],
   practice: homeDialogs
 };
 
@@ -51,6 +49,9 @@ function nextStart(shown: string): Preparation | undefined {
 export function nextPage(): Preparation | undefined {
   const shown = tab.value === "profile" ? page.value : tab.value;
   built[shown] = true;
+  // Every speculative page forces a synchronous restore of the visible list.
+  // Leave the Habits tab free for check-ins and its own row preparation.
+  if (shown === "habits") return undefined;
   const start = nextStart(shown);
   if (start !== undefined) {
     return start;
