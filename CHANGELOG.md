@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Android prepares banner artwork ahead of swipes and reuses layers, captions and theme styles when switching practices.
+- Android prepares banner artwork ahead of swipes and reuses layers, captions and theme styles to speed up the first practice switch.
 - Preset text fields stand out from panels. Profile buttons have space between them.
 - Achievements follows your theme and shows locks until you earn each badge. Tap to see the artwork and progress.
 - Use the eye icon to check a PIN or password. The wrong PIN limit is optional and starts off. Export your key in Profile.
