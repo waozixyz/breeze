@@ -1,22 +1,7 @@
-.breeze-update {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--mui-divider);
-}
-.breeze-update p {
-  margin: 0;
-  text-align: center;
-  font-size: var(--mui-font-13);
-  color: var(--mui-text-secondary);
-}
-.breeze-support {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.breeze-support a {
+/* The About block's layout and text live in the portable About component
+   (about.tsx). The stylesheet keeps only the support anchor that the web
+   shell injects into it. */
+.breeze-support-link {
   color: var(--mui-primary-main);
   padding: 12px;
 }

@@ -1,128 +1,240 @@
 // Isolated JSX checks. No Android package or installer state is changed.
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 
-const ts = createRequire(new URL('../../../ziran/package.json', import.meta.url))('typescript');
-const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
-const words = new Map(read('i18n/en.txt').split('\n').map(line => line.split('|')));
-function compile(fileName, folder = 'navigation') {
-  const result = ts.transpileModule(read(folder + '/' + fileName), {
+const ts = createRequire(new URL("../../../ziran/package.json", import.meta.url))(
+  "typescript"
+);
+const read = (path) => readFileSync(new URL("../src/" + path, import.meta.url), "utf8");
+const words = new Map(
+  read("i18n/en.txt")
+    .split("\n")
+    .map((line) => line.split("|"))
+);
+function compile(fileName, folder = "navigation") {
+  const result = ts.transpileModule(read(folder + "/" + fileName), {
     fileName,
     compilerOptions: {
-      module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.React, jsxFactory: 'element'
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.React,
+      jsxFactory: "element"
     }
   });
-  return new Function('exports', 'require', 'element', result.outputText);
+  return new Function("exports", "require", "element", result.outputText);
 }
 const releases = {};
-compile('releases.ts')(releases);
-const render = compile('more-apps.tsx');
+compile("releases.ts")(releases);
+const render = compile("more-apps.tsx");
 // null represents an absent host provider in this JSON-compatible matrix.
 // These are isolated policy inputs, never evidence of a store installation.
-const direct = 'https://github.com/waozixyz/werk/releases/latest/download/werk-android.apk';
-const fdroid = 'https://f-droid.org/packages/xyz.waozi.pass/';
-const web = 'https://werk.waozi.xyz/';
-const cases = process.argv[2] ? JSON.parse(process.argv[2]) : [
-  [null, web], ['sideload', direct],
-  ['com.android.packageinstaller', direct],
-  ['com.google.android.packageinstaller', direct], ['com.android.shell', direct],
-  ['org.fdroid.fdroid', fdroid], ['org.fdroid.basic', fdroid],
-  ['com.android.vending', web], ['unknown', web], ['unverified.store', web],
-  ['', web], ['null', web], ['org.fdroid.fdroid.extra', web],
-  ['com.android.vending.extra', web]
-];
+const direct =
+  "https://github.com/waozixyz/werk/releases/latest/download/werk-android.apk";
+const fdroid = "https://f-droid.org/packages/xyz.waozi.pass/";
+const web = "https://werk.waozi.xyz/";
+const cases = process.argv[2]
+  ? JSON.parse(process.argv[2])
+  : [
+      [null, web],
+      ["sideload", direct],
+      ["com.android.packageinstaller", direct],
+      ["com.google.android.packageinstaller", direct],
+      ["com.android.shell", direct],
+      ["org.fdroid.fdroid", fdroid],
+      ["org.fdroid.basic", fdroid],
+      ["com.android.vending", web],
+      ["unknown", web],
+      ["unverified.store", web],
+      ["", web],
+      ["null", web],
+      ["org.fdroid.fdroid.extra", web],
+      ["com.android.vending.extra", web]
+    ];
 const element = (type, props, ...children) =>
-  typeof type === 'function' ? type({...props, children}) : {type, props, children};
+  typeof type === "function" ? type({ ...props, children }) : { type, props, children };
 function texts(node) {
-  if (typeof node === 'string') return [node];
+  if (typeof node === "string") return [node];
   return (node?.children ?? []).flat().flatMap(texts);
 }
-for (const [source, expected, edition = 'direct'] of [
-  ...cases, ['sideload', direct, 'gplay'], ['com.android.vending', web, 'gplay']
+for (const [source, expected, edition = "direct"] of [
+  ...cases,
+  ["sideload", direct, "gplay"],
+  ["com.android.vending", web, "gplay"]
 ]) {
   const requests = [];
   const modules = {
-    ziran: { service(name) {
-      assert.equal(name, 'breeze-installer');
-      return request => {
-        requests.push(request);
-        if (request === 'source') return source ?? undefined;
-      };
-    } },
-    './launcher-state': { word: (_, key) => {
-      const text = words.get('apps_' + key);
-      assert.ok(text, key);
-      return text;
-    } },
-    '../profile/distribution': { localDistribution: () => ({edition}) },
-    './releases': releases
+    ziran: {
+      service(name) {
+        assert.equal(name, "breeze-installer");
+        return (request) => {
+          requests.push(request);
+          if (request === "source") return source ?? undefined;
+        };
+      }
+    },
+    "./launcher-state": {
+      word: (_, key) => {
+        const text = words.get("apps_" + key);
+        assert.ok(text, key);
+        return text;
+      }
+    },
+    "../profile/distribution": { localDistribution: () => ({ edition }) },
+    "./releases": releases
   };
   const view = {};
-  render(view, name => modules[name] ?? {default: name}, element);
-  const cards = view.MoreApps({locale: 0}).children.filter(Boolean);
-  assert.deepEqual(requests, ['source']);
+  render(view, (name) => modules[name] ?? { default: name }, element);
+  const cards = view.MoreApps({ locale: 0 }).children.filter(Boolean);
+  assert.deepEqual(requests, ["source"]);
   // Google Play and unknown stores see only what Google Play lists, and the shop.
-  const apps = edition !== 'gplay' && (source === null || expected !== web);
-  assert.deepEqual(cards.map(card => texts(card)[0]),
-    [...(apps && expected !== fdroid ? ['Shovey'] : []), ...(apps ? ['Werkzeug'] : []), 'Waozi Shop']);
+  const apps = edition !== "gplay" && (source === null || expected !== web);
+  assert.deepEqual(
+    cards.map((card) => texts(card)[0]),
+    [
+      ...(apps && expected !== fdroid ? ["Shovey"] : []),
+      ...(apps ? ["Werkzeug"] : []),
+      "Waozi Shop"
+    ]
+  );
   // Only a direct install is offered package files, and only F-Droid its page.
-  const shovey = expected === direct
-    ? 'https://shovey.xyz/#landing-downloads' : 'https://shovey.xyz/?play';
-  const action = {[direct]: 'Android app', [fdroid]: 'F-Droid', [web]: 'Open'}[expected];
+  const shovey =
+    expected === direct
+      ? "https://shovey.xyz/#landing-downloads"
+      : "https://shovey.xyz/?play";
+  const action = { [direct]: "Android app", [fdroid]: "F-Droid", [web]: "Open" }[
+    expected
+  ];
   if (apps) {
     assert.equal(texts(cards.at(-2))[2], action);
     if (expected !== fdroid) {
-      assert.equal(texts(cards[0])[2], expected === direct ? 'Android app' : 'Play now');
+      assert.equal(
+        texts(cards[0])[2],
+        expected === direct ? "Android app" : "Play now"
+      );
     }
   }
-  const urls = [...(apps && expected !== fdroid ? [shovey] : []), ...(apps ? [expected] : []), 'https://waozi.xyz/shop/'];
+  const urls = [
+    ...(apps && expected !== fdroid ? [shovey] : []),
+    ...(apps ? [expected] : []),
+    "https://waozi.xyz/shop/"
+  ];
   for (const [index, card] of cards.entries()) {
     if (source === null) {
-      assert.equal(card.type, 'a');
+      assert.equal(card.type, "a");
       assert.equal(card.props.href, urls[index]);
     } else {
-      assert.equal(card.type, 'button');
+      assert.equal(card.type, "button");
       card.props.onClick();
       assert.equal(requests.at(-1), urls[index]);
     }
   }
 }
-console.log(`PASS ${cases.length + 2} isolated More Apps cases: cards and where they lead (no store-install claim)`);
+console.log(
+  `PASS ${cases.length + 2} isolated More Apps cases: cards and where they lead (no store-install claim)`
+);
 
 // The Profile link is independent of whether this installer permits updates.
-const updateModule = compile('update.ts', 'profile');
-const profileFooter = compile('update-view.tsx', 'profile');
-for (const source of [undefined, 'sideload', 'com.android.vending', 'org.fdroid.fdroid']) {
+// The About block itself is the portable RN component; the shell injects the
+// words, the palette variables and the platform actions into it.
+const reactNative = {
+  View: "view",
+  Text: "text",
+  StyleSheet: { create: (styles) => styles }
+};
+const updateModule = compile("update.ts", "profile");
+const aboutModule = compile("about.tsx", "profile");
+const about = {};
+const profileFooter = compile("update-view.tsx", "profile");
+const version = read("version.txt").trim();
+for (const source of [
+  undefined,
+  "sideload",
+  "com.android.vending",
+  "org.fdroid.fdroid"
+]) {
   const opened = [];
   const update = {};
   const view = {};
   const modules = {
-    ziran: {signal: value => ({value})},
-    'ziran/host/host': {service: name => request => {
-      assert.equal(name, 'breeze-installer');
-      if (request === 'source') return source;
-      opened.push(request);
-      return 'opened';
-    }},
-    'ziran/mui/material': {Button: 'button'},
-    '../i18n/locale': {t: (_, key) => words.get(key)},
-    '../version.txt': read('version.txt'),
-    './update': update
+    "react-native": reactNative,
+    ziran: { signal: (value) => ({ value }) },
+    "ziran/host/host": {
+      service: (name) => (request) => {
+        assert.equal(name, "breeze-installer");
+        if (request === "source") return source;
+        opened.push(request);
+        return "opened";
+      }
+    },
+    "ziran/mui/material": { Button: "button" },
+    "../i18n/locale": { t: (_, key) => words.get(key) },
+    "../version.txt": read("version.txt"),
+    "./update.css": {},
+    "./update": update,
+    "./about": about
   };
-  const resolve = name => modules[name] ?? {};
+  const resolve = (name) => modules[name] ?? {};
   updateModule(update, resolve, element);
+  aboutModule(about, resolve, element);
   profileFooter(view, resolve, element);
-  const footer = view.VersionLine({locale: () => 0});
-  const action = footer.children.at(-1).children[0];
-  assert.equal(action.props.id, 'breeze-report');
+
+  // The version line always carries the support route of the platform.
+  const anchored = source === undefined;
+  const footer = view.VersionLine({ locale: () => 0 });
+  assert.equal(footer.type, "view");
+  assert.equal(footer.props.testID, "breeze-version");
+  assert.equal(footer.props.style[1].borderTopColor, "var(--mui-divider)");
+  const blocks = footer.children.filter(Boolean);
+  assert.deepEqual(texts(blocks[0]), [
+    words.get("settings_tab_about") + " · " + version
+  ]);
+  assert.equal(blocks[0].props.style[1].color, "var(--mui-text-secondary)");
+  const support = blocks.at(-1);
+  const supportAction = support.children[0];
+  assert.equal(supportAction.props.id, "breeze-report");
+  assert.deepEqual(texts(support.children[1]), [words.get("report_hint")]);
   assert.deepEqual(opened, []);
-  if (source === undefined) {
-    assert.equal(action.props.href, 'https://t.me/inlumi_bot');
+  if (anchored) {
+    assert.equal(supportAction.type, "a");
+    assert.equal(supportAction.props.href, "https://t.me/inlumi_bot");
+    assert.equal(supportAction.props.className, "breeze-support-link");
   } else {
+    assert.equal(supportAction.type, "button");
+    supportAction.props.onClick();
+    assert.deepEqual(opened, ["https://t.me/inlumi_bot"]);
+  }
+
+  // Without a published update no row exists; one appcast away it shows the
+  // newer version and the download action of the platform.
+  const noRow = blocks.length === 2;
+  update.setUpdateTransport({
+    start: () => 1,
+    poll: () => ({ state: "done", status: 200, body: '{"version":"9.9.9"}' }),
+    cancel: () => {},
+    read: () => "",
+    write: () => {}
+  });
+  update.setUpdateChannel("direct");
+  for (const frame of [1000, 1001, 1002]) update.updateFrame(frame);
+  assert.equal(update.updateStatus(), "available");
+  const withRow = view.VersionLine({ locale: () => 0 }).children.filter(Boolean);
+  assert.equal(noRow, true);
+  const row = withRow[1];
+  assert.equal(row.props.testID, "breeze-update-available");
+  const [notice, action] = row.children;
+  assert.deepEqual(texts(notice), [words.get("update_available_row") + " · 9.9.9"]);
+  assert.deepEqual(opened, source === undefined ? [] : ["https://t.me/inlumi_bot"]);
+  if (anchored) {
+    assert.equal(action.type, "a");
+    assert.equal(action.props.href, update.releaseUrl);
+    assert.equal(action.props.className, undefined);
+  } else {
+    assert.equal(action.type, "button");
     action.props.onClick();
-    assert.deepEqual(opened, ['https://t.me/inlumi_bot']);
+    assert.deepEqual(opened.at(-1), update.releaseUrl);
   }
 }
-console.log('PASS Profile support opens only the public bot address on explicit action');
+console.log(
+  "PASS Profile About: portable block, support route and update row per platform"
+);
