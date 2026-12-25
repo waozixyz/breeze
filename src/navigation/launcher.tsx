@@ -4,7 +4,8 @@ import { Button, IconButton } from "ziran/mui/material";
 import { dragGesture } from "ziran/ui/drag";
 import type { DragPoint } from "ziran/ui/drag";
 import { Popover } from "ziran/ui/popover";
-import { ProfilePicture, profilePicture } from "waozi/entity/profile";
+import { accountLabel } from "./account-label";
+import { signedInAccount, accountUsername, ProfilePicture, profilePicture } from "waozi/entity/profile";
 import { artwork, companionIcons } from "waozi/apps/artwork";
 import { Icon } from "ziran/icons/icon";
 import lists from "../lists/tile.png";
@@ -313,6 +314,11 @@ export function Launcher(props: { locale: number }) {
   const width = Math.max(1, Math.min(840, viewport().width - 32));
   const edit = editing.value;
   const picture = profilePicture("entity");
+  const account = accountLabel(
+    signedInAccount.value !== "",
+    accountUsername.value,
+    title(locale, "account")
+  );
   const moving = drag.moving.value && canArrange() ? drag.active.value : "";
   const order = carried.value ?? pins.value;
   const size = grid.value ? 52 : 44;
@@ -394,8 +400,8 @@ export function Launcher(props: { locale: number }) {
             id="breeze-account"
             className="breeze-account"
             variant="outlined"
-            title={title(locale, "account")}
-            aria-label={title(locale, "account")}
+            title={account}
+            aria-label={account}
             onClick={() => openPage("account")}
           >
             {picture ? (
@@ -408,7 +414,7 @@ export function Launcher(props: { locale: number }) {
             ) : (
               appIcon("account", 24)
             )}
-            <span>{title(locale, "account")}</span>
+            <span className="breeze-account-label">{account}</span>
           </Button>
         )
       }

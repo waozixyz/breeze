@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The Apps screen shows your @username on the Profile button when you’re signed in and have a username.
 - Desktop picture-in-picture opens in a separate window that stays above other apps.
 - Check off a habit without waiting for other tabs to load or the whole list to refresh.
 - Drag the Practice banner left or right with a mouse on desktop.

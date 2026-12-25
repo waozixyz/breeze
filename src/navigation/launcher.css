@@ -20,10 +20,17 @@
   justify-content: center;
   gap: 8px;
   flex-shrink: 0;
+  max-width: 55%;
   min-height: 44px;
   padding: 8px 12px;
   text-transform: none;
   color: var(--mui-text);
+}
+.breeze-account-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* Editing: every card shows whether it is pinned, and can be carried. */
 .breeze .breeze-hub button.breeze-edit-done {
