@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Checking off a habit does less work to update the screen.
 
 ## [2.3.6] - 2026-12-25
 
