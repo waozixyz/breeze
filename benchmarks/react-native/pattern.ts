@@ -1,12 +1,35 @@
-// The breathing patterns and their clock, apart from the screen so the
-// schedule can be checked without sound or UI.
+// The breathing pattern's clock, apart from the screen so the schedule can be
+// checked without sound or UI. The math is a thin typed adapter to the
+// production phases in the practice repository, so this comparison exercises
+// the same code the shipped app runs instead of a copy. Formatting that the
+// production views keep locally stays here.
+import {
+  canStepBack as productionCanStepBack,
+  clampPatternPart,
+  patternBreathSize,
+  patternMaxSeconds,
+  patternParts,
+  patternPartMinimum,
+  patternPaceStart,
+  patternTick,
+  phaseExhale,
+  phaseHoldIn,
+  phaseHoldOut,
+  phaseInhale,
+  presetBox,
+  presetCoherent,
+  presetCustom,
+  presetExtendedExhale,
+  preset478,
+  stepPhase
+} from "../../../practice/runners/pattern-phases.ts";
 
 export type Phase = 0 | 1 | 2 | 3;
 
-export const INHALE = 0;
-export const HOLD_IN = 1;
-export const EXHALE = 2;
-export const HOLD_OUT = 3;
+export const INHALE = phaseInhale;
+export const HOLD_IN = phaseHoldIn;
+export const EXHALE = phaseExhale;
+export const HOLD_OUT = phaseHoldOut;
 export const PHASES: readonly Phase[] = [INHALE, HOLD_IN, EXHALE, HOLD_OUT];
 
 /** Seconds of inhale, hold, exhale and hold. */
@@ -22,29 +45,35 @@ export const PRESETS: readonly Preset[] = [
   "custom"
 ];
 
-export const MAX_SECONDS = 60;
+export const MAX_SECONDS = patternMaxSeconds;
 
-const FIXED: Record<Exclude<Preset, "custom">, Pattern> = {
-  box: [4, 4, 4, 4],
-  "478": [4, 7, 8, 0],
-  coherent: [5, 0, 5, 0],
-  extended: [4, 0, 6, 0]
+const PRESET_IDS: Record<Exclude<Preset, "custom">, number> = {
+  box: presetBox,
+  "478": preset478,
+  coherent: presetCoherent,
+  extended: presetExtendedExhale
 };
 
 export function patternFor(preset: Preset, custom: Pattern): Pattern {
-  return preset === "custom" ? custom : FIXED[preset];
+  if (preset === "custom") {
+    return custom;
+  }
+  const parts = patternParts(PRESET_IDS[preset], [...custom]);
+  return [parts[0], parts[1], parts[2], parts[3]];
 }
 
 /** A breath needs an inhale and an exhale. Holds may stay empty. */
 export function minimumSeconds(phase: Phase): number {
-  return phase === INHALE || phase === EXHALE ? 1 : 0;
+  return patternPartMinimum(phase);
 }
 
 export function clampSeconds(phase: Phase, seconds: number): number {
-  return Math.min(MAX_SECONDS, Math.max(minimumSeconds(phase), Math.floor(seconds)));
+  return clampPatternPart(phase, Math.floor(seconds));
 }
 
-/** "4-7-8": the pattern without its trailing empty hold. */
+/** "4-7-8": the pattern without its trailing empty hold. The production
+ * ratio title reads saved ratios instead, so the comparison keeps this
+ * formatting local. */
 export function patternTitle(pattern: Pattern): string {
   const parts = pattern[HOLD_OUT] === 0 ? pattern.slice(0, HOLD_OUT) : pattern;
   return parts.join("-");
@@ -59,48 +88,55 @@ export interface Pace {
   elapsed: number;
 }
 
-export const START: Pace = { phase: INHALE, second: 0, cycle: 0, elapsed: 0 };
+const productionStart = patternPaceStart();
+export const START: Pace = {
+  phase: productionStart.phase as Phase,
+  second: productionStart.phaseSecond,
+  cycle: productionStart.cycle,
+  elapsed: productionStart.elapsedSeconds
+};
 
 /** Move to the next or previous phase, passing over the empty ones. */
 export function step(pace: Pace, pattern: Pattern, direction: 1 | -1): Pace {
-  for (let distance = 1; distance <= 4; distance++) {
-    const index = pace.phase + distance * direction;
-    const phase = ((index + 4) % 4) as Phase;
-    if (pattern[phase] <= 0) {
-      continue;
-    }
-    if (index < 0 && pace.cycle === 0) {
-      return { ...pace, second: 0 };
-    }
-    const cycle = pace.cycle + (index >= 4 ? 1 : index < 0 ? -1 : 0);
-    return { ...pace, phase, cycle, second: 0 };
-  }
-  return { ...pace, second: 0 };
+  const next = stepPhase(pace.phase, pace.cycle, [...pattern], direction);
+  return { ...pace, phase: next.phase as Phase, cycle: next.cycle, second: 0 };
 }
 
 /** One second passes. */
 export function tick(pace: Pace, pattern: Pattern): Pace {
-  const next = { ...pace, second: pace.second + 1, elapsed: pace.elapsed + 1 };
-  return next.second >= pattern[pace.phase] ? step(next, pattern, 1) : next;
+  const next = {
+    phase: pace.phase,
+    cycle: pace.cycle,
+    phaseSecond: pace.second,
+    elapsedSeconds: pace.elapsed
+  };
+  patternTick(next, [...pattern], 0, false);
+  return {
+    phase: next.phase as Phase,
+    second: next.phaseSecond,
+    cycle: next.cycle,
+    elapsed: next.elapsedSeconds
+  };
 }
 
 export function canStepBack(pace: Pace): boolean {
-  return pace.cycle > 0 || pace.phase !== INHALE || pace.second > 0;
+  return productionCanStepBack({
+    phase: pace.phase,
+    cycle: pace.cycle,
+    phaseSecond: pace.second,
+    elapsedSeconds: pace.elapsed
+  });
 }
 
-/** The disc's size when a phase has run for SECONDS: 0 is empty, 1 is full. */
+/** The disc's size when a phase has run for SECONDS: 0 is empty, 1 is full.
+ * A zero-length inhale or exhale is already done; the production progress
+ * helper would read it as no progress, so the comparison keeps its own
+ * reading here. */
 export function breathAt(phase: Phase, pattern: Pattern, seconds: number): number {
-  const progress = pattern[phase] > 0 ? Math.min(1, seconds / pattern[phase]) : 1;
-  switch (phase) {
-    case INHALE:
-      return progress;
-    case HOLD_IN:
-      return 1;
-    case EXHALE:
-      return 1 - progress;
-    default:
-      return 0;
+  if (pattern[phase] <= 0 && (phase === INHALE || phase === EXHALE)) {
+    return phase === EXHALE ? 0 : 1;
   }
+  return patternBreathSize(phase, seconds, 0, pattern[phase]);
 }
 
 export function clockText(seconds: number): string {

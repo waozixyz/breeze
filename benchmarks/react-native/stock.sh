@@ -32,7 +32,10 @@ const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
 const defaults = getDefaultConfig(__dirname);
 
 module.exports = mergeConfig(defaults, {
-  watchFolders: [path.resolve(__dirname, "../../benchmarks/react-native")],
+  watchFolders: [
+    path.resolve(__dirname, "../../benchmarks/react-native"),
+    path.resolve(__dirname, "../../../practice")
+  ],
   resolver: {
     assetExts: [...defaults.resolver.assetExts, "opus"],
     nodeModulesPaths: [path.resolve(__dirname, "node_modules")]
