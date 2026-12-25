@@ -274,7 +274,7 @@ export function updateDue(timeMs: number, seconds: number = now()): number {
   return timeMs + 100;
 }
 
-/** Open the release page through the Android provider; desktop uses a link. */
+/** Open only the public bot address. No account details or draft are attached. */
 export const supportUrl = "https://t.me/inlumi_bot";
 
 export function openSupport(): void {

@@ -6,8 +6,8 @@ import { createRequire } from 'node:module';
 const ts = createRequire(new URL('../../../ziran/package.json', import.meta.url))('typescript');
 const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
 const words = new Map(read('i18n/en.txt').split('\n').map(line => line.split('|')));
-function compile(fileName) {
-  const result = ts.transpileModule(read('navigation/' + fileName), {
+function compile(fileName, folder = 'navigation') {
+  const result = ts.transpileModule(read(folder + '/' + fileName), {
     fileName,
     compilerOptions: {
       module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
@@ -90,3 +90,39 @@ for (const [source, expected, edition = 'direct'] of [
   }
 }
 console.log(`PASS ${cases.length + 2} isolated More Apps cases: cards and where they lead (no store-install claim)`);
+
+// The Profile link is independent of whether this installer permits updates.
+const updateModule = compile('update.ts', 'profile');
+const profileFooter = compile('update-view.tsx', 'profile');
+for (const source of [undefined, 'sideload', 'com.android.vending', 'org.fdroid.fdroid']) {
+  const opened = [];
+  const update = {};
+  const view = {};
+  const modules = {
+    ziran: {signal: value => ({value})},
+    'ziran/host/host': {service: name => request => {
+      assert.equal(name, 'breeze-installer');
+      if (request === 'source') return source;
+      opened.push(request);
+      return 'opened';
+    }},
+    'ziran/mui/material': {Button: 'button'},
+    '../i18n/locale': {t: (_, key) => words.get(key)},
+    '../version.txt': read('version.txt'),
+    './update': update
+  };
+  const resolve = name => modules[name] ?? {};
+  updateModule(update, resolve, element);
+  profileFooter(view, resolve, element);
+  const footer = view.VersionLine({locale: () => 0});
+  const action = footer.children.at(-1).children[0];
+  assert.equal(action.props.id, 'breeze-report');
+  assert.deepEqual(opened, []);
+  if (source === undefined) {
+    assert.equal(action.props.href, 'https://t.me/inlumi_bot');
+  } else {
+    action.props.onClick();
+    assert.deepEqual(opened, ['https://t.me/inlumi_bot']);
+  }
+}
+console.log('PASS Profile support opens only the public bot address on explicit action');
