@@ -33,3 +33,21 @@ the previous tree and ended when `build` returned. The restored count sums
 descendants transferred by `restore_region`. The final APK omits those
 probes. `ZX_FRAME` still provides draw and swap duration in timing builds.
 The run identifies expensive work but cannot establish a release speedup.
+
+## Linux check of the mounted row count
+
+With the `ziran/ui` revision `f366d1b` pinned in Breeze `503688e27`, the
+same 40 requested indices caused 55 row factory calls through the previous
+`retain` configuration and 40 through `mountedRows`. The 15 extra rows
+were indices 0 through 14. That is 27% fewer calls for this window. This
+check measures work on a fresh mount. It does not measure frame duration,
+cache reuse during a fling or Android latency.
+
+To repeat, open a private 392 × 760 Linux window. On the first frame,
+create two fresh `VirtualList` instances with 200 rows of height 60 and
+a render function that counts calls. Leave both lists unmeasured and give
+each a distinct ID. Pass indices 80 through 119 via `retain` on one and
+`mountedRows` on the other. Evaluate each list's children binding once.
+The automatic window adds `ceil(760 / 60) + 2` rows to `retain`.
+The Habits UI regression in `tests/ui.tsx` separately checks the visible
+row and both distant ends after jumping 6,000 pixels into a 1,000-row list.
