@@ -2,14 +2,13 @@
 
 ## [Unreleased]
 
+## [2.3.5] - 2026-12-25
+
 - The Apps screen shows your @username on the Profile button when you’re signed in and have a username.
 - Desktop picture-in-picture opens in a separate window that stays above other apps.
 - Check off a habit without waiting for other tabs to load or the whole list to refresh.
 - Drag the Practice banner left or right with a mouse on desktop.
 - Pair devices on the same local network from your account settings without using a Waozi node.
-
-## [2.3.4] - 2026-12-24
-
 - Android prepares banner artwork ahead of swipes and reuses layers, captions and theme styles to speed up the first practice switch.
 - Preset text fields stand out from panels. Profile buttons have space between them.
 - Achievements follows your theme and shows locks until you earn each badge. Tap to see the artwork and progress.

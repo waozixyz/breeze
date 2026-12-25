@@ -1,5 +1,6 @@
 '''Background saves and local clearing for the disposable debug app on the USB Moto.
 
+Set ZIRAN_ANDROID_PREVIOUS_APK to exercise an in-place upgrade before clearing.
 Own install only: xyz.waozi.inbe.backupcheck (build/background-check.apk) with
 run-as seeded guide and generated guest and signed-in data. Ten quick Habits taps, then
 Home, force-stop and reopen must keep all ten; the last character typed into
@@ -11,6 +12,8 @@ removed but this package. No log buffer is ever cleared; the shell observations
 are read only for the process ids this run launched.
 '''
 import json
+import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -18,7 +21,7 @@ from pathlib import Path
 serial = 'ZE2223BQZT'
 pkg = 'xyz.waozi.inbe.backupcheck'
 activity = pkg + '/com.ziran.app.ZxActivity'
-apk = Path('build/background-check.apk')
+apk = Path(os.environ.get('ZIRAN_ANDROID_APK', 'build/background-check.apk'))
 base = 'files/ziran/breeze/'
 owned = ('breeze', 'practice', 'habits', 'diary', 'lumi')
 columns = (362, 451)                      # first two day cells of the overview
@@ -272,14 +275,37 @@ def owned_crash(line):
     return inside in pids
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('The device checks require Python assertions')
     assert adb('get-serialno').decode().strip() == serial, 'the Moto is not attached'
     assert not shell('pm path ' + pkg, check=False), 'the test package is already installed'
-    assert apk.exists(), str(apk) + ' is missing; build it first'
-    assert b'android.permission.INTERNET' not in subprocess.check_output(['aapt', 'dump', 'permissions', apk])
-    assert b'Success' in adb('install', '-t', str(apk)), 'install failed'
+    previous = os.environ.get('ZIRAN_ANDROID_PREVIOUS_APK')
+    initial = Path(previous) if previous else apk
+    def version(path):
+        permissions = subprocess.check_output(['aapt', 'dump', 'permissions', path])
+        assert ('package: ' + pkg).encode() in permissions.splitlines()
+        assert b'android.permission.INTERNET' not in permissions
+        info = subprocess.check_output(['aapt', 'dump', 'badging', path])
+        return int(re.search(rb"versionCode='([0-9]+)'", info)[1])
+    target = version(apk)
+    if previous:
+        assert version(initial) < target, 'expected a newer build'
+    assert b'Success' in adb('install', '-t', str(initial)), 'install failed'
     try:
         habit_flush()
         diary_flush()
+        if previous:
+            shell('am force-stop ' + pkg)
+            days = ten_days()
+            assert days and 'helloz' in diary_texts(False)
+            assert b'Success' in adb('install', '-r', '-t', str(apk)), 'upgrade failed'
+            assert 'versionCode=' + str(target) + ' ' in shell('dumpsys package ' + pkg)
+            start('habits')
+            wait(lambda: ten_days() == days, 15, 'upgrade changed completed days')
+            start('diary')
+            wait(lambda: read().get('editor'), 20, 'Diary did not reopen after upgrade')
+            assert 'helloz' in diary_texts(False), 'upgrade lost the Diary entry'
+            print('in-place upgrade retained ten days and Diary', flush=True)
         local_clearing()
         signed_in()
         diary_flush()

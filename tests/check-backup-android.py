@@ -14,6 +14,7 @@ recovery. Synthetic data only; never touches owner files, accounts or settings.
 """
 import hashlib
 import json
+import os
 import re
 import secrets
 import shutil
@@ -34,7 +35,7 @@ activity = pkg + '/com.ziran.app.ZxActivity'
 pickers = ['com.android.documentsui', 'com.google.android.documentsui']
 base = 'files/ziran/breeze/'
 folder = '/sdcard/Download'
-apk = 'build/background-check.apk'
+apk = os.environ.get('ZIRAN_ANDROID_APK', 'build/background-check.apk')
 prefix = 'BreezeQA' + secrets.token_hex(5)
 own = re.compile(re.escape(prefix) + r'[A-Za-z0-9]+\.zip\Z')
 created = set()

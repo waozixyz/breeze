@@ -2,6 +2,8 @@
 set -euo pipefail
 sudo apt-get update -qq
 sudo apt-get install -y --no-install-recommends build-essential clang cmake pkg-config libtool autoconf automake libsqlite3-dev libxml2-dev libx11-dev libxss-dev libgtk-3-dev libxft-dev libxrandr-dev libpango1.0-dev libcairo2-dev libpng-dev libwebp-dev libegl-dev libgles-dev libssl-dev libgdk-pixbuf-2.0-dev python3-pil python3-numpy p7zip-full "$@"
+# The portable key provider generates its pinned include in the SDK path-specific cache.
+sh modules/oqs/prepare.sh
 # Mount Breeze's locked module revisions from source.sh, including the native
 # providers. No machine-local link or compiled cache is shipped to another job.
 python3 - <<'PY'
