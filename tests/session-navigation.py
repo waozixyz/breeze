@@ -124,6 +124,8 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     assert not state['reminders']['enabled'], 'new guest reminders default disabled'
                     click('breeze-break-reading')
                     wait(lambda s: s['reminders']['reading'], 'guest preference is saved locally')
+                    click("breeze-app-back")
+                    wait(visible("breeze-account"), "Back returns to the launcher")
                     habits()
                     wait(lambda s: bool(s.get('firstDay')), 'Guest starter habits open offline')
                     click('breeze-tab-practice')

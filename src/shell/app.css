@@ -90,6 +90,19 @@
    below. The embedded apps draw their own bars; inside Breeze they follow
    the same measure. */
 .breeze .breeze-title-bar,
+.breeze .breeze-title-bar button {
+  color: var(--mui-text);
+}
+.breeze .breeze-title-bar button {
+  background: transparent;
+  box-shadow: none;
+}
+.breeze .breeze-title-bar button:hover {
+  background: var(--mui-hover);
+}
+.breeze .breeze-title-bar button:active {
+  background: var(--mui-pressed);
+}
 .breeze .apps-launcher .apps-heading,
 .breeze .lumi-chat .lumi-toolbar,
 .breeze .entity-profile .entity-profile-top,
@@ -107,7 +120,6 @@
   height: auto;
   border-bottom: 1px solid var(--mui-divider);
 }
-.breeze .breeze-title-bar h1,
 .breeze .apps-launcher .apps-heading h1,
 .breeze .lumi-chat .lumi-toolbar h1,
 .breeze .entity-profile-top .entity-profile-title,
@@ -126,7 +138,6 @@
   letter-spacing: 0;
   text-align: left;
 }
-.breeze .breeze-title-bar button,
 .breeze .lumi-chat .lumi-toolbar button,
 .breeze .entity-profile .entity-profile-top button,
 .breeze .runner-toolbar button {

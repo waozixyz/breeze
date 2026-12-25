@@ -6,6 +6,7 @@ import { Appearance, customAccent, resetDesign } from "./appearance";
 import { BadgeGallery } from "./badge-gallery";
 import { Data } from "./data";
 import { Radio } from "../radio/view";
+import { PageHeader } from "../navigation/page-header";
 import { MoreApps } from "../navigation/more-apps";
 import { Lists } from "../lists/view";
 import { Guests } from "../guests/page";
@@ -96,8 +97,11 @@ export function Profile(props: {
           }}
           actions={
             <div className="breeze-profile-actions">
-              <BadgeGallery registry={props.achievements} locale={props.locale}
-                active={() => props.active() && page.value === "account"} />
+              <BadgeGallery
+                registry={props.achievements}
+                locale={props.locale}
+                active={() => props.active() && page.value === "account"}
+              />
               <Data locale={props.locale} />
               <PracticeReminders locale={props.locale} />
             </div>
@@ -133,7 +137,11 @@ export function Profile(props: {
           <Stack spacing={2}>
             {pins.value.includes(current) ? (
               <header className="breeze-title-bar">
-                <h1>{title(locale, current)}</h1>
+                <PageHeader
+                  title={title(locale, current)}
+                  color="currentColor"
+                  divider="var(--mui-divider)"
+                />
               </header>
             ) : undefined}
             {current === "radio" ? <Radio locale={locale} /> : undefined}

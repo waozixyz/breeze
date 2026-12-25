@@ -75,6 +75,7 @@ const ids = [
   "breeze-break-done",
   "breeze-break-postpone",
   "breeze-break-countdown",
+  "breeze-account",
   "breeze-app-back"
 ];
 

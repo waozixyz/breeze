@@ -1,9 +1,7 @@
-// Stock-toolchain entry for the production components in src/. Unlike App.tsx,
-// which duplicates them for comparison, this imports the real source files, so
-// Metro has to resolve and bundle imports that reach outside this folder.
+// Stock Android bundle check for the production navigation components.
 import { useState } from "react";
-import { AppRegistry, Pressable, Text, View } from "react-native";
-import { AppIcon } from "../../src/navigation/app-icon";
+import { AppRegistry, View } from "react-native";
+import { PageHeader } from "../../src/navigation/page-header";
 import { TabBar } from "../../src/navigation/tab-bar";
 
 const ITEMS = [
@@ -15,7 +13,13 @@ const ITEMS = [
 function SrcEntry() {
   const [selected, select] = useState("practice");
   return (
-    <View>
+    <View style={{ flex: 1 }}>
+      <PageHeader
+        title={selected}
+        color="#101418"
+        divider="#607080"
+        back={{ label: "Back", onPress: () => select(ITEMS[0].id) }}
+      />
       <TabBar
         items={ITEMS}
         selected={selected}
@@ -30,13 +34,6 @@ function SrcEntry() {
         }}
         onSelect={select}
       />
-      <Pressable testID="src-check-first" onPress={() => select(ITEMS[0].id)}>
-        <Text>First</Text>
-      </Pressable>
-      <Pressable testID="src-check-last" onPress={() => select(ITEMS[ITEMS.length - 1].id)}>
-        <Text>Last</Text>
-      </Pressable>
-      <AppIcon id="more" size={24} color="#101418" />
     </View>
   );
 }

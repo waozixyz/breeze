@@ -98,7 +98,7 @@ src_check() {
       exit 1
     fi
   done
-  for marker in tablist breeze-tab- accessibilityLabel src-check-first; do
+  for marker in tablist breeze-tab- accessibilityLabel breeze-app-back; do
     if ! grep -qF -- "$marker" "$bundle"; then
       echo "benchmarks/react-native/stock.sh: bundle is missing src/navigation/tab-bar.tsx marker $marker" >&2
       exit 1
@@ -111,7 +111,7 @@ src_check() {
     const map = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
     const sections = map.sections ?? [map];
     const sources = sections.flatMap((s) => s.map.sources);
-    const need = ["src/navigation/app-icon.tsx", "src/navigation/tab-bar.tsx"];
+    const need = ["src/navigation/app-icon.tsx", "src/navigation/tab-bar.tsx", "src/navigation/page-header.tsx"];
     const missing = need.filter((file) => !sources.some((s) => s.endsWith(file)));
     const extra = sources.filter(
       (s) => s.includes("benchmarks/react-native/") &&
