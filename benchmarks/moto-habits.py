@@ -169,7 +169,7 @@ def frame_kind(rect):
     return 'scrollbar_fade' if rect[2] <= 16 else 'content'
 
 
-def late_frames(times, log):
+def late_frames(times, log, threshold_ms=50):
     """Correlate gaps with successful swaps inside them, never a stale redraw."""
     damage, swaps = {}, {}
     for line in log.splitlines():
@@ -181,7 +181,7 @@ def late_frames(times, log):
     late = []
     for index, (previous, shown) in enumerate(zip(times, times[1:]), 1):
         gap = round((shown - previous) / 1e6, 2)
-        if gap <= 50:
+        if shown - previous <= threshold_ms * 1_000_000:
             continue
         # SurfaceFlinger can queue frames. The latest swap is a diagnostic,
         # not proof that it supplied the buffer presented at this instant.
@@ -203,14 +203,21 @@ def swipe(layer, start, end, timing, ms=200):
     foreground()
     if len(times) < 3:
         raise RuntimeError('Too few presented frames to compare')
-    gaps = [round((b - a) / 1e6, 2) for a, b in zip(times, times[1:])]
-    result = dict(frames=len(times), max_ms=max(gaps), over_50_ms=sum(g > 50 for g in gaps))
+    intervals = [b - a for a, b in zip(times, times[1:])]
+    result = dict(frames=len(times), max_ms=round(max(intervals) / 1e6, 2),
+                  over_30_ms=sum(ns > 30_000_000 for ns in intervals),
+                  over_50_ms=sum(ns > 50_000_000 for ns in intervals))
     if timing is not None:
         pid = shell(f'pidof {PACKAGE}')
         if not pid.isdigit():
             raise RuntimeError('Expected one test process')
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
-        result['late_frames'] = late_frames(times, log)
+        misses = late_frames(times, log, 30)
+        result['over_30_ms_by_kind'] = {
+            kind: sum(frame['kind'] == kind for frame in misses)
+            for kind in ('content', 'scrollbar_fade', 'unattributed')}
+        result['late_frames'] = [frame for frame in misses
+                                 if intervals[frame['index'] - 1] > 50_000_000]
     time.sleep(1.8)
     return result
 

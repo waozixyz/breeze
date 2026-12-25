@@ -83,6 +83,10 @@ def test_late_frames(m):
            'ZX_FRAME\t138000000\t150000000\t0\n'
            'ZX_DAMAGE\t230000000\t0\t0\t600\t1200\n'
            'ZX_FRAME\t224500000\t230000000\t1\n')
+    boundary = [110000000, 140000000, 170000001]
+    check(not m.late_frames(boundary, log), 'keep legacy 50 ms threshold')
+    miss, = m.late_frames(boundary, log, 30)
+    check(miss['index'] == 2, 'use nanoseconds before rounding for the 30 ms target')
     stale, fresh = m.late_frames([100000000, 170000000, 240000000], log)
     check(stale['kind'] == 'unattributed' and stale['draw_and_swap_ms'] is None,
           'ignore swaps before the gap and failed swaps')
