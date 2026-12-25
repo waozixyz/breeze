@@ -316,6 +316,8 @@ sync_cleared|Данные на сервере очищены. Синхрониз
 settings_tab_about|О приложении
 update_available_row|Доступно обновление
 update_available_toast|Доступна новая версия. См. Настройки -> О приложении.
+report_bug|Сообщить об ошибке через Lumi
+report_hint|Отправьте /support боту @inlumi_bot в Telegram, чтобы узнать, какие данные будут переданы.
 update_download|Скачать
 reminder_add|Добавить напоминание
 notifications_reminders_section|Напоминания

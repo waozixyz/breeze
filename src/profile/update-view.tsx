@@ -4,6 +4,8 @@ import { t } from "../i18n/locale";
 import {
   appVersion,
   availableUpdate,
+  openSupport,
+  supportUrl,
   openUpdate,
   releaseUrl,
   updateSource,
@@ -12,7 +14,7 @@ import {
 import "./update.css";
 
 /** The About line: the running version and, on direct installs, an update
-    row that opens the release page. Store builds show only the version. */
+    row that opens the release page. All editions offer support. */
 export function VersionLine(props: { locale: () => number }) {
   const text = (key: string) => t(props.locale(), key);
   const source = updateSource();
@@ -36,6 +38,14 @@ export function VersionLine(props: { locale: () => number }) {
           )}
         </div>
       ) : undefined}
+      <div className="breeze-support">
+        {source === undefined ? (
+          <a id="breeze-report" href={supportUrl}>{text("report_bug")}</a>
+        ) : (
+          <Button id="breeze-report" onClick={openSupport}>{text("report_bug")}</Button>
+        )}
+        <p>{text("report_hint")}</p>
+      </div>
     </div>
   );
 }

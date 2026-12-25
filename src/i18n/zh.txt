@@ -316,6 +316,8 @@ sync_cleared|服务器数据已清除。所选应用的同步已暂停。
 settings_tab_about|关于
 update_available_row|有可用更新
 update_available_toast|有新版本。请在“设置”->“关于”中查看。
+report_bug|通过 Lumi 报告问题
+report_hint|在 Telegram 上向 @inlumi_bot 发送 /support，查看将要分享的内容。
 update_download|下载
 reminder_add|添加提醒
 notifications_reminders_section|提醒

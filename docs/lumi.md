@@ -45,3 +45,9 @@ appearance throughout Breeze. [Progress charts](https://git.waozi.xyz/waozi/bree
 are still missing. The current provider option does not include the original
 [hosted service](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_connection.zi),
 Telegram, feedback submission, online tool results or reply notifications.
+
+Profile → About → Report a bug via Lumi opens `https://t.me/inlumi_bot`
+without attaching any app data. Send `/support` in a private chat to review
+what the maintainer and AI provider receive. Send `/support begin` to agree,
+then describe the bug. Send `/end` to stop sharing. Reports already submitted
+remain saved. Studio imports require the feedback worker to be enabled.

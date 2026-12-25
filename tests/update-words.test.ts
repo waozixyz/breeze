@@ -22,6 +22,8 @@ const keys = [
   "settings_tab_about",
   "update_available_row",
   "update_available_toast",
+  "report_bug",
+  "report_hint",
   "update_download"
 ];
 
@@ -49,6 +51,7 @@ check(value(catalogEn, "update_download") === "Download", "Download key in Engli
 
 // Every language carries each update key exactly once with readable text.
 const catalogs: Array<[string, string]> = [
+  ["en", catalogEn],
   ["de", catalogDe],
   ["es", catalogEs],
   ["cs", catalogCs],
@@ -62,6 +65,8 @@ const catalogs: Array<[string, string]> = [
   ["it", catalogIt]
 ];
 for (const [code, catalog] of catalogs) {
+  const hint = value(catalog, "report_hint") ?? "";
+  check(hint.includes("/support") && hint.includes("@inlumi_bot"), "Support instructions in " + code);
   for (const key of keys) {
     check(count(catalog, key) === 1, "Single " + key + " in " + code);
     const text = value(catalog, key);
@@ -69,4 +74,4 @@ for (const [code, catalog] of catalogs) {
   }
 }
 
-print("PASS update words: the four update keys exist once in every language");
+print("PASS update words: update and support keys exist once in every language");

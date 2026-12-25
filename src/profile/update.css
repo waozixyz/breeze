@@ -9,3 +9,14 @@
   font-size: var(--mui-font-13);
   color: var(--mui-text-secondary);
 }
+.breeze-support {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.breeze-support a {
+  color: var(--mui-primary-main);
+  padding: 12px;
+}

@@ -275,9 +275,19 @@ export function updateDue(timeMs: number, seconds: number = now()): number {
 }
 
 /** Open the release page through the Android provider; desktop uses a link. */
+export const supportUrl = "https://t.me/inlumi_bot";
+
+export function openSupport(): void {
+  openLink(supportUrl);
+}
+
 export function openUpdate(): void {
+  openLink(releaseUrl);
+}
+
+function openLink(url: string): void {
   try {
-    service("breeze-installer")(releaseUrl);
+    service("breeze-installer")(url);
   } catch {}
 }
 
