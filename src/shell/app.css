@@ -15,21 +15,6 @@
   flex-grow: 1;
 }
 
-/* Keep touch targets usable while adjusting the surrounding space. */
-.breeze.mui-compact .breeze-navigation {
-  min-height: 56px;
-}
-.breeze.mui-compact button.breeze-nav-item {
-  padding: 4px 2px;
-  gap: 0;
-}
-.breeze.mui-comfortable .breeze-navigation {
-  min-height: 84px;
-}
-.breeze.mui-comfortable button.breeze-nav-item {
-  padding: 14px 2px 18px;
-  gap: 8px;
-}
 .breeze .entity-look-body,
 .breeze .breeze-appearance,
 .breeze .entity-profile-actions,
@@ -82,75 +67,20 @@
   flex-shrink: 0;
 }
 
-.breeze .breeze-navigation {
-  flex: 1;
-  min-width: 0;
-  min-height: 72px;
-  background: var(--mui-surface-container);
-}
-
-.breeze button.breeze-nav-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 4px;
-  padding: 12px 2px 16px;
-  border-radius: 0;
-  background: transparent;
-  color: var(--mui-text-secondary);
+.breeze-bottom-nav button[role="tab"] {
   box-shadow: none;
-  font-size: var(--mui-font-12);
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
-  text-align: center;
-  text-transform: none;
+  color: var(--mui-text-secondary);
 }
-
-.breeze-nav-indicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  max-width: 100%;
-  height: 32px;
-  border-radius: 16px;
-}
-
-.breeze-nav-label {
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.breeze button.breeze-nav-item[aria-current="page"] {
-  color: var(--mui-text);
-  font-weight: 700;
-}
-
-.breeze-nav-item[aria-current="page"] .breeze-nav-indicator {
+.breeze-bottom-nav button[aria-selected="true"] {
   color: var(--mui-primary-on-container);
-  background: var(--mui-primary-container);
 }
-
-.breeze button.breeze-nav-item:enabled:hover,
-.breeze button.breeze-nav-item:enabled:active {
-  background: transparent;
-}
-
-.breeze-nav-item:not([aria-current="page"]):hover .breeze-nav-indicator {
+.breeze-bottom-nav button[aria-selected="false"]:hover > .rn-view {
   background: var(--mui-hover);
 }
-
-.breeze-nav-item:not([aria-current="page"]):active .breeze-nav-indicator {
+.breeze-bottom-nav button[aria-selected="false"]:active > .rn-view {
   background: var(--mui-pressed);
 }
-
-.breeze button.breeze-nav-item:focus-visible {
+.breeze-bottom-nav button:focus-visible {
   outline: var(--mui-focus-width) solid currentColor;
   outline-offset: var(--mui-focus-inset);
 }

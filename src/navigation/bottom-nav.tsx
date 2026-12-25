@@ -1,5 +1,6 @@
 import { viewport, type Element } from "ziran";
-import { BottomNavigation, BottomNavigationAction } from "ziran/mui/material";
+import { TabBar } from "./tab-bar";
+import { design } from "../profile/theme";
 import { t } from "../i18n/locale";
 import { loadLauncher, page, pins, title, openPage } from "./launcher-state";
 import type { Tab } from "../shell/state";
@@ -20,40 +21,42 @@ export function appIcon(id: string, size: number) {
   return icon;
 }
 
-// Only the labels and available width affect the actions for a given pin list.
-// The Material group still binds selection and callbacks on each render.
-let navigation:
-  { order: string[]; locale: number; compact: boolean; actions: Element[] } | undefined;
+const colors = {
+  surface: "var(--mui-surface-container)",
+  text: "var(--mui-text)",
+  secondary: "var(--mui-text-secondary)",
+  indicator: "var(--mui-primary-container)",
+  onIndicator: "currentColor",
+  inactiveIcon: "currentColor"
+};
 
-function navigationActions(locale: number) {
+// Reuse unchanged navigation while scrolling or animating the active panel.
+let navigation: {
+  order: string[];
+  locale: number;
+  compact: boolean;
+  selected: string;
+  density: string;
+  select: (tab: Tab) => boolean;
+  bar: Element;
+} | undefined;
+
+function navigationBar(locale: number, selected: string, select: (tab: Tab) => boolean) {
   const order = pins.value;
   const compact = viewport().width < (order.length + 1) * 66;
-  if (
-    navigation &&
-    navigation.order === order &&
-    navigation.locale === locale &&
-    navigation.compact === compact
-  ) {
-    return navigation.actions;
+  const density = design.value.density;
+  if (navigation && navigation.order === order && navigation.locale === locale &&
+      navigation.compact === compact && navigation.selected === selected &&
+      navigation.density === density && navigation.select === select) {
+    return navigation.bar;
   }
-  const tabs = [...order, "apps"];
-  const actions = tabs.map((id) => {
-    const label = title(locale, id);
-    return (
-      <BottomNavigationAction
-        key={id}
-        value={id}
-        className="mui-text breeze-nav-item"
-        id={"breeze-tab-" + (id === "apps" ? "profile" : id)}
-        aria-label={label}
-        title={label}
-        icon={<span className="breeze-nav-indicator">{appIcon(id, 24)}</span>}
-        label={compact ? undefined : <span className="breeze-nav-label">{label}</span>}
-      />
-    );
-  });
-  navigation = { order, locale, compact, actions };
-  return actions;
+  const items = [...order, "apps"].map((id) => ({ id, label: title(locale, id) }));
+  const bar = (
+    <TabBar items={items} compact={compact} density={density} selected={selected}
+      colors={colors} onSelect={(id) => openPage(id, select)} />
+  );
+  navigation = { order, locale, compact, selected, density, select, bar };
+  return bar;
 }
 
 export function BottomNav(props: {
@@ -74,13 +77,7 @@ export function BottomNav(props: {
       aria-label={t(props.locale, "breeze_nav_label")}
       onFrame={(time) => loadLauncher() || { nextFrame: time + 1000 }}
     >
-      <BottomNavigation
-        value={current}
-        className="breeze-navigation"
-        onChange={(_, id: string) => openPage(id, props.onSelect)}
-      >
-        {navigationActions(props.locale)}
-      </BottomNavigation>
+      {navigationBar(props.locale, current, props.onSelect)}
     </nav>
   );
 }
