@@ -84,3 +84,25 @@ new frame. Wide damage identifies a nearby swap and cannot establish what
 caused a gap. Neither run demonstrates a consistent speedup or meets the
 30 ms goal. The timing harness now reports both input phases and counts
 intervals over 30 ms by damage type.
+
+## Check-ins on the directional build
+
+A separate `moto-habits.py --timing` run used the same APK and one process
+per history size. Times below are milliseconds from Android release to the
+first reported presentation after the correlated swap. The ranges reflect
+clock uncertainty. A queued buffer can still precede the changed pixels.
+
+| Habits | Open tab | First check-in | Settled 1 | Settled 2 | Settled 3 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 427.49–429.50 | 109.17–111.18 | 82.77–84.78 | 121.26–123.27 | 91.56–93.57 |
+| 200 | 734.39–736.40 | 118.93–120.93 | 88.11–90.11 | 81.63–83.64 | 102.25–104.26 |
+
+Settled check-in dispatch alone took 37.51–37.75 ms for 60 habits and
+40.21–43.72 ms for 200. All eight check-ins missed 30 ms. Save timings
+overlap dispatch and cannot be added to it.
+
+The four gestures per fixture had three wide-damage intervals over 30 ms
+with 60 habits and five with 200. Only one exceeded 50 ms (173.28 ms on
+the 200-habit upward fling). After process restart, both fixtures passed
+the forced write failure, unchanged history, restored cell, error notice,
+successful control edit and undo checks. The test APK was removed.
