@@ -97,6 +97,13 @@ cp -R "$app/android/res/." "$work/res/"
 sed -i "s/android:targetPackage=\"xyz.waozi.inbe\"/android:targetPackage=\"$package\"/g" "$work/res/xml/shortcuts.xml"
 export ZIRAN_ANDROID_RES="$work/res"
 export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
+# On MTE-capable ARM64 devices, report the fault at the offending access.
+# Keep timing, everyday debug installs and production on their normal policy.
+if [ "$signing:$package" = debug:xyz.waozi.inbe.verification ]; then
+    sed 's|<application |<application android:memtagMode="sync" |' \
+        "$ZIRAN_ANDROID_MANIFEST" > "$work/manifest.xml"
+    export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
+fi
 # Allow run-as only for the disposable Moto benchmark. Debug signing alone
 # does not make the APK debuggable. Keep synthetic profiles offline.
 if [ "$signing" = debug ] && [ "$package" = xyz.waozi.inbx ]; then
