@@ -133,3 +133,22 @@ on the upward fling and 207.92 ms on the downward fling. The downward
 swipe had no long content intervals but release still waited 151.06 ms.
 Both fixtures passed restart, failed-save rollback, notification and
 control edit/undo checks. The disposable package was removed.
+
+## Native style reuse
+
+Breeze `57eacc8ff` with Ziran `d399dd495` used the same portable image as
+`f223956b9`. Timing APK SHA-256 was
+`9176238f82e339d34059a18a0c8138582f48dc92e53848373358712b3f56bc22`.
+
+| Habits | Open tab | First check-in | Settled 1 | Settled 2 | Settled 3 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 503.44–505.45 | 108.90–110.91 | 77.87–79.88 | 74.98–76.99 | 92.71–94.72 |
+| 200 | 585.16–587.17 | 117.34–119.35 | 83.27–85.27 | 119.43–121.44 | 86.71–88.72 |
+
+Median settled estimates were 78.88 and 87.72 ms. Settled dispatch alone
+was 30.93–33.86 and 41.48–46.04 ms. Neither history met 30 ms. The counts
+of content intervals above 30 ms stayed at three and seven. The only one
+above 50 ms was 536.89 ms at the end of the 200-habit downward fling.
+It followed a scrollbar fade and may include idle time. The final draw and
+swap took 4.76 ms. Downward swipe release waited 134.02 and 129.29 ms.
+Both histories passed restart and rollback checks. The test APK was removed.
