@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Android now requests hardware memory tagging on supported devices.
 - Profile now opens Lumi on Telegram and explains how to start a private bug report.
 - On Android, the scrollbar follows fast swipes and the list stays in place when you stop it with another touch.
 - Habits prepares real rows above and below the screen to prevent empty gaps when you swipe or reverse direction.

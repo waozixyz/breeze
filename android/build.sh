@@ -100,7 +100,7 @@ export ZIRAN_ANDROID_MANIFEST="$app/android/manifest.xml"
 # On MTE-capable ARM64 devices, report the fault at the offending access.
 # Keep timing, everyday debug installs and production on their normal policy.
 if [ "$signing:$package" = debug:xyz.waozi.inbe.verification ]; then
-    sed 's|<application |<application android:memtagMode="sync" |' \
+    sed 's|android:memtagMode="async"|android:memtagMode="sync"|' \
         "$ZIRAN_ANDROID_MANIFEST" > "$work/manifest.xml"
     export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml"
 fi
