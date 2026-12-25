@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Practice banners open and swipe faster on Android, especially the first time you switch to Meditation.
+- Android loads banner artwork in the background and skips duplicate frames while swiping.
 - Preset text fields stand out from panels. Profile buttons have space between them.
 - Achievements follows your theme and shows locks until you earn each badge. Tap to see the artwork and progress.
 - Use the eye icon to check a PIN or password. The wrong PIN limit is optional and starts off. Export your key in Profile.
