@@ -76,3 +76,9 @@ test("countdown and cycle progress follow skipped holds and reset at the wrap", 
     pace = tick(pace, pattern);
   }
 });
+
+test("fixed presets retain identity across renders and custom edits take effect", () => {
+  const edited: Pattern = [3, 0, 7, 0];
+  assert.equal(patternFor("box", custom), patternFor("box", edited));
+  assert.equal(patternFor("custom", edited), edited);
+});

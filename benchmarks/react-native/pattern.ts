@@ -55,12 +55,20 @@ const PRESET_IDS: Record<Exclude<Preset, "custom">, number> = {
   extended: presetExtendedExhale
 };
 
+// The animation effect depends on tuple identity. Keep fixed presets stable
+// across timer renders so an unrelated render cannot restart a breath.
+const fixed: Partial<Record<Preset, Pattern>> = {};
+
 export function patternFor(preset: Preset, custom: Pattern): Pattern {
   if (preset === "custom") {
     return custom;
   }
-  const parts = patternParts(PRESET_IDS[preset], [...custom]);
-  return [parts[0], parts[1], parts[2], parts[3]];
+  const cached = fixed[preset];
+  if (cached) return cached;
+  const parts = patternParts(PRESET_IDS[preset], []);
+  const pattern: Pattern = [parts[0], parts[1], parts[2], parts[3]];
+  fixed[preset] = pattern;
+  return pattern;
 }
 
 /** A breath needs an inhale and an exhale. Holds may stay empty. */
