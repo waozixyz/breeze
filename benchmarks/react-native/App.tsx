@@ -4,9 +4,9 @@ import { Alert, ScrollView, StatusBar, StyleSheet, Text, View } from "react-nati
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { PatternAction } from "../../../practice/runners/pattern-actions";
 import { clockText, patternTitle } from "./pattern";
-import { SessionScreen, type Result } from "./session-screen";
+import { SessionHost, type Result } from "./session-host";
 import { useSettings } from "./settings";
-import { SettingsPanel } from "./settings-panel";
+import { SettingsHost } from "./settings-host";
 import { loadCues } from "./sounds";
 import { filled, strings } from "./strings";
 import { useTheme } from "./theme";
@@ -51,7 +51,7 @@ function Patterns() {
     return <View style={[styles.fill, { backgroundColor: theme.background }]} />;
   }
   if (active) {
-    return <SessionScreen settings={settings} onChange={change} onEnd={onEnd} />;
+    return <SessionHost settings={settings} onChange={change} onEnd={onEnd} />;
   }
   return (
     <ScrollView
@@ -79,7 +79,7 @@ function Patterns() {
         label={strings.start}
         onPress={() => setActive(true)}
       />
-      <SettingsPanel settings={settings} onChange={change} />
+      <SettingsHost settings={settings} onChange={change} />
     </ScrollView>
   );
 }

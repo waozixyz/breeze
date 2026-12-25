@@ -37,7 +37,7 @@ function withSeconds(pattern: Pattern, phase: Phase, seconds: number): Pattern {
   return [inhale, holdIn, exhale, holdOut];
 }
 
-export function SettingsPanel(props: {
+export function SettingsHost(props: {
   settings: Settings;
   onChange: (change: Partial<Settings>) => void;
 }) {

@@ -13,7 +13,7 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 - `assets` contains shared artwork and practice models.
 - `android`, `extensions` and `site` contain platform integrations.
 - `tests` holds test entry points, fixture styles and their runners.
-- `benchmarks/react-native` contains the breathing session used to compare stock React Native and Ziran. The stock build writes generated files to `build/rn`.
+- `benchmarks/react-native` hosts the production breathing components for comparison with stock React Native. The stock build writes generated files to `build/rn`.
 - `release` builds and verifies the distribution packages. GitHub and Gitea workflows live in their respective workflow directories.
 
 ## Checking shared React Native components
@@ -30,6 +30,15 @@ to execute the same entry with Ziran and check tab selection and Back. The
 fixture covers shared components. It does not build the complete app with Metro.
 Run `python3 tests/session-navigation.py` for native input and window tests
 against the production shell on a private display.
+
+Run `sh benchmarks/react-native/stock.sh session` to type-check and bundle the
+actual breathing benchmark. Its source map must contain exactly one copy of
+each shared session module from `../practice/runners`. Edit the session layout,
+phase math, countdown, settings, playback and dialog actions there. The benchmark
+supplies its own start and result controls, storage, audio, animation driver and
+modal host. Production keeps its native disc updates and picture-in-picture.
+From `../practice`, run `python3 tests/minimize-button.py pattern-session`
+to exercise the compiled controls and dialogs on a private display.
 
 ## Development
 

@@ -13,7 +13,8 @@ import {
   View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dialog, IconButton } from "./controls";
+import { Dialog } from "./modal-host";
+import { PlaybackRow } from "../../../practice/runners/playback-row";
 import {
   PatternSession,
   patternDimensions
@@ -30,7 +31,7 @@ import {
   type Pattern
 } from "./pattern";
 import { useSession } from "./session";
-import { phaseNames, SettingsPanel } from "./settings-panel";
+import { phaseNames, SettingsHost } from "./settings-host";
 import type { Settings } from "./settings";
 import { playCue, stopCues } from "./sounds";
 import { strings } from "./strings";
@@ -42,7 +43,7 @@ export interface Result {
   seconds: number;
 }
 
-export function SessionScreen(props: {
+export function SessionHost(props: {
   settings: Settings;
   onChange: (change: Partial<Settings>) => void;
   /** RESULT is missing when the session was left without saving. */
@@ -186,31 +187,32 @@ export function SessionScreen(props: {
           />
         }
         controls={
-          <View style={styles.transport}>
-            <IconButton
-              testID="previous"
-              icon="previous"
-              label={strings.previous}
-              size={48}
-              disabled={!canStepBack(pace)}
-              onPress={() => jump(-1)}
-            />
-            <IconButton
-              testID="pause"
-              icon={paused ? "play" : "pause"}
-              label={paused ? strings.resume : strings.pause}
-              size={58}
-              filled
-              onPress={session.toggle}
-            />
-            <IconButton
-              testID="next"
-              icon="next"
-              label={strings.next}
-              size={48}
-              onPress={() => jump(1)}
-            />
-          </View>
+          <PlaybackRow
+            ids={{
+              previous: "practice-patterns-back",
+              pause: "practice-patterns-pause",
+              next: "practice-patterns-skip"
+            }}
+            labels={{
+              previous: strings.previous,
+              pause: strings.pause,
+              resume: strings.resume,
+              next: strings.next
+            }}
+            visible={true}
+            paused={paused}
+            previous={() => jump(-1)}
+            toggle={session.toggle}
+            next={() => jump(1)}
+            disablePrevious={!canStepBack(pace)}
+            colors={{
+              step: theme.text,
+              stepDisabled: theme.divider,
+              center: theme.primary,
+              centerText: theme.onPrimary,
+              centerPressed: theme.muted
+            }}
+          />
         }
       />
       <Dialog
@@ -226,7 +228,7 @@ export function SessionScreen(props: {
           />
         }
       >
-        <SettingsPanel settings={settings} onChange={onChange} />
+        <SettingsHost settings={settings} onChange={onChange} />
       </Dialog>
       <Dialog
         visible={leaving}
@@ -260,6 +262,5 @@ export function SessionScreen(props: {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: "center", gap: 12, paddingHorizontal: 16 },
-  transport: { flexDirection: "row", alignItems: "center", gap: 28 },
   message: { fontSize: 16 }
 });

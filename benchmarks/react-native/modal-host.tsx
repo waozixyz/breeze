@@ -8,47 +8,7 @@ import {
   useWindowDimensions,
   View
 } from "react-native";
-import { Icon, type IconName } from "./icons";
 import { useTheme } from "./theme";
-
-export function IconButton(props: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  size?: number;
-  filled?: boolean;
-  disabled?: boolean;
-  testID?: string;
-}) {
-  const theme = useTheme();
-  const { icon, label, onPress, size = 44, filled = false, disabled = false } = props;
-  return (
-    <Pressable
-      testID={props.testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.iconButton,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: filled
-            ? theme.primary
-            : pressed
-              ? theme.tonal
-              : "transparent",
-          opacity: disabled ? 0.38 : filled && pressed ? 0.7 : 1
-        }
-      ]}
-    >
-      <Icon name={icon} color={filled ? theme.onPrimary : theme.text} />
-    </Pressable>
-  );
-}
 
 export function Dialog(props: {
   visible: boolean;
@@ -94,7 +54,6 @@ export function Dialog(props: {
 }
 
 const styles = StyleSheet.create({
-  iconButton: { alignItems: "center", justifyContent: "center" },
   scrim: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16 },
   dialog: {
     width: "100%",

@@ -5,6 +5,7 @@
 #   benchmarks/react-native/stock.sh build [ABI...]     release APK, armeabi-v7a unless told otherwise
 #   benchmarks/react-native/stock.sh check              type-check against React Native's own types
 #   benchmarks/react-native/stock.sh src                type-check and Metro-bundle the portable production components in src/ (no Gradle)
+#   benchmarks/react-native/stock.sh session            verify the actual Android session bundle uses Practice
 set -eu
 
 version=0.88.1
@@ -133,13 +134,39 @@ src_check() {
   echo "src check ok: $(wc -c < "$bundle") bytes, $paths SVG paths present"
 }
 
-command=${1:?setup, build, check or src}
+session_check() {
+  check
+  bundle=$app/_bundle/session.android.bundle
+  mkdir -p "$app/_bundle"
+  (cd "$app" && ./node_modules/.bin/react-native bundle \
+    --entry-file ../../benchmarks/react-native/index.js \
+    --platform android --dev false --max-workers 2 \
+    --bundle-output "$bundle" --sourcemap-output "$bundle.map")
+  node --check < "$bundle"
+  node -e '
+    const map = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const sources = map.sections ? map.sections.flatMap(s => s.map.sources) : map.sources;
+    const root = process.argv[2];
+    const files = ["pattern-phases.ts", "pattern-session.tsx", "pattern-face.tsx",
+                   "pattern-settings.tsx", "pattern-actions.tsx", "playback-row.tsx"];
+    for (const file of files) {
+      const found = sources.filter(s => s.endsWith("/" + file));
+      if (found.length !== 1 || found[0] !== root + "/" + file) {
+        throw new Error(`Expected one production ${file}, found ${found.join(", ")}`);
+      }
+    }
+    console.log("Shared Practice modules verified:", files.join(", "));
+  ' "$bundle.map" "$(cd "$src/../../../practice/runners" && pwd)"
+}
+
+command=${1:?setup, build, check, session or src}
 shift
 case $command in
   setup) setup ;;
   build) build "$@" ;;
   check) check ;;
   src) src_check ;;
+  session) session_check ;;
   *)
     echo "benchmarks/react-native/stock.sh: unknown command $command" >&2
     exit 2
