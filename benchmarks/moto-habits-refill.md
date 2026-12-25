@@ -152,3 +152,28 @@ above 50 ms was 536.89 ms at the end of the 200-habit downward fling.
 It followed a scrollbar fade and may include idle time. The final draw and
 swap took 4.76 ms. Downward swipe release waited 134.02 and 129.29 ms.
 Both histories passed restart and rollback checks. The test APK was removed.
+
+## Keeping prepared rows after short scrolls
+
+Breeze `2fb300a31` pins Habits `f03b898`. ARMv7 timing APK SHA-256 was
+`0e6f0d362917e3f74ab98328292a62c6a4552d451db5c1a0a2a85e50da6a9d76`.
+At a 600 px viewport, the row test previously failed after moving one row
+from offset 6000 to 6060. Four short moves now keep the same 60 prepared
+rows. At 6360, less than two screens remain ahead and idle refills once.
+
+| Habits | Open tab | First check-in | Settled 1 | Settled 2 | Settled 3 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 406.72–408.72 | 116.42–118.43 | 85.29–87.30 | 108.28–110.28 | 111.37–113.39 |
+| 200 | 574.57–576.58 | 108.71–110.72 | 89.90–91.91 | 95.08–97.08 | 93.61–95.62 |
+
+Check-ins precede scrolling, so they do not exercise the idle change.
+Settled dispatch took 34.75–36.24 and 40.72–41.73 ms. Median input to swap
+was 70.96 and 66.88 ms. Median input to presentation was 109.28 and
+94.62 ms. Swap to presentation added 15.33–46.05 ms across the six taps.
+
+Downward swipe release waited 108.68 and 5.78 ms. Three and five content
+intervals exceeded 30 ms respectively. The only content interval over
+50 ms was 242.48 ms after a scrollbar fade on the 200-habit downward fling.
+Draw and swap took 5.95 ms for that frame. A single run cannot establish
+how much of that interval was idle, or a consistent speedup. Both histories
+passed restart and failed-save rollback checks. The test APK was removed.
