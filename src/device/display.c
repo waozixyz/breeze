@@ -48,19 +48,19 @@ static Window *managed_windows(Display *display, Window root, Atom clients,
   return windows;
 }
 
-static int full(Display *display, Window window, Atom state, Atom fullscreen) {
+static int has_atom(Display *display, Window window, Atom property, Atom value) {
   unsigned char *data = NULL;
   Atom type = None;
   int format = 0;
   unsigned long count = 0;
   unsigned long left = 0;
   int on = 0;
-  if (XGetWindowProperty(display, window, state, 0, 64, False, XA_ATOM, &type, &format,
+  if (XGetWindowProperty(display, window, property, 0, 64, False, XA_ATOM, &type, &format,
                          &count, &left, &data) == Success &&
       data && format == 32) {
     unsigned long *values = (unsigned long *)data;
     for (unsigned long at = 0; at < count; at++) {
-      on |= (Atom)values[at] == fullscreen;
+      on |= (Atom)values[at] == value;
     }
   }
   if (data) {
@@ -91,6 +91,8 @@ const char *breeze_display_fullscreen(const char *request) {
   }
   Window root = DefaultRootWindow(display);
   Atom owner = XInternAtom(display, "_NET_WM_PID", False);
+  Atom type = XInternAtom(display, "_NET_WM_WINDOW_TYPE", False);
+  Atom utility = XInternAtom(display, "_NET_WM_WINDOW_TYPE_UTILITY", False);
   Atom clients = XInternAtom(display, "_NET_CLIENT_LIST", False);
   Atom state = XInternAtom(display, "_NET_WM_STATE", False);
   Atom fullscreen = XInternAtom(display, "_NET_WM_STATE_FULLSCREEN", False);
@@ -100,10 +102,11 @@ const char *breeze_display_fullscreen(const char *request) {
   Window *windows = managed_windows(display, root, clients, &count);
   if (windows) {
     for (unsigned long at = 0; at < count; at++) {
-      if (!owns_window(display, windows[at], owner, process)) {
+      if (!owns_window(display, windows[at], owner, process) ||
+          has_atom(display, windows[at], type, utility)) {
         continue;
       }
-      int enabled = full(display, windows[at], state, fullscreen);
+      int enabled = has_atom(display, windows[at], state, fullscreen);
       if (strcmp(request, "fullscreen?") == 0) {
         answer = enabled;
         continue;

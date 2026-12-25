@@ -24,7 +24,7 @@ import * as socket from "ziran/websocket/websocket";
 import { readLanPairingCode, startLanPairing } from "waozi/entity/lan-pairing";
 import { offerDirectPairing, profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
-import { displayFrame, displayKey } from "./src/profile/display";
+import { desktopDisplay, displayFrame, displayKey } from "./src/profile/display";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
@@ -413,6 +413,7 @@ function guestsAutoInstall(): boolean {
 }
 
 function expandPractice(): void {
+  if (desktopDisplay()) tray.show(true);
   expandMiniPlayer();
   selectTab("practice");
 }

@@ -51,7 +51,7 @@ export interface BreezeTray {
   due: (time: number, next: number) => number;
   /** The window's close handler: false keeps Breeze running in the indicator. */
   closeRequest: () => boolean;
-  show: () => void;
+  show: (raise?: boolean) => void;
 }
 
 function shortLabel(text: string): string {
@@ -176,8 +176,8 @@ export function createTray(options: TrayOptions): BreezeTray {
     published = signature;
   }
 
-  function showWindow(): void {
-    if (!windowVisible && setWindowVisible(true).ok) {
+  function showWindow(raise = false): void {
+    if ((!windowVisible || raise) && setWindowVisible(true).ok) {
       windowVisible = true;
     }
     nextRefresh = 0;

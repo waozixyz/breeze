@@ -170,15 +170,94 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     print('PASS Breeze fullscreen account create/node/sign-out and local Habits isolation', flush=True)
 
                 def floating():
+                    from Xlib import X, display as xdisplay, protocol
+                    server = xdisplay.Display(env['DISPLAY'])
+                    root_window = server.screen().root
+                    main = server.create_resource_object('window', int(window))
+
+                    def pictures():
+                        return [w for w in root_window.query_tree().children
+                                if w.id != main.id and w.get_attributes().map_state == X.IsViewable
+                                and w.get_wm_name() == main.get_wm_name()]
+
+                    def player(opened):
+                        for _ in range(60):
+                            windows = pictures()
+                            if len(windows) == int(opened):
+                                return windows[0] if opened else None
+                            time.sleep(.05)
+                        raise AssertionError(f'Expected {int(opened)} separate players, got {windows}')
+
+                    def minimize():
+                        click('fixture-habits')
+                        wait(lambda s: s.get('mini') and s.get('running') and
+                             s.get('tab') == 'habits' and visible('breeze-expand-practice')(s),
+                             'Practice continues in the floating player')
+                        pip = player(True)
+                        assert pip.get_wm_protocols() and server.intern_atom('WM_DELETE_WINDOW') in pip.get_wm_protocols()
+                        assert server.intern_atom('_NET_WM_STATE_ABOVE') in pip.get_full_property(
+                            server.intern_atom('_NET_WM_STATE'), X.AnyPropertyType).value
+                        for _ in range(50):
+                            box = pip.get_geometry()
+                            pixels = pip.get_image(0, 0, box.width, box.height, X.ZPixmap, 0xffffffff).data
+                            if len(set(pixels)) > 20:
+                                break
+                            time.sleep(.05)
+                        else:
+                            raise AssertionError('The separate window has no rendered controls')
+                        return pip
+
+                    def control(element):
+                        boxes = wait(visible(element), element)['visible']
+                        box, parent = boxes[element], boxes['breeze-mini-player']
+                        x = round(box['x'] - parent['x'] + box['width'] / 2)
+                        y = round(box['y'] - parent['y'] + box['height'] / 2)
+                        xdo('mousemove', '--window', pip.id, x, y, 'click', 1)
+
                     start()
-                    click('fixture-habits')
-                    wait(lambda s: s.get('mini') and s.get('running') and
-                         s.get('tab') == 'habits' and visible('breeze-expand-practice')(s),
-                         'Practice continues in the floating player')
-                    click('breeze-expand-practice')
+                    pip = minimize()
+                    box = pip.get_geometry()
+                    target_x, target_y = 750, 100
+                    xdo('mousemove', '--window', pip.id, box.width // 2, box.height // 2,
+                        'mousedown', 1, 'sleep', '.25', 'mousemove',
+                        target_x + box.width // 2, target_y + box.height // 2,
+                        'sleep', '.15', 'mouseup', 1)
+                    moved = pip.get_geometry()
+                    assert (moved.x, moved.y) == (target_x, target_y), 'Drag must move the separate window'
+                    main.unmap()
+                    server.sync()
+                    assert player(True).id == pip.id
+                    def frame():
+                        return pip.get_image(0, 0, box.width, box.height, X.ZPixmap, 0xffffffff).data
+                    first = frame()
+                    for _ in range(30):
+                        time.sleep(.1)
+                        if first != frame():
+                            break
+                    else:
+                        raise AssertionError('Practice stopped updating while the main window was hidden')
+                    pip.send_event(protocol.event.ClientMessage(
+                        window=pip, client_type=server.intern_atom('WM_PROTOCOLS'),
+                        data=(32, [server.intern_atom('WM_DELETE_WINDOW'), X.CurrentTime, 0, 0, 0])))
+                    server.sync()
+                    control('practice-mini-exit-cancel')
+                    wait(lambda s: s.get('running') and not visible('practice-mini-exit-cancel')(s),
+                         'Cancel keeps the running practice in its own window')
+                    assert player(True).id == pip.id
+                    control('breeze-expand-practice')
                     wait(lambda s: not s.get('mini') and s.get('tab') == 'practice' and
                          s.get('running'), 'Floating player expands into the same runner')
-                    print('PASS Breeze floating player navigation', flush=True)
+                    player(False)
+                    assert main.get_attributes().map_state == X.IsViewable, 'Expand restores Breeze'
+                    pip = minimize()
+                    control('breeze-hide-practice')
+                    control('practice-mini-exit-confirm')
+                    wait(lambda s: not s.get('mini') and not s.get('running') and s.get('tab') == 'habits',
+                         'End closes only the player')
+                    player(False)
+                    assert main.get_attributes().map_state == X.IsViewable
+                    server.close()
+                    print('PASS separate Practice window, drag, hidden playback, WM close/cancel, restore, reopen and end', flush=True)
 
                 try:
                     wait(lambda s: s.get('status') == 'ok' and

@@ -1,4 +1,4 @@
-import { signal, viewport, type Element, type PointerEvent } from "ziran";
+import { native, signal, viewport, type Element, type PointerEvent } from "ziran";
 import { Popover } from "ziran/ui/popover";
 import { X } from "ziran/icons/lucide-react";
 import {
@@ -8,9 +8,13 @@ import {
   miniSize,
   pictureAction,
 } from "waozi/practice/embedded";
+import { desktopDisplay } from "../profile/display";
 import { t } from "../i18n/locale";
 import "./mini-player.css";
 
+const playerId = "breeze-mini-player";
+const handleId = "breeze-drag-practice";
+let detached = false;
 const position = signal({ x: 1, y: 1 });
 let start: { x: number; y: number; left: number; top: number } | undefined;
 let dragged = false;
@@ -22,6 +26,10 @@ export function MiniPlayer(props: {
 }) {
   if (miniHidden.value) {
     return props.children;
+  }
+  if (!detached && desktopDisplay()) {
+    const detach = native("window.detachPopover") as (id: string, handle: string) => boolean;
+    detached = detach(playerId, handleId);
   }
   const size = miniSize();
   const action = pictureAction(props.locale);
@@ -37,6 +45,12 @@ export function MiniPlayer(props: {
   const height = miniExitOpen.value ? Math.max(size + 64, 252) : size + 64;
   const top = Math.max(0, Math.round(position.value.y * dy) - (height - size - 64));
 
+  function requestEnd(): boolean {
+    start = undefined;
+    miniExitOpen.value = true;
+    return true;
+  }
+
   function move(event: PointerEvent): boolean {
     if (start === undefined) {
       return false;
@@ -47,6 +61,7 @@ export function MiniPlayer(props: {
       return false;
     }
     dragged = true;
+    if (detached) return true;
     position.value = {
       x: Math.max(0, Math.min(1, (start.left + x) / dx)),
       y: Math.max(0, Math.min(1, (start.top + y) / dy)),
@@ -56,7 +71,8 @@ export function MiniPlayer(props: {
 
   return (
     <Popover
-      id="breeze-mini-player"
+      id={playerId}
+      onClose={requestEnd}
       className="breeze-mini"
       open={() => true}
       persistent
@@ -68,7 +84,7 @@ export function MiniPlayer(props: {
         {props.children}
         {miniExitOpen.value ? undefined : (
           <button
-            id="breeze-drag-practice"
+            id={handleId}
             className="breeze-mini-handle"
             style={"height:" + (size + (action ? 16 : 64)) + "px"}
             aria-label={t(props.locale, "breeze_move_practice")}
@@ -127,11 +143,7 @@ export function MiniPlayer(props: {
           className="breeze-mini-close"
           title={end}
           aria-label={end}
-          onClick={() => {
-            start = undefined;
-            miniExitOpen.value = true;
-            return true;
-          }}
+          onClick={requestEnd}
         >
           <X size={22} />
         </button>
