@@ -177,3 +177,34 @@ intervals exceeded 30 ms respectively. The only content interval over
 Draw and swap took 5.95 ms for that frame. A single run cannot establish
 how much of that interval was idle, or a consistent speedup. Both histories
 passed restart and failed-save rollback checks. The test APK was removed.
+
+## Repeating the 60-habit check-ins on the same APK
+
+The preceding 109.28 ms median came from three settled taps. The exact same
+APK (SHA-256 `0e6f0d362917e3f74ab98328292a62c6a4552d451db5c1a0a2a85e50da6a9d76`)
+ran twice on the USB Moto e6 play with `--habits 60 --pairs 8 --runs 2`.
+Each fresh install toggled the same day 16 times before any scrolling. Both
+runs verified each saved state, restart and failed-write rollback. Excluding
+the first tap of each install gave 15 settled taps per run. The two medians
+were 82.48 and 82.28 ms. The first taps took 111.43 and 115.12 ms.
+
+| Stage in ms, 30 settled taps | Median | P90 | Maximum |
+| --- | ---: | ---: | ---: |
+| Android event timestamp to timing hook | 16.00 | 18.01 | 20.00 |
+| Timing hook to runtime dispatch | 1.93 | 3.63 | 6.27 |
+| Dispatch including UI update | 31.41 | 36.12 | 40.46 |
+| End of dispatch to scene submission | 2.41 | 2.63 | 2.73 |
+| Submission to swap start | 2.53 | 2.71 | 6.02 |
+| EGL swap | 2.89 | 3.47 | 5.11 |
+| Swap to next presentation | 23.21 | 31.01 | 34.81 |
+| Input to swap | 57.63 | 64.61 | 68.36 |
+| Input to next presentation | 82.38 | 90.81 | 91.60 |
+
+The next SurfaceFlinger presentation can be an older buffer. Medians are
+independent. The slowest settled tap spent 31.4 ms in dispatch and reached
+swap at 56.8 ms, then waited 34.8 ms for the next presentation. No repeat
+reached 109 ms. These results do not isolate the cause of the original slow
+samples or establish a version regression. The idle window change runs only
+after scrolling. For check-ins, split dispatch into handler, binding refresh
+and layout timings before choosing a fix. A targeted refresh still walks
+the tree for direction and placement checks in `zx_ui_refresh_targets`.
