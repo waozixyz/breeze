@@ -16,6 +16,21 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 - `benchmarks/react-native` contains the breathing session used to compare stock React Native and Ziran. The stock build writes generated files to `build/rn`.
 - `release` builds and verifies the distribution packages. GitHub and Gitea workflows live in their respective workflow directories.
 
+## Checking shared React Native components
+
+Keep portable views in `src` and pass in theme values, translated labels and
+callbacks from the app shell. The shipping app uses Ziran on every platform.
+The stock React Native project under `build/rn` is generated for comparisons.
+
+From the Breeze root, run `sh benchmarks/react-native/stock.sh setup` once to
+install the comparison toolchain. Run `sh benchmarks/react-native/stock.sh src`
+to type-check the production navigation components and verify their paths in
+the Android Metro source map. Run `../../ziran/ziran run tests/shared-navigation.test.ts`
+to execute the same entry with Ziran and check tab selection and Back. The
+fixture covers shared components. It does not build the complete app with Metro.
+Run `python3 tests/session-navigation.py` for native input and window tests
+against the production shell on a private display.
+
 ## Development
 
 Run `./ziran run ../waozi/breeze/app.tsx` from the Ziran root. Build the
