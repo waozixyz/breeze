@@ -20,6 +20,15 @@ setup() {
   tar xzf "$archive" --strip-components=2 package/template
   rm "$archive" App.tsx index.js app.json
   rm -r ios __tests__
+  # The Android comparison uses the shared sources and Node's test runner.
+  # Drop the starter screen and tooling for the removed template files.
+  npm pkg delete scripts.ios scripts.test scripts.lint \
+    dependencies.@react-native/new-app-screen \
+    devDependencies.@react-native-community/cli-platform-ios \
+    devDependencies.@react-native/eslint-config devDependencies.eslint \
+    devDependencies.prettier devDependencies.@react-native/jest-preset \
+    devDependencies.jest devDependencies.@types/jest \
+    devDependencies.react-test-renderer devDependencies.@types/react-test-renderer
   npm install --no-audit --no-fund --save-exact \
     react-native-svg@15.16.2 \
     react-native-safe-area-context@5.11.1 \
