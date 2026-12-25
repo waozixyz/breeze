@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Drag the Practice banner left or right with a mouse on desktop.
 - Pair devices on the same local network from your account settings without using a Waozi node.
 
 ## [2.3.4] - 2026-12-24
