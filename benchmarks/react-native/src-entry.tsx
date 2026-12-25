@@ -1,6 +1,7 @@
 // Stock Android bundle check for the production navigation components.
 import { useState } from "react";
-import { AppRegistry, View } from "react-native";
+import { AppRegistry, Pressable, Text, View } from "react-native";
+import { ProfileAbout } from "../../src/profile/about";
 import { AccountButton } from "../../src/navigation/account-button";
 import { PageHeader } from "../../src/navigation/page-header";
 import { TabBar } from "../../src/navigation/tab-bar";
@@ -28,6 +29,31 @@ function SrcEntry() {
         color="#101418"
         onPress={() => select("account")}
       />
+      {selected === "account" ? (
+        <ProfileAbout
+          version="test"
+          updateVisible={false}
+          labels={{
+            about: "About",
+            updateRow: "Update available",
+            download: "Download",
+            reportBug: "Report a bug",
+            reportHint: "Support"
+          }}
+          theme={{ text: "#101418", secondary: "#607080", divider: "#607080" }}
+          actions={{
+            support: ({ id, label }) => (
+              <Pressable
+                testID={id}
+                accessibilityRole="link"
+                onPress={() => select("support")}
+              >
+                <Text>{label}</Text>
+              </Pressable>
+            )
+          }}
+        />
+      ) : null}
       <TabBar
         items={ITEMS}
         selected={selected}

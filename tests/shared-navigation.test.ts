@@ -34,7 +34,11 @@ screen("diary")["breeze-app-back"].onClick({});
 const account = screen("practice")["breeze-account"];
 if (account["aria-label"] !== "@waozi") throw "Account name missing";
 account.onClick({});
-screen("account")["breeze-app-back"].onClick({});
+const profile = screen("account");
+if (!profile["breeze-version"] || profile["breeze-update-available"])
+  throw "Unexpected About state";
+profile["breeze-report"].onClick({});
+screen("support")["breeze-app-back"].onClick({});
 screen("practice");
 AppRegistry.unmountApplicationComponentAtRootTag(1);
 print("PASS shared navigation selection and Back");

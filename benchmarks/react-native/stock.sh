@@ -112,10 +112,11 @@ src_check() {
   # and no benchmark module besides the entry itself
   node -e '
     const map = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-    const sections = map.sections ?? [map];
-    const sources = sections.flatMap((s) => s.map.sources);
-    const need = ["src/navigation/app-icon.tsx", "src/navigation/tab-bar.tsx", "src/navigation/page-header.tsx"];
-    const missing = need.filter((file) => !sources.some((s) => s.endsWith(file)));
+    const sources = map.sections ? map.sections.flatMap((s) => s.map.sources) : map.sources;
+    const root = process.argv[2];
+    const need = ["src/navigation/app-icon.tsx", "src/navigation/tab-bar.tsx", "src/navigation/page-header.tsx",
+      "src/navigation/account-button.tsx", "src/profile/about.tsx"];
+    const missing = need.filter((file) => sources.filter((s) => s === root + "/" + file).length !== 1);
     const extra = sources.filter(
       (s) => s.includes("benchmarks/react-native/") &&
         !s.endsWith("benchmarks/react-native/src-entry.tsx")
@@ -126,10 +127,8 @@ src_check() {
       process.exit(1);
     }
     console.log("module identity ok:", sources.length, "modules");
-  ' "$map"
-  cp "$bundle" "$bundle.js"
-  node --check "$bundle.js"
-  rm "$bundle.js"
+  ' "$map" "$root"
+  node --check < "$bundle"
   paths=$(grep -oE '"M[^"]+"' "$bundle" | wc -l)
   echo "src check ok: $(wc -c < "$bundle") bytes, $paths SVG paths present"
 }
