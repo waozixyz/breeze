@@ -354,6 +354,18 @@ nice -n 15 env ZIRAN_BUILD_JOBS=4 ZIRAN_ANDROID_JOBS=4 \
 nice -n 15 python3 -B benchmarks/moto-habits.py --timing build/tick-latency build/breeze-timing.apk
 ```
 
+To check variation on a single build, use a new timing directory. Each pair
+checks and undoes the same day, ending on the original state. The first tap
+per launch is excluded from the summary. Two runs of eight pairs give 30
+settled taps. Percentiles use nearest rank. Each stage has its own median,
+so stage medians need not add up to the median total. The next presentation
+is an estimate and may show a previously queued buffer.
+
+```sh
+python3 -B benchmarks/moto-habits.py --habits 60 --pairs 8 --runs 2 --timing build/tap-repeat build/breeze-timing.apk
+python3 -B benchmarks/moto-checkins.py build/tap-repeat/habits-60-*.json
+```
+
 ## Moto startup, check-ins and long flings
 
 On 24 December 2026 the Moto e6 play ran the offline ARMv7 AOT diagnostic

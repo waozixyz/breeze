@@ -1,7 +1,7 @@
 """Measure Habits on the Moto with a disposable, offline verification APK.
 
 With --timing, tap Habits after the first launch frame, compare the first
-check-in with three settled ones, and time the save through directory sync.
+check-in with three settled ones by default, and time the save through directory sync.
 Record normal swipes and long flings, then force a failed write to check the
 alert and rollback. Only synthetic guest records are used.
 """
@@ -373,7 +373,7 @@ def rollback_probe(path, x, y, seeded, folder, size):
     return result
 
 
-def first_check_in(apk, path, data, size, iteration, folder):
+def first_check_in(apk, path, data, size, iteration, folder, pairs):
     """Open Habits on the first rendered screen. Tap the first day as soon as
     the tab has swapped, then compare the very same cell after idle preparation.
     """
@@ -407,7 +407,7 @@ def first_check_in(apk, path, data, size, iteration, folder):
     else:
         raise RuntimeError('No Habits tab swap')
     samples = []
-    for attempt in range(4):
+    for attempt in range(2 * pairs):
         if attempt:
             time.sleep((15 if size == 60 else 25) if attempt == 1 else 1)
         saved = observe_write(path, 362, 303, pid, input_trace, foreground)
@@ -453,7 +453,7 @@ def first_check_in(apk, path, data, size, iteration, folder):
         json.dump(report, out, indent=2)
 
 
-def measure(apk, iteration, timing, sizes, rollback_only):
+def measure(apk, iteration, timing, sizes, rollback_only, pairs):
     badging = subprocess.check_output(['aapt', 'dump', 'badging', apk], text=True)
     info = badging.splitlines()[0]
     if f"name='{PACKAGE}'" not in info or 'application-debuggable' not in badging:
@@ -485,7 +485,7 @@ def measure(apk, iteration, timing, sizes, rollback_only):
                 print(json.dumps(rollback_probe(paths[0], 362, 415, data, timing, size)), flush=True)
                 continue
             if timing is not None:
-                first_check_in(apk, paths[0], data, size, iteration, timing)
+                first_check_in(apk, paths[0], data, size, iteration, timing, pairs)
             else:
                 launch(26 if size == 200 else 12)
                 tap(270, 1410, 20 if size == 200 else 10)
@@ -522,7 +522,11 @@ def main():
     parser.add_argument('--timing', type=Path, help='Record taps on an input-timing build in this folder')
     parser.add_argument('--habits', type=int, choices=(60, 200), help='Run just one history size')
     parser.add_argument('--rollback-only', action='store_true', help='Isolate failed-write checks')
+    parser.add_argument('--pairs', type=int, choices=range(2, 11), default=2,
+                        help='Check and undo the same day this many times (default 2)')
     args = parser.parse_args()
+    if args.pairs != 2 and (args.timing is None or args.rollback_only):
+        parser.error('--pairs needs --timing and a check-in run')
     if args.rollback_only and not args.timing:
         parser.error('--rollback-only requires --timing')
     if args.timing is not None:
@@ -532,7 +536,7 @@ def main():
         for iteration in range(1, args.runs + 1):
             for apk in args.apk:
                 measure(apk, iteration, args.timing, [args.habits] if args.habits else (60, 200),
-                        args.rollback_only)
+                        args.rollback_only, args.pairs)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,51 @@
+"""Summarize settled Moto check-ins from one timing APK and history size."""
+import argparse
+import json
+import math
+from pathlib import Path
+from statistics import mean, median
+
+
+def stages(report):
+    events = {event['event_id']: event for event in report['events']}
+    for tap in report['check_ins']:
+        if tap['attempt'] == 0:
+            continue
+        event = events[tap['write']['event_id']]
+        scene = min((s for s in event['scenes'] if s['outcome'] == 'presented'),
+                    key=lambda s: s['swap_end_ns'])
+        origin = mean(event['event_monotonic_bounds_ns'])
+        swap = (scene['swap_end_ns'] - origin) / 1e6
+        shown = mean(tap['presentation_ms'])
+        yield {
+            'input_to_dispatch': (event['dispatch_start_ns'] - origin) / 1e6,
+            'dispatch': event['dispatch_ms'],
+            'dispatch_to_submit': scene['dispatch_to_submit_ms'],
+            'submit_to_swap_start': scene['submit_to_swap_start_ms'],
+            'swap': scene['swap_ms'],
+            'swap_to_next_presentation': shown - swap,
+            'input_to_swap': swap,
+            'input_to_next_presentation': shown,
+        }
+
+
+def summarize(reports):
+    if len({(r['apk_sha256'], r['habits']) for r in reports}) != 1:
+        raise ValueError('Select reports for exactly one APK and habit count')
+    rows = [row for report in reports for row in stages(report)]
+    if not rows:
+        raise ValueError('No settled taps')
+    result = {'settled_taps': len(rows)}
+    for name in rows[0]:
+        values = sorted(row[name] for row in rows)
+        result[name + '_ms'] = dict(median=round(median(values), 2),
+                                    p90=round(values[math.ceil(.9 * len(values)) - 1], 2),
+                                    maximum=round(values[-1], 2))
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('reports', nargs='+', type=Path)
+    args = parser.parse_args()
+    print(json.dumps(summarize([json.loads(p.read_text()) for p in args.reports]), indent=2))

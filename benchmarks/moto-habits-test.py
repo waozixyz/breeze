@@ -8,9 +8,9 @@ import struct
 from habits_watch import _saved_event, _timing
 
 
-def load():
+def load(filename="moto-habits.py"):
     spec = importlib.util.spec_from_file_location(
-        'moto_habits', Path(__file__).with_name('moto-habits.py'))
+        'moto_habits', Path(__file__).with_name(filename))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -163,6 +163,28 @@ def test_stored_days(m):
             raise SystemExit('FAIL corrupt history accepted')
 
 
+def test_stages():
+    m = load('moto-checkins.py')
+    scene = dict(outcome='presented', swap_end_ns=31000000,
+                 dispatch_to_submit_ms=4, submit_to_swap_start_ms=3, swap_ms=2)
+    event = dict(event_id=5, event_monotonic_bounds_ns=[0, 2000000],
+                 dispatch_start_ns=6000000, dispatch_ms=16,
+                 scenes=[dict(outcome='dropped'), dict(scene, swap_end_ns=50000000), scene])
+    tap = dict(attempt=1, write=dict(event_id=5), presentation_ms=[42, 44])
+    report = dict(apk_sha256='a', habits=60, events=[event], check_ins=[dict(attempt=0), tap])
+    result = m.summarize([report])
+    check(result['settled_taps'] == 1, 'exclude cold tap')
+    check(result['input_to_dispatch_ms']['median'] == 5, 'clock midpoint')
+    check(result['swap_to_next_presentation_ms']['median'] == 13, 'first successful swap')
+    for other in [dict(report, habits=200), dict(report, apk_sha256='b')]:
+        try:
+            m.summarize([report, other])
+        except ValueError:
+            continue
+        raise SystemExit('FAIL mixed timing cohorts')
+
+
+test_stages()
 load_and_run = load()
 test_delayed_trace()
 test_durability()
