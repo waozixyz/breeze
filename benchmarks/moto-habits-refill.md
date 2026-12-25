@@ -106,3 +106,30 @@ with 60 habits and five with 200. Only one exceeded 50 ms (173.28 ms on
 the 200-habit upward fling). After process restart, both fixtures passed
 the forced write failure, unchanged history, restored cell, error notice,
 successful control edit and undo checks. The test APK was removed.
+
+## Reusing the reserve and flattening rows
+
+Breeze `f223956b9` pins Habits `84c31be`. The same four gestures and four
+check-ins per history ran on the Moto with ARMv7 timing APK SHA-256
+`1af0e9abd337858b797f4c58f95d2d8f0c8024b087cceba30ae4dd7dbf410c4f`.
+Each row now has two fewer containers. The row tests cover two 480 px
+moves in a 600 px viewport that previously triggered a refill even with
+a full screen still available on both sides.
+
+| Habits | Open tab | First check-in | Settled 1 | Settled 2 | Settled 3 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 460.05–462.05 | 106.30–108.31 | 81.80–83.81 | 73.03–75.04 | 69.46–71.47 |
+| 200 | 565.65–567.66 | 107.79–109.79 | 99.93–101.94 | 79.93–81.94 | 131.29–133.30 |
+
+The median settled presentation estimate (midpoint of each interval) moved
+from 92.57 to 74.04 ms for 60 habits and from 89.11 to 100.94 ms for 200.
+Settled dispatch was 31.55–33.43 ms and 39.69–65.73 ms respectively.
+One run per build with three settled taps each shows mixed results. It does
+not establish a general speedup.
+
+The 60-habit run had three content intervals above 30 ms and none above
+50 ms. The 200-habit run had seven above 30 ms, including 86.57 and 52.00 ms
+on the upward fling and 207.92 ms on the downward fling. The downward
+swipe had no long content intervals but release still waited 151.06 ms.
+Both fixtures passed restart, failed-save rollback, notification and
+control edit/undo checks. The disposable package was removed.
