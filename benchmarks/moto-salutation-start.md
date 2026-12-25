@@ -23,3 +23,17 @@ regions matched pixel for pixel at three seconds. Damage can include preparation
 or exclude a pose drawn in a larger update. Neither damage nor swap return proves
 when the first complete pose reached the display. These measurements isolate
 the runner and exclude the Breeze carousel and session navigation.
+
+## Independent Habits check
+
+A full Breeze ARMv7 debug AOT build at `845e60716` ran `moto-habits.py`
+with `--habits 60 --timing` and the offline synthetic guest profile. The
+first checkmark took 44.93 ms to dispatch, 67–69 ms to swap and an estimated
+111–113 ms to present. The observed durable write interval was 34–44 ms.
+Reopening and forced write failure recovery passed.
+
+In this single run the second upward fling interval was 173.21 ms with
+609 × 1392 content damage. The other three gestures had only narrow scrollbar
+fade updates after gaps above 50 ms. The fling occurred without starting a
+Practice session. This rules out the Sun Salutation model wait for that sample,
+but leaves the source of the fling delay open.
