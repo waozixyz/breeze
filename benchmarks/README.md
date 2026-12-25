@@ -558,3 +558,27 @@ survived a force-stop and restart, a refused save with rollback, dismissal of
 the alert, a successful check-in and undo. Only the 60-habit flings showed
 content gaps above 50 ms, at 104 ms up and 190 ms down. The harness removed
 the disposable package after testing.
+
+### Habits edge reversals on the Moto e6 play
+
+[Per-run results](moto-habits-edge-results.json) use the offline ARMv7 AOT
+`moto-habits.py --timing` fixtures above. The test also sampled input dispatch
+after each gesture. Each row is one run, with time between gestures to settle.
+The builds used the working tree for the listed Breeze dependency updates.
+
+| Breeze | Habits | Upward fling gaps above 50 ms with content damage | Estimated first checkmark |
+| --- | ---: | --- | --- |
+| 709330354 | 60 | 139 ms | 137–139 ms |
+| 555db9b80 | 60 | 69, 104, 156 ms | 110–112 ms |
+| 6d1dbfddf | 60 | None, longest interval 34.65 ms | 111–113 ms |
+| 6d1dbfddf | 200 | 208, 225, 52 ms | 113–115 ms |
+| b86612c63 | 200 | 87, 156 ms | 296–298 ms |
+
+The [earlier 60-row run](moto-salutation-start.md#independent-habits-check)
+had a 173 ms gap. On the last 200-row run, the reverse fling also had a
+208 ms interval ending with wide damage after the scrollbar fade. This may
+include idle preparation. The first write took 220–235 ms and three repeat
+checkmarks had presentation estimates below 100 ms. All runs passed the
+restart and forced write failure checks. The 60-row result predates the
+last change to long lists. These samples do not establish consistent latency
+or cover a finger reversal mid-fling.
