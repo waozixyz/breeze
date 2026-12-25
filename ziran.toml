@@ -15,7 +15,7 @@ ui = true
 [entries.android]
 "alarms" = "ziran/host/alarms/service.json"
 
-# The standard React Native source in benchmarks/react-native/ names the packages the stock build uses.
+# Production views and the comparison host use the same React Native imports.
 [imports]
 "react" = "ziran/react"
 "react-native" = "ziran/react/native"
@@ -32,7 +32,7 @@ ui = true
 "waozi/habits" = "32175eaa1a317a47a2401ba2570774e2722c4914"
 "waozi/lists" = "e21e7704a6028fa7d6a804e175f189c0b0a9cc26"
 "waozi/lumi" = "b0042566ac3b9282f2395c3810c08741897c44e0"
-"waozi/practice" = "fdfc38da2bfe2aeb0fe252502ca9279fe5ff4385"
+"waozi/practice" = "649234e3ed5b9dc383020be77baf7d21e05e2225"
 "ziran/app" = "3bdeacced203c5457c2e40cb97b7bf3c39714ae7"
 "ziran/argon2id" = "032ed20c925e0836704fc2611726568c75d1378f"
 "ziran/assets" = "b91ff939121afd0f97533dbc67273d918c2bbd8f"
