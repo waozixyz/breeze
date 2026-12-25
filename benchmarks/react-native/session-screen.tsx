@@ -123,12 +123,6 @@ export function SessionScreen(props: {
   const count = phaseCountdown(pace, pattern);
   const title = preset === "box" ? strings.title : strings[preset];
   const saved = canSavePattern(pace.elapsed);
-  const colors = {
-    primary: theme.primary,
-    onPrimary: theme.onPrimary,
-    tonal: theme.tonal,
-    onTonal: theme.text
-  };
   return (
     <View
       style={[
@@ -232,7 +226,7 @@ export function SessionScreen(props: {
         actions={
           <PatternAction
             id="practice-patterns-config-done"
-            colors={colors}
+            colors={theme}
             label={strings.done}
             onPress={() => setConfiguring(false)}
           />
@@ -247,7 +241,7 @@ export function SessionScreen(props: {
         actions={
           <PatternExitActions
             seconds={pace.elapsed}
-            colors={colors}
+            colors={theme}
             labels={{
               save: strings.save,
               discard: strings.exit,

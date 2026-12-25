@@ -2,8 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 import { clampSeconds, PHASES, PRESETS, type Pattern, type Preset } from "./pattern";
 
-export const MAX_MINUTES = 120;
-export const MINUTE_STEP = 5;
+import { durationMaxMinutes } from "../../../practice/runners/pattern-settings";
 
 export interface Settings {
   preset: Preset;
@@ -37,7 +36,7 @@ function restore(saved: string | null): Settings {
     ...value,
     preset: PRESETS.includes(value.preset) ? value.preset : defaults.preset,
     custom: [inhale, holdIn, exhale, holdOut],
-    minutes: Math.min(MAX_MINUTES, Math.max(0, value.minutes))
+    minutes: Math.min(durationMaxMinutes, Math.max(0, value.minutes))
   };
 }
 

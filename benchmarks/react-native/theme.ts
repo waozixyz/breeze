@@ -10,7 +10,7 @@ export interface Theme {
   primary: string;
   onPrimary: string;
   tonal: string;
-  onDisc: string;
+  onTonal: string;
   scrim: string;
 }
 
@@ -24,7 +24,7 @@ const light: Theme = {
   primary: "#00796b",
   onPrimary: "#ffffff",
   tonal: "#e0f2f1",
-  onDisc: "#ffffff",
+  onTonal: "#17212b",
   scrim: "rgba(0, 0, 0, 0.32)"
 };
 
@@ -38,7 +38,7 @@ const dark: Theme = {
   primary: "#80cbc4",
   onPrimary: "#102e2b",
   tonal: "#24413e",
-  onDisc: "#102e2b",
+  onTonal: "#f5f5f5",
   scrim: "rgba(0, 0, 0, 0.6)"
 };
 

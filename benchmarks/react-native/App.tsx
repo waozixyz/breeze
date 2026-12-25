@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "./controls";
+import { PatternAction } from "../../../practice/runners/pattern-actions";
 import { clockText, patternTitle } from "./pattern";
 import { SessionScreen, type Result } from "./session-screen";
 import { useSettings } from "./settings";
@@ -73,9 +73,9 @@ function Patterns() {
           ].join(" · ")}
         </Text>
       ) : null}
-      <Button
-        testID="start"
-        kind="filled"
+      <PatternAction
+        id="start"
+        colors={theme}
         label={strings.start}
         onPress={() => setActive(true)}
       />

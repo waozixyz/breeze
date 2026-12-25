@@ -11,37 +11,6 @@ import {
 import { Icon, type IconName } from "./icons";
 import { useTheme } from "./theme";
 
-export function Button(props: {
-  label: string;
-  kind: "filled" | "tonal" | "text";
-  onPress: () => void;
-  testID?: string;
-}) {
-  const theme = useTheme();
-  const { label, kind, onPress, testID } = props;
-  const background = { filled: theme.primary, tonal: theme.tonal, text: "transparent" };
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: background[kind], opacity: pressed ? 0.7 : 1 }
-      ]}
-    >
-      <Text
-        style={[
-          styles.buttonText,
-          { color: kind === "filled" ? theme.onPrimary : theme.primary }
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 export function IconButton(props: {
   icon: IconName;
   label: string;
@@ -78,17 +47,6 @@ export function IconButton(props: {
     >
       <Icon name={icon} color={filled ? theme.onPrimary : theme.text} />
     </Pressable>
-  );
-}
-
-/** A labelled row with its control at the end. */
-export function Row(props: { label: string; children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <View style={styles.row}>
-      <Text style={[styles.rowLabel, { color: theme.text }]}>{props.label}</Text>
-      {props.children}
-    </View>
   );
 }
 
@@ -136,18 +94,7 @@ export function Dialog(props: {
 }
 
 const styles = StyleSheet.create({
-  button: {
-    minHeight: 44,
-    borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  buttonText: { fontSize: 15, fontWeight: "600", textAlign: "center" },
   iconButton: { alignItems: "center", justifyContent: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
-  rowLabel: { flex: 1, fontSize: 16 },
   scrim: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16 },
   dialog: {
     width: "100%",

@@ -1,6 +1,6 @@
 import { PatternSettings } from "../../../practice/runners/pattern-settings";
 import { StyleSheet, Switch, Text, View } from "react-native";
-import { Button, Row } from "./controls";
+import { PatternAction } from "../../../practice/runners/pattern-actions";
 import {
   EXHALE,
   HOLD_IN,
@@ -83,7 +83,8 @@ export function SettingsPanel(props: {
         onDurationChange={(minutes) => onChange({ minutes })}
       />
       <Text style={[styles.heading, { color: theme.primary }]}>{strings.sounds}</Text>
-      <Row label={strings.holdTone}>
+      <View style={styles.row}>
+        <Text style={{ flex: 1, color: theme.text }}>{strings.holdTone}</Text>
         <Switch
           testID="hold-tone"
           accessibilityLabel={strings.holdTone}
@@ -92,12 +93,13 @@ export function SettingsPanel(props: {
           value={holdTone}
           onValueChange={(value) => onChange({ holdTone: value })}
         />
-      </Row>
+      </View>
       <View style={styles.previews}>
         {previews.map(([cue, label]) => (
-          <Button
+          <PatternAction
             key={cue}
-            testID={`preview-${cue}`}
+            colors={theme}
+            id={`preview-${cue}`}
             kind="tonal"
             label={label}
             onPress={() => playCue(cue)}
@@ -110,6 +112,7 @@ export function SettingsPanel(props: {
 
 const styles = StyleSheet.create({
   panel: { gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
   heading: { fontSize: 15, fontWeight: "600", marginTop: 4 },
   previews: { flexDirection: "row", flexWrap: "wrap", gap: 8 }
 });
