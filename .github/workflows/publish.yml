@@ -40,3 +40,24 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: python3 release/publish.py
+
+  # Production submission was requested for this release only. A manual
+  # publication replay must not resubmit either store package.
+  submit-stores:
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.3.6' && github.run_attempt == 1
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [play, chrome]
+    steps:
+      - name: Dispatch the existing production package checks and submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ matrix.store }}
+        run: |
+          gh workflow run stores.yml --repo "$GITHUB_REPOSITORY" --ref master \
+            -f store="$STORE" -f version="${GITHUB_REF_NAME#v}"
