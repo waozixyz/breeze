@@ -103,7 +103,7 @@ jobs:
           BREEZE_ANDROID_DEPS_HIT: ${{ steps.native.outputs.cache-hit }}
         run: |
           cd ziran
-          bash ../waozi/breeze/release/prepare.sh
+          bash ../waozi/breeze/release/prepare.sh meson ninja-build nasm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
           bash ../waozi/breeze/release/android.sh '${{ matrix.edition }}'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
