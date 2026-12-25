@@ -5,7 +5,7 @@ import {
   type DocumentWrite,
   type DocumentVersion
 } from "ziran/storage/documents";
-import { accountSession, signedInAccount } from "waozi/entity/profile";
+import { accountLocal, accountSession, signedInAccount } from "waozi/entity/profile";
 import { selectedScope } from "../shell/state";
 import { busy } from "../backup/state";
 import { apps, removeRemote, type AppId } from "./remote";
@@ -140,6 +140,7 @@ export function syncFrame() {
     const scope = selectedScope();
     const session = accountSession();
     if (
+      accountLocal.value ||
       !scope ||
       signedInAccount.value !== scope.owner ||
       session?.owner !== scope.owner ||

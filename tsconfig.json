@@ -14,6 +14,7 @@
       "waozi/diary/embedded": ["../diary/embedded.tsx"],
       "waozi/entity/hosted": ["../entity/hosted.tsx"],
       "waozi/entity/inbe-*": ["../entity/profile/inbe-*.ts"],
+      "waozi/entity/lan-pairing": ["../entity/account/pairing/lan.ts"],
       "waozi/entity/profile": ["../entity/profile/api.ts"],
       "waozi/entity/wallet-funding": ["../entity/profile/walt-funding.tsx"],
       "waozi/grants/grants": ["../grants/grants.ts"],

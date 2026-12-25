@@ -7,6 +7,7 @@ import type { AccountScope } from "ziran/storage/accounts";
 import { documents } from "ziran/storage/documents";
 import type { HabitsModuleScope } from "waozi/habits/embedded";
 import {
+  accountLocal,
   accountOwner,
   accountSession,
   accountStatus,
@@ -196,7 +197,7 @@ export function habitsScope(): HabitsModuleScope | undefined {
     node: scope.node,
     keys: account.keys,
     current: session.current,
-    syncEnabled: true
+    syncEnabled: !accountLocal.value
   };
 }
 

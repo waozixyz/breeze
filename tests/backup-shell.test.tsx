@@ -22,7 +22,9 @@ import {
   selected,
   progress
 } from "../src/backup/state";
-import { accountSession } from "waozi/entity/profile";
+import { createKeys } from "ziran/mesh/keys";
+import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
+import { accountLocal, accountSession } from "waozi/entity/profile";
 
 const mode = documents("breeze").read("backup-case").text;
 // Local clearing restarts the app with no test command or saved guide.
@@ -55,6 +57,13 @@ function observe(time: number) {
     else if (mode === "apps") openPage("apps");
     else if (mode === "habits") selectTab("habits");
     else if (mode) openPage("account");
+    if (mode === "lan-import" && !accountSession()?.owner) {
+      const generated = createKeys({ generate, publicKey, sign, verify });
+      if (!generated.ok) throw new Error("fixture key generation failed");
+      change = accountSession()?.store.select(generated.keys, {
+        expectedOwner: "", keepProfile: false, created: false, localOnly: true
+      });
+    }
     if (mode === "sync" && !accountSession()?.owner)
       change = accountSession()?.store.create("", false);
     if ((mode === "join" || mode === "retained") && !accountSession()?.owner) {
@@ -117,6 +126,15 @@ function observe(time: number) {
       supported: supported.value, rows: rows.value,
       button: bounds("breeze-reminder-0-practice")
     } : undefined,
+    pairing: mode?.startsWith("lan") ? {
+      send: bounds("entity-direct-add-device"),
+      local: accountLocal.value,
+      enabled: apps.filter(syncEnabled),
+      receive: bounds("entity-direct-pair-device"),
+      relay: bounds("entity-pair-device"),
+      submit: bounds("entity-pair-continue"),
+      back: bounds("entity-pair-back")
+    } : undefined,
     joined: mode === "join" && !!accountSession()?.owner,
     retained: verifyRetained?.(),
     vaultReady: mode === "retained" ? accountSession()?.store.pin().available : undefined,
@@ -163,7 +181,7 @@ function observe(time: number) {
     if (mode) documents("breeze").write("test-observation", state);
     last = state;
   }
-  return !started || display || mode === "picture" || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || phase.value !== "idle";
+  return !started || display || mode === "picture" || mode === "upgrade" || !!verifyRetained || mode === "join" || mode === "sync" || !!mode?.startsWith("lan") || phase.value !== "idle";
 }
 export default (
   <window title="Isolated Breeze backup" w={720} h={760}>

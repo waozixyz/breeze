@@ -18,7 +18,11 @@ import { BackupDialog } from "./src/profile/data";
 import { readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { documents } from "ziran/storage/documents";
-import { profileTheme } from "waozi/entity/profile";
+import { Platform } from "react-native";
+import * as server from "ziran/server/server";
+import * as socket from "ziran/websocket/websocket";
+import { readLanPairingCode, startLanPairing } from "waozi/entity/lan-pairing";
+import { offerDirectPairing, profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
 import { displayFrame, displayKey } from "./src/profile/display";
 import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
@@ -108,6 +112,13 @@ import { BreakNotice } from "./src/breaks/view";
 import "./src/shell/app.css";
 
 export const appearance = profileTheme(breezeTheme);
+
+if (Platform.OS !== "web" && Platform.OS !== "windows") {
+  offerDirectPairing({
+    start: (options) => startLanPairing(options, { server, socket }),
+    parse: readLanPairingCode
+  });
+}
 
 // All embedded clients ask for the current scope while polling and rendering.
 // Keep one signed-in selection for the lifetime of its Entity session. Guest

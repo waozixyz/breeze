@@ -9,6 +9,17 @@ Practice's Tai Chi and Workout figures open `assets/figure/woman.vrm` and
 ([licence and source](../../practice/assets/figure/MODELS.md)) and its Android
 build packages them.
 
+## Pair devices on a local network
+
+Connect both devices to the same local network. On the signed-in device,
+open the account settings and choose **Add a device · LAN**. Enter your
+PIN if prompted. On the new device, choose **Pair with another device · LAN**
+and paste the pairing code. Compare the six digits on both screens before
+confirming on each device. Cancel if they differ.
+
+The transfer shares the account key directly. It leaves profile and app sync
+off on the receiving device. Pairing is available on Linux and Android.
+
 ## Navigation
 
 Breeze uses the [shared Apps launcher](../../apps/README.md). New home bars pin

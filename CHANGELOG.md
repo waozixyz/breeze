@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pair devices on the same local network from your account settings without using a Waozi node.
+
 ## [2.3.4] - 2026-12-24
 
 - Android prepares banner artwork ahead of swipes and reuses layers, captions and theme styles to speed up the first practice switch.

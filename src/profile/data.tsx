@@ -3,7 +3,7 @@
 import { signal, viewport } from "ziran";
 import { Button, Stack } from "ziran/mui/material";
 import { Dialog, DialogBody } from "ziran/ui/dialog";
-import { ProfileAction, signedInAccount } from "waozi/entity/profile";
+import { accountLocal, ProfileAction, signedInAccount } from "waozi/entity/profile";
 import { syncBusy } from "../sync/settings";
 import { selectedScope } from "../shell/state";
 import { SyncDialog, showSync } from "./sync";
@@ -95,7 +95,7 @@ export function Data(props: { locale: () => number }) {
             </div>
             <div
               when={
-                !!signedInAccount.value && !!selectedScope() && !busy() && !syncBusy()
+                !!signedInAccount.value && !accountLocal.value && !!selectedScope() && !busy() && !syncBusy()
               }
             >
               <Button

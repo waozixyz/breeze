@@ -39,6 +39,13 @@ def click(key):
         return (state if key == 'data' else s).get(key, {})
     state = wait(lambda s, st: button(s, st).get('width', 0) > 0)
     b = button(state['sync'], state)
+    # The profile can extend under the bottom navigation bar.
+    if key == 'data' and b['y'] + b['height'] > 650:
+        subprocess.run(['xdotool','search','--onlyvisible','--name','^Isolated Breeze backup$',
+                        'windowfocus','--sync','mousemove','--window','%@','360','520',
+                        'click','--repeat','3','5'],check=True)
+        time.sleep(.5)
+        b = wait(lambda s, st: st.get('data', {}).get('y', 760) < 600)['data']
     time.sleep(.2)
     subprocess.run(['xdotool','search','--onlyvisible','--name','^Isolated Breeze backup$',
                     'windowfocus','--sync','mousemove','--window','%@',str(round(b['x']+b['width']/2)),
