@@ -9,6 +9,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Dialog, IconButton } from "./controls";
+import {
+  PatternSession,
+  patternDimensions
+} from "../../../practice/runners/pattern-session";
 import { ClockIcon } from "./icons";
 import {
   canStepBack,
@@ -110,6 +114,11 @@ export function SessionScreen(props: {
 
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const dimensions = patternDimensions(
+    window.width,
+    window.height - insets.top - insets.bottom
+  );
   const saved = pace.elapsed >= SAVED_SECONDS;
   return (
     <View
@@ -122,59 +131,58 @@ export function SessionScreen(props: {
         }
       ]}
     >
-      <View style={styles.toolbar}>
-        <IconButton
-          testID="back"
-          icon="back"
-          label={strings.back}
-          onPress={() => setLeaving(true)}
-        />
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={[styles.title, { color: theme.text }]}
-        >
-          {preset === "box" ? strings.title : strings[preset]}
-        </Text>
-        <IconButton
-          testID="settings"
-          icon="settings"
-          label={strings.settings}
-          onPress={() => setConfiguring(true)}
-        />
-      </View>
-      <Progress
-        pace={pace}
-        pattern={pattern}
-        minutes={minutes}
-        timer={settings.timers[preset] ?? false}
+      <PatternSession
+        title={preset === "box" ? strings.title : strings[preset]}
+        color={theme.text}
+        divider={theme.divider}
+        labels={{ back: strings.back, settings: strings.settings }}
+        back={() => setLeaving(true)}
+        settings={() => setConfiguring(true)}
+        stageHeight={dimensions.stage}
+        face={
+          <Disc
+            size={dimensions.size}
+            breath={session.breath}
+            pace={pace}
+            pattern={pattern}
+          />
+        }
+        progress={
+          <Progress
+            pace={pace}
+            pattern={pattern}
+            minutes={minutes}
+            timer={settings.timers[preset] ?? false}
+          />
+        }
+        controls={
+          <View style={styles.transport}>
+            <IconButton
+              testID="previous"
+              icon="previous"
+              label={strings.previous}
+              size={48}
+              disabled={!canStepBack(pace)}
+              onPress={() => jump(-1)}
+            />
+            <IconButton
+              testID="pause"
+              icon={paused ? "play" : "pause"}
+              label={paused ? strings.resume : strings.pause}
+              size={58}
+              filled
+              onPress={session.toggle}
+            />
+            <IconButton
+              testID="next"
+              icon="next"
+              label={strings.next}
+              size={48}
+              onPress={() => jump(1)}
+            />
+          </View>
+        }
       />
-      <Disc breath={session.breath} pace={pace} pattern={pattern} />
-      <View style={styles.transport}>
-        <IconButton
-          testID="previous"
-          icon="previous"
-          label={strings.previous}
-          size={48}
-          disabled={!canStepBack(pace)}
-          onPress={() => jump(-1)}
-        />
-        <IconButton
-          testID="pause"
-          icon={paused ? "play" : "pause"}
-          label={paused ? strings.resume : strings.pause}
-          size={58}
-          filled
-          onPress={session.toggle}
-        />
-        <IconButton
-          testID="next"
-          icon="next"
-          label={strings.next}
-          size={48}
-          onPress={() => jump(1)}
-        />
-      </View>
       <Dialog
         visible={configuring}
         title={strings.settings}
@@ -272,54 +280,52 @@ function Progress(props: {
   );
 }
 
-function Disc(props: { breath: Animated.Value; pace: Pace; pattern: Pattern }) {
+function Disc(props: {
+  size: number;
+  breath: Animated.Value;
+  pace: Pace;
+  pattern: Pattern;
+}) {
   const theme = useTheme();
-  const window = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const { breath, pace, pattern } = props;
-  const height = window.height - insets.top - insets.bottom;
-  const stage = Math.max(112, Math.min(height * 0.55, height - 315));
-  const size = Math.max(112, Math.min(240, window.width - 48, Math.floor(stage) - 2));
+  const { size, breath, pace, pattern } = props;
   const count = phaseCountdown(pace, pattern);
   const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
   return (
-    <View style={[styles.stage, { height: stage }]}>
-      <View
-        testID="disc"
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityValue={{
-          min: 0,
-          max: 100,
-          now: Math.round(cyclePercent(pace, pattern)),
-          text: `${phaseNames[pace.phase]} ${count}`
-        }}
-        style={[styles.face, { width: size, height: size }]}
-      >
-        <Animated.View
+    <View
+      testID="disc"
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityValue={{
+        min: 0,
+        max: 100,
+        now: Math.round(cyclePercent(pace, pattern)),
+        text: `${phaseNames[pace.phase]} ${count}`
+      }}
+      style={[styles.face, { width: size, height: size }]}
+    >
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            borderRadius: size / 2,
+            backgroundColor: theme.primary,
+            transform: [{ scale }]
+          }
+        ]}
+      />
+      <View style={[styles.cue, { width: Math.floor(size * 0.48) }]}>
+        <Text testID="phase" style={[styles.phaseName, { color: theme.onDisc }]}>
+          {phaseNames[pace.phase]}
+        </Text>
+        <Text
+          testID="count"
           style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius: size / 2,
-              backgroundColor: theme.primary,
-              transform: [{ scale }]
-            }
+            styles.count,
+            { color: theme.onDisc, fontSize: Math.min(40, Math.floor(size * 0.15)) }
           ]}
-        />
-        <View style={[styles.cue, { width: Math.floor(size * 0.48) }]}>
-          <Text testID="phase" style={[styles.phaseName, { color: theme.onDisc }]}>
-            {phaseNames[pace.phase]}
-          </Text>
-          <Text
-            testID="count"
-            style={[
-              styles.count,
-              { color: theme.onDisc, fontSize: Math.min(40, Math.floor(size * 0.15)) }
-            ]}
-          >
-            {count}
-          </Text>
-        </View>
+        >
+          {count}
+        </Text>
       </View>
     </View>
   );
@@ -327,8 +333,6 @@ function Disc(props: { breath: Animated.Value; pace: Pace; pattern: Pattern }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: "center", gap: 12, paddingHorizontal: 16 },
-  toolbar: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 8 },
-  title: { flex: 1, fontSize: 18, fontWeight: "600", textAlign: "center" },
   progress: {
     width: "100%",
     maxWidth: 400,
@@ -346,7 +350,6 @@ const styles = StyleSheet.create({
   time: { fontSize: 16, fontWeight: "500", fontVariant: ["tabular-nums"] },
   phases: { flexDirection: "row", gap: 6 },
   phase: { flex: 1, height: 5, borderRadius: 3 },
-  stage: { alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   face: { alignItems: "center", justifyContent: "center" },
   cue: { alignItems: "center", gap: 3 },
   phaseName: { fontSize: 16, fontWeight: "600", textAlign: "center" },
