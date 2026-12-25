@@ -12,7 +12,7 @@
   },
   "include": [
     "src-entry.tsx",
-    "../src/navigation/app-icon.tsx",
-    "../src/navigation/tab-bar.tsx"
+    "../../src/navigation/app-icon.tsx",
+    "../../src/navigation/tab-bar.tsx"
   ]
 }

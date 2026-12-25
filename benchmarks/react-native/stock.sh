@@ -73,14 +73,16 @@ src_check() {
   # 1. stock TypeScript check against React Native's own types
   "$app/node_modules/.bin/tsc" --project "$src/src-tsconfig.json" --noEmit
 
-  # 2. stock Metro bundle for Android
+  # 2. stock Metro bundle for Android, with a source map for module identity
   bundle=$app/_bundle/src-entry.android.bundle
+  map=$bundle.map
   mkdir -p "$app/_bundle"
   (cd "$app" && ./node_modules/.bin/react-native bundle \
     --config "$src/src-metro.config.js" \
     --entry-file "$src/src-entry.tsx" \
     --platform android --dev false \
-    --bundle-output "$bundle")
+    --bundle-output "$bundle" \
+    --sourcemap-output "$map")
   [ -s "$bundle" ] || {
     echo "benchmarks/react-native/stock.sh: Metro wrote no bundle" >&2
     exit 1
@@ -89,7 +91,8 @@ src_check() {
   # 3. the bundle must carry the real src component, not a substitute: every
   # SVG path literal from the production source has to survive minification
   root=$(dirname "$(dirname "$src")")
-  for literal in $(grep -oE '"M[^"]+"' "$root/src/navigation/app-icon.tsx" | sort -u); do
+  grep -oE '"M[^"]+"' "$root/src/navigation/app-icon.tsx" | sort -u |
+  while IFS= read -r literal; do
     if ! grep -qF -- "$literal" "$bundle"; then
       echo "benchmarks/react-native/stock.sh: bundle is missing src/navigation/app-icon.tsx literal $literal" >&2
       exit 1
@@ -101,6 +104,26 @@ src_check() {
       exit 1
     fi
   done
+
+  # 4. module identity: the source map must name the exact production files
+  # and no benchmark module besides the entry itself
+  node -e '
+    const map = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const sections = map.sections ?? [map];
+    const sources = sections.flatMap((s) => s.map.sources);
+    const need = ["src/navigation/app-icon.tsx", "src/navigation/tab-bar.tsx"];
+    const missing = need.filter((file) => !sources.some((s) => s.endsWith(file)));
+    const extra = sources.filter(
+      (s) => s.includes("benchmarks/react-native/") &&
+        !s.endsWith("benchmarks/react-native/src-entry.tsx")
+    );
+    if (missing.length > 0 || extra.length > 0) {
+      console.error("bundle modules wrong; missing:", missing,
+        "benchmark modules:", extra);
+      process.exit(1);
+    }
+    console.log("module identity ok:", sources.length, "modules");
+  ' "$map"
   cp "$bundle" "$bundle.js"
   node --check "$bundle.js"
   rm "$bundle.js"

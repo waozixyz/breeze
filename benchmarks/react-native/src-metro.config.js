@@ -20,6 +20,7 @@ module.exports = mergeConfig(defaults, {
   // Only what the production entry needs: the stock project itself, this
   // benchmark folder, and the production source directories it imports.
   watchFolders: [rn, __dirname, path.join(root, "src", "navigation")],
+  maxWorkers: 2,
   resolver: {
     nodeModulesPaths: [path.join(rn, "node_modules")]
   }

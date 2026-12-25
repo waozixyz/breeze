@@ -33,7 +33,9 @@ function SrcEntry() {
       <Pressable testID="src-check-first" onPress={() => select(ITEMS[0].id)}>
         <Text>First</Text>
       </Pressable>
-      <Pressable testID="src-check-last" onPress={() => select(ITEMS[ITEMS.length - 1].id)} />
+      <Pressable testID="src-check-last" onPress={() => select(ITEMS[ITEMS.length - 1].id)}>
+        <Text>Last</Text>
+      </Pressable>
       <AppIcon id="more" size={24} color="#101418" />
     </View>
   );
