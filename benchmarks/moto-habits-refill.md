@@ -64,7 +64,8 @@ SurfaceFlinger intervals over 50 ms associated with wide damage, in order.
 
 The second run used timing APK SHA-256
 `87d81a7f7e0750f8983dbd16d64344bcd08fcd638595b1acd5cf47301ee7053e`.
-The input trace for that run shows why counting intervals alone misses stalls.
+Android traces ACTION_UP, so these timings measure finger release only.
+They exclude the initial touch and moves before release.
 
 | Gesture | Receipt to dispatch (ms) | Dispatch duration (ms) |
 | --- | ---: | ---: |
@@ -78,7 +79,7 @@ The input trace for that run shows why counting intervals alone misses stalls.
 | Fling down 3 | 2.11 | 5.84 |
 
 The third upward fling had no interval over 50 ms between new frames, yet
-its input waited 302 ms. The frame series excludes the wait for the first
+its release waited 302 ms. The frame series excludes the wait for the first
 new frame. Wide damage identifies a nearby swap and cannot establish what
 caused a gap. Neither run demonstrates a consistent speedup or meets the
 30 ms goal. The timing harness now reports both input phases and counts

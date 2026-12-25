@@ -216,8 +216,8 @@ def swipe(layer, start, end, timing, ms=200):
         events = input_events(pid, marker)
         if len(events) != 1 or events[0]['dispatch_ms'] is None:
             raise RuntimeError('Expected one dispatched swipe in the timing trace')
-        result['receive_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
-        result['dispatch_ms'] = events[0]['dispatch_ms']
+        result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
+        result['release_dispatch_ms'] = events[0]['dispatch_ms']
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
         misses = late_frames(times, log, 30)
         result['over_30_ms_by_kind'] = {
