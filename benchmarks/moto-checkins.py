@@ -18,7 +18,8 @@ def stages(report):
         swap = (scene['swap_end_ns'] - origin) / 1e6
         shown = mean(tap['presentation_ms'])
         yield {
-            'input_to_dispatch': (event['dispatch_start_ns'] - origin) / 1e6,
+            'input_to_receive': (event['receive_monotonic_bounds_ns'][1] - origin) / 1e6,
+            'receive_to_dispatch': event['receive_to_dispatch_ms'],
             'dispatch': event['dispatch_ms'],
             'dispatch_to_submit': scene['dispatch_to_submit_ms'],
             'submit_to_swap_start': scene['submit_to_swap_start_ms'],

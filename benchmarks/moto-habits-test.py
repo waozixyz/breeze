@@ -168,13 +168,14 @@ def test_stages():
     scene = dict(outcome='presented', swap_end_ns=31000000,
                  dispatch_to_submit_ms=4, submit_to_swap_start_ms=3, swap_ms=2)
     event = dict(event_id=5, event_monotonic_bounds_ns=[0, 2000000],
-                 dispatch_start_ns=6000000, dispatch_ms=16,
+                 receive_monotonic_bounds_ns=[3999000, 4000000],
+                 receive_to_dispatch_ms=2, dispatch_ms=16,
                  scenes=[dict(outcome='dropped'), dict(scene, swap_end_ns=50000000), scene])
     tap = dict(attempt=1, write=dict(event_id=5), presentation_ms=[42, 44])
     report = dict(apk_sha256='a', habits=60, events=[event], check_ins=[dict(attempt=0), tap])
     result = m.summarize([report])
     check(result['settled_taps'] == 1, 'exclude cold tap')
-    check(result['input_to_dispatch_ms']['median'] == 5, 'clock midpoint')
+    check(result['input_to_receive_ms']['median'] == 3, 'clock midpoint')
     check(result['swap_to_next_presentation_ms']['median'] == 13, 'first successful swap')
     for other in [dict(report, habits=200), dict(report, apk_sha256='b')]:
         try:
