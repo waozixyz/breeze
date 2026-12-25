@@ -51,3 +51,35 @@ each a distinct ID. Pass indices 80 through 119 via `retain` on one and
 The automatic window adds `ceil(760 / 60) + 2` rows to `retain`.
 The Habits UI regression in `tests/ui.tsx` separately checks the visible
 row and both distant ends after jumping 6,000 pixels into a 1,000-row list.
+
+## Follow-up on the same Moto
+
+One eight-gesture run per revision with the 200-habit fixture produced these
+SurfaceFlinger intervals over 50 ms associated with wide damage, in order.
+
+| Breeze revision | Change | Intervals (ms) |
+| --- | --- | --- |
+| `503688e27` | Explicit mounted rows | 173.05, 207.88, 207.54, 138.63, 242.35, 173.11 |
+| `1c89b1b08` | Directional reserve | 121.08, 207.84, 190.63, 398.22, 242.50 |
+
+The second run used timing APK SHA-256
+`87d81a7f7e0750f8983dbd16d64344bcd08fcd638595b1acd5cf47301ee7053e`.
+The input trace for that run shows why counting intervals alone misses stalls.
+
+| Gesture | Receipt to dispatch (ms) | Dispatch duration (ms) |
+| --- | ---: | ---: |
+| Swipe up | 2.35 | 2.93 |
+| Swipe down | 306.92 | 79.45 |
+| Fling up 1 | 116.52 | 101.78 |
+| Fling down 1 | 5.58 | 4.03 |
+| Fling up 2 | 300.88 | 113.48 |
+| Fling down 2 | 7.37 | 4.35 |
+| Fling up 3 | 302.29 | 92.57 |
+| Fling down 3 | 2.11 | 5.84 |
+
+The third upward fling had no interval over 50 ms between new frames, yet
+its input waited 302 ms. The frame series excludes the wait for the first
+new frame. Wide damage identifies a nearby swap and cannot establish what
+caused a gap. Neither run demonstrates a consistent speedup or meets the
+30 ms goal. The timing harness now reports both input phases and counts
+intervals over 30 ms by damage type.
