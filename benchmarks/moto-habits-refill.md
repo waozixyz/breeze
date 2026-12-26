@@ -2383,3 +2383,78 @@ no corresponding collection. Across all four runs, 37 of 40 repeats met
 16.67 ms. Three content gaps exceeded 30 ms across 2,605 frames. All gaps
 over 50 ms were classified as fades. Timing instrumentation and changes in
 build and fixture order preclude attributing the swipe change to mask packing.
+
+### Why the first fixture redrew after a check-in
+
+On the physical Moto e6 play, `services` recorded a shell rebuild at +840 ms
+and a Habits rebuild at +863 ms. Both requests led to one 23.67 ms tree
+pass. Only Practice reported a change in the shell. Habits received a linked
+update on that same frame. A second instrumented install (`deep`) showed
+what happened before those requests. Practice committed an award snapshot
+with 17 awards and zero session rows. Its client read a new revision with
+unchanged status and alert preference. The shell then invalidated Habits.
+These are legitimate awards for the synthetic history. No evidence tied
+the refresh to a failed write or to scrolling. The two diagnostics ran with
+temporary logging and are useful for attribution, not speed comparisons.
+
+The first fix keeps the new revision but suppresses a Habits refresh only
+when both histories are empty, targets and preferences match, and there
+is no other pending change. Nonempty histories retain revision checks for
+linked edits. Routines now tolerates normal jitter in the one-second host
+poll without treating each late poll as a resume. The shell reuses its
+poll deadline and only reads the last Practice card when requested.
+
+The earlier interval labeled Diary also included reminder and launcher
+calls. The nested probe found only one Diary sample of at least 3 ms during
+startup. Attributing the whole interval to the journal was incorrect.
+
+[Individual taps and APK identities](moto-habits-shell.csv) cover isolated
+ARMv7 AOT timing builds with offline guest histories spanning 730 days.
+Each install ran 60 then 200 habits except `deep`, which ran only 60.
+`fixed` uses Breeze 119df64c1, Practice 0614284c and Routines cb3971d.
+`schedule` adds Breeze a9e7e17e9, skipping the Android permission and zone
+query for a settled inactive schedule outside Profile. Both still check for
+incoming launches. Each candidate has one first tap and five repeats per
+size. The results are screening samples. Build order was not randomized.
+
+The CSV shell, tree and collection columns show the longest recorded span
+of each kind in the second after each swap. Zero means no qualifying span.
+The first-to-second redraw count covers the full interval and is unknown
+for older logs. A quiet tree count alone misses the first two seconds.
+The table below sums recorded shell callback durations per elapsed second
+from three seconds after the first swap to one second before the next
+dispatch. Only recorded callbacks enter the fraction above 16.67 ms.
+Collection durations cover the log after the first swap through the last
+check-in. All durations are wall time in milliseconds.
+
+| Build | Habits | Tab display upper | First dispatch | Repeat median | Repeat worst | Shell ms/s | Over 16.67 ms | Longest collection |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fixed | 60 | 193.7 | 23.61 | 11.9 | 14.14 | 23.91 | 14/28 | 85.6 |
+| fixed | 200 | 199.35 | 24.21 | 12.31 | 18.41 | 20.38 | 20/24 | 149.31 |
+| schedule | 60 | 204.87 | 25.09 | 12.96 | 14.89 | 20.36 | 4/28 | 46.71 |
+| schedule | 200 | 200.63 | 22.22 | 12.66 | 15.47 | 18.44 | 8/72 | 152.6 |
+
+Neither candidate requested another tree between the first and second taps
+at either size. In `fixed`, opening Habits at 60 and 200 took 73.94 and
+84.06 ms for the first tree, then 50.48 and 47.23 ms for capture. Both
+also requested a second tree while establishing the row window. This
+navigation cost is separate from editing one day.
+
+The inactive-schedule change reduced recorded shell time per second in
+both trials. The number of recorded callbacks varied, particularly at 200.
+The slowest `schedule` shell sample at 60 took 54.24 ms. The change did
+not consistently speed up dispatch, navigation or durable writes.
+
+All ten `schedule` repeats dispatched within 16.67 ms and all twelve file
+sync upper bounds were below 200 ms. Eleven of twelve display upper bounds
+were below 100 ms. At 200, attempt 4 took 12.91 ms of dispatch and at most
+48.27 ms to swap, but presentation was bounded at 105.93–107.94 ms. The
+152.60 ms collection ended 4.06 seconds before that tap. The trace rules
+out that collection as its direct cause. It does not explain the roughly
+60 ms between swap and presentation. No claim about signed-in workloads
+or tail percentiles follows from these two guest runs.
+
+Both candidates passed restart, rejected-save rollback and recovery at
+both sizes. Across 655 frames in `fixed` and 650 in `schedule`, the only
+gaps over 30 ms were scrollbar fades after motion stopped. The harness
+removed each disposable package after its run.
