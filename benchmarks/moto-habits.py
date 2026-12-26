@@ -214,6 +214,19 @@ def tap_frames(log, swap_ns):
 def late_frames(times, log, threshold_ms=50):
     """Correlate gaps with successful swaps inside them, never a stale redraw."""
     damage, swaps = frame_swaps(log)
+    scroll = {}
+    for line in log.splitlines():
+        if not line.startswith('ZX_SCROLL\t'):
+            continue
+        fields = line.split()
+        if len(fields) != 10:
+            continue
+        start, end, glide, fading, swap_start, offset, low, high, capture = map(int, fields[1:])
+        if swaps.get(end) == start and start <= swap_start <= end:
+            scroll[end] = dict(glide=bool(glide), fading=bool(fading), capture=capture,
+                               offset=offset, low=low, high=high,
+                               draw_ms=round((swap_start - start) / 1e6, 2),
+                               swap_ms=round((end - swap_start) / 1e6, 2))
     late = []
     for index, (previous, shown) in enumerate(zip(times, times[1:]), 1):
         gap = round((shown - previous) / 1e6, 2)
@@ -223,7 +236,7 @@ def late_frames(times, log, threshold_ms=50):
         # not proof that it supplied the buffer presented at this instant.
         swap = max((end for end in swaps if previous < end <= shown), default=None)
         rect = damage.get(swap)
-        late.append(dict(index=index, gap_ms=gap,
+        late.append(dict(index=index, gap_ms=gap, scroll=scroll.get(swap),
                          swap_age_ms=round((shown - swap) / 1e6, 2) if swap else None,
                          draw_and_swap_ms=round((swap - swaps[swap]) / 1e6, 2) if swap else None,
                          rect=rect, kind=frame_kind(rect)))

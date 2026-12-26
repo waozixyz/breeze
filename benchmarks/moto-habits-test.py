@@ -85,7 +85,8 @@ def test_late_frames(m):
            'ZX_FRAME\t95000000\t100000000\t1\n'
            'ZX_FRAME\t138000000\t150000000\t0\n'
            'ZX_DAMAGE\t230000000\t0\t0\t600\t1200\n'
-           'ZX_FRAME\t224500000\t230000000\t1\n')
+           'ZX_FRAME\t224500000\t230000000\t1\n'
+           'ZX_SCROLL\t224500000\t230000000\t0\t1\t228000000\t42\t10\t50\t78\n')
     boundary = [110000000, 140000000, 170000001]
     check(not m.late_frames(boundary, log), 'keep legacy 50 ms threshold')
     miss, = m.late_frames(boundary, log, 30)
@@ -93,6 +94,9 @@ def test_late_frames(m):
     stale, fresh = m.late_frames([100000000, 170000000, 240000000], log)
     check(stale['kind'] == 'unattributed' and stale['draw_and_swap_ms'] is None,
           'ignore swaps before the gap and failed swaps')
+    check(stale['scroll'] is None and fresh['scroll'] == dict(
+        glide=False, fading=True, capture=78, offset=42, low=10, high=50,
+        draw_ms=3.5, swap_ms=2.0), 'match only the successful swap in the gap')
     check(fresh['kind'] == 'content' and fresh['draw_and_swap_ms'] == 5.5
           and fresh['swap_age_ms'] == 10, 'distinguish drawing from presentation')
 
