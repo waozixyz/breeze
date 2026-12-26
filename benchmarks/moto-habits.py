@@ -261,7 +261,7 @@ def late_frames(times, log, threshold_ms=50):
     return late
 
 
-def gap_details(times, log):
+def gap_details(times, log, latency=''):
     # Keep the legacy >50 ms series separate. A missed 60 Hz refresh often
     # lasts only 33 ms, so retain the draw and swap timings for those too.
     misses = late_frames(times, log, 30)
@@ -270,6 +270,12 @@ def gap_details(times, log):
                                       for kind in kinds}, late_frames=[], gaps_30_to_50_ms=[])
     for frame in misses:
         i = frame['index']
+        # Match the actual presentation independently of the swap queue. A
+        # queued buffer can be ready even before the preceding presentation.
+        ready = surface_ready(latency, times[i])
+        if ready is not None:
+            frame['previous_to_ready_ms'] = round((ready - times[i - 1]) / 1e6, 2)
+            frame['ready_to_display_ms'] = round((times[i] - ready) / 1e6, 2)
         key = 'late_frames' if times[i] - times[i - 1] > 50_000_000 else 'gaps_30_to_50_ms'
         result[key].append(frame)
     return result
@@ -351,7 +357,7 @@ def swipe(layer, start, end, timing, ms=200):
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', 'ZX_PHASE:I', '*:S').decode()
         result['release_motion'] = release_motion(events[0], log)
         result['glide_limits'] = glide_limits(times, log)
-        result.update(gap_details(times, log))
+        result.update(gap_details(times, log, after))
     time.sleep(1.8)
     return result
 

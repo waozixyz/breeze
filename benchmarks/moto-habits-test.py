@@ -124,6 +124,13 @@ def test_late_frames(m):
               'ZX_PHASE\t1\t165000000\t174000000\n'
               'ZX_PHASE\t1\t235000000\t250000000\n'
               'ZX_PHASE\t2\t181000000\t184000000\n')
+    latency = '1 170000000 145000000\n2 240000000 167000000'
+    fenced, = m.gap_details([170000000, 240000000], queued, latency)['late_frames']
+    check(fenced['previous_to_ready_ms'] == -3 and fenced['ready_to_display_ms'] == 73,
+          'the matching buffer was ready before either swap inside the gap')
+    uncertain, = m.gap_details([170000000, 240000000], queued, latency + '\n' + latency)['late_frames']
+    check('previous_to_ready_ms' not in uncertain and 'ready_to_display_ms' not in uncertain,
+          'never infer a fence from queued swaps or duplicate timestamps')
     gap, = m.late_frames([170000000, 240000000], queued)
     check(gap['swaps'] == 2 and gap['first_swap_ms'] == 20 and gap['swap_age_ms'] == 10
           and gap['logged_gpu_wait_ms'] == 9 and stale['swaps'] == 0 and stale['first_swap_ms'] is None,
