@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Sun Salutation shows completed rounds and duration and lets you save, discard or resume when leaving early.
 - Habits skips distant rows during fast scrolling, keeps nearby rows ready for reversals and reuses repeated text.
 - Sun Salutation opens its controls while the 3D figure loads.
 - Desktop apps keep running while an update replaces native libraries.
