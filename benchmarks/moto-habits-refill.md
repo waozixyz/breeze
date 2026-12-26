@@ -2299,3 +2299,51 @@ post-scroll collection spent 67.82 ms tracing and 58.41 ms sweeping pages.
 The post-edit collection spent 119.18 ms tracing and 45.06 ms sweeping pages.
 Removing the per-group emulated TLS call in the ARM output did not establish
 a consistent improvement in the overall pause.
+
+## Separate the first edit from the next frame and collection
+
+[Per-edit data](moto-habits-collection.csv) covers one cold launch per size
+on the Moto e6 play. Each run used the isolated ARMv7 AOT timing APK, 730
+synthetic days, three edit and undo pairs, two ordinary swipes, two rapid
+flings, restart, a rejected write, a control edit and undo. Both APKs passed
+installed hash verification, changed-cell and saved-history checks, fixed
+header and moving-row checks, restart and failure recovery. Both were removed.
+
+`current` used Breeze 16b132806, SDK acfa3bef7 and runtime 2695d00.
+`fast` used Breeze b27d8b390, SDK 594557cb4 and runtime 71090ae. These
+are build labels. The compiler, Android glide code and ZX hash also changed.
+The same-device comparison cannot isolate the collector or establish a trend.
+
+| Build | Habits | Tab display upper ms | First dispatch ms | First display upper ms | First file sync upper ms | Forward / reverse ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| current | 60 | 205.77 | 24.81 | 71.00 | 132.65 | 50.64 / 79.61 |
+| fast | 60 | 201.98 | 24.34 | 68.16 | 192.65 | 53.61 / 64.16 |
+| current | 200 | 211.72 | 24.43 | 74.03 | 134.23 | 50.05 / 72.77 |
+| fast | 200 | 213.87 | 24.13 | 74.01 | 175.75 | 45.68 / 73.54 |
+
+The 60-habit case repeated a distinct 51.00 / 52.59 ms frame starting
+431 / 565 ms after first dispatch. Callbacks used 24.72 / 25.81 ms and a
+tree pass used 20.17 / 20.70 ms. Neither run showed this frame within the
+first second at 200. The quiet-window tree count starts later and misses it.
+The file was already synced. These traces do not identify the callback.
+
+At 200 the fourth tap was followed by a 123.12 / 119.14 ms collection.
+At 60 a 31.51 / 28.71 ms collection followed the first swap by more than a
+second. Only opportunistic collections are tagged. A faster desktop record
+trace did not translate into a comparable reduction in these phone pauses.
+Of 20 repeats, 19 met 16.67 ms dispatch. The last 200-habit repeat took
+18.62 ms on `fast`. The first file sync upper bound rose at both sizes.
+
+Across 1,301 frames, two content gaps exceeded 30 ms. The 34.63 ms gap at
+200 on `current` coincided with glide. At 60 on `fast` the 34.78 ms gap had
+18.53 ms between ready buffers and 44.61 ms from ready to display. All eight
+gaps over 50 ms were classified as scrollbar fades. Damage and the nearest
+swap only suggest which buffer was shown.
+
+Attempt zero carries run metadata. Durations separated by `|` are separate
+spans and may overlap. Tab spans were recorded only on `fast` and include
+work overlapping the input window, even if it ends after swap. Blank phase
+fields mean no matching span recorded. Follow-up covers one second after
+each swap. The first-swap GC field extends until the next input. Presentation
+uses the first eligible buffer, with pixels checked separately. File bounds
+cover the guest document only. Linked-account commits remain unmeasured.
