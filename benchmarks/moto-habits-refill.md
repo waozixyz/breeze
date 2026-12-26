@@ -2142,3 +2142,91 @@ before dispatch. Dispatch itself also missed the one-frame repeat budget.
 The trace cannot assign this outlier to a specific function. The 200-habit
 first dispatch exceeded the 30 ms target by 0.38 ms. Both first checks were
 visible within 100 ms and durable within 200 ms.
+
+### Swipe onset and memory collection after a check-in
+
+The Moto e6 play ran offline 730-day histories in an isolated ARMv7 AOT
+installation. Each row below represents six pairs of 200 ms swipes at x 582,
+between y 1200 and 500. The first upward swipe started after 26 seconds on
+Habits. Each build was signed for testing, checked against the installed APK
+by SHA-256 and removed after its run. The APK and ZX hashes in the
+[swipe samples](moto-habits-onset-swipes.csv) differ across builds. These
+are consecutive device observations. They do not isolate a single change.
+
+`before` is the prior build at 200 habits. `after` recognizes delayed finger
+samples that move a list even when their event time is older than its frame.
+`rebased` also remembers the last displayed position when a new scene has
+already incorporated the finger movement. `quiet` adds the post-release
+collection delay. In the native GPU regression a held replacement at offset
+90 used to wait 24 ms even though the display still showed offset 80. It now
+waits one 16 ms tick. A replacement at the same offset still waits for input.
+The test compares the rendered list and thumb with a fresh drawing.
+
+The first presentation clock starts at native touch receipt, including travel
+through touch slop. It does not establish when pixels first changed. The next
+two columns count intervals longer than 30 ms between presentations 1 and 2,
+then 2 and 3. The total includes all content intervals above 30 ms across
+the gesture, excluding scrollbar fades. Counting only the first interval
+would have hidden three later misses in the first 200-habit change.
+
+| Build | Habits | First median / max (ms) | 1 to 2 | 2 to 3 | Total | Above 50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| before | 200 | 56.76 / 102.88 | 5 | 0 | 5 | 0 |
+| after | 200 | 58.38 / 104.98 | 1 | 3 | 6 | 0 |
+| after | 60 | 60.60 / 116.89 | 0 | 1 | 1 | 0 |
+| rebased | 200 | 59.60 / 107.97 | 0 | 0 | 0 | 0 |
+| rebased | 60 | 63.78 / 113.08 | 0 | 0 | 2 | 0 |
+| quiet | 200 | 53.78 / 107.03 | 1 | 0 | 3 | 0 |
+| quiet | 60 | 60.71 / 123.06 | 0 | 0 | 0 | 0 |
+
+First capture is a separate delay. With `rebased`, initial captures in the
+first up and down swipes cost 20.9 and 23.2 ms at 200 habits, 23.9 and
+23.0 ms at 60. The next ten swipes had median initial captures of 2.76 and
+2.59 ms respectively. In the `quiet` 200-habit first reverse swipe, layout
+ran for 12.5 ms and capture for 25.7 ms. The first presentation arrived
+107.03 ms after native touch receipt. Pacing fixes cannot recover the time
+before the renderer has a scene.
+
+The [edit samples](moto-habits-onset-edits.csv) come from separate processes.
+Each checked the stored completion set after every tap and verified pixels
+on the first check and last undo. Attempt 1 followed 15 seconds of rest at
+60 habits and 25 seconds at 200. Later attempts had a one-second wait in
+addition to the observer and storage checks. Timings are in milliseconds.
+Presentation and directory sync are independent upper bounds from finger
+lift. Phase columns show the longest overlapping span of each kind, without
+clipping to the first swap. Overlapping spans must not be added together.
+Blanks mean unobserved. The full second after swap was traced for `quiet`
+and recovered from the process log for `rebased` at 200 habits.
+
+On attempt 3 at 200 habits, the `after` build spent 121.97 ms in a runtime
+frame starting after scene capture. With separate phase timers in `rebased`,
+the same attempt had a 124.48 ms frame containing 119.54 ms of optional
+collection starting 21.06 ms after dispatch began. The day appeared within
+53.94 ms but the directory sync upper bound was 210.59 ms. The original
+trace window ended at swap, hiding the nested collection.
+
+Ziran had treated an empty ready queue directly after release as idle.
+Optional collection now waits for 250 ms of quiet after pointer input. A
+combined tap updates the release clock just like a standalone pointer-up.
+A native test covers an older queued frame, another tap and eventual
+collection. Mandatory allocation limits still apply.
+
+On the same `quiet` attempt the edit appeared within 47.98 ms and was
+durable within 54.70 ms. Collection began after 361.49 ms and lasted
+150.46 ms. This separates the pause from the observed save. It does not
+reduce collection cost or rule out a tap landing during collection.
+
+On the final 60-habit first reverse swipe, the control received cancellation
+47.1 ms after touch receipt, layout took 10.6 ms, and capture took 26.6 ms.
+The following interval was 17.3 ms. These traces do not separate Android
+input batching from time travelling through the gesture threshold.
+
+| Final build | First dispatch (ms) | First display upper (ms) | First durable upper (ms) | Slowest repeat dispatch (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 60 habits | 24.45 | 62.73 | 175.85 | 14.82 |
+| 200 habits | 26.31 | 64.64 | 115.96 | 14.55 |
+
+All ten repeat dispatches were under 16.67 ms. The idle windows of 14.48 and
+25.00 seconds had no tree rebuilds. These are one first tap and five repeats
+per size on this build. The sample cannot establish tail latency or predict
+what happens when the user taps again during the later collection.
