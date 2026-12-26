@@ -1015,3 +1015,59 @@ with a scrollbar fade. Every first checkmark filled 2,085 pixels and every
 final undo returned to zero.
 Reopen, failed-write rollback and retry passed on every run. The harness
 removed the temporary package after testing.
+
+## Isolating repeated layout after a check-in
+
+On the Moto e6 play, two instrumented ARMv7 AOT builds loaded the same
+Breeze image `887c53303452600735ff342cd0bc3772787507987df81b28aafbbec4ade41f8e`.
+Each ran four alternating taps on the first day of a 60-habit fixture.
+Temporary probes recorded motion samples, frame requests and retained layout
+misses. The first build recorded 7, 8, 6 and 8 foreground changes after
+those taps. Each invalidated the same 19-node region starting at node 63
+in the 675-node tree. Only node 70 changed. This button has no label and
+the day dot inside it sets its own color. The visible checkmark changed
+on the initial edit.
+
+With Ziran `ce1694b1b` and `98bcd2536`, the probe recorded four dormant
+transitions and zero subsequent motion changes. The button still keeps
+its timeline in case the child starts inheriting color. Checkmark fill
+went from 2,085 pixels to zero on both builds. The 29 avoided samples
+were spread across four animations after dispatch. They do not represent
+time saved inside the tap handler.
+
+In the second diagnostic run the first release spent 63.50 ms waiting for
+dispatch versus 1.13 ms previously. Dispatch itself took 28.03 vs 29.21 ms
+and surface readiness followed swap return by 26.02 vs 26.05 ms. The
+presentation estimate rose from 94–96 to 154–156 ms. The trace separates
+queue delay from rendering but does not identify the preceding task.
+
+### Moto timing after removing the temporary probes
+
+Breeze `efd636a3c`, Ziran `98bcd2536`, same image as above. The harness
+verified the installed APK SHA-256 against
+`1620888501721976fa07da804c7f74efa3a813de82e3a51aa1967c6fda47cfd0`.
+One launch per size, four toggles per launch. All times below are ms.
+
+| Habits | Tab queue | Tab dispatch | First release queue | First dispatch | Repeat median | First presentation estimate |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 71.72 | 218.33 | 0.79 | 29.00 | 20.55 | 92.96–94.96 |
+| 200 | 0.49 | 378.83 | 2.02 | 35.32 | 25.82 | 95.54–97.55 |
+
+Only the 60-habit first dispatch met 30 ms. Neither repeat median met
+16.67 ms. Both first swaps repaired 720 × 1,392 pixels on a buffer three
+swaps old. Surface readiness followed swap return by 25.97 and 25.58 ms.
+The presentation estimates use the first reported presentation after swap,
+which can include a queued frame. Both first checkmarks filled 2,085 pixels
+and the last undo cleared the fill. These single runs show no consistent
+reduction in first visible latency from removing the later animation work.
+
+Across four gestures per size, one content interval exceeded 30 ms at
+60 habits and two did at 200. Four longer gaps ended in scrollbar fades.
+The 200-habit upward fling had one 52.07 ms content interval. At the
+mounted edge, offset 4,017 on capture 285 to 4,224 on capture 299 took
+49.21 ms between swaps, including 42.13 ms before drawing began. A later
+swap at 4,273 in capture 299 took 2.06 ms to draw and 3.79 ms to swap.
+These timings overlap the presentation interval and cannot be summed.
+The trace identifies a delay before drawing across a refill boundary.
+It does not separate the cost of building rows from scheduling or capture.
+Both sizes passed reopen, failed-write rollback and retry checks.
