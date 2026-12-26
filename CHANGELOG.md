@@ -1,13 +1,15 @@
 # Changelog
 
 ## [Unreleased]
-- Save breathing skins and backgrounds on selection. Meditation uses the same sky and circle.
-- Keep the daily chest separate from Star purchases. Ember costs 40 Dew.
+- Save each appearance choice without closing the picker. Meditation uses the same sky and circle.
+- Remember confirmed skin purchases and show Stars and Dew side by side. Ember costs 40 Dew.
+- Show the signed-in username beside the avatar in Apps, including on narrow phones.
+- Center the breathing count, steady the timing ring and give Lotus layered petals without sparkles.
 - Close the gap above the Practice navigation and hide the palette on practices without a circle.
 - Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
-- Draw the Yoga sky across the full window, including ultrawide displays.
+- Give Yoga more sky above the pose, with drifting clouds, fine stars and a shaded moon.
 - Give Routines and More colorful tiles and match Routines to the selected theme.
 - Offer key export once when creating an account.
 - Export and restore Routines with the other apps in an Inner Breeze backup.

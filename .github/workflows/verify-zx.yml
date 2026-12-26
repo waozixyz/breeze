@@ -63,7 +63,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/grants
-          ref: 0a443bc181100e12be303db54f4dac9aabb76670
+          ref: 0d2cf0bcf8cf5050ad223597c095df5b19953e22
           path: waozi/grants
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
@@ -91,7 +91,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 6e4ccb8437607e67517bb8b1bdf5507b547f78f1
+          ref: 855d72e740be4ece60d0ca645c9beb327dc58a73
           path: waozi/practice
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
