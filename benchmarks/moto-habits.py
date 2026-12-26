@@ -217,7 +217,13 @@ def late_frames(times, log, threshold_ms=50):
     """Correlate gaps with successful swaps inside them, never a stale redraw."""
     damage, swaps = frame_swaps(log)
     scroll = {}
+    waits = []
     for line in log.splitlines():
+        if line.startswith('ZX_PHASE\t1\t'):
+            fields = line.split()
+            if len(fields) == 4:
+                waits.append(tuple(map(int, fields[2:])))
+            continue
         if not line.startswith('ZX_SCROLL\t'):
             continue
         fields = line.split()
@@ -236,9 +242,15 @@ def late_frames(times, log, threshold_ms=50):
             continue
         # SurfaceFlinger can queue frames. The latest swap is a diagnostic,
         # not proof that it supplied the buffer presented at this instant.
-        swap = max((end for end in swaps if previous < end <= shown), default=None)
+        inside = sorted(end for end in swaps if previous < end <= shown)
+        swap = inside[-1] if inside else None
+        # Count every successful swap, including buffers that may have queued
+        # behind another. Phase 1 only logs GPU waits of at least 1 ms.
+        wait_ns = sum(max(0, min(end, shown) - max(start, previous)) for start, end in waits)
         rect = damage.get(swap)
         late.append(dict(index=index, gap_ms=gap, scroll=scroll.get(swap),
+                         swaps=len(inside), logged_gpu_wait_ms=round(wait_ns / 1e6, 2),
+                         first_swap_ms=round((inside[0] - previous) / 1e6, 2) if inside else None,
                          swap_age_ms=round((shown - swap) / 1e6, 2) if swap else None,
                          draw_and_swap_ms=round((swap - swaps[swap]) / 1e6, 2) if swap else None,
                          rect=rect, kind=frame_kind(rect)))
@@ -332,7 +344,7 @@ def swipe(layer, start, end, timing, ms=200):
             raise RuntimeError('Expected one dispatched swipe in the timing trace')
         result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
         result['release_dispatch_ms'] = events[0]['dispatch_ms']
-        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', '*:S').decode()
+        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', 'ZX_PHASE:I', '*:S').decode()
         result['release_motion'] = release_motion(events[0], log)
         result['glide_limits'] = glide_limits(times, log)
         result.update(gap_details(times, log))

@@ -120,6 +120,15 @@ def test_late_frames(m):
     check(fresh['kind'] == 'content' and fresh['draw_and_swap_ms'] == 5.5
           and fresh['swap_age_ms'] == 10, 'distinguish drawing from presentation')
 
+    queued = (log + 'ZX_FRAME\t185000000\t190000000\t1\n'
+              'ZX_PHASE\t1\t165000000\t174000000\n'
+              'ZX_PHASE\t1\t235000000\t250000000\n'
+              'ZX_PHASE\t2\t181000000\t184000000\n')
+    gap, = m.late_frames([170000000, 240000000], queued)
+    check(gap['swaps'] == 2 and gap['first_swap_ms'] == 20 and gap['swap_age_ms'] == 10
+          and gap['logged_gpu_wait_ms'] == 9 and stale['swaps'] == 0 and stale['first_swap_ms'] is None,
+          'retain queued swaps and clip only logged GPU waits to the presentation interval')
+
 
 def test_glide_limits(m):
     rows = [(10, 20, 1, 99, 0, 100, 1), (30, 40, 1, 100, 0, 100, 1),
