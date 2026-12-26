@@ -1468,3 +1468,60 @@ Both glides were inside the mounted range. Neither trace establishes why
 the swap missed the display deadline. Each build also had four fade gaps.
 No fling exceeded 30 ms while content moved. Both builds passed pixel,
 reopen, failed-write rollback and retry checks. Test installs were removed.
+
+### Why the first full repair was expensive on the Moto e6 play
+
+The 60-habit scene had 151 batches. Probing the actual draws showed that
+before drawing useful color, two opaque panels painted `#fafafa` over the
+same clear color. The first ended at 1422.767 pixels on a 1423-pixel surface,
+so it failed the full-coverage check. A clipped panel then covered another
+90.2% of the screen. The [scene change](https://git.waozi.xyz/ziran/ziran/commit/aa95a91df7dace877a0d6f7064a378d6a779a0ee)
+removes these redundant draws only while the clear is still untouched.
+
+A translated image covered 74.1% of the surface. Mapping 411 × 813 to
+720 × 1423 gave horizontal and vertical scales of 1.75182 and 1.75031.
+Even after its clips had been resolved, an exact scale equality check sent
+it through the general shader. The [shader change](https://git.waozi.xyz/ziran/ziran/commit/ba514094d3bcea558f969c832b642e64ae1592f2)
+projects pixel widths onto the rounded edge normal inside the antialias band.
+The renderer still repaired 999,360 pixels on every first check-in.
+
+The offline ARMv7 AOT builds used image `1a974909da054d5d`, 200 habits
+followed by 60, one first check-in and five alternating changes per size.
+`704f` is the preceding run. `e134415a898765ad` includes the clear change.
+`c52411def99de83c` includes both changes and an intervening whole-texture
+storage change. These are sequential measurements, not isolated estimates
+of the effect of each commit. All times below are in milliseconds.
+
+| APK | Habits | First dispatch | First swap return to ready | First visible | Repeat dispatch median / max | Repeat visible median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `704f` | 200 | 25.20 | 25.91 | 84.18–86.20 | 15.73 / 16.39 | 60.79–62.83 |
+| `704f` | 60 | 22.74 | 25.89 | 79.98–81.99 | 13.16 / 15.52 | 49.35–51.37 |
+| `e134` | 200 | 26.13 | 11.24 | 74.18–76.20 | 14.03 / 16.94 | 57.75–59.77 |
+| `e134` | 60 | 23.25 | 11.20 | 61.46–63.48 | 12.38 / 13.94 | 54.49–56.51 |
+| `c524` | 200 | 25.40 | 5.98 | 69.04–71.05 | 14.71 / 16.16 | 59.15–61.18 |
+| `c524` | 60 | 22.99 | 5.80 | 62.57–64.59 | 12.98 / 15.45 | 56.47–58.49 |
+| `c524` rerun | 200 | 25.27 | 5.82 | 69.12–71.14 | 14.99 / 16.89 | 51.97–53.98 |
+| `c524` rerun | 60 | 22.87 | 5.89 | 63.63–65.65 | 13.62 / 19.39 | 59.11–61.13 |
+
+The first repair reached readiness about 77% sooner after swap return.
+That does not translate into a 77% drop in tap latency. At 60 the median
+repeat even displayed later than on `704f`. Across the five repeats on the
+first `c524` run, mean event-to-receipt was 14.80 ms and ready-to-display
+was 22.09 ms. On the rerun these were 17.00 and 18.74 ms. The first undo
+on the rerun missed the 16.67 ms dispatch target at both sizes. The other
+18 of 20 repeats across the two `c524` runs met it.
+
+`e134` had two content gaps above 30 ms in 535 frames. `c524` had two
+in 533 frames (34.63 and 34.56 ms), then one in 556 frames (34.65 ms).
+All were the first interval of a fling. On the rerun the presented buffer
+was ready 21.67 ms after the preceding display and waited another 12.98 ms.
+Two swaps finished during the gap. Neither swap time alone identifies the
+buffer. The runs had five, five and four separate fade gaps respectively.
+No glide hit the captured range limit.
+
+All three runs passed cell, reopen, failed-write rollback and retry checks.
+The checked and undone captures at both sizes compared over 720 × 1330
+pixels between `e134` and `c524` differed at 76 pixels each by one level
+per channel at most. Between `c524` runs, only the seven-pixel scrollbar
+strip differed in the checked captures. Both undone captures matched exactly.
+The disposable packages were removed.
