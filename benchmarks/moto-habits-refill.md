@@ -1343,3 +1343,51 @@ failed to demonstrate a consistent gain and was [removed](https://git.waozi.xyz/
 All four installs verified the cell changed from 2,085 filled pixels back to
 zero, reopening, failed-write rollback and retry at both sizes. The disposable
 package was removed after each run. These measurements cover the named APKs.
+
+### What made unchanged habit names repaint
+
+The [disjoint repair path](https://git.waozi.xyz/ziran/ziran/commit/5c056dda25e31b233b6fd0b0969bb9572d05d3de)
+can keep up to three separated edits when their padded pixel area is at most
+one quarter of the enclosing box. A [GPU test](https://git.waozi.xyz/ziran/ziran/commit/3eb354dedbbc57690825c08120631550ad14681c)
+erased two prior edits to simulate an age-three buffer and compared the
+result byte for byte against a full repaint. That passed, but the first Moto
+build still painted a single large region on every check-in.
+
+A temporary quad trace on the 60-habit fixture found six unchanged label
+bounds at y = 136, 196, 256, 316, 376 and 436 plus four date headings in
+both the removed and added sets. The renderer compared positions inside the
+packed glyph page. A changed total could relocate unrelated labels on that
+page. [Using the original mask and crop](https://git.waozi.xyz/ziran/ziran/commit/463aaf31c1427b596eeabdb5e59e076f3f86fb95)
+keeps the label stable across repacking. The regression checks that changing
+the crop still invalidates it. Neither timed build included the quad trace.
+
+Moto e6 play, two years of records, ARMv7 AOT, 200 then 60 habits, one
+launch per size per APK, three check-in and undo pairs. Both APKs used
+image `b40f059d9428ca80`. Actual repair pixels sum the declared scissor
+areas. This measures covered area, not the number of GPU instructions.
+
+| APK SHA-256 prefix | Habits | First repair | Taps 2–3 each | Taps 4–6 each | First dispatch ms | Repeat median ms | Repeat presentation median ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `827fdd2041772cef` | 200 | 1,002,240 | 430,125 | 410,750 | 36.17 | 20.04 | 63.21–65.22 |
+| `3c230f645fa8c5b9` | 200 | 999,360 | 133,584 | 6,482 | 27.99 | 19.80 | 71.36–73.37 |
+| `827fdd2041772cef` | 60 | 1,002,240 | 430,125 | 410,750 | 26.69 | 16.66 | 64.28–66.29 |
+| `3c230f645fa8c5b9` | 60 | 999,360 | 188,700 | 91,960 | 26.63 | 17.32 | 57.75–59.75 |
+
+At 200 habits the last three taps used three regions, reducing repaired area
+by 98.4%. At 60 the smaller enclosing box alone saved 77.6%. The first
+repair still covered almost the entire viewport. With the revised keys the
+first taps reached the screen at 92.69–94.69 and 85.73–87.74 ms respectively.
+The 200-habit repeats included two intervals of 40.21 and 33.09 ms from
+swap return to presentation. In those samples the reported ready times
+preceded swap return by 1.60 and 0.64 ms. The display can remain late even
+when the buffer is ready. The samples do not establish a speedup in total
+latency. The renderer change also does not remove handler or layout work.
+
+The new build had one content gap of 34.66 ms in the 200-habit upward
+fling and none at 60 across 533 frames in eight gestures. Five separate
+longer gaps were scrollbar fades. No gesture reached the glide limit.
+A concurrent Android flick change also landed between builds, so the
+scrolling difference cannot be assigned to glyph keys alone. Both installs
+passed reopening, rollback and retry. Checked and undone captures matched
+between builds across rows 50–1379 except for the 7 × 53 scrollbar thumb
+on the first 200-habit capture. Both disposable installs were removed.
