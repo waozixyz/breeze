@@ -345,6 +345,40 @@ def release_motion(event, log):
                 last_offset=positions[ordered[-1]] if ordered else None)
 
 
+def swipe_start(times, log, latency, previous):
+    """Measure display cadence from native touch receipt, independently of release."""
+    touches = []
+    for line in log.splitlines():
+        fields = line.split()
+        if len(fields) == 4 and fields[0] == 'ZX_TOUCH' and fields[3].isdigit():
+            stamp = int(fields[3])
+            if previous < stamp <= times[-1]:
+                touches.append((fields[1], fields[2], stamp))
+    if len(touches) != 2:
+        return None
+    (gesture, action, down), (other, end, up) = touches
+    if gesture != other or action != '0' or end != '1' or up <= down:
+        return None
+    # Do not attribute buffers already waiting when the finger landed to input.
+    shown = []
+    ready = []
+    for stamp in times:
+        if stamp <= down:
+            continue
+        fence = surface_ready(latency, stamp)
+        if fence is not None and fence < down:
+            continue
+        shown.append(stamp)
+        ready.append(round((fence - down) / 1e6, 3) if fence is not None else None)
+        if len(shown) == 3:
+            break
+    if len(shown) < 2:
+        return None
+    return dict(presented_ms=[round((t - down) / 1e6, 3) for t in shown], ready_ms=ready,
+                first_interval_ms=round((shown[1] - shown[0]) / 1e6, 3),
+                ui_work=work_spans(log, down, shown[1], down))
+
+
 def swipe(layer, start, end, timing, ms=200):
     foreground()
     if timing is not None:
@@ -370,6 +404,7 @@ def swipe(layer, start, end, timing, ms=200):
         result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
         result['release_dispatch_ms'] = events[0]['dispatch_ms']
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
+        result['swipe_start'] = swipe_start(times, log, after, max(presented(before), default=0))
         result['release_motion'] = release_motion(events[0], log)
         result['glide_limits'] = glide_limits(times, log)
         result.update(gap_details(times, log, after))

@@ -37,6 +37,21 @@ def test_build_identity(m):
               'keep installed build identity across sizes')
 
 
+def test_swipe_start(m):
+    log = ('ZX_TOUCH\t2\t0\t4000000\nZX_TOUCH\t2\t1\t8000000\n'
+           'ZX_TOUCH\t3\t0\t20000000\nZX_UI_WORK\tcapture\t24000000\t28000000\n'
+           'ZX_TOUCH\t3\t1\t110000000\n')
+    times = [21000000, 40000000, 75000000, 92000000, 120000000]
+    latency = '0 21000000 18000000\n0 40000000 32000000\n0 92000000 90000000'
+    start = m.swipe_start(times, log, latency, 10000000)
+    check(start == dict(presented_ms=[20, 55, 72], ready_ms=[12, None, 70],
+                        first_interval_ms=35, ui_work=[dict(phase='capture', start_ms=4, end_ms=8)]),
+          'swipe start excludes queued buffers and retains missing fences')
+    check(m.swipe_start(times, log, latency, 0) is None, 'ambiguous gestures')
+    check(m.swipe_start(times, log.replace('3\t1', '4\t1'), latency, 10000000) is None,
+          'mismatched release')
+
+
 def test_navigation():
     m = load()
     order = []
@@ -383,6 +398,7 @@ def test_stages():
 test_stages()
 load_and_run = load()
 test_build_identity(load_and_run)
+test_swipe_start(load_and_run)
 test_navigation()
 test_delayed_trace()
 test_durability()
