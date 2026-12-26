@@ -1071,3 +1071,100 @@ These timings overlap the presentation interval and cannot be summed.
 The trace identifies a delay before drawing across a refill boundary.
 It does not separate the cost of building rows from scheduling or capture.
 Both sizes passed reopen, failed-write rollback and retry checks.
+
+## Measuring work inside a moving list
+
+On Moto e6 play, Habits `862bf8c00` moved the refill trigger half a screen
+sooner and added that same distance to the replacement window within the
+existing idle limit. Ziran `cc2f48b55` restored one evaluation per getter
+per element on a full build. Check-ins use a separate binding path.
+
+One offline ARMv7 AOT run used two check/undo pairs per size. The installed
+APK SHA-256 was `3891558ac701eca45cd305e297c39ba12665f0cf9f55db6b060d498c8b02e7b6`
+and the ZX image was `e0fd45fca34a0638ff8a4575752bb25216ffed41657b4ab5fc621f89846b3a90`.
+
+| Habits | First dispatch (ms) | Repeat median (ms) | Estimated first presentation (ms) | Content intervals above 30 ms in four gestures |
+| --- | ---: | ---: | --- | ---: |
+| 60 | 28.97 | 19.77 | 84.06–86.07 | 1 |
+| 200 | 32.22 | 25.43 | 88.90–90.91 | 2 |
+
+The first check filled 2,085 sampled pixels and the last undo left zero.
+Both sizes passed reopen, failed-write rollback and retry. The 200-habit
+upward fling had a 34.58 ms peak presentation interval. At offset 3,957
+the outgoing and replacement pictures swapped 48.3 ms apart. The different
+clocks and queued frames limit attribution to a particular visible frame.
+
+Separate instrumented builds timed native tree construction, restoration,
+CSS and layout. The timers add overhead. A refill can run while the previous
+picture still moves. Its duration measures work on the UI thread and does
+not directly measure the gap between displayed frames. CSS time is included
+in build time and can also be included in restoration time.
+
+The native Linux sliding list with 32 visible rows and changing themes
+needed 6,577 style computations across 128 steps after the CSS changes.
+Adding a pointer enter and leave on the roots before each shift brought
+that to 19,507. Ziran had been disabling all style reuse when the roots
+lost their initial styles, even for retained rows with an identical CSS
+ancestry. With `59cdc7d3f` the same pointer sequence took 8,587 style
+computations, 56% fewer. Both versions matched the fresh render's layout,
+clicks and accessibility. The retained run laid out 304 flex rows versus
+5,152 from scratch. A separate 256-step randomized comparison matched up
+to 3,572 nodes. These counts measure native renderer work on Linux.
+
+### Where the 200-habit refill time went
+
+The first upward fling refill in two diagnostic runs had the same 1,390
+nodes, 544 built nodes and 47 restored regions. The ZX image above was
+identical. The second host included `54bf7dc3d` and `fa89be840`, before
+the root eligibility and geometry reset changes. The first host APK began
+`d3a4773e5481` and the second `35f16f87d284`. Android scroll and timing
+changes also landed between builds, so this is a comparison of two runs,
+not an isolated estimate of each change.
+
+| Work in the first refill | Before | After |
+| --- | ---: | ---: |
+| CSS computations | 1,390 | 1,390 |
+| CSS cache hits during build | 1,193 | 1,370 |
+| IDs retained by the selector filter | 70 | 4 |
+| Missing parent cache entries | 45 | 3 |
+| CSS computation (ms) | 131.4 | 16.8 |
+| Region restoration including CSS (ms) | 108.9 | 9.4 |
+| Tree build (ms) | 218.1 | 87.7 |
+| Both layouts combined (ms) | 42.0 | 32.2 |
+| Whole refill (ms) | 295.6 | 149.3 |
+
+Two cache mechanisms interacted. Descendants displaced frequently used
+parent identities. A coarse selector filter also included otherwise
+irrelevant day IDs in the cache key, splitting the cache for their children.
+Both effects are reproduced in `tests/css_relations_test.c`. Even after
+those fixes, 49 of 50 candidate regions had matching style identities and
+none could skip the initial cascade on this first refill. This is the case
+addressed by the pointer regression above. The temporary probes were removed.
+
+### Moto verification through Ziran `dca7ee9bc`
+
+The offline ARMv7 AOT host retained the standard frame and input timers.
+The installed APK matched SHA-256
+`9efaaba0e483f922f0aa6c79e251005b20580d31653d2b0b05169be1b850441e`
+with the same ZX image. This run also includes Android glide scheduling
+changes made in parallel. One run per size cannot isolate their contribution.
+
+| Habits | Tab dispatch (ms) | First dispatch (ms) | Three repeats (ms) | Median repeat (ms) | Estimated first presentation (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| 60 | 167.40 | 28.96 | 32.15, 18.50, 19.53 | 19.53 | 96.45–98.46 |
+| 200 | 328.62 | 32.67 | 27.54, 33.85, 24.82 | 27.54 | 92.42–94.42 |
+
+One content interval exceeded 30 ms during the 60-habit slow upward swipe.
+The other seven gestures had none. No content interval exceeded 50 ms.
+The 200-habit upward fling presented 96 frames with a peak interval of
+17.52 ms. No gesture reported an exhausted glide range. Four intervals
+over 50 ms were scrollbar fades. Check and undo again changed the sample
+from 2,085 filled pixels to zero. Both reopen, rollback and retry sequences
+passed. The disposable package was removed.
+
+Repeat dispatch still exceeded 16.67 ms for both sizes. The 200-habit
+median increased by 2.11 ms against the earlier run in this section.
+The second repeat took 33.85 ms inside dispatch with 2.09 ms in the queue.
+The first repeat dispatched in 27.54 ms but presented at 112–114 ms,
+about 60 ms after swap. These are separate delays. A fast scroll refill
+does not eliminate either one.
