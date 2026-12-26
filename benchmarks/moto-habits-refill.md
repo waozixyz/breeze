@@ -1810,10 +1810,67 @@ start after navigation. They do not describe opening the page.
 
 A separate build verified [thread CPU recording](https://git.waozi.xyz/ziran/ziran/commit/de00301aa07b67107cc3bcf4bf13d41acbea62c9)
 and the [check-in summary](https://git.waozi.xyz/waozi/breeze/commit/8696fad6afcd8bf5de3d7fc38dd7cb2fd5b98a7d)
-on the Moto. This APK had the same image and SHA-256
+on the Moto. It retained the app image. The new APK had SHA-256
 `9c5c51b84e892f6d7a0428fd318c0feadedaf046862a3ba14e8cb0aec1a63663`.
 All ten dispatches had CPU records. Opening Habits used 168.46 ms of thread
 CPU in 168.73 ms at 60, and 329.59 ms in 329.71 ms at 200. Neither run
 reproduced the 30.34 ms undo. The timing cannot separate history decoding,
 indexing, tree construction and rendering inside the tab dispatch. All
 disposable installs were removed.
+
+### Separating cold history work from layout on the Moto
+
+Temporary runtime-thread clocks bracketed the two layout passes on the
+first Habits tab tap. One earlier diagnostic run per size gave these CPU
+milliseconds. These traces include logging overhead and are excluded from
+the repeated launch comparisons.
+
+| Habits | Before first layout | First layout | Between layouts | Second layout |
+| ---: | ---: | ---: | ---: | ---: |
+| 60 | 176.77 | 6.58 | 50.18 | 6.86 |
+| 200 | 264.38 | 5.25 | 48.98 | 6.74 |
+
+A second diagnostic timed individual UI evaluations. One evaluation near the
+root took 79.52 ms at 60 and 326.71 ms at 200, within first tree builds of
+99.51 and 346.47 ms. These times overlap. The second tree builds took 49.93
+and 50.63 ms. The first pass measures the viewport and day headings. The
+second can then build the visible table. Timing the callback alone cannot
+attribute all of its work to the renderer.
+
+Today's progress requested an index of every saved day, then the wallet
+visited the history again. The [Habits change](https://git.waozi.xyz/waozi/habits/commit/a3030582f153e30bae8907f4796bf3420f00b28f)
+records ordered date ranges during compact decoding. A lookup can search
+those ranges and the wallet can skip dates before the backdating cutoff.
+The [isolated comparison](https://git.waozi.xyz/waozi/habits/commit/1d23edfc188fad55b319416f0e88dda989cf198f)
+uses identical row objects before awards populate an index. Extended rows,
+invalid calendar dates and heavily interleaved histories can still use the
+general path. The fixture does not measure those cases or a wallet that
+earns coins across the entire history.
+
+The new offline armeabi-v7a timing APK used local sources without the
+temporary logging. APK SHA-256 was
+`d608be78488018c30e4a2c171dcd457d0ee86be0f80c8a8d2647d21f6e92a2df`
+and app image SHA-256 was
+`aecd1f871fede9e583a42502d43880dcfd77b3e1a1e3fc56afedb4a94882b1f5`.
+
+Ten force-stopped launches at each size used the same synthetic 730-day
+fixture procedure on ZE2223BQZT. One launch per size included four taps.
+The other nine stopped at the first tab swap, alternating fixture order.
+The previous and current builds ran in separate batches. The comparison
+includes runtime changes between builds and is not an isolated A/B test.
+
+| Habits | Previous dispatch median | New median | New min–max | Reduction | Median input-to-swap upper bound |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 170.99 ms | 109.40 ms | 107.04–113.10 ms | 36.0% | 186.11 ms |
+| 200 | 332.87 ms | 127.76 ms | 122.02–140.53 ms | 61.6% | 212.61 ms |
+
+The dispatch gap shrank from 161.88 to 18.36 ms. These are handler times.
+The two runs with presentation samples put the tab on screen at 200.78–202.78
+and 246.03–248.05 ms respectively. First check-ins took 24.66 and 26.89 ms
+of dispatch and appeared within 75.77 and 74.03 ms. First save upper bounds
+were 133.21 and 179.14 ms. The three repeats took 14.92, 12.00 and 11.94 ms
+at 60 and 17.87, 11.80 and 11.91 ms at 200. The first undo at 200 exceeded
+16.67 ms. Both runs verified the same day toggled in storage and the cell
+fill returned from 2,085 pixels to zero. The navigation-only runs do not add
+check-in samples. The disposable installs were removed. The release lock
+was not used for this local-source comparison.
