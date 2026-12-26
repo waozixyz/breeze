@@ -644,6 +644,13 @@ def work_spans(log, lower, upper, start):
     return spans
 
 
+def slow_follow_up(log, swap, start):
+    """Include work that starts after swap inside an already running frame."""
+    spans = work_spans(log, swap, swap + 1_000_000_000, start)
+    return [span for span in spans if span['phase'] == 'collection'
+            or span['end_ms'] - span['start_ms'] >= 1000 / 60]
+
+
 def navigation(identity, path, template, sizes, iteration, folder, launches):
     """Alternate fixture order. Each sample starts with a new app process."""
     fixtures = {size: fixture(template, size) for size in sizes}
@@ -758,6 +765,7 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
         sample['frames_120ms'] = tap_frames(frames, swap)
         start = event['dispatch_start_ns']
         sample['ui_work'] = work_spans(frames, event['receive_monotonic_bounds_ns'][1], swap, start)
+        sample['slow_follow_up'] = slow_follow_up(frames, swap, start)
     report.update(package=PACKAGE, pid=int(pid), android=shell('getprop ro.build.version.release'),
                   habits=size, input_timing=True, check_ins=samples, idle=idle, **identity)
     with stem.with_suffix('.json').open('x') as out:
