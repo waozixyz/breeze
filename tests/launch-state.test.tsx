@@ -3,7 +3,7 @@
 import { bounds, print } from "ziran";
 import { documents } from "ziran/storage/documents";
 import { practiceStartId } from "waozi/practice/embedded";
-import { App, closeBreezeWindow } from "../app";
+import { App, appearance, closeBreezeWindow } from "../app";
 import { accountKey, pins } from "../src/navigation/launcher-state";
 
 if (documents("breeze").read("isolated-launch").text !== "1") {
@@ -60,6 +60,11 @@ export default (
     w={360}
     h={800}
     onCloseRequest={closeBreezeWindow}
+    bg={
+      appearance.result.value.state === "ready"
+        ? appearance.result.value.theme.colors.window
+        : undefined
+    }
   >
     <main onFrame={verify}>
       <App />
