@@ -303,6 +303,12 @@ def test_stages():
     check(result['input_to_receive_ms']['median'] == 3, 'clock midpoint')
     check(result['swap_to_next_presentation_ms']['median'] == 13, 'first successful swap')
     check('swap_to_surface_ready_ms' not in result, 'older reports have no ready timestamp')
+    check('dispatch_cpu_ms' not in result, 'previous builds do not report thread CPU')
+    measured = dict(report, events=[dict(event, dispatch_cpu_ms=13.75)])
+    cpu = m.summarize([measured])
+    check(cpu['dispatch_cpu_ms']['median'] == 13.75 and
+          cpu['dispatch_elapsed_minus_cpu_ms']['median'] == 2.25, 'separate CPU from elapsed')
+    check('dispatch_cpu_ms' not in m.summarize([measured, report]), 'avoid partial CPU cohorts')
     tap['surface_ready_ns'] = 29000000
     fenced = m.summarize([report])
     check(fenced['swap_to_surface_ready_ms']['median'] == -2, 'preserve early ready fence')

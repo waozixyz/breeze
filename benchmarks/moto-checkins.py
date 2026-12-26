@@ -28,6 +28,11 @@ def stages(report, first=False):
             'input_to_swap': swap,
             'input_to_next_presentation': shown,
         }
+        # CPU is nested in dispatch. Clock precision can make the difference
+        # slightly negative. Keep that visible and never add CPU to elapsed.
+        if 'dispatch_cpu_ms' in event:
+            row['dispatch_cpu'] = event['dispatch_cpu_ms']
+            row['dispatch_elapsed_minus_cpu'] = event['dispatch_ms'] - event['dispatch_cpu_ms']
         # A queued older buffer can become ready before this swap. Keep the
         # signed offset so the trace exposes ambiguous presentation matches.
         ready = tap.get('surface_ready_ns')
