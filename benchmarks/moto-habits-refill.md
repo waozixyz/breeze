@@ -2273,3 +2273,29 @@ marking took 8.43 ms, tracing and weak processing 131.78 ms, large-object
 sweep 10.58 ms, page sweep 40.13 ms and name cleanup 0.91 ms. The swipe run
 retained 153,776 objects and spent 66.86 ms tracing. These are individual
 pauses. Object count alone does not explain their difference.
+
+### Delivering finger samples before Android batches them
+
+`direct` adds the Android finger dispatch change in 9316883b7 and the runtime
+worklist change in a28b611. It used the same temporary timers as `probe` plus
+a timestamp at the first native pan. The ordinary touch threshold and move
+coalescing stayed in place. Times start at native touch receipt, not the
+physical start of the finger movement.
+
+| Habits | First pan forward / reverse ms | Display forward / reverse ms | Median display over six swipes ms | First edit dispatch / display upper / durable upper ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 60 | 12.54 / 11.72 | 53.65 / 78.77 | 46.20 | 22.98 / 63.81 / 149.76 |
+| 200 | 9.02 / 14.51 | 52.11 / 72.55 | 50.59 | 25.97 / 73.19 / 168.05 |
+
+Across 1,085 frames there were two content gaps above 30 ms, both at 60
+habits, 34.63 ms during glide and 34.80 ms after glide. The six gaps above
+50 ms all occurred during scrollbar fades. Eight of ten repeat edits met
+16.67 ms dispatch. The other two took 17.52 and 17.33 ms. No idle rebuilds
+were recorded. These small samples do not establish a percentile guarantee.
+
+The 200-habit first reverse still needed 12.04 ms of layout and 8.86 ms of
+capture, although no new text masks were rendered in that capture. The
+post-scroll collection spent 67.82 ms tracing and 58.41 ms sweeping pages.
+The post-edit collection spent 119.18 ms tracing and 45.06 ms sweeping pages.
+Removing the per-group emulated TLS call in the ARM output did not establish
+a consistent improvement in the overall pause.
