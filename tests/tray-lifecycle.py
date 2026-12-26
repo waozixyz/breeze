@@ -130,9 +130,10 @@ def isolated(image, artifacts, reminders=False):
                     deadline = time.monotonic() + timeout
                     while time.monotonic() < deadline:
                         pump()
+                        exited = app.poll() is not None
                         if predicate():
                             return
-                        if app.poll() is not None:
+                        if exited:
                             raise AssertionError(f'{description}: app exited {app.returncode}')
                     raise AssertionError(f'{description}; last state {state}')
 
@@ -201,10 +202,17 @@ def isolated(image, artifacts, reminders=False):
                     return subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL).strip()
 
                 def timer(name):
-                    text = image_text('practice-meditation-circle', name, True)
-                    match = re.search(r'(\d{1,3})m\s*(\d{2})s', text)
-                    assert match, ('read real rendered meditation timer', text)
-                    return int(match[1]) * 60 + int(match[2])
+                    # Layout publishes bounds before the first rendered swap. A
+                    # remapped X11 window can also expose its old contents briefly.
+                    deadline = time.monotonic() + 3
+                    while True:
+                        text = image_text('practice-meditation-circle', name, True)
+                        match = re.fullmatch(r'(\d{1,3})m\s*([0-5]\d)s', text)
+                        if match:
+                            return int(match[1]) * 60 + int(match[2])
+                        if time.monotonic() >= deadline:
+                            raise AssertionError(('read real rendered meditation timer', text))
+                        pump()
 
                 wait(lambda: state.get('status') == 'ok' and visible('practice-home-carousel'),
                      'local guest home')
