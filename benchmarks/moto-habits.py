@@ -367,6 +367,30 @@ def swipe(layer, start, end, timing, ms=200):
     return result
 
 
+def return_fling(layer, timing):
+    # On this Moto the first list pixel is y=251. A gesture on the fixed
+    # header used to move the previously touched list without owning it.
+    def rows():
+        foreground()
+        width, height, header, data = screen_frame(adb('exec-out', 'screencap'))
+        if width != 720 or height < 1325:
+            raise RuntimeError('Expected the Moto portrait viewport')
+        # Exclude the scrollbar, header and system bars.
+        return b''.join(data[start:start + 540 * 4] for start in
+                        range(header + (350 * width + 90) * 4,
+                              header + (1150 * width + 90) * 4, width * 4))
+
+    before = rows()
+    shell('input swipe 582 250 582 1300 90; sleep 1.5')
+    if rows() != before:
+        raise RuntimeError('Dragging the fixed heading moved the habit rows')
+    # Keep the same 1050-pixel distance and 90 ms duration inside the list.
+    result = swipe(layer, 275, 1325, timing, 90)
+    if rows() == before:
+        raise RuntimeError('The downward fling did not move habit rows')
+    return dict(result, header_stable=True, rows_moved=True)
+
+
 def screen_frame(data):
     """Parse a raw screencap: fields start at offset 0 with a 12- or 16-byte header."""
     width, height, _ = struct.unpack_from('<3I', data, 0)
@@ -663,7 +687,7 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs):
                           habits=size, days=days, up=swipe(layer, 1200, 500, timing),
                           down=swipe(layer, 500, 1200, timing),
                           fling_up=swipe(layer, 1300, 250, timing, 90),
-                          fling_down=swipe(layer, 250, 1300, timing, 90))
+                          fling_down=return_fling(layer, timing))
             print(json.dumps(result), flush=True)
             time.sleep(2)
             if timing is not None:

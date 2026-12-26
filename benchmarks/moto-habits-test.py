@@ -232,6 +232,39 @@ def test_screencap_header(m):
         raise SystemExit('FAIL short screencap accepted')
 
 
+def test_return_fling():
+    m = load()
+    screen = bytearray(struct.pack('<3I', 720, 1560, 1) + bytes(720 * 1560 * 4))
+    row = 12 + (500 * 720 + 200) * 4
+    bar = 12 + (500 * 720 + 665) * 4
+    m.foreground = lambda: None
+    m.adb = lambda *args: screen
+
+    def drag(command):
+        check('swipe 582 250 582 1300 90' in command, 'keep the original header gesture')
+        screen[bar] ^= 1
+
+    def fling(layer, start, end, timing, duration):
+        check((start, end, duration) == (275, 1325, 90), 'preserve fling distance and speed')
+        screen[row] ^= 1
+        return dict(frames=10)
+
+    m.shell, m.swipe = drag, fling
+    check(m.return_fling('layer', None) == dict(frames=10, header_stable=True, rows_moved=True),
+          'scrollbar changes do not count as moving rows')
+    for header, reason in ((True, 'fixed heading'), (False, 'did not move')):
+        if header:
+            m.shell = lambda command: fling('layer', 275, 1325, None, 90)
+        else:
+            m.shell, m.swipe = drag, lambda *args: {}
+        try:
+            m.return_fling('layer', None)
+        except RuntimeError as error:
+            check(reason in str(error), 'wrong gesture rejected')
+        else:
+            raise SystemExit('FAIL incorrect gesture accepted')
+
+
 def test_stored_days(m):
     old = dict(habit_id='b', local_date=20261223, completed=True)
     edit = dict(old, completed=False)
@@ -297,4 +330,5 @@ test_late_frames(load_and_run)
 test_fixture(load_and_run)
 test_rollback(load_and_run)
 test_screencap_header(load_and_run)
+test_return_fling()
 print('PASS moto-habits offline checks')
