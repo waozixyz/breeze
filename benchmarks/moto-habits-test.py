@@ -1,4 +1,6 @@
 """Offline checks for the pure parts of benchmarks/moto-habits.py."""
+import contextlib
+import io
 import hashlib
 import importlib.util
 import json
@@ -33,6 +35,31 @@ def test_build_identity(m):
         apk.write_bytes(b'another build')
         check(identity == dict(apk_sha256=expected, image_sha256=hashlib.sha256(b'first').hexdigest()),
               'keep installed build identity across sizes')
+
+
+def test_navigation():
+    m = load()
+    order = []
+    m.fixture = lambda template, size: (size, 730)
+    m.wake = lambda: None
+    m.seed = lambda path, data: order.append(data)
+    m.shell = lambda command: 'temperature: 300' if 'battery' in command else 'frames'
+    m.presented = lambda text: [10000000, 11000000, 17000000]
+    tab = dict(first_swap_ns=11000000, event_monotonic_bounds_ns=[4000000, 6000000],
+               dispatch_cpu_ms=2.5)
+    m.open_habits = lambda: (str(len(order)), [None, b'1000000'], 'report', 0, tab)
+    identity = dict(apk_sha256='a' * 64, image_sha256='b' * 64)
+    with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
+        for run in (1, 2):
+            m.navigation(identity, 'guest', b'', (60, 200), run, Path(root), 2)
+        rows = sorted((json.loads(p.read_text()) for p in Path(root).glob('*.json')),
+                      key=lambda r: r['pid'])
+        check([r['habits'] for r in rows] == [60, 200, 200, 60, 200, 60, 60, 200],
+              'alternate cold fixtures across trials and installations')
+        check(all(r['presentation_ms'] == [11, 13] and r['first_frame_to_tab_ms'] == 3
+                  and r['event'] == tab and r['image_sha256'] == identity['image_sha256']
+                  and r['battery_temperature'] == 'temperature: 300' for r in rows),
+              'associate each launch with its timing bounds, temperature and image')
 
 
 def test_delayed_trace():
@@ -329,6 +356,7 @@ def test_stages():
 test_stages()
 load_and_run = load()
 test_build_identity(load_and_run)
+test_navigation()
 test_delayed_trace()
 test_durability()
 test_stored_days(load_and_run)

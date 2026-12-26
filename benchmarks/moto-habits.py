@@ -149,6 +149,7 @@ def input_events(pid, marker):
                            dispatch_end_ns=e.get('dispatch_end_ns'),
                            receive_to_dispatch_ms=e.get('receive_to_dispatch_ms'),
                            dispatch_ms=e.get('dispatch_ms'),
+                           dispatch_cpu_ms=e.get('dispatch_cpu_ms'),
                            input_to_swap_bounds_ms=e.get('input_to_swap_bounds_ms'),
                            event_monotonic_bounds_ns=e.get('event_monotonic_bounds_ns'),
                            first_swap_ns=min(swaps) if swaps else None))
@@ -551,11 +552,8 @@ def build_identity(apk):
             return dict(apk_sha256=digest, image_sha256=hashlib.file_digest(image, 'sha256').hexdigest())
 
 
-def first_check_in(identity, path, data, size, iteration, folder, pairs):
-    """Open Habits on the first rendered screen. Tap the first day as soon as
-    the tab has swapped, then compare the very same cell after idle preparation.
-    """
-    before = completions(data)
+def open_habits():
+    """Tap Habits after the first frame and wait for the matching swap."""
     install_observer()
     launch(.3)
     pid = shell(f'pidof {PACKAGE}')
@@ -577,13 +575,51 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
     deadline = time.monotonic() + 25
     while time.monotonic() < deadline:
         logs = input_trace(pid)
-        if any(line.startswith('ZX_INPUT\t1\tswap\t') for line in logs):
+        if any(line.startswith(f'ZX_INPUT\t{marker + 1}\tswap\t') for line in logs):
             tab = input_events(pid, marker)
             if len(tab) == 1 and tab[0]['first_swap_ns']:
                 break
         time.sleep(.05)
     else:
         raise RuntimeError('No Habits tab swap')
+    return pid, first, report, marker, tab[0]
+
+
+def navigation(identity, path, template, sizes, iteration, folder, launches):
+    """Alternate fixture order. Each sample starts with a new app process."""
+    fixtures = {size: fixture(template, size) for size in sizes}
+    for trial in range(launches):
+        order = sizes if (trial + iteration) % 2 else reversed(sizes)
+        for size in order:
+            data, days = fixtures[size]
+            wake()
+            seed(path, data)
+            temperature = shell('dumpsys battery | grep temperature')
+            pid, first, report, _, tab = open_habits()
+            deadline = time.monotonic() + 5
+            while True:
+                times = sorted(presented(shell(report)))
+                if times and times[-1] > tab['first_swap_ns']:
+                    break
+                if time.monotonic() >= deadline:
+                    raise RuntimeError('Missing tab presentation')
+                time.sleep(.05)
+            row = dict(**identity, run=iteration, launch=trial + 1, habits=size, days=days,
+                       battery_temperature=temperature, pid=int(pid), event=tab,
+                       first_frame_to_tab_ms=round((tab['event_monotonic_bounds_ns'][0] - int(first[1])) / 1e6, 2),
+                       presentation_ms=present_bounds(times, tab))
+            name = f"tab-{identity['apk_sha256'][:12]}-{iteration}-{trial + 1}-{size}.json"
+            with (folder / name).open('x') as stream:
+                json.dump(row, stream)
+            print(json.dumps(row), flush=True)
+
+
+def first_check_in(identity, path, data, size, iteration, folder, pairs):
+    """Open Habits on the first rendered screen. Tap the first day as soon as
+    the tab has swapped, then compare the very same cell after idle preparation.
+    """
+    before = completions(data)
+    pid, first, report, marker, tab = open_habits()
     samples = []
     for attempt in range(2 * pairs):
         if attempt:
@@ -603,11 +639,11 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
         present = next(t for t in times if t > day['first_swap_ns'])
         row['surface_ready_ns'] = surface_ready(latency, present)
         if not attempt:
-            shown = next(t for t in times if t > tab[0]['first_swap_ns'])
-            row.update(tab_wait_ms=tab[0]['receive_to_dispatch_ms'],
-                       tab_dispatch_ms=tab[0]['dispatch_ms'],
-                       tab_presentation_ms=present_bounds(times, tab[0]),
-                       first_frame_to_tab_ms=round((tab[0]['event_monotonic_bounds_ns'][0] - int(first[1])) / 1e6, 2),
+            shown = next(t for t in times if t > tab['first_swap_ns'])
+            row.update(tab_wait_ms=tab['receive_to_dispatch_ms'],
+                       tab_dispatch_ms=tab['dispatch_ms'],
+                       tab_presentation_ms=present_bounds(times, tab),
+                       first_frame_to_tab_ms=round((tab['event_monotonic_bounds_ns'][0] - int(first[1])) / 1e6, 2),
                        tab_to_check_in_ms=[round((t - shown) / 1e6, 2) for t in (low, high)])
         # Capture only after the latency sample. This confirms the actual cell
         # changed and reverted, independently of which queued frame was shown.
@@ -647,7 +683,7 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
         json.dump(report, out, indent=2)
 
 
-def measure(apk, iteration, timing, sizes, rollback_only, pairs):
+def measure(apk, iteration, timing, sizes, rollback_only, pairs, tab_launches=0):
     badging = subprocess.check_output(['aapt', 'dump', 'badging', apk], text=True)
     info = badging.splitlines()[0]
     if f"name='{PACKAGE}'" not in info or 'application-debuggable' not in badging:
@@ -673,6 +709,9 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs):
         if len(paths) != 1:
             raise RuntimeError('Expected a unique disposable guest document')
         template = adb('exec-out', 'run-as', PACKAGE, 'cat', paths[0])
+        if tab_launches:
+            navigation(identity, paths[0], template, sizes, iteration, timing, tab_launches)
+            return
         for size in sizes:
             data, days = fixture(template, size)
             seed(paths[0], data)
@@ -722,7 +761,11 @@ def main():
     parser.add_argument('--rollback-only', action='store_true', help='Isolate failed-write checks')
     parser.add_argument('--pairs', type=int, choices=range(2, 11), default=2,
                         help='Check and undo the same day this many times (default 2)')
+    parser.add_argument('--tab-launches', type=int, choices=range(1, 21), default=0,
+                        help='Measure only cold tab entry this many times per size per install')
     args = parser.parse_args()
+    if args.tab_launches and (not args.timing or args.rollback_only or args.pairs != 2):
+        parser.error('--tab-launches needs --timing without --rollback-only or --pairs')
     if args.pairs != 2 and (args.timing is None or args.rollback_only):
         parser.error('--pairs needs --timing and a check-in run')
     if args.rollback_only and not args.timing:
@@ -734,7 +777,7 @@ def main():
         for iteration in range(1, args.runs + 1):
             for apk in args.apk:
                 measure(apk, iteration, args.timing, [args.habits] if args.habits else (60, 200),
-                        args.rollback_only, args.pairs)
+                        args.rollback_only, args.pairs, args.tab_launches)
 
 
 if __name__ == '__main__':
