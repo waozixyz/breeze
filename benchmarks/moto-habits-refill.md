@@ -1698,3 +1698,122 @@ The slowest repeat took 23.52 ms at 60. The runtime queue preceding it was
 0.67 ms. The first presentation estimates refer to the first display after
 swap and can include a queued older buffer. These samples establish neither
 a consistent tap improvement at 60 nor a worst-case frame guarantee.
+
+### Separating UI thread work from scheduling on the Moto
+
+An offline ARMv7 timing build (`6348547ef5a8ce87`) recorded monotonic and
+thread CPU clocks inside the same release dispatch. The table reports ms.
+Each repeat column uses its own median across eleven taps, including the
+first undo after 15 seconds at 60 habits or 25 seconds at 200. The interval
+before the targets includes the handler. The next interval includes all
+three binding updates. Pre-layout includes pointer, style, motion and focus
+work. The probes add overhead, so these are diagnostic costs.
+
+| Habits | Tap | Elapsed | Thread CPU | Before targets | Bindings | Pre-layout | Layout | After layout through paint setup |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | First | 24.59 | 24.59 | 8.94 | 4.70 | 5.06 | 4.62 | 0.87 |
+| 60 | First undo | 15.75 | 15.75 | 2.70 | 4.66 | 1.74 | 4.73 | 1.23 |
+| 60 | Repeat median | 13.53 | 13.53 | 2.81 | 1.89 | 1.58 | 4.81 | 1.31 |
+| 200 | First | 24.73 | 23.17 | 7.41 | 4.36 | 4.97 | 5.19 | 0.88 |
+| 200 | First undo | 17.37 | 17.37 | 4.41 | 4.82 | 1.69 | 4.52 | 1.35 |
+| 200 | Repeat median | 14.82 | 14.82 | 4.18 | 2.12 | 1.59 | 4.97 | 1.33 |
+
+Elapsed time exceeded thread CPU by at most 0.162 ms on these 22 repeats.
+This rules out a long scheduling pause during those dispatches. It says
+nothing about input queueing or compositor delays outside that interval.
+The first undo at 200 missed 16.67 ms despite spending less time in layout
+than the median. A second probe (`6cf75ab142effc93`) at 60 timed the first
+mount's build at 3.09 ms on the first undo and 0.54–0.59 ms on the last
+three repeats. This includes evaluation of app expressions. The run does
+not distinguish the idle interval from the first reversal. There were 27
+nodes visited twice during layout. The motion pass took 0.84–1.06 ms on
+repeats. The per-node timers alter dispatch and are excluded below.
+
+[Ziran 1980432f5](https://git.waozi.xyz/ziran/ziran/commit/1980432f540aba5e4a10b5c007c423378dbfd3eb)
+keeps the mapping from unique element IDs to node positions until a tree
+build or a binding changes the IDs. Layout still updates the boxes.
+[Ziran 09427b6aa](https://git.waozi.xyz/ziran/ziran/commit/09427b6aa20183e0706d4bccbe66ddbb46e024f3)
+lets one leaf such as a checkmark enter or leave motion tracking without
+reconciling every timeline. Ancestor changes still reconcile descendants.
+
+### Repeatability on one signed diagnostic build
+
+The Moto e6 play ran Android ARMv7 AOT 2.3.6-timing with Ziran `09427b6aa`,
+Breeze `e85ed346a` and Habits `67c88e641`. The APK SHA-256 was
+`00d822bcca062a6df7cd7a14ae559714c08f35a3185c9f8efac08f0d7c30a446`.
+The image SHA-256 was
+`72ad6a0ad1b678af5b80824732491e9570118508a4d0450acd1578a77934ff75`.
+This build used standard input and frame timing without the temporary probes.
+
+Each size had one complete six-pair run and nine two-pair cold check-in
+runs using the same `first_check_in` function. The latter alternated size
+order by run and force-stopped and reseeded the guest before each launch.
+Each three-run batch used a new disposable install. The first undo followed
+15 seconds of idle at 60 and 25 seconds at 200. The other repeats followed
+one second plus verification. The rows for first undo and later repeats
+partition all repeat dispatches. Times are ms and p95 uses nearest rank.
+The previous build was not alternated, so this tests repeatability and
+cannot isolate a speedup from either renderer change.
+
+| Habits | Measurement | Samples | Median | p95 | Max | Above target |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 60 | First dispatch | 10 | 22.29 | 28.57 | 28.57 | 0 |
+| 60 | First display upper bound | 10 | 69.82 | 79.77 | 79.77 | 0 |
+| 60 | First save upper bound | 10 | 134.84 | 171.67 | 171.67 | 0 |
+| 60 | All repeat dispatches | 38 | 11.19 | 17.56 | 23.32 | 2 |
+| 60 | First undo after idle | 10 | 15.84 | 23.32 | 23.32 | 2 |
+| 60 | Later repeats | 28 | 11.03 | 12.73 | 13.98 | 0 |
+| 200 | First dispatch | 10 | 24.07 | 28.84 | 28.84 | 0 |
+| 200 | First display upper bound | 10 | 71.31 | 79.31 | 79.31 | 0 |
+| 200 | First save upper bound | 10 | 151.81 | 238.19 | 238.19 | 2 |
+| 200 | All repeat dispatches | 38 | 13.07 | 23.82 | 30.34 | 2 |
+| 200 | First undo after idle | 10 | 15.10 | 30.34 | 30.34 | 1 |
+| 200 | Later repeats | 28 | 12.69 | 15.62 | 23.82 | 1 |
+
+Targets were 30 ms for first dispatch, 16.67 ms for repeat dispatch,
+100 ms for the first display estimate and 200 ms for the first durable save.
+The first check-in followed the Habits tab presentation by 863–999 ms at
+60 and 925–1,017 ms at 200. Battery temperature was 31–32 °C on runs 2–10.
+The first run did not sample temperature. Battery temperature does not
+establish CPU frequency or throttling.
+
+All 20 first dispatches and 72 of 76 repeats met their targets. At 60,
+the two misses were first undos of 17.56 and 23.32 ms. At 200 they were
+a first undo of 30.34 ms and a later undo of 23.82 ms. The 30.34 ms event
+also spent about 44 ms reaching the Android receive bridge, 0.30 ms queued
+before dispatch and 125.73–127.77 ms from input to the next presentation.
+The elapsed-only traces cannot assign that spike to a particular function.
+The save brackets that crossed 200 ms were 179.79–238.19 and 138.57–213.34 ms.
+Both renames were observed within 200 ms. Directory sync could only be bounded.
+
+The complete run supplied 662 frames across eight gestures. The one content
+gap over 30 ms was 34.55 ms at frame 37 of the 60-habit upward fling. Two
+swaps occurred in that interval. SurfaceFlinger placed the ready fence 13.45 ms
+before the previous presentation, with 17.28 ms between ready fences and
+48.00 ms from ready to display. The last swap in the interval took 3.87 ms
+including draw. It cannot be assumed to be the displayed buffer. Three other
+gaps came from scrollbar fades. No glide reached its mounted boundary.
+
+The checked and undone cells matched the earlier probe pixel for pixel.
+Across rows 50–1379 only the 7 px wide scrollbar thumb differed on the
+checked captures. Both undo captures matched throughout those rows. The full
+run verified saved history after restart, failed-write rollback and retry.
+All extra cold runs checked the edited document and the cell after undo.
+These results cover synthetic offline guest data on one Moto.
+
+### Opening the tab is a separate, larger cost
+
+The same ten launches per size measured the tab before the check-in.
+Dispatch at 60 took 167.08–181.82 ms with a 170.99 ms median. At 200 it
+took 323.19–424.88 ms with a 332.87 ms median. The check-in targets above
+start after navigation. They do not describe opening the page.
+
+A separate build verified [thread CPU recording](https://git.waozi.xyz/ziran/ziran/commit/de00301aa07b67107cc3bcf4bf13d41acbea62c9)
+and the [check-in summary](https://git.waozi.xyz/waozi/breeze/commit/8696fad6afcd8bf5de3d7fc38dd7cb2fd5b98a7d)
+on the Moto. This APK had the same image and SHA-256
+`9c5c51b84e892f6d7a0428fd318c0feadedaf046862a3ba14e8cb0aec1a63663`.
+All ten dispatches had CPU records. Opening Habits used 168.46 ms of thread
+CPU in 168.73 ms at 60, and 329.59 ms in 329.71 ms at 200. Neither run
+reproduced the 30.34 ms undo. The timing cannot separate history decoding,
+indexing, tree construction and rendering inside the tab dispatch. All
+disposable installs were removed.
