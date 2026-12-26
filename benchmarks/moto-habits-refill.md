@@ -2481,3 +2481,18 @@ The second build overlapped presentation on the rendering thread. Adding
 all four durations would overstate the wait. Neither trace includes a
 collection during opening. These are baseline observations, with no
 post-change device comparison or estimate of tail latency.
+
+### Reading Android capture costs
+
+With Android frame timing enabled, `capture_work` breaks an individual
+`capture` span into elapsed milliseconds spent in text, image and native
+control callbacks. `other_ms` includes scene traversal, CSS shapes, setup,
+cache trimming and any time descheduled outside those callbacks. The four
+values partition the parent span. They exclude GPU execution and swap.
+
+`labels`, `pictures` and `widgets` count calls, including clipped content.
+`mask_attempts` counts text raster attempts, including native button labels
+and color retries. It need not equal the number of labels. The collector
+joins the summary to the exact monotonic start of the capture. A missing
+breakdown means the pair could not be established, so use the parent time
+alone. Compare like-for-like builds because timing the callbacks adds work.

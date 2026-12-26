@@ -633,8 +633,17 @@ def tab_work(log, tab):
 def work_spans(log, lower, upper, start):
     """Keep whole overlapping spans. A frame can include a tree and layout."""
     spans = []
+    captures = {}
+    providers = {}
     for line in log.splitlines():
         fields = line.split('\t')
+        if len(fields) == 9 and fields[0] == 'ZX_CAPTURE':
+            # The renderer logs totals after submission. Never assign them to
+            # a nearby frame if logcat dropped either half of the pair.
+            if all(field.isdecimal() for field in fields[1:]):
+                stamp, *values = map(int, fields[1:])
+                providers[stamp] = values if stamp not in providers else None
+            continue
         if len(fields) != 4 or fields[0] != 'ZX_UI_WORK':
             continue
         begin, end = map(int, fields[2:])
@@ -642,6 +651,19 @@ def work_spans(log, lower, upper, start):
             continue
         spans.append(dict(phase=fields[1], start_ms=round((begin - start) / 1e6, 3),
                           end_ms=round((end - start) / 1e6, 3)))
+        if fields[1] == 'capture':
+            captures[begin] = (spans[-1], end - begin) if begin not in captures else None
+    for stamp, values in providers.items():
+        if not values or not captures.get(stamp):
+            continue
+        span, duration = captures[stamp]
+        text, images, controls, labels, pictures, widgets, masks = values
+        other = duration - text - images - controls
+        if other >= 0:
+            span['capture_work'] = dict(text_ms=text / 1e6, images_ms=images / 1e6,
+                                        controls_ms=controls / 1e6, other_ms=other / 1e6,
+                                        labels=labels, pictures=pictures, widgets=widgets,
+                                        mask_attempts=masks)
     return spans
 
 

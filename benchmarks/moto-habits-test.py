@@ -69,6 +69,23 @@ def test_swipe_start(m):
           'mismatched release')
 
 
+def test_capture_work(m):
+    log = ('ZX_UI_WORK\tcapture\t10000000\t20000000\n'
+           'ZX_UI_WORK\tcapture\t20000000\t30000000\n')
+    detail = 'ZX_CAPTURE\t10000000\t1500000\t2000000\t500000\t5\t3\t1\t2\n'
+    first, second = m.work_spans(log + detail, 15000000, 23000000, 11000000)
+    check(first == dict(phase='capture', start_ms=-1, end_ms=9,
+                        capture_work=dict(text_ms=1.5, images_ms=2, controls_ms=.5,
+                                          other_ms=6, labels=5, pictures=3, widgets=1,
+                                          mask_attempts=2)), 'whole capture with disjoint providers')
+    check(second == dict(phase='capture', start_ms=9, end_ms=19), 'no detail on adjacent frame')
+    for partial in (detail + detail, detail.replace('1500000', '15000000'),
+                    detail.replace('10000000', '10000001'), detail[:-4],
+                    detail.replace('1500000', 'bad')):
+        check(m.work_spans(log + partial, 0, 40000000, 0) == m.work_spans(log, 0, 40000000, 0),
+              'incomplete or ambiguous detail cannot change capture timing')
+
+
 def test_slow_follow_up(m):
     log = ('ZX_UI_WORK\tcapture\t14000000\t16000000\n'
            'ZX_UI_WORK\tcallbacks\t16000000\t21000000\n'
@@ -448,6 +465,7 @@ load_and_run = load()
 test_build_identity(load_and_run)
 test_record_result(load_and_run)
 test_swipe_start(load_and_run)
+test_capture_work(load_and_run)
 test_slow_follow_up(load_and_run)
 test_navigation()
 test_delayed_trace()
