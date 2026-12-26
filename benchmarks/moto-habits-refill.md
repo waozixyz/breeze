@@ -380,3 +380,39 @@ gap was only 17.75 ms. The 200-row upward fling had a 69.31 ms content gap
 at frame 33 of 91. The downward fling's 277.18 ms gap occurred at frame 18
 of 19, after a scrollbar fade. A final redraw after idle time is not evidence
 of a 277 ms pause during motion. This run predates the list deadline fix.
+
+### After waking for the list deadlines
+
+[Second tap series](moto-habits-deadline.csv) using Habits `f5b580c16`
+with two check/undo pairs per history on the same device. The APK SHA-256 was
+`dc4632a73cec4452e87dc5c923fc7b93da050d2f88e25e610e91ae8f9061424f`.
+Both runs used the live checkout and one launch per size. Concurrent SDK
+changes and different tap counts prevent a controlled before/after claim.
+
+| Habits | First queue ms | First dispatch ms | First presentation upper ms | First durable upper ms | Median repeat dispatch ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 60 | 1.40 | 35.09 | 93.54 | 60.05 | 26.19 |
+| 200 | 1.14 | 43.14 | 110.00 | 119.95 | 36.63 |
+
+Both histories passed visible fill and undo, restart, failed write, restored
+history, retry and undo. The separate test package was removed.
+
+| Habits | Gesture | Release queue ms | Release dispatch ms | Largest presentation interval ms |
+| --- | --- | ---: | ---: | ---: |
+| 60 | Swipe up | 1.02 | 2.60 | 380.91 (fade) |
+| 60 | Swipe down | 4.08 | 3.56 | 381.23 (fade) |
+| 60 | Fling up | 307.67 | 63.63 | 17.45 |
+| 60 | Fling down | 5.03 | 4.14 | 398.21 (fade) |
+| 200 | Swipe up | 1.57 | 1.09 | 363.80 (fade) |
+| 200 | Swipe down | 152.34 | 69.11 | 17.72 |
+| 200 | Fling up | 3.79 | 3.50 | 34.63 |
+| 200 | Fling down | 5.97 | 3.89 | 398.29 (fade) |
+
+The 200-habit downward fling also had a 242.44 ms interval before the last
+content frame, after the fade. Scheduling the refill at its own deadline
+does not bound its cost. `nativeFinger` receives the gesture before the
+runtime queues `gesture.touch` in `ZxActivity`. Presentation intervals can
+stay short while the release waits. These traces do not isolate the work
+already running when the release arrived. Correlate the current process's
+move, frame callback, tree, layout and collection spans with release receipt
+before attributing those 307.67 ms to one operation.
