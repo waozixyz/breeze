@@ -1250,3 +1250,96 @@ one in each 200-habit fling. No content interval exceeded 50 ms. The four
 longer intervals were scrollbar fades. No gesture exhausted its glide range.
 Both sizes went from 2,085 filled pixels to zero and passed reopening,
 failed-write rollback and retry. The disposable test package was removed.
+
+### Separating first check-in, first undo and steady taps
+
+Moto e6 play, offline ARMv7 AOT timing package. Each install used 200 habits
+with 87,833 days first, then 60 with 26,356. The first undo followed a 25 s
+or 15 s pause respectively. Four more taps followed at one-second rests.
+The table uses milliseconds. Temporary inner probes cover the pointer release
+handler, three mounts combined, the first of those mounts, pointer restyle,
+motion and layout. Dispatch is the enclosing Android measurement.
+
+| APK SHA-256 prefix | Habits | Tap | Handler | Bindings | Day cell within bindings | Restyle | Motion | Layout | Dispatch |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `345df502f809bbf` | 200 | First | 15.08 | 6.50 | 4.62 | 3.64 | 0.85 | 5.59 | 33.84 |
+| | 200 | First undo | 12.04 | 6.33 | 5.14 | 0.33 | 1.30 | 5.91 | 29.34 |
+| | 200 | Five repeats, median | 8.08 | 2.34 | 0.95 | 0.33 | 1.25 | 5.91 | 21.47 |
+| | 60 | First | 9.24 | 4.65 | 2.38 | 3.46 | 0.91 | 6.40 | 27.20 |
+| | 60 | First undo | 5.45 | 5.48 | 3.46 | 0.28 | 1.04 | 6.00 | 21.35 |
+| | 60 | Five repeats, median | 4.58 | 1.87 | 0.72 | 0.25 | 1.04 | 5.92 | 16.37 |
+| `40d803a46c19da7` | 200 | First | 15.54 | 7.06 | 4.18 | 3.33 | 0.75 | 5.71 | 35.16 |
+| | 200 | First undo | 8.32 | 5.36 | 4.36 | 0.28 | 1.10 | 6.52 | 24.47 |
+| | 200 | Five repeats, median | 7.65 | 1.98 | 0.84 | 0.25 | 1.07 | 5.51 | 20.06 |
+| | 60 | First | 9.24 | 4.50 | 2.32 | 4.00 | 0.94 | 5.29 | 26.53 |
+| | 60 | First undo | 4.78 | 4.70 | 2.90 | 0.22 | 1.03 | 5.16 | 18.55 |
+| | 60 | Five repeats, median | 4.69 | 1.88 | 0.74 | 0.25 | 1.03 | 5.30 | 16.57 |
+
+Both APKs contain image `b40f059d9428ca80`. The second includes the
+[retained motion change](https://git.waozi.xyz/ziran/ziran/commit/2772f6b6a994c27207c3f388f1b8fcf9c4fdd501).
+Other GPU changes and scheduling vary between installs. Each median is
+independent. The 200-habit repeat median fell 1.41 ms while the 60-habit
+median rose 0.20 ms. The motion pass alone cannot explain either result.
+
+On the second build the 200-habit first handler used 13.49 ms of thread CPU
+in 15.54 ms elapsed. Its first undo spent 4.36 ms refreshing the day cell,
+versus 0.75 ms across the final two taps. At 60 habits the corresponding
+cell times were 2.90 and 0.72 ms. The changed cell is the first mount, so
+this span also includes work paid once per batch. The experiment cannot
+separate idle time from first undo, nor reproduce the prior 52.92 ms spike.
+The call path includes merging a fresh days array and, for a small history
+update, assembling the document and submitting the conditional write before
+returning. The store reuses escaped fields but still joins the complete
+header with habit definitions. The handler timer includes all these steps.
+
+The first build had four moving-content intervals over 30 ms in eight
+gestures. The second had three, all at 200 habits. Draw plus swap in those
+three took 21.64, 10.03 and 7.53 ms. The latest successful swap inside an
+interval need not be the displayed buffer. No glide exhausted its range.
+
+### Where the input-to-display time goes
+
+APK `ea6c3e196865939` removed the inner probes and added the
+[dense array slice change](https://git.waozi.xyz/ziran/zx-runtime/commit/5d3c67c5c0d8663937aa0db628fa10fe2d4d2e12).
+The unchanged app image still constructs a new array. Its runtime can now
+append one row without immediately growing and copying the array again.
+
+| Habits | Tap | Event to receipt | Queue | Dispatch | End to submit | Submit to swap start | Swap | End to ready | Ready to display |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 200 | First | 12.00 | 1.14 | 30.89 | 6.29 | 2.75 | 1.73 | 26.25 | 17.67 |
+| 200 | Repeat median | 16.00 | 0.93 | 19.57 | 2.22 | 2.75 | 2.84 | 11.18 | 15.08 |
+| 60 | First | 13.00 | 1.55 | 26.87 | 6.41 | 3.17 | 1.81 | 26.17 | 11.75 |
+| 60 | Repeat median | 18.00 | 1.93 | 16.18 | 1.98 | 2.60 | 2.69 | 11.38 | 5.53 |
+
+Values use clock-bound midpoints in ms. First presentation was 97.72–99.72 ms
+at 200 and 89.74–91.75 ms at 60. The same scene damage of 530 × 775 required
+an age-three repair of 720 × 1,392 pixels on the first tap. Subsequent repairs
+were 555 × 775 or 530 × 775. The first swap took under 2 ms at both sizes,
+yet the buffer took another 26 ms to become ready. The repeated pattern
+across installs warrants isolating the cost of the large repair. These timers
+do not distinguish individual GPU commands from compositor scheduling.
+
+First documents were 109,636 and 33,415 bytes respectively. All five 200-habit
+repeats exceeded 16.67 ms, ranging from 19.45 to 21.36 ms. One 60-habit
+repeat exceeded the budget at 17.43 ms. Three moving-content intervals exceeded
+30 ms in 558 frames across eight gestures, one at 200 and two at 60. All
+three were under 35 ms. Four other gaps were limited to scrollbar damage.
+
+### Testing an earlier render alarm
+
+APK `28106d874a6fff1` used the same image and shortened the half-frame
+wait for a fresh scene after an expensive retained redraw. It had no content
+miss at 60 habits in 245 frames and four at 200 in 287 frames. Three gaps
+lasted about 34.6 ms. The 86.59 ms gap at frame 70 of the downward swipe
+contained two successful swaps. The first completed 63.00 ms into the gap.
+The last drew a 622 × 6 strip with glide off, taking 1.45 ms including swap.
+No GPU queue wait of 1 ms or more was logged inside any of the four gaps.
+The narrow height alone does not identify the element. The gap includes a
+period without completed swaps, and the last swap cannot explain it.
+
+First and median repeat dispatch were 26.69 and 22.15 ms at 200, 26.05 and
+16.75 ms at 60. One launch per build cannot establish causality. The change
+failed to demonstrate a consistent gain and was [removed](https://git.waozi.xyz/ziran/ziran/commit/7f0d24afc7496e041fe11a7cc99696658de31bb7).
+All four installs verified the cell changed from 2,085 filled pixels back to
+zero, reopening, failed-write rollback and retry at both sizes. The disposable
+package was removed after each run. These measurements cover the named APKs.
