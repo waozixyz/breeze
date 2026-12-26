@@ -7,7 +7,7 @@ import re
 import subprocess
 import time
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 SERIAL = 'ZE2223BQZT'
 PKG = 'xyz.waozi.inbe.skintest'
@@ -91,11 +91,13 @@ def capture(label):
 def digits(box, name, index):
     # Inspect the actual rendered center, independent of the accessible label.
     x, y = point(box)
-    image = capture(name if not index else '')
-    region = image.crop((x-86, y-48, x+86, y+48)).convert('L')
-    ink = region.point(lambda p: 0 if p < 70 else 255)
-    if ink.histogram()[0] > region.width * region.height / 2:
-        ink = region.point(lambda p: 0 if p > 230 else 255)
+    image = capture(name if not index else f'{name}-{index}')
+    # Both sessions use white type over the starry sky. Require all three
+    # channels to be bright so moving cyan petals cannot become digit strokes.
+    region = image.crop((x-86, y-48, x+86, y+48)).convert('RGB')
+    red, green, blue = region.split()
+    white = ImageChops.darker(red, ImageChops.darker(green, blue))
+    ink = white.point(lambda p: 0 if p > 220 else 255)
     bounds = ImageOps.invert(ink).getbbox()
     assert bounds and bounds[3]-bounds[1] >= 20, 'Missing center glyph'
     # The seconds suffix alone must never pass as a visible count. These short
@@ -157,6 +159,8 @@ def regression():
     capture('daily')
     tap('skin-claim')
     claimed = wait('skin-done', lambda s: bool(s['wallet']))
+    time.sleep(.6)
+    capture('daily-open')
     wallet = saved(claimed, 'wallet')
     assert wallet['claims'] == 1 and wallet['activity'] == [10] and wallet['lastDay'] > 0
     tap('skin-done')
@@ -167,9 +171,14 @@ def regression():
     assert home()['wallet'] == claimed['wallet']
     tap('skin-shop')
     tap('skin-tile-0')
+    tap('skin-backdrop')
+    for sky in [2, 3, 0, 1]:
+        tap(f'skin-background-{sky}')
+        capture(f'background-{sky}')
     capture('lotus')
     tap('skin-apply')
-    assert saved(home(), 'looks')['active'] == 0
+    selected = saved(home(), 'looks')
+    assert selected['active'] == 0 and selected['looks'][0]['background'] == 1
     tap('skin-shop')
     tap('skin-tab-1')
     for placement, style in [(1, 1), (2, 2), (2, 3)]:

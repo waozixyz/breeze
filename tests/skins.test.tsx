@@ -12,6 +12,7 @@ const ids = [
   "practice-home-carousel", "practice-start-whm", "practice-start-patterns",
   "skin-chest", "skin-shop", "skin-claim", "skin-done", "skin-preview",
   "skin-tab-0", "skin-tab-1", "skin-tab-2", "skin-tile-0", "skin-tile-2",
+  "skin-backdrop", "skin-background-0", "skin-background-1", "skin-background-2", "skin-background-3",
   "skin-position-0", "skin-position-1", "skin-position-2",
   "skin-style-0", "skin-style-1", "skin-style-2", "skin-style-3",
   "skin-center-0", "skin-center-1", "skin-apply", "skin-cancel", "skin-confirm",

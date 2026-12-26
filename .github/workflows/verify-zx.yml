@@ -91,7 +91,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 53c20277a49b6fedee9c91d4abc5281bb3a7b07e
+          ref: f24c07552bd167fb87c7384988ae284b11e993fa
           path: waozi/practice
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
