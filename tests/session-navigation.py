@@ -17,7 +17,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--artifacts', type=Path)
 parser.add_argument('--image', type=Path, help='Explicit prebuilt fixture image for input-runner development')
 parser.add_argument('--capture', action='store_true', help='Capture only the private test window on failure')
-parser.add_argument('--case', choices=('account', 'floating', 'all'), default='all')
+parser.add_argument('--case', choices=('account', 'floating', 'cursor', 'all'), default='all')
 args = parser.parse_args()
 env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0')
 for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS'):
@@ -117,6 +117,76 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     click('save-habit')
                     wait(lambda s: bool(s.get('firstDay')) and
                          not visible('save-habit')(s), 'Local habit persists')
+
+                def cursors():
+                    import ctypes
+                    from Xlib import Xcursorfont, display as xdisplay
+                    server = xdisplay.Display(env['DISPLAY'])
+                    server.xfixes_query_version()
+
+                    def image():
+                        cursor = server.xfixes_get_cursor_image(server.screen().root)
+                        return cursor.xhot, cursor.yhot, tuple(cursor.cursor_image)
+
+                    # Sample this display's own cursor theme outside the app.
+                    xdo('mousemove', 1020, 798)
+                    shapes = {}
+                    lib = ctypes.CDLL('libX11.so.6')
+                    lib.XOpenDisplay.restype = ctypes.c_void_p
+                    client = ctypes.c_void_p(lib.XOpenDisplay(env['DISPLAY'].encode()))
+                    assert client.value
+                    try:
+                        for name in ('left_ptr', 'hand2', 'xterm', 'sb_h_double_arrow'):
+                            cursor = lib.XCreateFontCursor(client, getattr(Xcursorfont, name))
+                            lib.XDefineCursor(client, server.screen().root.id, cursor)
+                            lib.XSync(client, 0)
+                            shapes[name] = image()
+                    finally:
+                        lib.XCloseDisplay(client)
+                    assert len(set(shapes.values())) == len(shapes)
+
+                    def hover(element, expected='hand2'):
+                        box = wait(visible(element), element)['visible'][element]
+                        xdo('mousemove', '--window', window,
+                            round(box['x'] + box['width'] / 2),
+                            round(box['y'] + box['height'] / 2))
+                        deadline = time.monotonic() + 3
+                        while time.monotonic() < deadline:
+                            time.sleep(.08)
+                            actual = image()
+                            if actual == shapes[expected]:
+                                print(element, expected, flush=True)
+                                return
+                        found = next((k for k, v in shapes.items() if v == actual), actual[:2])
+                        raise AssertionError(f'{element} {box}: expected {expected}, got {found}')
+
+                    hover('fixture-card-icon')
+                    hover('fixture-disabled', 'left_ptr')
+                    hover('fixture-explicit', 'sb_h_double_arrow')
+                    hover('practice-start-whm')
+                    hover('breeze-tab-habits')
+                    habits()
+                    hover('add-habit-trigger')
+                    click('add-habit-trigger')
+                    hover('add-habit-item-quick')
+                    click('add-habit-item-quick')
+                    hover('edit-name', 'xterm')
+                    click('edit-name')
+                    xdo('windowfocus', window)
+                    xdo('type', '--clearmodifiers', '--delay', 30, 'Evening stroll')
+                    hover('save-habit')
+                    click('save-habit')
+                    wait(lambda s: not visible('save-habit')(s), 'Habit saved')
+                    hover('breeze-tab-practice')
+                    click('breeze-tab-practice')
+                    home()
+                    start()
+                    hover('practice-meditation-exit')
+                    click('practice-meditation-exit')
+                    hover('practice-meditation-exit-discard')
+                    click('practice-meditation-exit-discard')
+                    home()
+                    server.close()
 
                 def accounts():
                     click('fixture-reminders')
@@ -265,9 +335,11 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     wait(lambda s: s.get('status') == 'ok' and
                          visible('practice-home-carousel')(s), 'Guest home opens')
                     window = xdo('search', '--name', '^Breeze isolated session navigation$').splitlines()[0]
-                    if args.case != 'floating':
+                    if args.case in ('cursor', 'all'):
+                        cursors()
+                    if args.case in ('account', 'all'):
                         accounts()
-                    if args.case != 'account':
+                    if args.case in ('floating', 'all'):
                         floating()
                 except BaseException:
                     if args.capture and 'window' in globals():

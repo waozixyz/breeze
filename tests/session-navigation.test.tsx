@@ -38,6 +38,10 @@ let receipt = "",
   last = "";
 const ids = [
   "fixture-start",
+  "fixture-card-icon",
+  "fixture-disabled",
+  "fixture-explicit",
+  "practice-start-whm",
   "fixture-create",
   "fixture-signout",
   "fixture-node",
@@ -167,6 +171,13 @@ export default (
   >
     <main onFrame={observe}>
       <App />
+      <div style="position:fixed;top:0;right:0;z-index:30000;display:flex">
+        <div style="display:flex" onClick={() => true}>
+          <div id="fixture-card-icon">+</div>
+          <button disabled id="fixture-disabled" onClick={() => true}>Off</button>
+          <div id="fixture-explicit" style="cursor:col-resize">Resize</div>
+        </div>
+      </div>
       <div style="position:fixed;bottom:84px;left:0;z-index:30000;display:flex;gap:2px">
         <button
           id="fixture-start"
