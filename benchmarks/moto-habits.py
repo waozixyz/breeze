@@ -715,12 +715,14 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
     report = input_collector()(lines)
     # Read once after all taps to avoid polling during the measured path.
     frames = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I',
-                 'ZX_REPAIR:I', 'ZX_FRAME:I', '*:S').decode()
+                 'ZX_REPAIR:I', 'ZX_FRAME:I', 'ZX_UI_WORK:I', '*:S').decode()
     events = {e['event_id']: e for e in report['events']}
     for sample in samples:
         event = events[sample['write']['event_id']]
         swap = min(s['swap_end_ns'] for s in event['scenes'] if s['outcome'] == 'presented')
         sample['frames_120ms'] = tap_frames(frames, swap)
+        start = event['dispatch_start_ns']
+        sample['ui_work'] = work_spans(frames, event['receive_monotonic_bounds_ns'][1], swap, start)
     report.update(package=PACKAGE, pid=int(pid), android=shell('getprop ro.build.version.release'),
                   habits=size, input_timing=True, check_ins=samples, idle=idle, **identity)
     with stem.with_suffix('.json').open('x') as out:
