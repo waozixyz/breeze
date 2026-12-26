@@ -1614,3 +1614,87 @@ input processing but do not identify the operation responsible. Reopen,
 failed-write rollback, retry and cell verification passed. Across runs only
 the scrollbar differed on the checked screens. Undone screens matched.
 Both test packages were removed.
+
+## Counting repeated layout work and measuring reversal steps
+
+The Moto e6 play ran the disposable offline ARMv7 AOT package. The 200-habit
+fixture has 87,833 completions and the 60-habit fixture has 26,356. Separate
+instrumented runs measured ten taps at 200. Counts include layout calls that
+restore a cached region. They exclude descendants restored with the region.
+
+| Diagnostic APK prefix | Mounted nodes | First layout visits | Duplicate visits | Cached roots | Median repeat layout ms | Median repeat motion ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `698d8ff423fa62f0` | 675 | 263 | 82 | 27 | 5.20 | 1.38 |
+| `89de86e69c96c7c5` | 675 | 208 | 27 | 27 | 4.59 | 1.40 |
+
+Keeping the already measured leading children of a flex column eliminated
+55 duplicate visits. Skipping idle style copies left the motion pass nearly
+unchanged. Ziran `ffadfdd28` subsequently limited timeline updates to dirty
+or sampled records on stable visible trees. The instrumented comparison
+predates that change. The two APKs also differ in the app's glide callback.
+Neither run isolates a time saving from any single patch.
+
+The following builds kept the standard input and frame timers only. Each
+row covers one first dispatch and five repeats. The first presentation
+estimate runs from the Android input event to SurfaceFlinger presentation.
+A short dispatch does not guarantee an equally short wait for visible pixels.
+
+| APK SHA-256 prefix | Habits | First ms | Repeat median ms | Slowest repeat ms | First presentation ms | Content gaps over 30 ms | Mounted boundaries |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| `9f879f9d0e50ed92` | 200 | 24.66 | 13.57 | 17.68 | 74.68–76.70 | 0 | 1 |
+| `9f879f9d0e50ed92` | 60 | 23.87 | 13.83 | 14.96 | 71.35–73.37 | 1 | 0 |
+| `fa7df5a762528eb9` | 200 | 25.38 | 14.34 | 16.05 | 73.84–75.86 | 0 | 1 |
+| `fa7df5a762528eb9` | 60 | 24.93 | 12.70 | 14.74 | 70.74–72.76 | 1 | 0 |
+| `15fefb825517d298` | 200 | 25.59 | 13.75 | 13.91 | 86.75–88.77 | 1 | 1 |
+| `15fefb825517d298` | 60 | 24.55 | 12.80 | 17.46 | 70.92–72.94 | 1 | 0 |
+| `006adfb5ce7f8e05` | 200 | 24.82 | 13.52 | 16.05 | 70.73–72.75 | 2 | 1 |
+| `006adfb5ce7f8e05` | 60 | 24.15 | 10.72 | 14.64 | 76.99–79.00 | 1 | 0 |
+| `c6112ac30d8b1029` | 200 | 26.89 | 13.70 | 17.56 | 66.55–68.56 | 0 | 1 |
+| `c6112ac30d8b1029` | 60 | 22.67 | 13.23 | 18.38 | 71.91–73.93 | 0 | 0 |
+| `06d33d1d55fbac44` | 200 | 24.03 | 14.34 | 18.34 | 76.01–78.02 | 1 | 2 |
+| `06d33d1d55fbac44` | 60 | 26.73 | 12.09 | 15.25 | 73.47–75.48 | 0 | 0 |
+| `53f60b734613a40c` | 200 | 26.62 | 16.41 | 18.63 | 71.41–73.43 | 0 | 1 |
+| `53f60b734613a40c` | 60 | 27.44 | 15.20 | 23.52 | 71.26–73.28 | 0 | 0 |
+| `53f60b734613a40c` | 200 | 25.41 | 14.14 | 16.80 | 72.94–74.95 | 0 | 0 |
+| `53f60b734613a40c` | 60 | 24.62 | 12.64 | 16.85 | 71.28–73.30 | 1 | 0 |
+
+### Reversal and touch pacing
+
+A mounted boundary means the old capture reached its limit and the next
+capture continued past it. This can happen even with on-time swaps. On
+`9f879f9d0e50ed92` the return moved from 4,262 to 4,260 to 4,029 px. The
+last two swaps were 18 ms apart. Tracking signed steps exposes the jump.
+The early velocity trigger alone still reached 4,260. Adding the fresh
+finger deadline in `15fefb825517d298` also left a boundary hit. The initial
+staging rule in `006adfb5ce7f8e05` covered nine remaining rows, but the
+measured handoff had twelve. The regression test now covers both.
+
+In `c6112ac30d8b1029` the first replacement added 13 rows, then the next
+added 27. In `06d33d1d55fbac44` that second batch added 31 and the swaps
+across 3,480 were 88.20 ms apart. The corresponding presentation gap was
+69.29 ms. Ziran `ed75ab1a4` also keeps optional collection out of scroll
+frames, including the final moving frame. A native test verifies when it
+runs. The phone traces do not identify collection as the cause of a gap.
+
+### Two runs of the combined build
+
+Both installs matched APK `53f60b734613a40ca88bde881fa86b8a3fb22ac387d083980d5b3d53f8bd643a`
+and ZX image `72ad6a0ad1b678af5b80824732491e9570118508a4d0450acd1578a77934ff75`.
+Habits `67c88e6` grew the lead over several updates. The first return added
+13, 17, 17 and 17 rows. At 3,480 the signed steps were −44 then −149 px,
+with 19.69 ms between swaps. The second run never reached a boundary.
+
+Across 1,359 presented frames in 16 gestures there was one content interval
+above 30 ms and four separate scrollbar fades. The 34.63 ms interval came
+on the second 60-habit upward fling. Offset 794 was inside 0–2,997. Draw
+and swap took 3.13 ms, and the buffer spent 19.48 ms ready before display.
+No missing rows explain this interval. All four header swipes left the list
+in place and all four return flings moved rows. Reopen, saved completions,
+cell checks, failed-write rollback and retry passed. The package was removed.
+
+All four first dispatches met 30 ms. Six of twenty repeats exceeded 16.67 ms,
+three per size. The pooled medians were 14.54 ms at 60 and 14.31 ms at 200.
+The slowest repeat took 23.52 ms at 60. The runtime queue preceding it was
+0.67 ms. The first presentation estimates refer to the first display after
+swap and can include a queued older buffer. These samples establish neither
+a consistent tap improvement at 60 nor a worst-case frame guarantee.
