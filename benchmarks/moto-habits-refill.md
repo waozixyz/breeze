@@ -1948,3 +1948,43 @@ queue tail improved in this batch. At 200, tree work increased by 7.94 ms
 and median presentation was essentially unchanged. The first tree measures
 the viewport and headings, and the next builds the visible rows. These
 measurements do not demonstrate a faster 200-habit tab or measure checkmarks.
+
+## Restored history and the remaining cold tab cost
+
+Habits `90f17a7` includes checkpoint replay and an endpoint check for days
+newer than a saved range. The `latest` rows in the launch CSV use this
+build with the same standard timing flags. The installed package hash was
+verified on the Moto. All 20 launches took two tree passes inside dispatch.
+
+| Habits | First tree | Second tree | Layout total | Capture | Dispatch | Queue max | Presentation | Presentation max |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 40.67 | 49.76 | 13.12 | 47.38 | 109.34 | 10.93 | 206.49 | 230.95 |
+| 200 | 58.84 | 50.76 | 13.13 | 48.08 | 129.27 | 8.74 | 233.89 | 264.44 |
+
+The first tree accounts for about 18 ms of the difference between sizes.
+The second tree, layout and capture each differed by about 1 ms or less.
+`Overview` builds `Summary` before it can read `habit-table-viewport`.
+The summary counts every due habit and computes the wallet balance, while
+visible rows wait for the second pass. These timings isolate the scaling
+to the first pass. They do not separate the cost of those summary reads
+from the rest of the first tree. Median presentation moved by less than
+6 ms relative to `clean-before` at both sizes, and the maximum rose at 200.
+
+[Check-in samples](moto-habits-award-checkins.csv) cover one launch per
+size per build with eight check/undo pairs. The first batch also read the
+process timing log between tab opening and the first check-in. The latest
+batch used the ordinary harness. Do not infer a trend from two first taps.
+
+| Habits | Build | First dispatch | Repeat median / max | First presentation upper | First durable upper |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| 60 | fb4ee92 | 23.31 | 11.48 / 13.58 | 73.83 | 128.49 |
+| 200 | fb4ee92 | 22.55 | 12.38 / 15.58 | 74.08 | 117.49 |
+| 60 | 90f17a7 | 26.33 | 11.67 / 16.08 | 65.17 | 180.15 |
+| 200 | 90f17a7 | 21.99 | 12.42 / 15.64 | 66.73 | 156.80 |
+
+All 60 repeat dispatches were below 16.67 ms. The latest build's longest
+save confirmation was 192.30 ms. Both builds passed cell pixel checks,
+file comparison after each edit, forced restart and failed-write rollback.
+On the latest build all four gestures per size had zero content intervals
+over 30 ms. The approximately 381 ms intervals on upward swipes ended in
+scrollbar fades. This sample covers the offline guest fixture only.
