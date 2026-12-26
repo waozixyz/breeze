@@ -176,11 +176,12 @@ def frame_kind(rect):
     # A scrollbar fade redraws only its narrow strip; content damage is wider.
     if rect is None:
         return 'unattributed'
+    if not rect[2] or not rect[3]:
+        return 'empty'
     return 'scrollbar_fade' if rect[2] <= 16 else 'content'
 
 
-def late_frames(times, log, threshold_ms=50):
-    """Correlate gaps with successful swaps inside them, never a stale redraw."""
+def frame_swaps(log):
     damage, swaps = {}, {}
     for line in log.splitlines():
         fields = line.split()
@@ -188,6 +189,26 @@ def late_frames(times, log, threshold_ms=50):
             damage[int(fields[1])] = list(map(int, fields[2:]))
         elif line.startswith('ZX_FRAME\t') and len(fields) == 4 and fields[3] == '1':
             swaps[int(fields[2])] = int(fields[1])
+    return damage, swaps
+
+
+def tap_frames(log, swap_ns):
+    """Match the input timer to the frame timer just after EGL returns."""
+    damage, swaps = frame_swaps(log)
+    # Both timestamps bracket the same successful return. Avoid attributing
+    # a later frame to this tap if the device has dropped the log entry.
+    matched = [end for end in swaps if 0 <= end - swap_ns < 1_000_000]
+    if len(matched) != 1:
+        return None
+    start = matched[0]
+    return [dict(after_ms=round((end - start) / 1e6, 2), rect=damage.get(end),
+                 kind=frame_kind(damage.get(end)))
+            for end in sorted(swaps) if start <= end < start + 120_000_000]
+
+
+def late_frames(times, log, threshold_ms=50):
+    """Correlate gaps with successful swaps inside them, never a stale redraw."""
+    damage, swaps = frame_swaps(log)
     late = []
     for index, (previous, shown) in enumerate(zip(times, times[1:]), 1):
         gap = round((shown - previous) / 1e6, 2)
@@ -232,7 +253,7 @@ def swipe(layer, start, end, timing, ms=200):
         misses = late_frames(times, log, 30)
         result['over_30_ms_by_kind'] = {
             kind: sum(frame['kind'] == kind for frame in misses)
-            for kind in ('content', 'scrollbar_fade', 'unattributed')}
+            for kind in ('content', 'scrollbar_fade', 'empty', 'unattributed')}
         result['late_frames'] = [frame for frame in misses
                                  if intervals[frame['index'] - 1] > 50_000_000]
     time.sleep(1.8)
@@ -465,6 +486,13 @@ def first_check_in(apk, path, data, size, iteration, folder, pairs):
     with stem.with_suffix('.log').open('x') as log:
         log.write('\n'.join(lines) + '\n')
     report = input_collector()(lines)
+    # Read once after all taps to avoid polling during the measured path.
+    frames = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
+    events = {e['event_id']: e for e in report['events']}
+    for sample in samples:
+        event = events[sample['write']['event_id']]
+        swap = min(s['swap_end_ns'] for s in event['scenes'] if s['outcome'] == 'presented')
+        sample['frames_120ms'] = tap_frames(frames, swap)
     with zipfile.ZipFile(apk) as archive:
         image = hashlib.sha256(archive.read('assets/app.zx')).hexdigest()
     report.update(package=PACKAGE, pid=int(pid), android=shell('getprop ro.build.version.release'),

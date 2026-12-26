@@ -98,6 +98,15 @@ def test_late_frames(m):
 
 
 def test_frame_kind(m):
+    log = ('ZX_FRAME\t100\t1005000\t1\n'
+           'ZX_DAMAGE\t1005000\t1\t1\t500\t700\n'
+           'ZX_FRAME\t1006000\t12000000\t1\n'
+           'ZX_DAMAGE\t12000000\t0\t0\t0\t0\n'
+           'ZX_FRAME\t13000000\t14000000\t-1\n'
+           'ZX_FRAME\t15000000\t121005000\t1\n')
+    check([s['kind'] for s in m.tap_frames(log, 1000000)] == ['content', 'empty'],
+          'separate empty swaps from fades, excluding failed and later swaps')
+    check(m.tap_frames(log, 3000000) is None, 'no match for missing frame')
     check(m.frame_kind([661, 100, 10, 179]) == 'scrollbar_fade', 'narrow rect is a scrollbar fade')
     check(m.frame_kind([0, 300, 640, 200]) == 'content', 'wide rect is content damage')
     check(m.frame_kind(None) == 'unattributed', 'missing damage is unattributed')
