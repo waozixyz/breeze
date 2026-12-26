@@ -2043,3 +2043,31 @@ The final run captured later trees on 7/10 and 8/10 launches respectively,
 with medians of 40.30 and 41.57 ms. This work can overlap presentation.
 Adding it to dispatch or assuming it ran on every check-in would overstate
 latency. Any change to this reserve needs a first-fling coverage test.
+
+### First checkmarks, repeated edits and immediate input
+
+The [check-in samples](moto-habits-width-edits.csv) use the same final
+APK as the cold runs, with 16 pairs per size. First taps landed 975–988 ms
+after tab presentation. Times are in ms, with upper bounds for presentation
+and durable writes. The first tap is a single observation per size.
+
+| Habits | First dispatch | First presentation | First durable | Repeat dispatch median / p95 / max | Repeat presentation median / p95 / max | Repeat durable median / p95 / max |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 24.37 | 63.80 | 91.50 | 11.52 / 13.17 / 15.28 | 57.89 / 67.95 / 74.95 | 54.16 / 88.05 / 119.23 |
+| 200 | 23.90 | 65.52 | 101.53 | 12.62 / 17.72 / 18.90 | 60.99 / 82.37 / 86.96 | 67.47 / 92.31 / 185.04 |
+
+60 of 62 repeat dispatches fit 16.67 ms. At 200 habits attempts 16 and 30
+exceeded it. Both sizes changed the same day on every tap, showed 2,085
+filled pixels on the first check and zero after the last undo, then passed
+process restart, failed-write rollback and retry.
+
+[Six additional cold processes](moto-habits-width-early.csv) paired the tab
+and day inputs without waiting for the file observer. On the Moto the shell
+started the tab tap at (270, 1410), then started the (362, 303) tap after
+200, 240 or 260 ms. The measured delay from presentation differed from the
+requested gap. All six added one completion without removing any and showed
+the filled cell. At 200 habits the earliest tap landed 4.55–6.57 ms after
+presentation, waited 31.94 ms for dispatch and spent 21.30 ms in dispatch.
+Presentation was bounded at 97.33–99.35 ms. The other five waited under
+0.30 ms. This is consistent with overlap with the next tree, but the trace
+does not directly attribute that queue time to a specific callback.
