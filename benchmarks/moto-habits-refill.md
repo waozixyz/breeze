@@ -1197,3 +1197,56 @@ containers (2, 3 and 58) each spent about 1 ms outside uncached child
 calls. That time can include a retained child. The probes have different
 overhead, so dispatch differences between these APKs cannot establish a
 speedup.
+
+### Android label retention and nested scroll bounds
+
+Two more 200-habit runs on the same `b40f059d9` image recorded height and
+short-label width calls at scene publication. Both used identical counters.
+The installed diagnostic APKs had SHA-256
+`dad79d42256178d467b5aac8f962f5541bf197118fe099ec2c3f9b74a3c8080c`
+and `cc9c04fbd29e626407716aa5aadf58ef913ea64e2ca822bd06a38c135d89da15`.
+On the last five passes all 52 short-label misses found no saved widths.
+None found a label already holding two styles. A full set of four slots
+always evicted the first entry, even if the other entries were stale.
+Ziran `4990e6b59` distributes those probes and replaces the oldest entry.
+Ziran `7f079317d` skips measuring text whose clip is already inside the
+parent's measured scroll range.
+
+| Per repeat pass | Before both | After both |
+| --- | ---: | ---: |
+| Height lookups | 311 | 207 |
+| Short-label width lookups | 170 | 66 |
+| Android width calls | 8–12 | 0 |
+| Median dispatch over five repeats (ms) | 23.21 | 20.59 |
+
+The two changes together removed 104 width and 104 height lookups per
+repeat. First-use measurements still occur. The dispatch medians are from
+one launch per build and include instrumentation.
+
+### Moto verification through Ziran `4990e6b59`
+
+The fresh offline ARMv7 AOT build retained only the standard input and
+frame timers. The installed SHA-256 was
+`8eb10824c8fe7891178c87dac2f81065364ffaff10209797209799a1162f5781`
+with the same `b40f059d9` ZX image. Each fixture ran three check/undo pairs.
+
+| Habits | Tab dispatch ms | First dispatch ms | Five repeat dispatches ms | Median repeat ms | Estimated first presentation ms |
+| ---: | ---: | ---: | --- | ---: | --- |
+| 60 | 167.07 | 31.62 | 20.72, 15.83, 16.31, 16.08, 15.87 | 16.08 | 83.91–85.92 |
+| 200 | 334.55 | 29.18 | 52.92, 21.72, 19.12, 24.16, 20.59 | 21.72 | 85.67–87.68 |
+
+Using only the first three repeats to match the earlier `dca7ee9bc` run,
+medians changed from 19.53 to 16.31 ms and from 27.54 to 21.72 ms. The
+60-habit first dispatch rose by 2.66 ms. Both first presentations were
+earlier. These single launches include other intervening changes and are
+insufficient to attribute timing differences to any individual commit.
+The 52.92 ms dispatch waited 0.97 ms in the queue. Its scene was published
+about 0.31 ms before dispatch ended. The trace has no inner timers to
+identify which operation delayed publication.
+
+The eight gestures had four content intervals over 30 ms, up from one in
+the previous run. Two occurred during the 60-habit slow upward swipe and
+one in each 200-habit fling. No content interval exceeded 50 ms. The four
+longer intervals were scrollbar fades. No gesture exhausted its glide range.
+Both sizes went from 2,085 filled pixels to zero and passed reopening,
+failed-write rollback and retry. The disposable test package was removed.
