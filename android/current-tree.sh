@@ -10,8 +10,12 @@ link_source() {
         source_dir=$(cd "$sdk/$3" && pwd -P)
         # An unchanged link already points at live source. Avoid taking the
         # package writer lock while another target compiles the same tree.
+        # The compiler normally writes paths relative to the app directory.
+        # Check both spellings in the local manifest and resolved sources.
+        relative=$(realpath --relative-to=. "$source_dir")
         if [ -f ziran.local.toml ] && [ -f ziran.lock ] &&
-           grep -Fxq "\"$2\" = \"$source_dir\"" ziran.local.toml &&
+           grep -Fxq -e "\"$2\" = \"$source_dir\"" -e "\"$2\" = \"$relative\"" ziran.local.toml &&
+           grep -Fq -e "\"$2\":\"$source_dir\"" -e "\"$2\":\"$relative\"" ziran.lock &&
            grep -Fq "\"$2\":{" ziran.lock; then
             exit 0
         fi
