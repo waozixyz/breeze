@@ -889,3 +889,37 @@ The first check-in in the control spent 27.2 ms before the binding view
 update started, including the queue wait. Restyle took about 4.1 ms and
 layout 8.9 ms. The next animation frames ran additional layout passes of
 roughly 5–6 ms each. This is a separate cost from the drag regression.
+
+### Both touch fixes on Moto without the temporary probes
+
+The offline ARMv7 AOT timing APK had SHA-256
+`f3759c2ee45486f7625d74eab28e98f5c7956a866ef06186390d088f5193e09d`.
+It used the same image as the paired trials. The harness verified the
+installed APK. Each size had one launch, a first check-in, three more taps,
+four gestures, a restart and a failed-write recovery and retry. Times are ms.
+
+| Habits | Tab dispatch | First dispatch | Repeat dispatch median | First presentation estimate | First durable file upper bound | Reverse swipe queue / dispatch |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 293.79 | 32.47 | 24.37 | 96.19–98.19 | 118.62 | 4.36 / 2.86 |
+| 200 | 443.82 | 37.80 | 26.50 | 91.89–93.90 | 104.38 | 4.73 / 3.62 |
+
+Both first taps added 2,085 fill pixels and both final undos left zero.
+Restart, rollback and retry passed. Both sizes missed the 30 ms first and
+16.67 ms repeat dispatch goals. At 60 the first swap returned at 56.99–58.99
+and at 200 it returned at 64.93–66.93. The longer wait after swap at 60
+reversed the ordering of the two display estimates.
+
+Five content intervals exceeded 30 ms across eight gestures. Only one
+exceeded 50 ms. Frame 44 of the 200-habit upward fling had a 51.81 ms gap
+while gliding, with 2.04 ms draw and 11.64 ms swap. At the preceding mounted
+limit of 4,017, the interval to offset 4,228 included 54.80 ms before draw
+on the next capture. The two intervals overlap and cannot be added.
+The four other gaps above 50 ms ended in a scrollbar fade without a glide.
+
+The earlier diagnostic traces also separate tab entry from check-in. In
+both 200-habit launches the first tree refresh went from 139 nodes to 381
+and the next one ended at 381 again within the same dispatch. Those two
+refreshes took 425.13 and 118.02 ms in the control and 339.26 and 77.37 ms
+with the drag fix. A later callback expanded the scene to 675 nodes. Equal
+counts alone do not establish that the second pass can be skipped. The
+probes did not distinguish the individual causes of layout invalidation.
