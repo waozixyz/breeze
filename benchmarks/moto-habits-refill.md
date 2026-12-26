@@ -1391,3 +1391,39 @@ scrolling difference cannot be assigned to glyph keys alone. Both installs
 passed reopening, rollback and retry. Checked and undone captures matched
 between builds across rows 50–1379 except for the 7 × 53 scrollbar thumb
 on the first 200-habit capture. Both disposable installs were removed.
+
+### Separating check-in submission from display latency
+
+[Habits 948765e](https://git.waozi.xyz/waozi/habits/commit/948765e189af102b8973a1a2c6f6b9fc5688e8ce)
+uses the measured header length for the initial checkpoint and subsequent
+single-day saves. On histories with at least 128 records, headers of 32,768
+string units or more take the preview path. This moves encoding and conditional
+submission out of dispatch. The header still contains the habit definitions.
+The threshold is a scheduling choice. The format and conflict checks are unchanged.
+
+Moto e6 play, signed offline ARMv7 timing APK `d5829690ff0b1b7e`, app image
+`1a974909da054d5d`. Each size has one first tap and five alternating repeats
+under the same protocol as the preceding run. All times are milliseconds.
+Each repeat column uses its own median. Durable is the upper observation bound
+from the write watcher. Submit measures dispatch end to GPU submission.
+
+| Habits | Tap | Dispatch | Submit | Presentation | Durable |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 200 | First | 26.98 | 6.34 | 80.97–82.98 | 96.70 |
+| 200 | Repeat | 14.86 | 2.56 | 61.63–63.64 | 76.39 |
+| 60 | First | 27.30 | 8.50 | 85.35–87.36 | 92.97 |
+| 60 | Repeat | 13.29 | 9.96 | 65.05–67.06 | 72.12 |
+
+At 200 habits the five repeats took 17.02, 14.86, 16.08, 14.86 and 13.55 ms.
+At 60 they took 16.32, 13.29, 13.02, 12.77 and 13.73 ms. Both medians fell,
+yet repeat presentation at 60 rose by 7.3 ms. Three of those five releases
+waited 20.68, 9.96 and 12.52 ms from dispatch end to submission. Publication
+was already complete before dispatch ended. The interval includes scheduling
+and capture. It cannot be assigned entirely to either. The first taps still
+repaired 999,360 pixels and became ready 25.88 and 26.33 ms after swap return.
+
+Of 560 frames across eight gestures, two moving-content gaps exceeded 30 ms,
+both at 200 habits (34.72 and 34.68). Both contained two swaps and no logged
+GPU queue wait. Four other gaps were scrollbar fades. No glide limit was hit.
+Both sizes verified 2,085 checked pixels and zero on undo, reopening, failed
+write rollback and retry. The temporary package was removed.
