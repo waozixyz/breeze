@@ -8,7 +8,7 @@
 - Habits skips distant rows during fast scrolling, keeps nearby rows ready for reversals and reuses repeated text.
 - Sun Salutation opens its controls while the 3D figure loads.
 - Desktop apps keep running while an update replaces native libraries.
-- Checking off a habit reuses unchanged styles and avoids repeated selector parsing.
+- Checking off a habit reuses unchanged styles, avoids repeated row layout and takes priority over idle frames on Android.
 
 ## [2.3.6] - 2026-12-25
 
