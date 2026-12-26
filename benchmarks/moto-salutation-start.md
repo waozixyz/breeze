@@ -37,3 +37,30 @@ In this single run the second upward fling interval was 173.21 ms with
 fade updates after gaps above 50 ms. The fling occurred without starting a
 Practice session. This rules out the Sun Salutation model wait for that sample,
 but leaves the source of the fling delay open.
+
+## Full Breeze shortcut on the Moto, 2026-12-26
+
+`python3 benchmarks/moto-salutation.py` uses the disposable offline `xyz.waozi.inbx`
+APK and takes the Moto lock. Build with `sh android/build.sh build` and
+`ZIRAN_ANDROID_SIGNING=debug`, `ZIRAN_ANDROID_PACKAGE=xyz.waozi.inbx`,
+`ZIRAN_ANDROID_ABIS=armeabi-v7a`, `ZIRAN_ANDROID_INPUT_TIMING=1` and
+`ZIRAN_ANDROID_FRAME_TIMING=1`. [Raw intervals and installed APK and ZX hashes](moto-salutation-shortcut.json).
+Breeze 8baed8946, Practice 12424f89, Three 4493a412. Local SDK checkout
+changed during the build, so the hashes identify this development sample.
+The later breathing-circle fix is outside this APK. Distribution scan passed.
+
+The first run used a fresh install. Each following run stopped the process
+and kept the test profile and OS caches. All three reported 31 meshes at
+664 × 790. Times in ms end at successful EGL swap return.
+
+| Process | First swap to first 3D swap | Largest gap | Shader worker | Swaps during compilation |
+| --- | ---: | ---: | ---: | ---: |
+| 32243 | 970.52 | 129.00 | 665.10 | 18 |
+| 32352 | 995.41 | 162.32 | 685.60 | 18 |
+| 32475 | 790.22 | 69.28 | 621.74 | 15 |
+
+All exceeded the 50 ms gap target. The first two largest gaps preceded shader
+compilation. The direct shortcut bypasses the Start tap. This measures neither
+a visible correct pose nor presentation latency. The older 1,375.17 ms sample
+used different sources, so this comparison cannot isolate a particular fix.
+The APK was removed after measurement.
