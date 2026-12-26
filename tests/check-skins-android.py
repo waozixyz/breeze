@@ -68,7 +68,7 @@ def tap(control):
     box = state['visible'][control]
     x, y = point(box)
     foreground()
-    assert control != 'skin-confirm' and 0 < x < 720 and 45 < y < 45 + state['height']*1.75
+    assert 0 < x < 720 and 45 < y < 45 + state['height']*1.75
     shell(f'input tap {x} {y}')
     time.sleep(.45)
 
@@ -123,16 +123,18 @@ def png_bytes(image):
     return data.getvalue()
 
 
+def white_text(region):
+    # Keep white type separate from the moving cyan petals behind it.
+    red, green, blue = region.convert('RGB').split()
+    white = ImageChops.darker(red, ImageChops.darker(green, blue))
+    return white.point(lambda p: 0 if p > 220 else 255)
+
+
 def digits(box, name, index):
     # Inspect the actual rendered center, independent of the accessible label.
     x, y = point(box)
     image = capture(name if not index else f'{name}-{index}')
-    # Both sessions use white type over the starry sky. Require all three
-    # channels to be bright so moving cyan petals cannot become digit strokes.
-    region = image.crop((x-86, y-48, x+86, y+48)).convert('RGB')
-    red, green, blue = region.split()
-    white = ImageChops.darker(red, ImageChops.darker(green, blue))
-    ink = white.point(lambda p: 0 if p > 220 else 255)
+    ink = white_text(image.crop((x-86, y-48, x+86, y+48)))
     bounds = ImageOps.invert(ink).getbbox()
     assert bounds and bounds[3]-bounds[1] >= 20, 'Missing center glyph'
     # The seconds suffix alone must never pass as a visible count. These short
@@ -186,11 +188,12 @@ def session(name):
         assert abs(box['x'] + box['width']/2 - state['width']/2) < 2, box
         image = capture(name)
         x, y = point(box)
-        region = image.crop((x-156, y-45, x+156, y+45)).convert('L')
+        region = white_text(image.crop((x-156, y-45, x+156, y+45)))
         text = subprocess.check_output(['tesseract', 'stdin', 'stdout', '--psm', '7',
                                         '-c', 'tessedit_char_whitelist=0123456789ms'],
-                                       input=png_bytes(ImageOps.invert(region)), timeout=10).decode()
-        assert re.search(r'\d+m\s*\d{2}s', text), text
+                                       input=png_bytes(region), timeout=10).decode()
+        print('meditation rendered clock', text.strip(), flush=True)
+        assert re.fullmatch(r'14m\s*5[0-9]s', text.strip()), text
     else:
         samples = []
         for index in range(7):
@@ -201,6 +204,32 @@ def session(name):
     tap(prefix + '-exit')
     tap(prefix + '-exit-discard')
     wait('practice-home-carousel', lambda s: not s['running'])
+
+
+def earned_purchase():
+    # main() verifies that this isolated APK has no network permission.
+    shell(f"run-as {PKG} sh -c 'echo -n 1 > {BASE}skin-week'")
+    assert saved(launch(), 'wallet')['claims'] == 7
+    tap('skin-shop')
+    tap('skin-tile-1')  # Tidal, 60 earned Stars
+    tap('skin-apply')
+    assert saved(wait('skin-confirm'), 'wallet')['unlocked'] == []
+    tap('skin-confirm')
+    bought = wait('skin-preview', lambda s: saved(s, 'looks')['active'] == 1)
+    assert 'skin-apply' not in bought['visible']
+    assert saved(bought, 'wallet')['unlocked'] == [1]
+    assert saved(bought, 'wallet')['activity'] == [-1]
+    capture('purchased')
+    tap('skin-dialog-close')
+    for state in (home(), launch()):
+        assert state['wallet'] == bought['wallet'] and state['looks'] == bought['looks']
+    tap('skin-shop')
+    tap('skin-tile-0')
+    tap('skin-tile-1')
+    again = wait('skin-preview', lambda s: saved(s, 'looks')['active'] == 1)
+    assert 'skin-apply' not in again['visible'] and again['wallet'] == bought['wallet']
+    tap('skin-dialog-close')
+    print('PASS one earned Tidal purchase, no second unlock after restart', flush=True)
 
 
 def regression():
@@ -289,6 +318,8 @@ def regression():
     session('patterns')
     select_practice('astral_projection')
     capture('astral')
+    select_practice('whm')
+    earned_purchase()
 
 
 def main():
