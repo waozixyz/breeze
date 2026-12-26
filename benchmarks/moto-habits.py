@@ -475,7 +475,17 @@ def rollback_probe(path, x, y, seeded, folder, size):
     return result
 
 
-def first_check_in(apk, path, data, size, iteration, folder, pairs):
+def build_identity(apk):
+    # The build path can be replaced while a multi-size run is in progress.
+    # Read both digests from one open file and verify it against the device.
+    with apk.open('rb') as source:
+        digest = hashlib.file_digest(source, 'sha256').hexdigest()
+        source.seek(0)
+        with zipfile.ZipFile(source) as archive, archive.open('assets/app.zx') as image:
+            return dict(apk_sha256=digest, image_sha256=hashlib.file_digest(image, 'sha256').hexdigest())
+
+
+def first_check_in(identity, path, data, size, iteration, folder, pairs):
     """Open Habits on the first rendered screen. Tap the first day as soon as
     the tab has swapped, then compare the very same cell after idle preparation.
     """
@@ -565,11 +575,8 @@ def first_check_in(apk, path, data, size, iteration, folder, pairs):
         event = events[sample['write']['event_id']]
         swap = min(s['swap_end_ns'] for s in event['scenes'] if s['outcome'] == 'presented')
         sample['frames_120ms'] = tap_frames(frames, swap)
-    with zipfile.ZipFile(apk) as archive:
-        image = hashlib.sha256(archive.read('assets/app.zx')).hexdigest()
     report.update(package=PACKAGE, pid=int(pid), android=shell('getprop ro.build.version.release'),
-                  habits=size, apk_sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),
-                  image_sha256=image, input_timing=True, check_ins=samples)
+                  habits=size, input_timing=True, check_ins=samples, **identity)
     with stem.with_suffix('.json').open('x') as out:
         json.dump(report, out, indent=2)
 
@@ -583,9 +590,13 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs):
         raise RuntimeError('The timing APK must not request Internet access')
     if shell('getprop ro.serialno') != SERIAL or shell('pm list packages ' + PACKAGE):
         raise RuntimeError('Expected the Moto with no existing verification install')
+    identity = build_identity(apk)
     if 'Success' not in adb('install', apk).decode():
         raise RuntimeError('Install failed')
     try:
+        installed = shell('pm path ' + PACKAGE).removeprefix('package:')
+        if not installed or shell('sha256sum ' + shlex.quote(installed)).split()[:1] != [identity['apk_sha256']]:
+            raise RuntimeError('Installed APK differs from the measured build')
         wake()
         launch(11)
         tap(628, 125, 1)  # Dismiss first-run guide.
@@ -606,7 +617,7 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs):
                 print(json.dumps(rollback_probe(paths[0], 362, 415, data, timing, size)), flush=True)
                 continue
             if timing is not None:
-                first_check_in(apk, paths[0], data, size, iteration, timing, pairs)
+                first_check_in(identity, paths[0], data, size, iteration, timing, pairs)
             else:
                 launch(26 if size == 200 else 12)
                 tap(270, 1410, 20 if size == 200 else 10)

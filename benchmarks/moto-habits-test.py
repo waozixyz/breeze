@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import tempfile
+import zipfile
 
 from habits_watch import _saved_event, _timing
 
@@ -19,6 +21,18 @@ def load(filename="moto-habits.py"):
 def check(condition, message):
     if not condition:
         raise SystemExit('FAIL ' + message)
+
+
+def test_build_identity(m):
+    with tempfile.TemporaryDirectory() as root:
+        apk = Path(root) / 'timing.apk'
+        with zipfile.ZipFile(apk, 'w') as archive:
+            archive.writestr('assets/app.zx', b'first')
+        expected = hashlib.sha256(apk.read_bytes()).hexdigest()
+        identity = m.build_identity(apk)
+        apk.write_bytes(b'another build')
+        check(identity == dict(apk_sha256=expected, image_sha256=hashlib.sha256(b'first').hexdigest()),
+              'keep installed build identity across sizes')
 
 
 def test_delayed_trace():
@@ -240,6 +254,7 @@ def test_stages():
 
 test_stages()
 load_and_run = load()
+test_build_identity(load_and_run)
 test_delayed_trace()
 test_durability()
 test_stored_days(load_and_run)
