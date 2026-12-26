@@ -577,7 +577,7 @@ export function App() {
           practicePicture?.hide();
           practiceBackground?.hide();
         }
-        const practiceChanged = !player() && !floating() && practice.frame();
+        const practiceChanged = !player() && !floating() && practice.frame(active === "habits");
         const diaryChanged = diarySession.frame();
         const guestsChanged =
           (tab.value === "profile" && page.value === "guests") || guestsBusy()
