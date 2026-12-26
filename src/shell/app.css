@@ -10,6 +10,22 @@
   min-height: 0;
 }
 
+/* Let the embedded home use the space above the actual tab bar. Keep the
+   natural content height for short windows and wrapped labels. */
+.breeze-content > .practice-home-screen,
+.breeze-content .practice-home-screen > .practice-full,
+.breeze-content .practice-home,
+.breeze-content .practice-home-content {
+  flex-grow: 1;
+  flex-shrink: 0;
+}
+.breeze-content .practice-home-content {
+  justify-content: space-between;
+}
+.breeze-content .practice-home .practice-offer {
+  padding-bottom: 12px;
+}
+
 .breeze .routines-root input,
 .breeze .routines-root textarea {
   background: var(--mui-field);
