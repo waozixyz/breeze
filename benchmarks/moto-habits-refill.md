@@ -2542,3 +2542,46 @@ one 34.79 ms content gap at offset 1,298. Two swaps occurred in that gap,
 with the first 5.09 ms into the interval. The final draw and swap took
 6.94 ms. The four other gaps over 30 ms were scrollbar fades after motion
 stopped. One run per size cannot establish tail latency.
+
+### Why the icon sheets decoded on the first Habits frame
+
+A temporary resource trace in ARMv7 build `492b3e2c` showed the four
+sheet slots going to one 131,072-pixel image and three 46,656-pixel
+images. The 512 × 512 UI sheet and 768 × 448 habit sheet came later in
+resource order. Both decoded synchronously when first drawn. The calls
+took 9.62 and 11.47 ms at 60 habits and 10.64 and 11.29 ms at 200.
+
+[Ziran c75f615d1](https://git.waozi.xyz/ziran/ziran/commit/c75f615d16e071f3fffecb7722e397b055190966)
+prioritizes eligible images of at least 65,536 pixels before medium ones.
+It retains the four jobs and 786,432 pixels allowed for sheets. Size is a
+heuristic. An app with different assets may defer a medium image it needs
+soon. Small icons keep their own budget.
+
+[Cold launches](moto-habits-icon-sheets.csv) used three new processes per
+size per build, alternating list order within each build. `capture` ran
+first, then `sheets`. Both used the same physical Moto, fixture generator,
+frame timing and byte-identical sheets. The complete ZX hashes differ.
+Compare the individual image callbacks directly and treat total latency
+as an observation across builds. The first Habits capture has 65 controls
+and 43 pictures. Earlier outgoing frames are excluded from that column.
+
+In the separate [edit and swipe run](moto-habits-provider-costs.csv) with
+`3766173c`, all twelve edits appeared within 79.18 ms and persisted within
+187.65 ms. Both sizes passed restart, failed-write rollback and recovery.
+Of 300 frames at 60 and 352 at 200, four long intervals were scrollbar
+fades. One 34.73 ms content gap occurred on the downward fling at 60.
+There were two swaps within that gap, the first after 3.37 ms. The last
+draw and swap took 7.69 ms. This screen still missed a display interval.
+
+Median times in ms across the three launches per build and size follow.
+The display column uses the upper bound for each launch.
+
+| Habits | Build | Image calls | Capture | First tree | Tab display | All display upper bounds |
+| ---: | --- | ---: | ---: | ---: | ---: | --- |
+| 60 | capture | 19.87 | 42.94 | 76.20 | 193.74 | 202.27, 186.48, 193.74 |
+| 60 | sheets | 5.66 | 30.22 | 72.61 | 173.79 | 184.13, 169.01, 173.79 |
+| 200 | capture | 23.18 | 47.26 | 86.10 | 211.91 | 211.91, 194.53, 309.85 |
+| 200 | sheets | 5.98 | 28.50 | 85.90 | 186.39 | 186.39, 194.93, 184.23 |
+
+The first tree remains the largest measured cost. Its median at 200
+changed by only 0.20 ms. These samples do not establish a tail percentile.
