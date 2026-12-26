@@ -763,3 +763,41 @@ first repair still covered 720 × 1,423 pixels at both sizes. Neither UI
 dispatch target was met. The 200-habit first presentation estimate still
 exceeded 100 ms. The small sample and intervening source changes preclude
 claims about sustained performance or the effect of any individual change.
+
+## Separating hidden rows from slow input on Moto e6 play
+
+The GPU test changed two rows on opposite sides of a fixed viewport. The
+old damage calculation combined their unclipped bounds and submitted a
+frame. [Clipping before comparison](https://git.waozi.xyz/ziran/ziran/commit/ab8f0f49eb5beaf3bf00720e6ea9a4dd11aa145f)
+skips that frame. A row entering or leaving the clip damages at most 14
+of 128 scanlines in this test. Partial and full redraw pixels agree.
+
+The first timing build used APK `919489c2ff849937b6a250316b5bc4f70a7da0406c5b19a126ed1a60c7273e35`
+and image `5d101f6fed994b83676888b403108c439cb49529302562ded879caef296259ab`.
+Each size had one cold launch, four taps on the same day and four gestures.
+All times below are milliseconds. Repeat dispatch is the median of three.
+
+| Habits | First dispatch | Repeat dispatch | First presentation estimate | First durable upper bound | First swap return to ready |
+| ---: | ---: | ---: | --- | ---: | ---: |
+| 60 | 36.51 | 24.11 | 106.50–108.51 | 88.35 | 26.01 |
+| 200 | 38.55 | 26.80 | 102.38–104.39 | 76.60 | 26.16 |
+
+The first edit changed 530 × 775 pixels. Both age-three buffers still needed
+720 × 1,392 pixels repaired after switching tabs. The repeat median from
+swap return to ready was 9.09 at 60 and 11.69 at 200. SurfaceFlinger times
+estimate the next presentation and cannot identify which buffer was shown.
+The first frame remained slow even though the renderer spent only 3.08 and
+2.85 between submission and the swap call. Storage overlaps display work.
+
+The 200-habit downward drag had 97.42 of queue wait and 89.77 of release
+handling. During that interval, capture 171 kept gliding from offset 636 to
+339 in 11 swaps. Capture 185 took over at 315. The largest presentation
+interval for that gesture was 17.60. A smooth glide can hide a slow handler.
+The upward fling waited 26.61 and 20.37 before drawing past mounted limits.
+
+All five gaps above 50 ended in a strip ten pixels wide. At 200, the last
+reverse-fling swap followed a 225.14 gap. Neither motion nor a fade was
+active. The strip matched the earlier thumb at (661, 711), size 10 × 56.
+Drawing took 1.58 and swapping took 2.53. The pixel test independently
+reproduced a redundant frame when removing a transparent thumb. Both sizes
+passed check, undo, process restart, failed-write recovery and retry.
