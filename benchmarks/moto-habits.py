@@ -697,15 +697,17 @@ def idle_trees(log, first_swap, next_input):
         # Input-only builds and truncated logs cannot establish an idle count.
         return None
     trees = [s for s in work_spans(log, begin, end, first_swap) if s['phase'] == 'tree']
-    # A deferred collection can fall between the one-second follow-up and
-    # the quiet tree window. Keep the entire post-swap interval so a pause
-    # cannot disappear simply because its scheduling changed.
-    collections = None
+    # A delayed redraw or collection can fall between the one-second tap
+    # follow-up and the quiet window. Keep that work and its requesting nodes
+    # separately from the idle count, only if the log covers the whole period.
+    collections = redraws = None
     if earliest <= first_swap:
-        collections = [s for s in work_spans(log, first_swap, next_input, first_swap)
-                       if s['phase'] == 'collection']
+        spans = work_spans(log, first_swap, next_input, first_swap)
+        collections = [s for s in spans if s['phase'] == 'collection']
+        redraws = [s for s in spans if s['phase'] == 'tree' or s['phase'].startswith('rebuild-')]
     return dict(duration_ms=round((end - begin) / 1e6, 3), trees=trees,
-                post_swap_collections=collections)
+                post_swap_collections=collections, post_swap_redraws=redraws)
+
 
 
 def first_check_in(identity, path, data, size, iteration, folder, pairs):

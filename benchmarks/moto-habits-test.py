@@ -209,14 +209,21 @@ def test_late_frames(m):
                         'ZX_UI_WORK\tlayout\t4200000000\t4300000000\n'
                         'ZX_UI_WORK\ttree\t9600000000\t9700000000\n',
                         500000000, 10000000000)
-    check(idle == dict(duration_ms=6500, post_swap_collections=None,
+    check(idle == dict(duration_ms=6500, post_swap_collections=None, post_swap_redraws=None,
                        trees=[dict(phase='tree', start_ms=3500, end_ms=3600)]),
           'count quiet trees separately from preparation, layout and the next input')
     observed = m.idle_trees('ZX_UI_WORK\tcapture\t470000000\t480000000\n'
+                            'ZX_UI_WORK\trebuild-0\t1600000000\t1620000000\n'
+                            'ZX_UI_WORK\ttree\t1630000000\t1650000000\n'
+                            'ZX_UI_WORK\ttree\t10000000000\t10020000000\n'
                             'ZX_UI_WORK\tcollection\t1700000000\t1840000000\n'
                             'ZX_UI_WORK\tcollection\t9950000000\t10100000000\n'
                             'ZX_UI_WORK\tcollection\t10100000000\t10200000000\n',
                             500000000, 10000000000)
+    check(observed['post_swap_redraws'] == [
+        dict(phase='rebuild-0', start_ms=1100, end_ms=1120),
+        dict(phase='tree', start_ms=1130, end_ms=1150)] and not observed['trees'],
+        'capture delayed rebuilds before the idle window without counting the next tap')
     check(observed['post_swap_collections'] == [
         dict(phase='collection', start_ms=1200, end_ms=1340),
         dict(phase='collection', start_ms=9450, end_ms=9600)],
