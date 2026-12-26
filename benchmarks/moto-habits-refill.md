@@ -695,3 +695,71 @@ capture 325. Of those 69.01 ms, 60.89 elapsed before the next draw began.
 The old window ran out of rows before its replacement arrived. The reverse
 fling also had a 277.19 ms terminal gap after the fade. Its final draw and
 swap took 6.89 ms. No glide was active on that frame.
+
+### Refilling earlier without preserving the lead
+
+Habits `b39c6de` requested the first replacement half a screen earlier. The
+APK was `61099dfbe4ccaae5389c79c153a87a5d189e91d0bd2229a2b3178b818b8b928c`
+with image `9ca4550d1a21aee023fe4876fe7c0a3bd06eb9337bcd456df53eafa815733d5d`.
+Breeze `5200b128b` checks consecutive glide swaps at a mounted limit and
+beyond it on a new capture. Replaying the previous 200-habit trace found
+waits before drawing of 60.89 and 36.54 ms at 3,237 and 3,957 respectively.
+
+The early request reduced the first wait to 13.56 ms, but the new window
+ended at 3,657. It had only 199 pixels left when first shown at 3,458. The
+second wait rose to 109.29 ms, with a 121.22 ms presentation gap. The
+reverse fling had a 155.93 ms content gap and a final 433.02 ms interval
+after fading. All four gestures at 60 stayed within their mounted ranges
+with no content gap over 50 ms. A request deadline alone is insufficient.
+
+| Habits | First dispatch | Median repeat | First presentation estimate | First durable upper bound |
+| ---: | ---: | ---: | --- | ---: |
+| 60 | 35.70 | 23.14 | 97.06–99.07 | 101.39 |
+| 200 | 36.88 | 25.61 | 104.62–106.63 | 108.07 |
+
+Both histories passed check, undo, reopen, failed-write rollback and retry.
+The first swap still repaired 720 × 1,423 pixels at both sizes.
+
+### Preserving the next window during a fast glide
+
+Habits `7b20b1a` kept up to three screens of forward coverage within the
+existing idle row budget. One 200-habit launch used APK
+`1d96e503c2e68d5224d7c6c6e609fb3ad42c31ce57bc0d352f468e3f010cdd89`
+and image `78768170831ae0358f4dd6195bf4e595ada2055e180115db1ebc895391a4e631`.
+The two upward handoffs at 3,237 and 4,017 took 17.14 and 17.28 ms between
+swaps, including 3.50 and 3.55 ms before drawing. No upward presentation
+gap exceeded 50 ms. The reverse release took 199.47 ms of dispatch in a
+225.32 ms content gap. Its draw and swap took just 5.79 ms. A centered
+window was requesting more rows even with a screen still available. The
+last content interval after the fade was 502.12 ms. First dispatch was
+38.00 ms, median repeat 26.48 ms, first presentation 96.82–98.82 ms and
+first durable upper bound 63.00 ms. Restart, rollback and retry passed.
+
+### Keeping a centered window on reversal
+
+Habits `71461c9` retains the single-screen trigger in a centered idle
+window. The earlier trigger applies when leaving an edge or continuing a
+fast refill. The list test covers a 720-pixel reversal before a 960-pixel
+handoff and consecutive forward replacements without exceeding idle capacity.
+One launch per size used APK
+`97c27804193c87c8ad9c4e7aad27f83a649b7c2ccd06ed8fb0a1ab1ea34c2c80`
+with image `6bdaa163a119e9d7b4c697350a6b7c987a204afad100e0bf3395e23e2d405a8d`.
+
+| Habits | First dispatch | Median repeat | First presentation estimate | First durable upper bound | Reverse fling release |
+| ---: | ---: | ---: | --- | ---: | ---: |
+| 60 | 33.84 | 22.56 | 89.65–91.66 | 128.76 | 3.32 |
+| 200 | 36.42 | 27.65 | 102.81–104.81 | 92.98 | 3.48 |
+
+No content gap above 50 ms appeared during motion in eight gestures. At
+200 the upward fling reached the mounted limits twice. Swaps were 25.10
+and 52.99 ms apart, including 15.08 and 43.37 ms before drawing. The
+longest presentation interval on that gesture was 34.62 ms. The reverse
+release took 3.48 ms versus 199.47 in the preceding trial. The 242.48 ms
+interval before the final content frame followed the fade. Glide was off
+and that draw and swap took 5.33 ms. A delayed redraw remains to explain.
+
+Both histories passed undo, restart, failed-write recovery and retry. The
+first repair still covered 720 × 1,423 pixels at both sizes. Neither UI
+dispatch target was met. The 200-habit first presentation estimate still
+exceeded 100 ms. The small sample and intervening source changes preclude
+claims about sustained performance or the effect of any individual change.
