@@ -173,9 +173,10 @@ export function movePin(id: string, delta: number) {
 }
 
 export function nativeTab(id: string): Tab | undefined {
-  if (id === "practice" || id === "diary" || id === "habits" || id === "routines") {
-    return id;
-  }
+  if (id === "routines") return "routines";
+  if (id === "practice") return "practice";
+  if (id === "diary") return "diary";
+  if (id === "habits") return "habits";
   return undefined;
 }
 

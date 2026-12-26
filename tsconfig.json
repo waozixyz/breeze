@@ -11,6 +11,7 @@
     "types": [],
     "paths": {
       "ziran/*": ["../../ziran/modules/*"],
+      "waozi/routines/embedded": ["../routines/embedded.tsx"],
       "waozi/diary/embedded": ["../diary/embedded.tsx"],
       "waozi/entity/hosted": ["../entity/hosted.tsx"],
       "waozi/entity/inbe-*": ["../entity/profile/inbe-*.ts"],

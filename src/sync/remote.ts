@@ -8,7 +8,7 @@ import type { AccountKeys } from "ziran/mesh/keys";
 import type { DocumentStorage } from "ziran/storage/documents";
 import { createInbox, type Page } from "ziran/sync/inbox";
 
-export const apps = ["diary", "practice", "habits", "lists"] as const;
+export const apps = ["diary", "practice", "habits", "lists", "routines"] as const;
 export type AppId = (typeof apps)[number];
 const habits = [
   "habits",
@@ -43,6 +43,8 @@ export function belongsTo(collection: string, id: unknown): AppId | undefined {
       (id === "notification_achievements" || id.startsWith("cell.achievement.award.")))
   )
     return "practice";
+  if (["routines-revisions", "routines-runs", "routines-actions", "routines-dismissals"].includes(table))
+    return "routines";
   if (habits.includes(table)) return "habits";
   if (table === "elist-lists" || table === "elist-items") return "lists";
   return undefined;

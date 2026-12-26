@@ -1,8 +1,14 @@
 # How Breeze works
 
-Breeze runs the Practice, Diary, and Habits panels and their data providers in
+Breeze runs the Practice, Diary, Habits and Routines panels and their data providers in
 one process. They use their ordinary stores and share the selected Entity
 account and node. The linked activities in Habits open inside Breeze.
+
+Open **Apps → Routines** to create a daily checklist or choose Sun Salutation,
+Meditation, Breathing break, Tai Chi or Move and meditate. You can edit the
+steps and schedule before saving. Guided steps open Practice. A saved session
+for that activity on the same day counts, including one finished earlier.
+Leaving without saving does not complete the step.
 
 Practice's Tai Chi and Workout figures open `assets/figure/woman.vrm` and
 `man.vrm` from the running app, so Breeze carries the same two CC0 models

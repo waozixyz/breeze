@@ -150,5 +150,7 @@ export function reminderTarget(locale: number): string {
     language = locale;
   }
   if (!scope) return "";
-  return destination(call({ op: "opened" })?.open, rows.value);
+  const opened = call({ op: "opened" })?.open;
+  if (typeof opened === "string" && opened.startsWith("routine-")) return opened;
+  return destination(opened, rows.value);
 }
