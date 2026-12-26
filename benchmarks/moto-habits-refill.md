@@ -923,3 +923,38 @@ refreshes took 425.13 and 118.02 ms in the control and 339.26 and 77.37 ms
 with the drag fix. A later callback expanded the scene to 675 nodes. Equal
 counts alone do not establish that the second pass can be skipped. The
 probes did not distinguish the individual causes of layout invalidation.
+
+### Measure columns before constructing rows and reuse scroll geometry
+
+[Habits](https://git.waozi.xyz/waozi/habits/commit/48660361907c8c3507e88a51bd0841d30b02d2fd)
+now mounts the width probes first. A missing width schedules the normal
+layout settlement before presentation. Only the measured pass builds the
+header and virtual rows. A remembered width remains usable on remount and
+layout still validates it. This removes provisional row construction while
+preserving the measurement pass. [Ziran](https://git.waozi.xyz/ziran/ziran/commit/2922c3e080a498d48923c293f0547d93c34fc156)
+reads untransformed positions directly during retained scrolling and keeps
+parent-relative offsets. The native regression compares cached boxes and
+scroll details with a fresh measurement, including an inverted list.
+
+The Moto ran the offline ARMv7 AOT timing APK with SHA-256
+`e6364cf23615c0662df490aaaf8195e66b487c8da5dc941b3f65e44e6d8e7bca`
+and image `56d1420787fee9521acf854291e01b9383173b23a4ecc9d03059d08405e87b72`.
+Each row represents one launch with four check-in or undo taps in ms.
+The comparison uses the preceding two-size run. The builds changed together
+and runs were not interleaved, so individual effects remain unisolated.
+
+| Habits | Previous tab dispatch | Tab dispatch | First dispatch | Repeat dispatch median | First presentation estimate | First durable file upper bound |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 293.79 | 205.51 | 34.40 | 24.89 | 98.96–100.97 | 73.80 |
+| 200 | 443.82 | 371.21 | 38.34 | 29.62 | 103.23–105.24 | 90.27 |
+
+Tab dispatch fell by 30% and 16% respectively. The tap figures did not
+improve. The 60-habit presentation interval straddles 100 ms and the 200
+interval exceeds it. Both checkmarks filled 2,085 pixels and both undos
+returned to zero. Reopen, failed-write rollback and retry passed.
+
+The 60-habit trial had three content intervals over 30 ms, the 200-habit
+trial none. The five intervals over 50 ms across all eight gestures ended
+with a scrollbar fade. No mounted-limit crossing was recorded by the
+harness, so this run cannot rule out the previous refill delay. Reverse
+swipes waited 3.43 and 3.25 ms and took 2.33 and 2.15 ms to dispatch.
