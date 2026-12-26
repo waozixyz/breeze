@@ -2071,3 +2071,74 @@ presentation, waited 31.94 ms for dispatch and spent 21.30 ms in dispatch.
 Presentation was bounded at 97.33–99.35 ms. The other five waited under
 0.30 ms. This is consistent with overlap with the next tree, but the trace
 does not directly attribute that queue time to a specific callback.
+
+### Hidden checklist redraws during Habits scrolling
+
+A separate Moto trace identified a second trigger for expensive tree work.
+After two quiet seconds the shell polls services at one-second intervals.
+Routines treats a gap longer than one second as a resume. Ordinary scheduling
+jitter crossed that boundary, and the hidden checklist requested a redraw.
+That reset the shell's quiet period and restarted the cycle. On a diagnostic
+build (`cf7f1ed8d998`), 23 successive shell redraws named only Routines,
+2.889 to 3.041 seconds apart. Temporary callback logging was removed.
+
+[The shell change](https://git.waozi.xyz/waozi/breeze/commit/fd7547f39ee524dbe0cdc43219d9173f15519e4d)
+keeps the background tick running but only uses its redraw result while the
+checklist is mounted. Alarm navigation still has its own redraw path. Habits
+also checks the renderer’s live per-box edge animation before preparing
+extra rows. The latter change alone did not eliminate the stalls.
+
+[Gesture data](moto-habits-idle-scroll.csv) covers the Moto e6 play in portrait,
+offline, with 730 days of history. Each process opened Habits, waited 26 seconds
+and alternated 200 ms swipes at x=582 between y=1200 and y=500. The harness
+read SurfaceFlinger after 1.5 seconds and waited 1.8 seconds between samples.
+The idle interval runs from 25 to 1 seconds before the first presented swipe
+frame. The CSV separates scrollbar fades, which include quiet time, from
+content. A wide but shallow edge effect counts as content. Times in the same
+cell refer to successive gaps in one swipe. A tree can overlap GPU work.
+
+The initial `scroll` sample caught an 86.65 ms gap with 29.34 ms of tree
+work and 6.99 ms of layout. A second `trace` on the same APK did not reproduce
+that gap. Its offset stopped around one second after the gesture began and
+the edge usually finished before the 750 ms refill deadline. The trace does
+not identify the callback responsible for the original gap. On `edgecheck`,
+two more gaps (69.43 and 51.94 ms) overlapped tree work, with draw and swap
+costs of 2.86 and 3.58 ms. These are different builds from a changing checkout.
+The callback trace identifies the loop more directly than the gap counts.
+
+| Run | Habits | Swipes | Presented frames | Idle trees | Content gaps 30–50 ms | Content gaps over 50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| scroll | 200 | 10 | 890 | unmeasured | 5 | 1 |
+| trace | 200 | 10 | 895 | 0 | 3 | 0 |
+| edgecheck | 200 | 20 | 1,733 | 8 | 5 | 2 |
+| verified | 200 | 20 | 1,793 | 0 | 6 | 0 |
+| verified | 60 | 8 | 715 | 0 | 2 | 0 |
+
+The eight idle trees consumed 367.2 ms in 24 seconds. On `verified` the
+remaining eight content misses all occurred between the first two displayed
+frames (34.53–34.66 ms), with no overlapping tree or layout. No measured
+glide hit the row limit. The long gaps disappeared in this sample, while the
+short misses persisted. The sample does not establish a sustained frame rate.
+
+On the final offline APK `75ed6b7dfd0c`, the check-in test opened new processes
+and toggled one day four times at each size, verifying saved completions after
+every edit and cell pixels on the first and last. After the first edit the
+quiet windows of 14.61 and 26.24 seconds contained no trees. Times below use
+upper bounds for presentation and durable storage. Dispatch excludes queueing.
+
+| Habits | Attempt | Dispatch (ms) | Presentation (ms) | Durable (ms) |
+| --- | --- | ---: | ---: | ---: |
+| 60 | First | 24.16 | 73.40 | 128.00 |
+| 60 | Undo after idle | 14.29 | 58.42 | 62.50 |
+| 60 | Repeat | 12.40 | 45.48 | 53.38 |
+| 60 | Undo | 11.58 | 55.58 | 58.81 |
+| 200 | First | 30.38 | 76.74 | 147.12 |
+| 200 | Undo after idle | 46.45 | 135.10 | 196.30 |
+| 200 | Repeat | 12.70 | 47.10 | 53.66 |
+| 200 | Undo | 12.57 | 61.95 | 199.03 |
+
+The slow undo spent about 34 ms before input receipt and 14.56 ms queued
+before dispatch. Dispatch itself also missed the one-frame repeat budget.
+The trace cannot assign this outlier to a specific function. The 200-habit
+first dispatch exceeded the 30 ms target by 0.38 ms. Both first checks were
+visible within 100 ms and durable within 200 ms.

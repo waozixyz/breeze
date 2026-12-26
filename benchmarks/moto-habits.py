@@ -648,7 +648,8 @@ def idle_trees(log, first_swap, next_input):
         raise ValueError('Missing idle observation window')
     if not any(line.startswith('ZX_UI_WORK\t') and len(line.split()) == 4 and
                int(line.split()[2]) <= begin for line in log.splitlines()):
-        raise ValueError('Idle trace does not cover the start of the window')
+        # Input-only builds and truncated logs cannot establish an idle count.
+        return None
     trees = [s for s in work_spans(log, begin, end, first_swap) if s['phase'] == 'tree']
     return dict(duration_ms=round((end - begin) / 1e6, 3), trees=trees)
 

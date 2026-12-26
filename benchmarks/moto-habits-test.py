@@ -156,6 +156,8 @@ def test_late_frames(m):
     check(gap['ui_work'] == [dict(phase='tree', start_ms=-10, end_ms=10),
                              dict(phase='layout', start_ms=10, end_ms=20)],
           'preserve overlapping UI spans and exclude work touching only the endpoints')
+    check(m.idle_trees('', 500000000, 10000000000) is None,
+          'missing frame timing must not report zero rebuilds')
     idle = m.idle_trees('ZX_UI_WORK\ttree\t1000000000\t1100000000\n'
                         'ZX_UI_WORK\ttree\t4000000000\t4100000000\n'
                         'ZX_UI_WORK\tlayout\t4200000000\t4300000000\n'
