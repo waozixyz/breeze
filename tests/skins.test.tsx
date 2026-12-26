@@ -9,10 +9,13 @@ import { App } from "../app";
 const store = documents("breeze");
 if (store.read("skin-test").text !== "guest") throw "Run tests/check-skins-android.py";
 const ids = [
-  "practice-home-carousel", "practice-start-whm", "practice-start-patterns",
+  "breeze-bottom-nav", "practice-home-carousel", "practice-start-whm", "practice-start-patterns",
   "skin-chest", "skin-shop", "skin-claim", "skin-done", "skin-preview",
-  "skin-tab-0", "skin-tab-1", "skin-tab-2", "skin-tile-0", "skin-tile-2",
-  "skin-backdrop", "skin-background-0", "skin-background-1", "skin-background-2", "skin-background-3",
+  "practice-start-meditation", "practice-start-astral_projection",
+  "practice-meditation-circle", "practice-meditation-exit", "practice-meditation-exit-discard",
+  "skin_looks", "skin_timer", "skin_background", "skin-tile-0", "skin-tile-2", "skin-tile-5",
+  "skin-balance", "skin-wallet", "skin-wallet-back", "skin-pack-0", "skin-tab-2",
+  "skin-background-0", "skin-background-1", "skin-background-2", "skin-background-3",
   "skin-position-0", "skin-position-1", "skin-position-2",
   "skin-style-0", "skin-style-1", "skin-style-2", "skin-style-3",
   "skin-center-0", "skin-center-1", "skin-apply", "skin-cancel", "skin-confirm",

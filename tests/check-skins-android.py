@@ -88,6 +88,12 @@ def capture(label):
     return image
 
 
+def png_bytes(image):
+    data = io.BytesIO()
+    image.save(data, 'PNG')
+    return data.getvalue()
+
+
 def digits(box, name, index):
     # Inspect the actual rendered center, independent of the accessible label.
     x, y = point(box)
@@ -108,18 +114,17 @@ def digits(box, name, index):
         gap = next((x for x, filled in enumerate(columns) if not filled), None)
         assert gap and gap < glyph.width - 4, 'Expected a digit followed by s'
         glyph = glyph.crop((0, 0, gap, glyph.height))
-    data = io.BytesIO()
-    ImageOps.expand(glyph, 16, 255).save(data, 'PNG')
+    data = png_bytes(ImageOps.expand(glyph, 16, 255))
     for mode in ['10', '8']:
         result = subprocess.check_output(['tesseract', 'stdin', 'stdout', '--psm', mode,
                                           '-c', 'tessedit_char_whitelist=0123456789'],
-                                         input=data.getvalue(), timeout=10).decode().strip()
+                                         input=data, timeout=10).decode().strip()
         if re.fullmatch(r'[0-9]', result):
             return int(result)
     raise AssertionError(f'Unreadable {name} center at sample {index}')
 
 
-def session(name):
+def select_practice(name):
     start = 'practice-start-' + name
     for _ in range(4):
         state = wait('practice-home-carousel')
@@ -130,18 +135,40 @@ def session(name):
         shell(f'input swipe 580 {y} 140 {y} 350')
         wait('practice-home-carousel', lambda s: s['start'] != state['start'])
         time.sleep(.7)
-    assert wait(start)['start'] == start
-    tap(start)
+    state = wait('practice-home-carousel', lambda s: s['start'] == start)
+    controls = state['visible']
+    assert ('skin-shop' in controls) == (name in ('whm', 'meditation', 'patterns'))
+    start_box = controls[start]
+    gap = controls['breeze-bottom-nav']['y'] - start_box['y'] - start_box['height']
+    print(name, 'gap above navigation', gap, flush=True)
+    assert 0 <= gap <= 20, (name, gap)
+    return start
+
+
+def session(name):
+    tap(select_practice(name))
     prefix = 'practice-' + name
     circle = prefix + '-circle'
     wait(circle, lambda s: s['running'])
     time.sleep(1)
-    samples = []
-    for index in range(7):
-        samples.append(digits(wait(circle)['visible'][circle], name, index))
-        time.sleep(.45)
-    print(name, 'rendered center samples', samples, flush=True)
-    assert len(set(samples)) >= 2, (name, samples)
+    if name == 'meditation':
+        state = wait(circle)
+        box = state['visible'][circle]
+        assert abs(box['x'] + box['width']/2 - state['width']/2) < 2, box
+        image = capture(name)
+        x, y = point(box)
+        region = image.crop((x-156, y-45, x+156, y+45)).convert('L')
+        text = subprocess.check_output(['tesseract', 'stdin', 'stdout', '--psm', '7',
+                                        '-c', 'tessedit_char_whitelist=0123456789ms'],
+                                       input=png_bytes(ImageOps.invert(region)), timeout=10).decode()
+        assert re.search(r'\d+m\s*\d{2}s', text), text
+    else:
+        samples = []
+        for index in range(7):
+            samples.append(digits(wait(circle)['visible'][circle], name, index))
+            time.sleep(.45)
+        print(name, 'rendered center samples', samples, flush=True)
+        assert len(set(samples)) >= 2, (name, samples)
     tap(prefix + '-exit')
     tap(prefix + '-exit-discard')
     wait('practice-home-carousel', lambda s: not s['running'])
@@ -153,9 +180,10 @@ def regression():
         shell(f"run-as {PKG} sh -c 'cat > {BASE}{key}'", data=content.encode())
     initial = launch()
     assert not initial['wallet'] and not initial['looks']
+    time.sleep(2)
     capture('home')
     tap('skin-chest')
-    wait('skin-claim')
+    assert 'skin-wallet' not in wait('skin-claim')['visible']
     capture('daily')
     tap('skin-claim')
     claimed = wait('skin-done', lambda s: bool(s['wallet']))
@@ -170,29 +198,44 @@ def regression():
     tap('skin-done')
     assert home()['wallet'] == claimed['wallet']
     tap('skin-shop')
+    assert 'skin-tab-2' not in wait('skin-balance')['visible']
+    tap('skin-balance')
+    packs = wait('skin-pack-0')['visible']
+    assert 'skin-claim' not in packs and 'skin_looks' not in packs
+    capture('packs')
+    tap('skin-wallet-back')
     tap('skin-tile-0')
-    tap('skin-backdrop')
+    assert saved(home(), 'looks')['active'] == 0
     for sky in [2, 3, 0, 1]:
+        tap('skin-shop')
+        tap('skin_background')
+        assert 'skin-tile-0' not in wait('skin-background-0')['visible']
+        if sky == 1:
+            capture('backgrounds')
         tap(f'skin-background-{sky}')
-        capture(f'background-{sky}')
-    capture('lotus')
-    tap('skin-apply')
-    selected = saved(home(), 'looks')
-    assert selected['active'] == 0 and selected['looks'][0]['background'] == 1
+        assert saved(home(), 'looks')['looks'][0]['background'] == sky
+    for skin in [5, 0]:
+        tap('skin-shop')
+        tap(f'skin-tile-{skin}')
+        selected = saved(home(), 'looks')
+        assert selected['active'] == skin and selected['looks'][skin]['background'] == 1
     tap('skin-shop')
-    tap('skin-tab-1')
+    wait('skin-preview')
+    capture('lotus')
+    tap('skin_timer')
     for placement, style in [(1, 1), (2, 2), (2, 3)]:
         tap(f'skin-position-{placement}')
         tap(f'skin-style-{style}')
         if style == 3:
             tap('skin-center-1')
             capture('ring')
-        tap('skin-apply')
+        wait('skin-done', lambda s: saved(s, 'looks')['looks'][0]['style'] == style)
+        tap('skin-done')
         look = saved(home(), 'looks')['looks'][0]
         assert (look['placement'], look['style']) == (placement, style), look
         if style != 3:
             tap('skin-shop')
-            tap('skin-tab-1')
+            tap('skin_timer')
     equipped = home()
     looks = saved(equipped, 'looks')
     lotus = looks['looks'][0]
@@ -212,17 +255,20 @@ def regression():
     print('PASS guest claim, repeat, Lotus hidden ring, Ember cancel and restart', flush=True)
     # Count breaths in Wim Hof, then use phase seconds in Patterns.
     tap('skin-shop')
-    tap('skin-tab-1')
+    tap('skin_timer')
     tap('skin-center-0')
-    tap('skin-apply')
+    tap('skin-done')
     assert saved(home(), 'looks')['looks'][0]['center'] == 0
     session('whm')
     tap('skin-shop')
-    tap('skin-tab-1')
+    tap('skin_timer')
     tap('skin-center-1')
-    tap('skin-apply')
+    tap('skin-done')
     assert home()['looks'] == equipped['looks']
+    session('meditation')
     session('patterns')
+    select_practice('astral_projection')
+    capture('astral')
 
 
 def main():
