@@ -801,3 +801,54 @@ active. The strip matched the earlier thumb at (661, 711), size 10 × 56.
 Drawing took 1.58 and swapping took 2.53. The pixel test independently
 reproduced a redundant frame when removing a transparent thumb. Both sizes
 passed check, undo, process restart, failed-write recovery and retry.
+
+### Fade uploads and idle removal
+
+[Partial vertex uploads](https://git.waozi.xyz/ziran/ziran/commit/874f975ee7b3eee0e1a90e5cd3053be9fc9da869)
+require the exact preceding GPU buffer. In the 60-row test, each of 16
+fade frames sends six vertices (432 bytes) instead of at least 366 (26,352
+bytes). A skipped update still triggers a full upload. [Omitting fully faded
+thumbs](https://git.waozi.xyz/ziran/ziran/commit/7db78746a1cb4021e356a5c3c5d690f5fd26376e)
+then removes the idle swap in the regression test.
+
+Both runs used image `c87b3956270a77e6cfad213f38fd755fd532d83464744ed9aa704525798a43de`.
+The intermediate APK was `508a56065b795b227cf5e29c72b60da409d0e41974c00f017bea237b6597afd3`.
+The final APK was `72860b981cbbba3862de18f009026cc8bac9c517021cbb14431145903aa6e527`.
+Both were checked against the installed APK. The intermediate 200-habit
+report read the final build path after replacement. Its installed digest
+above supersedes that label. The harness now verifies the installed digest
+and retains both hashes for the whole run.
+
+| Build | Habits | First dispatch | Repeat dispatch | First presentation estimate | First durable upper bound |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Partial uploads | 60 | 33.71 | 27.01 | 99.84–101.84 | 107.88 |
+| Partial uploads | 200 | 56.48 | 28.59 | 147.50–149.51 | 174.07 |
+| With idle removal | 60 | 35.83 | 24.06 | 101.53–103.54 | 55.84 |
+| With idle removal | 200 | 35.90 | 27.64 | 94.67–96.68 | 86.80 |
+
+In the intermediate 200-habit trial, the upward fling crossed a mounted
+limit after 48.10 before drawing and one presentation gap reached 51.95.
+The reverse fling still had a 259.71 gap ending in a thumb repaint after
+fading stopped. A CPU frequency limit sampled during that trial varied
+between 1.085 and 2.001 GHz. These samples cannot establish the frequency
+at the instant of a tap or isolate a change in end-to-end performance.
+
+The final 60-habit first tap took 25.64 from swap return to surface ready
+and another 14.17 to the estimated presentation. At 200 those times were
+26.95 and 7.96. The latter wait accounts for most of the difference despite
+similar dispatch times. Both first taps required age-three buffer repairs
+of 720 × 1,392. The 60-habit downward swipe queued for 86.22 before 3.49
+of handling. Five swaps advanced the list during that interval.
+
+At 200 the downward swipe queued for 67.87 and took 97.67 to handle.
+Nine swaps advanced the list from offset 647 to 397 during that time. The
+longest presentation interval was 17.52. The upward fling crossed both
+mounted limits with pre-draw waits of 14.29 and 17.16. Its longest
+presentation interval was 17.82. The reverse fling ended on capture 448
+with the fade. The extra post-fade thumb swap did not recur. All four
+intervals above 50 across the eight gestures ended with a ten-pixel-wide
+fade strip and no active glide. These are individual observations. The UI
+thread still missed the 30 ms first dispatch and 16.67 ms repeat targets.
+
+The final trial passed check, undo, process restart, failed-write recovery
+and retry at both sizes. The disposable verification package was removed.
