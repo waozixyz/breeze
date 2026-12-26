@@ -590,7 +590,10 @@ export function App() {
         const launched = launchTarget();
         const requested = target || launched;
         const routineAlarm = requested.startsWith("routine-") ? requested.slice(8) : "";
-        const routineChanged = routinesSession.frame(time, routineAlarm);
+        // The checklist keeps processing alarms, writes and account changes
+        // while hidden. Its redraw request only belongs to its mounted panel.
+        // Navigation from a reminder is handled separately below.
+        const routineChanged = routinesSession.frame(time, routineAlarm) && active === "routines";
         const reminded = requested !== "" && !practiceRunning();
         if (reminded && requested === "habits") openPage("habits", navigate);
         else if (reminded && routineAlarm) openPage("routines", navigate);

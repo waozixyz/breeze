@@ -640,6 +640,19 @@ def navigation(identity, path, template, sizes, iteration, folder, launches):
             print(json.dumps(row), flush=True)
 
 
+def idle_trees(log, first_swap, next_input):
+    # Allow the initial reserve and the durable edit to settle. Exclude the
+    # next touch, whose down event can precede the recorded lift.
+    begin, end = first_swap + 2_000_000_000, next_input - 1_000_000_000
+    if end <= begin:
+        raise ValueError('Missing idle observation window')
+    if not any(line.startswith('ZX_UI_WORK\t') and len(line.split()) == 4 and
+               int(line.split()[2]) <= begin for line in log.splitlines()):
+        raise ValueError('Idle trace does not cover the start of the window')
+    trees = [s for s in work_spans(log, begin, end, first_swap) if s['phase'] == 'tree']
+    return dict(duration_ms=round((end - begin) / 1e6, 3), trees=trees)
+
+
 def first_check_in(identity, path, data, size, iteration, folder, pairs):
     """Open Habits on the first rendered screen. Tap the first day as soon as
     the tab has swapped, then compare the very same cell after idle preparation.
@@ -664,7 +677,11 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
                    presentation_ms=present_bounds(times, day))
         present = next(t for t in times if t > day['first_swap_ns'])
         row['surface_ready_ns'] = surface_ready(latency, present)
+        if attempt == 1:
+            log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_UI_WORK:I', '*:S')
+            idle = idle_trees(log.decode(), first_swap, low)
         if not attempt:
+            first_swap = day['first_swap_ns']
             shown = next(t for t in times if t > tab['first_swap_ns'])
             row.update(tab_wait_ms=tab['receive_to_dispatch_ms'],
                        tab_dispatch_ms=tab['dispatch_ms'],
@@ -704,7 +721,7 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
         swap = min(s['swap_end_ns'] for s in event['scenes'] if s['outcome'] == 'presented')
         sample['frames_120ms'] = tap_frames(frames, swap)
     report.update(package=PACKAGE, pid=int(pid), android=shell('getprop ro.build.version.release'),
-                  habits=size, input_timing=True, check_ins=samples, **identity)
+                  habits=size, input_timing=True, check_ins=samples, idle=idle, **identity)
     with stem.with_suffix('.json').open('x') as out:
         json.dump(report, out, indent=2)
 
