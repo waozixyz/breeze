@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Choose breathing skins, customize the timing ring and collect daily stars. Ember unlocks with Dew.
+- Customize breathing circles, skies and timing rings from the palette. Open the daily chest for stars. Ember costs 40 Dew.
 - Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
