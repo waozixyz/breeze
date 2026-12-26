@@ -2458,3 +2458,26 @@ Both candidates passed restart, rejected-save rollback and recovery at
 both sizes. Across 655 frames in `fixed` and 650 in `schedule`, the only
 gaps over 30 ms were scrollbar fades after motion stopped. The harness
 removed each disposable package after its run.
+
+## Collector pauses versus opening the tab
+
+[Collector samples](moto-habits-gc-phases.csv) came from one offline process
+per size on the Moto e6 play, with 730 days and four check/undo pairs each.
+The diagnostic APK used runtime `3abc2bc` with temporary monotonic phase
+probes. Edit numbers start at one. The large-array time is part of tracing
+and counts record arrays longer than 4,096 entries. Entries can be shared.
+
+At 200 habits, collection began 364 ms after dispatch started for edit four.
+At 60 habits it began 933 ms after dispatch started for edit eight. Both
+edits had swapped within 41 ms of input and persisted within 80 ms. A new
+gesture could encounter a pause, but neither pause delayed the preceding edit.
+
+| Habits | First tree (ms) | Layout (ms) | Capture (ms) | Second tree (ms) | Tab input to swap (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 76.21 | 10.11 | 47.77 | 41.42 | 170.73–172.73 |
+| 200 | 86.29 | 12.84 | 48.60 | 42.97 | 190.51–192.52 |
+
+The second build overlapped presentation on the rendering thread. Adding
+all four durations would overstate the wait. Neither trace includes a
+collection during opening. These are baseline observations, with no
+post-change device comparison or estimate of tail latency.
