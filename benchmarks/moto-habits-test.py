@@ -73,6 +73,9 @@ def test_presented(m):
     report += '17129153\t9223372036854775807\t1712915310000000\n'  # pending frame
     report += 'junk line\n'
     report += '17129153\t1712915345000000\t1712915345000000\n'
+    check(m.surface_ready('1 30 21', 30) == 21, 'ready fence for matching frame')
+    for bad in ('1 30 0', '1 31 25', '1 30 32', '1 30 20\n2 30 25', '1 30 pending'):
+        check(m.surface_ready(bad, 30) is None, 'ignore invalid or ambiguous fence')
     frames = m.presented(report)
     check(frames == {1712915300000000, 1712915345000000}, 'presented picks actual-present ns')
 
@@ -177,6 +180,11 @@ def test_stages():
     check(result['settled_taps'] == 1, 'exclude cold tap')
     check(result['input_to_receive_ms']['median'] == 3, 'clock midpoint')
     check(result['swap_to_next_presentation_ms']['median'] == 13, 'first successful swap')
+    check('swap_to_surface_ready_ms' not in result, 'older reports have no ready timestamp')
+    tap['surface_ready_ns'] = 29000000
+    fenced = m.summarize([report])
+    check(fenced['swap_to_surface_ready_ms']['median'] == -2, 'preserve early ready fence')
+    check(fenced['surface_ready_to_next_presentation_ms']['median'] == 15, 'split display wait')
     for other in [dict(report, habits=200), dict(report, apk_sha256='b')]:
         try:
             m.summarize([report, other])

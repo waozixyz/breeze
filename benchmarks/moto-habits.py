@@ -98,6 +98,16 @@ def presented(report):
             if len(row := line.split()) == 3 and row[1].isdigit() and 0 < int(row[1]) < 2**63-1}
 
 
+def surface_ready(report, presentation):
+    """Keep a ready fence only for the exact presentation we sampled."""
+    stamps = [int(row[2]) for line in report.splitlines()
+              if len(row := line.split()) == 3 and row[1] == str(presentation)
+              and row[2].isdigit()]
+    if len(stamps) == 1 and 0 < stamps[0] <= presentation:
+        return stamps[0]
+    return None
+
+
 def find_layer():
     found = [name.strip() for name in shell('dumpsys SurfaceFlinger --list').splitlines()
              if name.strip().startswith('SurfaceView') and PACKAGE in name
@@ -411,7 +421,8 @@ def first_check_in(apk, path, data, size, iteration, folder, pairs):
         if attempt:
             time.sleep((15 if size == 60 else 25) if attempt == 1 else 1)
         saved = observe_write(path, 362, 303, pid, input_trace, foreground)
-        times = sorted(presented(shell(report)))
+        latency = shell(report)
+        times = sorted(presented(latency))
         events = input_events(pid, marker)
         day = events[-1]
         if day['event_id'] != saved['event_id'] or not day['first_swap_ns']:
@@ -421,6 +432,8 @@ def first_check_in(apk, path, data, size, iteration, folder, pairs):
                    receive_to_dispatch_ms=day['receive_to_dispatch_ms'],
                    dispatch_ms=day['dispatch_ms'], swap_ms=day['input_to_swap_bounds_ms'],
                    presentation_ms=present_bounds(times, day))
+        present = next(t for t in times if t > day['first_swap_ns'])
+        row['surface_ready_ns'] = surface_ready(latency, present)
         if not attempt:
             shown = next(t for t in times if t > tab[0]['first_swap_ns'])
             row.update(tab_wait_ms=tab[0]['receive_to_dispatch_ms'],

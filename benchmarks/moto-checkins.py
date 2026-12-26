@@ -17,7 +17,7 @@ def stages(report):
         origin = mean(event['event_monotonic_bounds_ns'])
         swap = (scene['swap_end_ns'] - origin) / 1e6
         shown = mean(tap['presentation_ms'])
-        yield {
+        row = {
             'input_to_receive': (event['receive_monotonic_bounds_ns'][1] - origin) / 1e6,
             'receive_to_dispatch': event['receive_to_dispatch_ms'],
             'dispatch': event['dispatch_ms'],
@@ -28,6 +28,13 @@ def stages(report):
             'input_to_swap': swap,
             'input_to_next_presentation': shown,
         }
+        # A queued older buffer can become ready before this swap. Keep the
+        # signed offset so the trace exposes ambiguous presentation matches.
+        ready = tap.get('surface_ready_ns')
+        if ready is not None:
+            row['swap_to_surface_ready'] = (ready - scene['swap_end_ns']) / 1e6
+            row['surface_ready_to_next_presentation'] = shown - (ready - origin) / 1e6
+        yield row
 
 
 def summarize(reports):
@@ -38,6 +45,8 @@ def summarize(reports):
         raise ValueError('No settled taps')
     result = {'settled_taps': len(rows)}
     for name in rows[0]:
+        if not all(name in row for row in rows):
+            continue
         values = sorted(row[name] for row in rows)
         result[name + '_ms'] = dict(median=round(median(values), 2),
                                     p90=round(values[math.ceil(.9 * len(values)) - 1], 2),
