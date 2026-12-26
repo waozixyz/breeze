@@ -2347,3 +2347,39 @@ fields mean no matching span recorded. Follow-up covers one second after
 each swap. The first-swap GC field extends until the next input. Presentation
 uses the first eligible buffer, with pixels checked separately. File bounds
 cover the guest document only. Linked-account commits remain unmeasured.
+
+### Reversing the fixture order
+
+`packed` ran 200 before 60 with the direct mask transfer in SDK efd3f2a1f,
+Breeze 541be5285 and runtime 71090ae. `trace` ran 60 before 200 with callback
+attribution in SDK 5e470c995, Breeze 21f598671 and runtime 3abc2bc. Both used
+the same procedure and passed the same correctness and removal checks.
+
+| Build | Habits in run order | Tab display upper ms | First dispatch ms | First display upper ms | First file sync upper ms | Forward / reverse ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| packed | 200 | 200.58 | 26.37 | 73.87 | 179.11 | 39.19 / 66.21 |
+| packed | 60 | 184.48 | 26.21 | 80.45 | 145.89 | 39.32 / 70.74 |
+| trace | 60 | 187.56 | 23.53 | 67.97 | 195.86 | 45.07 / 72.06 |
+| trace | 200 | 207.11 | 22.94 | 64.05 | 149.50 | 65.38 / 64.70 |
+
+The extra frame followed the first fixture in four of four installations.
+At 200 first it began 33.27 ms after dispatch and lasted 49.07 ms. This
+was earlier than the write confirmation. At 60 second no matching slow
+frame appeared. Only one run reversed order and the builds differ.
+
+The `trace` first edit at 60 produced a 57.81 ms frame at +875 ms. Node 0
+requested a rebuild after 25.50 ms of work and node 3 after 6.26 ms. The
+shell and Habits requests shared one 20.65 ms tree pass. No repeat edit
+requested an ordinary rebuild in that window. `rebuild_requests` encodes
+node number, start relative to dispatch and duration in milliseconds. Only
+`trace` includes these events. The log cannot identify which service inside
+the shell changed. The shell can invalidate linked data in the same frame
+through `habitsSession.linksChanged()` when its data, Practice or diary changes.
+
+The fourth 200-habit edit still preceded a 147.29 / 128.04 ms collection.
+The third edit on `trace` spent 30.05 ms of CPU in 30.13 ms dispatch, with
+7.0 ms in release, 7.3 ms in targets and 11.8 ms in layout. This miss had
+no corresponding collection. Across all four runs, 37 of 40 repeats met
+16.67 ms. Three content gaps exceeded 30 ms across 2,605 frames. All gaps
+over 50 ms were classified as fades. Timing instrumentation and changes in
+build and fixture order preclude attributing the swipe change to mask packing.
