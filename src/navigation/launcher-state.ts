@@ -13,6 +13,7 @@ const titles: Record<string, string> = {
   lumi: "achievement_group_lumi",
   habits: "tab_habits",
   practice: "tab_practice",
+  routines: "tab_routines",
   lists: "tab_elist",
   diary: "tab_diary",
   more: "more",
@@ -22,7 +23,7 @@ const titles: Record<string, string> = {
   breaks: "breaks_title",
   account: "tab_profile"
 };
-export const installed = ["lumi", "habits", "practice", "lists", "diary"];
+export const installed = ["lumi", "habits", "practice", "routines", "lists", "diary"];
 if (guestsDebugEnabled()) {
   installed.push("guests");
 }
@@ -171,6 +172,13 @@ export function movePin(id: string, delta: number) {
   updateLayout(reordered, grid.value);
 }
 
+export function nativeTab(id: string): Tab | undefined {
+  if (id === "practice" || id === "diary" || id === "habits" || id === "routines") {
+    return id;
+  }
+  return undefined;
+}
+
 export function openPage(
   id: string,
   navigate: (destination: Tab) => boolean = selectTab
@@ -184,9 +192,10 @@ export function openPage(
     return;
   }
   editing.value = false;
-  if (id === "practice" || id === "diary" || id === "habits") {
+  const destination = nativeTab(id);
+  if (destination !== undefined) {
     page.value = "account";
-    navigate(id as Tab);
+    navigate(destination);
   } else {
     page.value = id;
     navigate("profile");

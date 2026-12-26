@@ -37,7 +37,7 @@ const icons: Record<string, Resource> = {
 // The guests tile reuses an existing atlas icon; no new artwork.
 const GUEST_ICON_ID = 96;
 function tileIcon(id: string, size: number): Element {
-  if (id !== "guests" && id !== "more") return artwork(icons[id], size);
+  if (icons[id] !== undefined) return artwork(icons[id], size);
   const mark = Math.round(size * 0.6);
   return (
     <span
@@ -53,7 +53,7 @@ function tileIcon(id: string, size: number): Element {
         "px"
       }
     >
-      {id === "more" ? (
+      {id !== "guests" ? (
         appIcon(id, mark)
       ) : (
         <Icon id={() => GUEST_ICON_ID} size={mark} />

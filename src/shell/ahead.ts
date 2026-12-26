@@ -1,6 +1,6 @@
 import type { Signal } from "ziran";
 import { homeDialogs, startAhead } from "waozi/practice/embedded";
-import { page, pins } from "../navigation/launcher-state";
+import { nativeTab, page, pins } from "../navigation/launcher-state";
 import { tab, type Tab } from "./state";
 
 // Styles, texts and pictures of a page are worked out on its first visit, which takes
@@ -63,9 +63,9 @@ export function nextPage(): Preparation | undefined {
   return () => {
     const beforeTab: Tab = tab.value;
     const beforePage = page.value;
-    const own = id === "practice" || id === "diary" || id === "habits";
-    page.value = own ? "account" : id;
-    tab.value = own ? (id as Tab) : "profile";
+    const destination = nativeTab(id);
+    page.value = destination !== undefined ? "account" : id;
+    tab.value = destination ?? "profile";
     return (finished) => {
       // A touch ends the work; the page gets its turn again later.
       built[id] = finished;

@@ -30,7 +30,7 @@ import {
 
 // The tabs of the shell. Practice, Diary and Habits embed their published
 // panels over one shared account.
-export type Tab = "practice" | "diary" | "habits" | "profile";
+export type Tab = "practice" | "diary" | "habits" | "routines" | "profile";
 
 export const tab = signal<Tab>("practice");
 
