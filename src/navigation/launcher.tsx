@@ -10,6 +10,8 @@ import { artwork, companionIcons } from "waozi/apps/artwork";
 import { Icon } from "ziran/icons/icon";
 import lists from "../lists/tile.png";
 import radio from "../radio/tile.png";
+import routines from "./routines.png";
+import more from "./more.png";
 import { Apps } from "waozi/apps/launcher";
 import type { AppEntry } from "waozi/apps/catalog";
 import { appIcon } from "./bottom-nav";
@@ -30,6 +32,8 @@ import "./launcher.css";
 
 const icons: Record<string, Resource> = {
   ...companionIcons,
+  routines,
+  more,
   lists,
   radio
 };

@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+- Draw the Yoga sky across the full window, including ultrawide displays.
+- Give Routines and More colorful tiles and match Routines to the selected theme.
+- Offer key export once when creating an account.
 - Export and restore Routines with the other apps in an Inner Breeze backup.
 - Pin Routines from Apps and start guided practices from editable daily checklists. Review and copy feedback from Routines.
 - Reward names suggest an icon until you choose one yourself.
