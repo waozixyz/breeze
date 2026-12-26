@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 - Pin Routines from Apps and start guided practices from editable daily checklists.
+- Reward names suggest an icon until you choose one yourself.
 - Desktop controls show a hand pointer over clickable cards, icons and dialog actions.
 - Sun Salutation shows completed rounds and duration and lets you save, discard or resume when leaving early.
 - Habits skips distant rows during fast scrolling, keeps nearby rows ready for reversals and reuses repeated text.
