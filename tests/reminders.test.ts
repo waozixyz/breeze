@@ -10,6 +10,7 @@ function check(ok: boolean, what: string) {
   if (!ok) throw new Error(what);
 }
 export function main() {
+  check(destination("habits", []) === "habits", "open Habits without a Practice schedule");
   check(!originalReminders({}).length, "no alarms without saved choices");
   let rows = originalReminders({ reminder_count: "3", reminder_0_practice: "2",
     reminder_0_hour: "0", reminder_0_enabled: "1", reminder_1_hour: "22",

@@ -120,11 +120,18 @@ function apply(locale: number) {
 }
 
 // Android consumes `opened` once. Route Habits and Practice from the same poll.
-export function reminderTarget(locale: number): string {
+export function reminderTarget(locale: number, profileOpen = false): string {
   const second = now();
   if (absent || last === second) return "";
   if (last > second) dirty = true;
   last = second;
+  const key = accountKey();
+  // A settled, empty schedule has nothing to reschedule on a zone or
+  // permission change. Still consume incoming Habits and Routines intents.
+  if (daily && supported.value && !profileOpen && !visible.value && !dirty &&
+      scope === key && !rows.value.some((row) => row.enabled)) {
+    return openedTarget();
+  }
   if (daily === undefined) {
     const test = call({ op: "daily-status" });
     daily = test?.state === "ready" || test?.error === "notifications-disabled";
@@ -141,7 +148,6 @@ export function reminderTarget(locale: number): string {
     if (!blocked) notice.value = "";
     dirty = true;
   }
-  const key = accountKey();
   if (scope !== key) restore(key);
   if (supported.value) {
     const localZone = String(status?.zone ?? "");
@@ -149,6 +155,10 @@ export function reminderTarget(locale: number): string {
     zone = localZone;
     language = locale;
   }
+  return openedTarget();
+}
+
+function openedTarget(): string {
   if (!scope) return "";
   const opened = call({ op: "opened" })?.open;
   if (typeof opened === "string" && opened.startsWith("routine-")) return opened;

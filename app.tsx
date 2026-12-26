@@ -587,7 +587,7 @@ export function App() {
           habitsSession.linksChanged();
         }
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
-        const target = reminderTarget(language.value);
+        const target = reminderTarget(language.value, active === "profile");
         const launched = launchTarget();
         const requested = target || launched;
         const routineAlarm = requested.startsWith("routine-") ? requested.slice(8) : "";
