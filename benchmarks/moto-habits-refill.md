@@ -522,3 +522,63 @@ a 242.50 ms gap before its final redraw after the scrollbar fade. The
 200-habit upward fling presented 94 frames. Its previous two stalls did
 not recur in this sample. Different probes, prior taps and a single run
 prevent attributing that difference to style reuse alone.
+
+## Scroll-box reuse and GPU buffer history
+
+On the Moto e6 play the first build included Ziran `7bb0b808f`. Targeted
+edits now check scroll membership while validating the affected nodes.
+The Linux binding test skipped full scroll synchronization on 189 repeated
+updates and verified that an external sibling loses its scroll box when a
+`:has()` rule stops matching.
+
+The next build also included `04da2cb6b` and `3ce0b371c`. The renderer
+skips matching ends of the paint list before sorting. An identical scene
+leaves the back buffer alone. Only a real draw advances its repair history.
+The Mesa test failed before the fixes on both the unnecessary sort and a
+lost repair when a two-frame-old buffer returned. It passed afterwards,
+including pixel comparisons with forced full rendering.
+
+Both current-tree ARMv7 AOT builds used the disposable `2.3.6-timing` APK.
+Each used a single launch per size, 730 days of synthetic offline data and
+two pairs of checks and undos. These are diagnostics. The portable image
+also changed, so the time differences cannot isolate the renderer changes.
+
+| Build | APK SHA-256 | Image SHA-256 |
+| --- | --- | --- |
+| Scroll boxes | `3579bbc70ca7e86e7bfdc32820d90d0d7b710008547e9ae11a06a021322c264b` | `a20b461c9456e4d05d32ce79e4842d5919e681b22249e0d1a2dc1fd14daa2cf6` |
+| Plus GPU changes | `a5835cfdfa3bd87815396fb6cd96dc7d351e3e48acadb9b46dbe9eb88de38db4` | `216a262475c9ab3a4e012cd00d351f2b33493dd4b8822747674612bed17f272e` |
+
+Times are milliseconds. Repeat dispatch is the median of the next three
+taps. Presentation is the first SurfaceFlinger timestamp following the
+input swap. A queued buffer can precede the actual checkmark. The separate
+pixel checks verify the resulting cell state.
+
+| Build | Habits | First queue | First dispatch | Repeat dispatch | First swap to ready | First presentation | First durable upper bound |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Scroll boxes | 60 | 1.20 | 36.63 | 26.87 | 25.83 | 100.33–102.34 | 69.86 |
+| Scroll boxes | 200 | 0.95 | 50.60 | 31.59 | 25.70 | 112.28–114.29 | 139.55 |
+| Plus GPU changes | 60 | 1.61 | 35.97 | 23.16 | 25.95 | 88.13–90.14 | 65.38 |
+| Plus GPU changes | 200 | 0.27 | 45.09 | 31.81 | 25.68 | 97.38–99.39 | 77.86 |
+
+The earlier frame log covered two 60-habit taps and all four 200-habit
+taps. Each of those six swaps was followed by two empty swaps within
+120 ms. The remaining two taps had no matching frame log. On the later
+build all eight taps had one content swap and no other swaps in that
+window. The first checks filled 2,085 sampled pixels and the final undos
+left zero. The first taps came 949–951 and 940–942 ms after tab display.
+
+Removing duplicate swaps did not remove the first-tap wait for surface
+readiness. It remained about 26 ms at both sizes, versus 11.63 and 11.39 ms
+on median repeats. At 200 habits the first and repeat damage rectangles
+were the same size. The time from readiness to the next presentation
+varied. Neither the readiness wait nor the dispatch overrun is explained
+by the empty swaps that followed. First tab dispatch also took 290.25 and
+531.62 ms, separate from these tap measurements.
+
+The earlier 200-habit upward fling had a 52.01 ms content interval at
+frame 34 of 93. The later run had no mid-motion content gap above 50 ms
+in eight gestures, including the 98-frame upward fling. The downward
+fling still ended with a 259.85 ms interval before the last redraw after
+the fade. Process restart, rollback and retry passed at both sizes on
+both builds. Both disposable installations were removed. These samples
+are insufficient for a release percentile or a sustained frame-rate claim.
