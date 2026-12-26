@@ -72,10 +72,12 @@ def test_swipe_start(m):
 def test_slow_follow_up(m):
     log = ('ZX_UI_WORK\tcapture\t14000000\t16000000\n'
            'ZX_UI_WORK\tcallbacks\t16000000\t21000000\n'
+           'ZX_UI_WORK\trebuild-12\t20400000\t20500000\n'
            'ZX_UI_WORK\tcollection\t21000000\t141000000\n'
            'ZX_UI_WORK\tframe\t16000000\t141000000\n'
            'ZX_UI_WORK\tcollection\t1020000000\t1080000000\n')
     check(m.slow_follow_up(log, 20000000, 1000000) == [
+        dict(phase='rebuild-12', start_ms=19.4, end_ms=19.5),
         dict(phase='collection', start_ms=20, end_ms=140),
         dict(phase='frame', start_ms=15, end_ms=140)],
         'post-swap collection inside an overlapping frame uses the dispatch clock')

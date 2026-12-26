@@ -649,6 +649,7 @@ def slow_follow_up(log, swap, start):
     """Include work that starts after swap inside an already running frame."""
     spans = work_spans(log, swap, swap + 1_000_000_000, start)
     return [span for span in spans if span['phase'] == 'collection'
+            or span['phase'].startswith(('rebuild-', 'callback-'))
             or span['end_ms'] - span['start_ms'] >= 1000 / 60]
 
 
