@@ -2479,8 +2479,8 @@ gesture could encounter a pause, but neither pause delayed the preceding edit.
 
 The second build overlapped presentation on the rendering thread. Adding
 all four durations would overstate the wait. Neither trace includes a
-collection during opening. These are baseline observations, with no
-post-change device comparison or estimate of tail latency.
+collection during opening. These are baseline observations. The comparison below uses individual
+device samples.
 
 ### Reading Android capture costs
 
@@ -2496,3 +2496,49 @@ and color retries. It need not equal the number of labels. The collector
 joins the summary to the exact monotonic start of the capture. A missing
 breakdown means the pair could not be established, so use the parent time
 alone. Compare like-for-like builds because timing the callbacks adds work.
+
+### Comparing the collector and the first Habits frame on Moto
+
+[Input and provider samples](moto-habits-provider-costs.csv) pair with the
+[collection phases](moto-habits-gc-phases.csv) by APK hash, fixture order
+and size. Each run used a fresh offline process per size on the Moto e6 play
+with 730 days of history. Display bounds use SurfaceFlinger presentation.
+Work columns sum whole spans overlapping input through swap, including
+spans that finish later. Missing callback detail means the build did not
+report it or a matching span was unavailable. Multiple captures include
+any outgoing frames in that interval.
+
+The first two APKs share the same ZX image. With 200 habits and the same
+263,501 array entries, [the runtime change](https://git.waozi.xyz/ziran/zx-runtime/commit/cf2c99de333e78b7e186e103fd12107b41c4cab5)
+reduced time tracing large arrays from 81.51 to 34.89 ms and the whole
+pause from 131.77 to 87.13 ms in one pair. Reversing the order at 200
+gave 41.85 ms tracing the same arrays and 96.83 ms overall.
+At 60 habits the array subset
+fell from 17.74 to 16.18 ms but the pause rose from 47.95 to 85.75 ms.
+Page sweeping alone rose from 13.19 to 38.24 ms. Reversing the order gave
+41.00 ms at 60, with 13.16 ms sweeping pages. That collection occurred
+16.25 seconds after the first edit and visited two large arrays instead
+of three. It cannot establish a speedup at 60. The matching-order pauses
+started at least 364 ms after dispatch, after both display and persistence.
+
+The separate ARMv7 AOT diagnostic build `e101d093` includes the border,
+event lookup and capture timing changes. It has a different ZX image.
+These are individual samples of the first Habits scene in milliseconds.
+
+| Habits | First tree | Layout | Capture | Images | Text | Controls | Other | Tab displayed by | First edit displayed by | First edit saved by |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 76.66 | 9.90 | 45.69 | 21.80 | 10.48 | 0.06 | 13.36 | 196.21 | 77.69 | 113.99 |
+| 200 | 88.11 | 10.25 | 46.08 | 21.73 | 10.92 | 0.06 | 13.36 | 199.23 | 73.15 | 191.54 |
+
+Each scene had 43 image calls, 29 labels and 18 mask attempts. At 60 the
+CSV also counts two outgoing captures and a second tree of 39.75 ms.
+All ten repeat edits dispatched within 15.46 ms, displayed within 73.89 ms
+and persisted within 78.73 ms. No extra tree or redraw appeared in the
+idle interval. Checking and undoing the same day, restarting, rejecting a
+write, preserving history and saving again passed at both sizes.
+
+Across 301 frames at 60 and 352 at 200, the 90 ms upward fling at 60 had
+one 34.79 ms content gap at offset 1,298. Two swaps occurred in that gap,
+with the first 5.09 ms into the interval. The final draw and swap took
+6.94 ms. The four other gaps over 30 ms were scrollbar fades after motion
+stopped. One run per size cannot establish tail latency.
