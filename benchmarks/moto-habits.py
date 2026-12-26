@@ -230,6 +230,30 @@ def late_frames(times, log, threshold_ms=50):
     return late
 
 
+def glide_limits(times, log):
+    """Report consecutive swaps at and beyond a mounted list boundary."""
+    _, swaps = frame_swaps(log)
+    poses = {}
+    for line in log.splitlines():
+        fields = line.split()
+        if line.startswith('ZX_SCROLL\t') and len(fields) == 10 and fields[3] == '1':
+            poses[int(fields[2])] = tuple(map(int, fields[6:]))
+    hits = []
+    ends = sorted(end for end in swaps if times[0] <= end <= times[-1])
+    for last, now in zip(ends, ends[1:]):
+        if last not in poses or now not in poses:
+            continue
+        offset, low, high, capture = poses[last]
+        place, _, _, following = poses[now]
+        if (low < 0 or place < 0 or capture == following or
+                not (place > offset == high or place < offset == low)):
+            continue
+        hits.append(dict(offset=offset, next_offset=place, capture=capture,
+                         next_capture=following, gap_ms=round((now - last) / 1e6, 2),
+                         before_draw_ms=round((swaps[now] - last) / 1e6, 2)))
+    return hits
+
+
 def swipe(layer, start, end, timing, ms=200):
     foreground()
     if timing is not None:
@@ -254,7 +278,8 @@ def swipe(layer, start, end, timing, ms=200):
             raise RuntimeError('Expected one dispatched swipe in the timing trace')
         result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
         result['release_dispatch_ms'] = events[0]['dispatch_ms']
-        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
+        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', '*:S').decode()
+        result['glide_limits'] = glide_limits(times, log)
         misses = late_frames(times, log, 30)
         result['over_30_ms_by_kind'] = {
             kind: sum(frame['kind'] == kind for frame in misses)

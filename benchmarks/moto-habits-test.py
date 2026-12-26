@@ -97,6 +97,22 @@ def test_late_frames(m):
           and fresh['swap_age_ms'] == 10, 'distinguish drawing from presentation')
 
 
+def test_glide_limits(m):
+    rows = [(10, 20, 1, 99, 0, 100, 1), (30, 40, 1, 100, 0, 100, 1),
+            (101, 109, 1, 155, 55, 180, 2), (120, 130, 1, 55, 55, 180, 3),
+            (150, 160, 1, 52, 5, 178, 4), (170, 190, 1, 5, 5, 178, 4),
+            (200, 210, 0, 4, 0, 145, 5)]
+    log = ''
+    for start, end, glide, offset, low, high, capture in rows:
+        log += f'ZX_FRAME\t{start}000000\t{end}000000\t1\n'
+        log += (f'ZX_SCROLL\t{start}000000\t{end}000000\t{glide}\t0\t0\t'
+                f'{offset}\t{low}\t{high}\t{capture}\n')
+    hits = m.glide_limits([0, 220000000], log)
+    check([(h['offset'], h['next_offset'], h['before_draw_ms']) for h in hits]
+          == [(100, 155, 61), (55, 52, 20)], 'glide boundaries in both directions')
+    check(not m.glide_limits([110000000, 149000000], log), 'exclude surrounding swipes')
+
+
 def test_frame_kind(m):
     log = ('ZX_FRAME\t100\t1005000\t1\n'
            'ZX_DAMAGE\t1005000\t1\t1\t500\t700\n'
@@ -219,6 +235,7 @@ test_durability()
 test_stored_days(load_and_run)
 test_present_bounds(load_and_run)
 test_presented(load_and_run)
+test_glide_limits(load_and_run)
 test_frame_kind(load_and_run)
 test_late_frames(load_and_run)
 test_fixture(load_and_run)
