@@ -1,4 +1,4 @@
-// Observe the production shell. All input goes through the phone's touch path.
+// Observe the production shell. Use phone input for taps and system Back.
 import { bounds, readData, viewport } from "ziran";
 import { documents } from "ziran/storage/documents";
 import { accountKey } from "../src/navigation/launcher-state";
@@ -10,7 +10,8 @@ const store = documents("breeze");
 if (store.read("skin-test").text !== "guest") throw "Run tests/check-skins-android.py";
 const ids = [
   "breeze-bottom-nav", "practice-home-carousel", "practice-start-whm", "practice-start-patterns",
-  "skin-chest", "skin-shop", "skin-claim", "skin-done", "skin-preview",
+  "skin-chest", "skin-shop", "skin-claim", "skin-dialog-close", "skin-done",
+  "skin-preview", "skin-pause",
   "practice-start-meditation", "practice-start-astral_projection",
   "practice-meditation-circle", "practice-meditation-exit", "practice-meditation-exit-discard",
   "skin_looks", "skin_timer", "skin_background", "skin-tile-0", "skin-tile-2", "skin-tile-5",

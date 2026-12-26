@@ -37,6 +37,7 @@ def wait(control, condition=lambda s: True):
             state = json.loads(shell(f'run-as {PKG} cat {BASE}skin-observation 2>/dev/null', check=False))
         except ValueError:
             pass
+        assert 'skin-done' not in state.get('visible', {}), 'Unexpected Done button'
         if state.get('guest') and control in state['visible'] and condition(state):
             return state
         time.sleep(.2)
@@ -51,8 +52,8 @@ def launch():
 
 
 def home():
-    return wait('skin-shop', lambda s: not s['running'] and 'skin-done' not in s['visible']
-                and 'practice-home-carousel' in s['visible'])
+    return wait('skin-shop', lambda s: not s['running'] and 'practice-home-carousel' in s['visible']
+                and not {'skin-dialog-close', 'skin-preview', 'skin-confirm'}.intersection(s['visible']))
 
 
 # Moto e6 play density and status bar inset, as in check-backup-android.py.
@@ -86,6 +87,34 @@ def capture(label):
     if folder and label:
         image.crop((0, 45, image.width, image.height-84)).save(Path(folder)/(label+'.png'))
     return image
+
+
+def preview(state):
+    # Compare only the paused scene, excluding the buttons and selection highlights.
+    box = state['visible']['skin-preview']
+    pause = state['visible']['skin-pause']
+    left = round(box['x'] * 1.75)
+    right = round((box['x'] + box['width']) * 1.75)
+    top = round(box['y'] * 1.75) + 45
+    bottom = round(pause['y'] * 1.75) + 45
+    return capture(None).crop((left, top, right, bottom)).convert('RGB')
+
+
+def choose(control, skin, **expected):
+    before = wait(control)
+    scene = preview(before)
+    tap(control)
+    # The same tab must still be open when the storage change is observed.
+    state = wait(control, lambda s: s['looks'] != before['looks'])
+    assert 'skin-dialog-close' in state['visible']
+    assert 'skin-apply' not in state['visible'] and 'skin-confirm' not in state['visible']
+    appearance = saved(state, 'looks')
+    assert appearance['active'] == skin, appearance
+    look = appearance['looks'][skin]
+    for key, value in expected.items():
+        assert look[key] == value, (control, key, value, look)
+    assert ImageChops.difference(scene, preview(state)).getbbox(), ('Unchanged preview', control)
+    return state
 
 
 def png_bytes(image):
@@ -186,16 +215,16 @@ def regression():
     assert 'skin-wallet' not in wait('skin-claim')['visible']
     capture('daily')
     tap('skin-claim')
-    claimed = wait('skin-done', lambda s: bool(s['wallet']))
+    claimed = wait('skin-dialog-close', lambda s: bool(s['wallet']))
     time.sleep(.6)
     capture('daily-open')
     wallet = saved(claimed, 'wallet')
     assert wallet['claims'] == 1 and wallet['activity'] == [10] and wallet['lastDay'] > 0
-    tap('skin-done')
+    tap('skin-dialog-close')
     home()
     tap('skin-chest')
     tap('skin-claim')
-    tap('skin-done')
+    tap('skin-dialog-close')
     assert home()['wallet'] == claimed['wallet']
     tap('skin-shop')
     assert 'skin-tab-2' not in wait('skin-balance')['visible']
@@ -204,66 +233,57 @@ def regression():
     assert 'skin-claim' not in packs and 'skin_looks' not in packs
     capture('packs')
     tap('skin-wallet-back')
-    tap('skin-tile-0')
-    assert saved(home(), 'looks')['active'] == 0
+    tap('skin-pause')
+    choose('skin-tile-0', 0)
+    tap('skin_background')
+    assert 'skin-tile-0' not in wait('skin-background-0')['visible']
     for sky in [2, 3, 0, 1]:
-        tap('skin-shop')
-        tap('skin_background')
-        assert 'skin-tile-0' not in wait('skin-background-0')['visible']
-        if sky == 1:
-            capture('backgrounds')
-        tap(f'skin-background-{sky}')
-        assert saved(home(), 'looks')['looks'][0]['background'] == sky
+        choose(f'skin-background-{sky}', 0, background=sky)
+    capture('backgrounds')
+    tap('skin_looks')
     for skin in [5, 0]:
-        tap('skin-shop')
-        tap(f'skin-tile-{skin}')
-        selected = saved(home(), 'looks')
-        assert selected['active'] == skin and selected['looks'][skin]['background'] == 1
-    tap('skin-shop')
-    wait('skin-preview')
+        choose(f'skin-tile-{skin}', skin, background=1)
     capture('lotus')
     tap('skin_timer')
-    for placement, style in [(1, 1), (2, 2), (2, 3)]:
-        tap(f'skin-position-{placement}')
-        tap(f'skin-style-{style}')
-        if style == 3:
-            tap('skin-center-1')
-            capture('ring')
-        wait('skin-done', lambda s: saved(s, 'looks')['looks'][0]['style'] == style)
-        tap('skin-done')
-        look = saved(home(), 'looks')['looks'][0]
-        assert (look['placement'], look['style']) == (placement, style), look
-        if style != 3:
-            tap('skin-shop')
-            tap('skin_timer')
-    equipped = home()
-    looks = saved(equipped, 'looks')
-    lotus = looks['looks'][0]
-    assert looks['active'] == 0 and (lotus['placement'], lotus['style'], lotus['center']) == (2, 3, 1), lotus
+    for placement, style in [(1, 1), (2, 2)]:
+        choose(f'skin-position-{placement}', 0, placement=placement)
+        choose(f'skin-style-{style}', 0, placement=placement, style=style)
+    choose('skin-style-3', 0, placement=2, style=3)
+    equipped = choose('skin-center-1', 0, background=1, placement=2, style=3, center=1)
+    capture('ring')
+    tap('skin-dialog-close')
+    assert home()['looks'] == equipped['looks']
+
+    # A locked skin is preview-only. Never authorize a purchase.
     tap('skin-shop')
     tap('skin-tile-2')
-    wait('skin-preview')
+    assert wait('skin-apply')['looks'] == equipped['looks']
     capture('ember')
     tap('skin-apply')
-    wait('skin-confirm')
+    confirmation = wait('skin-confirm')
+    assert 'skin-preview' not in confirmation['visible'] and 'skin-cancel' in confirmation['visible']
+    assert confirmation['wallet'] == claimed['wallet'] and confirmation['looks'] == equipped['looks']
     capture('cancel')
     tap('skin-cancel')
-    wait('skin-preview')
-    tap('skin-done')
+    assert 'skin-preview' in wait('skin-apply')['visible']
+    tap('skin-dialog-close')
     for state in [home(), launch()]:
         assert state['wallet'] == claimed['wallet'] and state['looks'] == equipped['looks']
-    print('PASS guest claim, repeat, Lotus hidden ring, Ember cancel and restart', flush=True)
+    print('PASS guest claim, live selections, X, Ember cancel and restart', flush=True)
     # Count breaths in Wim Hof, then use phase seconds in Patterns.
     tap('skin-shop')
     tap('skin_timer')
-    tap('skin-center-0')
-    tap('skin-done')
-    assert saved(home(), 'looks')['looks'][0]['center'] == 0
+    tap('skin-pause')
+    counted = choose('skin-center-0', 0, center=0)
+    foreground()
+    shell('input keyevent KEYCODE_BACK')
+    assert home()['looks'] == counted['looks']
     session('whm')
     tap('skin-shop')
     tap('skin_timer')
-    tap('skin-center-1')
-    tap('skin-done')
+    tap('skin-pause')
+    assert choose('skin-center-1', 0, center=1)['looks'] == equipped['looks']
+    tap('skin-dialog-close')
     assert home()['looks'] == equipped['looks']
     session('meditation')
     session('patterns')
