@@ -244,3 +244,87 @@ native regression test verifies that 189 repeated updates with stable
 selector inputs skip text-direction checks on an unrelated element and
 that screens without selects skip dropdown preparation. It also checks
 that a newly mounted select and automatic text direction still update.
+
+## Matched 60-habit check-ins on Moto e6 play
+
+[Per-tap timings](moto-habits-dispatch.csv) cover two clean guest launches
+per build, with 26,356 synthetic days, eight check/undo pairs per launch,
+ARMv7 AOT, and input and frame timing enabled. Attempt zero is the first
+check-in after opening the tab. The remaining 30 taps per build form the
+settled sample. Both APKs contained the identical `assets/app.zx` image
+`26081ba40b2a32bdaf703c0fe7b9d0de1264bfc61e8f87d77157cdcde64a93c6`.
+
+| Native build | Timing APK SHA-256 |
+| --- | --- |
+| Baseline | `bde2e3eb2391860d5f6fdd05a945b8419a3e665d7e63536a0b907c3aa1a6ec0e` |
+| Candidate | `68c919f57484f4574c2b5bc5a9e4a30c95ff75fde7df556992f3f8602b5eb862` |
+
+Temporary counters timed the pointer release handler, target refresh,
+restyle, full tree refresh, motion and layout. The same probes ran in both
+builds, with one log entry after dispatch. Visits count entries into
+`layout_in_flow`, including cache hits. They do not count distinct nodes.
+Other Android queue and GPU changes landed between builds, so the binding
+measurements isolate the UI work more closely than the presentation times.
+
+### Why a cache hit was still expensive
+
+A separate five-tap diagnostic measured a median 9.46 ms inside
+`css_cache_get`. On the final three taps all 28 style requests hit the
+cache. The keys still needed the results of relative selectors. Material
+uses `html:has(.mui-css-baseline)` and `body:has(.mui-css-baseline)`.
+The matcher parsed the same scoped selector for every candidate descendant.
+[Ziran now parses each selector once per search](https://git.waozi.xyz/ziran/ziran/commit/42e428709c8d3b4f5b2230589628ba481e3fa5ab)
+and rejects missing classes before matching the remaining conditions.
+[Fixed binding updates also reuse unchanged initial styles](https://git.waozi.xyz/ziran/ziran/commit/0ffce721c57dcaea03bd25c1843269a803875fc6).
+
+An isolated Linux process CPU test alternated four batches per path, 500
+searches each. The marker alternated between absent and last among 675
+children. Per-node `css_match_scoped` took a median 56.68 µs per search,
+compared with 4.29 µs for `css_match` on the enclosing `:has()` selector.
+Every batch found 250 matches. This comparison covers the selector search
+alone and uses the same compiled matcher for both paths.
+
+### Repeat taps
+
+Each cell shows median / p90 / maximum in milliseconds. Stages overlap.
+The first presentation after swap estimates when a change could appear.
+Only a frame with the changed cell can establish when it actually appeared.
+
+| Stage | Baseline | Candidate |
+| --- | ---: | ---: |
+| Handler | 6.69 / 7.45 / 9.96 | 6.77 / 7.60 / 9.85 |
+| Binding refresh | 12.22 / 15.37 / 30.96 | 4.53 / 7.44 / 8.54 |
+| Layout | 6.90 / 7.90 / 13.62 | 8.18 / 9.33 / 10.89 |
+| Dispatch | 30.44 / 32.49 / 60.94 | 24.99 / 27.28 / 28.97 |
+| Input to swap | 56.82 / 59.86 / 99.36 | 50.69 / 55.66 / 60.64 |
+| Swap to ready | 13.75 / 14.04 / 15.43 | 11.11 / 11.43 / 11.70 |
+| Ready to next presentation | 11.49 / 15.37 / 18.00 | 9.80 / 20.31 / 24.78 |
+| Input to next presentation | 80.72 / 87.37 / 117.12 | 72.93 / 81.66 / 96.75 |
+| Save upper bound | 31.62 / 33.96 / 42.55 | 31.42 / 35.64 / 38.91 |
+
+Across all 64 taps, dispatch used one targeted refresh, zero full rebuilds
+and one layout pass on a 675-node tree. Layout entered 262 or 263 times
+with 27 cache hits and one miss. The 1.28 ms median increase in layout
+occurred with unchanged pass counts. Split measurement and placement next.
+
+The earlier 107.94 ms repeat included 51.07 ms after swap. That delay did
+not recur. The slowest baseline repeat here took 99.36 ms to swap, including
+60.94 ms dispatch and 30.96 ms in bindings. Its remaining 17.75 ms came
+after swap. The candidate's slowest repeat took 60.64 ms to swap and
+36.11 ms after it. These delays have different causes.
+
+### First taps
+
+| Build and run | Receipt to dispatch | Dispatch | Input to next presentation |
+| --- | ---: | ---: | ---: |
+| Baseline 1 | 0.62 | 44.14 | 114.28 |
+| Baseline 2 | 0.16 | 41.64 | 110.75 |
+| Candidate 1 | 99.22 | 35.11 | 200.34 |
+| Candidate 2 | 3.23 | 37.77 | 102.03 |
+
+Both candidate first taps dispatched faster, but the first launch regressed
+sharply before dispatch. The app received that event about 14 ms after input.
+The log has no runtime work spans for the following 99.22 ms. The tree grew
+from 381 nodes at tab dispatch to 675 by the first check-in on both builds.
+Trace intervening runtime work and scheduling before assigning a cause.
+Two launches per build cannot establish how often the stall occurs.
