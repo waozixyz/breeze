@@ -1,4 +1,4 @@
-"""Summarize settled Moto check-ins from one timing APK and history size."""
+"""Summarize first or settled Moto check-ins from one timing APK and history size."""
 import argparse
 import json
 import math
@@ -6,10 +6,10 @@ from pathlib import Path
 from statistics import mean, median
 
 
-def stages(report):
+def stages(report, first=False):
     events = {event['event_id']: event for event in report['events']}
     for tap in report['check_ins']:
-        if tap['attempt'] == 0:
+        if (tap['attempt'] == 0) != first:
             continue
         event = events[tap['write']['event_id']]
         scene = min((s for s in event['scenes'] if s['outcome'] == 'presented'),
@@ -37,19 +37,20 @@ def stages(report):
         yield row
 
 
-def summarize(reports):
+def summarize(reports, first=False):
     if len({(r['apk_sha256'], r['habits']) for r in reports}) != 1:
         raise ValueError('Select reports for exactly one APK and habit count')
-    rows = [row for report in reports for row in stages(report)]
+    rows = [row for report in reports for row in stages(report, first)]
     if not rows:
-        raise ValueError('No settled taps')
-    result = {'settled_taps': len(rows)}
+        raise ValueError('No first taps' if first else 'No settled taps')
+    result = {'first_taps' if first else 'settled_taps': len(rows)}
     for name in rows[0]:
         if not all(name in row for row in rows):
             continue
         values = sorted(row[name] for row in rows)
         result[name + '_ms'] = dict(median=round(median(values), 2),
                                     p90=round(values[math.ceil(.9 * len(values)) - 1], 2),
+                                    p95=round(values[math.ceil(.95 * len(values)) - 1], 2),
                                     maximum=round(values[-1], 2))
     return result
 
@@ -57,5 +58,6 @@ def summarize(reports):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reports', nargs='+', type=Path)
+    parser.add_argument('--first', action='store_true', help='Only the first check-in per launch')
     args = parser.parse_args()
-    print(json.dumps(summarize([json.loads(p.read_text()) for p in args.reports]), indent=2))
+    print(json.dumps(summarize([json.loads(p.read_text()) for p in args.reports], first=args.first), indent=2))

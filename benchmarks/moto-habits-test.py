@@ -185,6 +185,11 @@ def test_stages():
     fenced = m.summarize([report])
     check(fenced['swap_to_surface_ready_ms']['median'] == -2, 'preserve early ready fence')
     check(fenced['surface_ready_to_next_presentation_ms']['median'] == 15, 'split display wait')
+    cold = [dict(report, check_ins=[dict(tap, attempt=0), tap],
+                 events=[dict(event, dispatch_ms=i)]) for i in range(1, 21)]
+    first = m.summarize(cold, first=True)
+    check(first['first_taps'] == 20 and first['dispatch_ms']['p95'] == 19,
+          'separate first taps and use nearest-rank p95')
     for other in [dict(report, habits=200), dict(report, apk_sha256='b')]:
         try:
             m.summarize([report, other])
