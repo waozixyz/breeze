@@ -441,6 +441,14 @@ def first_check_in(apk, path, data, size, iteration, folder, pairs):
                        tab_presentation_ms=present_bounds(times, tab[0]),
                        first_frame_to_tab_ms=round((tab[0]['event_monotonic_bounds_ns'][0] - int(first[1])) / 1e6, 2),
                        tab_to_check_in_ms=[round((t - shown) / 1e6, 2) for t in (low, high)])
+        # Capture only after the latency sample. This confirms the actual cell
+        # changed and reverted, independently of which queued frame was shown.
+        if attempt == 0 or attempt == 2 * pairs - 1:
+            frame = screencap(folder, f'cell-{size}-{pid}-{attempt}')
+            pixels = tick_pixels(frame, 362, 303)
+            if bool(pixels) != (attempt == 0):
+                raise RuntimeError(f'Unexpected first-day fill after tap {attempt}: {pixels}')
+            row['cell_fill_pixels'] = pixels
         samples.append(row)
         print(json.dumps(row), flush=True)
         head = adb('exec-out', 'run-as', PACKAGE, 'cat', path)
