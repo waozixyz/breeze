@@ -1906,3 +1906,45 @@ A launch waited 140.16 ms before dispatch, spent 105.5 ms in dispatch and
 then waited 68.5 ms for swap. Its handler was faster than the cohort median.
 The pre-dispatch delay and the roughly 62 ms after dispatch need separate
 attribution. Medians across stages describe different samples.
+
+## Separating the award poll from Habits navigation
+
+The achievement check could block the same thread that dispatches taps.
+The first poll indexed every stored day and then counted them all again.
+Habits `fb4ee92` computes weekday counts and shared date totals during
+compact decoding. It uses them only when all ranges have unique owners and
+simple weekly completion rules. Repeated dates still use the last record
+for awards and the first for the overview.
+
+[Individual launches and build hashes](moto-habits-awards.csv) cover 26,356
+and 87,833 offline check-ins. Ziran `56c9b1890` ran the same ARMv7 AOT
+navigation test before and after the Habits changes. Each build alternated
+fixture order. Builds ran in separate batches. All times below are ms.
+
+For three launches per size per build, temporary monotonic probes timed the
+first frame callback, `createHabitMetrics` rebuild, and the index call inside
+that rebuild. Median initial callback / index / complete award rebuild was
+413.15 / 70 / 158 before and 443.71 / 0 / 3 after at 60 habits. At 200 it was
+1128.81 / 240 / 453 before and 1204.28 / 0 / 5 after. The initial callback
+includes loading the history and became slower. One original 200-habit poll
+ran inside the initial callback, so adding the two stages would double count
+work. Index timing has whole-ms precision.
+
+The following ten launches per size per build used only the standard input
+and frame timing flags. The table gives medians except for the two maximum
+columns. Queue time starts at receipt. Tree and layout sum the two passes
+inside dispatch. Presentation uses the upper input clock bound and the next
+SurfaceFlinger presentation after swap, which may contain an older buffer.
+
+| Habits | Build | Queue max | Tree | Layout | Dispatch | Capture | Presentation | Presentation max |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | Before | 119.43 | 90.19 | 12.62 | 108.72 | 46.36 | 211.79 | 324.17 |
+| 60 | After | 2.55 | 91.89 | 12.91 | 111.47 | 46.36 | 205.79 | 218.28 |
+| 200 | Before | 26.57 | 105.56 | 12.71 | 124.01 | 47.10 | 237.94 | 252.08 |
+| 200 | After | 12.48 | 113.50 | 13.16 | 132.58 | 46.87 | 238.55 | 252.21 |
+
+The long award pause disappeared in the instrumented samples. The 60-habit
+queue tail improved in this batch. At 200, tree work increased by 7.94 ms
+and median presentation was essentially unchanged. The first tree measures
+the viewport and headings, and the next builds the visible rows. These
+measurements do not demonstrate a faster 200-habit tab or measure checkmarks.
