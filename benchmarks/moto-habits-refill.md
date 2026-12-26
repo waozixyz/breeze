@@ -208,3 +208,39 @@ samples or establish a version regression. The idle window change runs only
 after scrolling. For check-ins, split dispatch into handler, binding refresh
 and layout timings before choosing a fix. A targeted refresh still walks
 the tree for direction and placement checks in `zx_ui_refresh_targets`.
+
+## Targeted renderer validation
+
+Breeze `f369ca057` pins Ziran `9f483eae3` and retains Habits `f03b898`.
+The local ARMv7 AOT timing build used the shared checkout while separate
+accessibility work was in progress. APK SHA-256 was
+`cf16672ac74524e7629363331619fc360755eeb9c818fb1728ae5d2231ac142a`.
+The portable image SHA-256 was
+`afa7d9f0f96289a5123ed240b1a5bc33e4aba304f9c824ed572e672e314be57b`.
+The app image differs from the preceding run, so this comparison cannot
+isolate the renderer patch. The module lock did not change.
+
+The USB Moto e6 play ran the same 60-habit test twice with eight pairs
+per install. Both installs verified all toggles, reopening, failed-save
+rollback, a control edit and undo. The offline test package was removed.
+First taps took 118.91–120.92 and 110.76–112.76 ms. Scroll gestures had
+two and three content presentation intervals over 30 ms respectively.
+
+| 30 settled taps, ms | Previous median | Median | P90 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Event to timing hook | 16.00 | 16.00 | 18.00 | 21.00 |
+| Hook to dispatch | 1.93 | 2.41 | 4.58 | 5.22 |
+| Dispatch including UI update | 31.41 | 30.52 | 33.53 | 35.59 |
+| End of dispatch to submission | 2.41 | 2.49 | 2.80 | 2.97 |
+| Submission to swap start | 2.53 | 2.54 | 2.77 | 3.61 |
+| EGL swap | 2.89 | 2.80 | 3.70 | 4.70 |
+| Swap to next presentation | 23.21 | 23.56 | 29.09 | 51.07 |
+| Input to swap | 57.63 | 57.92 | 60.56 | 64.18 |
+| Input to next presentation | 82.38 | 80.34 | 89.90 | 107.94 |
+
+The slowest settled tap reached swap at 56.87 ms, then waited 51.07 ms
+for the next presentation. The median time to swap barely changed. The
+native regression test verifies that 189 repeated updates with stable
+selector inputs skip text-direction checks on an unrelated element and
+that screens without selects skip dropdown preparation. It also checks
+that a newly mounted select and automatic text direction still update.
