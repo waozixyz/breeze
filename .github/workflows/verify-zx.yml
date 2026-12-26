@@ -98,7 +98,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/routines
-          ref: 514d763ee738a75fa2718b134a17248bb6f51a40
+          ref: a9b152e6dd737c7e06c4bf99a5451f53e566fa87
           path: waozi/routines
           persist-credentials: false
           token: ${{ secrets.BREEZE_ROUTINES_READ_TOKEN }}

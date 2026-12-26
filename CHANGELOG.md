@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
 - Draw the Yoga sky across the full window, including ultrawide displays.
