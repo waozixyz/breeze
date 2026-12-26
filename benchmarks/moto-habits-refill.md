@@ -1580,3 +1580,37 @@ screen and two rows for a drag and lift. On the Moto the refill threshold
 moves from 11 to 13 rows. A 603-pixel viewport test in both directions
 keeps the existing band after 720 pixels and requires the next band by
 900 pixels without exceeding 64 rows. The old code failed the latter check.
+
+### Repeating the corrected test with the earlier centered refill
+
+Two clean installations used the same APK `291ad1a1d6a5701c` and image
+`590cee0e54cfb1f7`. Each ran 200 then 60 habits. Times are milliseconds.
+Each repeat sample contains five taps. Visible times are measured from input.
+
+| Build / run | Habits | First dispatch | First visible | Repeat dispatch median / max | Repeat visible median | Return fling frames / release dispatch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `4c83` | 200 | 26.70 | 75.93–77.95 | 16.67 / 19.76 | 58.15–60.16 | 93 / 2.02 |
+| `4c83` | 60 | 27.08 | 72.58–74.60 | 13.70 / 15.27 | 51.80–53.82 | 65 / 3.21 |
+| `291a` 1 | 200 | 52.37 | 96.03–98.06 | 14.10 / 25.36 | 67.21–69.23 | 94 / 2.93 |
+| `291a` 1 | 60 | 25.87 | 74.97–76.98 | 13.31 / 15.03 | 49.57–51.59 | 66 / 4.48 |
+| `291a` 2 | 200 | 25.52 | 68.96–70.98 | 16.95 / 19.19 | 64.29–66.31 | 95 / 2.76 |
+| `291a` 2 | 60 | 26.91 | 72.76–74.77 | 13.86 / 16.32 | 55.11–57.13 | 70 / 2.48 |
+
+Neither run reached a mounted limit. All four header gestures preserved the
+rows and all four return flings moved them. In 679 and 681 frames there
+was one content gap above 30 ms and four separate scrollbar fade gaps.
+The content gap was 34.65 ms at interval 2 of the first 60-habit upward
+fling. The renderer reused capture 260 at offsets 185 and 358. The next
+draw started 29.93 ms after the previous draw. The corresponding buffers
+became ready 29.84 ms apart. Offset 471 was within the 0–2997 range, so
+running out of rows cannot explain that interval.
+
+All ten repeats at 60 met 16.67 ms. At 200 the first run missed on the
+first undo (25.36), the second on repeats 2, 4 and 5 (16.95, 19.19 and
+17.11). The 52.37 ms first dispatch was preceded by only 0.58 ms in the
+runtime queue and followed by 4.13 ms from swap return to readiness. It
+occurred before scrolling. These measurements locate the outlier inside
+input processing but do not identify the operation responsible. Reopen,
+failed-write rollback, retry and cell verification passed. Across runs only
+the scrollbar differed on the checked screens. Undone screens matched.
+Both test packages were removed.
