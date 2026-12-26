@@ -582,3 +582,38 @@ fling still ended with a 259.85 ms interval before the last redraw after
 the fade. Process restart, rollback and retry passed at both sizes on
 both builds. Both disposable installations were removed. These samples
 are insufficient for a release percentile or a sustained frame-rate claim.
+
+### Separating history size from visible work
+
+One offline Moto e6 play launch per size, two check/undo pairs per launch,
+730 days, ARMv7 AOT. The diagnostic APK was
+`4728b9eac47f7cdc60388f1f8d37e2cba3b951601ea041e1196e8b5ad8071509` and
+its image was `431e161cfc41fa58f8275a01a8d6ddd6943ec676e6fa88fa24b198372474ec0d`.
+Temporary monotonic timers covered handler execution, the three binding
+updates, pointer restyle, layout and array operations. Logging adds overhead.
+The handler includes the array operations. The view includes restyle and
+layout. Those nested spans must not be added to the enclosing totals.
+
+| Habits | Tap | Handler ms | Slice ms | Growth ms | Bind ms | View ms | Restyle ms | Layout ms | Dispatch ms |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | First | 10.61 | 0.46 | 0.24 | 9.83 | 14.00 | 4.36 | 7.14 | 34.60 |
+| 60 | Repeat median | 7.20 | 0.53 | — | 7.16 | 13.92 | 0.62 | 9.63 | 28.76 |
+| 200 | First | 18.72 | 0.94 | 0.96 | 8.82 | 14.50 | 4.39 | 7.67 | 42.20 |
+| 200 | Repeat median | 15.22 | 1.60 | — | 5.71 | 11.20 | 0.57 | 7.69 | 30.44 |
+
+All eight taps refreshed mounts of 3, 7 and 4 nodes, rematched 14 structural
+candidates and retained the same scroll boxes. Both scenes contained 675
+nodes. That is the population available to layout, not a count of rebuilt
+nodes. The first save wrote 33,414 or 109,635 bytes. Even a one-day delta
+included every habit definition. Copying and growing the 87,833-row array
+took 1.89 ms in total. The first handler grew by 8.11 ms between sizes.
+The 200-habit upward fling also had an 86.60 ms content gap at frame 33 of
+89. Both restart and failed-write rollback checks passed.
+
+[Habits encoding measurements](https://git.waozi.xyz/waozi/habits/commit/c6925d5d648e167eda7b0e06f8f5db974df5f667)
+compare the unchanged wire format across 60 and 200 habit definitions while
+holding day count constant. The store reuses verified escaped fields during
+first and subsequent saves. [Ziran pointer matching](https://git.waozi.xyz/ziran/ziran/commit/eb0af69cbe1fc827ea19fdba468d9703e5bc9669)
+limits relative selector work to possible targets. A separate carousel
+regression test verified that hovering the input restyles its sibling without
+recomputing slide styles. The Moto probes do not isolate that CSS rule.
