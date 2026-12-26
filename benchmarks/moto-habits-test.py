@@ -166,6 +166,9 @@ def test_frame_kind(m):
     check(first['repair'] == dict(age=2, rect=[0, 0, 720, 1440]) and
           first['rect'] == [1, 1, 500, 700] and second['repair'] is None,
           'separate back-buffer repair from visible changes and missing records')
+    split, missing = m.tap_frames('ZX_REGIONS\t1005000\t3\t4600\n' + log, 1000000)
+    check(split['repair'] == dict(age=2, rect=[0, 0, 720, 1440], count=3, pixels=4600)
+          and missing['repair'] is None, 'match split repair area by successful swap timestamp')
     check(m.tap_frames(log, 3000000) is None, 'no match for missing frame')
     check(m.frame_kind([661, 100, 10, 179]) == 'scrollbar_fade', 'narrow rect is a scrollbar fade')
     check(m.frame_kind([0, 300, 640, 200]) == 'content', 'wide rect is content damage')

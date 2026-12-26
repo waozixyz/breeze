@@ -203,11 +203,15 @@ def tap_frames(log, swap_ns):
     if len(matched) != 1:
         return None
     start = matched[0]
-    repairs = {}
+    repairs, regions = {}, {}
     for line in log.splitlines():
         fields = line.split()
         if line.startswith('ZX_REPAIR\t') and len(fields) == 7:
             repairs[int(fields[1])] = dict(age=int(fields[2]), rect=list(map(int, fields[3:])))
+        elif line.startswith('ZX_REGIONS\t') and len(fields) == 4:
+            regions[int(fields[1])] = dict(count=int(fields[2]), pixels=int(fields[3]))
+    for end in repairs.keys() & regions.keys():
+        repairs[end].update(regions[end])
     return [dict(repair=repairs.get(end), after_ms=round((end - start) / 1e6, 2), rect=damage.get(end),
                  kind=frame_kind(damage.get(end)))
             for end in sorted(swaps) if start <= end < start + 120_000_000]
