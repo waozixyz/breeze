@@ -852,3 +852,40 @@ thread still missed the 30 ms first dispatch and 16.67 ms repeat targets.
 
 The final trial passed check, undo, process restart, failed-write recovery
 and retry at both sizes. The disposable verification package was removed.
+
+### Rows becoming active again during a touch drag
+
+Two Moto e6 play runs used the 200-habit, 730-day fixture and the same
+`9581a7dfa64da0e8173bbb733e2a0c3e58570ca5de51a506647900b0a20f543d` image.
+The APKs with temporary monotonic timing probes had SHA-256 values
+`5710d4e4286dc4f0dc3d356f90020dfc5b7ee68193a5f40b63653e9824cb9400`
+before and `15075a2ed140fc1acdf2661c857629bd0fe3ca8dc656d731cc29ada1400fd41a`
+after [the drag fix](https://git.waozi.xyz/ziran/ziran/commit/45eacfe209aa4d4f00ccf9a4f0e2c7937604a99e).
+Both ran the same four taps followed by an up swipe and a reverse swipe at
+x 582 from y 500 to 1,200 over 200 ms. The reverse swipe ended at offset
+646 in both trials. The mounted range covered offsets 0 through 3,237.
+
+| Reverse swipe | First pan ms | Second pan ms | Pan calls | Total pan ms | Layout passes during drag | Release queue / dispatch ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 59.43 | 53.98 | 7 | 126.41 | 4 | 2.36 / 2.77 |
+| After | 30.38 | 2.44 | 10 | 54.58 | 1 | 4.49 / 1.12 |
+
+Totals sum rounded native pan spans. They exclude time between samples.
+Android coalesced moves differently. Neither reverse swipe had a presentation
+interval over 30 ms. The difference was in UI thread work during motion.
+The long release delays from the previous trial did not recur in the control,
+so this comparison cannot establish a reduction in those delays.
+
+Both slow moves in the control called the app's scroll handler, which
+requested no refill. Each move ran layout, pointer restyling and layout
+again on the 1,431-node scene. Retained scrolling cleared the touch target,
+then layout hit-tested the moving rows and restored hover and active state.
+The native windowed-list regression reproduced the state change. After the
+fix the first move spent 16.8 ms in one layout. The other nine moves each
+took at most 3.31 ms. The regression also covers a tree refresh in either
+direction and [the gap between pan end and pointer-up](https://git.waozi.xyz/ziran/ziran/commit/8cb19fd0f3e2b208fec78c9dc211a52960f94e99).
+
+The first check-in in the control spent 27.2 ms before the binding view
+update started, including the queue wait. Restyle took about 4.1 ms and
+layout 8.9 ms. The next animation frames ran additional layout passes of
+roughly 5–6 ms each. This is a separate cost from the drag regression.
