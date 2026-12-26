@@ -1525,3 +1525,58 @@ pixels between `e134` and `c524` differed at 76 pixels each by one level
 per channel at most. Between `c524` runs, only the seven-pixel scrollbar
 strip differed in the checked captures. Both undone captures matched exactly.
 The disposable packages were removed.
+
+### A header drag inherited the preceding scroll target
+
+A [retained motion test](https://git.waozi.xyz/ziran/ziran/commit/8f0a4238162eaa600ecd039400a5bd517a3cc36a)
+reproduced an independent missed wakeup. A late finger sample whose time
+was at or before the renderer clock changed the content position without
+scheduling a frame. The test now observes one redraw and no extra wake once
+the list reaches the new position, including a lift clamped to the end.
+
+APK `a5e5ba88073acdbe` with that change and a concurrent upload change
+still missed four moving intervals in 554 frames. The upward fling at 200
+missed interval 2. At 60 the upward fling missed intervals 3 and 29 and the
+return fling missed interval 1. The buffers became ready 18.75, 13.95,
+−9.06 and 22.71 ms after the preceding display respectively. The negative
+value means the buffer was already ready. Dispatch on the first undo at 60
+was 17.27 ms. The other nine repeats met 16.67 ms. An earlier partial run
+stopped on a temporary trace script error after the six taps at 200 and is
+excluded from those counts. Its first undo took 16.70 ms.
+
+The scrollbar started at physical y=251. In a separate 60-habit test the
+three 90 ms downward flings from y=250 at x=582 took 27.94, 29.98 and
+30.06 ms between the starts of the first two draws. None tracked a list.
+All four starting at y=275, 300 or 350 tracked one, with 8.33–18.83 ms
+between draws. All seven flings used the same 1050-pixel distance. A native
+probe on `85215791e3333181` confirmed that y=250 mapped to logical y=112.
+Pan direction was undecided throughout, yet box 58 moved. The press inside
+the list at y=275 mapped to logical y=126 and claimed vertical movement.
+
+The [routing fix](https://git.waozi.xyz/ziran/ziran/commit/058e2ca1f4d43e707fcaf78737147418721335f5)
+preserves the old box for outstanding rest callbacks. Direct deltas now
+require a direction claimed by the current gesture. A drag on a locked
+control after a list fling failed before the change and passed afterward.
+The [Moto check](https://git.waozi.xyz/waozi/breeze/commit/ef96953a905c36df4940c0308aea228db99cf590)
+keeps the original y=250 to 1300 swipe and requires identical row pixels.
+It then measures y=275 to 1325 and requires changed rows. Earlier return
+fling counts did not measure the same interaction and are not comparable.
+
+APK `4c83f5ef41a3aa7a` used image `4ba79a207f1c2705`, different from the
+previous timing runs. Both header checks passed. Both in-list flings moved
+rows. At 200 the return fling now produced 93 frames and release dispatch
+took 2.02 ms. The renderer reached the lowest mounted offset of 4260.
+The next swap came 50.99 ms later, including 42.42 ms before drawing.
+The 34.71 ms presentation gap at interval 12 included two swaps. At 60
+the return fling produced 65 frames and release took 3.21 ms. Interval 43
+was 69.34 ms with no glide limit. The last draw and swap took 2.16 ms,
+with glide off and damage of 622 × 73. The first swap was 47.64 ms into
+the gap. These were the only two content gaps in 677 frames. There were
+two separate scrollbar fades. Reopen, rollback and retry passed.
+
+The [Habits change](https://git.waozi.xyz/waozi/habits/commit/555deced6e14a4307d8cd5acdef7f0b6241e4e5c)
+uses the space left on each side of a centered window after reserving one
+screen and two rows for a drag and lift. On the Moto the refill threshold
+moves from 11 to 13 rows. A 603-pixel viewport test in both directions
+keeps the existing band after 720 pixels and requires the next band by
+900 pixels without exceeding 64 rows. The old code failed the latter check.
