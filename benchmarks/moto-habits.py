@@ -296,7 +296,7 @@ def glide_limits(times, log):
             poses[int(fields[2])] = tuple(map(int, fields[6:]))
     hits = []
     ends = sorted(end for end in swaps if times[0] <= end <= times[-1])
-    for last, now in zip(ends, ends[1:]):
+    for i, (last, now) in enumerate(zip(ends, ends[1:])):
         if last not in poses or now not in poses:
             continue
         offset, low, high, capture = poses[last]
@@ -304,7 +304,13 @@ def glide_limits(times, log):
         if (low < 0 or place < 0 or capture == following or
                 not (place > offset == high or place < offset == low)):
             continue
+        # A swap can be on time while the old picture barely moves and the
+        # next picture jumps. Keep signed steps in the same capture only.
+        previous = poses.get(ends[i - 1]) if i else None
+        prior_step = (offset - previous[0] if previous and previous[0] >= 0 and
+                      previous[3] == capture else None)
         hits.append(dict(offset=offset, next_offset=place, capture=capture,
+                         prior_step_px=prior_step, next_step_px=place - offset,
                          next_capture=following, gap_ms=round((now - last) / 1e6, 2),
                          before_draw_ms=round((swaps[now] - last) / 1e6, 2)))
     return hits

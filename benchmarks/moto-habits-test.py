@@ -162,6 +162,10 @@ def test_glide_limits(m):
     hits = m.glide_limits([0, 220000000], log)
     check([(h['offset'], h['next_offset'], h['before_draw_ms']) for h in hits]
           == [(100, 155, 61), (55, 52, 20)], 'glide boundaries in both directions')
+    check([(h['prior_step_px'], h['next_step_px']) for h in hits] == [(1, 55), (None, -3)],
+          'capture boundaries must not fabricate a preceding step')
+    check(m.glide_limits([40000000, 109000000], log)[0]['prior_step_px'] is None,
+          'do not borrow a step from before the swipe')
     check(not m.glide_limits([110000000, 149000000], log), 'exclude surrounding swipes')
 
 
