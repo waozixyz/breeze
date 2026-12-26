@@ -536,15 +536,16 @@ export function App() {
           expandPractice();
           return true;
         }
-        if (
+        const pollDue =
           requestedPractice === undefined &&
           !backupRunning() &&
           (!audioMigrationBusy() || practiceRunning() || backupBusy()) &&
           !syncBusy() &&
           active === polledTab &&
-          time >= lastShellPoll &&
-          time < shellDue(time)
-        ) {
+          time >= lastShellPoll
+            ? shellDue(time)
+            : time;
+        if (time < pollDue) {
           // Tray actions and panel-loss recovery remain live between polls.
           // An open panel follows the same theme, so it is looked at on its own.
           const themeDue = appearance.due?.() ?? time;
@@ -553,7 +554,7 @@ export function App() {
             tray.frame(time) ||
             displayChanged ||
             remindersChanged || {
-              nextFrame: tray.due(time, Math.min(shellDue(time), sideDue(time)))
+              nextFrame: tray.due(time, Math.min(pollDue, sideDue(time)))
             }
           );
         }

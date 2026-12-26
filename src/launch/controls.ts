@@ -35,7 +35,8 @@ export function launchTarget(): string {
     absent = true;
     return "";
   }
-  return launchKey(String(answer.id ?? ""), practiceStartId());
+  const id = String(answer.id ?? "");
+  return launchKey(id, id === "-1" ? practiceStartId() : "");
 }
 
 /** Reads the launcher icon choice once; false outside Android. */

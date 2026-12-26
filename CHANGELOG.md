@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Keep scrolling smooth when Routines checks for changes in the background.
+- Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
 - Draw the Yoga sky across the full window, including ultrawide displays.
 - Give Routines and More colorful tiles and match Routines to the selected theme.
 - Offer key export once when creating an account.
