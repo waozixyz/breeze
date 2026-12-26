@@ -1427,3 +1427,44 @@ both at 200 habits (34.72 and 34.68). Both contained two swaps and no logged
 GPU queue wait. Four other gaps were scrollbar fades. No glide limit was hit.
 Both sizes verified 2,085 checked pixels and zero on undo, reopening, failed
 write rollback and retry. The temporary package was removed.
+
+### When a completed tap waits for the next display callback
+
+Two more offline Moto e6 play installs used the same `1a974909da054d5d`
+app image and protocol. APK `6dae6bbd1e035d79` includes the
+[scroll box traversal](https://git.waozi.xyz/ziran/ziran/commit/46774cb9f3c74400500ef6f3b6d392c44dedfafd).
+Restoring scene marks and reordering paint visit the synced scroll boxes
+instead of searching all nodes. This did not consistently lower dispatch.
+APK `704fa9b110787709` also includes the
+[Android tap scheduling change](https://git.waozi.xyz/ziran/ziran/commit/76286a34f2758dd1aa92776afcdb889821760f86).
+A pending callback could keep a published tap waiting until the next refresh.
+A completed tap with a dirty scene now advances that callback to the next
+runtime turn. Drag, selection and launch continue on the ordinary frame clock.
+
+| APK | Habits | First dispatch | Repeat median | Repeat maximum | Maximum repeat dispatch end to GPU submit | Median repeat presentation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `6dae` | 200 | 26.32 | 14.25 | 25.12 | 12.44 | 66.33–68.34 |
+| `6dae` | 60 | 28.01 | 14.73 | 16.93 | 19.72 | 51.65–53.66 |
+| `704f` | 200 | 25.20 | 15.73 | 16.39 | 2.48 | 60.79–62.83 |
+| `704f` | 60 | 22.74 | 13.16 | 15.52 | 2.16 | 49.35–51.37 |
+
+Values are milliseconds, with five repeats per row. On `704f`, dispatch for
+200 habits took 15.73, 12.73, 13.35, 15.91 and 16.39 ms after the first tap.
+At 60 it took 15.52, 13.16, 14.59, 11.34 and 12.88 ms. All ten met 16.67 ms
+in this sample. Median repeat readiness to display was still 15.40 and
+15.38 ms. First presentation took 84.18–86.20 and 79.98–81.99 ms. Each
+first repair covered 999,360 pixels and readiness followed swap return by
+25.91 and 25.89 ms. First durable upper bounds were 107.02 and 123.39 ms.
+Repeat medians were 84.25 and 69.23 ms. The slowest observed upper bound
+was 141.85 ms for the first undo at 60. Preview is distinct from durability.
+
+Both builds had one moving-content gap above 30 ms per size, all on the
+upward swipe. On `6dae` these were 34.64 and 34.72 ms across 557 frames.
+On `704f` both were at interval 1 of the upward swipe across 562 frames.
+The 34.65 ms gap at 200 included 2.17 ms drawing and 8.73 ms swapping.
+The 34.67 ms gap at 60 included 2.49 ms drawing and 14.88 ms swapping.
+Each had one swap, completing 18.22 or 18.28 ms after the preceding display.
+Both glides were inside the mounted range. Neither trace establishes why
+the swap missed the display deadline. Each build also had four fade gaps.
+No fling exceeded 30 ms while content moved. Both builds passed pixel,
+reopen, failed-write rollback and retry checks. Test installs were removed.
