@@ -128,6 +128,12 @@ def test_late_frames(m):
     fenced, = m.gap_details([170000000, 240000000], queued, latency)['late_frames']
     check(fenced['previous_to_ready_ms'] == -3 and fenced['ready_to_display_ms'] == 73,
           'the matching buffer was ready before either swap inside the gap')
+    check(fenced['ready_interval_ms'] == 22, 'compare consecutive buffers independently of swaps')
+    for prior in ('', '1 170000000 169000000', '1 170000000 9223372036854775807'):
+        partial = prior + '\n2 240000000 167000000'
+        gap, = m.gap_details([170000000, 240000000], queued, partial)['late_frames']
+        check('ready_interval_ms' not in gap and gap['ready_to_display_ms'] == 73,
+              'missing, reversed or pending prior fences cannot establish production time')
     uncertain, = m.gap_details([170000000, 240000000], queued, latency + '\n' + latency)['late_frames']
     check('previous_to_ready_ms' not in uncertain and 'ready_to_display_ms' not in uncertain,
           'never infer a fence from queued swaps or duplicate timestamps')

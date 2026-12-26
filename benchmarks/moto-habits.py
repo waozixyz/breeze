@@ -276,6 +276,11 @@ def gap_details(times, log, latency=''):
         if ready is not None:
             frame['previous_to_ready_ms'] = round((ready - times[i - 1]) / 1e6, 2)
             frame['ready_to_display_ms'] = round((times[i] - ready) / 1e6, 2)
+            # A late buffer can be masked by an earlier one waiting in the
+            # display queue. Measure the actual production interval as well.
+            prior = surface_ready(latency, times[i - 1])
+            if prior is not None and prior <= ready:
+                frame['ready_interval_ms'] = round((ready - prior) / 1e6, 2)
         key = 'late_frames' if times[i] - times[i - 1] > 50_000_000 else 'gaps_30_to_50_ms'
         result[key].append(frame)
     return result
