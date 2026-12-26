@@ -648,3 +648,50 @@ above 50 ms appeared during motion in eight gestures. The 200-habit
 downward fling had a 242.46 ms gap before its final content redraw at
 frame 19 of 20 after the scrollbar fade. This remains unresolved. Neither
 the 30 ms first-dispatch target nor the one-frame repeat target was met.
+
+### First tap after navigation and actual buffer repair
+
+One offline launch per size on Moto e6 play, 730 days, two check/undo pairs.
+The battery sensor read 31.0 °C during setup. The debug timing APK was
+`3abf55a734f5ed3a85e059738649e50a7ff01d17c2f30dadb185d91243c9ae5b` and its
+image was `3e660b112576d84e78ecba58e6a4dbb2fdc64feb079f0c76885a995ed551ec4d`.
+Ziran included moving-row reuse `58a98eed5`, pointer indexing `89a1e29cb`
+and repair tracing `87859f1b2`. Breeze used `64ef4e28a`. Other source
+changes and presentation timing prevent attributing the deltas to one patch.
+Times are milliseconds. Repeat dispatch is the median of three toggles.
+
+| Habits | Tab dispatch | Tab display to tap | First dispatch | Repeat dispatch | First presentation estimate | First durable upper bound |
+| ---: | ---: | --- | ---: | ---: | --- | ---: |
+| 60 | 291.65 | 949.67–951.68 | 35.15 | 25.08 | 87.41–89.42 | 57.33 |
+| 200 | 443.09 | 950.02–952.03 | 39.14 | 24.67 | 104.38–106.39 | 139.51 |
+
+| First tap | Input to receipt, lower bound | Queue | Dispatch end to submit | Submit to swap start | Swap | Swap end to ready | Ready to presentation |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 11.00 | 0.21 | 7.14 | 3.63 | 2.59 | 25.63 | 2.07 |
+| 200 | 12.00 | 0.86 | 6.84 | 3.33 | 2.17 | 25.67 | 14.37 |
+
+The first content swap at each size reported a 530 × 775 change. Both
+back buffers were three swaps old. The renderer combined the change with
+the two intervening swaps and repaired 720 × 1,423 pixels, 2.49 times the
+visible damage area. Repeats also had age three, but repaired only 530 or
+555 × 775 pixels. Median swap-to-ready fell to 9.63 and 11.75 ms. The
+scissor describes the repair extent, not the cost of any one GPU command.
+Discarding history would leave stale pixels in older buffers.
+
+Of the 16.97 ms difference between first presentation estimates, 12.30 ms
+came after readiness. SurfaceFlinger may present an older queued frame
+first. Each tap produced one content swap in 120 ms. Both first cells
+filled 2,085 sampled pixels and both final undos returned to zero.
+Compared with the preceding run, repeat dispatch rose 1.01 ms at 60 and
+fell 2.60 ms at 200. Neither size met the 30 ms first dispatch or 16.67 ms
+repeat goal. These samples cannot establish a sustained speedup.
+
+Restart, failed-write rollback and retry passed at both sizes. The battery
+sensor still read 31.0 °C after removal. Four gestures at 60 had no content
+gap above 50 ms. The upward fling at 200 had a 51.96 ms presentation gap
+at frame 33 of 93. Capture 314 reached its last mounted offset, 3,237,
+after 3,171 and 3,232. The next swap came 69.01 ms later at 3,600 on
+capture 325. Of those 69.01 ms, 60.89 elapsed before the next draw began.
+The old window ran out of rows before its replacement arrived. The reverse
+fling also had a 277.19 ms terminal gap after the fade. Its final draw and
+swap took 6.89 ms. No glide was active on that frame.
