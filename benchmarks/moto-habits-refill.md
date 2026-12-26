@@ -1168,3 +1168,32 @@ The second repeat took 33.85 ms inside dispatch with 2.09 ms in the queue.
 The first repeat dispatched in 27.54 ms but presented at 112–114 ms,
 about 60 ms after swap. These are separate delays. A fast scroll refill
 does not eliminate either one.
+
+## Where a check-in spends time outside retained rows
+
+One Moto e6 play launch with 200 habits, 730 days and three check/undo
+pairs used ARMv7 AOT image `e0fd45fca34a0638ff8a4575752bb25216ffed41657b4ab5fc621f89846b3a90`
+and timing APK `5e8d19af5556e94d90d5d41d5fa3ecc009f0a593cfcceabe432cd4af101016a5`.
+Temporary timers around pointer release and layout recorded 675 mounted
+nodes on each tap. Every pass reused 27 regions and laid out one changed
+region. The two region columns are included in layout. Each median is
+calculated independently over the five taps after the first.
+
+| Tap | Handler ms | Binding ms | Layout ms | Reused regions ms | Changed region ms | Dispatch ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 15.74 | 6.48 | 7.57 | 0.75 | 0.37 | 36.63 |
+| Repeat median | 8.37 | 1.67 | 10.07 | 1.12 | 0.47 | 24.84 |
+
+A second pair of diagnostics used image `b40f059d9428ca800345fd4896e45e0e5cbcdc98c0f4362ef58332e64943c0f8`
+with Habits `852cedac8`. The installed APK hashes were
+`8095e4296da3d651d5da05b6a5d803d7885c38a5b5e1ad92a020ed3822f66cbc`
+and `9acb4bf7f3763245801dd5acc969e2a5e320ee74b089191b63a505a3f7673d11`.
+The old Android metric cache mapped equal-weight integer sizes four pixels
+apart to one slot. On the last five 311-lookup passes each made four JNI
+calls costing 0.81–1.04 ms per pass. Ziran `5d987f8ae` made zero in the
+same passes. Width measurements still missed 8–12 times per pass.
+The second build also timed individual layout nodes. Its three busiest
+containers (2, 3 and 58) each spent about 1 ms outside uncached child
+calls. That time can include a retained child. The probes have different
+overhead, so dispatch differences between these APKs cannot establish a
+speedup.
