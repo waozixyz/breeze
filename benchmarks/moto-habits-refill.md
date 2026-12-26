@@ -2230,3 +2230,46 @@ All ten repeat dispatches were under 16.67 ms. The idle windows of 14.48 and
 25.00 seconds had no tree rebuilds. These are one first tap and five repeats
 per size on this build. The sample cannot establish tail latency or predict
 what happens when the user taps again during the later collection.
+
+## What blocked the first swipe
+
+The [swipe data](moto-habits-pauses-swipes.csv) and [check-ins](moto-habits-pauses-edits.csv)
+come from the Moto e6 play, offline ARMv7 AOT timing builds and the 730-day
+fixture in `moto-habits.py`. Each build ran 200 then 60 habits. Each size
+started with a 26-second settle, three pairs of 200 ms swipes between y=1200
+and y=500 at x=582, then a fresh launch for six edits including undo. The
+harness verified each installed APK hash and removed the isolated package.
+The CSV includes both APK and image identities. The images differ between
+builds. Each size has only one cold pair per build.
+
+`probe` added temporary raster and collection timers. `labels` used the
+ordinary frame timing build with Ziran fca15ac01. Capture starts and durations
+come from the first capture span within 200 ms of each native finger down.
+Ready and shown use the first eligible SurfaceFlinger buffer. Blank fields
+are unmeasured. In particular, the 60-habit reverse had a capture span but
+no matched presentation in the label run.
+
+| Habits | Direction | Cold masks | Raster ms | Capture before ms | Capture with idle preparation ms |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 60 | Forward | 18 | 7.52 | 11.56 | 1.60 |
+| 60 | Reverse | 31 | 14.83 | 29.21 | 6.45 |
+| 200 | Forward | 18 | 9.59 | 14.41 | 1.93 |
+| 200 | Reverse | 35 | 16.38 | 28.60 | 6.44 |
+
+The idle work moved rasterization ahead of the gesture. Across both swipe
+runs with preparation, 58 slices populated masks, none starting between
+finger down and release. The longest took 2.71 ms. The 1.5 ms time check
+runs between labels, so a single raster call can extend a slice.
+
+There was one content gap above 30 ms in each build across 1,065 and 1,068
+frames respectively. All 12 gaps above 50 ms were scrollbar fades. At 200
+habits the median time to first display across six swipes increased from
+56.46 to 83.94 ms despite cheaper cold captures. All four first edits met
+the 30 ms dispatch, 100 ms display and 200 ms durable targets. Repeat dispatch
+reached 19.43 ms with preparation. No idle window recorded a tree rebuild.
+
+The 200-habit edit collection retained 144,104 of 215,108 objects. Root
+marking took 8.43 ms, tracing and weak processing 131.78 ms, large-object
+sweep 10.58 ms, page sweep 40.13 ms and name cleanup 0.91 ms. The swipe run
+retained 153,776 objects and spent 66.86 ms tracing. These are individual
+pauses. Object count alone does not explain their difference.
