@@ -617,3 +617,34 @@ first and subsequent saves. [Ziran pointer matching](https://git.waozi.xyz/ziran
 limits relative selector work to possible targets. A separate carousel
 regression test verified that hovering the input restyles its sibling without
 recomputing slide styles. The Moto probes do not isolate that CSS rule.
+
+### After verified field reuse and selective pointer matching
+
+The new timing build removed the temporary phase probes. The debug APK
+was `41cb0ee43e7771cc06cbaae2b8ce01250153931867499260637d1382736661ac` and
+the portable image was `ca15239ddbac7d5d292bc9b2f582a5022e75219c207ca9dfa33abfe8174b3e07`.
+The checkout also had concurrent app and SDK changes. This is one launch per
+size, so the differences cannot be attributed to a single patch. All values
+are milliseconds. Repeat dispatch is the median of the next three toggles.
+
+| Habits | Tab dispatch | Tab display to tap | First dispatch | Repeat dispatch | First presentation estimate | First durable upper bound |
+| ---: | ---: | --- | ---: | ---: | --- | ---: |
+| 60 | 276.43 | 967.15–969.16 | 36.06 | 24.07 | 104.55–106.56 | 59.32 |
+| 200 | 444.01 | 934.89–936.90 | 37.52 | 27.27 | 102.22–104.23 | 140.07 |
+
+The 60-habit estimate rose by 15.86 ms. Of that, 11.66 ms was between
+surface readiness and presentation (5.66 to 17.32 ms). The other changes
+were 2 ms before receipt, 0.62 ms in the queue, 1.46 ms in dispatch and
+about 0.12 ms from dispatch completion to readiness. First swap to ready
+remained 25.97 and 25.73 ms, versus median repeats of 11.77 and 11.95 ms.
+These timestamps do not identify the GPU operation responsible. A second
+queued buffer can also affect which presentation is observed.
+
+Each tap had exactly one content swap within 120 ms. Both first cells
+filled 2,085 sampled pixels and returned to zero on the last undo. Both
+first writes had exactly the same lengths as in the instrumented build.
+Restart, rollback and retry passed on both histories. No content interval
+above 50 ms appeared during motion in eight gestures. The 200-habit
+downward fling had a 242.46 ms gap before its final content redraw at
+frame 19 of 20 after the scrollbar fade. This remains unresolved. Neither
+the 30 ms first-dispatch target nor the one-frame repeat target was met.
