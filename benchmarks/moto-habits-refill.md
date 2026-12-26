@@ -328,3 +328,55 @@ The log has no runtime work spans for the following 99.22 ms. The tree grew
 from 381 nodes at tab dispatch to 675 by the first check-in on both builds.
 Trace intervening runtime work and scheduling before assigning a cause.
 Two launches per build cannot establish how often the stall occurs.
+
+## Separating idle callbacks from check-in dispatch
+
+A second 60-habit launch reproduced the long queue wait. The Moto received
+finger-up at 957942545.75 ms on its monotonic clock, submitted a frame at
+957942637.72 ms and began dispatch at 957942641.23 ms. The wait was 95.49 ms,
+dispatch took 32.41 ms and the next presentation was 180.76–182.77 ms from
+finger-up. The shell callback before dispatch reported 85 ms inside Practice
+and a change requiring a refresh. These measurements identify the expensive
+callback but do not attribute the entire wait to it.
+
+A separate run instrumented calls inside Practice. Its cross-app award check
+spent 143 ms counting Habits at startup. A later 80 ms Practice poll included
+66 ms recomputing Habits totals and 7 ms in the Practice client. On this run
+the expensive poll fell *after* dispatch. The first tap waited 2.58 ms and
+reached the next presentation in 89.11–91.11 ms. A single good launch can
+therefore mask the problem. Neither run measures the effect of the later
+Habits edit replay change.
+
+Practice now checks its document counter before rereading a successful
+snapshot. After the change, steady Practice polls in the second trace took
+0–4 ms. The first read, forced reads after writes and reads after changes
+still run. Habits reuses its aggregates across empty session lists and
+replays up to 32 contiguous single-day edits. A new history, changed session
+content or broken edit sequence still requires a recount. In particular the
+initial history scan remains synchronous.
+
+The timing harness samples the blue cell fill after collecting the first
+presentation timestamps, and again after undo. These captures check the
+visible result. They do not identify which queued buffer first carried it.
+
+### After replaying recent edits
+
+[Tap samples](moto-habits-queue.csv) from one launch per size on the Moto,
+three check/undo pairs, instrumented Android ARMv7 AOT with service probes
+removed. Breeze `f3179cc2d`, Habits `c754d6884`, Practice `97899139f` and
+the live SDK including `19e46e717`. The release manifest pins `89c745fdc`,
+which lacks the last selective style-copy change. APK SHA-256 was
+`dd390404e1fea927c110e771e0ddcc2653da7b44bbced98046f50de0327471c7`.
+
+| Habits | First queue ms | First dispatch ms | First presentation upper ms | First durable upper ms | Median repeat dispatch ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 60 | 0.84 | 37.39 | 94.71 | 56.42 | 25.07 |
+| 200 | 2.08 | 40.86 | 102.40 | 72.69 | 31.95 |
+
+Both histories passed visible fill and undo (2,085 and zero blue pixels),
+process restart, failed write, unchanged history, retry and undo. The 60-row
+upward fling waited 219.2 ms for dispatch even though the largest presentation
+gap was only 17.75 ms. The 200-row upward fling had a 69.31 ms content gap
+at frame 33 of 91. The downward fling's 277.18 ms gap occurred at frame 18
+of 19, after a scrollbar fade. A final redraw after idle time is not evidence
+of a 277 ms pause during motion. This run predates the list deadline fix.
