@@ -1,0 +1,241 @@
+"""Run after tests/build-skins-android.sh. Requires Pillow, Tesseract and USB Moto."""
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+from PIL import Image, ImageOps
+
+SERIAL = 'ZE2223BQZT'
+PKG = 'xyz.waozi.inbe.skintest'
+APK = 'build/skins-check.apk'
+BASE = 'files/ziran/breeze/'
+
+
+def adb(*args, data=None, check=True):
+    return subprocess.run(['adb', '-s', SERIAL, *args], input=data, stdout=subprocess.PIPE,
+                          check=check, timeout=90).stdout
+
+
+def shell(command, **kwargs):
+    return adb('shell', command, **kwargs).decode().strip()
+
+
+def foreground():
+    if ' ' + PKG + '/' not in shell('dumpsys activity activities | grep mResumedActivity'):
+        raise RuntimeError('Isolated app lost focus')
+
+
+def wait(control, condition=lambda s: True):
+    end = time.monotonic() + 25
+    state = {}
+    while time.monotonic() < end:
+        try:
+            state = json.loads(shell(f'run-as {PKG} cat {BASE}skin-observation 2>/dev/null', check=False))
+        except ValueError:
+            pass
+        if state.get('guest') and control in state['visible'] and condition(state):
+            return state
+        time.sleep(.2)
+    raise TimeoutError((control, state))
+
+
+def launch():
+    shell('am force-stop ' + PKG)
+    shell(f'run-as {PKG} rm -f {BASE}skin-observation')
+    shell(f'am start -W -n {PKG}/com.ziran.app.ZxActivity')
+    return home()
+
+
+def home():
+    return wait('skin-shop', lambda s: not s['running'] and 'skin-done' not in s['visible']
+                and 'practice-home-carousel' in s['visible'])
+
+
+# Moto e6 play density and status bar inset, as in check-backup-android.py.
+def point(box):
+    return (round((box['x'] + box['width']/2)*1.75),
+            round((box['y'] + box['height']/2)*1.75 + 45))
+
+
+def tap(control):
+    print('tap', control, flush=True)
+    state = wait(control)
+    box = state['visible'][control]
+    x, y = point(box)
+    foreground()
+    assert control != 'skin-confirm' and 0 < x < 720 and 45 < y < 45 + state['height']*1.75
+    shell(f'input tap {x} {y}')
+    time.sleep(.45)
+
+
+def saved(state, name):
+    raw = state[name]
+    assert raw.startswith('v:'), (name, raw)
+    return json.loads(raw[2:])
+
+
+def capture(label):
+    foreground()
+    image = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p')))
+    foreground()
+    folder = os.getenv('SKIN_SCREENSHOTS')
+    if folder and label:
+        image.crop((0, 45, image.width, image.height-84)).save(Path(folder)/(label+'.png'))
+    return image
+
+
+def digits(box, name, index):
+    # Inspect the actual rendered center, independent of the accessible label.
+    x, y = point(box)
+    image = capture(name if not index else '')
+    region = image.crop((x-86, y-48, x+86, y+48)).convert('L')
+    ink = region.point(lambda p: 0 if p < 70 else 255)
+    if ink.histogram()[0] > region.width * region.height / 2:
+        ink = region.point(lambda p: 0 if p > 230 else 255)
+    bounds = ImageOps.invert(ink).getbbox()
+    assert bounds and bounds[3]-bounds[1] >= 20, 'Missing center glyph'
+    # The seconds suffix alone must never pass as a visible count. These short
+    # sessions only reach single digits. Isolate the digit from the smaller s.
+    glyph = ink.crop(bounds)
+    if name == 'patterns':
+        columns = ImageOps.invert(glyph).getprojection()[0]
+        gap = next((x for x, filled in enumerate(columns) if not filled), None)
+        assert gap and gap < glyph.width - 4, 'Expected a digit followed by s'
+        glyph = glyph.crop((0, 0, gap, glyph.height))
+    data = io.BytesIO()
+    ImageOps.expand(glyph, 16, 255).save(data, 'PNG')
+    for mode in ['10', '8']:
+        result = subprocess.check_output(['tesseract', 'stdin', 'stdout', '--psm', mode,
+                                          '-c', 'tessedit_char_whitelist=0123456789'],
+                                         input=data.getvalue(), timeout=10).decode().strip()
+        if re.fullmatch(r'[0-9]', result):
+            return int(result)
+    raise AssertionError(f'Unreadable {name} center at sample {index}')
+
+
+def session(name):
+    start = 'practice-start-' + name
+    for _ in range(4):
+        state = wait('practice-home-carousel')
+        if state['start'] == start:
+            break
+        _, y = point(state['visible']['practice-home-carousel'])
+        foreground()
+        shell(f'input swipe 580 {y} 140 {y} 350')
+        wait('practice-home-carousel', lambda s: s['start'] != state['start'])
+        time.sleep(.7)
+    assert wait(start)['start'] == start
+    tap(start)
+    prefix = 'practice-' + name
+    circle = prefix + '-circle'
+    wait(circle, lambda s: s['running'])
+    time.sleep(1)
+    samples = []
+    for index in range(7):
+        samples.append(digits(wait(circle)['visible'][circle], name, index))
+        time.sleep(.45)
+    print(name, 'rendered center samples', samples, flush=True)
+    assert len(set(samples)) >= 2, (name, samples)
+    tap(prefix + '-exit')
+    tap(prefix + '-exit-discard')
+    wait('practice-home-carousel', lambda s: not s['running'])
+
+
+def regression():
+    shell(f'run-as {PKG} mkdir -p {BASE}')
+    for key, content in [('guide', '{"version":1,"step":3,"done":true}'), ('skin-test', 'guest')]:
+        shell(f"run-as {PKG} sh -c 'cat > {BASE}{key}'", data=content.encode())
+    initial = launch()
+    assert not initial['wallet'] and not initial['looks']
+    capture('home')
+    tap('skin-chest')
+    wait('skin-claim')
+    capture('daily')
+    tap('skin-claim')
+    claimed = wait('skin-done', lambda s: bool(s['wallet']))
+    wallet = saved(claimed, 'wallet')
+    assert wallet['claims'] == 1 and wallet['activity'] == [10] and wallet['lastDay'] > 0
+    tap('skin-done')
+    home()
+    tap('skin-chest')
+    tap('skin-claim')
+    tap('skin-done')
+    assert home()['wallet'] == claimed['wallet']
+    tap('skin-shop')
+    tap('skin-tile-0')
+    capture('lotus')
+    tap('skin-apply')
+    assert saved(home(), 'looks')['active'] == 0
+    tap('skin-shop')
+    tap('skin-tab-1')
+    for placement, style in [(1, 1), (2, 2), (2, 3)]:
+        tap(f'skin-position-{placement}')
+        tap(f'skin-style-{style}')
+        if style == 3:
+            tap('skin-center-1')
+            capture('ring')
+        tap('skin-apply')
+        look = saved(home(), 'looks')['looks'][0]
+        assert (look['placement'], look['style']) == (placement, style), look
+        if style != 3:
+            tap('skin-shop')
+            tap('skin-tab-1')
+    equipped = home()
+    looks = saved(equipped, 'looks')
+    lotus = looks['looks'][0]
+    assert looks['active'] == 0 and (lotus['placement'], lotus['style'], lotus['center']) == (2, 3, 1), lotus
+    tap('skin-shop')
+    tap('skin-tile-2')
+    wait('skin-preview')
+    capture('ember')
+    tap('skin-apply')
+    wait('skin-confirm')
+    capture('cancel')
+    tap('skin-cancel')
+    wait('skin-preview')
+    tap('skin-done')
+    for state in [home(), launch()]:
+        assert state['wallet'] == claimed['wallet'] and state['looks'] == equipped['looks']
+    print('PASS guest claim, repeat, Lotus hidden ring, Ember cancel and restart', flush=True)
+    # Count breaths in Wim Hof, then use phase seconds in Patterns.
+    tap('skin-shop')
+    tap('skin-tab-1')
+    tap('skin-center-0')
+    tap('skin-apply')
+    assert saved(home(), 'looks')['looks'][0]['center'] == 0
+    session('whm')
+    tap('skin-shop')
+    tap('skin-tab-1')
+    tap('skin-center-1')
+    tap('skin-apply')
+    assert home()['looks'] == equipped['looks']
+    session('patterns')
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError('Run with Python assertions enabled')
+    os.chdir(Path(__file__).resolve().parents[1])
+    permissions = subprocess.check_output(['aapt', 'dump', 'permissions', APK], text=True)
+    if 'android.permission.INTERNET' in permissions or f'package: {PKG}\n' not in permissions:
+        raise RuntimeError('Expected offline skin test APK')
+    with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:
+        subprocess.run(['flock', '-w', '600', str(lock.fileno())], pass_fds=(lock.fileno(),), check=True)
+        if shell('getprop ro.serialno') != SERIAL or shell('pm path ' + PKG, check=False):
+            raise RuntimeError('Wrong phone or test package already present')
+        if b'Success' not in adb('install', '-t', APK):
+            raise RuntimeError('Install failed')
+        try:
+            regression()
+        finally:
+            if b'Success' not in adb('uninstall', PKG):
+                raise RuntimeError('Failed to remove test package')
+    print('PASS Moto skins and cleanup')
+
+
+if __name__ == '__main__':
+    main()
