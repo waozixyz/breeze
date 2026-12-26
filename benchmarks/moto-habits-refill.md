@@ -416,3 +416,71 @@ stay short while the release waits. These traces do not isolate the work
 already running when the release arrived. Correlate the current process's
 move, frame callback, tree, layout and collection spans with release receipt
 before attributing those 307.67 ms to one operation.
+
+### What blocked release dispatch during a reverse swipe
+
+The offline ARMv7 AOT diagnostic APK had SHA-256
+`b051cf5928489110db904d68e71764b7434f714260295f64cb24f239650f99b5`.
+For this run `measure` used the usual 60 and 200 habit fixtures and gestures,
+without the tap series. Each swipe collected input timing and temporary
+monotonic spans from its own process. The probes surrounded `gesture.touch`,
+`zx_ui_tree_refresh`, layout, motion, frame callbacks, pan frames and idle
+collection. Each native span included the node count and runtime collection
+round. These probes are absent from the following build.
+
+On the 200-habit downward swipe the release arrived 219.18 ms after the
+initial press event. Times below use the same monotonic origin, in ms.
+
+| Work | Start | End | Duration |
+| --- | ---: | ---: | ---: |
+| First slow move | 71.63 | 394.58 | 322.95 |
+| Tree inside that move | 83.33 | 368.51 | 285.17 |
+| Layout | 372.35 | 389.06 | 16.71 |
+| Next move | 395.32 | 501.56 | 106.24 |
+| Tree inside that move | 405.25 | 475.82 | 70.57 |
+| Layout | 479.67 | 495.91 | 16.24 |
+| Release dispatch | 502.29 | 510.22 | 7.93 |
+
+Both tree passes ended with 1,431 nodes and collection round 3. Together
+they occupied about 220 ms of the 283.11 ms queue delay after receipt.
+The 60-habit reverse swipe waited 52.26 ms during a 164.28 ms tree refresh
+with 1,346 nodes. Neither reverse swipe had a presentation gap over 30 ms.
+The exact reason for each invalidation is not encoded by these spans.
+The earlier 307.67 ms upward fling was a different run and had no such probes.
+
+### After deferring unchanged moves and reusing mounted scroll geometry
+
+Ziran `1ba7d1ce9` keeps the deferred press through small unchanged moves.
+The nested-list regression failed before the change on a two-pixel move
+and passed afterwards. `4d4366092` allows a covered scroll to take a
+layout pass without running the application tree again. The native wheel
+fixture checks that both nested offsets commit in the same frame without
+advancing the JSX generation. The full native scroll suite passed locally.
+
+The fresh ARMv7 AOT timing APK had SHA-256
+`c4d668034c4e3d4da916f358a4e6ed58365c06d37e441557034567ce0cf38b5f`.
+The previous touch and layout probes were removed. This live checkout had
+separate `ZX_SCROLL` tree timers, including total refreshes of at least
+8 ms. Concurrent source changes, different probes and a single launch per
+size make this a diagnostic comparison. It does not establish a speedup
+percentage. Both runs used the disposable package, removed after testing.
+
+| Habits | Gesture | Queue before release dispatch (ms) | Dispatch (ms) | Mid-motion content gaps over 50 ms |
+| --- | --- | ---: | ---: | --- |
+| 60 | Swipe up | 0.92 | 3.28 | None |
+| 60 | Swipe down | 5.06 | 4.67 | None |
+| 60 | Fling up | 23.20 | 3.20 | None |
+| 60 | Fling down | 5.45 | 4.40 | None |
+| 200 | Swipe up | 0.62 | 2.96 | None |
+| 200 | Swipe down | 4.39 | 4.99 | None |
+| 200 | Fling up | 70.52 | 68.00 | 121.25 and 69.26 ms |
+| 200 | Fling down | 4.10 | 4.60 | None before the fade |
+
+Neither reverse swipe logged a tree refresh over the threshold during
+dispatch. Neither did the slow 200-habit fling release. The first two long
+refreshes in that fling started 376.94 and 643.61 ms after release receipt.
+They lasted 210.79 and 170.32 ms with 194.73 and 160.36 ms inside `build`.
+The two late content frames were 22 and 30 of 75. Their draw and swap times
+were 12.66 and 11.83 ms. Frame spacing alone cannot attribute the earlier
+input wait to those later refills. The downward fling had a 242.46 ms gap
+before its final content redraw after the scrollbar fade, excluded above.
