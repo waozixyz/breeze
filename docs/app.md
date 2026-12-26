@@ -10,6 +10,11 @@ steps and schedule before saving. Guided steps open Practice. A saved session
 for that activity on the same day counts, including one finished earlier.
 Leaving without saving does not complete the step.
 
+Choose **Routines feedback** on Today to record test results and comments.
+The draft stays on this device for the selected profile. Use **Review → Copy feedback**
+and paste the report into a message. Nothing is sent automatically. Choose
+**Clear draft** and confirm to remove your answers.
+
 Practice's Tai Chi and Workout figures open `assets/figure/woman.vrm` and
 `man.vrm` from the running app, so Breeze carries the same two CC0 models
 ([licence and source](../../practice/assets/figure/MODELS.md)) and its Android

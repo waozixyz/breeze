@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Pin Routines from Apps and start guided practices from editable daily checklists.
+- Pin Routines from Apps and start guided practices from editable daily checklists. Review and copy feedback from Routines.
 - Reward names suggest an icon until you choose one yourself.
 - Desktop controls show a hand pointer over clickable cards, icons and dialog actions.
 - Sun Salutation shows completed rounds and duration and lets you save, discard or resume when leaving early.
