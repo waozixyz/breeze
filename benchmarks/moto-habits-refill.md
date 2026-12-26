@@ -484,3 +484,41 @@ The two late content frames were 22 and 30 of 75. Their draw and swap times
 were 12.66 and 11.83 ms. Frame spacing alone cannot attribute the earlier
 input wait to those later refills. The downward fling had a 242.46 ms gap
 before its final content redraw after the scrollbar fade, excluded above.
+
+## Reusing styles as rows change slots
+
+Ziran `d27d24231` allows retained rows to move between slots when the
+initial CSS identity still matches. In the same Linux sliding-window
+fixture, 128 moves and theme updates required 17,400 style computations
+before and 9,000 after. Both matched the 177,100-computation fresh render.
+
+On the Moto e6 play, `moto-habits.py` ran one cold launch per size with
+730 days of offline history and two check/undo pairs. The current-tree
+ARMv7 AOT `2.3.6-timing` build used input and frame timers. Its APK SHA-256
+was `1fbbf93c6466e376e48a509c57aa4fc5d83a1d8a02f7da492ac417b05ecbf28a`
+and image SHA-256 was `a20b461c9456e4d05d32ce79e4842d5919e681b22249e0d1a2dc1fd14daa2cf6`.
+This run predates scroll-box reuse for targeted updates.
+
+| Habits | Tab shown to first tap (ms) | First queue (ms) | First dispatch (ms) | Median of three repeat dispatches (ms) | First swap (ms) | First presentation (ms) | First durable upper bound (ms) |
+| --- | --- | ---: | ---: | ---: | --- | --- | ---: |
+| 60 | 985.55–987.56 | 0.40 | 38.99 | 25.53 | 65.33–67.34 | 103.50–105.51 | 87.98 |
+| 200 | 955.63–957.64 | 2.24 | 45.96 | 36.33 | 72.35–74.35 | 116.12–118.12 | 98.35 |
+
+Both first taps missed the 100 ms display target. Finger lift preceded
+receipt by about 15 and 12 ms respectively. The matched swap preceded
+presentation by 38.17 and 43.77 ms. The save overlapped display work.
+Each check filled 2,085 sampled pixels and each final undo left zero.
+Process restart, failed-write rollback and a successful control edit
+passed at both sizes. The disposable package was removed.
+
+| Habits | Swipe up | Swipe down | Fling up | Fling down |
+| --- | --- | --- | --- | --- |
+| 60 | 0.26 / 2.05 | 6.59 / 1.41 | 8.09 / 1.55 | 4.80 / 4.35 |
+| 200 | 0.25 / 2.13 | 4.13 / 3.57 | 3.09 / 3.76 | 5.66 / 4.09 |
+
+Values are release queue / dispatch in ms. No mid-motion content gap
+exceeded 50 ms in these eight gestures. The 200-habit downward fling had
+a 242.50 ms gap before its final redraw after the scrollbar fade. The
+200-habit upward fling presented 94 frames. Its previous two stalls did
+not recur in this sample. Different probes, prior taps and a single run
+prevent attributing that difference to style reuse alone.
