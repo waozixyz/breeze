@@ -1988,3 +1988,58 @@ file comparison after each edit, forced restart and failed-write rollback.
 On the latest build all four gestures per size had zero content intervals
 over 30 ms. The approximately 381 ms intervals on upward swipes ended in
 scrollbar fades. This sample covers the offline guest fixture only.
+
+## Cold layout, row construction and the next frame
+
+The Moto e6 play ran the offline ARMv7 AOT timing build of Inner Breeze
+2.3.6 with 730 days of synthetic history. Each build had ten new processes
+per size, alternating fixture order. Builds ran in separate batches, so
+these differences are descriptive. The baseline is `latest` in
+[the preceding run](moto-habits-awards.csv). The [new launch samples](moto-habits-width.csv)
+include both installed APK and image digests. Battery temperature was 31 °C
+in `cold` and 33 °C in `final`. Battery temperature alone cannot establish
+CPU throttling. Values are medians in ms. With ten trials the nearest-rank
+p95 equals the maximum. Presentation is the upper bound for the first
+presentation after the correlated swap.
+
+| Build | Habits | Trees in dispatch | Tree | Layout | Dispatch | Capture | Presentation | Dispatch p95 | Presentation p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 60 | 2 | 90.35 | 13.12 | 109.34 | 47.38 | 206.49 | 117.06 | 230.95 |
+| Cold width | 60 | 1 | 82.63 | 12.11 | 100.15 | 47.57 | 201.80 | 104.17 | 237.12 |
+| Final | 60 | 1 | 73.76 | 10.25 | 89.94 | 46.98 | 191.19 | 96.58 | 224.47 |
+| Baseline | 200 | 2 | 109.90 | 13.13 | 129.27 | 48.08 | 233.89 | 146.65 | 264.44 |
+| Cold width | 200 | 1 | 103.06 | 12.93 | 120.93 | 46.72 | 227.10 | 136.01 | 238.41 |
+| Final | 200 | 1 | 87.64 | 11.84 | 104.12 | 47.65 | 208.40 | 107.76 | 228.80 |
+
+The `cold` experiment used the renderer width change in `2195b9886` and
+seven minimum-width labels from UI `b2d6df2`. The first pass formerly
+stopped before the rows. Removing the retry saves only the duplicated
+work above the rows. The final view uses one intrinsic-width column to
+measure the widest label. Ziran checks both estimates during real layout
+and corrects a mismatch before paint. The desktop test raises the heading
+font to 64 px and checks the column expands.
+
+A diagnostic build between batches measured two launches per size with
+markers inside tree construction. It used Habits `77c45eb` and temporary
+timing code, excluded from the table. All four builds reached the progress
+label at node 13, after 23.54–24.39 ms at 60 and 41.39–41.92 ms at 200.
+All ended at 375 nodes. The extra time was already present before the list.
+The markers include eager evaluation and do not isolate a single function.
+Initial styling accumulated 23.13–24.91 ms across the tree. The first rows
+cost more than the later rows as the computed style cache filled.
+
+The final batch used Ziran `81e899d3d` and Habits `d12e24e`. It reuses
+verified ancestor identities for CSS variables, excludes fixed controls
+from the initial row count, shares calendar work, and skips completion
+views when every saved day precedes today and no linked sessions exist.
+It retains the due IDs for incremental edits. These changes were measured
+together. The 18–19% dispatch reduction cannot be assigned to CSS alone.
+Scene capture still took about 47 ms at both sizes.
+
+`later_tree_ms` records a separate tree begun after dispatch and before
+the first swap, when visible in the log. A blank means unobserved. The
+instrumented run showed the prepared list growing from 375 to 669 nodes.
+The final run captured later trees on 7/10 and 8/10 launches respectively,
+with medians of 40.30 and 41.57 ms. This work can overlap presentation.
+Adding it to dispatch or assuming it ran on every check-in would overstate
+latency. Any change to this reserve needs a first-fling coverage test.
