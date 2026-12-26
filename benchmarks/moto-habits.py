@@ -142,17 +142,19 @@ def input_events(pid, marker):
     for e in collect(input_trace(pid))['events']:
         if e['event_id'] <= marker:
             continue
-        swaps = [s['swap_end_ns'] for s in e.get('scenes', [])
-                 if s.get('outcome') == 'presented']
+        first = min((s for s in e.get('scenes', []) if s.get('outcome') == 'presented'),
+                    key=lambda s: s['swap_end_ns'], default=None)
         events.append(dict(event_id=e['event_id'], outcome=e['outcome'],
                            receive_monotonic_bounds_ns=e.get('receive_monotonic_bounds_ns'),
+                           dispatch_start_ns=e.get('dispatch_start_ns'),
+                           first_scene=first,
                            dispatch_end_ns=e.get('dispatch_end_ns'),
                            receive_to_dispatch_ms=e.get('receive_to_dispatch_ms'),
                            dispatch_ms=e.get('dispatch_ms'),
                            dispatch_cpu_ms=e.get('dispatch_cpu_ms'),
                            input_to_swap_bounds_ms=e.get('input_to_swap_bounds_ms'),
                            event_monotonic_bounds_ns=e.get('event_monotonic_bounds_ns'),
-                           first_swap_ns=min(swaps) if swaps else None))
+                           first_swap_ns=first['swap_end_ns'] if first else None))
     return events
 
 
@@ -575,7 +577,8 @@ def open_habits():
     deadline = time.monotonic() + 25
     while time.monotonic() < deadline:
         logs = input_trace(pid)
-        if any(line.startswith(f'ZX_INPUT\t{marker + 1}\tswap\t') for line in logs):
+        # The second field is the trace version. The collector joins scene IDs to inputs.
+        if any(line.startswith('ZX_INPUT\t1\tswap\t') for line in logs):
             tab = input_events(pid, marker)
             if len(tab) == 1 and tab[0]['first_swap_ns']:
                 break
@@ -583,6 +586,23 @@ def open_habits():
     else:
         raise RuntimeError('No Habits tab swap')
     return pid, first, report, marker, tab[0]
+
+
+def tab_work(log, tab):
+    """Keep overlapping intervals separate. A frame can include a tree and layout."""
+    start = tab['dispatch_start_ns']
+    received = tab['receive_monotonic_bounds_ns'][1]
+    spans = []
+    for line in log.splitlines():
+        fields = line.split('\t')
+        if len(fields) != 4 or fields[0] != 'ZX_UI_WORK':
+            continue
+        begin, end = map(int, fields[2:])
+        if end <= received or begin >= tab['first_swap_ns']:
+            continue
+        spans.append(dict(phase=fields[1], start_ms=round((begin - start) / 1e6, 3),
+                          end_ms=round((end - start) / 1e6, 3)))
+    return spans
 
 
 def navigation(identity, path, template, sizes, iteration, folder, launches):
@@ -604,7 +624,9 @@ def navigation(identity, path, template, sizes, iteration, folder, launches):
                 if time.monotonic() >= deadline:
                     raise RuntimeError('Missing tab presentation')
                 time.sleep(.05)
+            log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_UI_WORK:I', '*:S')
             row = dict(**identity, run=iteration, launch=trial + 1, habits=size, days=days,
+                       ui_work=tab_work(log.decode(), tab),
                        battery_temperature=temperature, pid=int(pid), event=tab,
                        first_frame_to_tab_ms=round((tab['event_monotonic_bounds_ns'][0] - int(first[1])) / 1e6, 2),
                        presentation_ms=present_bounds(times, tab))

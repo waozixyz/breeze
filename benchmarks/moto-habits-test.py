@@ -45,7 +45,13 @@ def test_navigation():
     m.seed = lambda path, data: order.append(data)
     m.shell = lambda command: 'temperature: 300' if 'battery' in command else 'frames'
     m.presented = lambda text: [10000000, 11000000, 17000000]
-    tab = dict(first_swap_ns=11000000, event_monotonic_bounds_ns=[4000000, 6000000],
+    m.adb = lambda *args: (b'ZX_UI_WORK\tframe\t1000000\t4000000\n'
+                           b'ZX_UI_WORK\tframe\t4000000\t7000000\n'
+                           b'ZX_UI_WORK\ttree\t7500000\t8000000\n'
+                           b'ZX_UI_WORK\tcapture\t9000000\t10500000\n'
+                           b'ZX_UI_WORK\tframe\t11000000\t12500000\n')
+    tab = dict(dispatch_start_ns=7000000, receive_monotonic_bounds_ns=[5000000, 6000000],
+               first_swap_ns=11000000, event_monotonic_bounds_ns=[4000000, 6000000],
                dispatch_cpu_ms=2.5)
     m.open_habits = lambda: (str(len(order)), [None, b'1000000'], 'report', 0, tab)
     identity = dict(apk_sha256='a' * 64, image_sha256='b' * 64)
@@ -56,6 +62,10 @@ def test_navigation():
                       key=lambda r: r['pid'])
         check([r['habits'] for r in rows] == [60, 200, 200, 60, 200, 60, 60, 200],
               'alternate cold fixtures across trials and installations')
+        check(rows[0]['ui_work'] == [dict(phase='frame', start_ms=-3, end_ms=0),
+                                     dict(phase='tree', start_ms=.5, end_ms=1),
+                                     dict(phase='capture', start_ms=2, end_ms=3.5)],
+              'keep overlapping work before dispatch and exclude unrelated frames')
         check(all(r['presentation_ms'] == [11, 13] and r['first_frame_to_tab_ms'] == 3
                   and r['event'] == tab and r['image_sha256'] == identity['image_sha256']
                   and r['battery_temperature'] == 'temperature: 300' for r in rows),

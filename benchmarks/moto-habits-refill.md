@@ -1874,3 +1874,35 @@ at 60 and 17.87, 11.80 and 11.91 ms at 200. The first undo at 200 exceeded
 fill returned from 2,085 pixels to zero. The navigation-only runs do not add
 check-in samples. The disposable installs were removed. The release lock
 was not used for this local-source comparison.
+
+### Cold tab entry with measured style reuse
+
+[Individual samples](moto-habits-measured-retry.csv) cover four disposable
+Moto installations in A/B/A/B order with five cold launches per size per
+installation. Each pair alternated fixture order. The ARMv7 timing APKs
+used identical `app.zx` bytes (`aecd1f871fede9e583a42502d43880dcfd77b3e1a1e3fc56afedb4a94882b1f5`).
+Battery readings ranged from 32 to 33 °C. The input happened about one second
+after the first frame. A used the preceding history optimization. B also
+included picture cache and pan changes alongside [style reuse](https://git.waozi.xyz/ziran/ziran/commit/eb2c3033b84719664605a8836e96933fdeb00c4a).
+The later flex minimum-width change is outside this comparison.
+
+- A `d608be78488018c30e4a2c171dcd457d0ee86be0f80c8a8d2647d21f6e92a2df`
+- B `34c0e3a2b85c0bf0125dc7cef5b6be8fbe5912542a77c72358be8aac7f706e82`
+
+Each cell gives median / maximum milliseconds. With ten samples per row,
+nearest-rank p95 equals the maximum. The last two columns use the upper
+input-clock bound. SurfaceFlinger can still present an older queued buffer.
+
+| Habits | Build | Received to dispatch | Dispatch | Dispatch end to swap | Input to swap | Input to next presentation |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| 60 | A | 5.64 / 140.16 | 111.85 / 135.93 | 61.27 / 80.26 | 196.89 / 329.16 | 215.31 / 340.88 |
+| 60 | B | 0.46 / 94.01 | 108.32 / 112.80 | 61.48 / 76.37 | 190.14 / 280.57 | 222.53 / 296.84 |
+| 200 | A | 3.38 / 7.80 | 124.76 / 131.93 | 62.34 / 64.45 | 207.16 / 215.66 | 226.03 / 238.53 |
+| 200 | B | 3.54 / 13.49 | 122.59 / 129.78 | 63.45 / 67.20 | 208.87 / 215.89 | 226.47 / 246.46 |
+
+These launches show no median display improvement. At 60, the median from
+swap to the next presentation increased from 15.76 to 22.97 ms. The worst
+A launch waited 140.16 ms before dispatch, spent 105.5 ms in dispatch and
+then waited 68.5 ms for swap. Its handler was faster than the cohort median.
+The pre-dispatch delay and the roughly 62 ms after dispatch need separate
+attribution. Medians across stages describe different samples.
