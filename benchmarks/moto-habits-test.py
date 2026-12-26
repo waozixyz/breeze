@@ -25,6 +25,23 @@ def check(condition, message):
         raise SystemExit('FAIL ' + message)
 
 
+def test_record_result(m):
+    identity = dict(apk_sha256='a' * 64, image_sha256='b' * 64)
+    row = dict(run=1, habits=60, up=dict(intervals_ns=[17000000]))
+    with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()) as output:
+        folder = Path(root)
+        m.record_result(None, identity, 'motion', row)
+        m.record_result(folder, identity, 'motion', row)
+        check(output.getvalue().splitlines() == [json.dumps(row)] * 2, 'preserve stdout')
+        path = folder / 'motion-aaaaaaaaaaaa-1-60.json'
+        check(json.loads(path.read_text()) == {**row, **identity}, 'retain motion identity')
+        try:
+            m.record_result(folder, identity, 'motion', row)
+        except FileExistsError:
+            return
+        check(False, 'preserve previous measurements')
+
+
 def test_build_identity(m):
     with tempfile.TemporaryDirectory() as root:
         apk = Path(root) / 'timing.apk'
@@ -420,6 +437,7 @@ def test_stages():
 test_stages()
 load_and_run = load()
 test_build_identity(load_and_run)
+test_record_result(load_and_run)
 test_swipe_start(load_and_run)
 test_slow_follow_up(load_and_run)
 test_navigation()

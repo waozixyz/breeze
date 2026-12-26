@@ -401,6 +401,7 @@ def swipe(layer, start, end, timing, ms=200):
         events = input_events(pid, marker)
         if len(events) != 1 or events[0]['dispatch_ms'] is None:
             raise RuntimeError('Expected one dispatched swipe in the timing trace')
+        result['intervals_ns'] = intervals
         result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
         result['release_dispatch_ms'] = events[0]['dispatch_ms']
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
@@ -769,6 +770,7 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
     frames = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I',
                  'ZX_REPAIR:I', 'ZX_FRAME:I', 'ZX_UI_WORK:I', '*:S').decode()
     events = {e['event_id']: e for e in report['events']}
+    report['tab_work'] = tab_work(frames, tab)
     for sample in samples:
         event = events[sample['write']['event_id']]
         swap = min(s['swap_end_ns'] for s in event['scenes'] if s['outcome'] == 'presented')
@@ -780,6 +782,14 @@ def first_check_in(identity, path, data, size, iteration, folder, pairs):
                   habits=size, input_timing=True, check_ins=samples, idle=idle, **identity)
     with stem.with_suffix('.json').open('x') as out:
         json.dump(report, out, indent=2)
+
+
+def record_result(folder, identity, kind, result):
+    if folder is not None:
+        name = f"{kind}-{identity['apk_sha256'][:12]}-{result['run']}-{result['habits']}.json"
+        with (folder / name).open('x') as out:
+            json.dump({**result, **identity}, out, indent=2)
+    print(json.dumps(result), flush=True)
 
 
 def measure(apk, iteration, timing, sizes, rollback_only, pairs, tab_launches=0):
@@ -832,7 +842,7 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs, tab_launches=0)
                           down=swipe(layer, 500, 1200, timing),
                           fling_up=swipe(layer, 1300, 250, timing, 90),
                           fling_down=return_fling(layer, timing))
-            print(json.dumps(result), flush=True)
+            record_result(timing, identity, 'motion', result)
             time.sleep(2)
             if timing is not None:
                 # Exercise the cold reader too. The following control edit and
@@ -843,9 +853,9 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs, tab_launches=0)
                 tap(270, 1410, 5)
                 if shell(f'pidof {PACKAGE}') == old_pid:
                     raise RuntimeError('Expected a new process for the saved history')
-                print(json.dumps(dict(run=iteration, habits=size, reopened=True,
-                                      rollback=rollback_probe(paths[0], 362, 415, data, timing, size))),
-                      flush=True)
+                recovery = dict(run=iteration, habits=size, reopened=True,
+                                rollback=rollback_probe(paths[0], 362, 415, data, timing, size))
+                record_result(timing, identity, 'recovery', recovery)
     finally:
         if 'Success' not in adb('uninstall', PACKAGE).decode():
             raise RuntimeError('Could not remove the disposable test installation')
