@@ -148,6 +148,14 @@ def test_late_frames(m):
           detail['late_frames'][0]['scroll']['draw_ms'] == 3.5 and
           detail['over_30_ms_by_kind']['unattributed'] == 2,
           'retain each gap once and split by unrounded duration at 50 ms')
+    work = ('ZX_UI_WORK\ttree\t160000000\t180000000\n'
+            'ZX_UI_WORK\tlayout\t180000000\t190000000\n'
+            'ZX_UI_WORK\tcapture\t240000000\t250000000\n'
+            'ZX_UI_WORK\tframe\t155000000\t170000000\n')
+    gap, = m.gap_details([170000000, 240000000], log + work)['late_frames']
+    check(gap['ui_work'] == [dict(phase='tree', start_ms=-10, end_ms=10),
+                             dict(phase='layout', start_ms=10, end_ms=20)],
+          'preserve overlapping UI spans and exclude work touching only the endpoints')
     stale, fresh = m.late_frames([100000000, 170000000, 240000000], log)
     check(stale['kind'] == 'unattributed' and stale['draw_and_swap_ms'] is None,
           'ignore swaps before the gap and failed swaps')

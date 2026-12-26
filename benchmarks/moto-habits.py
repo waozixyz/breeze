@@ -273,6 +273,7 @@ def gap_details(times, log, latency=''):
                                       for kind in kinds}, late_frames=[], gaps_30_to_50_ms=[])
     for frame in misses:
         i = frame['index']
+        frame['ui_work'] = work_spans(log, times[i - 1], times[i], times[i - 1])
         # Match the actual presentation independently of the swap queue. A
         # queued buffer can be ready even before the preceding presentation.
         ready = surface_ready(latency, times[i])
@@ -368,7 +369,7 @@ def swipe(layer, start, end, timing, ms=200):
             raise RuntimeError('Expected one dispatched swipe in the timing trace')
         result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
         result['release_dispatch_ms'] = events[0]['dispatch_ms']
-        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', 'ZX_PHASE:I', '*:S').decode()
+        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
         result['release_motion'] = release_motion(events[0], log)
         result['glide_limits'] = glide_limits(times, log)
         result.update(gap_details(times, log, after))
@@ -589,16 +590,19 @@ def open_habits():
 
 
 def tab_work(log, tab):
-    """Keep overlapping intervals separate. A frame can include a tree and layout."""
-    start = tab['dispatch_start_ns']
-    received = tab['receive_monotonic_bounds_ns'][1]
+    return work_spans(log, tab['receive_monotonic_bounds_ns'][1], tab['first_swap_ns'],
+                      tab['dispatch_start_ns'])
+
+
+def work_spans(log, lower, upper, start):
+    """Keep whole overlapping spans. A frame can include a tree and layout."""
     spans = []
     for line in log.splitlines():
         fields = line.split('\t')
         if len(fields) != 4 or fields[0] != 'ZX_UI_WORK':
             continue
         begin, end = map(int, fields[2:])
-        if end <= received or begin >= tab['first_swap_ns']:
+        if end <= lower or begin >= upper:
             continue
         spans.append(dict(phase=fields[1], start_ms=round((begin - start) / 1e6, 3),
                           end_ms=round((end - start) / 1e6, 3)))
