@@ -201,7 +201,12 @@ def tap_frames(log, swap_ns):
     if len(matched) != 1:
         return None
     start = matched[0]
-    return [dict(after_ms=round((end - start) / 1e6, 2), rect=damage.get(end),
+    repairs = {}
+    for line in log.splitlines():
+        fields = line.split()
+        if line.startswith('ZX_REPAIR\t') and len(fields) == 7:
+            repairs[int(fields[1])] = dict(age=int(fields[2]), rect=list(map(int, fields[3:])))
+    return [dict(repair=repairs.get(end), after_ms=round((end - start) / 1e6, 2), rect=damage.get(end),
                  kind=frame_kind(damage.get(end)))
             for end in sorted(swaps) if start <= end < start + 120_000_000]
 
@@ -487,7 +492,8 @@ def first_check_in(apk, path, data, size, iteration, folder, pairs):
         log.write('\n'.join(lines) + '\n')
     report = input_collector()(lines)
     # Read once after all taps to avoid polling during the measured path.
-    frames = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_FRAME:I', '*:S').decode()
+    frames = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I',
+                 'ZX_REPAIR:I', 'ZX_FRAME:I', '*:S').decode()
     events = {e['event_id']: e for e in report['events']}
     for sample in samples:
         event = events[sample['write']['event_id']]
