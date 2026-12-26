@@ -105,6 +105,12 @@ def test_late_frames(m):
     check(not m.late_frames(boundary, log), 'keep legacy 50 ms threshold')
     miss, = m.late_frames(boundary, log, 30)
     check(miss['index'] == 2, 'use nanoseconds before rounding for the 30 ms target')
+    detail = m.gap_details(boundary + [220000001, 270000002], log)
+    check([f['index'] for f in detail['gaps_30_to_50_ms']] == [2, 3] and
+          [f['index'] for f in detail['late_frames']] == [4] and
+          detail['late_frames'][0]['scroll']['draw_ms'] == 3.5 and
+          detail['over_30_ms_by_kind']['unattributed'] == 2,
+          'retain each gap once and split by unrounded duration at 50 ms')
     stale, fresh = m.late_frames([100000000, 170000000, 240000000], log)
     check(stale['kind'] == 'unattributed' and stale['draw_and_swap_ms'] is None,
           'ignore swaps before the gap and failed swaps')

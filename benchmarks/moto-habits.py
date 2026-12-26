@@ -245,6 +245,20 @@ def late_frames(times, log, threshold_ms=50):
     return late
 
 
+def gap_details(times, log):
+    # Keep the legacy >50 ms series separate. A missed 60 Hz refresh often
+    # lasts only 33 ms, so retain the draw and swap timings for those too.
+    misses = late_frames(times, log, 30)
+    kinds = ('content', 'scrollbar_fade', 'empty', 'unattributed')
+    result = dict(over_30_ms_by_kind={kind: sum(frame['kind'] == kind for frame in misses)
+                                      for kind in kinds}, late_frames=[], gaps_30_to_50_ms=[])
+    for frame in misses:
+        i = frame['index']
+        key = 'late_frames' if times[i] - times[i - 1] > 50_000_000 else 'gaps_30_to_50_ms'
+        result[key].append(frame)
+    return result
+
+
 def glide_limits(times, log):
     """Report consecutive swaps at and beyond a mounted list boundary."""
     _, swaps = frame_swaps(log)
@@ -321,12 +335,7 @@ def swipe(layer, start, end, timing, ms=200):
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', '*:S').decode()
         result['release_motion'] = release_motion(events[0], log)
         result['glide_limits'] = glide_limits(times, log)
-        misses = late_frames(times, log, 30)
-        result['over_30_ms_by_kind'] = {
-            kind: sum(frame['kind'] == kind for frame in misses)
-            for kind in ('content', 'scrollbar_fade', 'empty', 'unattributed')}
-        result['late_frames'] = [frame for frame in misses
-                                 if intervals[frame['index'] - 1] > 50_000_000]
+        result.update(gap_details(times, log))
     time.sleep(1.8)
     return result
 
