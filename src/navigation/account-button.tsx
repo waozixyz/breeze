@@ -10,7 +10,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     flexShrink: 0,
-    maxWidth: "55%",
     minHeight: 44,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -24,6 +23,8 @@ export function AccountButton(props: {
   username: string;
   fallback: string;
   avatar?: ReactNode;
+  // Resolve the limit against the launcher width before native button layout.
+  maxWidth?: number;
   color: string;
   onPress: () => void;
 }) {
@@ -33,11 +34,15 @@ export function AccountButton(props: {
       testID="breeze-account"
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.button, { borderColor: props.color }]}
+      style={[styles.button, { borderColor: props.color, maxWidth: props.maxWidth }]}
       onPress={props.onPress}
     >
       {props.avatar ?? <AppIcon id="account" size={24} color={props.color} />}
-      <Text numberOfLines={1} style={[styles.label, { color: props.color }]}>
+      <Text
+        testID="breeze-account-label"
+        numberOfLines={1}
+        style={[styles.label, { color: props.color }]}
+      >
         {label}
       </Text>
     </Pressable>

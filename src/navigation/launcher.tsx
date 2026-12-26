@@ -5,7 +5,13 @@ import { dragGesture } from "ziran/ui/drag";
 import type { DragPoint } from "ziran/ui/drag";
 import { Popover } from "ziran/ui/popover";
 import { AccountButton } from "./account-button";
-import { signedInAccount, accountUsername, ProfilePicture, profilePicture } from "waozi/entity/profile";
+import {
+  accountOwner,
+  accountUsername,
+  ProfilePicture,
+  profilePicture,
+  signedInAccount
+} from "waozi/entity/profile";
 import { artwork, companionIcons } from "waozi/apps/artwork";
 import { Icon } from "ziran/icons/icon";
 import lists from "../lists/tile.png";
@@ -312,12 +318,31 @@ function key(id: string, event: KeyEvent): boolean {
   return false;
 }
 
+// The Apps header can stay mounted while Entity changes accounts or learns a
+// username. Read the name and avatar together in the header's live child.
+function launcherAccount(locale: number, width: number) {
+  const account = signedInAccount.value;
+  const picture = profilePicture("entity");
+  return (
+    <AccountButton
+      signedIn={account !== "" && account === accountOwner.value}
+      username={accountUsername.value}
+      fallback={title(locale, "account")}
+      maxWidth={Math.floor(width * 0.55)}
+      color="currentColor"
+      onPress={() => openPage("account")}
+      avatar={picture ? (
+        <ProfilePicture choice={() => picture} label={() => ""} size={24} avatar />
+      ) : undefined}
+    />
+  );
+}
+
 export function Launcher(props: { locale: number }) {
   const locale = props.locale;
   const text = (key: string) => word(locale, key);
   const width = Math.max(1, Math.min(840, viewport().width - 32));
   const edit = editing.value;
-  const picture = profilePicture("entity");
   const moving = drag.moving.value && canArrange() ? drag.active.value : "";
   const order = carried.value ?? pins.value;
   const size = grid.value ? 52 : 44;
@@ -395,21 +420,7 @@ export function Launcher(props: { locale: number }) {
             {text("done_button")}
           </Button>
         ) : (
-          <AccountButton
-            signedIn={signedInAccount.value !== ""}
-            username={accountUsername.value}
-            fallback={title(locale, "account")}
-            color="currentColor"
-            onPress={() => openPage("account")}
-            avatar={picture ? (
-              <ProfilePicture
-                choice={() => picture}
-                label={() => ""}
-                size={24}
-                avatar
-              />
-            ) : undefined}
-          />
+          <div style="flex-shrink:0">{() => launcherAccount(locale, width)}</div>
         )
       }
       footer={
