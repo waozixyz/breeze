@@ -145,6 +145,8 @@ def input_events(pid, marker):
         swaps = [s['swap_end_ns'] for s in e.get('scenes', [])
                  if s.get('outcome') == 'presented']
         events.append(dict(event_id=e['event_id'], outcome=e['outcome'],
+                           receive_monotonic_bounds_ns=e.get('receive_monotonic_bounds_ns'),
+                           dispatch_end_ns=e.get('dispatch_end_ns'),
                            receive_to_dispatch_ms=e.get('receive_to_dispatch_ms'),
                            dispatch_ms=e.get('dispatch_ms'),
                            input_to_swap_bounds_ms=e.get('input_to_swap_bounds_ms'),
@@ -267,6 +269,31 @@ def glide_limits(times, log):
     return hits
 
 
+def release_motion(event, log):
+    """Count submitted list positions while the UI queues and handles release."""
+    receipt = event.get('receive_monotonic_bounds_ns')
+    until = event.get('dispatch_end_ns')
+    if not receipt or not until:
+        return None
+    _, swaps = frame_swaps(log)
+    positions = {}
+    for line in log.splitlines():
+        if not line.startswith('ZX_SCROLL\t'):
+            continue
+        fields = line.split()
+        if len(fields) != 10 or fields[3] != '1':
+            continue
+        start, end = map(int, fields[1:3])
+        offset = int(fields[6])
+        if (receipt[1] <= start <= end <= until and swaps.get(end) == start
+                and offset >= 0):
+            positions[end] = offset
+    ordered = sorted(positions)
+    return dict(swaps=len(ordered), distinct_offsets=len(set(positions.values())),
+                first_offset=positions[ordered[0]] if ordered else None,
+                last_offset=positions[ordered[-1]] if ordered else None)
+
+
 def swipe(layer, start, end, timing, ms=200):
     foreground()
     if timing is not None:
@@ -292,6 +319,7 @@ def swipe(layer, start, end, timing, ms=200):
         result['release_to_dispatch_ms'] = events[0]['receive_to_dispatch_ms']
         result['release_dispatch_ms'] = events[0]['dispatch_ms']
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_DAMAGE:I', 'ZX_SCROLL:I', 'ZX_FRAME:I', '*:S').decode()
+        result['release_motion'] = release_motion(events[0], log)
         result['glide_limits'] = glide_limits(times, log)
         misses = late_frames(times, log, 30)
         result['over_30_ms_by_kind'] = {

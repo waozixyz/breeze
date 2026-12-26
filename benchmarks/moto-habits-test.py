@@ -111,6 +111,12 @@ def test_glide_limits(m):
         log += f'ZX_FRAME\t{start}000000\t{end}000000\t1\n'
         log += (f'ZX_SCROLL\t{start}000000\t{end}000000\t{glide}\t0\t0\t'
                 f'{offset}\t{low}\t{high}\t{capture}\n')
+    event = dict(receive_monotonic_bounds_ns=[29000000, 30000000], dispatch_end_ns=160000000)
+    check(m.release_motion(event, log) == dict(swaps=4, distinct_offsets=4,
+          first_offset=100, last_offset=52), 'measure motion entirely inside release')
+    check(m.release_motion({}, log) is None, 'missing input clock has no motion estimate')
+    check(m.release_motion(event, log.replace('ZX_FRAME', 'dropped'))['swaps'] == 0,
+          'ignore unmatched scroll records')
     hits = m.glide_limits([0, 220000000], log)
     check([(h['offset'], h['next_offset'], h['before_draw_ms']) for h in hits]
           == [(100, 155, 61), (55, 52, 20)], 'glide boundaries in both directions')
