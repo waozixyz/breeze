@@ -250,6 +250,15 @@ installation, release, before/after improvement or CI pass is claimed.
 
 # Habits scrolling on the Moto e6 play
 
+The [icon sheet comparison](moto-habits-refill.md#why-the-icon-sheets-decoded-on-the-first-habits-frame)
+records [12 cold launches](moto-habits-icon-sheets.csv) on the Moto. Median
+tab display upper bounds fell from 193.74 to 173.79 ms at 60 habits and
+from 211.91 to 186.39 ms at 200. The diagnostic builds used identical icon
+sheets and different ZX images. The [input samples](moto-habits-provider-costs.csv)
+separate tab opens from edits. The final offline run passed restart and
+failed-save recovery, with one 34.73 ms content gap during a fast fling.
+The Android change is in [Ziran c75f615d1](https://git.waozi.xyz/ziran/ziran/commit/c75f615d16e071f3fffecb7722e397b055190966).
+
 Use two isolated, debuggable APKs with package ID `xyz.waozi.inbx`, the first
 from 2.3.1 and the second from the candidate. Check that the USB Moto is free,
 unlocked and on its 720 × 1560 portrait display. With the standard English
