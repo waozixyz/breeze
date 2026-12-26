@@ -19,7 +19,7 @@ import {
   PatternSession,
   patternDimensions
 } from "../../../practice/runners/pattern-session";
-import { PatternFace, PatternProgress } from "../../../practice/runners/pattern-face";
+import { minimumDiscScale, PatternFace, PatternProgress } from "../../../practice/runners/pattern-face";
 import {
   canStepBack,
   clockText,
@@ -158,7 +158,7 @@ export function SessionHost(props: {
                       {
                         scale: session.breath.interpolate({
                           inputRange: [0, 1],
-                          outputRange: [0.5, 1]
+                          outputRange: [minimumDiscScale(dimensions.size, false), 1]
                         })
                       }
                     ]
