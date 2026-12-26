@@ -958,3 +958,60 @@ trial none. The five intervals over 50 ms across all eight gestures ended
 with a scrollbar fade. No mounted-limit crossing was recorded by the
 harness, so this run cannot rule out the previous refill delay. Reverse
 swipes waited 3.43 and 3.25 ms and took 2.33 and 2.15 ms to dispatch.
+
+### First check-in style and layout costs on the Moto e6 play
+
+Temporary timers on the ARMv7 AOT build counted work in a 60-habit
+fixture. The first release refreshed three mounts in a 675-node tree.
+The table shows milliseconds. CSS time is part of build time.
+
+| Mount | Nodes | Build | CSS | Finish |
+| --- | ---: | ---: | ---: | ---: |
+| Day | 3 | 2.69 | 1.98 | 0.04 |
+| Shop balance | 7 | 2.89 | 2.23 | 0.05 |
+| Totals | 4 | 1.90 | 1.46 | 0.03 |
+
+The linked selector pass made another 14 style calls in 1.22 ms.
+The subsequent restyle stage took 3.99 ms, motion 0.88 ms and layout
+7.25 ms. Layout restored 513 nodes in 0.31 ms and missed one retained
+region. The next nine layout passes took 5.13–5.97 ms apiece with one
+miss each. These are later frames. Adding them to release dispatch would
+overstate the cost of the tap. The trace did not identify which region
+missed or measure the cost of individual CSS selectors.
+
+Ziran now [reuses an unchanged initial style on the first binding edit](https://git.waozi.xyz/ziran/ziran/commit/32d342ad9fbbcff1f0fa3d80e4c5c61453a97f97)
+and [rules out impossible relational searches using document names](https://git.waozi.xyz/ziran/ziran/commit/5b6b494b57cc2dc25db8023eb5fe4d3565dec9de).
+The native fixture failed the first-edit style count before the change.
+Afterwards 240 partial edits matched full rebuilds, including the addition
+and removal of a class used by an ancestor's `:has()` rule.
+
+The verification APK without the temporary probes had SHA-256
+`9ab620e16cd85e8d9a415feea477d7c81649a15500ca7b7ede05543fdaedc484`.
+Its portable image and the diagnostic build's image both had SHA-256
+`887c53303452600735ff342cd0bc3772787507987df81b28aafbbec4ade41f8e`.
+Each trial had a fresh launch and four toggles. Repeat is the median
+of the last three dispatches. Presentation estimates include input clock
+uncertainty and can refer to a queued frame.
+
+| Habits | Tab queue | Tab dispatch | Tab presentation | First dispatch | Repeat | First presentation | First durable upper bound |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 2.45 | 279.26 | 396.36–398.37 | 32.72 | 20.51 | 95.17–97.18 | 95.78 |
+| 200 | 54.72 | 365.39 | 534.87–536.88 | 30.87 | 25.66 | 97.10–99.11 | 121.83 |
+| 60 again | 82.79 | 216.04 | 411.91–413.91 | 30.46 | 21.31 | 90.94–92.95 | 148.99 |
+
+The same APK varied by 63 ms in 60-habit tab dispatch. Queue plus dispatch
+was 281.71 and 298.83 ms. The second launch showed the tab later despite
+the shorter dispatch. Both tab dispatch values exceeded the preceding
+205.51 ms result. The earlier run used a different image, so the differences
+cannot isolate a renderer effect. All three first taps missed 30 ms and
+all repeat medians missed 16.67 ms. The first swap in each run repaired
+720 × 1,392 pixels on a buffer three swaps old. The wait from swap return
+to readiness was 25.97, 26.24 and 26.06 ms. No second content swap was
+recorded within 120 ms of any first check-in.
+
+The three runs recorded one, two and two content intervals over 30 ms
+respectively across twelve gestures. All six intervals over 50 ms ended
+with a scrollbar fade. Every first checkmark filled 2,085 pixels and every
+final undo returned to zero.
+Reopen, failed-write rollback and retry passed on every run. The harness
+removed the temporary package after testing.
