@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Add narrated breathing, yoga and habit Shorts in English, Spanish and German.
+- Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
 - Draw the Yoga sky across the full window, including ultrawide displays.
 - Give Routines and More colorful tiles and match Routines to the selected theme.

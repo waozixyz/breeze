@@ -7,7 +7,7 @@ from PIL import ImageFont
 
 HERE = Path(__file__).resolve().parent
 WORK = Path('build/videos/shorts')
-OUT = Path.home() / 'Documents/waozi-studio/inner-breeze/threejs-ads/shorts'
+OUT = Path.home() / 'Documents/waozi-studio/inner-breeze/threejs-ads/shorts-v2'
 SCORE = HERE.parent / 'one-breath/audio/score.mp3'
 CUES = [0, 4, 9, 14]
 
@@ -42,11 +42,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''
     def event(start, end, style, tags, text):
         return f'Dialogue: 0,0:00:{start:02}.00,0:00:{end:02}.00,{style},,0,0,0,,{{{tags}}}{text}\n'
-    data += event(7,14,'Brand',r'\pos(515,1540)\fsp1\fs52\fad(350,0)','innerbreeze.org')
+    if film == 'sun':
+        ink_tag = r'\1c&HDCF6FF&'
+    else:
+        ink_tag = ''
+    data += event(7,14,'Brand',r'\pos(515,1560)\fsp1\fs52\fad(350,0)'+ink_tag,'innerbreeze.org')
     for i, text in enumerate(lines):
         size, title = typeset(text, file)
         data += event(CUES[i], CUES[i+1], 'Line',
-                      rf'\pos(515,354)\fs{size}\fad(120,130)', title)
+                      rf'\move(515,383,515,354,0,350)\fs{size}\fad(120,130)', title)
     path = WORK / f'{stem}.ass'
     path.write_text(data)
     return path

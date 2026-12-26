@@ -1,5 +1,30 @@
 # Inner Breeze short films
 
+## Current motion and creative handoff
+
+Inner Breeze brings guided breathing, meditation, movement and habits together.
+The app is free, with local practice available without an account. The films
+invite someone to try a small action, then show where to continue at
+**innerbreeze.org**. See the project README for supported features and links.
+
+The second cut keeps the three concepts and all 18 voice tracks. Each film
+has a gentle and a bright reading in English, Spanish and German. The voice
+and captions change together. The product captures show the English UI.
+
+| Film | Opening | From 4 seconds | From 9 seconds |
+| --- | --- | --- | --- |
+| Bloom | A cupped flower opens on the inhale | Petals fold inward for the five-second exhale | A second bloom invites another breath |
+| Sun | Birds cross a sunrise behind moving hills | The practice screen turns to the upward salute | The phone moves aside to reveal the sun |
+| Week | Floating beads assemble into a calendar | A wave crosses the days and forms a checkmark | The beads orbit the habit tracker |
+
+For a new cut, start with `films.js` for scene timing and `lines.txt` for the
+exact copy. Keep the breath cues aligned with the flower. Preserve the top
+caption area and the lower address. The screenshot textures come from
+`site/static/images/screens/` and the score comes from the One Breath film.
+The original narrated exports remain in `shorts/` beside `shorts-v2/`.
+
+## Interactive preview
+
 Serve the checkout root locally and open one of these paths for a silent, looping preview.
 
 - `/design/videos/three-ads/?bloom` guides a four-second inhale and a five-second exhale.
@@ -28,4 +53,4 @@ Kokoro (`en-us` or `es`) or the German Victoria and Martin models (`de`). Use sp
 Run `python3 design/videos/three-ads/shorts.py` with Pillow, Liberation fonts and
 FFmpeg with libass. An optional prefix such as `es-bright` selects a subset.
 The script checks the voice and text, fits the captions, lowers the score during
-speech and exports to `~/Documents/waozi-studio/inner-breeze/threejs-ads/shorts/`.
+speech and exports to `~/Documents/waozi-studio/inner-breeze/threejs-ads/shorts-v2/`.
