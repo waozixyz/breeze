@@ -688,12 +688,22 @@ def idle_trees(log, first_swap, next_input):
     begin, end = first_swap + 2_000_000_000, next_input - 1_000_000_000
     if end <= begin:
         raise ValueError('Missing idle observation window')
-    if not any(line.startswith('ZX_UI_WORK\t') and len(line.split()) == 4 and
-               int(line.split()[2]) <= begin for line in log.splitlines()):
+    earliest = min((int(fields[2]) for line in log.splitlines()
+                    if len(fields := line.split('\t')) == 4 and fields[0] == 'ZX_UI_WORK'),
+                   default=None)
+    if earliest is None or earliest > begin:
         # Input-only builds and truncated logs cannot establish an idle count.
         return None
     trees = [s for s in work_spans(log, begin, end, first_swap) if s['phase'] == 'tree']
-    return dict(duration_ms=round((end - begin) / 1e6, 3), trees=trees)
+    # A deferred collection can fall between the one-second follow-up and
+    # the quiet tree window. Keep the entire post-swap interval so a pause
+    # cannot disappear simply because its scheduling changed.
+    collections = None
+    if earliest <= first_swap:
+        collections = [s for s in work_spans(log, first_swap, next_input, first_swap)
+                       if s['phase'] == 'collection']
+    return dict(duration_ms=round((end - begin) / 1e6, 3), trees=trees,
+                post_swap_collections=collections)
 
 
 def first_check_in(identity, path, data, size, iteration, folder, pairs):

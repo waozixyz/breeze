@@ -190,8 +190,18 @@ def test_late_frames(m):
                         'ZX_UI_WORK\tlayout\t4200000000\t4300000000\n'
                         'ZX_UI_WORK\ttree\t9600000000\t9700000000\n',
                         500000000, 10000000000)
-    check(idle == dict(duration_ms=6500, trees=[dict(phase='tree', start_ms=3500, end_ms=3600)]),
+    check(idle == dict(duration_ms=6500, post_swap_collections=None,
+                       trees=[dict(phase='tree', start_ms=3500, end_ms=3600)]),
           'count quiet trees separately from preparation, layout and the next input')
+    observed = m.idle_trees('ZX_UI_WORK\tcapture\t470000000\t480000000\n'
+                            'ZX_UI_WORK\tcollection\t1700000000\t1840000000\n'
+                            'ZX_UI_WORK\tcollection\t9950000000\t10100000000\n'
+                            'ZX_UI_WORK\tcollection\t10100000000\t10200000000\n',
+                            500000000, 10000000000)
+    check(observed['post_swap_collections'] == [
+        dict(phase='collection', start_ms=1200, end_ms=1340),
+        dict(phase='collection', start_ms=9450, end_ms=9600)],
+        'include deferred collection and overlap with the next input, exclude later work')
     stale, fresh = m.late_frames([100000000, 170000000, 240000000], log)
     check(stale['kind'] == 'unattributed' and stale['draw_and_swap_ms'] is None,
           'ignore swaps before the gap and failed swaps')
