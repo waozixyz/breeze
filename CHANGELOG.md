@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Export and restore Routines with the other apps in an Inner Breeze backup.
 - Pin Routines from Apps and start guided practices from editable daily checklists. Review and copy feedback from Routines.
 - Reward names suggest an icon until you choose one yourself.
 - Desktop controls show a hand pointer over clickable cards, icons and dialog actions.

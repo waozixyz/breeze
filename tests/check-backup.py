@@ -240,7 +240,7 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
             click('habits')
             wait(lambda s: not s['checked'])
         if only:
-            for app in apps:
+            for app in dict.fromkeys([*apps, 'routines']):
                 if app != only:
                     click(app)
         if '--large-habits' in sys.argv:
@@ -570,6 +570,32 @@ if '--legacy-audio' in sys.argv:
     check_legacy_audio()
     sys.exit(0)
 legacy()
+if '--routines' in sys.argv:
+    apps = ['diary', 'practice', 'habits', 'lists', 'routines']
+    path = 'routines/routines.json'
+    run('source', 'export', 'empty.zip', only='routines')
+    payload, = records('empty.zip').values()
+    backup = json.loads(payload)
+    assert set(backup) == {'format', 'version', 'state'} and backup['format'] == 'routines'
+    state = backup['state']
+    step = dict(id='water', label='Drink water', kind='local', record='', owner='', node='')
+    state['clock'] = 1
+    state['revisions'] = [dict(state['draft'], id='morning', name='Morning', steps=[step],
+                               revision='first', clock=1, effective=20240229)]
+    for count in (2, 1):
+        with zipfile.ZipFile(work / 'routine.zip', 'w') as z:
+            z.writestr('manifest.json', json.dumps(dict(format='breeze-export', version=1,
+                                                        apps=dict(routines=count), missing=0)))
+            z.writestr(path, json.dumps(backup))
+        if count == 2:
+            run('target', 'import', 'routine.zip', expect='backup_invalid')
+    result = run('target', 'import', 'routine.zip')
+    assert result['amount'] == 1 and result['preview']['routines'] == 1
+    assert run('target', 'import', 'routine.zip')['amount'] == 0
+    run('target', 'export', 'roundtrip.zip')
+    assert json.loads(records('roundtrip.zip')[path]) == backup
+    print('PASS shared Routines backup')
+    sys.exit(0)
 if '--device-fixture' in sys.argv:
     import runpy
     phone = runpy.run_path(str(Path(__file__).with_name('check-backup-android.py')))
@@ -607,6 +633,8 @@ if '--locked-only' in sys.argv:
 old = run('first', 'import', 'inbe-old.zip')
 apps = ['diary', 'practice', 'habits', 'lists']
 assert all(old['preview'][key] == 1 for key in apps), old
+assert old['preview']['routines'] == -1
+apps.append('routines')
 run('first', 'export', 'all.zip')
 one = records('all.zip')
 assert old['preview']['photoBytes'] == len(picture())
@@ -626,7 +654,7 @@ for app in apps:
     expected = {k: v for k, v in one.items() if k.startswith(app + '/')}
     assert records(app + '.zip') == expected
     preview = run(app, 'import', app + '.zip')['preview']
-    assert all(preview[k] == (1 if k == app else -1) for k in apps)
+    assert all(preview[k] == (int(app != 'routines') if k == app else -1) for k in apps)
     run(app, 'export', 'again-' + app + '.zip', only=app)
     assert records('again-' + app + '.zip') == expected
 check_cues()
@@ -637,7 +665,7 @@ assert run('partial', 'export', 'subset.zip')['preview']['habits'] == 0
 for failure in ['foreign', 'broken', 'unsafe', 'newer', 'huge', 'wrong-photo', 'truncated']:
     with zipfile.ZipFile(work / 'bad.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         if failure != 'foreign':
-            z.writestr('manifest.json', json.dumps(dict(format='breeze-export', version=2 if failure == 'newer' else 1, apps=dict.fromkeys(apps, 1), missing=0)))
+            z.writestr('manifest.json', json.dumps(dict(format='breeze-export', version=2 if failure == 'newer' else 1, apps=dict(dict.fromkeys(apps, 1), routines=0), missing=0)))
             for key, text in one.items():
                 if failure == 'wrong-photo' and key.startswith('diary/photos/'):
                     text = text[:-1] + bytes([text[-1] ^ 1])

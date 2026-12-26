@@ -169,6 +169,7 @@ function observe(time: number) {
     diary: bounds("breeze-backup-diary"),
     practice: bounds("breeze-backup-practice"),
     lists: bounds("breeze-backup-lists"),
+    routines: bounds("breeze-backup-routines"),
     clear: bounds("breeze-clear-data-confirm"),
     guide: guideOpen.value,
     saved: bounds("breeze-data-cleared"),

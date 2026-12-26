@@ -198,7 +198,7 @@ async function save(page, only, cancel = false) {
   await page.click("#breeze-data-export");
   await page.waitForSelector("#breeze-backup-confirm");
   if (only)
-    for (const app of apps) {
+    for (const app of [...apps, "Routines"]) {
       if (app !== only) await page.click("#breeze-backup-" + app.toLowerCase());
     }
   await page.click("#breeze-backup-confirm");
@@ -296,7 +296,7 @@ async function lowStorage() {
   // Keep a real record in the destination so a failed write cannot silently
   // clear existing data and still pass a successful retry.
   await choose(page, python("tests/check-backup.py", "--fixture"));
-  for (const app of ["diary", "practice", "habits"])
+  for (const app of ["diary", "practice", "habits", "routines"])
     await page.click("#breeze-backup-" + app);
   await page.click("#breeze-backup-confirm");
   await completed(page);

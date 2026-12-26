@@ -1,3 +1,4 @@
+import { routinesBackup } from "waozi/routines/v1";
 import { Platform } from "react-native";
 import { signal } from "ziran";
 import {
@@ -38,6 +39,7 @@ export const preview = signal({
   practice: -1,
   habits: -1,
   lists: -1,
+  routines: -1,
   photos: 0,
   photoBytes: 0,
   tracks: 0,
@@ -49,6 +51,7 @@ export const selected = {
   practice: signal(true),
   habits: signal(true),
   lists: signal(true),
+  routines: signal(true),
   photos: signal(true),
   music: signal(true),
   restore: signal(false)
@@ -120,6 +123,7 @@ function choose(info: ReturnType<typeof counts>, mode: string) {
   selected.practice.value = info.practice >= 0;
   selected.habits.value = info.habits >= 0;
   selected.lists.value = info.lists >= 0;
+  selected.routines.value = info.routines >= 0;
   selected.photos.value = true;
   selected.music.value = true;
   selected.restore.value = false;
@@ -186,7 +190,12 @@ function begin(importing: boolean) {
       end("backup_failed");
       return;
     }
-    access = source;
+    const routines = routinesBackup();
+    access = {
+      ...source,
+      routines,
+      current: () => source.current() && (!routines || routines.current())
+    };
     if (importing) {
       phase.value = "picking";
       const scratch = workspace("breeze-import");
@@ -214,11 +223,12 @@ export function confirmBackup() {
     practice: selected.practice.value,
     habits: selected.habits.value,
     lists: selected.lists.value,
+    routines: selected.routines.value,
     photos: selected.photos.value,
     music: selected.music.value,
     restore: selected.restore.value
   };
-  if (!choice.diary && !choice.practice && !choice.habits && !choice.lists) return;
+  if (!choice.diary && !choice.practice && !choice.habits && !choice.lists && !choice.routines) return;
   if (!access?.current()) {
     end("backup_account");
     return;

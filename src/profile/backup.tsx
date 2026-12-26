@@ -24,7 +24,7 @@ import {
 import { t } from "../i18n/locale";
 import "./backup.css";
 
-type App = "diary" | "practice" | "habits" | "lists";
+type App = "diary" | "practice" | "habits" | "lists" | "routines";
 
 const importing = signal(false);
 let again = false;
@@ -60,7 +60,7 @@ const running = () => phase.value === "working" || phase.value === "saving";
 const has = (app: App) => preview.value[app] >= 0;
 const chosen = (app: App) => has(app) && selected[app].value;
 const anything = () =>
-  chosen("diary") || chosen("practice") || chosen("habits") || chosen("lists");
+  chosen("diary") || chosen("practice") || chosen("habits") || chosen("lists") || chosen("routines");
 
 // Good news leaves by itself. What went wrong stays until it is closed.
 const done = () =>
@@ -160,6 +160,7 @@ export function BackupDialog(props: { locale: () => number }) {
           </div>
           {row("habits", "apps_tab_habits")}
           {row("lists", "apps_tab_elist")}
+          {row("routines", "apps_tab_routines")}
           <div when={importing.value && preview.value.deleted > 0}>
             <Checkbox
               id="breeze-backup-restore"
