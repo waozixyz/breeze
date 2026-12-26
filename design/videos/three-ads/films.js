@@ -4,7 +4,8 @@ const film = location.search.slice(1) || 'bloom'
 const stage = document.querySelector('main')
 stage.className = film
 const renderer = new T.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true})
-renderer.setSize(720,1280,false)
+const clean = location.hash === "#shorts"
+renderer.setSize(clean ? 1080 : 720, clean ? 1920 : 1280, false)
 stage.append(renderer.domElement)
 const scene = new T.Scene()
 const camera = new T.PerspectiveCamera(53,9/16,.1,100)
@@ -20,6 +21,7 @@ function mesh(geometry,color,parent=scene) {
   return item
 }
 function copy(title,line) {
+  if (clean) return
   stage.querySelector('h1').innerHTML = title
   stage.querySelector('footer').innerHTML = line+'<b>innerbreeze.org</b>'
 }
@@ -115,7 +117,7 @@ async function week() {
 }
 const draw=await ({bloom,sun,week}[film])()
 window.frame=t=>{draw(t); renderer.render(scene,camera)}
-if(location.hash!=='#render') {
+if(!clean && location.hash!=='#render') {
   const start=performance.now()
   function play(now){window.frame(((now-start)/1000)%12);requestAnimationFrame(play)}
   requestAnimationFrame(play)

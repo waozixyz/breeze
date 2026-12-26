@@ -2,7 +2,7 @@
   "id":"inner-breeze-one-breath", "title":"One breath, four sides", "project":"waozi/breeze",
   "length":23, "fps":30, "poster":1.6,
   "formats":{"portrait":[1080,1920]}, "root":"../../..", "page":"index.html",
-  "output":"../../../build/videos/one-breath", "export":"~/Videos/Inner Breeze/One Breath",
+  "output":"../../../build/videos/one-breath", "export":"~/Documents/waozi-studio/inner-breeze/one-breath",
   "score":{"prompt":"Original wind and a single bowl struck at each corner, without narration."},
   "scenes":[
     {"key":"invite","from":0,"to":3,"focal":"Meditator framed by the breathing square","focus":[0.32,0.4,0.31,0.24]},
