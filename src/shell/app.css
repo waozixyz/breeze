@@ -10,6 +10,18 @@
   min-height: 0;
 }
 
+.breeze .routines-root .eyebrow,
+.breeze .routines-root button.text {
+  color: var(--mui-primary-ink);
+}
+
+.breeze .routines-root input,
+.breeze .routines-root textarea {
+  background: var(--mui-field);
+  color: var(--mui-field-text);
+  padding: var(--mui-field-padding);
+}
+
 .breeze-content > #screen-overview.habits {
   flex-basis: 0px;
   flex-grow: 1;
