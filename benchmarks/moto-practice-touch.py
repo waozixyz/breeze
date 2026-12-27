@@ -1,0 +1,192 @@
+"""Exercise real Breeze gestures in a new, offline Moto test profile.
+
+Run from Breeze with an empty output directory. Captures are local visual checks,
+separate from the timed intervals. A swap or a ready fence cannot identify the
+pose that actually appeared on the screen.
+"""
+import argparse
+import fcntl
+import json
+from pathlib import Path
+import re
+import runpy
+import shlex
+import sqlite3
+import subprocess
+import time
+
+moto = runpy.run_path('benchmarks/moto-habits.py')
+adb, shell, tap = moto['adb'], moto['shell'], moto['tap']
+package = moto['PACKAGE']
+apk = Path('build/breeze-timing.apk')
+
+
+def capture(folder, name):
+    moto['foreground']()
+    frame = adb('exec-out', 'screencap', '-p')
+    moto['foreground']()
+    (folder / (name + '.png')).write_bytes(frame)
+
+
+def card():
+    paths = shell(f'run-as {package} find files/ziran/practice -type f').splitlines()
+    path, = [p for p in paths if re.fullmatch(r'files/ziran/practice/[a-zA-Z0-9_.-]*home-cards-v1\.json', p)]
+    return json.loads(adb('exec-out', 'run-as', package, 'cat', path))[0]
+
+
+def probe(gesture):
+    moto['foreground']()
+    pid = shell('pidof ' + package)
+    if not pid.isdigit():
+        raise RuntimeError('No test process')
+    marker = moto['input_marker'](pid)
+    report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(moto['find_layer']())
+    before, after = shell(f'{report}; echo BEGIN; input {gesture}; sleep 1.65; {report}').split('BEGIN')
+    times = sorted(moto['presented'](after) - moto['presented'](before))
+    moto['foreground']()
+    events = moto['input_events'](pid, marker)
+    result = dict(gesture=gesture, refresh_ns=int(after.strip().splitlines()[0]), events=events,
+                  presentation_ns=times, ready_ns=[moto['surface_ready'](after, t) for t in times])
+    raw = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_THREE:I', 'ZX_FRAME:I',
+              'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
+    if times and gesture.startswith('swipe'):
+        previous = max(moto['presented'](before), default=0)
+        result['swipe_start'] = moto['swipe_start'](times, raw, after, previous)
+        if len(events) == 1:
+            result['release_motion'] = moto['release_motion'](events[0], raw)
+    swaps = moto['frame_swaps'](raw)[1]
+    bounds = events[-1]['event_monotonic_bounds_ns'] if events else None
+    if bounds:
+        result['shaders'] = [dict(mask=mask, start_ms=float(start), duration_ms=float(duration))
+                             for mask, start, duration in re.findall(
+                                 r'linked=(\w+) start_ms=([\d.]+) ms=([\d.]+)', raw)
+                             if float(start) >= bounds[0] / 1e6]
+        result['swaps_ns'] = [[start, end] for end, start in sorted(swaps.items())
+                              if bounds[0] <= end <= bounds[1] + 2_000_000_000]
+        draw = next((m for m in re.finditer(r'^draw=(\d+) serial=\d+ size=\d+x\d+ meshes=[1-9]\d*', raw, re.M)
+                     if int(m[1]) >= bounds[0]), None)
+        if draw:
+            result['draw'] = draw[0]
+            result['ui_work'] = moto['work_spans'](raw, bounds[0], int(draw[1]), bounds[0])
+            ends = [end for end, start in swaps.items() if start <= int(draw[1]) <= end]
+            if len(ends) == 1:
+                result['draw_swap_ms'] = [(ends[0] - t) / 1e6 for t in reversed(bounds)]
+    if shell('pidof ' + package) != pid:
+        raise RuntimeError('Practice process restarted mid-gesture')
+    return result
+
+
+def legacy_skin():
+    # A fresh synthetic guest who used Lotus and selected seconds before the fix.
+    key = json.dumps(['practice.scope:["","","breeze.guest"]', 'breathing_skins_v1'],
+                     separators=(',', ':'))
+    appearance = {'active': 0, 'looks': [{'center': 1, 'color': 0xffb451, 'accent': 0xff476c}]}
+    db = sqlite3.connect(':memory:')
+    try:
+        db.execute('CREATE TABLE app_state(instance TEXT NOT NULL,key TEXT NOT NULL,'
+                   'kind INTEGER NOT NULL,value INTEGER NOT NULL,text TEXT,'
+                   'PRIMARY KEY(instance,key)) WITHOUT ROWID')
+        db.execute('INSERT INTO app_state VALUES(?,?,?,?,?)',
+                   ('main', key, 1, 0, 'v:' + json.dumps(appearance)))
+        db.commit()
+        return db.serialize()
+    finally:
+        db.close()
+
+
+def counter(folder, practice):
+    shell(f'run-as {package} mkdir -p files/ziran/practice')
+    moto['seed']('files/ziran/practice/data.db', legacy_skin())
+    moto['wake']()
+    shell(f'am start -W -n {package}/com.ziran.app.ZxActivity '
+          f'-a xyz.waozi.inbe.action.START_PRACTICE --ei practice_id {practice} '
+          '--es com.ziran.modules.OPEN breeze-launch')
+    moto['foreground']()
+    started = time.monotonic()
+    for moment in range(3, 23):
+        time.sleep(max(0, started + moment - time.monotonic()))
+        capture(folder, f'breathing-{moment:02}')
+    print('Captured counter for visual inspection', flush=True)
+
+
+def exercise(folder, start_y, trials):
+    moto['wake']()
+    moto['launch'](11)
+    tap(628, 125, 1)  # Dismiss the first-run guide.
+    capture(folder, 'home')
+    samples = {}
+
+    def measure(label, gesture):
+        sample = probe(gesture)
+        samples[label] = sample
+        (folder / 'touch.json').write_text(json.dumps(samples, indent=2) + '\n')
+        capture(folder, label)
+        event = sample['events'][-1] if sample['events'] else {}
+        print(label, event.get('dispatch_ms'), sample.get('draw_swap_ms'), flush=True)
+
+    for expected in ('meditation', 'patterns', 'astral_projection', 'whm'):
+        measure(expected, 'swipe 595 515 126 515 245')
+        if card() != expected:
+            raise RuntimeError('Selection did not persist: ' + expected)
+    tap(450, 125, 1)
+    capture(folder, 'taichi')
+    if card() != 'taichi':
+        raise RuntimeError('Tai Chi selection failed')
+    tap(190, start_y, 2)
+    capture(folder, 'lessons-before')
+    measure('lessons-after', 'swipe 500 890 500 395 245')
+    moto['foreground']()
+    shell('input keyevent 4')
+    time.sleep(1)
+    tap(270, 125, 2)
+    capture(folder, 'yoga')
+    if card() != 'sunsalutation':
+        raise RuntimeError('Yoga selection failed')
+    for trial in range(trials):
+        if trial:
+            shell('am force-stop ' + package)
+            moto['launch'](8)
+        key = f'start-{trial}'
+        measure(key, f'tap 190 {start_y}')
+        if 'draw' not in samples[key]:
+            raise RuntimeError('No populated Yoga draw after Start')
+
+
+def run(args):
+    args.folder.mkdir(parents=True, exist_ok=False)
+    info = subprocess.check_output(['aapt', 'dump', 'badging', apk], text=True)
+    if (f"name='{package}'" not in info.splitlines()[0] or 'application-debuggable' not in info
+            or 'android.permission.INTERNET' in info):
+        raise RuntimeError('Expected offline disposable debug package')
+    if shell('getprop ro.serialno') != moto['SERIAL'] or shell('pm list packages ' + package):
+        raise RuntimeError('Expected Moto without test package')
+    identity = moto['build_identity'](apk)
+    identity['battery'] = shell('dumpsys battery | grep -E "level:|temperature:|USB powered:"')
+    identity['thermal'] = shell('dumpsys thermalservice 2>/dev/null | head -10')
+    (args.folder / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
+    if b'Success' not in adb('install', apk):
+        raise RuntimeError('Install failed')
+    try:
+        path = shell('pm path ' + package).removeprefix('package:')
+        if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
+            raise RuntimeError('Installed APK mismatch')
+        if args.counter:
+            counter(args.folder, 0 if args.counter == 'whm' else 3)
+        else:
+            exercise(args.folder, args.start_y, args.trials)
+    finally:
+        if b'Success' not in adb('uninstall', package) or shell('pm list packages ' + package):
+            raise RuntimeError('Test package removal failed')
+        print('Removed disposable package', flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--counter', choices=['whm', 'patterns'])
+    parser.add_argument('--start-y', type=int, default=1260)
+    parser.add_argument('--trials', type=int, default=3)
+    options = parser.parse_args()
+    with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        run(options)
