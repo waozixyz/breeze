@@ -24,7 +24,7 @@
 - Sun Salutation shows completed rounds and duration and lets you save, discard or resume when leaving early.
 - On Android, Habits prepares shared icons earlier so the list opens faster.
 - Habits skips distant rows during fast scrolling, keeps nearby rows ready for reversals and reuses repeated text.
-- Sun Salutation opens its controls while the figure loads and skips a redraw when restarting.
+- Sun Salutation opens its controls while the figure loads and keeps the first pose steady during voice checks.
 - Desktop apps keep running while an update replaces native libraries.
 - Checking off a habit reuses unchanged styles, avoids repeated row layout and takes priority over idle frames on Android.
 
