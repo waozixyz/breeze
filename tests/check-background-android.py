@@ -202,15 +202,16 @@ def habit_flush():
     print('all ten taps survived:', len(days), 'days', flush=True)
 
 def signed_in():
+    defaults = ['diary', 'practice', 'habits', 'lists', 'routines']
     start('sync')
-    wait(lambda: (read().get('sync') or {}).get('enabled') ==
-         ['diary', 'practice', 'habits', 'lists'], 30, 'expected four default sync switches')
+    wait(lambda: (read().get('sync') or {}).get('enabled') == defaults,
+         30, 'expected all default sync switches')
     assert exists('files/ziran/entity/account.key')
     click('data')
     click_sync('open')
     click_sync('diary')
     click_sync('save')
-    enabled = ['practice', 'habits', 'lists']
+    enabled = [app for app in defaults if app != 'diary']
     wait(lambda: read()['sync']['enabled'] == enabled, 20, 'Diary did not pause')
     start('sync')
     wait(lambda: (read().get('sync') or {}).get('enabled') == enabled, 20,
