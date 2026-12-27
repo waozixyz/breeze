@@ -1,9 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+- Choose an 8-Minute or 3-Minute Workout. Existing interrupted workouts keep their original timing.
 - Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
 - Choose a guide and background from the Sun Salutation palette before or during practice.
-- Keep hands planted and knees clear of the torso in both lunges. Smooth the squat movement.
+- Keep hands planted and legs clear of the torso stepping into plank and back into a lunge. Smooth the squat movement.
 - Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
 - More Apps now links to Shovey on F-Droid.
 - Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
