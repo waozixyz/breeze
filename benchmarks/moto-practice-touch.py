@@ -109,6 +109,41 @@ def counter(folder, practice):
     print('Captured counter for visual inspection', flush=True)
 
 
+def astral(folder, start_y):
+    from PIL import Image
+    moto['wake']()
+    moto['launch'](9)
+    tap(628, 125, 1)
+    moto['foreground']()
+    shell('input swipe 126 515 595 515 245')
+    time.sleep(1)
+    if card() != 'astral_projection':
+        raise RuntimeError('Astral selection failed')
+    capture(folder, 'banner')
+    tap(190, start_y, 2)
+    capture(folder, 'lessons')
+    # Locate the wide filled Start button in the expanded first lesson.
+    with Image.open(folder / 'lessons.png') as image:
+        rgb = image.convert('RGB')
+        # The selected card also has a teal outline. Only accept a solid
+        # button-height region, ignoring isolated rows along that outline.
+        rows = []
+        for y in range(140, 1250, 2):
+            line = [rgb.getpixel((x, y)) for x in range(110, 610, 5)]
+            if sum(1 for r, g, b in line if r < 35 and g > 95 and b > 80 and g > b) > 70:
+                if not rows or y - rows[-1][-1] > 2:
+                    rows.append([])
+                rows[-1].append(y)
+        buttons = [part for part in rows if 40 <= part[-1] - part[0] <= 135]
+    if len(buttons) != 1:
+        raise RuntimeError('Could not identify the Astral Start button')
+    tap(360, (buttons[0][0] + buttons[0][-1]) // 2, 3)
+    capture(folder, 'scene')
+    time.sleep(2)
+    capture(folder, 'scene-later')
+    print('Captured Astral lesson for visual inspection', flush=True)
+
+
 def exercise(folder, start_y, trials):
     moto['wake']()
     moto['launch'](11)
@@ -170,7 +205,9 @@ def run(args):
         path = shell('pm path ' + package).removeprefix('package:')
         if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
             raise RuntimeError('Installed APK mismatch')
-        if args.counter:
+        if args.astral:
+            astral(args.folder, args.start_y)
+        elif args.counter:
             counter(args.folder, 0 if args.counter == 'whm' else 3)
         else:
             exercise(args.folder, args.start_y, args.trials)
@@ -183,7 +220,9 @@ def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    parser.add_argument('--counter', choices=['whm', 'patterns'])
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument('--astral', action='store_true')
+    scenario.add_argument('--counter', choices=['whm', 'patterns'])
     parser.add_argument('--start-y', type=int, default=1260)
     parser.add_argument('--trials', type=int, default=3)
     options = parser.parse_args()

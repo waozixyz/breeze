@@ -66,3 +66,32 @@ and circle across phase changes. On this initial APK, the Wim Hof shortcut
 exited before the first sample. Ziran rejected the live image source and
 Android aborted on the render thread. The carousel and Yoga measurements
 above came from a separate clean install of that same APK.
+
+### Corrected native image on Moto
+
+Breeze `bb88f8b69` with Practice `37821a95`, SDK `9ce74a2e0` at build start
+and Three `eb7222b9` used the same offline debug flags. The installed APK
+SHA-256 was `0a86e19dcc35f6413383668faf103fd206e7554ed51169a56039f8965d2f0a3a`.
+The embedded ZX SHA-256 was `7d9bbf6fbcf63d1058d4134d9d4c6631500971c70fb69029cb12d77c5bd2bd9d`.
+The Moto was USB powered at 100% and 32 °C battery temperature.
+
+Both shortcut tests completed in fresh profiles. Each captured 20 samples
+at one-second intervals from seconds 3 through 22. After the last preparation
+digit, Wim Hof showed 0 through the first breath, then 1, 2 and 3 without a
+seconds suffix. Breathing Patterns counted down through Inhale, Hold in,
+Exhale and Hold out, then entered the second cycle. The orange Lotus and
+ring appeared in every sample. Sampling cannot rule out a missing frame
+between captures. Each run verified removal of its disposable package.
+
+A separate private Linux run reported by the Practice renderer maintainer
+used `tests/banner-frames.py` at `db497b7e`. All 3,842 frame lookups resolved
+across Classic and legacy Lotus with the ring hidden, including 16 phase
+changes. This checks the native image handle independently of Moto sampling.
+
+Run the driver with `--astral` and a new output folder for the first lesson.
+A reverse swipe saved Astral Projection. Both figures fit the centered banner.
+Choose Lesson opened the illustrated list and Start Practice opened Foundation
+Touch. At 0:03 and 0:06 the two 3D figures, instruction and controls were
+visible, with the light and upper figure moving. The clean offline guest saw
+a voice download prompt that cleared by the second sample. This run did not
+verify audible narration or completion of the 20-minute lesson.
