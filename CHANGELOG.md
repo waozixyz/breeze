@@ -17,7 +17,7 @@
 - Give Routines and More colorful tiles and match Routines to the selected theme.
 - Offer key export once when creating an account.
 - Export and restore Routines with the other apps in an Inner Breeze backup.
-- Return to the Routines checklist after a guided practice or dated habit check-in. Pin Routines and copy feedback.
+- Return to the Routines checklist after a practice or dated check-in. Keep step errors visible offline. Pin Routines and copy feedback.
 - Reward names suggest an icon until you choose one yourself.
 - Desktop controls show a hand pointer over clickable cards, icons and dialog actions.
 - Sun Salutation shows completed rounds and duration and lets you save, discard or resume when leaving early.
