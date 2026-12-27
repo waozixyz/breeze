@@ -9,7 +9,7 @@
         android:layout_gravity="center" android:gravity="center" android:orientation="vertical"
         android:paddingBottom="42dp">
         <ImageView android:layout_width="188dp" android:layout_height="188dp"
-            android:src="@drawable/icon" />
+            android:src="@drawable/breeze_launch_logo" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="Inner Breeze" android:textColor="#F6F8FF" android:textSize="34sp"
             android:fontFamily="serif" android:letterSpacing="0.035" />

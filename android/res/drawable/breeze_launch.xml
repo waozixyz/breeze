@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Android 5 to 11 show until the first page. A drawable can't be sized before 6. -->
+<!-- Android 5 centers the intrinsic bitmap. At 436 dpi the 512px original is
+     188dp, matching the loading layout without stretching a 48dp launcher icon. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/breeze_launch_glow" />
     <item>
-        <bitmap android:gravity="center" android:src="@drawable/icon" />
+        <bitmap android:gravity="center" android:src="@drawable/breeze_launch_logo" />
     </item>
 </layer-list>

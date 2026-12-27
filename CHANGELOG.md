@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Show a sharper Inner Breeze logo throughout Android startup.
 - Start the 7- and 3-minute workouts directly with the woman from the workout artwork. Custom Workout keeps its editor. Offline workouts keep the heading clear when no voice was chosen.
 - Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
 - Keep Sun Salutation guides visible and dialog colors consistent when switching guides and skies.
