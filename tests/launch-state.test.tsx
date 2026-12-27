@@ -6,8 +6,25 @@ import { practiceStartId } from "waozi/practice/embedded";
 import { App, appearance, closeBreezeWindow } from "../app";
 import { accountKey, pins } from "../src/navigation/launcher-state";
 
-if (documents("breeze").read("isolated-launch").text !== "1") {
+const mode = documents("breeze").read("isolated-launch").text;
+if (mode !== "1" && mode !== "swipe" && mode !== "reopen") {
   throw "Run tests/launch-state.py";
+}
+
+// Use actual layout coordinates so this tests the stage, not a navigation arrow.
+let last = "";
+function observe(): boolean {
+  const card = practiceStartId();
+  if (!card) return false;
+  const action = bounds(card);
+  if (!action || action.width <= 0) return false;
+  const state = JSON.stringify([card, bounds("practice-kinds-tab-1"),
+    bounds("practice-home-carousel-stage"), bounds("practice-kinds-tab-2")]);
+  if (state !== last) {
+    print("Practice layout " + state);
+    last = state;
+  }
+  return false;
 }
 
 let first = true;
@@ -15,6 +32,11 @@ let laidOut = false;
 let firstGeometry: string | undefined;
 function verify(): boolean {
   const card = practiceStartId();
+  if (mode === "swipe") return observe();
+  if (mode === "reopen") {
+    if (card !== "practice-start-patterns") throw "Wrong restored card " + card;
+    return observe();
+  }
   const order = JSON.stringify(pins.value);
   if (
     !accountKey() ||
