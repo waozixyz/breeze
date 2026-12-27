@@ -1,7 +1,8 @@
 # Changelog
 
 ## [Unreleased]
-- Keep both hands planted as the knee moves from low lunge into plank in Sun Salutation.
+- Choose a guide and background from the Sun Salutation palette before or during practice.
+- Keep hands planted and knees clear of the torso in both lunges. Smooth the squat movement.
 - Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
 - More Apps now links to Shovey on F-Droid.
 - Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
@@ -12,7 +13,7 @@
 - Center Astral Projection artwork and show each lesson in 3D.
 - Count completed Wim Hof breaths and keep the circle moving through phase changes.
 - Give Lotus layered petals without sparkles.
-- Close the gap above the Practice navigation and hide the palette on practices without a circle.
+- Close the gap above the Practice navigation and show the palette where appearance options are available.
 - Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
