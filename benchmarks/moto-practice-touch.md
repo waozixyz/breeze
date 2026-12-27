@@ -57,6 +57,26 @@ input, before the shader worker started. UI spans overlap. These measurements
 cannot establish the first visible correct pose or isolate an optimization.
 The earlier shortcut bypassed Start and used a different time origin.
 
+### Where the delay occurs
+
+`python3 -B benchmarks/moto-practice-stages.py` reads the committed trace
+without a device. It also accepts a new run’s `touch.json`. All intervals
+are in milliseconds. Each tree span lies between the tap and the populated
+draw. The shader start range accounts for uncertainty in the tap timestamp.
+
+| Tap | Dispatch CPU | Longest tree update | Shader start | Swaps during shader work | Shader end to draw | Largest presentation gap before draw | Largest gap after swap | Observed after swap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tab change | 67.93 | 54.61 | 193.58–195.59 | 3 | 33.86 | 121.26 | 86.61 | 1413.00 |
+| Restart 1 | 146.35 | 117.97 | 450.52–452.53 | 6 | 40.96 | 207.86 | 104.04 | 1141.90 |
+| Restart 2 | 70.13 | 55.08 | 279.75–281.76 | 7 | 43.41 | 155.88 | 69.28 | 1175.07 |
+
+The largest pre-draw gaps ended before shader work began in every trial.
+All three dispatches spent most of their time on CPU. The gap measurements
+use consecutive app presentations wholly within each interval. The second
+interval starts at the populated swap return. The recording ends short of
+two seconds after that swap in every case. These logs cannot distinguish
+model copies, mesh construction, texture upload or GPU readback costs.
+
 ### Breathing shortcut regression
 
 Run the same driver with a new output directory and `--counter whm` or

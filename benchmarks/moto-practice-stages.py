@@ -1,0 +1,54 @@
+"""Separate UI, background shader work and presentation gaps in a Moto touch trace."""
+import argparse
+import json
+from pathlib import Path
+import re
+
+
+def stages(sample):
+    event, = sample['events']
+    lower, upper = event['event_monotonic_bounds_ns']
+    draw = int(re.match(r'draw=(\d+) ', sample['draw'])[1])
+    if draw <= upper:
+        raise ValueError('Cannot establish that the draw followed the tap')
+    swap_end, = [end for begin, end in sample['swaps_ns'] if begin <= draw <= end]
+    links = []
+    for worker in sample['shaders']:
+        start = worker['start_ms'] * 1e6
+        stop = start + worker['duration_ms'] * 1e6
+        if upper <= start < draw:
+            links.append(dict(
+                start_ms=bounds(start, lower, upper),
+                completed_swaps=sum(start <= end < stop for _, end in sample['swaps_ns']),
+                end_to_draw_ms=round((draw - stop) / 1e6, 2)))
+    # UI spans can overlap each other and worker activity. Never sum the spans.
+    tree = max((s['end_ms'] - s['start_ms'] for s in sample['ui_work']
+                if s['phase'] == 'tree' and s['start_ms'] >= (upper - lower) / 1e6
+                and s['end_ms'] <= (draw - lower) / 1e6), default=None)
+    times = sorted(set(sample['presentation_ns']))
+    after = [t for t in times if swap_end <= t <= swap_end + 2_000_000_000]
+    return dict(dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
+                longest_tree_ms=round(tree, 2) if tree is not None else None,
+                workers=links, draw_ms=bounds(draw, lower, upper),
+                swap_ms=bounds(swap_end, lower, upper),
+                pre_draw_gap_ms=largest_gap(t for t in times if upper <= t <= draw),
+                post_swap_gap_ms=largest_gap(after),
+                observed_after_swap_ms=round((after[-1] - swap_end) / 1e6, 2) if after else None)
+
+
+def bounds(stamp, lower, upper):
+    return [round((stamp - bound) / 1e6, 2) for bound in (upper, lower)]
+
+
+def largest_gap(times):
+    times = list(times)
+    return max((round((b - a) / 1e6, 2) for a, b in zip(times, times[1:])), default=None)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('trace', type=Path, nargs='?', default=Path(__file__).with_name('moto-practice-touch.json'))
+    data = json.loads(parser.parse_args().trace.read_text())
+    for label, sample in data.get('samples', data).items():
+        if label.startswith('start-'):
+            print(label, json.dumps(stages(sample)))
