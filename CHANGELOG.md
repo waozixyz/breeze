@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Lift the hips before stepping back from low lunge so the knee moves smoothly into plank.
 - Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
 - More Apps now links to Shovey on F-Droid.
 - Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
