@@ -14,7 +14,11 @@ case "$signing:$mode" in
         export ZIRAN_ANDROID_VERSION_CODE=${ZIRAN_ANDROID_VERSION_CODE:-6}
         export ZIRAN_ANDROID_VERSION_NAME=${ZIRAN_ANDROID_VERSION_NAME:-0.1.5}
         apk=breeze.apk
-        sh "$app/android/current-tree.sh"
+        # A benchmark must measure the resolved inputs without relinking the
+        # workspace or changing the candidate lock just before compilation.
+        if [ "$package" != xyz.waozi.inbx ]; then
+            sh "$app/android/current-tree.sh"
+        fi
         ;;
     unsigned:build|local:build)
         case "$signing" in
