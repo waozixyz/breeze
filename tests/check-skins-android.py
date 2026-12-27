@@ -356,17 +356,64 @@ def check_guide(image, box, label):
     area = image.convert('RGB').crop((x-132, y-216, x+132, y+216))
     for top in (0, 144, 288):
         band = area.crop((0, top, area.width, top+144))
-        # Count strong horizontal edges, excluding gradual sky changes.
-        difference = ImageChops.difference(band.crop((0, 0, 260, 144)), band.crop((4, 0, 264, 144)))
-        edges = sum(difference.convert('L').histogram()[32:])
-        assert edges > 400, ('Missing guide', label, top, edges)
+        # On the night sky a navy trouser outline can have the same luminance
+        # as the sky. Check all channels and require a sustained silhouette
+        # across rows so a scattering of bright stars cannot satisfy the test.
+        delta = ImageChops.difference(band.crop((0, 0, 258, 144)), band.crop((6, 0, 264, 144)))
+        red, green, blue = delta.split()
+        edges = ImageChops.lighter(ImageChops.lighter(red, green), blue).tobytes()
+        rows = sum(sum(v > 18 for v in edges[i:i+258]) >= 6 for i in range(0, len(edges), 258))
+        assert rows > 85, ('Missing guide', label, top, rows)
+
+
+def check_motion(label):
+    tap('practice-salutation-pause')
+    # The settling breaths are intentionally still. Wait for the start of
+    # the first round, comparing only pixels inside the stage.
+    first = capture(label + '-1').convert('RGB').crop((145, 400, 575, 1000))
+    for _ in range(12):
+        time.sleep(2)
+        second = capture(label + '-2').convert('RGB').crop((145, 400, 575, 1000))
+        if sum(ImageChops.difference(first, second).convert('L').histogram()[36:]) > 3000:
+            break
+    else:
+        raise AssertionError('Frozen pose')
+
+
+def check_banners():
+    missing = []
+    for tab, names in [(1, ['whm', 'meditation', 'patterns', 'astral_projection']),
+                       (3, ['taichi']), (4, ['workout', 'workout-short', 'workout-custom']),
+                       (2, ['yoga'])]:
+        if tab != 1:
+            tap(f'practice-kinds-tab-{tab}')
+        for name in names:
+            if tab in (1, 4):
+                select_practice(name)
+            else:
+                start = 'practice-start-' + ('sunsalutation' if tab == 2 else name)
+                wait('practice-home-carousel', lambda s: s['start'] == start)
+            for mode in ('light', 'dark'):
+                theme_request(mode, 'default', 'practice-home-carousel')
+                label = f'{name}-banner-{mode}'
+                image = capture(label).convert('RGB')
+                # The central strip between the four controls must show sky.
+                # A missing sky exposes the flat page surface, even at night.
+                sky = image.crop((220, 158, 500, 248))
+                span = max(high-low for low, high in sky.getextrema())
+                print(label, 'channel range', span, flush=True)
+                if span < 6:
+                    missing.append(label)
+        if tab == 4:
+            select_practice('workout')
+    assert not missing, ('Blank banner skies', missing)
 
 
 def theme_review():
     initial = prepare_guest()
     themes = initial['themes']
     assert len(themes) == 13
-    allowed = {'skins', 'details', 'yoga', 'workout', 'live'}
+    allowed = {'skins', 'details', 'yoga', 'workout', 'live', 'banners'}
     sections = set(os.getenv('BREEZE_SECTIONS', ','.join(allowed)).split(','))
     if not sections <= allowed:
         raise ValueError(sections - allowed)
@@ -416,7 +463,9 @@ def theme_review():
         tap('skin-dialog-close')
         assert launch()['looks'] == after['looks']
         earned_purchase()
-    if sections & {'yoga', 'live'}:
+    if 'banners' in sections:
+        check_banners()
+    elif sections & {'yoga', 'live'}:
         tap('practice-kinds-tab-2')
         wait('practice-start-sunsalutation')
         for mode in ('light', 'dark'):
@@ -450,17 +499,14 @@ def theme_review():
             tap('skin-dialog-close')
             state = wait('practice-salutation-stage')
             check_guide(capture('sky-' + name), state['visible']['practice-salutation-stage'], name)
+        # Resume each guide without leaving the live session.
+        check_motion('moving')
         tap('practice-salutation-pause')
-        # The settling breaths are intentionally still. Wait for the start of
-        # the first round, comparing only pixels inside the stage.
-        first = capture('moving-1').convert('RGB').crop((145, 400, 575, 1000))
-        for _ in range(12):
-            time.sleep(2)
-            second = capture('moving-2').convert('RGB').crop((145, 400, 575, 1000))
-            if sum(ImageChops.difference(first, second).convert('L').histogram()[36:]) > 3000:
-                break
-        else:
-            raise AssertionError('Frozen pose')
+        tap('practice-salutation-skins')
+        tap('custom-sun_character-1')
+        tap('skin-dialog-close')
+        wait('practice-salutation-stage')
+        check_motion('man-moving')
         foreground()
         shell('input keyevent KEYCODE_BACK')
         tap('practice-salutation-exit-discard')
