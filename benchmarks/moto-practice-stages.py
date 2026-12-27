@@ -26,6 +26,10 @@ def stages(sample):
                 if s['phase'] == 'tree' and s['start_ms'] >= (upper - lower) / 1e6
                 and s['end_ms'] <= (draw - lower) / 1e6), default=None)
     times = sorted(set(sample['presentation_ns']))
+    # Bound silence even if no frame landed before draw. A presentation
+    # inside the input uncertainty interval may have followed the tap.
+    before_draw = [t for t in times if upper < t < draw]
+    startup = [upper, *before_draw, draw]
     deadline = swap_end + 2_000_000_000
     after = [t for t in times if swap_end <= t <= deadline]
     complete = bool(times and times[-1] >= deadline)
@@ -37,6 +41,8 @@ def stages(sample):
                 workers=links, draw_ms=bounds(draw, lower, upper),
                 swap_ms=bounds(swap_end, lower, upper),
                 pre_draw_gap_ms=largest_gap(t for t in times if upper <= t <= draw),
+                pre_draw_silence_ms=largest_gap(startup),
+                first_presentation_after_input_ms=bounds(before_draw[0], lower, upper) if before_draw else None,
                 post_swap_gap_ms=largest_gap(after),
                 full_two_seconds=complete,
                 longest_observed_silence_ms=largest_gap(window) if observed > swap_end else None,

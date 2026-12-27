@@ -164,3 +164,18 @@ or beyond the deadline. `longest_observed_silence_ms` includes the portions
 of presentation gaps inside the window, including both edges. It cannot
 identify the content of a frame. All three December 26 samples remain partial
 (1413.00, 1141.90 and 1175.07 ms). New device measurements are pending.
+
+### Guide selection and startup boundaries
+
+For ordinary touch trials use separate new folders and `--character 0` or
+`--character 1`. The latter seeds only the guest's `sun_character` before
+launch. Check the captured Start frames against the requested guide in
+`identity.json`. The combined `--yoga-check` still times the default guide.
+
+`pre_draw_silence_ms` includes the intervals from the latest possible input
+time to the first presentation and from the last presentation to draw. With
+no intervening presentation it covers that whole interval. Reprocessing the
+December 27 trace gives 207.98, 190.49 and 207.78 ms. The first presentations
+strictly after the input interval and before draw were 33.12–35.13,
+73.35–75.37 and 72.60–74.61 ms after input. They may show old content.
+These are timing bounds only. They do not establish visible response or pose.

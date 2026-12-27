@@ -223,7 +223,10 @@ def astral(folder, start_y):
     print('Captured Astral lesson for visual inspection', flush=True)
 
 
-def exercise(folder, start_y, trials):
+def exercise(folder, start_y, trials, character):
+    if character:
+        shell(f'run-as {package} mkdir -p files/ziran/practice')
+        moto['seed']('files/ziran/practice/data.db', practice_settings({'sun_character': character}))
     moto['wake']()
     moto['launch'](11)
     tap(628, 125, 1)  # Dismiss the first-run guide.
@@ -275,6 +278,7 @@ def run(args):
     if shell('getprop ro.serialno') != moto['SERIAL'] or shell('pm list packages ' + package):
         raise RuntimeError('Expected Moto without test package')
     identity = moto['build_identity'](apk)
+    identity['requested_character'] = args.character
     identity['battery'] = shell('dumpsys battery | grep -E "level:|temperature:|USB powered:"')
     identity['thermal'] = shell('dumpsys thermalservice 2>/dev/null | head -10')
     (args.folder / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
@@ -291,7 +295,7 @@ def run(args):
         elif args.counter:
             counter(args.folder, 0 if args.counter == 'whm' else 3)
         else:
-            exercise(args.folder, args.start_y, args.trials)
+            exercise(args.folder, args.start_y, args.trials, args.character)
     finally:
         if b'Success' not in adb('uninstall', package) or shell('pm list packages ' + package):
             raise RuntimeError('Test package removal failed')

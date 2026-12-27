@@ -32,6 +32,13 @@ sample['presentation_ns'].append(2_010_000_100)
 full = stages(sample)
 assert full['full_two_seconds'] and full['observed_after_swap_ms'] == 2000
 assert full['longest_observed_silence_ms'] == 1850
+early = dict(sample, events=[dict(event_monotonic_bounds_ns=[1_000_000, 3_000_000], dispatch_cpu_ms=1)],
+             draw='draw=90000000 serial=1', swaps_ns=[[80_000_000, 100_000_000]])
+assert stages(early)['pre_draw_silence_ms'] == 87
+early['presentation_ns'] = [2_000_000, 13_000_000, 24_000_000, 150_000_000]
+assert stages(early)['pre_draw_gap_ms'] == 11
+assert stages(early)['pre_draw_silence_ms'] == 66
+assert stages(early)['first_presentation_after_input_ms'] == [10, 12]
 print('PASS overlapping snapshots, lost history, incomplete and boundary-crossing stalls')
 
 # The guest reads scoped values as strings. Verify both the scope and the
