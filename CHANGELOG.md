@@ -2,11 +2,11 @@
 
 ## [Unreleased]
 - Show a sharper Inner Breeze logo throughout Android startup.
-- Start the 7- and 3-minute workouts directly with the woman from the workout artwork. Custom Workout keeps its editor. Offline workouts keep the heading clear when no voice was chosen.
+- Start the 7- and 3-minute workouts directly with the woman from the workout artwork. Custom Workout shows all 18 exercises with the same guide. Offline workouts keep the heading clear when no voice was chosen.
 - Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
-- Keep Sun Salutation guides visible and dialog colors consistent when switching guides and skies.
+- Keep the Sun Salutation guide and mat visible on every sky. Restore banner skies after switching cards.
 - Keep hands planted and legs clear of the torso stepping into plank and back into a lunge. Smooth the squat movement.
-- Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
+- Enlarge timed Meditation artwork and refresh Lotus, Tidal, Ember, Orbit and Bloom while keeping Classic.
 - More Apps now links to Shovey on F-Droid.
 - Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
 - Wait for the saved Practice card when starting from the widget or Quick Settings.
