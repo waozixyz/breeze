@@ -40,6 +40,7 @@ import {
 import {
   App as HabitsPanel,
   createHabitsModule,
+  routineDayOpen,
   routineRequest
 } from "waozi/habits/embedded";
 import { createLinkRegistry } from "ziran/app/links";
@@ -48,6 +49,7 @@ import {
   App as PracticePanel,
   createPracticeRuntime,
   startExercise,
+  startHostedExercise,
   miniPlayer,
   expandMiniPlayer,
   practiceRunning,
@@ -445,21 +447,50 @@ function navigate(value: Tab): boolean {
 
 // A guided step borrows the existing player. Only a saved Practice record can
 // complete it. Closing the runner or its results returns to the same checklist.
-let routineReturn: (() => boolean) | undefined;
+let routineReturn: { page: "habits" | "practice"; current: () => boolean } | undefined;
+
+function returnToRoutine(): boolean {
+  const step = routineReturn;
+  if (!step) return false;
+  if (tab.value !== step.page || !step.current()) {
+    routineReturn = undefined;
+    return false;
+  }
+  if (step.page === "habits" ? routineDayOpen() : practiceScrollKey() !== "practice-home") {
+    return false;
+  }
+  routineReturn = undefined;
+  openPage("routines", navigate);
+  return true;
+}
+
 const routinesSession = createRoutinesModule({
   scope: habitsScope,
   locale: () => languageCode(language.value),
   sync: () => syncEnabled("routines"),
   profile: () => openPage("account", navigate),
   habit: (request) => {
+    if (request.op !== "open") return routineRequest(habitsSession, request);
+    const scope = habitsScope();
+    if (!scope?.current()) return '{"status":"unavailable"}';
     const reply = routineRequest(habitsSession, request);
-    if (request.op === "open" && reply === '{"status":"opened"}') openPage("habits", navigate);
+    if (reply === '{"status":"opened"}') {
+      routineReturn = {
+        page: "habits",
+        current: () => {
+          const active = habitsScope();
+          return scope.current() && active !== undefined && active.owner === scope.owner &&
+            active.node === scope.node && active.localUser === scope.localUser;
+        }
+      };
+      openPage("habits", navigate);
+    }
     return reply;
   },
   practice: (key) => {
     const binding = practiceSession.unlockContext();
-    if (!binding || !binding.current() || practiceRunning() || !startExercise(key)) return false;
-    routineReturn = binding.current;
+    if (!binding?.current() || !startHostedExercise(practiceSession, key)) return false;
+    routineReturn = { page: "practice", current: binding.current };
     openPage("practice", navigate);
     return true;
   },
@@ -527,14 +558,7 @@ export function App() {
         updateFrame(now());
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
-        if (routineReturn) {
-          if (!routineReturn() || tab.value !== "practice") routineReturn = undefined;
-          else if (practiceScrollKey() === "practice-home") {
-            routineReturn = undefined;
-            openPage("routines", navigate);
-            return true;
-          }
-        }
+        if (returnToRoutine()) return true;
         const active = tab.value;
         if (
           miniPlayer.value &&
