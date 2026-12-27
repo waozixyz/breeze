@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
 - Wait for the saved Practice card when starting from the widget or Quick Settings.
 - Save each appearance choice without closing the picker. Meditation uses the same sky and circle.
 - Remember confirmed skin purchases and show Stars and Dew side by side. Ember costs 40 Dew.
