@@ -4,7 +4,7 @@ Build the full shell, including the locally linked Routines app, from Breeze:
 
 ```sh
 sh android/current-tree.sh
-../../ziran/ziran build app.tsx --target native -o build/breeze
+../../ziran/ziran/ziran build app.tsx --target native -o build/breeze
 python3 ../practice/figure/pack-models.py assets/figure build/assets/figure
 install -m755 release/native-launcher.sh build/launch
 ```

@@ -1,7 +1,7 @@
 """Linux service test for the old audio directory.
 
 Build tests/legacy-audio.test.tsx --target native -o build/legacy-audio, then
-../../ziran/tools/private-app python3 tests/check-legacy-audio.py build/legacy-audio
+../../ziran/ziran/tools/private-app python3 tests/check-legacy-audio.py build/legacy-audio
 """
 import hashlib
 import json

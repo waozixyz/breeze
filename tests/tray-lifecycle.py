@@ -109,7 +109,7 @@ def isolated(image, artifacts, reminders=False):
         for launch in range(2):
             state, pending = {}, b''
             with (artifacts / f'lifecycle-{launch}.log').open('wb') as log:
-                app = subprocess.Popen([ROOT / '../../ziran/tools/refuse-user-data', 'stdbuf', '-oL', image], cwd=ROOT,
+                app = subprocess.Popen([ROOT / '../../ziran/ziran/tools/refuse-user-data', 'stdbuf', '-oL', image], cwd=ROOT,
                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
                 def pump():
@@ -457,7 +457,7 @@ def main():
         artifacts.mkdir(parents=True, exist_ok=True)
         image = args.image.resolve() if args.image else artifacts / 'session-navigation'
         if not args.image:
-            subprocess.run(['../../ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
+            subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
                             '--target', 'native', '-o', image], cwd=ROOT, env=env, check=True)
         store = data / 'ziran/breeze'
         store.mkdir(parents=True)

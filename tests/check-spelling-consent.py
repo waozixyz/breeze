@@ -1,7 +1,7 @@
 """Check account controls and that Profile never prompts for spelling consent.
 
 Build tests/spelling-consent.test.tsx --target native -o build/spelling-consent, then
-../../ziran/tools/private-app python3 tests/check-spelling-consent.py build/spelling-consent
+../../ziran/ziran/tools/private-app python3 tests/check-spelling-consent.py build/spelling-consent
 
 Each stage runs the production shell with a synthetic account: on Diary's
 spelling origin, on another node, and signed out. English and Arabic profiles.

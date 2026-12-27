@@ -7,7 +7,7 @@ import tempfile
 import time
 
 root = Path(__file__).resolve().parents[1]
-tools = root.parents[1] / 'ziran/tools'
+tools = root.parents[1] / 'ziran/ziran/tools'
 env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0')
 for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS'):
     env.pop(key, None)

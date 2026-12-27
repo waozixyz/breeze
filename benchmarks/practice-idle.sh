@@ -6,7 +6,7 @@ unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 export HARMONY_DESKTOP_RECOVERY=0
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-../../ziran/ziran build app.tsx --target native -o "$work/breeze"
+../../ziran/ziran/ziran build app.tsx --target native -o "$work/breeze"
 sha256sum "$work/breeze"
 mkdir -p "$work/ziran/breeze"
 printf '%s' '{"version":1,"step":3,"done":true}' > "$work/ziran/breeze/guide"

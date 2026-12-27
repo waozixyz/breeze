@@ -57,11 +57,11 @@ background playback and habit alarms are separate systems.
 Run these serially from Breeze:
 
 ```sh
-../../ziran/ziran check app.tsx
+../../ziran/ziran/ziran check app.tsx
 ZIRAN_ANDROID_SIGNING=debug ZIRAN_ANDROID_ABIS=arm64-v8a sh android/build.sh build
-../../ziran/ziran build tests/break-rules.test.ts --target native -o /absolute/scratch/break-rules
+../../ziran/ziran/ziran build tests/break-rules.test.ts --target native -o /absolute/scratch/break-rules
 /absolute/scratch/break-rules
-../../ziran/ziran build tests/break-history.test.ts --target native -o /absolute/scratch/break-history
+../../ziran/ziran/ziran build tests/break-history.test.ts --target native -o /absolute/scratch/break-history
 /absolute/scratch/break-history
 python3 tests/tray-lifecycle.py --reminders --artifacts /absolute/scratch/breeze-reminders
 python3 tests/session-navigation.py --case all --image /absolute/scratch/breeze-reminders/session-navigation --artifacts /absolute/scratch/breeze-navigation

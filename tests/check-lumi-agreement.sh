@@ -4,7 +4,7 @@ unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 export HARMONY_DESKTOP_RECOVERY=0
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-../../ziran/ziran build tests/lumi-agreement.test.tsx --target native -o "$work/check"
+../../ziran/ziran/ziran build tests/lumi-agreement.test.tsx --target native -o "$work/check"
 export HOME="$work" XDG_DATA_HOME="$work" XDG_CONFIG_HOME="$work" XDG_CACHE_HOME="$work"
 xvfb-run -a -s '-screen 0 900x800x24 -nolisten tcp' unshare -Urn sh -eu -c '
   stdbuf -oL "$HOME/check" >"$HOME/layout" & pid=$!

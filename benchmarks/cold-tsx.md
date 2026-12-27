@@ -8,8 +8,8 @@ From the Ziran checkout, use the [cold build runner](https://git.waozi.xyz/ziran
 
 ```sh
 runner=tests/benchmarks/platform-runners/compiler-speed-analysis/measure-cold.py
-python3 -B "$runner" build/breeze-before.json ../waozi/breeze/app.tsx --direct --runs 3
-python3 -B "$runner" build/practice-before.json ../waozi/practice/app.tsx --direct --runs 3
+python3 -B "$runner" build/breeze-before.json ../../waozi/breeze/app.tsx --direct --runs 3
+python3 -B "$runner" build/practice-before.json ../../waozi/practice/app.tsx --direct --runs 3
 ```
 
 All eight images passed inspection. Each app produced identical bytes across three timed builds and one separate profile. [Samples](cold-tsx.json) include compiler and image hashes, timings, and exclusive times summed by phase. In the Breeze profile, type checking took 566 ms and lowering inside the encoder took 535 ms. These times belong to the separate 3.62 second diagnostic run. Use the same source inputs and `--baseline` on the next capture to verify output before comparing times.

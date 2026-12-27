@@ -15,8 +15,8 @@ cleanup() {
     if [ -n "$remote" ]; then phone shell rm -rf "$remote"; fi
 }
 trap cleanup EXIT
-"$compiler" -std=gnu11 -O1 -ffunction-sections -fdata-sections -I../../ziran/src \
-   -I../../ziran/modules/host $(pkg-config --cflags sqlite3) tests/legacy-audio-space.c \
+"$compiler" -std=gnu11 -O1 -ffunction-sections -fdata-sections -I../../ziran/ziran/src \
+   -I../../ziran/ziran/modules/host $(pkg-config --cflags sqlite3) tests/legacy-audio-space.c \
    -Wl,--gc-sections -Wl,--wrap=write -o "$work/check"
 path=$(phone shell mktemp -d /data/local/tmp/breeze-audio.XXXXXXXX | tr -d '\r')
 printf '%s\n' "$path" | grep -Exq '/data/local/tmp/breeze-audio\.[a-zA-Z0-9]{8}'

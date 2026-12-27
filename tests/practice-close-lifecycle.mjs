@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const ts = createRequire(
-  new URL("../../../ziran/package.json", import.meta.url),
+  new URL("../../../ziran/ziran/package.json", import.meta.url),
 )("typescript");
 function callbacks(file, names) {
   const ast = ts.createSourceFile(

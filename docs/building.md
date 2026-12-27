@@ -25,7 +25,7 @@ The stock React Native project under `build/rn` is generated for comparisons.
 From the Breeze root, run `sh benchmarks/react-native/stock.sh setup` once to
 install the comparison toolchain. Run `sh benchmarks/react-native/stock.sh src`
 to type-check the production navigation components and verify their paths in
-the Android Metro source map. Run `../../ziran/ziran run tests/shared-navigation.test.ts`
+the Android Metro source map. Run `../../ziran/ziran/ziran run tests/shared-navigation.test.ts`
 to execute the same entry with Ziran and check tab selection and Back. The
 fixture covers shared components. It does not build the complete app with Metro.
 Run `python3 tests/session-navigation.py` for native input and window tests
@@ -42,8 +42,8 @@ to exercise the compiled controls and dialogs on a private display.
 
 ## Development
 
-Run `./ziran run ../waozi/breeze/app.tsx` from the Ziran root. Build the
-Android production candidate with `sh ../waozi/breeze/android/build.sh build`.
+Run `./ziran run ../../waozi/breeze/app.tsx` from the Ziran root. Build the
+Android production candidate with `sh ../../waozi/breeze/android/build.sh build`.
 The default is unsigned; installation requires the existing production signing key.
 For an explicitly requested separate local installation, build with
 `ZIRAN_ANDROID_SIGNING=local`, then run `sh android/local-sign.sh` from Breeze.
@@ -67,9 +67,9 @@ and ABI; entries are
 bounded to 512 MiB and expire after a week without use.
 
 ```sh
-sh ../waozi/breeze/android/current-tree.sh
-PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py ../waozi/breeze/tsconfig.json
-./ziran check ../waozi/breeze/app.tsx
+sh ../../waozi/breeze/android/current-tree.sh
+PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py ../../waozi/breeze/tsconfig.json
+./ziran check ../../waozi/breeze/app.tsx
 ```
 
 ## Shared application packages
@@ -78,11 +78,11 @@ Breeze imports shared launcher entries as `waozi/apps/artwork`,
 `waozi/apps/launcher` and `waozi/apps/catalog`. Add public entries to the
 owning app's `zx-package.json`, then pin its committed revision in Breeze's
 `[dependencies]` and declare the repository in `[sources]` in `ziran.toml`.
-Run `../../ziran/ziran update` from Breeze and commit the generated
+Run `../../ziran/ziran/ziran update` from Breeze and commit the generated
 `ziran.lock`. Ziran installs the committed files and verifies their hashes;
 release source packaging includes every app declared in that lock.
 
-For development, `../../ziran/ziran link waozi/apps ../apps` selects live
+For development, `../../ziran/ziran/ziran link waozi/apps ../apps` selects live
 source without replacing the committed pin. Cross-repository relative imports
 must not be used in app source.
 
@@ -166,10 +166,10 @@ site outside the checkout. Start with a verified snapshot of the live Pages
 deployment. From the Ziran root, use fresh staging directories for these steps.
 
 ```sh
-app=../waozi/breeze
+app=../../waozi/breeze
 sh "$app/android/current-tree.sh"
 unset ZIRAN_WEB_ASSETS
-python3 ../waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
+python3 ../../waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
 ./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
 python3 "$app/site/prepare.py" "$PUBLISHED_PAGES" "$STAGING_DIR/site"
 python3 "$app/site/prepare-web.py" "$STAGING_DIR/site" "$STAGING_DIR/web" "$STAGING_DIR/pages"
@@ -198,7 +198,7 @@ lives outside version control at `~/.config/breeze/guests/`. Build and sign a
 release directory from the repository root:
 
 ```sh
-python3 release/guests.py build --ziran /mnt/storage/Projects/ziran/ziran \
+python3 release/guests.py build --ziran "$PWD/../../ziran/ziran/ziran" \
     --out /tmp/guests-release --url-base https://innerbreeze.org/guests/
 ```
 
@@ -210,7 +210,7 @@ and `--url-base` only reports the publication location. Verify a directory
 before publishing:
 
 ```sh
-python3 release/guests.py verify --ziran /mnt/storage/Projects/ziran/ziran \
+python3 release/guests.py verify --ziran "$PWD/../../ziran/ziran/ziran" \
     --dir /tmp/guests-release
 ```
 

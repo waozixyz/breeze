@@ -15,11 +15,11 @@ trap 'rm -rf -- "$work"' EXIT
 sed -e 's|<application |<application android:debuggable="true" |' \
     -e '/<uses-sdk/i\    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />' \
     android/manifest.xml > "$work/manifest.xml"
-../../ziran/ziran icons assets/icon.png -o "$work/res"
+../../ziran/ziran/ziran icons assets/icon.png -o "$work/res"
 cp -R android/res/. "$work/res/"
 sed -i "s/android:targetPackage=\"xyz.waozi.inbe\"/android:targetPackage=\"$ZIRAN_ANDROID_PACKAGE\"/g" "$work/res/xml/shortcuts.xml"
 export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml" ZIRAN_ANDROID_RES="$work/res"
-../../ziran/android/build.sh build ../waozi/breeze/tests/backup-shell.test.tsx
+../../ziran/ziran/android/build.sh build ../../waozi/breeze/tests/backup-shell.test.tsx
 permissions=$(aapt dump permissions "$ZIRAN_ANDROID_APK")
 if printf '%s\n' "$permissions" | grep -q android.permission.INTERNET; then
     echo 'The disposable test app must be offline.' >&2

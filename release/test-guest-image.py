@@ -11,7 +11,7 @@ import guests
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    ziran = str(root.parents[1] / "ziran/ziran")
+    ziran = str(root.parents[1] / "ziran/ziran/ziran")
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / "pacer.zx"
         if len(sys.argv) == 1:

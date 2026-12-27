@@ -17,7 +17,7 @@ import sys
 root = Path(__file__).resolve().parent.parent
 if len(sys.argv) < 2:
     raise SystemExit(__doc__)
-sdk_repo = (root / '../../ziran').resolve()
+sdk_repo = (root / '../../ziran/ziran').resolve()
 sdk = subprocess.check_output(['git', '-C', sdk_repo, 'rev-parse', sys.argv[1] + '^{commit}'],
                               text=True).strip()
 links = {}

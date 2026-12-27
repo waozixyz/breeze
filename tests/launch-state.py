@@ -84,7 +84,7 @@ def run(image, artifacts, migrated):
                     env=env, stdout=capture_log, stderr=subprocess.STDOUT)
                 try:
                     with (artifacts / (label + '.log')).open('wb') as log:
-                        app = subprocess.Popen(['../../ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', str(image)],
+                        app = subprocess.Popen(['../../ziran/ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', str(image)],
                                                cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
                         try:
                             time.sleep(6)
@@ -121,7 +121,7 @@ def main():
     image = args.image.resolve() if args.image else root / 'build/launch-state'
     image.parent.mkdir(parents=True, exist_ok=True)
     if not args.image:
-        subprocess.run(['../../ziran/ziran', 'build', 'tests/launch-state.test.tsx',
+        subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/launch-state.test.tsx',
                         '--target', 'native', '-o', str(image)], cwd=root, check=True)
     try:
         for migrated in (False, True):

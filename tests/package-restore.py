@@ -23,7 +23,7 @@ artifacts.mkdir(parents=True, exist_ok=True)
 manifest = root / 'ziran.toml'
 lock = root / 'ziran.lock'
 original_manifest, original_lock = manifest.read_bytes(), lock.read_bytes()
-compiler = root / '../../ziran/ziran'
+compiler = root / '../../ziran/ziran/ziran'
 env = dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp(prefix='package-cache-', dir=artifacts))
 
 

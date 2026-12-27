@@ -1,5 +1,5 @@
-// Build with ../../ziran/ziran build tests/launcher-username.test.tsx --target native
-// and run the binary under ../../ziran/tools/private-app. Keep one Apps header
+// Build with ../../ziran/ziran/ziran build tests/launcher-username.test.tsx --target native
+// and run the binary under ../../ziran/ziran/tools/private-app. Keep one Apps header
 // mounted so account changes cannot pass by rebuilding the whole launcher.
 import { bounds, print, viewport, type Element } from "ziran";
 import { exit } from "ziran/process/process";

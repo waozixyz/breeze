@@ -187,7 +187,7 @@ def fixture_photo():
 
 
 def legacy():
-    return subprocess.check_output(['../../ziran/tools/private-app', 'sh', '-c',
+    return subprocess.check_output(['../../ziran/ziran/tools/private-app', 'sh', '-c',
                                     'cat "$(python3 tests/check-backup.py --fixture-photo)"'])
 
 
@@ -740,7 +740,7 @@ def cleanup():
 def from_linux(binary):
     # Generate canonical archives on Linux before importing each on the phone.
     with tempfile.TemporaryDirectory(prefix='breeze-linux-', dir='/tmp') as root:
-        subprocess.run(['../../ziran/tools/private-app', '--folder', root, 'python3', '-B',
+        subprocess.run(['../../ziran/ziran/tools/private-app', '--folder', root, 'python3', '-B',
                         'tests/check-backup.py', binary, '--device-fixture'], check=True)
         data = Path(root) / 'data'
         solos = {}

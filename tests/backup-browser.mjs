@@ -1,5 +1,5 @@
 // Build app.tsx --target web -o build/backup-web, then run one mode at a time:
-// ../../ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade|photos|recovery]
+// ../../ziran/ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade|photos|recovery]
 // quota uses Chromium with the standard build. switch uses Firefox with both the
 // standard build and tests/backup-account-browser.test.tsx built for web as
 // build/backup-account-web. Add --retry to test the new account's import button.
@@ -15,7 +15,8 @@ import { resolve } from "node:path";
 import { existsSync, mkdirSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 const { chromium, firefox } = createRequire(
-  new URL("../../../ziran/package.json", import.meta.url)
+  process.env.ZIRAN_ROOT ? resolve(process.env.ZIRAN_ROOT, "package.json") :
+    new URL("../../../ziran/ziran/package.json", import.meta.url)
 )("playwright-core");
 assert.equal(process.env.HARMONY_DESKTOP_RECOVERY, "0");
 // Run one mode per private-app invocation. Firefox uses Playwright's Firefox build.

@@ -1,10 +1,10 @@
 """Exercise the current Lists archive and Windows dialogs in an isolated Wine prefix.
 
     mkdir -p build/breeze-wine-test
-    ../../ziran/zx2exe tests/backup-windows.tsx -o build/breeze-wine-test/recovery.exe
+    ../../ziran/ziran/zx2exe tests/backup-windows.tsx -o build/breeze-wine-test/recovery.exe
     x86_64-w64-mingw32-gcc -Wall -Wextra -Werror tests/backup-dialog.c -o build/breeze-wine-test/dialog.exe -luser32
     install -m 600 "$(x86_64-w64-mingw32-gcc -print-file-name=libwinpthread-1.dll)" build/breeze-wine-test/
-    ../../ziran/tools/private-app python3 tests/backup-wine.py
+    ../../ziran/ziran/tools/private-app python3 tests/backup-wine.py
 """
 import json
 import os

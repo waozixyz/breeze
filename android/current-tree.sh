@@ -2,11 +2,11 @@
 # Development builds embed the current sibling apps and portable UI modules.
 # A published chart or icon image can still contain retired native UI bindings.
 set -eu
-sdk=$(CDPATH= cd -- "$(dirname -- "$0")/../../../ziran" && pwd)
+sdk=$(CDPATH= cd -- "$(dirname -- "$0")/../../../ziran/ziran" && pwd)
 
 link_source() {
     (
-        cd "$sdk/../waozi/$1"
+        cd "$sdk/../../waozi/$1"
         source_dir=$(cd "$sdk/$3" && pwd -P)
         # An unchanged link already points at live source. Avoid taking the
         # package writer lock while another target compiles the same tree.
@@ -24,11 +24,11 @@ link_source() {
 }
 
 for app in apps habits diary practice entity lumi lists routines grants; do
-    link_source breeze "waozi/$app" "../waozi/$app"
+    link_source breeze "waozi/$app" "../../waozi/$app"
 done
 # Resolve the shell and its embedded apps against the same SDK sources.
 # Mixing a locked time module with a linked time module defines its exports twice.
-modules=$(python3 - "$sdk/../waozi/breeze/ziran.toml" <<'PYMODULES'
+modules=$(python3 - "$sdk/../../waozi/breeze/ziran.toml" <<'PYMODULES'
 import sys, tomllib
 with open(sys.argv[1], "rb") as manifest:
     for name in tomllib.load(manifest)["dependencies"]:
@@ -51,11 +51,11 @@ link_source habits ziran/mui modules/mui
 link_source habits ziran/mesh modules/mesh
 link_source habits ziran/charts modules/charts
 link_source habits ziran/scroll modules/scroll
-link_source habits waozi/entity ../waozi/entity
+link_source habits waozi/entity ../../waozi/entity
 link_source diary ziran/text modules/text
 link_source diary ziran/mesh modules/mesh
-link_source practice waozi/grants ../waozi/grants
-link_source practice waozi/entity ../waozi/entity
+link_source practice waozi/grants ../../waozi/grants
+link_source practice waozi/entity ../../waozi/entity
 link_source practice ziran/mesh modules/mesh
 link_source practice ziran/mui modules/mui
 link_source practice ziran/scroll modules/scroll

@@ -11,5 +11,5 @@ esac
 prefix="diary-camera-$(node -p 'crypto.randomUUID()')"
 trap 'rm -f "build/$prefix.html" "build/$prefix.js" "build/$prefix.wasm" "build/$prefix-web.zx" "build/$prefix-native-module.mjs" "build/$prefix-native-derive-worker.js"' EXIT
 export EMCC_CORES=2 MAKEFLAGS=-j2 ZIRAN_BUILD_JOBS=2
-../../ziran/ziran build app.tsx --target web -o "build/$prefix"
+../../ziran/ziran/ziran build app.tsx --target web -o "build/$prefix"
 flock -w 600 "$HOME/.cache/harmony/moto.lock" node tests/check-browser-camera-android.mjs "$prefix" "$mode"

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-const ts = createRequire(new URL("../../../ziran/package.json", import.meta.url))("typescript");
+const ts = createRequire(new URL("../../../ziran/ziran/package.json", import.meta.url))("typescript");
 const source = readFileSync(new URL("../app.tsx", import.meta.url), "utf8");
 const body = source.slice(source.indexOf("let routineReturn:"), source.indexOf("function back():"));
 const code = ts.transpileModule(body, {compilerOptions: { target: ts.ScriptTarget.ES2022 }}).outputText;

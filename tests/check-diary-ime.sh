@@ -2,7 +2,7 @@
 # Exercise Android scene coordinates and the embedded editor in a real ZX image.
 set -eu
 cd "$(dirname "$0")/.."
-sdk=$(cd ../../ziran && pwd -P)
+sdk=$(cd ../../ziran/ziran && pwd -P)
 # Diary owns the journal scenario; ziran.toml links it from ../diary.
 diary=$(cd ../diary && pwd -P)
 scratch=$(mktemp -d)

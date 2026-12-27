@@ -1,7 +1,7 @@
 """Linux round trip through the production shell, real GTK pickers and isolated profiles.
 
 Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
-../../ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
+../../ziran/ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
 Use --apps to verify mouse reordering in list and grid layouts.
 Use --heic with the packaged Linux photo loader to attach a synthetic photo and export it.
 Use --legacy-audio for the upgrade and restart check.

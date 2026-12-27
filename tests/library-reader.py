@@ -14,7 +14,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = ROOT.parents[1] / 'ziran'
+SDK = ROOT.parents[1] / 'ziran/ziran'
 
 
 def drive(image):

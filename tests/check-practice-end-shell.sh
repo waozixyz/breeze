@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-sdk=$(cd ../../ziran && pwd -P)
+sdk=$(cd ../../ziran/ziran && pwd -P)
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 export HARMONY_DESKTOP_RECOVERY=0
 ulimit -c 0

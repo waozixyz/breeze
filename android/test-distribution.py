@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('scanner', ROOT / 'android/check-distribution.py')
 scanner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scanner)
-SDK = Path(os.environ.get('ZIRAN_ROOT') or ROOT.parents[1] / 'ziran').resolve()
+SDK = Path(os.environ.get('ZIRAN_ROOT') or ROOT.parents[1] / 'ziran/ziran').resolve()
 os.environ['BREEZE_ZIRAN'] = str(SDK / 'ziran')
 for bad in (b'Wpay-Store-Api-Key', b'https://pay.walt.io/', b'/purchases/walt/intents', b'walt-funding.tsx'):
     try:

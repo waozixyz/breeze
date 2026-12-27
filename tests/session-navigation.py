@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
     artifacts.mkdir(parents=True, exist_ok=True)
     image = args.image.resolve() if args.image else artifacts / 'session-navigation'
     if not args.image:
-        subprocess.run(['../../ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
+        subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
                         '--target', 'native', '-o', image], cwd=root, env=env, check=True)
     store = data / 'ziran/breeze'
     store.mkdir(parents=True)
@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
         try:
             env['DISPLAY'] = ':' + str(int(display.stdout.readline()))
             with (artifacts / 'state.log').open('wb') as log, subprocess.Popen(
-                ['../../ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', image], cwd=root, env=env,
+                ['../../ziran/ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', image], cwd=root, env=env,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT
             ) as app:
                 state = {}

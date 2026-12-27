@@ -124,7 +124,7 @@ def input_trace(pid):
 
 def input_collector():
     return runpy.run_path(
-        '../../ziran/tests/benchmarks/platform-runners/input_latency.py')['collect']
+        '../../ziran/ziran/tests/benchmarks/platform-runners/input_latency.py')['collect']
 
 
 def input_marker(pid):

@@ -1,4 +1,4 @@
-// nice -n 15 ../../ziran/tools/private-app node --experimental-strip-types tests/clear-data-web.mjs
+// nice -n 15 ../../ziran/ziran/tools/private-app node --experimental-strip-types tests/clear-data-web.mjs
 import assert from "node:assert/strict";
 import { prepare } from "../src/device/web.ts";
 

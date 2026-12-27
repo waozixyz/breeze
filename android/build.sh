@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/../../../ziran"
-app=../waozi/breeze
+cd "$(dirname "$0")/../../../ziran/ziran"
+app=../../waozi/breeze
 mode=${1:-build}
 signing=${ZIRAN_ANDROID_SIGNING:-unsigned}
 case "$signing:$mode" in

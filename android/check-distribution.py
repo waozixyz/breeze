@@ -28,7 +28,7 @@ def release_sdk():
     cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
     # A release on the build host can use the canonical SDK directly. Never
     # select a different revision just because its executable is available.
-    for sdk in (cache / 'breeze-release-sdk' / revision, ROOT.parents[1] / 'ziran'):
+    for sdk in (cache / 'breeze-release-sdk' / revision, ROOT.parents[1] / 'ziran/ziran'):
         if not (sdk / 'ziran').is_file():
             continue
         head = subprocess.check_output(['git', '-C', sdk, 'rev-parse', 'HEAD'], text=True).strip()

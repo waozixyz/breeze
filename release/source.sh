@@ -29,7 +29,8 @@ subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', 
 for name, record in packages.items():
     if 'source' not in record:
         continue
-    repo = (workspace / 'waozi/breeze' / record['source']).resolve()
+    source = record['source'].replace('../../ziran/ziran/modules/', '../../ziran/modules/')
+    repo = (workspace / 'waozi/breeze' / source).resolve()
     commit = record['commit']
     if name.startswith('waozi/') and repo.parent == workspace / 'waozi' and repo == workspace / name:
         if not (repo / '.git').is_dir():
@@ -57,5 +58,7 @@ app="$workspace/waozi/breeze"
 mkdir -p "$app"
 trap 'rm -rf -- "$app"' EXIT
 git archive HEAD | tar -x -C "$app"
+# The release archive keeps the SDK directly under the workspace.
+sed -i 's|[.][.]/[.][.]/ziran/ziran/modules/|../../ziran/modules/|g' "$app/ziran.toml" "$app/ziran.lock"
 "$app/release/update-version.sh"
 tar -czf "$RUNNER_TEMP/source.tar.gz" -C "$workspace" ziran waozi

@@ -19,7 +19,7 @@ def exercise(profile, env, mode):
     saved, = (store / 'practice').glob('*home-cards-v1.json')
     output = profile / (mode + '.log')
     with output.open('wb') as log:
-        app = subprocess.Popen(['../../ziran/tools/refuse-user-data', 'unshare', '-Urn',
+        app = subprocess.Popen(['../../ziran/ziran/tools/refuse-user-data', 'unshare', '-Urn',
                                 'stdbuf', '-oL', str(image)], cwd=root, env=env,
                                stdout=log, stderr=subprocess.STDOUT)
         try:
