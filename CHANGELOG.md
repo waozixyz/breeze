@@ -1,16 +1,16 @@
 # Changelog
 
 ## [Unreleased]
-- Choose a 7-Minute or 3-Minute Workout. Existing interrupted workouts keep their original timing.
+- Start the 7- and 3-minute workouts directly with the woman from the workout artwork. Custom Workout keeps its editor.
 - Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
-- Choose a guide and background from the Sun Salutation palette. Changing guides holds both skip controls until the new pose is ready.
+- Keep Sun Salutation guides visible and dialog colors consistent when switching guides and skies.
 - Keep hands planted and legs clear of the torso stepping into plank and back into a lunge. Smooth the squat movement.
 - Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
 - More Apps now links to Shovey on F-Droid.
 - Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
 - Wait for the saved Practice card when starting from the widget or Quick Settings.
-- Save each appearance choice without closing the picker. Meditation uses the same sky and circle.
-- Remember confirmed skin purchases and show Stars and Dew side by side. Ember costs 40 Dew.
+- Apply colors to all breathing skins immediately without closing the picker or losing the scroll position.
+- Show separate Stars and Dew icons and open Star packs when short on Stars. Ember costs 40 Dew.
 - Show the signed-in username beside the avatar in Apps, including on narrow phones.
 - Center Astral Projection artwork and show each lesson in 3D.
 - Count completed Wim Hof breaths and keep the circle moving through phase changes.
