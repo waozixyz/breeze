@@ -18,6 +18,8 @@ sed -e 's|<application |<application android:debuggable="true" |' \
 ../../ziran/ziran/ziran icons assets/icon.png -o "$work/res"
 cp -R android/res/. "$work/res/"
 sed -i "s/android:targetPackage=\"xyz.waozi.inbe\"/android:targetPackage=\"$ZIRAN_ANDROID_PACKAGE\"/g" "$work/res/xml/shortcuts.xml"
+python3 ../practice/figure/pack-models.py assets/figure "$work/files/assets/figure"
+export ZIRAN_ANDROID_ASSETS="$work/files"
 export ZIRAN_ANDROID_MANIFEST="$work/manifest.xml" ZIRAN_ANDROID_RES="$work/res"
 ../../ziran/ziran/android/build.sh build ../../waozi/breeze/tests/backup-shell.test.tsx
 permissions=$(aapt dump permissions "$ZIRAN_ANDROID_APK")

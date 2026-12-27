@@ -121,6 +121,15 @@ function observe(time: number) {
     launch: started && (mode === "launch" || mode === "change-icon") ? {
       icon: iconChoice.value, practice: runningPractice(0) ?? "", home: practiceStartId()
     } : undefined,
+    yoga: mode === "launch" && started && runningPractice(0) ? {
+      width: viewport().width, height: viewport().height,
+      stage: bounds("practice-salutation-stage"),
+      pause: bounds("practice-salutation-pause"),
+      skip: bounds("practice-salutation-skip"),
+      previous: bounds("practice-salutation-back"),
+      cancel: bounds("practice-salutation-exit-cancel"),
+      discard: bounds("practice-salutation-exit-discard")
+    } : undefined,
     listsChecked: mode === "lists-check" && started,
     reminders: mode === "upgrade" ? {
       supported: supported.value, rows: rows.value,

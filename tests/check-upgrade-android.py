@@ -1,11 +1,13 @@
 """Run with the Moto lock and the offline APK from tests/build-backup-android.sh.
 
 Build tests/android/build-window-check.sh first for --apps, --system-window, --widget,
---split or --denied. The last case blocks notifications for the test package.
+--split, --yoga or --denied. The last case blocks notifications for the test package.
+--yoga checks the hosted Yoga stage, playback buttons and exit dialog.
 --tile adds and removes the test package's Quick Settings tile.
 """
 from datetime import date, timedelta
 from pathlib import Path
+import hashlib
 import json
 import runpy
 import sqlite3
@@ -76,14 +78,17 @@ def system_window(scenario):
         if scenario == 'apps':
             put(h['base'] + 'backup-case', b'apps')
             put(h['base'] + 'guide', b'{"version":1,"step":3,"done":true}')
-        if widget:
+        if widget or scenario == 'yoga':
             put(h['base'] + 'backup-case', b'launch')
             put(h['base'] + 'guide', b'{"version":1,"step":3,"done":true}')
+        if widget:
             shell('appwidget grantbind --package ' + pkg)
         result = subprocess.run(['adb', '-s', h['serial'], 'shell', 'am', 'instrument', '-w', *options,
                                  probe + '/.WindowCheck'], capture_output=True, text=True, timeout=210, check=True)
         print(result.stdout[:1000])
-        if scenario == 'apps':
+        if scenario == 'yoga':
+            assert 'yoga=verified' in result.stdout
+        elif scenario == 'apps':
             assert 'apps=reordered' in result.stdout
         elif scenario == 'denied':
             assert 'denied=reported' in result.stdout
@@ -303,6 +308,12 @@ if __name__ == '__main__':
     assert b'android.permission.INTERNET' not in subprocess.check_output(['aapt', 'dump', 'permissions', apk])
     assert b'Success' in adb('install', '-t', str(apk)), 'test install failed'
     try:
+        installed = shell('pm path ' + pkg).removeprefix('package:')
+        with apk.open('rb') as source:
+            digest = hashlib.file_digest(source, 'sha256').hexdigest()
+        assert shell('sha256sum ' + installed).split()[0] == digest, 'installed APK mismatch'
+        print('Verified APK', digest, flush=True)
+        shell('input keyevent KEYCODE_WAKEUP')
         if sys.argv[-1] in ('--system-window', '--widget', '--split', '--denied'):
             system_window(sys.argv[-1][2:])
         elif '--apps' in sys.argv:
@@ -311,6 +322,8 @@ if __name__ == '__main__':
             quick_tile()
         elif '--display' in sys.argv:
             display_controls()
+        elif '--yoga' in sys.argv:
+            system_window('yoga')
         elif '--launch' in sys.argv:
             launch_controls()
         else:

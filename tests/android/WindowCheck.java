@@ -245,6 +245,94 @@ public final class WindowCheck extends Instrumentation {
         }
     }
 
+    private JSONObject yogaView(String key) throws Exception {
+        File state = new File(app.getFilesDir(), "ziran/breeze/test-observation");
+        for (int i = 0; i < 150; i++) {
+            SystemClock.sleep(120);
+            if (!state.exists()) continue;
+            JSONObject view = new JSONObject(new String(Files.readAllBytes(state.toPath()), "UTF-8"));
+            JSONObject yoga = view.optJSONObject("yoga");
+            if (key.equals("home")) {
+                JSONObject launch = view.optJSONObject("launch");
+                if (yoga == null && launch != null && !launch.optString("home").isEmpty()) return launch;
+            } else if (yoga != null && yoga.has(key) && (!key.equals("pause") || (yoga.has("stage") && !yoga.has("cancel")))) {
+                return yoga;
+            }
+        }
+        throw new AssertionError("Missing Yoga view: " + key);
+    }
+
+    private void yogaTap(JSONObject box) throws Exception {
+        float scale = app.getResources().getDisplayMetrics().density;
+        int[] offset = new int[2];
+        runOnMainSync(() -> activity.findViewById(android.R.id.content).getLocationOnScreen(offset));
+        float x = offset[0] + scale * (box.getInt("x") + box.getInt("width") / 2f);
+        float y = offset[1] + scale * (box.getInt("y") + box.getInt("height") / 2f);
+        long down = SystemClock.uptimeMillis();
+        pointer(down, MotionEvent.ACTION_DOWN, x, y);
+        pointer(down, MotionEvent.ACTION_UP, x, y);
+    }
+
+    // The breathing animation keeps sending events, so do not wait for accessibility idle.
+    private boolean hasPlaybackLabel(AccessibilityNodeInfo node, String expected, StringBuilder seen) {
+        String id = node.getViewIdResourceName();
+        if (id != null) seen.append(id).append("=").append(node.getContentDescription()).append("/").append(node.getText()).append(" ");
+        if ((TARGET + ":id/practice-salutation-pause").equals(id)
+                && (expected.equals(node.getContentDescription()) || expected.equals(node.getText()))) return true;
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo child = node.getChild(i);
+            if (child != null && hasPlaybackLabel(child, expected, seen)) return true;
+        }
+        return false;
+    }
+
+    private void playbackLabel(UiAutomation automation, String expected) {
+        String last = "missing";
+        for (int i = 0; i < 60; i++) {
+            SystemClock.sleep(150);
+            AccessibilityNodeInfo root = automation.getRootInActiveWindow();
+            if (root == null || !TARGET.contentEquals(root.getPackageName())) continue;
+            StringBuilder seen = new StringBuilder();
+            if (hasPlaybackLabel(root, expected, seen)) return;
+            last = seen.toString();
+        }
+        throw new AssertionError("Expected " + expected + ", observed " + last);
+    }
+
+    private void yoga(Bundle result) throws Exception {
+        yogaView("home");
+        UiAutomation automation = getUiAutomation();
+        AccessibilityServiceInfo info = automation.getServiceInfo();
+        info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+        automation.setServiceInfo(info);
+        activity.startActivity(new Intent("xyz.waozi.inbe.action.START_PRACTICE")
+            .setClassName(TARGET, "com.ziran.app.ZxActivity").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra("com.ziran.modules.OPEN", "breeze-launch").putExtra("practice_id", 2));
+        JSONObject view = yogaView("pause");
+        JSONObject stage = view.getJSONObject("stage");
+        int bottom = stage.getInt("y") + stage.getInt("height");
+        for (String key : new String[]{"stage", "previous", "pause", "skip"}) {
+            JSONObject box = view.getJSONObject(key);
+            int x = box.getInt("x"), y = box.getInt("y"), w = box.getInt("width"), h = box.getInt("height");
+            if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > view.getInt("width")
+                    || y + h > view.getInt("height") || (!key.equals("stage") && y < bottom)) {
+                throw new AssertionError(key + " outside layout: " + box);
+            }
+        }
+        result.putString("stage", stage.getInt("width") + "x" + stage.getInt("height"));
+        playbackLabel(automation, "Pause");
+        yogaTap(view.getJSONObject("pause"));
+        playbackLabel(automation, "Resume");
+        yogaTap(view.getJSONObject("pause"));
+        playbackLabel(automation, "Pause");
+        for (String action : new String[]{"cancel", "discard"}) {
+            sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+            yogaTap(yogaView(action).getJSONObject(action));
+            yogaView(action.equals("cancel") ? "pause" : "home");
+        }
+        result.putString("yoga", "verified");
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -253,7 +341,9 @@ public final class WindowCheck extends Instrumentation {
             Intent intent = new Intent().setClassName(TARGET, "com.ziran.app.ZxActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             activity = startActivitySync(intent);
-            if ("apps".equals(scenario)) {
+            if ("yoga".equals(scenario)) {
+                yoga(result);
+            } else if ("apps".equals(scenario)) {
                 launcherGestures();
                 result.putString("apps", "reordered");
             } else if ("denied".equals(scenario)) {
