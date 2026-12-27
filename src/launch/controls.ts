@@ -5,7 +5,6 @@
 import { parseJson, service, signal } from "ziran";
 import { isObject } from "ziran/json/json";
 import { now } from "ziran/time/time";
-import { practiceStartId } from "waozi/practice/embedded";
 import { accountKey } from "../navigation/launcher-state";
 import { launchKey } from "./keys";
 
@@ -36,7 +35,8 @@ export function launchTarget(): string {
     return "";
   }
   const id = String(answer.id ?? "");
-  return launchKey(id, id === "-1" ? practiceStartId() : "");
+  // Resolve the last-card widget only after the Practice account is bound.
+  return id === "-1" ? id : launchKey(id, "");
 }
 
 /** Reads the launcher icon choice once; false outside Android. */

@@ -15,7 +15,7 @@ export function launchKey(id: string, startId: string): string {
   if (id === "") return "";
   if (id === "-1") return homeKey(startId);
   const index = Number(id);
-  return Number.isInteger(index) && index >= 0 && index < legacyShortcuts.length
+  return String(index) === id && Number.isInteger(index) && index >= 0 && index < legacyShortcuts.length
     ? legacyShortcuts[index]
     : "";
 }

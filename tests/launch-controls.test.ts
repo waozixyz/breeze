@@ -19,6 +19,8 @@ export function main() {
   check(launchKey("", "practice-start-taichi") === "", "no launch stays silent");
   check(launchKey("", "") === "", "no launch without a home card");
   check(launchKey("bogus", "practice-start-taichi") === "", "damaged extra with home");
+  check(launchKey(" ", "") === "", "whitespace must not start breathing");
+  check(launchKey("01", "") === "", "noncanonical shortcut");
   check(launchKey("1.5", "") === "", "not an integer");
   check(
     launchKey("-1", "practice-start-workout-short") === "workout-short",

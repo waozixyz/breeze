@@ -1,5 +1,6 @@
 import { Panel as RoutinesPanel, createRoutinesModule } from "waozi/routines/embedded";
 import { practiceEvidence } from "./src/shell/routine-practice";
+import { homeKey } from "./src/launch/keys";
 import { launchTarget } from "./src/launch/controls";
 import { reminderTarget } from "./src/reminders/controller";
 // The Breeze shell: one window, one Entity account and one storage identity,
@@ -52,6 +53,7 @@ import {
   practiceRunning,
   setMiniPlayerHost,
   practiceScrollKey,
+  practiceStartId,
   setToastLocale
 } from "waozi/practice/embedded";
 import {
@@ -246,8 +248,14 @@ function startRequestedPractice(): boolean {
     request.binding = binding.key;
     return true;
   }
+  if (request.binding !== binding.key) {
+    requestedPractice = undefined;
+    return false;
+  }
+  const key = request.key === "-1" ? homeKey(practiceStartId()) : request.key;
+  if (!key) return false;
   requestedPractice = undefined;
-  return request.binding === binding.key && startExercise(request.key);
+  return startExercise(key);
 }
 
 const practiceAlerts = practiceSession.achievementAlertUI;
@@ -588,8 +596,7 @@ export function App() {
         }
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
         const target = reminderTarget(language.value, active === "profile");
-        const launched = launchTarget();
-        const requested = target || launched;
+        const requested = target || launchTarget();
         const routineAlarm = requested.startsWith("routine-") ? requested.slice(8) : "";
         // The checklist keeps processing alarms, writes and account changes
         // while hidden. Its redraw request only belongs to its mounted panel.

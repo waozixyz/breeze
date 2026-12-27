@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Wait for the saved Practice card when starting from the widget or Quick Settings.
 - Save each appearance choice without closing the picker. Meditation uses the same sky and circle.
 - Remember confirmed skin purchases and show Stars and Dew side by side. Ember costs 40 Dew.
 - Show the signed-in username beside the avatar in Apps, including on narrow phones.
