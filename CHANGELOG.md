@@ -3,7 +3,7 @@
 ## [Unreleased]
 - Choose a 7-Minute or 3-Minute Workout. Existing interrupted workouts keep their original timing.
 - Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
-- Choose a guide and background from the Sun Salutation palette before or during practice.
+- Choose a guide and background from the Sun Salutation palette. Changing guides holds both skip controls until the new pose is ready.
 - Keep hands planted and legs clear of the torso stepping into plank and back into a lunge. Smooth the squat movement.
 - Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
 - More Apps now links to Shovey on F-Droid.
