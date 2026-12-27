@@ -1,10 +1,16 @@
-"""Run after tests/build-skins-android.sh. Requires Pillow, Tesseract and USB Moto."""
+"""Run after tests/build-skins-android.sh. Requires Pillow, Tesseract and USB Moto.
+
+Use --themes to check all palettes on the practice screens. Set SKIN_SCREENSHOTS
+for a visual record and BREEZE_SECTIONS to repeat selected sections.
+"""
+import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 from PIL import Image, ImageChops, ImageOps
@@ -41,13 +47,15 @@ def wait(control, condition=lambda s: True):
         if state.get('guest') and control in state['visible'] and condition(state):
             return state
         time.sleep(.2)
-    raise TimeoutError((control, state))
+    raise TimeoutError((control, state.get('theme'), state.get('start'), list(state.get('visible', {}))))
 
 
-def launch():
+def launch(startup=False):
     shell('am force-stop ' + PKG)
     shell(f'run-as {PKG} rm -f {BASE}skin-observation')
     shell(f'am start -W -n {PKG}/com.ziran.app.ZxActivity')
+    if startup and os.getenv('SKIN_SCREENSHOTS'):
+        capture('launch')
     return home()
 
 
@@ -137,14 +145,8 @@ def digits(box, name, index):
     ink = white_text(image.crop((x-86, y-48, x+86, y+48)))
     bounds = ImageOps.invert(ink).getbbox()
     assert bounds and bounds[3]-bounds[1] >= 20, 'Missing center glyph'
-    # The seconds suffix alone must never pass as a visible count. These short
-    # sessions only reach single digits. Isolate the digit from the smaller s.
+    # These short sessions show plain single digits, with no seconds suffix.
     glyph = ink.crop(bounds)
-    if name == 'patterns':
-        columns = ImageOps.invert(glyph).getprojection()[0]
-        gap = next((x for x, filled in enumerate(columns) if not filled), None)
-        assert gap and gap < glyph.width - 4, 'Expected a digit followed by s'
-        glyph = glyph.crop((0, 0, gap, glyph.height))
     data = png_bytes(ImageOps.expand(glyph, 16, 255))
     for mode in ['10', '8']:
         result = subprocess.check_output(['tesseract', 'stdin', 'stdout', '--psm', mode,
@@ -232,13 +234,18 @@ def earned_purchase():
     print('PASS one earned Tidal purchase, no second unlock after restart', flush=True)
 
 
-def regression():
+def prepare_guest():
     shell(f'run-as {PKG} mkdir -p {BASE}')
     for key, content in [('guide', '{"version":1,"step":3,"done":true}'), ('skin-test', 'guest')]:
         shell(f"run-as {PKG} sh -c 'cat > {BASE}{key}'", data=content.encode())
-    initial = launch()
+    initial = launch(startup=True)
     assert not initial['wallet'] and not initial['looks']
     time.sleep(2)
+    return initial
+
+
+def regression():
+    prepare_guest()
     capture('home')
     tap('skin-chest')
     assert 'skin-wallet' not in wait('skin-claim')['visible']
@@ -277,8 +284,7 @@ def regression():
     for placement, style in [(1, 1), (2, 2)]:
         choose(f'skin-position-{placement}', 0, placement=placement)
         choose(f'skin-style-{style}', 0, placement=placement, style=style)
-    choose('skin-style-3', 0, placement=2, style=3)
-    equipped = choose('skin-center-1', 0, background=1, placement=2, style=3, center=1)
+    equipped = choose('skin-style-3', 0, background=1, placement=2, style=3)
     capture('ring')
     tap('skin-dialog-close')
     assert home()['looks'] == equipped['looks']
@@ -299,21 +305,13 @@ def regression():
     for state in [home(), launch()]:
         assert state['wallet'] == claimed['wallet'] and state['looks'] == equipped['looks']
     print('PASS guest claim, live selections, X, Ember cancel and restart', flush=True)
-    # Count breaths in Wim Hof, then use phase seconds in Patterns.
+    # The counter follows the exercise automatically.
     tap('skin-shop')
     tap('skin_timer')
-    tap('skin-pause')
-    counted = choose('skin-center-0', 0, center=0)
     foreground()
     shell('input keyevent KEYCODE_BACK')
-    assert home()['looks'] == counted['looks']
-    session('whm')
-    tap('skin-shop')
-    tap('skin_timer')
-    tap('skin-pause')
-    assert choose('skin-center-1', 0, center=1)['looks'] == equipped['looks']
-    tap('skin-dialog-close')
     assert home()['looks'] == equipped['looks']
+    session('whm')
     session('meditation')
     session('patterns')
     select_practice('astral_projection')
@@ -322,10 +320,191 @@ def regression():
     earned_purchase()
 
 
+def theme_request(mode, name, control):
+    value = mode + '/' + name
+    shell(f"run-as {PKG} sh -c 'cat > {BASE}skin-theme'", data=value.encode())
+    state = wait(control, lambda s: s['theme'] == value)
+    time.sleep(.35)
+    return state
+
+
+def review_palettes(view, control, themes):
+    for mode in ['light', 'dark']:
+        samples = set()
+        for name in ['default', *themes]:
+            state = theme_request(mode, name, control)
+            label = f'{view}-{mode}-{name}'
+            image = capture(label).convert('RGB')
+            if view == 'yoga':
+                # An empty canvas can still have valid layout bounds. Check the
+                # center of each portrait for actual shaded geometry as well.
+                for index in range(2):
+                    x, y = point(state['visible'][f'custom-sun_character-model-{index}'])
+                    portrait = image.crop((x-64, y-110, x+64, y+110))
+                    assert portrait.getcolors(128) is None, ('Missing portrait', label, index)
+            colors = image.crop((20, 145, 700, image.height - 120)).getcolors(image.width * image.height)
+            surface = max(colors)[1]
+            print(label, surface, flush=True)
+            samples.add(surface)
+        assert len(samples) == len(themes) + 1, (view, mode, samples)
+
+
+def check_guide(image, box, label):
+    # A populated 3D scene can be completely hidden behind a fixed sky. Check
+    # the foreground at shoulder, torso and leg height on the final display.
+    x, y = point(box)
+    area = image.convert('RGB').crop((x-132, y-216, x+132, y+216))
+    for top in (0, 144, 288):
+        band = area.crop((0, top, area.width, top+144))
+        # Count strong horizontal edges, excluding gradual sky changes.
+        difference = ImageChops.difference(band.crop((0, 0, 260, 144)), band.crop((4, 0, 264, 144)))
+        edges = sum(difference.convert('L').histogram()[32:])
+        assert edges > 400, ('Missing guide', label, top, edges)
+
+
+def theme_review():
+    initial = prepare_guest()
+    themes = initial['themes']
+    assert len(themes) == 13
+    allowed = {'skins', 'details', 'yoga', 'workout', 'live'}
+    sections = set(os.getenv('BREEZE_SECTIONS', ','.join(allowed)).split(','))
+    if not sections <= allowed:
+        raise ValueError(sections - allowed)
+    if 'skins' in sections:
+        tap('skin-shop')
+        tap('skin-pause')
+        review_palettes('shop', 'skin-preview', themes)
+        tap('skin-dialog-close')
+        home()
+    if 'details' in sections:
+        theme_request('light', 'default', 'skin-shop')
+        tap('skin-shop')
+        tap('skin-pause')
+        for i, name in enumerate(['lotus', 'tidal', 'ember', 'orbit', 'bloom', 'classic']):
+            tap(f'skin-tile-{i}')
+            state = wait('skin-preview')
+            assert ('skin-apply' in state['visible']) == (i not in [0, 5])
+            capture('skin-' + name)
+            if i == 1:
+                tap('skin-apply')
+                assert 'skin-confirm' not in wait('skin-pack-0')['visible']
+                capture('star-packs')
+                tap('skin-wallet-back')
+            if i == 2:
+                tap('skin-apply')
+                wait('skin-confirm')
+                capture('ember-confirmation')
+                tap('skin-cancel')
+        tap('skin_background')
+        for sky, name in enumerate(['starry', 'twilight', 'sunrise', 'theme'], 1):
+            choose('skin-background-' + str(sky % 4), 5, background=sky % 4)
+            capture('breathing-' + name)
+        tap('skin_timer')
+        choose('skin-position-2', 5, placement=2)
+        capture('timing')
+        tap('skin_looks')
+        foreground()
+        shell('input swipe 360 1020 360 460 500')
+        time.sleep(1)
+        before = wait('skin-palette-1')
+        tap('skin-palette-1')
+        after = wait('skin-palette-1', lambda s: s['looks'] != before['looks'])
+        assert abs(before['visible']['skin-palette-1']['y'] - after['visible']['skin-palette-1']['y']) < 2
+        looks = saved(after, 'looks')['looks']
+        assert len(looks) == 6 and all(a['color'] == 0x63cfff and a['accent'] == 0x6759ed for a in looks)
+        capture('shared-palette')
+        tap('skin-dialog-close')
+        assert launch()['looks'] == after['looks']
+        earned_purchase()
+    if sections & {'yoga', 'live'}:
+        tap('practice-kinds-tab-2')
+        wait('practice-start-sunsalutation')
+        for mode in ('light', 'dark'):
+            theme_request(mode, 'default', 'practice-start-sunsalutation')
+            capture('yoga-banner-' + mode)
+    if 'yoga' in sections:
+        tap('skin-shop')
+        wait('custom-sun_character-model-0')
+        wait('custom-sun_character-model-1')
+        review_palettes('yoga', 'custom-sun_character-model-0', themes)
+        tap('skin-dialog-close')
+    if 'live' in sections:
+        theme_request('dark', 'default', 'practice-start-sunsalutation')
+        tap('practice-start-sunsalutation')
+        wait('practice-salutation-stage')
+        tap('practice-salutation-pause')
+        for index in range(8):
+            sky = index % 4
+            name = ('theme', 'starry', 'twilight', 'sunrise')[sky]
+            if index >= 4:
+                name += '-alternate'
+            tap('practice-salutation-skins')
+            tap('custom-sun_character-' + str((sky + index // 4) % 2))
+            tap('skin_background')
+            tap('skin-background-' + str(sky))
+            wait('skin-dialog-close')
+            capture('sky-picker-' + name)
+            tap('sun-guide')
+            wait('custom-sun_character-model-1')
+            capture('live-guide-' + name)
+            tap('skin-dialog-close')
+            state = wait('practice-salutation-stage')
+            check_guide(capture('sky-' + name), state['visible']['practice-salutation-stage'], name)
+        tap('practice-salutation-pause')
+        # The settling breaths are intentionally still. Wait for the start of
+        # the first round, comparing only pixels inside the stage.
+        first = capture('moving-1').convert('RGB').crop((145, 400, 575, 1000))
+        for _ in range(12):
+            time.sleep(2)
+            second = capture('moving-2').convert('RGB').crop((145, 400, 575, 1000))
+            if sum(ImageChops.difference(first, second).convert('L').histogram()[36:]) > 3000:
+                break
+        else:
+            raise AssertionError('Frozen pose')
+        foreground()
+        shell('input keyevent KEYCODE_BACK')
+        tap('practice-salutation-exit-discard')
+        home()
+    if 'workout' in sections:
+        tap('practice-kinds-tab-4')
+        wait('practice-start-workout')
+        for name, mode in [('workout', 'light'), ('workout-short', 'dark'), ('workout-custom', 'light')]:
+            start = 'practice-start-' + name
+            theme_request(mode, 'default', start)
+            capture(name + '-banner')
+            tap(start)
+            if name == 'workout-custom':
+                wait('workout-builder')
+                capture(name)
+                pages = set()
+                for i in range(6):
+                    page = capture('exercises-' + str(i+1)).crop((28, 425, 692, 580))
+                    pages.add(hashlib.sha256(page.tobytes()).digest())
+                    tap('workout-picker-next')
+                assert len(pages) == 6, 'Repeated exercise page'
+                review_palettes(name, 'workout-builder', themes)
+                break
+            state = wait('workout-figure')
+            assert not {'workout-new', 'workout-character-0', 'workout-character-1'}.intersection(state['visible'])
+            tap('workout-pause')
+            capture(name)
+            review_palettes(name, 'workout-figure', themes)
+            foreground()
+            shell('input keyevent KEYCODE_BACK')
+            tap('workout-discard')
+            wait('practice-home-carousel', lambda s: not s['running'])
+            foreground()
+            shell('input swipe 580 500 140 500 350')
+            wait('practice-home-carousel', lambda s: s['start'] != start)
+    print('PASS Moto theme review', sections, flush=True)
+
+
 def main():
     if not __debug__:
         raise RuntimeError('Run with Python assertions enabled')
     os.chdir(Path(__file__).resolve().parents[1])
+    if os.getenv('SKIN_SCREENSHOTS'):
+        Path(os.environ['SKIN_SCREENSHOTS']).mkdir(parents=True, exist_ok=True)
     permissions = subprocess.check_output(['aapt', 'dump', 'permissions', APK], text=True)
     if 'android.permission.INTERNET' in permissions or f'package: {PKG}\n' not in permissions:
         raise RuntimeError('Expected offline skin test APK')
@@ -336,7 +515,20 @@ def main():
         if b'Success' not in adb('install', '-t', APK):
             raise RuntimeError('Install failed')
         try:
-            regression()
+            installed = shell('pm path ' + PKG).removeprefix('package:')
+            with open(APK, 'rb') as source:
+                digest = hashlib.file_digest(source, 'sha256').hexdigest()
+            assert shell('sha256sum ' + installed).split()[0] == digest
+            print('Moto APK verified', digest, flush=True)
+            shell('input keyevent KEYCODE_WAKEUP')
+            if '--themes' in sys.argv:
+                theme_review()
+            else:
+                regression()
+        except Exception:
+            if ' ' + PKG + '/' in shell('dumpsys activity activities | grep mResumedActivity'):
+                capture('failure')
+            raise
         finally:
             if b'Success' not in adb('uninstall', PKG):
                 raise RuntimeError('Failed to remove test package')
