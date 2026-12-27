@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Keep legs aligned in push-ups and planks, soften workout transitions and keep the ponytail clear of the wall and mat.
 - Choose a guide and background from the Sun Salutation palette before or during practice.
 - Keep hands planted and knees clear of the torso in both lunges. Smooth the squat movement.
 - Refresh Lotus, Tidal, Ember, Orbit and Bloom breathing animations while keeping the Classic circle.
