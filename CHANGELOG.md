@@ -6,6 +6,7 @@
 - Save each appearance choice without closing the picker. Meditation uses the same sky and circle.
 - Remember confirmed skin purchases and show Stars and Dew side by side. Ember costs 40 Dew.
 - Show the signed-in username beside the avatar in Apps, including on narrow phones.
+- Center Astral Projection artwork and show each lesson in 3D.
 - Count completed Wim Hof breaths and keep the circle moving through phase changes.
 - Give Lotus layered petals without sparkles.
 - Close the gap above the Practice navigation and hide the palette on practices without a circle.
