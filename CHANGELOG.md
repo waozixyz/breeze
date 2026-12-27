@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Choose an 8-Minute or 3-Minute Workout. Existing interrupted workouts keep their original timing.
+- Choose a 7-Minute or 3-Minute Workout. Existing interrupted workouts keep their original timing.
 - Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
 - Choose a guide and background from the Sun Salutation palette before or during practice.
 - Keep hands planted and legs clear of the torso stepping into plank and back into a lunge. Smooth the squat movement.
