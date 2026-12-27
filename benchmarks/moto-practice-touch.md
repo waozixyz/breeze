@@ -1,5 +1,44 @@
 # Practice touch checks on Moto e6 play
 
+## Yoga startup and narration on December 27, 2026
+
+[Raw measurements and build identity](moto-yoga-playback.json) cover a fresh
+ARMv7 debug-signed offline build with input and frame timing enabled. Breeze
+`07a8507ea` used Practice `fe85715a`, before the Workout notice change.
+The local development SDK included work in progress. The recorded checkout
+heads and lock pins differ. Use the APK and ZX hashes to identify the run.
+USB power, 100% battery at 33 °C, 17.129153 ms reported refresh period.
+The thermal service returned no readings.
+
+Run `python3 -B benchmarks/moto-practice-touch.py build/new-yoga-run --yoga-check`
+with the instrumented test package. The driver holds the shared Moto lock across
+four disposable installs. All were removed. Recompute startup stages offline with
+`python3 -B benchmarks/moto-practice-stages.py benchmarks/moto-yoga-playback.json`.
+
+All four carousel selections persisted. The Tai Chi Lessons swipe moved from
+the character choices to Warm-up through Hand shapes with the dialog still open.
+The Yoga Start measurements below use the default guide. All times are in ms.
+
+| Start | Dispatch CPU | Longest tree | First populated swap after tap | Largest pre-draw presentation gap | Largest gap in next 2 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| From tab | 134.90 | 113.42 | 593.80–595.81 | 207.98 | 103.92 |
+| Process restart 1 | 122.19 | 96.77 | 572.52–574.53 | 190.49 | 103.94 |
+| Process restart 2 | 124.83 | 96.86 | 555.20–557.21 | 207.78 | 103.96 |
+
+All three draws had 31 meshes at 664×790. Each trace covered two full seconds
+after the swap. Shader work began 375–384 ms after the tap, well after the
+initial dispatch. Startup and frame gaps remain above target. The December 26
+build used different inputs, so these runs cannot establish a speedup.
+Settled screenshots showed the expected guide, cue and three controls in each
+run. The swap cannot establish when the first correct pose reached the display.
+
+Three separate shortcut launches compared narration with session music off.
+During seven seconds of Android audio polling filtered to the test UID and PID,
+each enabled guide yielded 14 started and 11 stopped samples and one AudioTrack
+start call. The disabled control yielded no player states or stream calls.
+These observations establish playback activity. Audibility, cue content and
+synchronization with the pose still require separate checks.
+
 ## December 26, 2026
 
 [Raw input, SurfaceFlinger, UI and swap observations](moto-practice-touch.json)

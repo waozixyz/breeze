@@ -1,7 +1,12 @@
 """Check overlapping SurfaceFlinger snapshots and the post-swap window offline."""
+import json
 import runpy
+import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-merge = runpy.run_path('benchmarks/moto-practice-touch.py')['merge_reports']
+probe = runpy.run_path('benchmarks/moto-practice-touch.py')
+merge = probe['merge_reports']
 stages = runpy.run_path('benchmarks/moto-practice-stages.py')['stages']
 
 
@@ -28,3 +33,27 @@ full = stages(sample)
 assert full['full_two_seconds'] and full['observed_after_swap_ms'] == 2000
 assert full['longest_observed_silence_ms'] == 1850
 print('PASS overlapping snapshots, lost history, incomplete and boundary-crossing stalls')
+
+# The guest reads scoped values as strings. Verify both the scope and the
+# explicitly disabled value, which must differ from the default-on setting.
+with sqlite3.connect(':memory:') as db:
+    db.deserialize(probe['practice_settings']({'voice_narration_enabled': 0, 'sun_character': 1}))
+    rows = {tuple(json.loads(key)): value for key, value in db.execute('SELECT key,text FROM app_state')}
+    scope = 'practice.scope:["","","breeze.guest"]'
+    assert rows == {(scope, 'voice_narration_enabled'): 'v:0', (scope, 'sun_character'): 'v:1'}
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    for case in ('touch', 'quiet', 'voice', 'alternate'):
+        (root / case).mkdir()
+        (root / case / 'identity.json').write_text(json.dumps({'apk_sha256': 'same'}))
+        states = [] if case == 'quiet' else ['started']
+        (root / case / 'narration.json').write_text(json.dumps({'observations': [{'states': states}]}))
+    probe['check_narration'](root)
+    (root / 'voice/narration.json').write_text('{"observations": []}')
+    try:
+        probe['check_narration'](root)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('accepted missing positive control')
+print('PASS scoped settings and narration comparison controls')

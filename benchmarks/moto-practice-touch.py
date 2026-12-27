@@ -1,6 +1,6 @@
 """Exercise real Breeze gestures in a new, offline Moto test profile.
 
-Run from Breeze with an empty output directory. Captures are local visual checks,
+Run from Breeze with a new output directory. Captures are local visual checks,
 separate from the timed intervals. A swap or a ready fence cannot identify the
 pose that actually appeared on the screen.
 """
@@ -96,22 +96,81 @@ def probe(gesture):
     return result
 
 
-def legacy_skin():
-    # A fresh synthetic guest who used Lotus and selected seconds before the fix.
-    key = json.dumps(['practice.scope:["","","breeze.guest"]', 'breathing_skins_v1'],
-                     separators=(',', ':'))
-    appearance = {'active': 0, 'looks': [{'center': 1, 'color': 0xffb451, 'accent': 0xff476c}]}
+def practice_settings(values):
     db = sqlite3.connect(':memory:')
     try:
         db.execute('CREATE TABLE app_state(instance TEXT NOT NULL,key TEXT NOT NULL,'
                    'kind INTEGER NOT NULL,value INTEGER NOT NULL,text TEXT,'
                    'PRIMARY KEY(instance,key)) WITHOUT ROWID')
-        db.execute('INSERT INTO app_state VALUES(?,?,?,?,?)',
-                   ('main', key, 1, 0, 'v:' + json.dumps(appearance)))
+        for name, value in values.items():
+            key = json.dumps(['practice.scope:["","","breeze.guest"]', name], separators=(',', ':'))
+            db.execute('INSERT INTO app_state VALUES(?,?,?,?,?)',
+                       ('main', key, 1, 0, 'v:' + json.dumps(value)))
         db.commit()
         return db.serialize()
     finally:
         db.close()
+
+
+def legacy_skin():
+    # A fresh synthetic guest who used Lotus and selected seconds before the fix.
+    appearance = {'active': 0, 'looks': [{'center': 1, 'color': 0xffb451, 'accent': 0xff476c}]}
+    return practice_settings({'breathing_skins_v1': appearance})
+
+
+def narration(folder, enabled, character):
+    # One new installation per condition. No other practice music or server.
+    shell(f'run-as {package} mkdir -p files/ziran/practice')
+    moto['seed']('files/ziran/practice/data.db', practice_settings({
+        'voice_narration_enabled': int(enabled), 'practice_music_mask': 0,
+        'sun_character': character}))
+    moto['wake']()
+    shell(f'am start -W -n {package}/com.ziran.app.ZxActivity '
+          '-a xyz.waozi.inbe.action.START_PRACTICE --ei practice_id 2 '
+          '--es com.ziran.modules.OPEN breeze-launch')
+    moto['foreground']()
+    pid = shell('pidof ' + package)
+    uid = shell('run-as ' + package + ' id -u')
+    if not pid.isdigit() or not uid.isdigit():
+        raise RuntimeError('Missing test process identity')
+    observations = []
+    started = time.monotonic()
+    while time.monotonic() - started < 7:
+        # Filter on the device before returning any playback metadata.
+        audio = shell(f'dumpsys audio | grep -F "u/pid:{uid}/{pid} " || true')
+        observations.append(dict(elapsed_ms=round((time.monotonic() - started) * 1000),
+                                 states=re.findall(r'\bstate:(\w+)', audio)))
+        time.sleep(.18)
+    moto['foreground']()
+    if shell('pidof ' + package) != pid:
+        raise RuntimeError('Yoga process changed during narration')
+    log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'AAudio:V', 'AAudioStream:V',
+              'AudioTrack:V', 'ZX_THREE:I', '*:S').decode(errors='replace')
+    draw = re.search(r'^draw=\d+ serial=\d+ size=\d+x\d+ meshes=[1-9]\d*', log, re.M)
+    if not draw:
+        raise RuntimeError('No populated Yoga frame during narration check')
+    calls = [line[:180] for line in log.splitlines()
+             if re.search(r'request(?:Start|Stop)|(?:start|stop)\(\)|openStream', line)]
+    result = dict(enabled=enabled, character=character, draw=draw[0], observations=observations,
+                  stream_calls=calls)
+    (folder / 'narration.json').write_text(json.dumps(result, indent=2) + '\n')
+    print('Narration', enabled, 'player states', sorted({state for row in observations
+          for state in row['states']}), 'stream calls', len(calls), flush=True)
+    capture(folder, 'guide')
+
+
+def check_narration(root):
+    # Silence alone is inconclusive. Require the positive control on the same
+    # APK and check both figures, without treating player state as heard sound.
+    expected = json.loads((root / 'touch/identity.json').read_text())
+    for case in ('quiet', 'voice', 'alternate'):
+        identity = json.loads((root / case / 'identity.json').read_text())
+        if identity['apk_sha256'] != expected['apk_sha256']:
+            raise RuntimeError('APK changed during narration comparison')
+        sample = json.loads((root / case / 'narration.json').read_text())
+        active = any('started' in row['states'] for row in sample['observations'])
+        if active != (case != 'quiet'):
+            raise RuntimeError('Unexpected Android playback state for ' + case)
 
 
 def counter(folder, practice):
@@ -225,7 +284,9 @@ def run(args):
         path = shell('pm path ' + package).removeprefix('package:')
         if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
             raise RuntimeError('Installed APK mismatch')
-        if args.astral:
+        if args.narration:
+            narration(args.folder, args.narration == 'on', args.character)
+        elif args.astral:
             astral(args.folder, args.start_y)
         elif args.counter:
             counter(args.folder, 0 if args.counter == 'whm' else 3)
@@ -241,6 +302,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument('--yoga-check', action='store_true',
+                          help='Time Start, then compare narration on/off in separate installs')
+    scenario.add_argument('--narration', choices=['on', 'off'])
+    parser.add_argument('--character', type=int, choices=[0, 1], default=0)
     scenario.add_argument('--astral', action='store_true')
     scenario.add_argument('--counter', choices=['whm', 'patterns'])
     parser.add_argument('--start-y', type=int, default=1260)
@@ -248,4 +313,14 @@ if __name__ == '__main__':
     options = parser.parse_args()
     with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(options)
+        if options.yoga_check:
+            root = options.folder
+            root.mkdir(parents=True, exist_ok=False)
+            for name, voice, character in [('touch', None, 0), ('quiet', 'off', 0),
+                                           ('voice', 'on', 0), ('alternate', 'on', 1)]:
+                run(argparse.Namespace(**{**vars(options), 'folder': root / name,
+                                          'narration': voice, 'character': character}))
+            check_narration(root)
+            print('PASS Android playback activity with both guides and quiet control')
+        else:
+            run(options)
