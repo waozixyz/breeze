@@ -16,7 +16,8 @@ store.mkdir(parents=True, exist_ok=True)
 (store / 'backup-case').write_text('sync')
 (store / 'guide').write_text('{"version":1,"step":3,"done":true}')
 file = store / 'test-observation'
-apps = ['diary', 'practice', 'habits', 'lists']
+apps = ['diary', 'practice', 'habits', 'lists', 'routines']
+without_lists = [app for app in apps if app != 'lists']
 
 
 def wait(check):
@@ -57,7 +58,7 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
     file.unlink(missing_ok=True)
     process = subprocess.Popen([sys.argv[1]], stdout=subprocess.DEVNULL)
     try:
-        expected = apps if stage == 'pause' else apps[1:3] if stage == 'restart' else apps[1:]
+        expected = apps if stage == 'pause' else without_lists[1:] if stage == 'restart' else apps[1:]
         wait(lambda s, st: s['enabled'] == expected and st.get('data'))
         click('data')
         click('open')
@@ -65,7 +66,7 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
         if stage == 'restart':
             click('diary')
             click('save')
-            wait(lambda s, st: s['enabled'] == apps[:3] and s['notice'] == 'sync_saved')
+            wait(lambda s, st: s['enabled'] == without_lists and s['notice'] == 'sync_saved')
         elif stage == 'pause':
             click('diary')
             click('save')
@@ -78,7 +79,7 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
             click('next')
             wait(lambda s, st: s['page'] == 'confirm' and not s.get('diary') and not s.get('all'))
             click(stage)
-            wait(lambda s, st: not s['page'] and s['enabled'] == (apps[1:] if stage == 'cancel' else apps[1:3]))
+            wait(lambda s, st: not s['page'] and s['enabled'] == (apps[1:] if stage == 'cancel' else without_lists[1:]))
         print('PASS', stage, flush=True)
     finally:
         process.terminate()
