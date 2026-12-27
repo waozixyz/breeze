@@ -28,9 +28,8 @@ export const werkzeug: Record<Route, string> = {
   web: "https://werk.waozi.xyz/"
 };
 
-// F-Droid installs see it once F-Droid lists it: xyz.waozi.shovey.
 export const shovey: Record<Route, string> = {
-  fdroid: "",
+  fdroid: "https://f-droid.org/packages/xyz.waozi.shovey/",
   direct: "https://shovey.xyz/#landing-downloads",
   web: "https://shovey.xyz/?play"
 };

@@ -92,31 +92,26 @@ for (const [source, expected, edition = "direct"] of [
   assert.deepEqual(
     cards.map((card) => texts(card)[0]),
     [
-      ...(apps && expected !== fdroid ? ["Shovey"] : []),
-      ...(apps ? ["Werkzeug"] : []),
+      ...(apps ? ["Shovey", "Werkzeug"] : []),
       "Waozi Shop"
     ]
   );
   // Only a direct install is offered package files, and only F-Droid its page.
   const shovey =
-    expected === direct
-      ? "https://shovey.xyz/#landing-downloads"
-      : "https://shovey.xyz/?play";
+    expected === fdroid
+      ? "https://f-droid.org/packages/xyz.waozi.shovey/"
+      : expected === direct
+        ? "https://shovey.xyz/#landing-downloads"
+        : "https://shovey.xyz/?play";
   const action = { [direct]: "Android app", [fdroid]: "F-Droid", [web]: "Open" }[
     expected
   ];
   if (apps) {
     assert.equal(texts(cards.at(-2))[2], action);
-    if (expected !== fdroid) {
-      assert.equal(
-        texts(cards[0])[2],
-        expected === direct ? "Android app" : "Play now"
-      );
-    }
+    assert.equal(texts(cards[0])[2], expected === web ? "Play now" : action);
   }
   const urls = [
-    ...(apps && expected !== fdroid ? [shovey] : []),
-    ...(apps ? [expected] : []),
+    ...(apps ? [shovey, expected] : []),
     "https://waozi.xyz/shop/"
   ];
   for (const [index, card] of cards.entries()) {
