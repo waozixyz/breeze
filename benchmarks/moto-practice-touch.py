@@ -34,6 +34,20 @@ def card():
     return json.loads(adb('exec-out', 'run-as', package, 'cat', path))[0]
 
 
+def merge_reports(before, reports):
+    previous = moto['presented'](before)
+    fences = {}
+    for report in reports:
+        current = moto['presented'](report)
+        if not current or (previous and not previous.intersection(current)):
+            raise ValueError('SurfaceFlinger history lost between latency snapshots')
+        for stamp in current - previous:
+            fences[stamp] = moto['surface_ready'](report, stamp)
+        previous = current
+    times = sorted(fences)
+    return times, [fences[t] for t in times]
+
+
 def probe(gesture):
     moto['foreground']()
     pid = shell('pidof ' + package)
@@ -41,12 +55,18 @@ def probe(gesture):
         raise RuntimeError('No test process')
     marker = moto['input_marker'](pid)
     report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(moto['find_layer']())
-    before, after = shell(f'{report}; echo BEGIN; input {gesture}; sleep 1.65; {report}').split('BEGIN')
-    times = sorted(moto['presented'](after) - moto['presented'](before))
+    # At 60 Hz a single latency ring cannot retain startup plus two seconds.
+    # Keep the swipe protocol unchanged and require overlap for Yoga taps.
+    command = f'{report}; echo BEGIN; input {gesture}; sleep 1.65; {report}'
+    if gesture.startswith('tap'):
+        command += f'; echo BEGIN; sleep 1.65; {report}'
+    before, *reports = shell(command).split('BEGIN')
+    after = reports[0]
+    times, fences = merge_reports(before, reports)
     moto['foreground']()
     events = moto['input_events'](pid, marker)
     result = dict(gesture=gesture, refresh_ns=int(after.strip().splitlines()[0]), events=events,
-                  presentation_ns=times, ready_ns=[moto['surface_ready'](after, t) for t in times])
+                  presentation_ns=times, ready_ns=fences)
     raw = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_THREE:I', 'ZX_FRAME:I',
               'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
     if times and gesture.startswith('swipe'):
@@ -62,7 +82,7 @@ def probe(gesture):
                                  r'linked=(\w+) start_ms=([\d.]+) ms=([\d.]+)', raw)
                              if float(start) >= bounds[0] / 1e6]
         result['swaps_ns'] = [[start, end] for end, start in sorted(swaps.items())
-                              if bounds[0] <= end <= bounds[1] + 2_000_000_000]
+                              if bounds[0] <= end <= bounds[1] + 3_300_000_000]
         draw = next((m for m in re.finditer(r'^draw=(\d+) serial=\d+ size=\d+x\d+ meshes=[1-9]\d*', raw, re.M)
                      if int(m[1]) >= bounds[0]), None)
         if draw:

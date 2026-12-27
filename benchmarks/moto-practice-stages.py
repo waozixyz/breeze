@@ -26,14 +26,21 @@ def stages(sample):
                 if s['phase'] == 'tree' and s['start_ms'] >= (upper - lower) / 1e6
                 and s['end_ms'] <= (draw - lower) / 1e6), default=None)
     times = sorted(set(sample['presentation_ns']))
-    after = [t for t in times if swap_end <= t <= swap_end + 2_000_000_000]
+    deadline = swap_end + 2_000_000_000
+    after = [t for t in times if swap_end <= t <= deadline]
+    complete = bool(times and times[-1] >= deadline)
+    # Include stalls crossing either boundary, clipped to the observed window.
+    observed = deadline if complete else (after[-1] if after else swap_end)
+    window = [swap_end, *after, observed]
     return dict(dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
                 swap_ms=bounds(swap_end, lower, upper),
                 pre_draw_gap_ms=largest_gap(t for t in times if upper <= t <= draw),
                 post_swap_gap_ms=largest_gap(after),
-                observed_after_swap_ms=round((after[-1] - swap_end) / 1e6, 2) if after else None)
+                full_two_seconds=complete,
+                longest_observed_silence_ms=largest_gap(window) if observed > swap_end else None,
+                observed_after_swap_ms=round((observed - swap_end) / 1e6, 2) if observed > swap_end else None)
 
 
 def bounds(stamp, lower, upper):

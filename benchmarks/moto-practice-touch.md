@@ -115,3 +115,13 @@ Touch. At 0:03 and 0:06 the two 3D figures, instruction and controls were
 visible, with the light and upper figure moving. The clean offline guest saw
 a voice download prompt that cleared by the second sample. This run did not
 verify audible narration or completion of the 20-minute lesson.
+
+### Two-second observation window
+
+Yoga taps now sample the latency ring twice, 1.65 seconds apart. The driver
+rejects empty or disjoint histories. Run `python3 -B benchmarks/check-practice-stages.py`
+from Breeze for offline checks. `full_two_seconds` requires a presentation at
+or beyond the deadline. `longest_observed_silence_ms` includes the portions
+of presentation gaps inside the window, including both edges. It cannot
+identify the content of a frame. All three December 26 samples remain partial
+(1413.00, 1141.90 and 1175.07 ms). New device measurements are pending.
