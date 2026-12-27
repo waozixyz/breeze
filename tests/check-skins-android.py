@@ -170,7 +170,7 @@ def select_practice(name):
         time.sleep(.7)
     state = wait('practice-home-carousel', lambda s: s['start'] == start)
     controls = state['visible']
-    assert ('skin-shop' in controls) == (name in ('whm', 'meditation', 'patterns'))
+    assert ('skin-shop' in controls) == (name != 'astral_projection')
     start_box = controls[start]
     gap = controls['breeze-bottom-nav']['y'] - start_box['y'] - start_box['height']
     print(name, 'gap above navigation', gap, flush=True)
@@ -409,11 +409,57 @@ def check_banners():
     assert not missing, ('Blank banner skies', missing)
 
 
+def check_session_guides(practice):
+    tai = practice == 'taichi'
+    tap('practice-kinds-tab-3' if tai else 'practice-kinds-tab-4')
+    start = 'practice-start-' + practice
+    wait(start)
+    home()
+    tap(start)
+    if tai:
+        tap('practice-taichi-item-0')
+    stage = 'practice-taichi-figure' if tai else 'workout-figure'
+    state = wait(stage)
+    assert 'skin-dialog-close' not in state['visible']
+    if not tai:
+        pid = shell('pidof ' + PKG)
+        uid = shell('run-as ' + PKG + ' id -u')
+        assert pid.isdigit() and uid.isdigit()
+        # Check only this offline app's output during the opening instruction.
+        for _ in range(12):
+            audio = shell(f'dumpsys audio | grep -F "u/pid:{uid}/{pid} " || true')
+            if 'state:started' in audio.lower():
+                print('Offline workout audio started', flush=True)
+                break
+            time.sleep(.15)
+        else:
+            raise AssertionError('No workout playback during introduction')
+    tap('practice-taichi-pause' if tai else 'workout-pause')
+    card = 'custom-' + practice + '_character-'
+    for index, sky in enumerate(('starry', 'sunrise', 'twilight', 'theme')):
+        tap('practice-' + practice + '-skins')
+        wait(card + 'model-0')
+        wait(card + 'model-1')
+        if not index:
+            capture(practice + '-guides')
+        tap(card + str(1 - index % 2))
+        tap('skin_background')
+        tap('skin-background-' + str((1, 3, 2, 0)[index]))
+        tap('skin-dialog-close')
+        state = wait(stage, lambda s: 'skin-dialog-close' not in s['visible'])
+        label = practice + '-' + sky
+        check_guide(capture(label), state['visible'][stage], label)
+    foreground()
+    shell('input keyevent KEYCODE_BACK')
+    tap('practice-taichi-exit-exit' if tai else 'workout-discard')
+    home()
+
+
 def theme_review():
     initial = prepare_guest()
     themes = initial['themes']
     assert len(themes) == 13
-    allowed = {'skins', 'details', 'yoga', 'workout', 'live', 'banners'}
+    allowed = {'skins', 'details', 'yoga', 'workout', 'live', 'banners', 'figures'}
     sections = set(os.getenv('BREEZE_SECTIONS', ','.join(allowed)).split(','))
     if not sections <= allowed:
         raise ValueError(sections - allowed)
@@ -511,6 +557,9 @@ def theme_review():
         shell('input keyevent KEYCODE_BACK')
         tap('practice-salutation-exit-discard')
         home()
+    if 'figures' in sections:
+        check_session_guides('workout')
+        check_session_guides('taichi')
     if 'workout' in sections:
         tap('practice-kinds-tab-4')
         wait('practice-start-workout')
