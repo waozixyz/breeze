@@ -51,14 +51,15 @@ def check_motion(a, b, box):
 def mascot_box(step, y):
     # In the English tour the last card is one line shorter. The sprite
     # occupies the 72dp column outside the speech pointer, left of the card.
-    return 35, y-(358 if step == 4 else 414), 195, 175
+    # The welcome pointer is lower so the avatar clears both toolbars.
+    return 35, y-[128, 414, 414, 358][step-1], 195, 175
 
 
 def check_pointer(image, top):
     # The wedge between Lumi and the panel shares the panel fill and has
     # an outline. Both edges are needed when the backdrop matches the fill.
     strip = image[top+63:top+107, 248]
-    distance = abs(strip-image[top+85, 300]).max(axis=1)
+    distance = abs(strip-image[top+85, 282]).max(axis=1)
     if distance[18:25].max() > 5 or min(distance[:12].max(), distance[-12:].max()) < 30:
         raise ValueError('Speech pointer missing beside Lumi')
 
@@ -224,8 +225,12 @@ def main():
             if lumi_draws()[-1] != last:
                 raise RuntimeError('Lumi kept drawing over Practice')
             tap(135, 2100)
-            shot('privacy')
-            tap(300, 2020)
+            privacy = shot('privacy')
+            # The outlined Not now action sits above the filled opt-in.
+            # Never tap the lower button, even on the offline test package.
+            if abs(privacy[2040, 250]-privacy[1900, 250]).max() < 45:
+                raise RuntimeError('Expected stacked agreement actions')
+            tap(300, 1900)
             a = shot('chat')
             b = shot('chat-motion')
             check_motion(a, b, (24, 285, 145, 200))
