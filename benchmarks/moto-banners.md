@@ -1076,3 +1076,36 @@ swipe. The package was removed after the run.
 | Sliding render to swap | 306 | 2.8 / 16.3 / 17.0 |
 | Tree rebuild after release | 14 | 40.5 / 147.8 / 147.8 |
 | Longest silence after settle | 14 | 103.8 / 190.5 / 190.5 |
+
+## Build 283
+
+The [same 18 windows](moto-transitions-283.json) used ZX carousel change
+`7dfdc365d`, the ARM scan from `9dd5fc002` and experimental whole-slide
+memoization in Practice. Both short drags kept the correct card and needed
+zero tree or layout passes. Their longest silences fell from 69.2 and
+69.2 ms to 34.4 and 34.7 ms. The comparison below excludes those two
+cancellations and counts the full presentation interval that crosses the
+end of motion. Median landing silence increased, so the app experiment
+was withdrawn. These builds changed together and cannot isolate the cost
+of a single change.
+
+14 matching changes at 17.129 ms per refresh. Times are median / p95 / worst in ms.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Motion intervals | 17.3 / 17.4 / 34.7 | 17.3 / 17.4 / 17.7 |
+| Longest gap across or after landing | 103.8 / 190.5 / 190.5 | 138.7 / 190.5 / 190.5 |
+| Tree work per release | 40.5 / 147.8 / 147.8 | 34.6 / 145.1 / 145.1 |
+| Layout work per release | 34.4 / 48.0 / 48.0 | 33.8 / 51.4 / 51.4 |
+
+
+15 native settles, 323 sliding swaps in the capture windows and 13 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 15 | 237.7 / 240.5 / 240.5 |
+| Down to first sliding swap | 15 | 25.0 / 44.7 / 44.7 |
+| Presentation gaps through settle | 287 | 17.3 / 17.4 / 34.6 |
+| Sliding render to swap | 323 | 2.5 / 15.9 / 17.3 |
+| Tree rebuild after release | 14 | 34.6 / 145.1 / 145.1 |
+| Longest silence after settle | 15 | 138.7 / 190.5 / 190.5 |
