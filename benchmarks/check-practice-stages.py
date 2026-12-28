@@ -135,3 +135,27 @@ for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
                 assert device['yoga_draw'](trial['draw'], d)
                 assert stages(trial)['full_two_seconds']
         print('PASS paired Yoga tab and Start timings for both guides in', path.name)
+
+# A small Lumi canvas, an empty banner and a draw outside a swap are insufficient.
+sequence = runpy.run_path('benchmarks/practice-startup.py')['sequence']
+raw = ('draw=1 serial=1 size=411x515 meshes=52\n'
+       'draw=4 serial=2 size=36x36 meshes=18\n'
+       'draw=6 serial=3 size=411x515 meshes=0\n'
+       'ZX_FRAME\t2\t8\t1\n'
+       'draw=11 serial=4 size=411x515 meshes=52\n'
+       'ZX_FRAME\t9\t15\t1\n'
+       'capture=4 swap=15 display=19\n')
+assert sequence(raw, '411x515')['banner_swap_index'] == 1
+assert sequence(raw, '393x455')['banner_swap_index'] is None
+first = sequence(raw[raw.index('draw=11'):], '411x515')
+assert first['banner_swap_index'] == 0 and first['first_display_ns'] == 19
+print('PASS first-swap banner, empty draw, viewport and smaller guide separation')
+
+assert first['first_draws'] == [first['banner_draw']]
+events = probe['render_events'](
+    'capture=7 queued=1 dropped=3\ncapture=8 queued=3 taken=4\n'
+    'capture=8 swap=5 display=-1\ncapture=9 swap=7 display=10\n'
+    'stage=upload start=2 end=3 more=1\nstage=worker bytes=7 start=9 end=18', 2, 8)
+assert events['queue_ns'] == [[7, 1, 'dropped', 3], [8, 3, 'taken', 4]]
+assert events['displays_ns'] == [[9, 7, 10]]
+assert events['model_events'] == ['stage=upload start=2 end=3 more=1']

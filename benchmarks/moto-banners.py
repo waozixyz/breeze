@@ -70,7 +70,8 @@ def measure(pid, gesture=None):
     times, ready = touch['merge_reports'](before, reports)
     refresh, = {int(r.split()[0]) for r in [before]+reports}
     previous = max(moto['presented'](before))
-    raw = adb('logcat', '-d', '-v', 'raw', '--pid='+pid, 'ZX_FRAME:I', 'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_THREE:I', 'ZX_UI_WORK:I', '*:S').decode()
+    raw = adb('logcat', '-d', '-v', 'raw', '--pid='+pid, 'ZX_FRAME:I', 'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_THREE:I', 'ZX_UI_WORK:I',
+              'ZX_MODEL:I', 'ZX_QUEUE:I', 'ZX_DISPLAY:I', '*:S').decode()
     swaps = moto['frame_swaps'](raw)[1]
     if times and (not swaps or min(swaps) > times[0]):
         raise RuntimeError('Frame timing missing or truncated')
@@ -99,8 +100,9 @@ def measure(pid, gesture=None):
                 r'^ZX_PHASE\t2\t(\d+)\t(\d+)$', raw, re.M) if lo <= int(a) <= hi})
         sample.update(gesture=gesture, event=event)
     # Keep host work separate from GL submission and display presentation.
+    sample.update(touch['render_events'](raw, lo, hi))
     sample['ui_work_ns'] = [[phase, int(a), int(b)] for phase, a, b in re.findall(
-        r'^ZX_UI_WORK\t(\w+)\t(\d+)\t(\d+)$', raw, re.M) if lo <= int(a) <= int(b) <= hi]
+        r'^ZX_UI_WORK\t([\w-]+)\t(\d+)\t(\d+)$', raw, re.M) if lo <= int(a) <= int(b) <= hi]
     sample['three_draws'] = [[int(t), size, int(meshes)] for t, size, meshes in re.findall(
         r'^draw=(\d+) serial=\d+ size=(\d+x\d+) meshes=(\d+)', raw, re.M) if lo <= int(t) <= hi]
     sample.update(window_ns=[lo, hi], swaps_ns=[[a, b] for b, a in sorted(swaps.items()) if lo <= a <= b <= hi])

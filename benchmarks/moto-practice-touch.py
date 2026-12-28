@@ -57,6 +57,24 @@ def yoga_draw(raw, after, size=None):
         if int(m[1]) > after), None)
 
 
+def render_events(raw, lo, hi):
+    """Match captures to their queue outcome and swaps to actual EGL display times."""
+    queue, displays, stages = [], [], []
+    for line in raw.splitlines():
+        if line.startswith('capture='):
+            match = re.fullmatch(r'capture=(\d+) queued=(\d+) (taken|dropped)=(\d+)', line)
+            if match and lo <= int(match[4]) <= hi:
+                queue.append([int(match[1]), int(match[2]), match[3], int(match[4])])
+            match = re.fullmatch(r'capture=(\d+) swap=(\d+) display=(\d+)', line)
+            if match and lo <= int(match[2]) <= hi and int(match[3]) > 0:
+                displays.append(list(map(int, match.groups())))
+        elif line.startswith('stage='):
+            stamp = re.search(r' (?:at|end)=(\d+)(?: |$)', line)
+            if stamp and lo <= int(stamp[1]) <= hi:
+                stages.append(line)
+    return dict(queue_ns=queue, displays_ns=displays, model_events=stages)
+
+
 def probe(gesture, delay=None, instrumented=False):
     gesture = moto['physical_gesture'](gesture)
     moto['foreground']()
@@ -108,7 +126,8 @@ def probe(gesture, delay=None, instrumented=False):
         c, d = start['event_monotonic_bounds_ns']
         result['tap_interval_ms'] = [(c-b)/1e6, (d-a)/1e6]
     raw = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_THREE:I', 'ZX_FRAME:I',
-              'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
+              'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', 'ZX_MODEL:I', 'ZX_QUEUE:I',
+              'ZX_DISPLAY:I', '*:S').decode()
     if times and gesture.startswith('swipe'):
         previous = max(moto['presented'](before), default=0)
         result['swipe_start'] = moto['swipe_start'](times, raw, after, previous)
@@ -117,6 +136,8 @@ def probe(gesture, delay=None, instrumented=False):
     swaps = moto['frame_swaps'](raw)[1]
     bounds = events[-1]['event_monotonic_bounds_ns'] if events else None
     if bounds:
+        result.update(render_events(raw, selection['event_monotonic_bounds_ns'][0] if selection
+                                    else bounds[0], bounds[1] + 3_300_000_000))
         result['shaders'] = [dict(mask=mask, start_ms=float(start), duration_ms=float(duration))
                              for mask, start, duration in re.findall(
                                  r'linked=(\w+) start_ms=([\d.]+) ms=([\d.]+)', raw)
@@ -129,6 +150,9 @@ def probe(gesture, delay=None, instrumented=False):
             result['ui_work'] = moto['work_spans'](raw, bounds[0], int(draw[1]), bounds[0])
             ends = [end for end, start in swaps.items() if start <= int(draw[1]) <= end]
             if len(ends) == 1:
+                for _, swap, display in result['displays_ns']:
+                    if swap == ends[0]:
+                        result['draw_display_ms'] = [(display-t)/1e6 for t in reversed(bounds)]
                 result['draw_swap_ms'] = [(ends[0] - t) / 1e6 for t in reversed(bounds)]
     if shell('pidof ' + package) != pid:
         raise RuntimeError('Practice process restarted mid-gesture')
