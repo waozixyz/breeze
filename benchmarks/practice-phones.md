@@ -156,6 +156,10 @@ Both builds passed the silent control and Android player checks for both guides 
 |---|---:|---:|---:|---:|
 | [Pixel 4a 284](pixel4a-repeat-284.json) | 0 | 49.1–51.1 | 61.3–63.3 | 66.44 |
 | [Pixel 4a 284](pixel4a-repeat-284.json) | 1 | 190.0–192.0 | 133.8–135.8 | 66.44 |
+| [Moto 284](moto-repeat-284.json) | 0 | 140.7–142.7 | 79.7–81.7 | 121.44 |
+| [Moto 284](moto-repeat-284.json) | 1 | 335.2–337.2 | 389.1–391.1 | 121.23 |
+
+On the second Moto start, guide 1 took two tree passes and twelve recorded layout spans before the populated draw. Guide 0 took one tree pass and two layout spans. The short layouts alone do not explain the difference. The runner mesh counts in all four pairs were 32 for guide 0 and 26 for guide 1.
 
 ## Two taps on a fresh install
 
