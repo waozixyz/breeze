@@ -142,7 +142,10 @@ Each row has three starts with guide 0. The first follows a visit to Lessons. Th
 |---|---:|---:|---:|---:|
 | [Pixel 4a 282](pixel4a-yoga-282.json) | 79.5–81.5 | 49.6–51.6 | 55.6–57.6 | 66.4 |
 | [Pixel 4a 284](pixel4a-yoga-284.json) | 83.8–85.8 | 58.3–60.3 | 54.2–56.2 | 66.45 |
+| [Moto 282](moto-yoga-282.json) | 128.5–130.5 | 185.8–187.9 | 208.7–210.7 | 155.84 |
 | [Moto 284](moto-yoga-284.json) | 143.2–145.2 | 197.3–199.3 | 201.1–203.2 | 138.54 |
+
+Both builds passed the silent control and Android player checks for both guides on each phone. The longest Moto gap shrank while the first two swaps took longer. The three trials do not establish a general startup speedup.
 
 ## Restart in one process
 
