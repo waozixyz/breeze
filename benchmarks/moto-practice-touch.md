@@ -1,5 +1,19 @@
 # Practice touch checks on Moto e6 play
 
+## Moto 280 on December 28, 2026
+
+[Build 280](moto-yoga-280.json) matches the [banner loop](moto-banners.md#build-280-short-transition-loop) by APK and image hash. The offline ARMv7 driver checked the installed APK and removed each profile. Each row covers Start through two seconds after the first populated 664×790 runner swap. The continuous gap uses presentations across the draw and swap boundaries. For example, the last restart had a 156 ms gap that would be split between phases if the swap counted as a visible update. Times are in ms.
+
+| Build and Start | Dispatch CPU | Longest tree | First populated swap | Longest silence before draw | Longest silence in next 2 s | Continuous gap |
+|---|---:|---:|---:|---:|---:|---:|
+| 280 from tab | 75.28 | 63.40 | 123.35–125.36 | 66.17 | 138.55 | 138.55 |
+| 280 restart 1 | 75.98 | 60.17 | 171.14–173.15 | 115.75 | 52.00 | 138.54 |
+| 280 restart 2 | 84.87 | 66.77 | 223.97–225.98 | 124.86 | 52.03 | 155.89 |
+
+On 280, both process restarts had a second tree build of about 30 ms before draw. All four card changes persisted. The first observed presentation after the Tai Chi Lessons drag began took 69.37 ms. The settled dialog moved from Posture and breathing to Stances through Lesson 2. The Yoga screenshot showed the standing guide, cue and controls. With session music disabled, only the two voice-enabled launches showed Android playback. No shader link was recorded starting between Start and first draw. These traces cannot identify the displayed pose, upload costs or audible cue onset.
+
+Run `python3 -B benchmarks/moto-practice-stages.py benchmarks/moto-yoga-280.json` to recompute the intervals. `python3 -B benchmarks/check-practice-stages.py` checks coverage, runner dimensions, APK identity and playback controls.
+
 ## Yoga startup and narration on December 27, 2026
 
 [Raw measurements and build identity](moto-yoga-playback.json) cover a fresh

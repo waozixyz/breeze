@@ -36,6 +36,9 @@ def stages(sample):
     # Include stalls crossing either boundary, clipped to the observed window.
     observed = deadline if complete else (after[-1] if after else swap_end)
     window = [swap_end, *after, observed]
+    # A draw and a swap are not presentations. Splitting a gap there can
+    # hide the longest freeze while the runner takes over from the banner.
+    continuous = [upper, *(t for t in times if upper < t < observed), observed]
     return dict(dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
@@ -45,6 +48,7 @@ def stages(sample):
                 first_presentation_after_input_ms=bounds(before_draw[0], lower, upper) if before_draw else None,
                 post_swap_gap_ms=largest_gap(after),
                 full_two_seconds=complete,
+                input_through_observation_gap_ms=largest_gap(continuous),
                 longest_observed_silence_ms=largest_gap(window) if observed > swap_end else None,
                 observed_after_swap_ms=round((observed - swap_end) / 1e6, 2) if observed > swap_end else None)
 

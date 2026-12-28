@@ -48,6 +48,7 @@ early['presentation_ns'] = [2_000_000, 13_000_000, 24_000_000, 150_000_000]
 assert stages(early)['pre_draw_gap_ms'] == 11
 assert stages(early)['pre_draw_silence_ms'] == 66
 assert stages(early)['first_presentation_after_input_ms'] == [10, 12]
+assert stages(early)['input_through_observation_gap_ms'] == 126
 print('PASS overlapping snapshots, lost history, incomplete and boundary-crossing stalls')
 
 # The guest reads scoped values as strings. Verify both the scope and the
@@ -73,3 +74,18 @@ with TemporaryDirectory() as folder:
     else:
         raise AssertionError('accepted missing positive control')
 print('PASS scoped settings and narration comparison controls')
+
+for path in sorted(Path('benchmarks').glob('moto-yoga-[0-9]*.json')):
+    capture = json.loads(path.read_text())
+    samples = capture['samples']
+    for i in range(3):
+        trial = samples[f'start-{i}']
+        assert draw(trial['draw'], trial['events'][0]['event_monotonic_bounds_ns'][1])
+        assert stages(trial)['full_two_seconds']
+    for name, character in [('quiet', 0), ('voice', 0), ('alternate', 1)]:
+        case = capture['narration'][name]
+        assert case['identity']['apk_sha256'] == capture['identity']['apk_sha256']
+        assert case['character'] == character and case['enabled'] == (name != 'quiet')
+        assert draw(case['draw'], 0)
+        assert any('started' in row['states'] for row in case['observations']) == case['enabled']
+    print('PASS three timed Yoga starts and narration controls for', path.name)
