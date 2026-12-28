@@ -91,14 +91,14 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 6e67e191d5aa3714c2692a3f4ed955f1ffecf6b8
+          ref: e3bf4f341fcfc62d10534b228e93ee1eeec7420c
           path: waozi/practice
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/routines
-          ref: a9b152e6dd737c7e06c4bf99a5451f53e566fa87
+          ref: 10ac97f6d8c886573d841c475e4d154223d249c3
           path: waozi/routines
           persist-credentials: false
           token: ${{ secrets.BREEZE_ROUTINES_READ_TOKEN }}
