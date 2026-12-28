@@ -130,18 +130,27 @@ def input_collector():
 def input_marker(pid):
     """Anchor probes on the last event id: the logcat ring may drop old lines,
     so a line count from an earlier dump is not a stable boundary."""
-    lines = input_trace(pid)
-    if not lines:
-        return 0
-    return input_collector()(lines)['events'][-1]['event_id']
+    return max((int(line.split('\t')[3]) for line in input_trace(pid)
+                if line.startswith('ZX_INPUT\t1\tinput\t')), default=0)
+
+
+def input_window(lines, marker):
+    # Logcat can evict the start of an old dispatch while retaining its swap.
+    # Keep the measured events and their scene IDs together, including scenes
+    # logged before dispatch completion. Validate the selected records in full.
+    rows = [(line, line.split('\t')) for line in lines]
+    scenes = {f[3] for _, f in rows if f[2] == 'scene' and int(f[4]) > marker}
+    return [line for line, f in rows if (int(f[3]) > marker if f[2] in
+            ('input', 'dispatch', 'cpu') else f[3] in scenes)]
 
 
 def input_events(pid, marker):
     collect = input_collector()
     events = []
-    for e in collect(input_trace(pid))['events']:
-        if e['event_id'] <= marker:
-            continue
+    lines = input_window(input_trace(pid), marker)
+    if not lines:
+        return events
+    for e in collect(lines)['events']:
         first = min((s for s in e.get('scenes', []) if s.get('outcome') == 'presented'),
                     key=lambda s: s['swap_end_ns'], default=None)
         events.append(dict(event_id=e['event_id'], outcome=e['outcome'],

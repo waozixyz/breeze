@@ -9,6 +9,15 @@ from tempfile import TemporaryDirectory
 bench = runpy.run_path('benchmarks/moto-banners.py')
 summary = bench['summary']
 assert len({card for tab in bench['CATEGORIES'] for card in tab}) == 9
+# A truncated old event can leave a scene and swap at the start of the ring.
+window = bench['moto']['input_window']
+trace_lines = ['ZX_INPUT\t1\t' + row.replace(' ', '\t') for row in (
+    'scene 2 1 15', 'swap 2 20 21 1', 'scene 3 2 42', 'input 2 1 1 30 31',
+    'dispatch 2 40 45', 'submit 3 47', 'swap 3 50 55 1')]
+lines = window(trace_lines, 1)
+assert lines == trace_lines[2:] and not window(lines, 2)
+event, = bench['moto']['input_collector']()(lines)['events']
+assert event['event_id'] == 2 and event['scenes'][0]['swap_end_ns'] == 55
 ms = 1_000_000
 sample = dict(refresh_ns=16*ms, window_ns=[10*ms, 110*ms],
               presentation_ns=[i*ms for i in (1, 14, 30, 54, 86, 125)],
