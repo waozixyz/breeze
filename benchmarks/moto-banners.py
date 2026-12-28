@@ -191,13 +191,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     args.character = 0
     with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:
-        deadline = time.monotonic()+600
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise
-                time.sleep(1)
+        # Queue behind other device tests. Polling once a second loses every
+        # handoff to blocking waiters and can starve this benchmark.
+        fcntl.flock(lock, fcntl.LOCK_EX)
         touch['run'](args, lambda folder: exercise(folder, args.toggle, args.transitions))
