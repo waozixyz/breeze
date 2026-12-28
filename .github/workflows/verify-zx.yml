@@ -91,7 +91,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 47d6fc16b2d99723ebb0abc58e77be02796342fa
+          ref: 41247d9830ce617e70b8dcb0149c3250bc066e99
           path: waozi/practice
           persist-credentials: false
       - name: Build Ziran and verify dependencies
