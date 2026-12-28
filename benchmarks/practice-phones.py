@@ -23,6 +23,70 @@ def reserve(pixel):
     return lock
 
 
+def repeat(touch, folder, character, pixel):
+    """Pause, resume, discard the unfinished session and start again in one PID."""
+    from PIL import Image, ImageChops
+    import json
+    moto = touch['moto']
+    shell, tap, package = moto['shell'], moto['tap'], touch['package']
+    if character:
+        shell(f'run-as {package} mkdir -p files/ziran/practice')
+        moto['seed']('files/ziran/practice/data.db',
+                     touch['practice_settings']({'sun_character': character}))
+    moto['launch'](11)
+    tap(628, 125, 1)
+    tap(270, 125, 2)
+    pid = shell('pidof '+package)
+    trials = {}
+
+    def capture(label):
+        touch['capture'](folder, label)
+        with Image.open(folder/(label+'.png')) as image:
+            return image.convert('RGB')
+
+    for trial in range(2):
+        if not pid.isdigit() or shell('pidof '+package) != pid or touch['card']() != 'sunsalutation':
+            raise RuntimeError('Yoga selection or process changed')
+        key = f'start-{trial}'
+        sample = touch['probe']('tap 190 1260')
+        if 'draw_swap_ms' not in sample:
+            raise RuntimeError('No populated Yoga swap')
+        trials[key] = sample
+        (folder/'touch.json').write_text(json.dumps(trials)+'\n')
+        capture(key)
+        if trial:
+            break
+        pause = (360, 1207 if pixel else 1224)
+        tap(*pause, .7)
+        bar = (320, 500, 760, 551) if pixel else (190, 276, 530, 321)
+        paused = capture('paused').crop(bar)
+        time.sleep(1)
+        held = capture('held').crop(bar)
+        tap(*pause, 1)
+        resumed = capture('resumed').crop(bar)
+        if ImageChops.difference(paused, held).getbbox() or not ImageChops.difference(held, resumed).getbbox():
+            raise RuntimeError('Breath bar did not hold and resume')
+        tap(66, 170 if pixel else 128, 1)
+        dialog = capture('exit')
+        # Check the destructive action's colored fill before tapping. It is
+        # shown only before a completed round, when no save option is present.
+        scale = 1.5 if pixel else 1
+        def red(x, y):
+            r, g, b = dialog.getpixel((round(x*scale), round(y*scale)))
+            return r > 130 and r > g+40 and r > b+30
+        points = [(x, y) for y in range(750, 960, 2) for x in range(60, 360, 2) if red(x, y)]
+        if not 1000 < len(points) < 8000:
+            raise RuntimeError('Exit action not located')
+        xs, ys = zip(*points)
+        if max(xs)-min(xs) > 295 or max(ys)-min(ys) > 120:
+            raise RuntimeError('Unexpected exit bounds')
+        tap((min(xs)+max(xs))//2, (min(ys)+max(ys))//2, 2)
+        capture('returned')
+    if shell('pidof '+package) != pid:
+        raise RuntimeError('Yoga process changed on repeat')
+    print('PASS pause, resume, discard and repeat with guide', character, flush=True)
+
+
 def exercise(args):
     pixel = args.phone == 'pixel4a'
     bench = runpy.run_path('benchmarks/moto-banners.py', init_globals={
@@ -43,10 +107,14 @@ def exercise(args):
 
     def run(name, scenario=None, voice=None, character=0):
         options = argparse.Namespace(folder=root/name, character=character, narration=voice,
-                                     astral=False, counter=None, trials=3, start_y=1260)
+                                     astral=False, counter=None, trials=3, start_y=1260,
+                                     repeat=args.case == 'repeat')
         touch['run'](options, scenario)
 
-    if args.case in ('full', 'swipe'):
+    if args.case == 'repeat':
+        for guide in [0, 1]:
+            run(f'guide-{guide}', lambda path: repeat(touch, path, guide, pixel), character=guide)
+    elif args.case in ('full', 'swipe'):
         toggle = (555, 252) if pixel else (562, 208)
         run(args.case, lambda path: bench['exercise'](path, toggle, args.case == 'swipe'))
     else:
@@ -61,7 +129,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phone', choices=['moto', 'pixel4a'])
     parser.add_argument('apk', type=Path)
-    parser.add_argument('case', choices=['swipe', 'full', 'yoga'])
+    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat'])
     parser.add_argument('folder', type=Path)
     options = parser.parse_args()
     with reserve(options.phone == 'pixel4a'):

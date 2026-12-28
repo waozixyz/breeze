@@ -297,7 +297,7 @@ def run(args, scenario=None):
         path = shell('pm path ' + package).removeprefix('package:')
         if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
             raise RuntimeError('Installed APK mismatch')
-        if pixel and scenario is None:
+        if pixel and (scenario is None or getattr(args, 'repeat', False)):
             # Android 13 otherwise puts a system prompt over the first Yoga
             # pose. This grant belongs only to the verified disposable APK.
             shell(f'pm grant {package} android.permission.POST_NOTIFICATIONS')

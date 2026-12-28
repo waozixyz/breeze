@@ -98,3 +98,17 @@ for path in sorted(path for name in ('moto', 'pixel4a')
         assert draw(case['draw'], 0)
         assert any('started' in row['states'] for row in case['observations']) == case['enabled']
     print('PASS three timed Yoga starts and narration controls for', path.name)
+
+for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
+    for path in sorted(Path('benchmarks').glob(f'{phone}-repeat-[0-9]*.json')):
+        guides = json.loads(path.read_text())
+        assert set(guides) == {'guide-0', 'guide-1'}
+        assert len({case['identity']['apk_sha256'] for case in guides.values()}) == 1
+        for guide, case in guides.items():
+            assert guide == 'guide-' + str(case['identity']['requested_character'])
+            first, second = [case['samples'][f'start-{i}'] for i in range(2)]
+            assert first['presentation_ns'][-1] < second['events'][0]['event_monotonic_bounds_ns'][0]
+            for trial in (first, second):
+                assert device['yoga_draw'](trial['draw'], trial['events'][0]['event_monotonic_bounds_ns'][1])
+                assert stages(trial)['full_two_seconds']
+        print('PASS separate initial and repeat Yoga starts for both guides in', path.name)

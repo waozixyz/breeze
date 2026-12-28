@@ -8,6 +8,7 @@ Run from Breeze with the offline debug `xyz.waozi.inbx` timing APK. Choose `pixe
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk swipe build/pixel-swipes
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk full build/pixel-full
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk yoga build/pixel-yoga
+python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk repeat build/pixel-repeat
 python3 -B benchmarks/check-moto-banners.py
 python3 -B benchmarks/check-practice-stages.py
 ```
@@ -130,3 +131,12 @@ Each row has three starts with guide 0. The first follows a visit to Lessons. Th
 |---|---:|---:|---:|---:|
 | [Pixel 4a 282](pixel4a-yoga-282.json) | 79.5–81.5 | 49.6–51.6 | 55.6–57.6 | 66.4 |
 | [Pixel 4a 284](pixel4a-yoga-284.json) | 83.8–85.8 | 58.3–60.3 | 54.2–56.2 | 66.45 |
+
+## Restart in one process
+
+`repeat` uses a fresh offline install per guide. It checks the saved Yoga selection, verifies that the progress bar stops for a second and moves after resume, exits the unfinished session, then presses Start again in the same process. The first and second populated swaps are independent samples. The captures show the selected figure in each runner before and after the restart.
+
+| Phone and build | Guide | First swap (ms) | Repeat swap (ms) | Largest gap (ms) |
+|---|---:|---:|---:|---:|
+| [Pixel 4a 284](pixel4a-repeat-284.json) | 0 | 49.1–51.1 | 61.3–63.3 | 66.44 |
+| [Pixel 4a 284](pixel4a-repeat-284.json) | 1 | 190.0–192.0 | 133.8–135.8 | 66.44 |
