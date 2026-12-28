@@ -21,7 +21,7 @@
 - Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
-- Switch day and night beside Settings. Watch the guides breathe, stretch and move gently in nine 3D scenes, with the same guide resting and floating in Astral Projection.
+- Switch day and night beside Settings. Follow a clear breathing path, rest with the guide in the ice bath and see a translucent figure in Astral Projection.
 - Give Routines and More colorful tiles and match Routines to the selected theme.
 - Offer key export once when creating an account.
 - Export and restore Routines with the other apps in an Inner Breeze backup.
