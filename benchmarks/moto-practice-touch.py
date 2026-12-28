@@ -269,7 +269,7 @@ def exercise(folder, start_y, trials, character):
             raise RuntimeError('No populated Yoga draw after Start')
 
 
-def run(args):
+def run(args, scenario=None):
     args.folder.mkdir(parents=True, exist_ok=False)
     info = subprocess.check_output(['aapt', 'dump', 'badging', apk], text=True)
     if (f"name='{package}'" not in info.splitlines()[0] or 'application-debuggable' not in info
@@ -288,7 +288,9 @@ def run(args):
         path = shell('pm path ' + package).removeprefix('package:')
         if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
             raise RuntimeError('Installed APK mismatch')
-        if args.narration:
+        if scenario is not None:
+            scenario(args.folder)
+        elif args.narration:
             narration(args.folder, args.narration == 'on', args.character)
         elif args.astral:
             astral(args.folder, args.start_y)

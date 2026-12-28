@@ -1,0 +1,49 @@
+"""Offline checks using the archived Moto trace and boundary conditions."""
+from contextlib import closing
+import json
+from pathlib import Path
+import runpy
+import sqlite3
+from tempfile import TemporaryDirectory
+
+bench = runpy.run_path('benchmarks/moto-banners.py')
+summary = bench['summary']
+assert len({card for tab in bench['CATEGORIES'] for card in tab}) == 9
+ms = 1_000_000
+sample = dict(refresh_ns=16*ms, window_ns=[10*ms, 110*ms],
+              presentation_ns=[i*ms for i in (1, 14, 30, 54, 86, 125)],
+              ready_ns=[i*ms for i in (1, 9, 20, 40, 65, 111)],
+              gesture=bench['SWIPE'], swaps_ns=[[11*ms, 19*ms], [103*ms, 114*ms]],
+              event=dict(dispatch_ms=1, input_to_swap_bounds_ms=[5, 7],
+                         event_monotonic_bounds_ns=[12*ms, 14*ms], first_swap_ns=19*ms))
+s = summary(sample)
+assert s['intervals'] == dict(n=3, p50_ms=24, p95_ms=32, worst_ms=32)
+assert s['jank'] == 1 and s['jank_pct'] == 33.33
+assert s['render_swap']['n'] == 1 and s['render_swap']['p50_ms'] == 8
+assert s['down_to_fresh_present_ms'] == 20 and s['longest_silence_ms'] == 32
+assert s['input_to_next_present_after_swap_ms'] == [16, 18]
+empty = summary(dict(sample, presentation_ns=[], ready_ns=[]))
+assert empty['intervals'] == {'n': 0} and empty['jank_pct'] is None
+assert empty['longest_silence_ms'] == 100 and empty['down_to_fresh_present_ms'] is None
+trace = json.loads(Path('benchmarks/moto-practice-touch.json').read_text())['samples']
+for card in bench['CATEGORIES'][0]:
+    row = trace[card]
+    event, = row['events']
+    start = event['event_monotonic_bounds_ns'][1]
+    result = summary(dict(row, event=event, window_ns=[start, start+500*ms]))
+    assert result['intervals']['n'] > 0 and result['render_swap']['n'] > 0
+    if event['outcome'] == 'not_presented':
+        assert 'input_to_next_present_after_swap_ms' not in result
+    else:
+        assert result['input_to_next_present_after_swap_ms'][0] >= event['input_to_swap_bounds_ms'][0] - .01
+with TemporaryDirectory() as folder:
+    path = Path(folder)/'data.db'
+    with closing(sqlite3.connect(path)) as db:
+        db.execute('PRAGMA journal_mode=WAL')
+        db.execute('CREATE TABLE app_state(key, text)')
+        for mode, name in [(2, 'night'), (1, 'day')]:
+            db.execute('INSERT OR REPLACE INTO app_state(rowid,key,text) VALUES(1,?,?)',
+                       ('display-breeze-guest', 'v:'+json.dumps(json.dumps(dict(theme=mode)))))
+            db.commit()
+            assert bench['saved_mode'](path) == name
+print('PASS nine cards, archived swipes, timing boundaries, stalled windows and live WAL theme changes')
