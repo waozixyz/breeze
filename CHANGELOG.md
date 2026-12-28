@@ -4,7 +4,7 @@
 - After approval, Lumi can read your saved habits, routines, lists, practice history and diary to answer questions.
 - Review and send bug reports in Breeze. Unconfirmed reports keep their text for retry.
 - Return from picture-in-picture without ending your practice. Reopen an interrupted practice to resume it.
-- Practice banners follow swipes more smoothly and use less memory. The Meditation guide breathes more deeply, and touching a single card keeps it moving.
+- Practice banners animate more smoothly on Android, follow swipes faster and use less memory. The Meditation guide breathes more deeply, and touching a single card keeps it moving.
 - Pick a guide and background in Martial Arts and Workout, even during a session. Workouts include the Sun Salutation voice offline in English, German, Spanish and Japanese.
 - Show a sharper Inner Breeze logo throughout Android startup.
 - Start the 7- and 3-minute workouts directly with the woman from the workout artwork. Custom Workout shows all 18 exercises with the same guide.
