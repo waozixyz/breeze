@@ -89,5 +89,7 @@ if __name__ == '__main__':
     parser.add_argument('trace', type=Path, nargs='?', default=Path(__file__).with_name('moto-practice-touch.json'))
     data = json.loads(parser.parse_args().trace.read_text())
     for label, sample in data.get('samples', data).items():
-        if label.startswith('start-'):
+        if label.startswith('guide-') and 'sample' in sample:
+            print(label, json.dumps(stages(sample['sample'])))
+        elif label.startswith('start-'):
             print(label, json.dumps(stages(sample)))

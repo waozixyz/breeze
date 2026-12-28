@@ -227,6 +227,8 @@ All eight screenshots showed the selected guide. Display followed swap by 25–4
 
 ### Start dispatch and first presentation
 
+Run `python3 -B benchmarks/moto-practice-stages.py benchmarks/moto-timed-287.json` to recompute all eight trials.
+
 The Android host timestamps input swap start and return inside the corresponding frame interval. `moto-practice-stages.py` requires a single containing interval and uses its exact EGL display record. This identifies the first scene submitted for Start. Its timestamp alone cannot prove which controls visibly changed.
 
 In the immediate trials, Start dispatch began 117.8–119.8 ms and 146.3–148.3 ms after the respective taps. Tab selection took 82.7 and 102.8 ms of dispatch time and finished only 9.0 and 8.6 ms before Start dispatch. The other six starts waited 12.8–24.7 ms. Start dispatch itself took 75.7–112.1 ms across all eight runs.
