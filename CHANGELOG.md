@@ -21,7 +21,7 @@
 - Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
-- Explore nine 3D Practice scenes with posed guides, moving water and a steady floor.
+- Explore nine 3D Practice scenes with posed guides, a steady floor and gentle scenery movement under the cursor.
 - Give Routines and More colorful tiles and match Routines to the selected theme.
 - Offer key export once when creating an account.
 - Export and restore Routines with the other apps in an Inner Breeze backup.
