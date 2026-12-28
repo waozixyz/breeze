@@ -106,6 +106,65 @@ def dwell(touch, folder, character, delay):
           'swap', sample['draw_swap_ms'], flush=True)
 
 
+def lifecycle(touch, folder, pixel, immediate):
+    """Leave via Home and restore through the launcher. Capture only our activity."""
+    import json
+    moto = touch['moto']
+    shell, package = moto['shell'], touch['package']
+    moto['launch'](11)
+    moto['tap'](628, 125, 1)
+    pid = shell('pidof '+package)
+    if not pid.isdigit():
+        raise RuntimeError('Test process missing')
+    moto['tap'](270, 125, 1)
+    if touch['card']() != 'sunsalutation':
+        raise RuntimeError('Wrong card')
+    moto['foreground']()
+    start = 'input '+moto['physical_gesture']('tap 190 1260')
+    if immediate:
+        shell(start+' && input keyevent 3')
+    else:
+        shell(start+' && input keyevent 4')
+        time.sleep(2)
+        touch['capture'](folder, 'early-back')
+        shell('input keyevent 4')
+        time.sleep(1)
+        touch['capture'](folder, 'cancel')
+        result = shell(f'am send-trim-memory {package} RUNNING_LOW')
+        if result:
+            raise RuntimeError(result)
+        time.sleep(1)
+        touch['capture'](folder, 'low')
+        shell('input keyevent 3')
+    time.sleep(2)
+
+    def pinned():
+        # API 28 reports the mode on the enclosing stack. Newer versions
+        # also list the mode on the task itself. Store no other task details.
+        mode = False
+        for line in shell(f'dumpsys activity activities | grep -E "Stack #|RootTask #|{package}"').splitlines():
+            if 'Stack #' in line or 'RootTask #' in line:
+                mode = 'mode=pinned' in line or 'mWindowingMode=pinned' in line
+            if package in line and (mode or 'mode=pinned' in line):
+                return True
+        return False
+
+    before = pinned()
+    moto['launch'](3)
+    after = pinned()
+    if shell('pidof '+package) != pid:
+        raise RuntimeError('Test process changed during restore')
+    touch['capture'](folder, 'restored')
+    moto['tap'](360, 1207 if pixel else 1224, 1)
+    touch['capture'](folder, 'after-pause')
+    result = dict(immediate=immediate, pinned_on_home=before, pinned_on_return=after,
+                  same_process=shell('pidof '+package) == pid)
+    print(result, flush=True)
+    (folder/'lifecycle.json').write_text(json.dumps(result)+'\n')
+    if after or not result['same_process']:
+        raise RuntimeError('Did not restore the original fullscreen activity')
+
+
 def exercise(args):
     pixel = args.phone == 'pixel4a'
     bench = runpy.run_path('benchmarks/moto-banners.py', init_globals={
@@ -113,24 +172,29 @@ def exercise(args):
     touch = bench['touch']
     moto = touch['moto']
     shell = moto['shell']
-    if shell('getprop ro.serialno') != moto['SERIAL']:
-        raise RuntimeError('Unexpected physical phone')
-    moto['wake']()
-    if 'showing=true' in shell('dumpsys window policy | grep showing='):
-        raise RuntimeError('Unlock the selected phone before testing')
-    size = '1080x2340' if pixel else '720x1560'
-    if shell('wm size').split()[-1] != size:
-        raise RuntimeError('Unexpected display size')
     root = args.folder
     root.mkdir(parents=True, exist_ok=False)
 
     def run(name, scenario=None, voice=None, character=0):
         options = argparse.Namespace(folder=root/name, character=character, narration=voice,
                                      astral=False, counter=None, trials=3, start_y=1260,
-                                     yoga_controls=args.case in ('repeat', 'dwell'))
-        touch['run'](options, scenario)
+                                     yoga_controls=args.case in ('repeat', 'dwell', 'lifecycle'))
+        # Let other suites take the phone between isolated installations.
+        with reserve(pixel):
+            if shell('getprop ro.serialno') != moto['SERIAL']:
+                raise RuntimeError('Unexpected physical phone')
+            moto['wake']()
+            if 'showing=true' in shell('dumpsys window policy | grep showing='):
+                raise RuntimeError('Unlock the selected phone before testing')
+            size = '1080x2340' if pixel else '720x1560'
+            if shell('wm size').split()[-1] != size:
+                raise RuntimeError('Unexpected display size')
+            touch['run'](options, scenario)
 
-    if args.case == 'dwell':
+    if args.case == 'lifecycle':
+        run('trim', lambda folder: lifecycle(touch, folder, pixel, False))
+        run('immediate', lambda folder: lifecycle(touch, folder, pixel, True))
+    elif args.case == 'dwell':
         for delay in (0, 249, 251, 2000):
             for guide in (0, 1):
                 run(f'guide-{guide}-{delay}', lambda path: dwell(
@@ -153,8 +217,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phone', choices=['moto', 'pixel4a'])
     parser.add_argument('apk', type=Path)
-    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat', 'dwell'])
+    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat', 'dwell', 'lifecycle'])
     parser.add_argument('folder', type=Path)
-    options = parser.parse_args()
-    with reserve(options.phone == 'pixel4a'):
-        exercise(options)
+    exercise(parser.parse_args())

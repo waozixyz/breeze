@@ -10,6 +10,7 @@ python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk ful
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk yoga build/pixel-yoga
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk repeat build/pixel-repeat
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk dwell build/pixel-dwell
+python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk lifecycle build/pixel-lifecycle
 python3 -B benchmarks/check-moto-banners.py
 python3 -B benchmarks/check-practice-stages.py
 ```
@@ -177,3 +178,9 @@ On the second Moto start, guide 1 took two tree passes and twelve recorded layou
 | pixel4a | 1 | 249 | 263.5–267.5 | 77.9–79.9 | 20.2 | 49.8 |
 | pixel4a | 1 | 251 | 264.7–268.7 | 221.0–223.0 | 99.6 | 99.6 |
 | pixel4a | 1 | 2000 | 2020.1–2024.1 | 167.2–169.2 | 83.0 | 83.0 |
+
+## Android lifecycle
+
+`lifecycle` releases the phone lock between two isolated installs. The first sends Back just after Start, dismisses the exit confirmation with Back, delivers `RUNNING_LOW` and presses Home. The second presses Home immediately after Start. Both return through the launcher, check the PID and window mode, then tap Pause. Inspect the foreground screenshots to verify the confirmation, resumed guide and change of button. A trim signal tests the notification path only. It does not reproduce process eviction.
+
+On Pixel 4a build 284, the first run entered pinned mode. The immediate Home run was backgrounded without a pinned window at the two-second observation. Both returned to the correct fullscreen guide in the original process and responded to Pause.
