@@ -1212,3 +1212,90 @@ The [18 gestures](moto-transitions-284.json) use the same ZX image as 282. The r
 | Sliding render to swap | 313 | 2.5 / 12.2 / 16.9 |
 | Tree rebuild after release | 14 | 34.0 / 135.6 / 135.6 |
 | Longest silence after settle | 14 | 138.6 / 173.4 / 173.4 |
+
+## Build 284
+
+The [full capture](moto-banners-284.json) covers both themes. See the [matching gesture comparison](practice-phones.md#swipe-comparisons) for the same ZX image on both phones.
+
+| Card | Presented fps | Gaps over 1.5 refresh periods | UI frame work | Target |
+|---|---:|---:|---|---|
+| night whm | 57.4 | 1/181 | 7.2 / 8.8 / 17.5 | 411x515 |
+| night meditation | 57.7 | 0/182 | 4.7 / 6.4 / 12.0 | 411x515 |
+| night patterns | 57.7 | 0/186 | 5.0 / 7.1 / 15.2 | 411x515 |
+| night astral_projection | 57.7 | 0/183 | 6.2 / 7.9 / 14.0 | 360x451 |
+| night sunsalutation | 57.7 | 0/184 | 5.4 / 7.1 / 15.4 | 411x551 |
+| night taichi | 57.7 | 0/186 | 5.4 / 7.0 / 17.1 | 411x515 |
+| night workout | 57.7 | 0/183 | 5.0 / 6.2 / 13.4 | 411x515 |
+| night workout-short | 57.1 | 2/182 | 5.3 / 7.0 / 45.6 | 411x515 |
+| night workout-custom | 57.7 | 0/185 | 5.9 / 7.5 / 15.9 | 411x515 |
+| day whm | 57.1 | 1/179 | 7.1 / 8.2 / 37.8 | 411x515 |
+| day meditation | 57.7 | 0/185 | 6.2 / 7.2 / 16.2 | 411x515 |
+| day patterns | 57.4 | 1/184 | 5.7 / 7.6 / 17.1 | 411x515 |
+| day astral_projection | 57.4 | 1/182 | 6.3 / 7.6 / 13.3 | 360x451 |
+| day sunsalutation | 57.1 | 1/182 | 5.3 / 6.8 / 48.5 | 411x551 |
+| day taichi | 57.4 | 1/185 | 5.2 / 6.8 / 13.0 | 411x515 |
+| day workout | 57.7 | 0/185 | 5.9 / 7.1 / 13.8 | 411x515 |
+| day workout-short | 57.7 | 0/183 | 4.8 / 5.7 / 10.8 | 411x515 |
+| day workout-custom | 57.1 | 1/183 | 5.5 / 7.2 / 51.8 | 411x515 |
+
+| Window | Presentation gaps | Over 1.5 refresh periods | Render through swap | Three draws | Down to fresh presentation |
+|---|---|---|---|---:|---|
+| both idle | 17.3 / 17.4 / 52.0 | 9/3300 (0.3%) | 7.1 / 14.6 / 26.5 | 3302 | — |
+| both swipe | 17.3 / 17.5 / 190.7 | 30/624 (4.8%) | 6.3 / 16.4 / 40.1 | 288 | 26.6 / 47.8 / 47.8 |
+| both tab | 17.3 / 86.6 / 121.2 | 22/129 (17.1%) | 6.2 / 18.9 / 56.1 | 86 | — |
+| both rest | — | — | — | 0 | — |
+| day idle | 17.3 / 17.4 / 52.0 | 6/1648 (0.4%) | 7.8 / 14.8 / 26.5 | 1650 | — |
+| day swipe | 17.3 / 34.5 / 173.3 | 16/314 (5.1%) | 6.2 / 16.4 / 40.1 | 146 | 24.6 / 47.8 / 47.8 |
+| day tab | 17.3 / 86.6 / 104.0 | 13/77 (16.9%) | 6.0 / 20.4 / 56.1 | 49 | — |
+| day rest | — | — | — | 0 | — |
+| night idle | 17.3 / 17.4 / 34.7 | 3/1652 (0.2%) | 6.8 / 14.5 / 19.5 | 1652 | — |
+| night swipe | 17.3 / 17.5 / 190.7 | 14/310 (4.5%) | 6.3 / 16.5 / 35.7 | 142 | 30.5 / 42.6 / 42.6 |
+| night tab | 17.3 / 104.0 / 121.2 | 9/52 (17.3%) | 6.3 / 18.8 / 51.5 | 37 | — |
+| night rest | — | — | — | 0 | — |
+| theme taps | 17.3 / 277.1 / 346.5 | 4/20 (20.0%) | 8.4 / 22.6 / 60.5 | 23 | — |
+
+| Card | Hands-off frames | Hands-off gaps | PSS MiB | Swipe gaps | Longest swipe silence | Down to fresh |
+|---|---:|---|---:|---|---:|---:|
+| night whm | 182 | 17.3 / 17.4 / 34.6 | 269.5 | 17.3 / 17.4 / 156.0 | 167.6 | 32.07 |
+| night meditation | 183 | 17.3 / 17.4 / 17.6 | 257.2 | 17.3 / 69.2 / 190.5 | 190.5 | 25.94 |
+| night patterns | 187 | 17.3 / 17.4 / 17.5 | 248.4 | 17.3 / 69.3 / 173.2 | 173.2 | 26.329 |
+| night astral_projection | 184 | 17.3 / 17.4 / 17.5 | 259.2 | 17.3 / 51.9 / 190.7 | 190.7 | 26.567 |
+| night sunsalutation | 185 | 17.3 / 17.4 / 17.5 | 225.2 | 17.3 / 17.4 / 34.6 | 34.6 | 30.904 |
+| night taichi | 187 | 17.3 / 17.4 / 17.5 | 212.8 | 17.3 / 17.5 / 17.7 | 17.7 | 31.91 |
+| night workout | 184 | 17.3 / 17.4 / 17.5 | 229.2 | 17.3 / 17.4 / 34.6 | 34.6 | 21.939 |
+| night workout-short | 183 | 17.3 / 17.4 / 34.7 | 228.5 | 17.3 / 17.5 / 52.0 | 52.0 | 30.476 |
+| night workout-custom | 186 | 17.3 / 17.4 / 17.5 | 240.9 | 17.3 / 34.6 / 34.6 | 42.6 | 42.556 |
+| day whm | 180 | 17.3 / 17.4 / 52.0 | 229.4 | 17.3 / 103.9 / 155.9 | 155.9 | 30.753 |
+| day meditation | 186 | 17.3 / 17.4 / 17.4 | 226.9 | 17.3 / 69.2 / 173.3 | 173.3 | 22.173 |
+| day patterns | 185 | 17.3 / 17.4 / 34.6 | 220.7 | 17.3 / 51.9 / 138.6 | 138.6 | 26.673 |
+| day astral_projection | 183 | 17.3 / 17.4 / 34.5 | 233.4 | 17.3 / 121.2 / 138.6 | 138.6 | 9.724 |
+| day sunsalutation | 183 | 17.3 / 17.4 / 51.9 | 194.4 | 17.3 / 17.4 / 17.4 | 17.4 | 22.128 |
+| day taichi | 186 | 17.3 / 17.4 / 34.6 | 196.4 | 17.3 / 17.4 / 34.6 | 34.6 | 29.779 |
+| day workout | 186 | 17.3 / 17.4 / 17.4 | 207.5 | 17.3 / 17.4 / 34.7 | 34.7 | 24.603 |
+| day workout-short | 184 | 17.3 / 17.4 / 17.4 | 202.8 | 17.3 / 34.6 / 52.0 | 52.0 | 22.133 |
+| day workout-custom | 184 | 17.3 / 17.4 / 51.9 | 202.7 | 17.3 / 34.5 / 34.7 | 47.8 | 47.84 |
+
+| Tap | Dispatch CPU | Dispatch wall | Release to swap | Release to next presentation after swap |
+|---|---:|---:|---|---|
+| toggle-0 | 208.4 | 210.2 | 293.8–295.8 | 320.2–322.2 |
+| night/tab/sunsalutation | 80.3 | 83.2 | 154.2–156.3 | 171.6–173.6 |
+| night/tab/taichi | 62.2 | 62.4 | 102.4–104.4 | 159.9–161.9 |
+| night/tab/workout | 72.9 | 73.0 | 113.3–115.3 | 148.5–150.5 |
+| toggle-1 | 236.2 | 237.7 | 338.8–340.8 | 384.2–386.2 |
+| day/tab/whm | 66.7 | 66.7 | 114.8–116.8 | 142.2–144.2 |
+| day/tab/sunsalutation | 72.7 | 72.7 | 139.9–141.9 | 156.8–158.8 |
+| day/tab/taichi | 54.4 | 54.4 | 89.9–91.9 | 130.1–132.1 |
+| day/tab/workout | 60.1 | 60.2 | 94.3–96.3 | 115.1–117.2 |
+
+14 native settles, 306 sliding swaps in the capture windows and 10 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 237.7 / 239.5 / 239.5 |
+| Down to first sliding swap | 14 | 25.4 / 38.9 / 38.9 |
+| Presentation gaps through settle | 270 | 17.3 / 17.4 / 34.7 |
+| Sliding render to swap | 306 | 3.4 / 16.5 / 17.3 |
+| Tree rebuild after release | 14 | 41.8 / 109.4 / 109.4 |
+| Longest silence after settle | 14 | 138.6 / 190.7 / 190.7 |
+
+PSS started at 265.8 MiB, reached 269.5 MiB in samples and ended at 208.8 MiB.
