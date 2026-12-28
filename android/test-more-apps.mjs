@@ -149,6 +149,7 @@ for (const source of [
   "org.fdroid.fdroid"
 ]) {
   const opened = [];
+  let reports = 0;
   const update = {};
   const view = {};
   const modules = {
@@ -166,6 +167,7 @@ for (const source of [
     "../i18n/locale": { t: (_, key) => words.get(key) },
     "../version.txt": read("version.txt"),
     "./update.css": {},
+    "./report": { openReport: () => reports++ },
     "./update": update,
     "./about": about
   };
@@ -186,8 +188,15 @@ for (const source of [
   ]);
   assert.equal(blocks[0].props.style[1].color, "var(--mui-text-secondary)");
   const support = blocks.at(-1);
-  const supportAction = support.children[0];
-  assert.equal(supportAction.props.id, "breeze-report");
+  const [report, supportAction] = support.children[0].children;
+  assert.equal(report.props.id, "breeze-report");
+  assert.equal(report.type, "button");
+  assert.deepEqual(texts(report), [words.get("report_bug")]);
+  assert.equal(reports, 0);
+  report.props.onClick();
+  assert.equal(reports, 1);
+  assert.equal(supportAction.props.id, "breeze-telegram");
+  assert.deepEqual(texts(supportAction), ["Telegram"]);
   assert.deepEqual(texts(support.children[1]), [words.get("report_hint")]);
   assert.deepEqual(opened, []);
   if (anchored) {
@@ -231,5 +240,5 @@ for (const source of [
   }
 }
 console.log(
-  "PASS Profile About: portable block, support route and update row per platform"
+  "PASS Profile About: in-app report, Telegram and update row per platform"
 );
