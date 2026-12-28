@@ -1057,3 +1057,22 @@ The two PSS samples per build cannot establish peak memory. Starting PSS rose 12
 | Sliding render to swap | 307 | 3.2 / 16.3 / 17.4 |
 | Tree rebuild after release | 14 | 37.0 / 111.5 / 111.5 |
 | Longest silence after settle | 14 | 121.3 / 190.5 / 190.5 |
+
+## Build 282
+
+The offline dual-ABI reference ran on the physical Moto e6 play (ARMv7).
+The [18 windows](moto-transitions-282.json) include both directions, two
+short drags and two taps. The test verified the saved card after every
+swipe. The package was removed after the run.
+
+
+14 native settles, 306 sliding swaps in the capture windows and 13 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 237.6 / 240.0 / 240.0 |
+| Down to first sliding swap | 14 | 22.3 / 45.8 / 45.8 |
+| Presentation gaps through settle | 270 | 17.3 / 17.4 / 34.7 |
+| Sliding render to swap | 306 | 2.8 / 16.3 / 17.0 |
+| Tree rebuild after release | 14 | 40.5 / 147.8 / 147.8 |
+| Longest silence after settle | 14 | 103.8 / 190.5 / 190.5 |
