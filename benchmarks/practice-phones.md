@@ -259,3 +259,20 @@ All forward, reverse and short drags saved the expected selection. `compare-prac
 | Layout work per release | 5.4 / 7.0 / 7.0 | 5.6 / 8.1 / 8.1 |
 
 The longest gap was 50.008 ms, just above the 50 ms target. No texture decode events appeared in the 14 change windows. From release callback entry to the display of the first subsequent Three draw, Meditation measured 95.2 / 113.2 / 113.2 across eight changes and Workout 62.2 / 78.8 / 78.8 across six. Build 284 lacks equivalent decode and EGL records. Peak RSS was 367.0 MiB, with no older peak for comparison. The disposable package was removed.
+
+### Pixel 4a Yoga display on 288
+
+[Eight offline starts](pixel4a-timed-288.json) with PracticeTaps. Dwell is the measured time from tab selection to Start. First scene and pose are EGL display times from Start, matched by swap timestamp. Gap covers Start through two seconds after the populated swap. All times are milliseconds.
+
+| Guide | Target | Dwell | First scene | First pose | Longest gap |
+|---|---:|---:|---:|---:|---:|
+| 0 | 0 | 29.6–33.6 | 89.7–91.7 | 89.7–91.7 | 99.7 |
+| 0 | 249 | 243.8–247.8 | 89.4–91.4 | 89.4–91.4 | 66.4 |
+| 0 | 251 | 245.8–249.8 | 89.2–91.2 | 89.2–91.2 | 66.4 |
+| 0 | 2000 | 1991.8–1995.8 | 103.7–105.7 | 103.7–105.7 | 66.5 |
+| 1 | 0 | 30.3–34.3 | 89.2–91.2 | 89.2–91.2 | 66.4 |
+| 1 | 249 | 245.9–249.9 | 72.5–74.5 | 72.5–74.5 | 49.8 |
+| 1 | 251 | 247.1–251.1 | 88.4–90.4 | 88.4–90.4 | 66.4 |
+| 1 | 2000 | 2008.7–2012.7 | 86.5–88.5 | 219.1–221.1 | 82.8 |
+
+All eight screenshots showed the selected guide. Six poses appeared within 100 ms. The requested 249 and 251 ms trials cannot establish the exact warmup boundary. After a two-second dwell, guide 1 reused the parsed model but logged six texture decodes and subsequent uploads. Its first scene preceded the populated pose by 132.7 ms. No other trial logged a decode. Display timing alone cannot establish audible cue alignment.
