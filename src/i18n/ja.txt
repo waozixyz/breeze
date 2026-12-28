@@ -339,3 +339,10 @@ orientation_landscape|横向き
 orientation_sensor|センサー
 fullscreen_label|全画面
 badge_earned|獲得済み
+report_send|送信
+report_share|内容を確認してください。この文章とアプリのバージョンだけがアカウント経由で開発者に届きます。
+report_sent|送信しました。
+report_failed|送信を確認できません。もう一度お試しください。
+report_connect|送信するにはアカウントに接続してください。
+report_size|32 KB 以下にしてください。
+lumi_data|今回と直前の最大3件のメッセージ、文字起こしする録音。回答のために、Lumi は端末の習慣、達成記録、ルーティン、リスト、練習履歴、日記の文章も読み取れます。これらのデータはアカウントのサーバーとその AI モデルに送信されます。

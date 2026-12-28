@@ -12,6 +12,7 @@ import {
   updateSource,
   updateStatus
 } from "./update";
+import { openReport } from "./report";
 import "./update.css";
 
 // A browser opens an About destination itself, so the anchor keeps the
@@ -55,7 +56,14 @@ export function VersionLine(props: { locale: () => number }) {
       }}
       actions={{
         download: anchored ? link(releaseUrl) : press(openUpdate),
-        support: anchored ? link(supportUrl, "breeze-support-link") : press(openSupport)
+        support: (action) => (
+          <div className="mui-stack">
+            {press(() => openReport())(action)}
+            {(anchored ? link(supportUrl, "breeze-support-link") : press(openSupport))({
+              id: "breeze-telegram", label: "Telegram"
+            })}
+          </div>
+        )
       }}
       theme={{
         text: "var(--mui-text)",

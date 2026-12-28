@@ -5,3 +5,27 @@
   color: var(--mui-primary-main);
   padding: 12px;
 }
+.breeze-report-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.breeze-report-body p {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--mui-text-secondary);
+}
+.breeze-report-body textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 168px;
+  padding: 12px;
+  border: 1px solid var(--mui-divider);
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--mui-text);
+  background: var(--mui-surface-raised);
+}

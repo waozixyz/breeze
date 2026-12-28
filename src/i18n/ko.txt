@@ -339,3 +339,10 @@ orientation_landscape|가로
 orientation_sensor|센서
 fullscreen_label|전체 화면
 badge_earned|획득
+report_send|보내기
+report_share|내용을 확인하세요. 이 글과 앱 버전만 계정을 통해 개발자에게 전송됩니다.
+report_sent|전송했습니다.
+report_failed|전송을 확인할 수 없습니다. 다시 시도하세요.
+report_connect|보내려면 계정을 연결하세요.
+report_size|32KB 이하로 줄이세요.
+lumi_data|현재 메시지와 이전 메시지 최대 세 개, 텍스트로 변환하는 녹음입니다. Lumi는 답변을 위해 이 기기에 저장된 습관, 달성 기록, 루틴, 목록, 연습 기록 및 일기 내용도 읽을 수 있습니다. 이 데이터는 계정 서버와 해당 AI 모델로 전송됩니다.

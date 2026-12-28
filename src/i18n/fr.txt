@@ -339,3 +339,10 @@ orientation_landscape|Paysage
 orientation_sensor|Capteur
 fullscreen_label|Plein écran
 badge_earned|Obtenus
+report_send|Envoyer
+report_share|Vérifiez votre rapport. Seuls ce texte et la version de l’appli seront envoyés au développeur via votre compte.
+report_sent|Rapport envoyé.
+report_failed|Envoi non confirmé. Réessayez.
+report_connect|Connectez votre compte pour envoyer.
+report_size|Réduisez le rapport à 32 Ko.
+lumi_data|Votre message, jusqu’à trois messages précédents et les enregistrements à transcrire. Lumi peut aussi consulter les habitudes, suivis, routines, listes, séances et textes du journal enregistrés ici. Ces données vont au serveur de votre compte et à son modèle d’IA.

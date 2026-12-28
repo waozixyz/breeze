@@ -339,3 +339,10 @@ orientation_landscape|横屏
 orientation_sensor|传感器
 fullscreen_label|全屏
 badge_earned|已获得
+report_send|发送
+report_share|请核对报告。只有这段文字和应用版本会通过你的账号发给开发者。
+report_sent|报告已发送。
+report_failed|未确认送达，请重试。
+report_connect|请先连接账号再发送。
+report_size|请将报告缩短至 32 KB 以内。
+lumi_data|你的消息、最多三条之前的消息及需要转写的录音。为了回答问题，Lumi 还可以读取此设备上保存的习惯、打卡、日常安排、列表、练习记录和日记文字。这些数据会发送给账号服务器及其 AI 模型。

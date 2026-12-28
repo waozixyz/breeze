@@ -1,5 +1,5 @@
 import { Panel as RoutinesPanel, createRoutinesModule } from "waozi/routines/embedded";
-import { practiceEvidence } from "./src/shell/routine-practice";
+import { practiceEvidence, practiceKeys } from "./src/shell/routine-practice";
 import { homeKey } from "./src/launch/keys";
 import { launchTarget } from "./src/launch/controls";
 import { reminderTarget } from "./src/reminders/controller";
@@ -18,7 +18,10 @@ import {
   running as backupRunning
 } from "./src/backup/state";
 import { BackupDialog } from "./src/profile/data";
-import { readData, signal } from "ziran";
+import { connectLumi } from "./src/shell/lumi-tools";
+import { ReportDialog, reportFrame } from "./src/profile/report";
+import { isObject } from "ziran/json/json";
+import { parseJson, readData, signal } from "ziran";
 import { languageCodes } from "ziran/i18n/languages";
 import { documents } from "ziran/storage/documents";
 import { Platform } from "react-native";
@@ -504,6 +507,48 @@ const routinesSession = createRoutinesModule({
   }
 });
 
+connectLumi((name, date, list) => {
+  const scope = habitsScope();
+  if (!scope?.owner || !scope.current() || accountKey() !== "owner-" + scope.owner) return undefined;
+  if (name === "read_routines") return routinesSession.savedRoutines();
+  if (name === "read_lists" || name === "read_list") {
+    listSession.pollLists();
+    if (listSession.failed.value || listSession.scope.value !== accountKey()) return undefined;
+    const lists = listSession.lists.value;
+    return name === "read_lists" ? lists.map(({ id, name }) => ({ id, name }))
+      : lists.find((item) => item.id === list)?.tasks;
+  }
+  if (name === "read_diary") {
+    const source = diarySession.diary.backup();
+    if (!source?.current()) return undefined;
+    if (!date) return source.journal.achievementDays()?.days;
+    const day = source.journal.day(date);
+    const entry = parseJson(day.document).value;
+    return day.status === "ok" && isObject(entry) && typeof entry.text === "string"
+      ? [{ date, text: entry.text }] : undefined;
+  }
+  if (name === "read_practice") {
+    const current = practiceSession.scope();
+    if (current?.owner !== scope.owner || current.node !== scope.node) return undefined;
+    const sessions = practiceSession.read();
+    return sessions.status === "ok" ? sessions.data?.days.map((day) => ({
+      ...day, practice: practiceKeys[day.activity]
+    })) : undefined;
+  }
+  const source = habitsSession.backup();
+  const rows = source?.current() ? source.read() : undefined;
+  if (!rows) return undefined;
+  const habits = rows.habits.filter((habit) => !habit.deleted_at);
+  if (name === "read_habit_entries") {
+    return rows.entries.filter((entry) => !entry.deleted_at && habits.some((habit) => habit.id === entry.habit_id));
+  }
+  if (name === "read_habit_days") {
+    return rows.days.filter((day) => habits.some((habit) => habit.id === day.habit_id));
+  }
+  return habits.map(({ id, name, description, schedules, deactivated, counter_enabled, counter_target, weekdays, questions, span_goal }) =>
+    ({ id, name, description, schedules, deactivated, counter_enabled, counter_target, weekdays, questions, span_goal }));
+});
+
 function back(): boolean {
   if (tab.value === "routines") {
     if (!routinesSession.back()) openPage("apps", navigate);
@@ -550,6 +595,7 @@ export function App() {
       onFrame={(time) => {
         // The guest page may have unmounted since the last interaction.
         flushGuestMetrics();
+        if (reportFrame()) return true;
         const displayChanged = displayFrame();
         const remindersChanged = remindersFrame(time, practiceRunning());
         // The daily update check throttles itself; this only drives it. The
@@ -716,6 +762,7 @@ export function App() {
           <PracticePanel session={practiceSession} locale={() => language.value} />
         </MiniPlayer>
       ) : undefined}
+      <ReportDialog locale={() => language.value} />
       <BackupDialog locale={() => language.value} />
     </main>
   );

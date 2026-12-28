@@ -1,9 +1,12 @@
 import {
-  askLumi,
+  accountSession,
   canUseLumi,
   canTranscribeVoice,
   transcribeVoice
 } from "waozi/entity/profile";
+import { t } from "../i18n/locale";
+import { openReport } from "../profile/report";
+import { askWithData } from "./lumi-tools";
 import { randomId } from "ziran";
 import { Chat, createChat } from "waozi/lumi/chat";
 import { startExercise } from "waozi/practice/embedded";
@@ -67,9 +70,20 @@ function task(action: string, title: string): () => string {
   return () => listWriteResult(key, success);
 }
 
+let activeLocale = 0;
 let active: HabitsTabSession | undefined;
 const chat = createChat({
-  ask: askLumi,
+  accountData: { version: "breeze-1", disclosure: (locale) => t(locale, "lumi_data") },
+  ask: (messages) => {
+    const key = accountKey();
+    const account = accountSession();
+    return askWithData(messages,
+      () => !!key && key === owner.value && key === accountKey() && account?.current() === true,
+      (message) => {
+        openReport(message);
+        return t(activeLocale, "report_share");
+      });
+  },
   canAsk: canUseLumi,
   canTranscribe: canTranscribeVoice,
   transcribe: transcribeVoice,
@@ -103,6 +117,7 @@ export function leaveLumi() {
 }
 
 export function Lumi(props: { locale: number; habits: HabitsTabSession }) {
+  activeLocale = props.locale;
   active = props.habits;
   return (
     <Chat

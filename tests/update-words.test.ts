@@ -23,6 +23,8 @@ const keys = [
   "update_available_row",
   "update_available_toast",
   "report_bug",
+  "report_send", "report_share", "report_sent", "report_failed",
+  "report_connect", "report_size", "lumi_data",
   "report_hint",
   "update_download"
 ];

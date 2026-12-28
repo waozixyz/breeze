@@ -16,10 +16,16 @@ It opens directly in chat. [Apps](../src/navigation/launcher.tsx) owns launcher 
   A check-in uses the active Habits session and its own persistence rules.
 - Lumi keeps chat history for the selected account. It reads the latest 20
   messages on entry and loads older messages on request.
-- To enable AI replies for unrecognized conversation, open the wrench, supply
-  a compatible provider, review what will be sent and agree. A request carries
-  up to four messages. Going offline clears the in-memory key. Recognized app
-  actions stay local even when the operation fails.
+- To use Lumi online, open the wrench, review the account connection and agree.
+  The account server receives up to four chat messages. Its model can request
+  saved habits, check-ins, routines, lists, practice history and diary entries
+  for the current account. Tool results stay out of saved chat history.
+  Earlier chat-only approval requires a new decision. Switching offline
+  cancels pending reads. A custom provider has no local data tools.
+- In Profile → About, open Report a bug via Lumi to type a report. Lumi can also
+  open a draft from chat. Review the text and press Send to submit through your
+  account. Breeze confirms delivery when the server returns the report ID.
+  An unconfirmed send keeps the draft and uses the same ID on retry.
 
 ## What the original did
 
@@ -42,12 +48,7 @@ uses `cell.lumi.message.*`. The importer does not migrate those messages yet.
 The original [action handlers](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/screens/lumi_screen.zi)
 also supported Diary writes, habit deletion with confirmation and changes to
 appearance throughout Breeze. [Progress charts](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_progress.zi)
-are still missing. The current provider option does not include the original
-[hosted service](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_connection.zi),
-Telegram, feedback submission, online tool results or reply notifications.
+are still missing, as are developer reply notifications.
 
-Profile → About → Report a bug via Lumi opens `https://t.me/inlumi_bot`
-without attaching any app data. Send `/support` in a private chat to review
-what the maintainer and AI provider receive. Send `/support begin` to agree,
-then describe the bug. Send `/end` to stop sharing. Reports already submitted
-remain saved. Studio imports require the feedback worker to be enabled.
+The separate Telegram button opens `https://t.me/inlumi_bot` without attaching
+app data. Send `/support` there to review the Telegram sharing terms.
