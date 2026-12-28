@@ -169,7 +169,7 @@ jobs:
       - name: Start the packages on a bare system
         run: |
           mkdir try
-          cp ziran/dist/*.deb ziran/dist/*.AppImage try/
+          cp ziran/ziran/dist/*.deb ziran/ziran/dist/*.AppImage try/
           docker run --rm -v "$PWD/try:/try" -v "$PWD/waozi/breeze/release:/release:ro" ubuntu:24.04 bash /release/try-linux.sh /try
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -202,8 +202,8 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/breeze-browsers
         run: |
           node waozi/breeze/tests/clear-data-web.mjs
-          ziran/node_modules/.bin/playwright-core install --with-deps firefox
-          bash waozi/breeze/release/check-web.sh "$PWD/ziran/dist/inbe-web.zip"
+          ziran/ziran/node_modules/.bin/playwright-core install --with-deps firefox
+          bash waozi/breeze/release/check-web.sh "$PWD/ziran/ziran/dist/inbe-web.zip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dist-web

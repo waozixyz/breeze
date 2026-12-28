@@ -20,4 +20,4 @@ sudo unshare --net sh -ec 'ip link set lo up; exec "$@"' sh \
     XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/run" \
     XDG_STATE_HOME="$profile/state" ZX_NAMESPACE_ROOT="$profile/files" HARMONY_DESKTOP_RECOVERY=0 \
     PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" BREEZE_BACKUP_PACKAGE="$BREEZE_BACKUP_PACKAGE" \
-    ZIRAN_ROOT="$PWD/../../ziran" ../../ziran/tools/private-display node tests/backup-browser.mjs firefox --music
+    ZIRAN_ROOT="$PWD/../../ziran/ziran" ../../ziran/ziran/tools/private-display node tests/backup-browser.mjs firefox --music
