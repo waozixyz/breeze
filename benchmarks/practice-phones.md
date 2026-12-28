@@ -123,6 +123,17 @@ The release callback marks the boundary in both captures.
 | Tree work per release | 40.5 / 147.8 / 147.8 | 34.0 / 135.6 / 135.6 |
 | Layout work per release | 34.4 / 48.0 / 48.0 | 33.2 / 49.2 / 49.2 |
 
+### What happens during landing
+
+The carousel mounts the active card and its two neighbours. In Workout (three cards) every change reuses the same set. In Meditation (four cards) a new neighbour enters on every change. The median longest presentation gap across or after callback entry differs by group.
+
+| Group | Changes per build | Moto 282 → 284 (ms) | Pixel 282 → 284 (ms) |
+|---|---:|---:|---:|
+| Meditation | 8 | 164.6 → 164.5 | 99.7 → 108.0 |
+| Workout | 6 | 43.3 → 52.0 | 16.6 → 16.6 |
+
+For each gesture, find the adjacent swaps with the greatest difference between completion times where the second ends after callback entry. Count UI captures entirely between the first swap returning and the next render starting. On 284, seven of eight Moto Meditation changes contain 7–9 captures. All eight on Pixel contain 4–6. Every Workout change on both contains one. The first Moto WHM change is different. Its tree and layout end at +138 and +175 ms and the renderer starts again at +185 ms. The traces show when work overlaps. They cannot identify why the renderer waits or which captures it replaces. Check offscreen scene preparation and the render queue before attributing the difference to a specific asset.
+
 ## Yoga startup
 
 Each row has three starts with guide 0. The first follows a visit to Lessons. The next two reopen the app after force-stop, with Yoga saved as the selected card. All trials include two seconds of presentations after the first populated runner swap. The largest gap spans input through that window, including the handoff between banner and runner. Times are ms.
@@ -131,6 +142,7 @@ Each row has three starts with guide 0. The first follows a visit to Lessons. Th
 |---|---:|---:|---:|---:|
 | [Pixel 4a 282](pixel4a-yoga-282.json) | 79.5–81.5 | 49.6–51.6 | 55.6–57.6 | 66.4 |
 | [Pixel 4a 284](pixel4a-yoga-284.json) | 83.8–85.8 | 58.3–60.3 | 54.2–56.2 | 66.45 |
+| [Moto 284](moto-yoga-284.json) | 143.2–145.2 | 197.3–199.3 | 201.1–203.2 | 138.54 |
 
 ## Restart in one process
 

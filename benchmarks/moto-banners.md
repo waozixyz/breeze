@@ -1213,7 +1213,7 @@ The [18 gestures](moto-transitions-284.json) use the same ZX image as 282. The r
 | Tree rebuild after release | 14 | 34.0 / 135.6 / 135.6 |
 | Longest silence after settle | 14 | 138.6 / 173.4 / 173.4 |
 
-## Build 284
+### Full run in both themes
 
 The [full capture](moto-banners-284.json) covers both themes. See the [matching gesture comparison](practice-phones.md#swipe-comparisons) for the same ZX image on both phones.
 
