@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Fix the startup crash on Android devices with memory tagging enabled.
 - Lumi greets you with open hands and soft teal eyes, then glances down when you type or record.
 - Breathe with the galaxy flower on the homepage. Hold to open the petals or pause the animation.
 - The Android APK takes less space on both ARM architectures. The launcher icons, splash screen, offline guides, practice backgrounds, routine artwork and radio player keep their original resolution.
