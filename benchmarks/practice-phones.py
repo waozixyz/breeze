@@ -34,7 +34,7 @@ def repeat(touch, folder, character, pixel):
         moto['seed']('files/ziran/practice/data.db',
                      touch['practice_settings']({'sun_character': character}))
     moto['launch'](11)
-    tap(628, 125, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
+    tap(628, 650, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
     tap(270, 125, 2)
     pid = shell('pidof '+package)
     trials = {}
@@ -127,7 +127,7 @@ def dwell(touch, folder, character, delay, helper=None):
         moto['foreground']()
     else:
         moto['launch'](11)
-    moto['tap'](628, 125, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
+    moto['tap'](628, 650, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
     sample = touch['probe']('tap 190 1260', delay, instrumented=bool(helper))
     (folder/'touch.json').write_text(json.dumps(sample)+'\n')
     touch['capture'](folder, 'started')
@@ -143,7 +143,7 @@ def lifecycle(touch, folder, pixel, immediate):
     moto = touch['moto']
     shell, package = moto['shell'], touch['package']
     moto['launch'](11)
-    moto['tap'](628, 125, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
+    moto['tap'](628, 650, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
     pid = shell('pidof '+package)
     if not pid.isdigit():
         raise RuntimeError('Test process missing')

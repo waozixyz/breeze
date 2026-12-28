@@ -856,7 +856,7 @@ def measure(apk, iteration, timing, sizes, rollback_only, pairs, tab_launches=0)
             raise RuntimeError('Installed APK differs from the measured build')
         wake()
         launch(11)
-        tap(628, 125, 1)  # Dismiss first-run guide.
+        tap(628, 650, 1)  # Dismiss first-run guide.
         tap(270, 1410, 5)
         foreground()
         files = shell(f'run-as {PACKAGE} find files/ziran/habits -type f').splitlines()
