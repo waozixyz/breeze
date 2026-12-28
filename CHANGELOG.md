@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Smaller Android download with both offline guides at their original visual quality.
 - In Breathing Patterns, a seated guide closes his eyes and exhales three drifting squares.
 - After approval, Lumi can read your saved habits, routines, lists, practice history and diary to answer questions.
 - Review and send bug reports in Breeze. Unconfirmed reports keep their text for retry.
