@@ -21,6 +21,12 @@ python3 -B benchmarks/check-practice-stages.py
 
 The Moto uses ARMv7 at 720 × 1560. The Pixel 4a uses ARM64 at 1080 × 2340. Gestures scale by 1.5 on the Pixel, with a separate theme target. The Yoga probe matches the populated runner surface at 664 × 790 or 993 × 1076 respectively. Screenshots verify settled content. Swap completion alone cannot identify the first displayed pose. Player state verifies Android playback activity, without measuring audible cue alignment.
 
+## Yoga tab and Start timing
+
+Run `python3 -B benchmarks/moto-practice-stages.py benchmarks/pixel4a-timed-288.json` or use the corresponding Moto capture. `tab_to_pose_ms` includes the measured wait between taps. `pose_display_ms` starts at Start. `tab_scene_display_ms` measures the first scene after tab selection, which can precede a populated figure. Match each input swap to one enclosing frame and one display timestamp. Leave the result unknown when Start supersedes the tab or the trace omits its frame.
+
+Before the selected-guide banner change, the immediate tab-to-pose interval was 121–124 ms for both guides on Pixel 4a 288. Moto 287 took 556–558 ms for guide 0 and 321–323 ms for guide 1. At a requested two-second dwell, guide 1 took 219–221 ms from Start on Pixel and 418–420 ms on Moto. Each is a single trial. These archives retained frame boundaries only from Start, so tab scene display times are unknown. New captures retain both taps' frame windows.
+
 ## Pixel 4a build 284
 
 The [47 windows](pixel4a-banners-284.json) include both themes and the [18 separate windows](pixel4a-transitions-284.json) cover forward, reverse and cancelled drags.

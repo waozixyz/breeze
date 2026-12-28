@@ -136,14 +136,17 @@ def probe(gesture, delay=None, instrumented=False):
     swaps = moto['frame_swaps'](raw)[1]
     bounds = events[-1]['event_monotonic_bounds_ns'] if events else None
     if bounds:
-        result.update(render_events(raw, selection['event_monotonic_bounds_ns'][0] if selection
-                                    else bounds[0], bounds[1] + 3_300_000_000))
+        # Keep the tab frame too. Dropping it makes a slow selection invisible
+        # when the following Start reuses the banner's guide textures.
+        window_start = selection['event_monotonic_bounds_ns'][0] if selection else bounds[0]
+        window_end = bounds[1] + 3_300_000_000
+        result.update(render_events(raw, window_start, window_end))
         result['shaders'] = [dict(mask=mask, start_ms=float(start), duration_ms=float(duration))
                              for mask, start, duration in re.findall(
                                  r'linked=(\w+) start_ms=([\d.]+) ms=([\d.]+)', raw)
                              if float(start) >= bounds[0] / 1e6]
         result['swaps_ns'] = [[start, end] for end, start in sorted(swaps.items())
-                              if bounds[0] <= end <= bounds[1] + 3_300_000_000]
+                              if window_start <= end <= window_end]
         draw = yoga_draw(raw, bounds[1]) if gesture.startswith('tap') else None
         if draw:
             result['draw'] = draw[0]

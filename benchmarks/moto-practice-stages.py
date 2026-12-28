@@ -15,21 +15,27 @@ def stages(sample):
     def containing_swap(start, stop):
         return [end for begin, end in sample['swaps_ns'] if begin <= start <= stop <= end]
 
-    def display_bounds(end):
+    def display_bounds(end, origin):
         displays = {at for _, swap, at in sample.get('displays_ns', [])
                     if swap == end and at > 0}
-        return bounds(displays.pop(), lower, upper) if len(displays) == 1 else None
+        return bounds(displays.pop(), *origin) if len(displays) == 1 else None
 
     swap_end, = containing_swap(draw, draw)
     # Android records the input swap return just before recording ZX_FRAME.
     # Require both timestamps of the input swap to lie inside a single frame.
-    scene = event.get('first_scene') or {}
-    start, stop = scene.get('swap_start_ns'), scene.get('swap_end_ns')
-    first_display = None
-    if start and stop and upper < start <= stop and stop == event.get('first_swap_ns'):
-        matches = containing_swap(start, stop)
-        if len(matches) == 1:
-            first_display = display_bounds(matches[0])
+    def input_display(action):
+        if not action:
+            return None
+        origin = action['event_monotonic_bounds_ns']
+        scene = action.get('first_scene') or {}
+        start, stop = scene.get('swap_start_ns'), scene.get('swap_end_ns')
+        if start and stop and origin[1] < start <= stop and stop == action.get('first_swap_ns'):
+            matches = containing_swap(start, stop)
+            if len(matches) == 1:
+                return display_bounds(matches[0], origin)
+        return None
+
+    selection = sample.get('selection')
     links = []
     for worker in sample['shaders']:
         start = worker['start_ms'] * 1e6
@@ -61,8 +67,11 @@ def stages(sample):
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
                 swap_ms=bounds(swap_end, lower, upper),
-                pose_display_ms=display_bounds(swap_end),
-                first_scene_display_ms=first_display,
+                pose_display_ms=display_bounds(swap_end, (lower, upper)),
+                first_scene_display_ms=input_display(event),
+                tab_scene_display_ms=input_display(selection),
+                tab_to_pose_ms=display_bounds(swap_end, selection['event_monotonic_bounds_ns'])
+                if selection else None,
                 dispatch_start_ms=bounds(event['dispatch_start_ns'], lower, upper)
                 if event.get('dispatch_start_ns') else None,
                 pre_draw_gap_ms=largest_gap(t for t in times if upper <= t <= draw),
