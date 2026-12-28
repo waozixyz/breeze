@@ -1,0 +1,97 @@
+const { chromium } = require("playwright-core"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+const out = process.env.HOME + "/Documents/inner-breeze/Website-banners/";
+(async () => {
+  const browser = await chromium.launch({
+    headless: false,
+    executablePath: process.env.HOME + "/.local/opt/brave-origin/brave",
+    args: [
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--disable-background-networking",
+    ],
+  });
+  try {
+    const evidence = { browser: browser.version(), errors: [], checks: [] };
+    for (const [width, height] of [
+      [1366, 820],
+      [390, 844],
+      [740, 375],
+    ]) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        hasTouch: true,
+        reducedMotion: "reduce",
+        offline: true,
+      });
+      page.on("console", (m) => {
+        if (m.type() === "error") {
+          console.log(m.text().slice(0, 900));
+          evidence.errors.push(m.text());
+        }
+      });
+      page.on("pageerror", (e) => {
+        console.log(e);
+        evidence.errors.push(String(e));
+      });
+      await page.goto("file://" + out + "index.html");
+      await page.evaluate(() => document.fonts.ready);
+      evidence.gl = await page.evaluate(() => {
+        let gl = document.querySelector("canvas").getContext("webgl2");
+        return [
+          gl.getParameter(gl.VERSION),
+          gl.getParameter(
+            gl.getExtension("WEBGL_debug_renderer_info")
+              .UNMASKED_RENDERER_WEBGL,
+          ),
+        ];
+      });
+      assert.equal(
+        await page.locator("#motion").getAttribute("aria-label"),
+        "Play motion",
+      );
+      const c = page.locator("canvas"),
+        box = await c.boundingBox();
+      for (const name of ["Lake", "Bloom", "Peaks"]) {
+        await page.getByRole("button", { name, exact: true }).click();
+        const file = name + "-" + width;
+        await page.screenshot({ path: out + file + ".jpg", quality: 93 });
+        const snap = () => c.screenshot({ type: "jpeg", quality: 90 });
+        const before = await snap();
+        assert(before.equals(await snap()));
+        const x = Math.round(width * (width > 500 ? 0.74 : 0.5)),
+          y = Math.round(
+            box.height * (name === "Lake" ? 0.85 : width > 500 ? 0.51 : 0.68),
+          );
+        if (width < 500 && name !== "Bloom")
+          await page.touchscreen.tap(name === "Peaks" ? 42 : x, y);
+        else {
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          if (name === "Peaks") await page.mouse.move(47, y);
+        }
+        const after = await snap();
+        await page.mouse.up();
+        assert(!before.equals(after), file);
+        fs.writeFileSync(out + file + "-interaction.jpg", after);
+        evidence.checks.push({
+          file,
+          stableAtRest: true,
+          changedOnInput: true,
+        });
+        console.log(file);
+      }
+      await page.locator("#motion").click();
+      const moving = await c.screenshot();
+      await page.waitForTimeout(350);
+      assert(!moving.equals(await c.screenshot()));
+      await page.close();
+    }
+    assert.deepEqual(evidence.errors, []);
+    evidence.playback = true;
+    fs.writeFileSync(out + "evidence.json", JSON.stringify(evidence, null, 2));
+  } finally {
+    await browser.close();
+  }
+})();

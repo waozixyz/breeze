@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Inner Breeze · Hero studies</title>
+  <style>
+    @font-face {
+      font-family: Breeze;
+      src: url(bricolage-grotesque.woff2);
+    }
+    @font-face {
+      font-family: News;
+      src: url(newsreader.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #fff8e8;
+      background: #113847;
+      font:
+        550 16px Breeze,
+        sans-serif;
+    }
+    main {
+      position: relative;
+      height: calc(100dvh - 84px);
+      min-height: 510px;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    canvas,
+    main:after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    main:after {
+      content: "";
+      pointer-events: none;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, #061e34b8, #061e3470 37%, transparent 65%),
+        linear-gradient(#09192d85, transparent 24%, transparent 74%, #051a2b94);
+    }
+    header,
+    nav,
+    footer,
+    section,
+    a,
+    button {
+      display: flex;
+      align-items: center;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      padding: 0 6vw;
+    }
+    header {
+      height: 90px;
+    }
+    nav {
+      gap: 3vw;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+      gap: 9px;
+      min-height: 44px;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    header > a {
+      font-size: 20px;
+      gap: 0;
+      font-weight: 750;
+    }
+    span {
+      font-weight: 350;
+    }
+    svg {
+      width: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    article {
+      position: absolute;
+      left: 8%;
+      top: 49%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    article img {
+      width: min(35vw, 490px, 57vh);
+      display: block;
+      margin-left: -1%;
+    }
+    h1 {
+      font:
+        400 clamp(37px, 4.3vw, 82px)/1 News,
+        serif;
+      letter-spacing: -0.045em;
+      margin: 14px 0 34px;
+    }
+    article a {
+      pointer-events: auto;
+      background: #fff6df;
+      color: #143e4f;
+      border-radius: 60px;
+      padding: 17px 25px;
+      width: fit-content;
+      font-size: 17px;
+      font-weight: 680;
+      box-shadow: 0 6px 26px #08273424;
+    }
+    article a:hover {
+      background: white;
+      text-decoration: none;
+    }
+    #cue,
+    .down {
+      position: absolute;
+      bottom: 24px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #cue {
+      right: 6%;
+      font-size: 15px;
+      pointer-events: none;
+    }
+    .down {
+      left: 6%;
+    }
+    footer {
+      height: 84px;
+      color: #143e4f;
+      background: #fbf6ea;
+    }
+    small {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    button {
+      cursor: pointer;
+      background: none;
+      color: inherit;
+      border: 0;
+      font: inherit;
+      border-radius: 40px;
+      padding: 0 22px;
+      min-height: 46px;
+      gap: 10px;
+      justify-content: center;
+    }
+    button:hover {
+      background: #e5e9dd;
+    }
+    button[aria-pressed="true"] {
+      background: #143e4f;
+      color: #fff6df;
+    }
+    #motion {
+      padding: 0 12px;
+      font-size: 14px;
+    }
+    section {
+      gap: 5px;
+    }
+    button svg {
+      width: 23px;
+      stroke-width: 1.35;
+    }
+    @media (max-aspect-ratio: 1/1), (max-width: 740px) {
+      main {
+        height: calc(100dvh - 72px);
+        min-height: 552px;
+      }
+      header {
+        height: 66px;
+        font-size: 13px;
+        padding: 0 4%;
+      }
+      header > a {
+        font-size: 16px;
+      }
+      nav a {
+        gap: 3px;
+      }
+      nav svg,
+      small,
+      #motion span {
+        display: none;
+      }
+      article {
+        top: 12%;
+        left: 0;
+        width: 100%;
+        transform: none;
+        text-align: center;
+      }
+      article img {
+        width: min(68vw, 32vh);
+        margin: auto;
+      }
+      h1 {
+        font-size: min(9.6vw, 6vh);
+        margin: 9px 0 17px;
+      }
+      article a {
+        margin: auto;
+        font-size: 15px;
+        padding: 13px 19px;
+      }
+      main:after {
+        background: linear-gradient(
+          #041b31a8,
+          #041b3177 32%,
+          transparent 62%,
+          transparent 82%,
+          #061732ae
+        );
+      }
+      footer {
+        height: 72px;
+        padding: 0 2%;
+      }
+      section {
+        flex: 1;
+        gap: 0;
+      }
+      button {
+        font-size: 14px;
+        flex: 1;
+        padding: 0 4px;
+        gap: 5px;
+      }
+      button svg {
+        width: 18px;
+      }
+      #motion {
+        flex: none;
+        width: 42px;
+      }
+      #cue,
+      .down {
+        bottom: 7px;
+        font-size: 13px;
+      }
+      .down {
+        font-size: 0;
+      }
+    }
+    @media (max-height: 625px) and (orientation: landscape) {
+      main {
+        min-height: 0;
+        height: calc(100dvh - 56px);
+      }
+      footer {
+        height: 56px;
+        padding: 0 3%;
+      }
+      header {
+        height: 46px;
+        font-size: 13px;
+      }
+      header > a {
+        font-size: 16px;
+      }
+      article {
+        top: 49%;
+        left: 6%;
+        width: auto;
+        transform: translateY(-50%);
+        text-align: left;
+      }
+      article img {
+        width: min(31vw, 44vh);
+        margin: 0;
+      }
+      h1 {
+        font-size: min(4.25vw, 7.4vh);
+        margin: 4px 0 10px;
+      }
+      article a {
+        padding: 8px 14px;
+        font-size: 13px;
+        margin: 0;
+      }
+      #cue,
+      .down {
+        bottom: 0;
+        font-size: 12px;
+      }
+      small {
+        display: none;
+      }
+      section {
+        flex: 1;
+        justify-content: center;
+      }
+      button {
+        padding: 0 10px;
+      }
+    }
+  </style>
+  <main>
+    <canvas
+      aria-describedby="cue"
+      tabindex="0"
+      aria-label="Interactive scene. Use arrow keys or Space."
+    ></canvas>
+    <header>
+      <a href="https://waozi.xyz/">←&nbsp; Waozi<span>Studio</span></a>
+      <nav>
+        <a href="https://innerbreeze.org/#practices">Practices</a
+        ><a href="https://innerbreeze.org/#habits">Habits</a
+        ><a href="https://innerbreeze.org/#downloads"
+          >Downloads<svg viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+        ></a>
+      </nav>
+    </header>
+    <article>
+      <img src="logo.png" alt="Inner Breeze" />
+      <h1>Make room to breathe.</h1>
+      <a href="https://innerbreeze.org/build/web/"
+        ><svg viewBox="0 0 24 24">
+          <path
+            d="M5 4a2 2 0 0 1 3-1.7l13 8a2 2 0 0 1 0 3.4l-13 8A2 2 0 0 1 5 20Z"
+          /></svg
+        >Breathe in your browser</a
+      >
+    </article>
+    <a
+      class="down"
+      href="https://innerbreeze.org/#practices"
+      aria-label="Practices"
+      ><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>Practices</a
+    >
+    <div id="cue" aria-live="polite"></div>
+  </main>
+  <footer>
+    <small>Hero studies</small>
+    <section aria-label="Choose a scene">
+      <button>
+        <svg viewBox="0 0 24 24">
+          <path d="M2 10q2-3 5 0t5 0 5 0 5 0M2 15q2-3 5 0t5 0 5 0 5 0" /></svg
+        >Lake
+      </button>
+      <button>
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 20Q3 12 12 3Q21 12 12 20ZM12 20Q2 20 2 9Q10 11 12 20Q22 20 22 9Q14 11 12 20"
+          /></svg
+        >Bloom
+      </button>
+      <button>
+        <svg viewBox="0 0 24 24">
+          <path d="M1 19 10 5l9 14ZM14 11l3-4 6 12h-4" /></svg
+        >Peaks
+      </button>
+    </section>
+    <button id="motion"></button>
+  </footer>
+  <script src="scenes.js"></script>
+</html>

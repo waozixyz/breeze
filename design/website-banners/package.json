@@ -1,0 +1,12 @@
+{
+  "name": "inner-breeze-hero-review",
+  "private": true,
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "bash verify.sh"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}
