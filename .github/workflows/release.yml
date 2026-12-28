@@ -78,7 +78,7 @@ jobs:
         id: native
         with:
           path: ziran/ziran/build/android-deps
-          key: android-deps-ubuntu24-${{ runner.arch }}-${{ (matrix.edition == 'fdroid' || matrix.edition == 'gplay') && 'arm-pair' || matrix.edition }}-${{ hashFiles('waozi/breeze/release/android*.sh', 'waozi/breeze/release/prepare.sh', 'ziran/modules/audio/prepare-android.sh', 'ziran/modules/audio/pack-sinc-table.py', 'ziran/modules/mldsa44/prepare-android.sh') }}
+          key: android-deps-ubuntu24-${{ runner.arch }}-${{ (matrix.edition == 'fdroid' || matrix.edition == 'gplay') && 'arm-pair' || matrix.edition }}-${{ hashFiles('waozi/breeze/release/android*.sh', 'waozi/breeze/release/prepare.sh', 'ziran/ziran/modules/audio/prepare-android.sh', 'ziran/ziran/modules/audio/pack-sinc-table.py', 'ziran/ziran/modules/mldsa44/prepare-android.sh') }}
       - env:
           BREEZE_ANDROID_DEPS_HIT: ${{ steps.native.outputs.cache-hit }}
         run: |
