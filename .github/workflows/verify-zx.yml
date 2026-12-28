@@ -34,7 +34,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: ziran/ziran
-          ref: 1fd8bce05ddeb735bdd61ba02825a376c4daa970
+          ref: 9e10ee50a75df02fcbf15e1e813e58cf67dc4c3c
           path: ziran
           persist-credentials: false
           submodules: true
@@ -42,63 +42,63 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/apps
-          ref: 6b5abbb74326b5345c456d7c58f24cc0c29081ed
+          ref: 59e58a7ba1b9c7caac0f7cedd80c395fb4baa534
           path: waozi/apps
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/diary
-          ref: 036becb67df6f971b047016b1b2f08efc0805a43
+          ref: 7c3c3a48c8717351e8ed11db2efcbdf645a1d33f
           path: waozi/diary
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/entity
-          ref: ffab1cf992db8552a94e98a10eede4886abaa90d
+          ref: 3895c9d9bbd078f6defba46b08e552bbd1cb1e30
           path: waozi/entity
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/grants
-          ref: 0d2cf0bcf8cf5050ad223597c095df5b19953e22
+          ref: fef8c7a1075c522060c12fb6655433c936cab8af
           path: waozi/grants
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/habits
-          ref: f5b580c1687712c7259e31f1fc542de46a88af31
+          ref: c2064f4a0e9885c8b2b2a39f42be57b53984387f
           path: waozi/habits
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/lists
-          ref: 7d7ff22e7885fdacc4777ebcece7afa0d12a1283
+          ref: 4c21c6ee38eda0cd11c78724976a515460a4b8b0
           path: waozi/lists
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/lumi
-          ref: 01542fbc776a15d02217f4c7e51d78a8e916c32c
+          ref: 2f9b85df0b6023432239f33fa33ea45df4bb2c75
           path: waozi/lumi
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 761aae52e7292a4884424b9c9dccab7971934a93
+          ref: 65d7cba76f7a204b5428073583d5ac566f0dfbe1
           path: waozi/practice
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/routines
-          ref: 10ac97f6d8c886573d841c475e4d154223d249c3
+          ref: 942323215310cd3115e75867e4bd1fa04db0e747
           path: waozi/routines
           persist-credentials: false
           token: ${{ secrets.BREEZE_ROUTINES_READ_TOKEN }}
@@ -110,6 +110,7 @@ jobs:
           export PATH=/usr/local/lib/gitea-native/sdk/node-v22.23.5/bin:/usr/lib/llvm-18/bin:$PATH
           echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
           npm ci --prefer-offline --no-audit --no-fund
+          sh modules/oqs/prepare.sh
           make -j2 build/ziran-compile build/ziran-run
           cd ../waozi/breeze
           # The runner checks the SDK out directly at workspace/ziran.
@@ -120,12 +121,13 @@ jobs:
           import json, pathlib, re, subprocess
           lock = json.loads(pathlib.Path('ziran.lock').read_text())
           for name, source in lock['sources'].items():
-              revision = lock['dependencies'][name]
+              revision = lock['packages'][name]['commit']
               assert re.fullmatch('[0-9a-f]{40}', revision)
               assert pathlib.Path(source).resolve() == pathlib.Path('../..',name.replace('ziran/', 'ziran/modules/')).resolve()
               git = ['git','-C',source]
-              if subprocess.run(git+['cat-file','-e',revision+'^{commit}'],stderr=subprocess.DEVNULL).returncode:
-                  subprocess.run(git+['fetch','--depth=1','origin',revision],check=True)
+              actual = subprocess.check_output(git + ['rev-parse', 'HEAD'], text=True).strip()
+              if actual != revision:
+                  raise SystemExit(f'{name} checkout {actual} differs from lock {revision}')
           PY
           ../../ziran/ziran install
           test "$(git hash-object ziran.lock)" = "$lock_hash"
