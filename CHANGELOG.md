@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Lumi opens both hands in a gentle greeting, flutters her wings and glances down when you type or record.
+- Lumi greets you with open hands and soft teal eyes, then glances down when you type or record.
 - Breathe with the galaxy flower on the homepage. Hold to open the petals or pause the animation.
 - The Android APK takes less space on both ARM architectures. Both offline guides and their backgrounds keep their original resolution.
 - In Breathing Patterns, a seated guide closes his eyes and exhales three drifting squares.
