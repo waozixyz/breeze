@@ -89,3 +89,35 @@ The [47 windows](pixel4a-banners-284.json) include both themes and the [18 separ
 | night/tab/workout | 7.0 | 7.2 | 30.0–32.0 | 36.1–38.1 |
 
 PSS started at 318.4 MiB, reached 376.5 MiB in samples and ended at 370.9 MiB.
+
+## Swipe comparisons
+
+Build 282 is before and 284 is after. The Pixel omits most scheduled settle markers. Use `python3 -B benchmarks/compare-practice-swipes.py --release BEFORE AFTER` to measure both phones at the same callback. The longest gap includes the interval spanning the callback. Motion and landing have separate distributions. Each pair uses its own phone's refresh period and theme.
+
+### Pixel 4a
+
+The [baseline](pixel4a-transitions-282.json) and [runner changes](pixel4a-transitions-284.json) both passed 14 card changes. The two cancelled drags kept their cards. Neither rebuilt the tree or repeated layout on 284. Their longest silences were 49.8 and 49.8 ms before, then 16.6 and 49.8 ms.
+
+The release callback marks the boundary in both captures.
+14 matching changes at 16.667 ms per refresh. Times are median / p95 / worst in ms.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Motion intervals | 16.6 / 16.6 / 16.6 | 16.6 / 16.6 / 16.6 |
+| Longest gap across or after landing | 66.4 / 132.9 / 132.9 | 66.4 / 133.0 / 133.0 |
+| Tree work per release | 7.6 / 23.4 / 23.4 | 8.4 / 24.4 / 24.4 |
+| Layout work per release | 4.6 / 6.7 / 6.7 | 5.4 / 7.0 / 7.0 |
+
+### Moto e6 play
+
+Both cancelled drags held the selected card. The longest silences changed from 69.2 and 69.2 ms to 34.6 and 34.6 ms.
+
+The release callback marks the boundary in both captures.
+14 matching changes at 17.129 ms per refresh. Times are median / p95 / worst in ms.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Motion intervals | 17.3 / 17.4 / 34.7 | 17.3 / 17.4 / 17.9 |
+| Longest gap across or after landing | 103.8 / 190.5 / 190.5 | 138.6 / 173.4 / 173.4 |
+| Tree work per release | 40.5 / 147.8 / 147.8 | 34.0 / 135.6 / 135.6 |
+| Layout work per release | 34.4 / 48.0 / 48.0 | 33.2 / 49.2 / 49.2 |

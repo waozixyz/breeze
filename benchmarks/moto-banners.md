@@ -1196,3 +1196,19 @@ The [47 windows](moto-banners-283.json) include all nine cards in light and dark
 | Longest silence after settle | 14 | 138.6 / 190.5 / 190.5 |
 
 PSS started at 264.7 MiB, reached 265.1 MiB in samples and ended at 210.6 MiB.
+
+## Build 284
+
+The [18 gestures](moto-transitions-284.json) use the same ZX image as 282. The retained short-drag path removed both tree and layout calls during the two cancellations.
+
+
+14 native settles, 313 sliding swaps in the capture windows and 12 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 237.9 / 238.4 / 238.4 |
+| Down to first sliding swap | 14 | 24.3 / 31.4 / 31.4 |
+| Presentation gaps through settle | 279 | 17.3 / 17.4 / 17.9 |
+| Sliding render to swap | 313 | 2.5 / 12.2 / 16.9 |
+| Tree rebuild after release | 14 | 34.0 / 135.6 / 135.6 |
+| Longest silence after settle | 14 | 138.6 / 173.4 / 173.4 |
