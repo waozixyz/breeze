@@ -144,7 +144,7 @@ def peak_rss_kb(status):
 def exercise(folder, toggle, transitions=False):
     moto['wake']()
     moto['launch'](11)
-    moto['tap'](628, 125, 1)
+    moto['tap'](628, 125, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
     pid = shell('pidof '+package)
     if not pid.isdigit():
         raise RuntimeError('Missing test process')

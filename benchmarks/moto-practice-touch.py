@@ -255,7 +255,7 @@ def astral(folder, start_y):
     from PIL import Image
     moto['wake']()
     moto['launch'](9)
-    tap(628, 125, 1)
+    tap(628, 125, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
     moto['foreground']()
     shell('input swipe 126 515 595 515 245')
     time.sleep(1)
@@ -292,7 +292,7 @@ def exercise(folder, start_y, trials, character):
         moto['seed']('files/ziran/practice/data.db', practice_settings({'sun_character': character}))
     moto['wake']()
     moto['launch'](11)
-    tap(628, 125, 1)  # Dismiss the first-run guide.
+    tap(628, 125, 1)  # Skip the tour here. See lumi-phone.py for all four steps.
     capture(folder, 'home')
     samples = {}
 
