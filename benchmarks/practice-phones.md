@@ -166,7 +166,7 @@ On the second Moto start, guide 1 took two tree passes and twelve recorded layou
 
 `dwell` selects Yoga and taps Start in one device shell. Each trial uses a fresh install. Targets are the intended separation of the two input commands in ms. The measured interval uses both app input timestamps and their uncertainty. The 249 and 251 ms targets can overlap or arrive on the same side of the warmup threshold. Only the Linux frame clock tests set exact delays from the first Yoga frame.
 
-[Pixel 4a build 284](pixel4a-dwell-284.json). The last two columns show the longest silence up to the first populated draw and the longest presentation gap from input through two seconds after its swap. All times are ms.
+[Pixel 4a](pixel4a-dwell-284.json) and [Moto](moto-dwell-284.json) on build 284. The last two columns show the longest silence up to the first populated draw and the longest presentation gap from input through two seconds after its swap. All times are ms.
 
 | Phone | Guide | Target | Measured tap interval | Populated swap | Before draw | Whole window |
 |---|---:|---:|---:|---:|---:|---:|
@@ -178,9 +178,21 @@ On the second Moto start, guide 1 took two tree passes and twelve recorded layou
 | pixel4a | 1 | 249 | 263.5–267.5 | 77.9–79.9 | 20.2 | 49.8 |
 | pixel4a | 1 | 251 | 264.7–268.7 | 221.0–223.0 | 99.6 | 99.6 |
 | pixel4a | 1 | 2000 | 2020.1–2024.1 | 167.2–169.2 | 83.0 | 83.0 |
+| moto | 0 | 0 | 847.1–851.1 | 148.9–150.9 | 79.7 | 121.3 |
+| moto | 0 | 249 | 935.3–939.3 | 175.3–177.3 | 95.6 | 121.3 |
+| moto | 0 | 251 | 919.2–923.2 | 153.6–155.6 | 86.1 | 121.3 |
+| moto | 0 | 2000 | 2187.6–2191.6 | 140.9–142.9 | 94.3 | 121.2 |
+| moto | 1 | 0 | 870.1–874.1 | 381.0–383.0 | 103.9 | 103.9 |
+| moto | 1 | 249 | 958.4–962.5 | 386.8–388.8 | 156.0 | 156.0 |
+| moto | 1 | 251 | 954.7–958.7 | 332.0–334.0 | 121.1 | 121.1 |
+| moto | 1 | 2000 | 2118.4–2122.4 | 409.0–411.0 | 121.3 | 121.3 |
+
+The shortest Moto interval was 847–851 ms. Starting a second Android shell input process masks the early Start case on this device. All eight Moto screenshots showed the selected guide.
 
 ## Android lifecycle
 
 `lifecycle` releases the phone lock between two isolated installs. The first sends Back just after Start, dismisses the exit confirmation with Back, delivers `RUNNING_LOW` and presses Home. The second presses Home immediately after Start. Both return through the launcher, check the PID and window mode, then tap Pause. Inspect the foreground screenshots to verify the confirmation, resumed guide and change of button. A trim signal tests the notification path only. It does not reproduce process eviction.
 
 On Pixel 4a build 284, the first run entered pinned mode. The immediate Home run was backgrounded without a pinned window at the two-second observation. Both returned to the correct fullscreen guide in the original process and responded to Pause.
+
+On Moto build 284, both runs entered pinned mode, including Home immediately after Start. Both returned to the original fullscreen process. Screenshots showed the Sun Salutation guide with Pause available, then Play after tapping Pause. Both phones showed the exit confirmation on early Back and returned to the guide on a second Back.
