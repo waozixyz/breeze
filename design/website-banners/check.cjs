@@ -55,6 +55,21 @@ const out = process.env.HOME + "/Documents/inner-breeze/Website-banners/";
         box = await c.boundingBox();
       for (const name of ["Lake", "Bloom", "Peaks"]) {
         await page.getByRole("button", { name, exact: true }).click();
+        const cursors = {};
+        const checkArrow = async (state) => {
+          cursors[state] = await c.evaluate(
+            (el) => getComputedStyle(el).cursor,
+          );
+          assert.equal(cursors[state], "default", `${name} ${state}`);
+        };
+        await checkArrow("idle");
+        assert(
+          await page
+            .locator("a, button")
+            .evaluateAll((els) =>
+              els.every((el) => getComputedStyle(el).cursor === "pointer"),
+            ),
+        );
         const file = name + "-" + width;
         await page.screenshot({ path: out + file + ".jpg", quality: 93 });
         const snap = () => c.screenshot({ type: "jpeg", quality: 90 });
@@ -68,8 +83,13 @@ const out = process.env.HOME + "/Documents/inner-breeze/Website-banners/";
           await page.touchscreen.tap(name === "Peaks" ? 42 : x, y);
         else {
           await page.mouse.move(x, y);
+          assert(await c.evaluate((el) => el.matches(":hover")));
+          await checkArrow("hover");
           await page.mouse.down();
-          if (name === "Peaks") await page.mouse.move(47, y);
+          assert(await c.evaluate((el) => el.matches(":active")));
+          await checkArrow("pressed");
+          await page.mouse.move(name === "Peaks" ? 47 : x - 24, y);
+          await checkArrow("dragging");
         }
         const after = await snap();
         await page.mouse.up();
@@ -77,6 +97,7 @@ const out = process.env.HOME + "/Documents/inner-breeze/Website-banners/";
         fs.writeFileSync(out + file + "-interaction.jpg", after);
         evidence.checks.push({
           file,
+          cursors,
           stableAtRest: true,
           changedOnInput: true,
         });
