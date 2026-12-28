@@ -263,7 +263,17 @@ def regression():
     tap('skin-dialog-close')
     assert home()['wallet'] == claimed['wallet']
     tap('skin-shop')
-    assert 'skin-tab-2' not in wait('skin-balance')['visible']
+    shop = wait('skin-balance')
+    controls = shop['visible']
+    assert 'skin-tab-2' not in controls
+    wallet_box = controls['skin-balance']
+    middle = wallet_box['y'] + wallet_box['height'] / 2
+    for key in ('skin-filter-0', 'skin-filter-1'):
+        button = controls[key]
+        assert button['y'] <= middle < button['y'] + button['height'], controls
+        assert button['x'] + button['width'] <= wallet_box['x'], controls
+    assert wallet_box['x'] + wallet_box['width'] <= shop['width']
+    capture('skin-filters')
     tap('skin-balance')
     packs = wait('skin-pack-0')['visible']
     assert 'skin-claim' not in packs and 'skin_looks' not in packs
@@ -297,6 +307,8 @@ def regression():
     tap('skin-apply')
     confirmation = wait('skin-confirm')
     assert 'skin-preview' not in confirmation['visible'] and 'skin-cancel' in confirmation['visible']
+    assert {'skin-product', 'skin-payment-balance'} <= confirmation['visible'].keys()
+    assert 'skin-balance' not in confirmation['visible']
     assert confirmation['wallet'] == claimed['wallet'] and confirmation['looks'] == equipped['looks']
     capture('cancel')
     tap('skin-cancel')

@@ -4,14 +4,14 @@
 - Pick a guide and background in Martial Arts and Workout, even during a session. Workouts include the Sun Salutation voice offline in English, German, Spanish and Japanese.
 - Show a sharper Inner Breeze logo throughout Android startup.
 - Start the 7- and 3-minute workouts directly with the woman from the workout artwork. Custom Workout shows all 18 exercises with the same guide.
-- Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
-- Show the refreshed Sun Salutation guides and mat on every sky. Restore banner skies after switching cards.
+- Forward skips the intro and keeps exercise one. Guides move smoothly into position. Workouts have straighter push-ups and planks, visible breathing during holds and a ponytail that clears the wall and mat.
+- Keep Yoga cues in time with poses and the closing rest. Show the refreshed Sun Salutation guides and mat on every sky. Restore banner skies after switching cards.
 - Keep hands planted and legs clear of the torso stepping into plank and back into a lunge. Smooth the squat movement.
 - Enlarge timed Meditation artwork and refresh Lotus, Tidal, Ember, Orbit and Bloom while keeping Classic.
 - More Apps now links to Shovey on F-Droid.
 - Refresh the Inner Breeze website and sharing previews with a sunrise meditation scene.
 - Wait for the saved Practice card when starting from the widget or Quick Settings.
-- Apply colors to all breathing skins immediately without closing the picker or losing the scroll position.
+- Keep Stars and Dew beside the skin filters. Preview the selected circle and price before buying. Apply colors without losing the scroll position.
 - Show separate Stars and Dew icons and open Star packs when short on Stars. Ember costs 40 Dew.
 - Show the signed-in username beside the avatar in Apps, including on narrow phones.
 - Center Astral Projection artwork and show each lesson in 3D.

@@ -19,6 +19,7 @@ const ids = [
   "practice-start-meditation", "practice-start-astral_projection",
   "practice-meditation-circle", "practice-meditation-exit", "practice-meditation-exit-discard",
   "skin_looks", "skin_timer", "skin_background", "skin-tile-0", "skin-tile-1", "skin-tile-2", "skin-tile-5",
+  "skin-filter-0", "skin-filter-1", "skin-product", "skin-payment-balance",
   "skin-balance", "skin-wallet", "skin-wallet-back", "skin-pack-0", "skin-tab-2",
   "skin-background-0", "skin-background-1", "skin-background-2", "skin-background-3",
   "skin-position-0", "skin-position-1", "skin-position-2",
