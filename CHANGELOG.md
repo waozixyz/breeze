@@ -7,7 +7,7 @@
 - Fixed a startup crash on Android devices with memory tagging enabled, including phones running GrapheneOS.
 - Lumi now guides you through the welcome tour and can answer questions about your saved data with your permission.
 - Choose a yoga guide, follow voice cues for each pose and save completed rounds if you finish early.
-- Choose a guide and background for workouts and martial arts. Start a 3- or 7-minute workout directly.
+- Choose a guide and background for workouts and martial arts. Start a 3- or 7-minute workout directly and see the right workout name in your results.
 - The breathing exercises have new visuals and a new guide. Wim Hof counts completed breaths again.
 - Practice has smoother banners, 3D Astral lessons and an option to resume an interrupted session.
 - Habits opens faster and scrolls more smoothly.
