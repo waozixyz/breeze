@@ -1,7 +1,9 @@
 """Linux round trip through the production shell, real GTK pickers and isolated profiles.
 
 Build tests/backup-shell.test.tsx --target native -o build/backup-shell, then
+python3 ../practice/figure/pack-models.py assets/figure build/assets/figure
 ../../ziran/ziran/tools/private-app python3 tests/check-backup.py build/backup-shell
+Use --routines for mixed development archives and rejection checks only.
 Use --apps to verify mouse reordering in list and grid layouts.
 Use --heic with the packaged Linux photo loader to attach a synthetic photo and export it.
 Use --legacy-audio for the upgrade and restart check.
@@ -105,7 +107,8 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
     store.mkdir(parents=True, exist_ok=True)
     (store / 'backup-case').write_text(mode)
     (store / 'guide').write_text('{"version":1,"step":3,"done":true}')
-    env = dict(os.environ, XDG_DATA_HOME=str(data), ZX_NAMESPACE_ROOT=str(data / 'files'), LC_ALL='C.UTF-8')
+    env = dict(os.environ, XDG_DATA_HOME=str(data), ZX_NAMESPACE_ROOT=str(data / 'files'),
+               ZIRAN_ASSETS_BESIDE_EXECUTABLE='1', LC_ALL='C.UTF-8')
     (data / 'files').mkdir(exist_ok=True)
     p = subprocess.Popen(['stdbuf', '-oL', binary], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     pending, state = b'', {}
@@ -231,7 +234,9 @@ def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uplo
             wait(lambda s: s.get('phase') == 'picking')
             choose('Import data', work / name, p)
         if expect:
-            wait(lambda s: s.get('notice') == expect)
+            wait(lambda s: s.get('notice') == expect or
+                 (expect == 'backup_invalid' and s.get('phase') == 'import'))
+            assert state.get('notice') == expect, (name, state['phase'], state.get('notice'))
             return state
         wait(lambda s: s.get('phase') == mode and (s.get('confirm') or {}).get('width', 0) > 0)
         assert state['overlapChecked'], 'overlapping actions were not exercised'
@@ -279,6 +284,55 @@ def records(name):
     with zipfile.ZipFile(work / name) as z:
         assert z.testzip() is None
         return {key: z.read(key) for key in z.namelist() if key != 'manifest.json'}
+
+
+def check_routines(original, apps):
+    with zipfile.ZipFile(work / 'all.zip') as source:
+        manifest = json.loads(source.read('manifest.json'))
+    routine = 'routines/routines.json'
+    draft = dict(id='', name='', cue='', mask=127, minute=-1, reminder=False, status='active',
+                 steps=[], revision='', effective=0, clock=0)
+    step = dict(id='step', label='Stretch', kind='local', record='', owner='', node='')
+    revision = dict(draft, id='morning', name='Morning', revision='first', clock=1,
+                    effective=20200913, steps=[step])
+    state = dict(version=1, clock=1, revisions=[revision], runs=[], actions=[], dismissed=[], draft=draft,
+                 focused='', view='today', selected='', date=0)
+    payload = json.dumps(dict(format='routines', version=1, state=state))
+    mixed = {**original, routine: payload}
+    counts = dict(manifest['apps'], routines=1)
+
+    def write(name, chosen, files):
+        with zipfile.ZipFile(work / name, 'w', zipfile.ZIP_DEFLATED) as z:
+            z.writestr('manifest.json', json.dumps(dict(manifest, apps=chosen)))
+            for path, data in files.items():
+                z.writestr(path, data)
+
+    write('development.zip', counts, mixed)
+    restored = run('development', 'import', 'development.zip')
+    assert all(restored['preview'][app] == 1 for app in apps), restored
+    assert run('development', 'import', 'development.zip')['amount'] == 0
+    run('development', 'export', 'development-again.zip')
+    assert records('development-again.zip') == original
+    with zipfile.ZipFile(work / 'development-again.zip') as z:
+        assert json.loads(z.read('manifest.json'))['apps'] == manifest['apps']
+
+    for case, chosen, files in [
+        ('extra-file', counts, {**mixed, 'routines/unrelated.json': '{}'}),
+        ('missing-file', counts, original),
+        ('broken-json', counts, {**mixed, routine: '{'}),
+        ('wrong-format', counts, {**mixed, routine: original['lists/lists.json']}),
+        ('bad-state', counts, {**mixed, routine: json.dumps(dict(format='routines', version=1, state={}))}),
+        ('broken-lists', counts, {**mixed, 'lists/lists.json': '{'}),
+        ('negative-count', dict(counts, routines=-1), mixed),
+        ('only-routines', {'routines': 1}, {routine: payload}),
+        ('undeclared', manifest['apps'], mixed),
+        ('unknown-app', dict(counts, unrelated=0), {**mixed, 'unrelated/data.json': '{}'}),
+    ]:
+        write(case + '.zip', chosen, files)
+        run('rejected', 'import', case + '.zip', expect='backup_invalid')
+    empty = run('rejected', 'export', 'rejected.zip')['preview']
+    assert all(empty[app] == 0 for app in apps), empty
+    print('PASS mixed Routines backup, repeat import and rejection checks', flush=True)
 
 
 def check_legacy_audio():
@@ -590,6 +644,12 @@ if '--cross-device' in sys.argv:
 if sys.argv[1] in ('--fixture', '--fixture-photo'):
     print(work / 'inbe-old.zip')
     sys.exit(0)
+apps = ['diary', 'practice', 'habits', 'lists']
+if '--routines' in sys.argv:
+    run('first', 'import', 'inbe-old.zip')
+    run('first', 'export', 'all.zip')
+    check_routines(records('all.zip'), apps)
+    sys.exit(0)
 # Entity recognizes this synthetic locked selection without unsealing it.
 locked = work / 'locked' / 'ziran'
 key = locked / 'entity/account.key'
@@ -605,7 +665,6 @@ print('PIN-locked account and local diary retained', flush=True)
 if '--locked-only' in sys.argv:
     sys.exit(0)
 old = run('first', 'import', 'inbe-old.zip')
-apps = ['diary', 'practice', 'habits', 'lists']
 assert all(old['preview'][key] == 1 for key in apps), old
 run('first', 'export', 'all.zip')
 one = records('all.zip')
@@ -621,19 +680,7 @@ for key in one:
     if one[key] != two.get(key):
         print(key, one[key][:500], two.get(key, b"")[:500])
 assert one == two, [key for key in one if one[key] != two.get(key)]
-# Development builds also saved Routines. The other apps still come back.
-with zipfile.ZipFile(work / 'all.zip') as a, zipfile.ZipFile(work / 'development.zip', 'w') as z:
-    for name in a.namelist():
-        data = a.read(name)
-        if name == 'manifest.json':
-            data = json.loads(data)
-            data['apps']['routines'] = 1
-            data = json.dumps(data)
-        z.writestr(name, data)
-    z.writestr('routines/routines.json', '{}')
-run('development', 'import', 'development.zip')
-run('development', 'export', 'development-again.zip')
-assert records('development-again.zip') == one
+check_routines(one, apps)
 for app in apps:
     run('first', 'export', app + '.zip', only=app)
     expected = {k: v for k, v in one.items() if k.startswith(app + '/')}

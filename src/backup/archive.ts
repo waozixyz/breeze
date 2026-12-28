@@ -16,8 +16,7 @@ export const filename = "breeze.zip";
 const manifest = "manifest.json";
 const listsFile = "lists/lists.json";
 const apps = ["diary", "practice", "habits", "lists"];
-// Development builds also saved these. Restore the other apps from such a file.
-const skipped = ["routines"];
+const routinesFile = "routines/routines.json";
 export interface Access {
   key: string;
   current: () => boolean;
@@ -246,7 +245,7 @@ export function inspect(
   const chosen = Object.keys(info.apps);
   if (
     !chosen.some((key) => apps.includes(key)) ||
-    chosen.some((key) => !apps.includes(key) && !skipped.includes(key))
+    chosen.some((key) => !apps.includes(key) && key !== "routines")
   )
     return undefined;
   const data: OlderBackup = { missing: info.missing };
@@ -255,6 +254,20 @@ export function inspect(
     const count = info.apps[key];
     if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
       return undefined;
+    // Development builds wrote one Routines document. Check its envelope
+    // without restoring the removed app or allowing arbitrary sibling files.
+    if (key === "routines") {
+      const backup = parseJson(archive.readText(routinesFile, 32 * 1024 * 1024)).value;
+      if (
+        !isObject(backup) ||
+        backup.format !== "routines" ||
+        backup.version !== 1 ||
+        !isObject(backup.state) ||
+        backup.state.version !== 1 ||
+        !Array.isArray(backup.state.revisions)
+      )
+        return undefined;
+    }
     if (key === "diary") data.diary = access.diary.read(archive, "diary/");
     if (key === "practice") {
       if (
@@ -291,6 +304,7 @@ export function inspect(
     "diary/diary.json",
     "habits/habits.json",
     listsFile,
+    routinesFile,
     "practice/sessions.json",
     "practice/awards.json",
     "practice/settings.json",
@@ -306,7 +320,6 @@ export function inspect(
         const entry = pending[index++];
         const name = entry.name;
         if (!chosen.some((key) => name.startsWith(key + "/"))) return "failed";
-        if (skipped.some((key) => name.startsWith(key + "/"))) continue;
         if (json.includes(name)) continue; // Already checked by its app's reader.
         if (name.startsWith("diary/photos/")) {
           const hash = name.slice(name.lastIndexOf("/") + 1).split(".")[0];
