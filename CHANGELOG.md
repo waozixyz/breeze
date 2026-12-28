@@ -3,7 +3,6 @@
 ## [Unreleased]
 
 - Fix a crash right after opening on Android phones with memory tagging, such as GrapheneOS.
-- Fix a crash at the end of Sun Salutation.
 - Lumi: new greeting and welcome tour. With your approval, Lumi answers questions from your saved data.
 - Yoga: choose a guide. Voice cues follow the poses, and leaving early can save finished rounds.
 - Workout and Martial Arts: choose a guide and background. The 7- and 3-minute workouts start directly.
