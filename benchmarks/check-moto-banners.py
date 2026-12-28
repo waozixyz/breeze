@@ -60,10 +60,10 @@ print('PASS nine cards, archived swipes, timing boundaries, stalled windows and 
 from contextlib import redirect_stdout
 from io import StringIO
 captures = Path('benchmarks')
-for path in sorted([*captures.glob('moto-banners-[0-9]*.json'),
-                    *captures.glob('moto-transitions-[0-9]*.json')]):
+for path in sorted(path for name in ('moto', 'pixel4a') for kind in ('banners', 'transitions')
+                   for path in captures.glob(f'{name}-{kind}-[0-9]*.json')):
     capture = json.loads(path.read_text())
-    count = 18 if path.name.startswith('moto-transitions-') else 47
+    count = 18 if '-transitions-' in path.name else 47
     assert len(capture['samples']) == count
     for key, row in capture['samples'].items():
         assert summary(row) == row['summary'], key
@@ -73,5 +73,15 @@ for path in sorted([*captures.glob('moto-banners-[0-9]*.json'),
     output = StringIO()
     with redirect_stdout(output):
         runpy.run_path('benchmarks/moto-banner-report.py')['report'](capture)
-    assert output.getvalue() in Path('benchmarks/moto-banners.md').read_text()
+    if path.name.startswith('pixel4a-transitions-'):
+        # The Pixel often omits the scheduled phase. Compare the same
+        # release callback on every change in both builds instead.
+        changes = [v for k, v in capture['samples'].items() if '/swipe/' in k or '/reverse/' in k]
+        assert len(changes) == 14
+        metrics = runpy.run_path('benchmarks/compare-practice-swipes.py')['metrics']
+        for item in changes:
+            assert metrics(item, True)['Motion intervals']
+    else:
+        doc = 'practice-phones.md' if path.name.startswith('pixel4a-') else 'moto-banners.md'
+        assert output.getvalue() in (captures/doc).read_text()
     print('PASS all', count, 'recorded windows and published tables for', path.name)

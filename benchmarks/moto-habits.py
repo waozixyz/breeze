@@ -24,11 +24,23 @@ from habits_watch import install_observer, observe_write
 
 
 PACKAGE = 'xyz.waozi.inbx'
-SERIAL = 'ZE2223BQZT'
+# Only the paired Practice harness opts into the second physical device.
+PIXEL = globals().get('PRACTICE_PIXEL', False)
+SERIAL = '09231JEC206210' if PIXEL else 'ZE2223BQZT'
+ADB = '../../harmony/harmony/scripts/pixel-adb' if PIXEL else 'adb'
+
+
+def physical_gesture(gesture):
+    if not PIXEL:
+        return gesture
+    action, *args = gesture.split()
+    count = {'tap': 2, 'swipe': 4}[action]
+    # The two portrait screens have the same aspect ratio. Keep durations in ms.
+    return ' '.join([action, *(str(round(int(x)*1.5)) for x in args[:count]), *args[count:]])
 
 
 def adb(*args, data=None):
-    return subprocess.check_output(['adb', '-s', SERIAL, *args], input=data, timeout=90)
+    return subprocess.check_output([ADB, '-s', SERIAL, *args], input=data, timeout=90)
 
 
 def shell(command):
@@ -36,7 +48,7 @@ def shell(command):
 
 
 def foreground():
-    if not shell(f'dumpsys activity activities | grep mResumedActivity | grep -F {PACKAGE}/'):
+    if not shell(f'dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | grep -F {PACKAGE}/'):
         raise RuntimeError('Test package left the foreground')
 
 
@@ -50,7 +62,7 @@ def wake():
 
 def tap(x, y, delay):
     foreground()
-    shell(f'input tap {x} {y}')
+    shell('input ' + physical_gesture(f'tap {x} {y}'))
     time.sleep(delay)
 
 
@@ -111,7 +123,7 @@ def surface_ready(report, presentation):
 def find_layer():
     found = [name.strip() for name in shell('dumpsys SurfaceFlinger --list').splitlines()
              if name.strip().startswith('SurfaceView') and PACKAGE in name
-             and 'Background' not in name]
+             and 'Background' not in name and (not PIXEL or '(BLAST)' in name)]
     if len(found) != 1:
         raise RuntimeError(f'Expected one app presentation layer, found {len(found)}')
     return found[0]

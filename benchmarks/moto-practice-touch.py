@@ -15,10 +15,11 @@ import sqlite3
 import subprocess
 import time
 
-moto = runpy.run_path('benchmarks/moto-habits.py')
+pixel = globals().get('PRACTICE_PIXEL', False)
+moto = runpy.run_path('benchmarks/moto-habits.py', init_globals={'PRACTICE_PIXEL': pixel})
 adb, shell, tap = moto['adb'], moto['shell'], moto['tap']
 package = moto['PACKAGE']
-apk = Path('build/breeze-timing.apk')
+apk = Path(globals().get('PRACTICE_APK', 'build/breeze-timing.apk'))
 
 
 def capture(folder, name):
@@ -48,15 +49,16 @@ def merge_reports(before, reports):
     return times, [fences[t] for t in times]
 
 
-def yoga_draw(raw, after):
-    # The same process now draws animated 411px-wide 3D banners during input.
-    # Match the physical Moto portrait runner surface, including either guide.
+def yoga_draw(raw, after, size=None):
+    # Match only the measured portrait runner, never the home banner.
+    size = size or ('993x1076' if pixel else '664x790')
     return next((m for m in re.finditer(
-        r'^draw=(\d+) serial=\d+ size=664x790 meshes=[1-9]\d*', raw, re.M)
+        rf'^draw=(\d+) serial=\d+ size={re.escape(size)} meshes=[1-9]\d*', raw, re.M)
         if int(m[1]) > after), None)
 
 
 def probe(gesture):
+    gesture = moto['physical_gesture'](gesture)
     moto['foreground']()
     pid = shell('pidof ' + package)
     if not pid.isdigit():
@@ -283,7 +285,7 @@ def run(args, scenario=None):
             or 'android.permission.INTERNET' in info):
         raise RuntimeError('Expected offline disposable debug package')
     if shell('getprop ro.serialno') != moto['SERIAL'] or shell('pm list packages ' + package):
-        raise RuntimeError('Expected Moto without test package')
+        raise RuntimeError('Expected the selected phone without the test package')
     identity = moto['build_identity'](apk)
     identity['requested_character'] = args.character
     identity['battery'] = shell('dumpsys battery | grep -E "level:|temperature:|USB powered:"')
@@ -295,6 +297,12 @@ def run(args, scenario=None):
         path = shell('pm path ' + package).removeprefix('package:')
         if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
             raise RuntimeError('Installed APK mismatch')
+        if pixel and scenario is None:
+            # Android 13 otherwise puts a system prompt over the first Yoga
+            # pose. This grant belongs only to the verified disposable APK.
+            shell(f'pm grant {package} android.permission.POST_NOTIFICATIONS')
+            identity['notification_permission'] = 'granted for this install'
+            (args.folder / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
         if scenario is not None:
             scenario(args.folder)
         elif args.narration:

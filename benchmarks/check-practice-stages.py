@@ -17,6 +17,13 @@ draw=120 serial=9 size=664x790 meshes=0
 draw=130 serial=10 size=664x790 meshes=31"""
 assert draw(log, 100)[1] == '130'
 assert draw(log, 130) is None
+pixel = runpy.run_path('benchmarks/moto-banners.py', init_globals={'PRACTICE_PIXEL': True})
+gesture = pixel['moto']['physical_gesture']
+assert gesture('swipe 595 515 126 515 245') == 'swipe 892 772 189 772 245'
+assert gesture('tap 190 1260') == 'tap 285 1890'
+assert probe['moto']['physical_gesture']('tap 190 1260') == 'tap 190 1260'
+assert pixel['touch']['yoga_draw'](log, 0) is None
+assert pixel['touch']['yoga_draw'](log.replace('664x790', '993x1076'), 100)[1] == '130'
 
 
 def report(*times):
@@ -75,7 +82,9 @@ with TemporaryDirectory() as folder:
         raise AssertionError('accepted missing positive control')
 print('PASS scoped settings and narration comparison controls')
 
-for path in sorted(Path('benchmarks').glob('moto-yoga-[0-9]*.json')):
+for path in sorted(path for name in ('moto', 'pixel4a')
+                   for path in Path('benchmarks').glob(f'{name}-yoga-[0-9]*.json')):
+    draw = (pixel['touch'] if path.name.startswith('pixel4a-') else probe)['yoga_draw']
     capture = json.loads(path.read_text())
     samples = capture['samples']
     for i in range(3):

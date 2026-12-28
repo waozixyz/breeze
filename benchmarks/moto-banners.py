@@ -13,7 +13,8 @@ from tempfile import TemporaryDirectory
 import time
 
 practice = runpy.run_path('benchmarks/moto-practice.py')
-touch = runpy.run_path('benchmarks/moto-practice-touch.py')
+touch = runpy.run_path('benchmarks/moto-practice-touch.py', init_globals={
+    key: globals()[key] for key in ('PRACTICE_PIXEL', 'PRACTICE_APK') if key in globals()})
 moto = touch['moto']
 adb, shell, package = touch['adb'], touch['shell'], touch['package']
 CATEGORIES = (('whm', 'meditation', 'patterns', 'astral_projection'),
@@ -52,6 +53,8 @@ def summary(sample):
 
 
 def measure(pid, gesture=None):
+    if gesture:
+        gesture = moto['physical_gesture'](gesture)
     moto['foreground']()
     marker = moto['input_marker'](pid) if gesture else None
     report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(moto['find_layer']())
