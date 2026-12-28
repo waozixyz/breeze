@@ -34,7 +34,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: ziran/ziran
-          ref: 9e10ee50a75df02fcbf15e1e813e58cf67dc4c3c
+          ref: 65d9938aeae6920c226a1e1809523abb25d8c19b
           path: ziran/ziran
           persist-credentials: false
           submodules: true
@@ -49,56 +49,56 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/diary
-          ref: 7c3c3a48c8717351e8ed11db2efcbdf645a1d33f
+          ref: 8679be100634761fca27297a3a7618dcd60a310e
           path: waozi/diary
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/entity
-          ref: 3895c9d9bbd078f6defba46b08e552bbd1cb1e30
+          ref: d013f0d68717049c8d9be3281be05e3d49f94c50
           path: waozi/entity
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/grants
-          ref: fef8c7a1075c522060c12fb6655433c936cab8af
+          ref: 7f1582f32d42b3201c480aea8cd1bd866ec6e24c
           path: waozi/grants
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/habits
-          ref: c2064f4a0e9885c8b2b2a39f42be57b53984387f
+          ref: 84653ef107fd349990a0358a44b1ceab657d0063
           path: waozi/habits
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/lists
-          ref: 4c21c6ee38eda0cd11c78724976a515460a4b8b0
+          ref: 0d10399d04214c14a2b69343ffcf41364c485d10
           path: waozi/lists
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/lumi
-          ref: 2f9b85df0b6023432239f33fa33ea45df4bb2c75
+          ref: 7636a13d7143a307215cec0f3abcd379ee881acb
           path: waozi/lumi
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 65d7cba76f7a204b5428073583d5ac566f0dfbe1
+          ref: e0d0a70d66eda5f4679f981016d3734b12e144cd
           path: waozi/practice
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/routines
-          ref: 942323215310cd3115e75867e4bd1fa04db0e747
+          ref: 8520eab4d75f7a4383c6f1c659fc86abc365fc42
           path: waozi/routines
           persist-credentials: false
           token: ${{ secrets.BREEZE_ROUTINES_READ_TOKEN }}
