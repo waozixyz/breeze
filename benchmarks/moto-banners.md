@@ -725,3 +725,23 @@ Each card keeps its guide while pose and blink callbacks follow the scene clock.
 | Longest silence after settle | 14 | 138.6 / 322.2 / 322.2 |
 
 PSS started at 289.6 MiB, reached 302.9 MiB in samples and ended at 218.4 MiB.
+
+## Build 274, short transition loop
+
+[Raw Moto timing data](moto-transitions-274.json)
+
+The APK and app image matched the full run. All seven forward swipes and
+seven reverse swipes reached the expected card. The short drags on Wim Hof
+and Workout preserved the starting card. This separate night-mode loop
+includes a theme switch and the Workout tab change.
+
+14 native settles, 281 sliding swaps in the capture windows and 18 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 236.7 / 239.3 / 239.3 |
+| Down to first sliding swap | 14 | 51.1 / 75.1 / 75.1 |
+| Presentation gaps through settle | 246 | 17.3 / 34.6 / 52.0 |
+| Sliding render to swap | 281 | 8.1 / 25.9 / 46.9 |
+| Tree rebuild after release | 14 | 34.0 / 226.2 / 226.2 |
+| Longest silence after settle | 14 | 173.2 / 242.5 / 242.5 |
