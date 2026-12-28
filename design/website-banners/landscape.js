@@ -1,7 +1,5 @@
-import { galaxy } from "./bloom.js";
 export default `
 varying vec2 v;
-uniform float breath,bloomRadius;
 uniform float aspect,t,portrait,lightPos;
 uniform int mode;
 uniform vec3 drops[6];
@@ -12,9 +10,8 @@ float ridge(float x){return mist(vec2(x,12.3))+.037*noise(vec2(x*121.,3.));}
 void main(){
  float grain=(hash(gl_FragCoord.xy)-.5)*.034;
  vec2 scale=vec2(aspect,1.);
- vec2 center=mix(vec2(mode==1?.74:.746,mode==1?.5:.55),vec2(.5,.31),portrait);
+ vec2 center=mix(vec2(.746,.55),vec2(.5,.31),portrait);
  vec2 p=(v-center)*scale;
- if(mode==1){${galaxy}}
  bool lake=mode==0;
  float horizon=mix(.47,.25,portrait);
  float depth=horizon-v.y;

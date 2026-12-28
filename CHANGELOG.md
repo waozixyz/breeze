@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Breathe with the galaxy flower on the homepage. Hold to open the petals or pause the animation.
 - Smaller Android download with both offline guides at their original visual quality.
 - In Breathing Patterns, a seated guide closes his eyes and exhales three drifting squares.
 - After approval, Lumi can read your saved habits, routines, lists, practice history and diary to answer questions.

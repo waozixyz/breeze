@@ -120,50 +120,68 @@ svg {
   color: #3b2a14;
 }
 
+@font-face {
+  font-family: Newsreader;
+  src: url('/assets/editorial/newsreader.woff2') format('woff2');
+  font-display: swap;
+}
 .vista {
   position: relative;
   isolation: isolate;
-  display: flex;
+  display: grid;
   align-items: center;
-  flex-direction: column;
-  text-align: center;
-  height: max(42rem, 56.25vw);
-  background: #a9d3df;
+  height: clamp(34rem, 95svh, 68vw);
+  background: #0b1231;
+  color: #fff8e8;
 }
-.scene {
+.scene, .vista::after {
   position: absolute;
   inset: 0;
-  z-index: -2;
-}
-.scene img {
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
+  cursor: default;
+  touch-action: pan-y pinch-zoom;
+  z-index: -2;
 }
-.vista h1 {
-  width: min(38vw, 42rem);
-  margin-top: clamp(4.25rem, 5vw, 6.5rem);
-  line-height: 0;
+.scene:focus-visible { outline-offset: -5px; }
+.vista::after {
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(90deg,#061e34b8,#061e3470 37%,transparent 65%),
+    linear-gradient(#09192d85,transparent 24%,transparent 74%,#051a2b94);
 }
-.vista h1 img {
-  display: block;
-  width: 100%;
-  height: auto;
+.intro {
+  margin-left: 8%;
+  pointer-events: none;
 }
+.vista h1 {width: min(35vw, 31rem, 57svh);}
+.vista h1 img {display: block; width: 100%; height: auto;}
 .motto {
-  margin-top: 0.35em;
-  color: #fff;
-  font: 800 clamp(1.25rem, min(2.2vw, 3.4svh), 2.1rem)/1.25 var(--display);
-  letter-spacing: -0.02em;
-  word-spacing: 0.12em;
-  -webkit-text-stroke: 0.15em #1d4a5e;
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.12em 0 #173f51,
-    0 0.16em 0.35em #12354aaa;
+  margin: .875rem 0 1.6rem;
+  font: 400 clamp(2rem,4.3vw,5rem)/1.08 Newsreader,serif;
+  letter-spacing: -.045em;
 }
+.breath-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: absolute;
+  bottom: 6%;
+  right: var(--edge);
+  font: 550 .95rem var(--display);
+}
+.breath-controls button {
+  cursor: pointer;
+  color: inherit;
+  background: #080d2c80;
+  border: 1px solid #ffffff70;
+  border-radius: 2rem;
+  font: inherit;
+  min-height: 44px;
+  padding-inline: 1rem;
+}
+.breath-controls button:hover {background: #303459;}
 .action {
   background: linear-gradient(178deg, #fff4c8, #ffd585 55%, #f6b45c);
   border: 3px solid #5b3a1d;
@@ -193,7 +211,14 @@ svg {
   stroke: none;
 }
 .vista .action {
-  margin-top: clamp(0.75rem, 1vw, 1rem);
+  pointer-events: auto;
+  background: #fff6df;
+  color: var(--deep);
+  border: none;
+  box-shadow: 0 6px 26px #08273424;
+  padding: 1em 1.5em;
+  font-size: 1.075rem;
+  font-weight: 680;
 }
 .wave {
   position: absolute;
@@ -207,6 +232,8 @@ svg {
 .scroll {
   position: absolute;
   bottom: -1.15rem;
+  left: calc(50% - 1.5rem);
+  color: var(--ink);
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
@@ -215,23 +242,6 @@ svg {
 .scroll:hover svg {
   transform: translateY(3px);
 }
-.motes {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.motes i {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: clamp(8px, 1vw, 16px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fffbe6 0 30%, #fff2b066 55%, transparent 72%);
-  opacity: 0.8;
-}
-
 .chapter {
   display: grid;
   align-items: center;
@@ -544,20 +554,16 @@ footer .links {
     gap: 1.5rem;
   }
 }
+@media (max-width: 48rem) and (orientation: portrait), (max-width: 35rem) {
+  .vista {height: clamp(35rem, 100svh, 68rem); align-items: start;}
+  .vista::after {background: linear-gradient(#041b31a8,#041b3177 32%,transparent 62%,transparent 82%,#061732ae);}
+  .intro {margin: max(5rem, 11svh) 0 0; text-align: center;}
+  .vista h1 {width: min(68vw, 32svh, 23rem); margin: auto;}
+  .motto {font-size: min(9.6vw, 6svh, 3rem); margin: .55rem 0 1rem;}
+  .vista .action {font-size: .97rem; padding: .85em 1.35em;}
+  .breath-controls:not([hidden]) {right: 0; width: 100%; justify-content: center; bottom: max(2rem, 5%);}
+}
 @media (max-width: 42rem) {
-  .vista {
-    height: max(42rem, 177.7778vw);
-  }
-  .vista h1 {
-    width: min(calc(100% - 2rem), 28rem);
-    margin-top: 5rem;
-  }
-  .motto {
-    font-size: clamp(1.15rem, 5vw, 1.55rem);
-  }
-  .vista .action {
-    padding: 0.8em 1.35em;
-  }
   .top {
     gap: 0.3rem;
     padding-inline: 0.7rem;
@@ -601,6 +607,15 @@ footer .links {
     transform: translateX(-4%) rotate(2deg);
   }
 }
+@media (min-width: 35.01rem) and (orientation: landscape) and (max-height: 35rem) {
+  .vista {height: max(20rem, 100svh);}
+  .intro {margin: 2rem 0 0 6%;}
+  .vista h1 {width: min(31vw, 45svh);}
+  .motto {font-size: min(4vw, 7svh); margin: .5rem 0 .8rem;}
+  .vista .action {font-size: .875rem; padding: .8em 1em;}
+  .breath-controls:not([hidden]) {font-size: .8rem; gap: .5rem; bottom: 4%; right: 3%;}
+  .breath-controls button {padding-inline: .7rem;}
+}
 @media (max-width: 22rem) {
   .top nav a {
     font-size: 0.72rem;
@@ -609,41 +624,6 @@ footer .links {
   .top .studio {
     font-size: 0.79rem;
     padding-inline: 0.48rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .vista h1 {
-    animation: breathe 8s ease-in-out infinite;
-  }
-  .motes i {
-    animation: drift 9s ease-in-out var(--d) infinite;
-  }
-  .scroll svg {
-    animation: nudge 2.5s ease-in-out infinite;
-  }
-  @keyframes breathe {
-    50% {
-      transform: translateY(-0.5rem) scale(1.025);
-    }
-  }
-  @keyframes drift {
-    0%,
-    100% {
-      opacity: 0;
-      transform: translate(0, 0) scale(0.4);
-    }
-    45% {
-      opacity: 0.9;
-    }
-    70% {
-      opacity: 0.7;
-      transform: translate(1.6rem, -3.2rem) scale(1);
-    }
-  }
-  @keyframes nudge {
-    50% {
-      transform: translateY(5px);
-    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

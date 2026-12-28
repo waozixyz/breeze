@@ -1,7 +1,16 @@
-import * as T from "../../site/static/assets/radio/three-r187.module.js";
+import * as T from "../radio/three-r187.module.js";
 
 // The dust lanes and individual stars share the same polar coordinates.
-export const galaxy = `
+const galaxy = `
+varying vec2 v;
+uniform float aspect,t,portrait,breath,bloomRadius;
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float mist(vec2 p){float f=0.;float a=.52;for(int i=0;i<6;i++){f+=a*noise(p);p=mat2(1.72,1.13,-1.13,1.72)*p+14.;a*=.5;}return f;}
+void main(){
+ float grain=(hash(gl_FragCoord.xy)-.5)*.034;
+ vec2 p=(v-mix(vec2(.74,.5),vec2(.5,.31),portrait))*vec2(aspect,1.);
+
  vec2 g=p/(bloomRadius*(.81+.19*breath));
  float r=length(g);
  float a=atan(g.y,g.x)+2.65*r-.18*breath-.017*t;
@@ -17,7 +26,8 @@ export const galaxy = `
  float h=hash(id);
  float dist=length(fract(cell)-.16-.68*vec2(hash(id+17.),hash(id-31.)));
  c+=vec3(.76,.86,1.)*smoothstep(.85,1.,h)*exp(-dist*17.)*(.75+.25*sin(t+h*538.));
- gl_FragColor=vec4(c+grain*.52,1.);return;
+ gl_FragColor=vec4(c+grain*.52,1.);
+}
 `;
 
 function starlight(core, uniforms) {
@@ -66,6 +76,18 @@ function starlight(core, uniforms) {
 export function createBloom(uniforms) {
   const group = new T.Group(),
     flower = new T.Group();
+  const sky = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms,
+      depthWrite: false,
+      vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,.999,1.);}`,
+      fragmentShader: galaxy,
+    }),
+  );
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  group.add(sky);
   group.add(flower, starlight(false, uniforms), starlight(true, uniforms));
   const petal = new T.PlaneGeometry(1, 1, 32, 48),
     pos = petal.attributes.position;
@@ -147,5 +169,42 @@ export function createBloom(uniforms) {
       pivot.children[0].rotation.x = 0.55 + 0.104 * j - open * 0.63;
     }
   }
-  return { group, animate };
+  let cycle = 0,
+    open = 0;
+  function reset() {
+    cycle = open = 0;
+  }
+  function update(dt, paused, held) {
+    // Four seconds in, six out. Resume on the exhale after a manual hold.
+    cycle = held ? 4 : (cycle + dt) % 10;
+    const phase = cycle < 4 ? cycle / 4 : (10 - cycle) / 6;
+    const target = held
+      ? 1
+      : paused
+        ? 0.55
+        : 0.5 - 0.5 * Math.cos(Math.PI * phase);
+    open += (target - open) * (paused ? 1 : 1 - Math.exp(-dt * (held ? 4 : 8)));
+    animate(open);
+    return cycle < 4;
+  }
+  function resize(renderer, camera, w, h, phone) {
+    const a = w / h;
+    uniforms.portrait.value = +phone;
+    uniforms.aspect.value = a;
+    camera.left = -a / 2;
+    camera.right = a / 2;
+    camera.updateProjectionMatrix();
+    group.position.set(phone ? 0 : a * 0.24, phone ? -0.19 : 0, 0);
+    group.scale.setScalar(
+      phone ? Math.min(0.175, a * 0.36) : Math.min(0.3, a * 0.214),
+    );
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, Math.sqrt(1900000 / (w * h))),
+    );
+    uniforms.bloomRadius.value = group.scale.x;
+    uniforms.pixels.value =
+      h * renderer.getPixelRatio() * uniforms.bloomRadius.value;
+    renderer.setSize(w, h, false);
+  }
+  return { group, update, resize, reset };
 }

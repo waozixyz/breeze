@@ -1,4 +1,4 @@
-import { createBloom } from "./bloom.js";
+import { createBloom } from "../../site/static/assets/bloom/flower.js";
 import * as T from "../../site/static/assets/radio/three-r187.module.js";
 import landscape from "./landscape.js";
 const canvas = document.querySelector("canvas"),
@@ -33,14 +33,13 @@ landscapeMesh.renderOrder = -1;
 scene.add(landscapeMesh);
 const bloom = createBloom(uniforms);
 scene.add(bloom.group);
-let cycle = 0;
+
 const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
   buttons = [...document.querySelectorAll("section button")];
 let paused = reduced.matches,
   mode = 0,
   t = 0,
   held = false,
-  open = 0.4,
   frame,
   last = 0,
   lastDrop = -2;
@@ -50,22 +49,14 @@ function render(now) {
   last = now;
   t += dt;
   uniforms.t.value = t;
+  landscapeMesh.visible = mode !== 1;
   bloom.group.visible = mode === 1;
   if (bloom.group.visible) {
-    // Four seconds in, six out. Resume on the exhale after a manual hold.
-    cycle = held ? 4 : (cycle + dt) % 10;
-    const phase = cycle < 4 ? cycle / 4 : (10 - cycle) / 6;
-    const target = held
-      ? 1
-      : paused
-        ? 0.55
-        : 0.5 - 0.5 * Math.cos(Math.PI * phase);
-    open += (target - open) * (paused ? 1 : 1 - Math.exp(-dt * (held ? 4 : 8)));
-    bloom.animate(open);
+    const inhaling = bloom.update(dt, paused, held);
     const label =
       paused || held
         ? "Hold to open the petals"
-        : (cycle < 4 ? "Inhale" : "Exhale") + "  ·  Hold to open";
+        : (inhaling ? "Inhale" : "Exhale") + "  ·  Hold to open";
     if (cue.textContent !== label) cue.textContent = label;
   }
   renderer.render(scene, camera);
@@ -76,34 +67,17 @@ function refresh() {
 }
 function resize() {
   const w = canvas.clientWidth,
-    h = canvas.clientHeight,
-    a = w / h;
+    h = canvas.clientHeight;
   const phone =
     !matchMedia("(max-height:625px) and (orientation:landscape)").matches &&
     matchMedia("(max-aspect-ratio:1/1),(max-width:740px)").matches;
-  uniforms.portrait.value = +phone;
-  uniforms.aspect.value = a;
-  camera.left = -a / 2;
-  camera.right = a / 2;
-  camera.updateProjectionMatrix();
-  bloom.group.position.set(phone ? 0 : a * 0.24, phone ? -0.19 : 0, 0);
-  bloom.group.scale.setScalar(
-    phone ? Math.min(0.175, a * 0.36) : Math.min(0.3, a * 0.214),
-  );
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio, Math.sqrt(1900000 / (w * h))),
-  );
-  uniforms.bloomRadius.value = bloom.group.scale.x;
-  uniforms.pixels.value =
-    h * renderer.getPixelRatio() * uniforms.bloomRadius.value;
-  renderer.setSize(w, h, false);
+  bloom.resize(renderer, camera, w, h, phone);
   refresh();
 }
 new ResizeObserver(resize).observe(canvas);
 function select(i) {
   if (i === 1 && mode !== 1) {
-    cycle = 0;
-    open = 0;
+    bloom.reset();
   }
   mode = uniforms.mode.value = i;
   held = false;
