@@ -84,7 +84,7 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/lumi
-          ref: 293f25e3d6df318ea17978bbd9f678191aadaf9e
+          ref: eaf58c528c9784b260c8af3a7b771de6ade2d820
           path: waozi/lumi
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
