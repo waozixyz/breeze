@@ -50,7 +50,7 @@ function verify(): boolean {
     print("PASS first local state " + accountKey() + " " + card + " " + order);
   }
   const action = bounds("practice-start-taichi");
-  const banner = bounds("practice-banner-person-taichi");
+  const banner = bounds("practice-banner-taichi");
   if (action && banner && action.width > 0 && banner.height > 0) {
     const geometry = JSON.stringify([
       banner.x,

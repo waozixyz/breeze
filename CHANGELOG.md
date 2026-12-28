@@ -21,7 +21,7 @@
 - Create routines three steps at a time, save with Ctrl+Enter and star favorites for tomorrow.
 - Animate a blooming flower, sunrise and habit checkmark in English, Spanish and German Shorts.
 - Reduce background checks for reminders, launcher shortcuts and document changes while scrolling.
-- Give Yoga more sky above the pose, with drifting clouds, fine stars and a shaded moon.
+- Keep the floor and person together across all nine Practice banners as the scenery moves behind them.
 - Give Routines and More colorful tiles and match Routines to the selected theme.
 - Offer key export once when creating an account.
 - Export and restore Routines with the other apps in an Inner Breeze backup.
