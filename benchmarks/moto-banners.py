@@ -134,6 +134,13 @@ def memory(pid):
     return int(re.search(r'^\s*TOTAL\s+(\d+)\s', text, re.M)[1])
 
 
+def peak_rss_kb(status):
+    match = re.search(r'^VmHWM:[ \t]+([1-9]\d*)[ \t]+kB$', status, re.M)
+    if not match:
+        raise ValueError('Missing process peak RSS')
+    return int(match[1])
+
+
 def exercise(folder, toggle, transitions=False):
     moto['wake']()
     moto['launch'](11)
@@ -182,6 +189,12 @@ def exercise(folder, toggle, transitions=False):
                 record(mode+'/abort/'+cards[0], 'swipe 355 515 311 515 200', cards[0])
                 for i in range(len(cards)):
                     record(mode+'/reverse/'+cards[-i], 'swipe 126 515 595 515 245', cards[-i-1])
+    # Read the process lifetime peak outside all gesture windows. PSS snapshots
+    # alone cannot measure transient peaks while textures change hands.
+    status = shell(f'run-as {package} cat /proc/{pid}/status')
+    if shell('pidof '+package) != pid:
+        raise RuntimeError('Practice process changed during memory measurement')
+    results['peak_rss_kb'] = peak_rss_kb(status)
     results['final_pss_kb'] = memory(pid)
     results['battery'] = practice['battery_summary'](shell('dumpsys battery'))
     (folder/'banners.json').write_text(json.dumps(results, separators=(',', ':'))+'\n')

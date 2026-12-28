@@ -43,6 +43,9 @@ def compare(before, after, release=False):
     print(f'{len(keys)} matching changes at {refresh/1e6:.3f} ms per refresh. '
           'Times are median / p95 / worst in ms.')
     print('\n| Measure | Before | After |\n|---|---:|---:|')
+    if 'peak_rss_kb' in before and 'peak_rss_kb' in after:
+        old, new = before['peak_rss_kb'], after['peak_rss_kb']
+        print(f'| Process peak RSS (MiB) | {old/1024:.1f} | {new/1024:.1f} ({(new/old-1):+.1%}) |')
     rows = [[metrics(run[k], release) for k in keys] for run in runs]
     for name in rows[0][0]:
         values = [stats([v for row in group for v in row[name]]) for group in rows]

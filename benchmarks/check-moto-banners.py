@@ -8,6 +8,13 @@ from tempfile import TemporaryDirectory
 
 bench = runpy.run_path('benchmarks/moto-banners.py')
 summary = bench['summary']
+assert bench['peak_rss_kb']('VmPeak: 4000 kB\nVmHWM:\t   2432 kB\nVmRSS: 2024 kB') == 2432
+for invalid in ('VmRSS: 2024 kB', 'VmHWM: 0 kB', 'VmHWM: 2432 MB'):
+    try:
+        bench['peak_rss_kb'](invalid)
+    except ValueError:
+        continue
+    raise AssertionError('Accepted invalid peak RSS')
 assert len({card for tab in bench['CATEGORIES'] for card in tab}) == 9
 # A truncated old event can leave a scene and swap at the start of the ring.
 window = bench['moto']['input_window']

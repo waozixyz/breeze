@@ -4,6 +4,8 @@ Build 282 is the dual-ABI reference. Build 284 includes the [retained short drag
 
 Run from Breeze with the offline debug `xyz.waozi.inbx` timing APK. Choose `pixel4a` or `moto` and a new directory for each run. The harness verifies the hardware, package absence, offline manifest and installed APK hash. It uninstalls the disposable package after each case. Pixel Yoga tests grant notification permission to that installation so Android 13's prompt cannot cover the first pose. The initial interrupted attempt was excluded. Evidence files record the starting battery and APK and ZX digests.
 
+The `swipe` and `full` runs read the test process's `VmHWM` once after all gesture windows. This measures peak resident memory since that process launched. Compare only like-for-like runs on the same phone. `compare-practice-swipes.py` prints the peak RSS change when both traces contain it. Earlier PSS snapshots measure proportional memory at separate moments and cannot establish the peak.
+
 ```sh
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk swipe build/pixel-swipes
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk full build/pixel-full
