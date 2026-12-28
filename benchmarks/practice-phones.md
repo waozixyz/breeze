@@ -121,3 +121,12 @@ The release callback marks the boundary in both captures.
 | Longest gap across or after landing | 103.8 / 190.5 / 190.5 | 138.6 / 173.4 / 173.4 |
 | Tree work per release | 40.5 / 147.8 / 147.8 | 34.0 / 135.6 / 135.6 |
 | Layout work per release | 34.4 / 48.0 / 48.0 | 33.2 / 49.2 / 49.2 |
+
+## Yoga startup
+
+Each row has three starts with guide 0. The first follows a visit to Lessons. The next two reopen the app after force-stop, with Yoga saved as the selected card. All trials include two seconds of presentations after the first populated runner swap. The largest gap spans input through that window, including the handoff between banner and runner. Times are ms.
+
+| Phone and build | First swap | Reopen 1 | Reopen 2 | Largest presentation gap |
+|---|---:|---:|---:|---:|
+| [Pixel 4a 282](pixel4a-yoga-282.json) | 79.5–81.5 | 49.6–51.6 | 55.6–57.6 | 66.4 |
+| [Pixel 4a 284](pixel4a-yoga-284.json) | 83.8–85.8 | 58.3–60.3 | 54.2–56.2 | 66.45 |
