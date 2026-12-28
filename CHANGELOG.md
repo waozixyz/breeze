@@ -2,21 +2,16 @@
 
 ## [Unreleased]
 
-- Fix a crash right after opening on Android phones with memory tagging, such as GrapheneOS.
-- Lumi: new greeting and welcome tour. With your approval, Lumi answers questions from your saved data.
-- Yoga: choose a guide. Voice cues follow the poses, and leaving early can save finished rounds.
-- Workout and Martial Arts: choose a guide and background. The 7- and 3-minute workouts start directly.
-- Breathing: refreshed circles and a new guide. Wim Hof counts completed breaths again.
-- Practice: smoother banners and 3D Astral lessons. Resume an interrupted session.
-- Habits: opens faster and scrolls more smoothly.
-- Earned badges appear as a small picture in the corner. Tap one to open it.
-- Stars and Dew: preview a circle and its price before buying.
+## [2.3.7] - 2026-12-28
+
+- Fixed a startup crash on Android devices with memory tagging enabled, including phones running GrapheneOS.
+- Lumi now guides you through the welcome tour and can answer questions about your saved data with your permission.
+- Choose a yoga guide, follow voice cues for each pose and save completed rounds if you finish early.
+- Choose a guide and background for workouts and martial arts. Start a 3- or 7-minute workout directly.
+- The breathing exercises have new visuals and a new guide. Wim Hof counts completed breaths again.
+- Practice has smoother banners, 3D Astral lessons and an option to resume an interrupted session.
+- Habits opens faster and scrolls more smoothly.
+- Earned badges appear briefly in the top right. Tap a badge to open the gallery.
+- In Stars and Dew, preview a circle and its price before buying.
 - Send bug reports from inside Breeze.
-- The Android app is smaller.
-
-## [2.3.6] - 2026-12-25
-
-- Android now requests hardware memory tagging on supported devices.
-- Profile now opens Lumi on Telegram and explains how to start a private bug report.
-- On Android, the scrollbar follows fast swipes and the list stays in place when you stop it with another touch.
-- Habits prepares real rows above and below the screen to prevent empty gaps when you swipe or reverse direction.
+- The Android app takes up less space.
