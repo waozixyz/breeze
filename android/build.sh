@@ -70,10 +70,14 @@ if [ "$mode" != build ]; then
     esac
 fi
 
-# Keep the offline library compressed and optimize native execution for input
-# and animation on the UI thread.
+# The SDK defaults to both ARM ABIs. Size optimization also enables Thumb-2
+# on ARMv7. Keep single-device builds tuned for input and animation speed.
 if [ "${ZIRAN_ANDROID_COMPRESSION:-}" = maximum ]; then
-    export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:--O2}
+    case "${ZIRAN_ANDROID_ABIS:-armeabi-v7a arm64-v8a}" in
+        *armeabi-v7a*arm64-v8a*|*arm64-v8a*armeabi-v7a*) optimization=-Os ;;
+        *) optimization=-O2 ;;
+    esac
+    export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:-$optimization}
 fi
 
 # Stage the app's inputs beside the SDK's Android target, in the one build
