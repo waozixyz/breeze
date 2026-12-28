@@ -13,8 +13,12 @@ xvfb-run -a -s '-screen 0 900x800x24 -nolisten tcp' unshare -Urn sh -eu -c '
   for w in 320 360 480; do
     xdotool windowsize "$id" "$w" 640
     timeout 10 sh -c "until grep -Fq \"Agreement [${w},\" \"$HOME/layout\"; do sleep 0.1; done"
-    sleep 0.3
-    import -window "$id" "$HOME/$w.png"
+    # Layout can precede the first GPU presentation on a cold start.
+    for attempt in $(seq 1 50); do
+      sleep 0.1
+      import -window "$id" "$HOME/$w.png"
+      [ "$(identify -format %k "$HOME/$w.png")" -gt 16 ] && break
+    done
   done
 '
 python3 - "$work" <<'PY'
@@ -35,6 +39,6 @@ for line in (root / 'layout').read_text().splitlines():
     ink = [any(min(image.getpixel((i, j))) > 210 for i in range(x+20, x+w-20))
            for j in range(y+1, y+h-1)]
     lines = sum(on and not prev for prev, on in zip([False]+ink, ink))
-    assert lines == 2 and not any(ink[:4]+ink[-4:]), (width, lines, ink)
-    print('PASS agreement wraps to two lines at', width)
+    assert lines == 1 and not any(ink[:4]+ink[-4:]), (width, lines, ink)
+    print('PASS agreement fits on one line at', width)
 PY

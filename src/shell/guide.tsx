@@ -1,5 +1,6 @@
 // Lumi's onboarding tour for the Breeze shell.
 
+import { viewport } from "ziran";
 import { toast } from "waozi/practice/embedded";
 import { Guide as LumiGuide } from "waozi/lumi/guide-view";
 import { practiceStartId } from "waozi/practice/embedded";
@@ -35,10 +36,14 @@ export function Guide(props: { locale: () => number }) {
       id="breeze-guide"
       iconActions
       topLeftPanel={() => guide.value.step === 0}
+      avoid={() => guide.value.step === 1 || guide.value.step === 2
+        ? practiceStartId().replace("practice-start-", "practice-title-") : ""}
       open={() => guideOpen.value}
       anchor={() =>
         guide.value.step === 0
-          ? practiceStartId()
+          ? viewport().height < 480 && viewport().width > viewport().height
+            ? "practice-home-carousel-next"
+            : practiceStartId()
           : ["breeze-bottom-nav", "breeze-tab-profile", "practice-kinds"][
               guide.value.step - 1
             ]
