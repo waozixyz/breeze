@@ -13,3 +13,79 @@ python3 -B benchmarks/check-practice-stages.py
 ```
 
 The Moto uses ARMv7 at 720 × 1560. The Pixel 4a uses ARM64 at 1080 × 2340. Gestures scale by 1.5 on the Pixel, with a separate theme target. The Yoga probe matches the populated runner surface at 664 × 790 or 993 × 1076 respectively. Screenshots verify settled content. Swap completion alone cannot identify the first displayed pose. Player state verifies Android playback activity, without measuring audible cue alignment.
+
+## Pixel 4a build 284
+
+The [47 windows](pixel4a-banners-284.json) include both themes and the [18 separate windows](pixel4a-transitions-284.json) cover forward, reverse and cancelled drags.
+
+| Card | Presented fps | Gaps over 1.5 refresh periods | UI frame work | Target |
+|---|---:|---:|---|---|
+| day whm | 60.2 | 0/185 | 3.6 / 4.6 / 7.5 | 393x455 |
+| day meditation | 60.2 | 0/184 | 2.5 / 3.5 / 6.4 | 393x455 |
+| day patterns | 60.2 | 0/185 | 2.3 / 3.0 / 18.0 | 393x455 |
+| day astral_projection | 60.2 | 0/184 | 2.8 / 3.3 / 16.9 | 344x399 |
+| day sunsalutation | 60.2 | 0/185 | 2.6 / 3.3 / 6.6 | 393x491 |
+| day taichi | 60.2 | 0/185 | 2.6 / 3.3 / 18.3 | 393x455 |
+| day workout | 60.2 | 0/185 | 2.5 / 3.3 / 7.4 | 393x455 |
+| day workout-short | 60.2 | 0/185 | 2.4 / 3.1 / 6.3 | 393x455 |
+| day workout-custom | 60.2 | 0/186 | 2.6 / 3.4 / 6.6 | 393x455 |
+| night whm | 60.2 | 0/185 | 3.5 / 4.5 / 19.0 | 393x455 |
+| night meditation | 60.2 | 0/185 | 2.7 / 3.6 / 20.5 | 393x455 |
+| night patterns | 60.2 | 0/185 | 2.6 / 3.2 / 6.4 | 393x455 |
+| night astral_projection | 60.2 | 0/184 | 2.6 / 3.5 / 18.6 | 344x399 |
+| night sunsalutation | 60.2 | 0/185 | 2.5 / 3.3 / 6.9 | 393x491 |
+| night taichi | 60.2 | 0/186 | 2.5 / 3.2 / 18.7 | 393x455 |
+| night workout | 60.2 | 0/185 | 2.6 / 3.2 / 7.0 | 393x455 |
+| night workout-short | 60.2 | 0/185 | 2.5 / 3.2 / 7.3 | 393x455 |
+| night workout-custom | 60.2 | 0/185 | 2.5 / 3.3 / 6.1 | 393x455 |
+
+| Window | Presentation gaps | Over 1.5 refresh periods | Render through swap | Three draws | Down to fresh presentation |
+|---|---|---|---|---:|---|
+| both idle | 16.6 / 16.6 / 16.7 | 0/3329 (0.0%) | 16.0 / 16.9 / 18.4 | 3329 | — |
+| both swipe | 16.6 / 16.6 / 133.0 | 22/731 (3.0%) | 7.8 / 17.2 / 40.9 | 397 | 29.7 / 52.4 / 52.4 |
+| both tab | 16.6 / 16.6 / 49.8 | 8/192 (4.2%) | 16.2 / 20.6 / 30.5 | 169 | — |
+| both rest | — | — | — | 0 | — |
+| day idle | 16.6 / 16.6 / 16.7 | 0/1664 (0.0%) | 16.0 / 16.9 / 17.9 | 1664 | — |
+| day swipe | 16.6 / 16.6 / 133.0 | 12/362 (3.3%) | 7.4 / 17.5 / 32.8 | 186 | 31.0 / 50.1 / 50.1 |
+| day tab | 16.6 / 16.7 / 49.8 | 4/81 (4.9%) | 16.2 / 20.6 / 30.5 | 71 | — |
+| day rest | — | — | — | 0 | — |
+| night idle | 16.6 / 16.6 / 16.7 | 0/1665 (0.0%) | 16.0 / 17.0 / 18.4 | 1665 | — |
+| night swipe | 16.6 / 16.6 / 99.8 | 10/369 (2.7%) | 8.1 / 17.2 / 40.9 | 211 | 29.7 / 52.4 / 52.4 |
+| night tab | 16.6 / 16.6 / 49.8 | 4/111 (3.6%) | 16.2 / 20.2 / 26.4 | 98 | — |
+| night rest | — | — | — | 0 | — |
+| theme taps | 16.6 / 49.8 / 116.5 | 4/46 (8.7%) | 16.3 / 27.7 / 33.0 | 51 | — |
+
+| Card | Hands-off frames | Hands-off gaps | PSS MiB | Swipe gaps | Longest swipe silence | Down to fresh |
+|---|---:|---|---:|---|---:|---:|
+| day whm | 186 | 16.6 / 16.6 / 16.7 | 315.8 | 16.6 / 33.2 / 133.0 | 133.0 | 26.848 |
+| day meditation | 185 | 16.6 / 16.6 / 16.6 | 310.2 | 16.6 / 33.2 / 116.5 | 116.5 | 17.338 |
+| day patterns | 186 | 16.6 / 16.6 / 16.7 | 315.8 | 16.6 / 33.2 / 99.6 | 99.6 | 25.348 |
+| day astral_projection | 185 | 16.6 / 16.6 / 16.6 | 321.1 | 16.6 / 33.2 / 66.4 | 66.4 | 37.765 |
+| day sunsalutation | 186 | 16.6 / 16.6 / 16.6 | 322.9 | 16.6 / 16.6 / 16.6 | 16.6 | 31.008 |
+| day taichi | 186 | 16.6 / 16.6 / 16.6 | 321.0 | 16.6 / 16.6 / 16.6 | 16.6 | 32.847 |
+| day workout | 186 | 16.6 / 16.6 / 16.7 | 333.2 | 16.6 / 16.6 / 16.6 | 16.6 | 37.185 |
+| day workout-short | 186 | 16.6 / 16.6 / 16.6 | 332.8 | 16.6 / 16.6 / 33.2 | 33.2 | 28.269 |
+| day workout-custom | 187 | 16.6 / 16.6 / 16.6 | 332.5 | 16.6 / 16.6 / 33.2 | 50.1 | 50.086 |
+| night whm | 186 | 16.6 / 16.6 / 16.6 | 357.0 | 16.6 / 49.8 / 66.4 | 66.4 | 32.996 |
+| night meditation | 186 | 16.6 / 16.6 / 16.6 | 354.1 | 16.6 / 33.2 / 99.8 | 99.8 | 30.387 |
+| night patterns | 186 | 16.6 / 16.6 / 16.6 | 353.0 | 16.6 / 16.6 / 66.4 | 66.4 | 29.669 |
+| night astral_projection | 185 | 16.6 / 16.6 / 16.6 | 356.9 | 16.6 / 16.6 / 99.8 | 99.8 | 38.053 |
+| night sunsalutation | 186 | 16.6 / 16.6 / 16.6 | 356.4 | 16.6 / 16.6 / 16.6 | 16.6 | 21.119 |
+| night taichi | 187 | 16.6 / 16.6 / 16.6 | 350.4 | 16.6 / 16.6 / 16.6 | 16.6 | 25.135 |
+| night workout | 186 | 16.6 / 16.6 / 16.6 | 356.3 | 16.6 / 16.6 / 33.2 | 33.2 | 22.419 |
+| night workout-short | 186 | 16.6 / 16.6 / 16.7 | 353.5 | 16.6 / 16.6 / 16.6 | 16.6 | 21.001 |
+| night workout-custom | 186 | 16.6 / 16.6 / 16.6 | 353.1 | 16.6 / 16.6 / 33.2 | 52.4 | 52.444 |
+
+| Tap | Dispatch CPU | Dispatch wall | Release to swap | Release to next presentation after swap |
+|---|---:|---:|---|---|
+| toggle-0 | 65.2 | 70.6 | 99.7–101.7 | 140.2–142.2 |
+| day/tab/sunsalutation | 31.9 | 39.2 | 54.6–56.6 | 55.5–57.5 |
+| day/tab/taichi | 18.2 | 19.6 | 31.0–33.0 | 36.5–38.5 |
+| day/tab/workout | 28.1 | 29.7 | 50.3–52.3 | 73.5–75.5 |
+| toggle-1 | 68.6 | 72.2 | 95.6–97.6 | 151.1–153.1 |
+| night/tab/whm | 21.5 | 22.5 | 40.7–42.7 | 44.4–46.4 |
+| night/tab/sunsalutation | 22.5 | 25.4 | 38.7–40.7 | 53.7–55.7 |
+| night/tab/taichi | 16.3 | 19.6 | 41.0–43.0 | 44.8–46.8 |
+| night/tab/workout | 7.0 | 7.2 | 30.0–32.0 | 36.1–38.1 |
+
+PSS started at 318.4 MiB, reached 376.5 MiB in samples and ended at 370.9 MiB.
