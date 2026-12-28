@@ -3,7 +3,7 @@
 ## [Unreleased]
 - Lumi hovers in 3D during the tour and beside the latest reply, glancing down when you type or record.
 - Breathe with the galaxy flower on the homepage. Hold to open the petals or pause the animation.
-- The Android APK takes less space on both ARM architectures and keeps both offline guides at their original visual quality.
+- The Android APK takes less space on both ARM architectures. Both offline guides and their backgrounds keep their original resolution.
 - In Breathing Patterns, a seated guide closes his eyes and exhales three drifting squares.
 - After approval, Lumi can read your saved habits, routines, lists, practice history and diary to answer questions.
 - Review and send bug reports in Breeze. Unconfirmed reports keep their text for retry.
