@@ -208,6 +208,23 @@ The shortest Moto interval was 847–851 ms. Starting a second Android shell inp
 
 Both immediate starts arrived within 13 ms of selection. The 251 ms interval overlaps 250 ms for both guides. Each screenshot showed the selected guide. The slowest populated swap was 423 ms and the longest gap was 225 ms, on different trials. The measurements include test instrumentation. They cannot establish cue alignment or identify the first displayed pose.
 
+## Moto build 287 first displayed Yoga pose
+
+[Eight offline trials](moto-timed-287.json) used PracticeTaps and the shared development checkout with Practice `6e67e191`, Lumi `01542fbc`, Three `54b3280b` and Android first-swap change `f0330e0d6`. All times are milliseconds. Dwell runs from tab selection to Start. Swap and display run from Start to the first populated runner draw's swap return and its exact EGL display timestamp. The ranges reflect input time uncertainty. Pre-draw silence includes the edges of the observation interval. The last column spans Start through two seconds after swap.
+
+| Guide | Target | Dwell | Swap | Display | Pre-draw silence | Longest gap |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 8.5–12.6 | 519.6–521.6 | 545.0–547.0 | 225.1 | 225.1 |
+| 0 | 249 | 245.0–249.0 | 170.0–172.0 | 209.9–211.9 | 76.1 | 121.3 |
+| 0 | 251 | 246.7–250.8 | 175.1–177.1 | 206.6–208.6 | 86.7 | 103.9 |
+| 0 | 2000 | 1999.4–2003.4 | 175.4–177.4 | 209.1–211.1 | 116.4 | 155.8 |
+| 1 | 0 | 10.1–14.1 | 273.0–275.0 | 308.7–310.7 | 196.7 | 242.5 |
+| 1 | 249 | 247.3–251.3 | 186.8–188.8 | 234.2–236.2 | 69.2 | 103.9 |
+| 1 | 251 | 245.1–249.1 | 243.1–245.1 | 281.2–283.2 | 232.1 | 277.1 |
+| 1 | 2000 | 1996.5–2000.6 | 379.5–381.6 | 417.7–419.8 | 138.5 | 138.5 |
+
+All eight screenshots showed the selected guide. Display followed swap by 25–47 ms. No trial proves a start just beyond the 250 ms deadline. Guide 0's immediate trial recorded two model reuses, eight texture decodes and nine uploads starting between Start and draw. Guide 1's two-second trial still recorded seven decodes and eight uploads in that interval. The traces include overlapping work and neighbouring canvases. They cannot assign every upload to the runner or establish audio synchronization. This build changed the app image and instrumentation, so these single observations cannot establish a speedup over build 284.
+
 ## Android lifecycle
 
 `lifecycle` releases the phone lock between two isolated installs. The first sends Back just after Start, dismisses the exit confirmation with Back, delivers `RUNNING_LOW` and presses Home. The second presses Home immediately after Start. Both return through the launcher, check the PID and window mode, then tap Pause. Inspect the foreground screenshots to verify the confirmation, resumed guide and change of button. A trim signal tests the notification path only. It does not reproduce process eviction.

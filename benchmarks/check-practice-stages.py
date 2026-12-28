@@ -51,6 +51,13 @@ assert full['longest_observed_silence_ms'] == 1850
 early = dict(sample, events=[dict(event_monotonic_bounds_ns=[1_000_000, 3_000_000], dispatch_cpu_ms=1)],
              draw='draw=90000000 serial=1', swaps_ns=[[80_000_000, 100_000_000]])
 assert stages(early)['pre_draw_silence_ms'] == 87
+assert stages(early)['pose_display_ms'] is None
+early['displays_ns'] = [[5, 99_999_999, 120_000_000]]
+assert stages(early)['pose_display_ms'] is None
+early['displays_ns'].append([6, 100_000_000, 130_000_000])
+assert stages(early)['pose_display_ms'] == [127, 129]
+early['displays_ns'].append([7, 100_000_000, 140_000_000])
+assert stages(early)['pose_display_ms'] is None
 early['presentation_ns'] = [2_000_000, 13_000_000, 24_000_000, 150_000_000]
 assert stages(early)['pre_draw_gap_ms'] == 11
 assert stages(early)['pre_draw_silence_ms'] == 66
@@ -133,7 +140,11 @@ for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
                 assert trial['tap_interval_ms'] == [(c-b)/1e6, (d-a)/1e6]
                 assert min(trial['presentation_ns']) < c
                 assert device['yoga_draw'](trial['draw'], d)
-                assert stages(trial)['full_two_seconds']
+                result = stages(trial)
+                assert result['full_two_seconds']
+                measured = trial.get('draw_display_ms')
+                expected = [round(t, 2) for t in measured] if measured else None
+                assert result['pose_display_ms'] == expected
         print('PASS paired Yoga tab and Start timings for both guides in', path.name)
 
 # A small Lumi canvas, an empty banner and a draw outside a swap are insufficient.

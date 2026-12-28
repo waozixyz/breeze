@@ -12,6 +12,10 @@ def stages(sample):
     if draw <= upper:
         raise ValueError('Cannot establish that the draw followed the tap')
     swap_end, = [end for begin, end in sample['swaps_ns'] if begin <= draw <= end]
+    # Only the EGL record for this swap identifies the populated pose.
+    displays = {display for _, end, display in sample.get('displays_ns', [])
+                if end == swap_end and display > 0}
+    pose_display = bounds(displays.pop(), lower, upper) if len(displays) == 1 else None
     links = []
     for worker in sample['shaders']:
         start = worker['start_ms'] * 1e6
@@ -43,6 +47,7 @@ def stages(sample):
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
                 swap_ms=bounds(swap_end, lower, upper),
+                pose_display_ms=pose_display,
                 pre_draw_gap_ms=largest_gap(t for t in times if upper <= t <= draw),
                 pre_draw_silence_ms=largest_gap(startup),
                 first_presentation_after_input_ms=bounds(before_draw[0], lower, upper) if before_draw else None,
