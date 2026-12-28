@@ -1012,3 +1012,20 @@ This ARMv7 build includes native terrain generation and the Android runner chang
 | Longest silence after settle | 14 | 138.6 / 201.0 / 201.0 |
 
 PSS started at 239.3 MiB, reached 239.3 MiB in samples and ended at 191.7 MiB.
+
+## Build 280, short transition loop
+
+[Raw Moto timing data](moto-transitions-280.json)
+
+Both the APK and ZX image matched the day and night run. All seven forward swipes and seven reverse swipes selected the expected cards. Short drags on Wim Hof and Workout kept the original selection.
+
+16 native settles, 337 sliding swaps in the capture windows and 13 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 16 | 237.2 / 240.5 / 240.5 |
+| Down to first sliding swap | 16 | 28.0 / 47.9 / 47.9 |
+| Presentation gaps through settle | 301 | 17.3 / 17.4 / 34.7 |
+| Sliding render to swap | 337 | 3.0 / 16.3 / 17.3 |
+| Tree rebuild after release | 16 | 35.5 / 104.0 / 104.0 |
+| Longest silence after settle | 16 | 86.5 / 190.6 / 190.6 |
