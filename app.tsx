@@ -89,6 +89,8 @@ import { Guide } from "./src/shell/guide";
 import { ClearDataNotice, clearFrame, clearing } from "./src/profile/clear-data";
 import { pageBack, Profile } from "./src/profile/profile";
 import { achievements, registerAchievements } from "./src/profile/achievements";
+import { badgeArt } from "./src/profile/badge-art";
+import { openBadge } from "./src/profile/badge-gallery";
 import { languageCode } from "./src/i18n/locale";
 import { createTray } from "./src/shell/tray";
 import { nextPage } from "./src/shell/ahead";
@@ -224,7 +226,14 @@ const practicePreferences = {
     offerPracticeHabit(habitsSession, target, name),
   legacySetting: legacyPracticeSetting,
   ledger: achievements.ledger,
-  externalAchievementAlerts: true
+  externalAchievementAlerts: true,
+  badges: {
+    art: (id: string) => badgeArt[id],
+    open: (id: string) => {
+      openBadge(id);
+      openPage("account", navigate);
+    }
+  }
 };
 const guestUser = "breeze.guest";
 const practice = createPracticeRuntime(() => {

@@ -7,6 +7,13 @@ import { designSpacing } from "./theme";
 import { badgeArt } from "./badge-art";
 import "./badge-gallery.css";
 
+// A badge to open as soon as the gallery is on screen.
+let requested = "";
+
+export function openBadge(id: string): void {
+  requested = id;
+}
+
 function progress(item: Achievement) {
   return (item.awarded ? item.target : item.progress) + " / " + item.target;
 }
@@ -89,11 +96,23 @@ export function BadgeGallery(props: {
       </section>
     );
   }
+  function openRequested(): void {
+    const group = book.apps.find((app) => requested.startsWith(app.id + "."))
+      ?? book.apps[0];
+    if (group !== undefined) {
+      book.select(group.id);
+      focus.value = requested;
+    }
+    requested = "";
+  }
   return (
     <div onFrame={(time) => {
+      const asked = requested !== "" && props.active();
+      if (asked) openRequested();
       const changed = book.frame(time, props.locale(), props.active());
-      if (focus.value && (!open() || !chosen())) back();
-      return changed;
+      // A requested badge waits until the rows of its group are read.
+      if (focus.value && (!open() || (!book.loading.value && !chosen()))) back();
+      return changed || asked;
     }}>
       <ProfileAction id="entity-open-achievements" label={label} when={() => book.apps.length > 0}
         icon={<svg width={24} height={24} viewBox="0 0 24 24" aria-hidden={true}>
