@@ -1029,3 +1029,31 @@ Both the APK and ZX image matched the day and night run. All seven forward swipe
 | Sliding render to swap | 337 | 3.0 / 16.3 / 17.3 |
 | Tree rebuild after release | 16 | 35.5 / 104.0 / 104.0 |
 | Longest silence after settle | 16 | 86.5 / 190.6 / 190.6 |
+
+## Build 281, rejected slide cache experiment
+
+[Raw Moto timing data](moto-transitions-281.json) from the offline ARMv7 AOT debug package, Breeze `113781e0e`, Practice `61977f10` with `nativeMemo = []` added to the cached section in `slide()` after the Banner and caption calls. The local SDK moved from `442d7257f` to `c68bc4755` during the build. Three was `866f05937`. Use the embedded APK and image hashes for identification. Several inputs differ from 280, so these results cannot isolate a single change.
+
+All seven forward and seven reverse swipes saved the expected selection. Both short drags retained their card but lacked a native settle marker. Exclude short drags from both builds for the comparison below. The first Wim Hof swipe took 111.5 ms to rebuild the tree and 31.5 ms in layout. Even the short Wim Hof drag incurred 30.4 ms of tree work and 50.5 ms of layout. The SDK carousel already rejects subthreshold releases before calling `onChange`. Trace invalidation in the native host after release.
+
+| Same 14 card changes | 280 | 281 |
+|---|---:|---:|
+| Median first sliding swap, ms | 26.7 | 26.5 |
+| Median tree rebuild, ms | 35.8 | 37.0 |
+| Median longest silence after settle, ms | 104.1 | 121.3 |
+| Worst silence after settle, ms | 190.6 | 190.5 |
+| Starting PSS, MiB | 256.9 | 288.6 |
+| Ending PSS, MiB | 180.4 | 235.6 |
+
+The two PSS samples per build cannot establish peak memory. Starting PSS rose 12.3% and the landing pause persisted. Removed the experimental section cache. The APK was removed after the run.
+
+14 native settles, 307 sliding swaps in the capture windows and 9 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 237.3 / 239.8 / 239.8 |
+| Down to first sliding swap | 14 | 26.5 / 46.8 / 46.8 |
+| Presentation gaps through settle | 271 | 17.3 / 17.4 / 17.5 |
+| Sliding render to swap | 307 | 3.2 / 16.3 / 17.4 |
+| Tree rebuild after release | 14 | 37.0 / 111.5 / 111.5 |
+| Longest silence after settle | 14 | 121.3 / 190.5 / 190.5 |
