@@ -84,14 +84,14 @@ jobs:
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/lumi
-          ref: eaf58c528c9784b260c8af3a7b771de6ade2d820
+          ref: 01542fbc776a15d02217f4c7e51d78a8e916c32c
           path: waozi/lumi
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           github-server-url: https://git.waozi.xyz
           repository: waozi/practice
-          ref: 624c2977f32eaeed49d0e4061d885d0d866341f8
+          ref: 6e67e191d5aa3714c2692a3f4ed955f1ffecf6b8
           path: waozi/practice
           persist-credentials: false
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
