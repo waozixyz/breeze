@@ -101,6 +101,30 @@ export ZIRAN_ANDROID_ASSETS="$work/files"
 # Merge the project launch theme with density-specific launcher artwork.
 ./ziran icons "$app/assets/icon.png" -o "$work/res"
 cp -R "$app/android/res/." "$work/res/"
+# Android resolves these resources by name and density. Encode only the staged
+# launcher bitmaps. Match aapt2 PNG processing at fully transparent pixels.
+python3 - "$work/res" <<'PYICONS'
+from pathlib import Path
+import sys
+from PIL import Image
+
+root = Path(sys.argv[1])
+for pattern in ('drawable-*/icon.png', 'mipmap-*/ic_launcher_air.png',
+                'drawable/ic_launcher_air_foreground.png', 'drawable-*/breeze_launch_logo.png'):
+    for source in root.glob(pattern):
+        target = source.with_suffix('.webp')
+        with Image.open(source) as image, target.open('xb') as output:
+            if image.format != 'PNG' or image.mode != 'RGBA' or image.info.get('icc_profile'):
+                raise ValueError(f'Expected an unprofiled RGBA launcher PNG at {source}')
+            clear = image.getchannel('A').point(lambda a: 255 if a == 0 else 0)
+            image.paste((0, 0, 0, 0), mask=clear)
+            image.save(output, 'WEBP', lossless=True, exact=True, method=6, quality=100)
+            pixels = image.tobytes()
+        with Image.open(target) as decoded:
+            if decoded.size != image.size or decoded.convert('RGBA').tobytes() != pixels:
+                raise ValueError(f'Launcher pixels changed at {source}')
+        source.unlink()
+PYICONS
 # Static practice shortcuts must stay inside the installation that exposes them.
 sed -i "s/android:targetPackage=\"xyz.waozi.inbe\"/android:targetPackage=\"$package\"/g" "$work/res/xml/shortcuts.xml"
 export ZIRAN_ANDROID_RES="$work/res"
