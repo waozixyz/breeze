@@ -40,8 +40,14 @@ jobs:
       - if: steps.version.outputs.build != ''
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/sdk
-          key: pinned-sdk-${{ hashFiles('release/source.sh', 'ziran.lock') }}
+          # An app pin change must not fetch the entire SDK and its modules again.
+          path: ${{ runner.temp }}/sdk/ziran
+          key: breeze-sdk-${{ hashFiles('release/source.sh') }}
+      - if: steps.version.outputs.build != ''
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sdk/waozi
+          key: breeze-apps-${{ hashFiles('ziran.lock') }}
       - if: steps.version.outputs.build != ''
         run: bash release/source.sh
       - if: steps.version.outputs.build != ''
