@@ -12,19 +12,21 @@ import runpy
 import time
 
 
-def sequence(raw, size):
+def sequence(raw, size, meshes=None):
     swaps = [(int(a), int(b)) for a, b in re.findall(
         r'^ZX_FRAME\t(\d+)\t(\d+)\t1$', raw, re.M)]
     draws = [(int(at), dims, int(count)) for at, dims, count in re.findall(
         r'^draw=(\d+) serial=\d+ size=(\d+x\d+) meshes=(\d+)$', raw, re.M) if int(count)]
+    # Carousel neighbours may use exactly the same viewport as the selection.
+    wanted = [d for d in draws if d[1] == size and (meshes is None or d[2] == meshes)]
     if not swaps:
         raise ValueError('No window swap captured')
     first = next((i for i, (begin, end) in enumerate(swaps)
-                  if any(begin <= at <= end and dims == size for at, dims, _ in draws)), None)
+                  if any(begin <= at <= end for at, _, _ in wanted)), None)
     displays = {int(swap): int(at) for swap, at in re.findall(
         r'^capture=\d+ swap=(\d+) display=(\d+)$', raw, re.M)}
     first_draws = [d for d in draws if swaps[0][0] <= d[0] <= swaps[0][1]]
-    banner = next((d for d in draws if d[1] == size and first is not None
+    banner = next((d for d in wanted if first is not None
                    and swaps[first][0] <= d[0] <= swaps[first][1]), None)
     return dict(banner_swap_index=first, first_swap_ns=swaps[0][1],
                 first_draws=first_draws, banner_draw=banner,
@@ -60,7 +62,8 @@ def observe(touch, folder, case, pixel):
         raise RuntimeError('Process changed during startup')
     raw = moto['adb']('logcat', '-d', '-v', 'raw', '--pid='+pid, 'ZX_FRAME:I', 'ZX_THREE:I',
                       'ZX_DISPLAY:I', 'ZX_MODEL:I', 'ZX_QUEUE:I', 'ZXStartup:I', '*:S').decode()
-    result = sequence(raw, '393x455' if pixel else '411x515')
+    expected = {'first-run': 52, 'patterns': 30}.get(case)
+    result = sequence(raw, '393x455' if pixel else '411x515', expected)
     result['am_ms'] = dict(re.findall(r'^(TotalTime|WaitTime): (\d+)', launch, re.M))
     (folder/'sequence.json').write_text(json.dumps(result, indent=2)+'\n')
     filtered = [line for line in raw.splitlines() if ' phase_ms=' in line or line.startswith(

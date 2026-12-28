@@ -159,3 +159,7 @@ events = probe['render_events'](
 assert events['queue_ns'] == [[7, 1, 'dropped', 3], [8, 3, 'taken', 4]]
 assert events['displays_ns'] == [[9, 7, 10]]
 assert events['model_events'] == ['stage=upload start=2 end=3 more=1']
+
+neighbor = raw.replace('meshes=0', 'meshes=35')
+assert sequence(neighbor, '411x515', 52)['banner_swap_index'] == 1
+assert sequence(neighbor, '411x515', 30)['banner_swap_index'] is None
