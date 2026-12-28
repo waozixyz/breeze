@@ -51,8 +51,7 @@ def check_motion(a, b, box):
 def mascot_box(step, y):
     # In the English tour the last card is one line shorter. The sprite
     # occupies the 72dp column outside the speech pointer, left of the card.
-    # The welcome pointer is lower so the avatar clears both toolbars.
-    return 35, y-[128, 414, 414, 358][step-1], 195, 175
+    return 35, y-(358 if step == 4 else 414), 195, 175
 
 
 def check_pointer(image, top):
@@ -149,7 +148,7 @@ def main():
             # Change only the disposable guest through the Practice theme button.
             shell(launch)
             time.sleep(3)
-            tap(935, 249)
+            tap(942, 960)
             tap(832, 378)
             phone['seed']('files/ziran/breeze/guide', b'{"version":1,"step":0,"done":false}')
 
@@ -191,12 +190,18 @@ def main():
                 if index:
                     progress(step)
                 a = shot(name)
-                if args.light and a[210, 500].mean() < 160 and index == 0:
-                    raise RuntimeError('Light theme was not applied')
                 y = next_button(a)
                 b = shot(name+'-motion')
                 print(step, y, flush=True)
                 box = mascot_box(step, y)
+                if index == 0:
+                    first_top = box[1]
+                    if not 850 <= first_top <= 970:
+                        raise RuntimeError('Expected a centered tour')
+                    if args.light and a[first_top+60, 640].mean() < 160:
+                        raise RuntimeError('Light theme was not applied')
+                if abs(box[1]-first_top) > 4:
+                    raise RuntimeError('Lumi moved between steps')
                 check_pointer(a, box[1])
                 check_motion(a, b, box)
                 buttons[step] = y
