@@ -10,6 +10,15 @@ merge = probe['merge_reports']
 stages = runpy.run_path('benchmarks/moto-practice-stages.py')['stages']
 
 
+draw = probe['yoga_draw']
+log = """draw=100 serial=7 size=664x790 meshes=31
+draw=110 serial=8 size=411x515 meshes=52
+draw=120 serial=9 size=664x790 meshes=0
+draw=130 serial=10 size=664x790 meshes=31"""
+assert draw(log, 100)[1] == '130'
+assert draw(log, 130) is None
+
+
 def report(*times):
     return '16666667\n' + ''.join(f'0 {t} {t-1}\n' for t in times)
 

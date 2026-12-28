@@ -48,6 +48,14 @@ def merge_reports(before, reports):
     return times, [fences[t] for t in times]
 
 
+def yoga_draw(raw, after):
+    # The same process now draws animated 411px-wide 3D banners during input.
+    # Match the physical Moto portrait runner surface, including either guide.
+    return next((m for m in re.finditer(
+        r'^draw=(\d+) serial=\d+ size=664x790 meshes=[1-9]\d*', raw, re.M)
+        if int(m[1]) > after), None)
+
+
 def probe(gesture):
     moto['foreground']()
     pid = shell('pidof ' + package)
@@ -55,11 +63,11 @@ def probe(gesture):
         raise RuntimeError('No test process')
     marker = moto['input_marker'](pid)
     report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(moto['find_layer']())
-    # At 60 Hz a single latency ring cannot retain startup plus two seconds.
-    # Keep the swipe protocol unchanged and require overlap for Yoga taps.
-    command = f'{report}; echo BEGIN; input {gesture}; sleep 1.65; {report}'
+    # Include adb input startup and the gesture in the first ring budget.
+    # At 58 fps a 1.65 s sleep after a swipe can already lose history.
+    command = f'{report}; echo BEGIN; input {gesture}; sleep 1; {report}'
     if gesture.startswith('tap'):
-        command += f'; echo BEGIN; sleep 1.65; {report}'
+        command += f'; echo BEGIN; sleep 1.2; {report}' * 2
     before, *reports = shell(command).split('BEGIN')
     after = reports[0]
     times, fences = merge_reports(before, reports)
@@ -83,8 +91,7 @@ def probe(gesture):
                              if float(start) >= bounds[0] / 1e6]
         result['swaps_ns'] = [[start, end] for end, start in sorted(swaps.items())
                               if bounds[0] <= end <= bounds[1] + 3_300_000_000]
-        draw = next((m for m in re.finditer(r'^draw=(\d+) serial=\d+ size=\d+x\d+ meshes=[1-9]\d*', raw, re.M)
-                     if int(m[1]) >= bounds[0]), None)
+        draw = yoga_draw(raw, bounds[1]) if gesture.startswith('tap') else None
         if draw:
             result['draw'] = draw[0]
             result['ui_work'] = moto['work_spans'](raw, bounds[0], int(draw[1]), bounds[0])

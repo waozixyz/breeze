@@ -157,7 +157,10 @@ verify audible narration or completion of the 20-minute lesson.
 
 ### Two-second observation window
 
-Yoga taps now sample the latency ring twice, 1.65 seconds apart. The driver
+Build 280 can exhaust the latency ring during a swipe and a 1.65 s wait.
+Read it one second after input, then twice more at 1.2 s intervals for taps.
+Only a populated 664×790 portrait runner draw strictly after the tap window
+qualifies. This excludes the 411 px banner surface. The driver
 rejects empty or disjoint histories. Run `python3 -B benchmarks/check-practice-stages.py`
 from Breeze for offline checks. `full_two_seconds` requires a presentation at
 or beyond the deadline. `longest_observed_silence_ms` includes the portions
