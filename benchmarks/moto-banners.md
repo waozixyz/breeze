@@ -1299,3 +1299,30 @@ The [full capture](moto-banners-284.json) covers both themes. See the [matching 
 | Longest silence after settle | 14 | 138.6 / 190.7 / 190.7 |
 
 PSS started at 265.8 MiB, reached 269.5 MiB in samples and ended at 208.8 MiB.
+
+## Build 286 with per-capture and EGL times
+
+[Raw timing records](moto-transitions-286.json) cover 18 windows including 14
+card changes. The display ran at 17.129 ms per refresh. The redesigned Lumi
+and model assets differ from build 284, so the change in medians cannot be
+attributed to one renderer change.
+
+The longest gap in `night/swipe/meditation` was 207.7 ms. Capture 1086 was
+displayed 128.5 ms after release. Captures 1087 through 1095 were each taken
+within 0.2 ms of being queued, but none swapped. Capture 1096 displayed at
+336.3 ms. Seven texture decodes ran in this gesture window. Seven of eight
+Meditation changes decoded textures, including reverse swipes. None of the
+six Workout changes did. The next SDK investigation should distinguish
+unchanged retained frames from a deferred draw and check texture eviction
+before changing the render queue or enlarging a cache.
+
+14 native settles, 301 sliding swaps in the capture windows and 15 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 235.0 / 237.9 / 237.9 |
+| Down to first sliding swap | 14 | 24.4 / 47.5 / 47.5 |
+| Presentation gaps through settle | 270 | 17.3 / 17.4 / 34.7 |
+| Sliding render to swap | 301 | 2.8 / 13.3 / 17.5 |
+| Tree rebuild after release | 14 | 33.2 / 131.2 / 131.2 |
+| Longest silence after settle | 14 | 104.0 / 207.7 / 207.7 |
