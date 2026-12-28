@@ -325,7 +325,7 @@ if __name__ == '__main__':
     parser.add_argument('--trials', type=int, default=3)
     options = parser.parse_args()
     with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(lock, fcntl.LOCK_EX)
         if options.yoga_check:
             root = options.folder
             root.mkdir(parents=True, exist_ok=False)
