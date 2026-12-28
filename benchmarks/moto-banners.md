@@ -923,3 +923,92 @@ Only the Android Astral Projection scene changed its resolution, from 411×515 t
 | Longest silence after settle | 14 | 138.4 / 294.4 / 294.4 |
 
 PSS started at 265.6 MiB, reached 274.2 MiB in samples and ended at 219.1 MiB.
+
+## Build 280
+
+[Raw Moto timing data](moto-banners-280.json)
+
+This ARMv7 build includes native terrain generation and the Android runner changes through `4991f21`. The first night swipe from Wim Hof rebuilt the tree in 78.2 ms, compared with 285.8 ms in build 277. The builds include several changes, so this comparison cannot isolate the contribution of assembly. Across the 18 animation windows, 9 of 3,298 presentation gaps exceeded 1.5 refresh periods. The reported refresh interval was 17.129 ms. The longest pauses occurred after the swipe had settled.
+
+| Card | Presented fps | Gaps over 1.5 refresh periods | UI frame work | Target |
+|---|---:|---:|---|---|
+| night whm | 57.1 | 2/180 | 7.6 / 9.7 / 34.5 | 411x515 |
+| night meditation | 57.4 | 1/183 | 5.4 / 7.2 / 14.4 | 411x515 |
+| night patterns | 57.7 | 0/182 | 4.3 / 6.3 / 12.8 | 411x515 |
+| night astral_projection | 57.4 | 1/182 | 6.8 / 8.1 / 15.3 | 360x451 |
+| night sunsalutation | 57.7 | 0/184 | 5.3 / 7.1 / 14.2 | 411x551 |
+| night taichi | 57.7 | 0/185 | 5.3 / 7.0 / 13.2 | 411x515 |
+| night workout | 57.7 | 0/185 | 5.6 / 7.3 / 15.2 | 411x515 |
+| night workout-short | 57.7 | 0/184 | 4.9 / 6.7 / 12.5 | 411x515 |
+| night workout-custom | 57.7 | 0/182 | 4.6 / 5.9 / 12.7 | 411x515 |
+| day whm | 57.7 | 0/182 | 7.3 / 8.6 / 13.5 | 411x515 |
+| day meditation | 57.7 | 0/183 | 5.2 / 6.4 / 11.1 | 411x515 |
+| day patterns | 57.4 | 1/183 | 5.1 / 6.6 / 49.8 | 411x515 |
+| day astral_projection | 56.8 | 3/181 | 6.5 / 9.0 / 40.4 | 360x451 |
+| day sunsalutation | 57.7 | 0/186 | 5.7 / 7.1 / 17.2 | 411x551 |
+| day taichi | 57.7 | 0/186 | 5.5 / 7.1 / 15.8 | 411x515 |
+| day workout | 57.1 | 1/182 | 5.1 / 6.3 / 42.1 | 411x515 |
+| day workout-short | 57.7 | 0/184 | 5.2 / 6.9 / 14.7 | 411x515 |
+| day workout-custom | 57.7 | 0/184 | 5.4 / 6.9 / 16.7 | 411x515 |
+
+| Window | Presentation gaps | Over 1.5 refresh periods | Render through swap | Three draws | Down to fresh presentation |
+|---|---|---|---|---:|---|
+| both idle | 17.3 / 17.4 / 52.0 | 9/3298 (0.3%) | 6.6 / 14.4 / 17.9 | 3297 | — |
+| both swipe | 17.3 / 17.9 / 173.2 | 31/627 (4.9%) | 7.8 / 16.5 / 92.0 | 290 | 30.8 / 41.7 / 41.7 |
+| both tab | 17.3 / 103.9 / 138.6 | 23/122 (18.9%) | 6.8 / 21.1 / 55.9 | 83 | — |
+| both rest | — | — | — | 0 | — |
+| day idle | 17.3 / 17.4 / 52.0 | 5/1651 (0.3%) | 6.9 / 14.6 / 16.7 | 1651 | — |
+| day swipe | 17.3 / 34.5 / 173.2 | 16/315 (5.1%) | 8.7 / 16.7 / 36.0 | 145 | 33.8 / 38.4 / 38.4 |
+| day tab | 17.3 / 103.9 / 138.6 | 13/70 (18.6%) | 6.1 / 23.9 / 55.9 | 53 | — |
+| day rest | — | — | — | 0 | — |
+| night idle | 17.3 / 17.4 / 34.7 | 4/1647 (0.2%) | 6.3 / 14.1 / 17.9 | 1646 | — |
+| night swipe | 17.3 / 17.9 / 155.9 | 15/312 (4.8%) | 6.3 / 16.4 / 92.0 | 145 | 24.8 / 41.7 / 41.7 |
+| night tab | 17.3 / 121.3 / 138.6 | 10/52 (19.2%) | 7.1 / 21.0 / 39.1 | 30 | — |
+| night rest | — | — | — | 0 | — |
+| theme taps | 17.3 / 363.7 / 363.7 | 3/18 (16.7%) | 7.2 / 57.0 / 57.0 | 21 | — |
+
+| Card | Hands-off frames | Hands-off gaps | PSS MiB | Swipe gaps | Longest swipe silence | Down to fresh |
+|---|---:|---|---:|---|---:|---:|
+| night whm | 181 | 17.3 / 17.4 / 34.7 | 234.2 | 17.3 / 17.4 / 121.2 | 201.0 | 16.201 |
+| night meditation | 184 | 17.3 / 17.4 / 34.6 | 225.7 | 17.3 / 104.0 / 155.7 | 155.7 | 23.821 |
+| night patterns | 183 | 17.3 / 17.4 / 17.5 | 212.5 | 17.3 / 86.5 / 138.6 | 138.6 | 26.848 |
+| night astral_projection | 183 | 17.3 / 17.4 / 34.7 | 229.7 | 17.3 / 86.6 / 155.9 | 155.9 | 22.94 |
+| night sunsalutation | 185 | 17.3 / 17.4 / 17.5 | 194.2 | 17.3 / 17.4 / 34.6 | 34.6 | 33.253 |
+| night taichi | 186 | 17.3 / 17.4 / 17.5 | 198.1 | 17.3 / 17.4 / 17.4 | 17.4 | 20.075 |
+| night workout | 186 | 17.3 / 17.4 / 17.5 | 201.9 | 17.3 / 17.4 / 34.7 | 34.7 | 36.707 |
+| night workout-short | 185 | 17.3 / 17.4 / 17.5 | 209.4 | 17.3 / 17.5 / 34.7 | 34.7 | 24.812 |
+| night workout-custom | 183 | 17.3 / 17.4 / 17.5 | 191.2 | 17.3 / 17.4 / 51.9 | 51.9 | 41.701 |
+| day whm | 183 | 17.3 / 17.4 / 17.4 | 211.5 | 17.3 / 86.7 / 173.2 | 173.2 | 38.449 |
+| day meditation | 184 | 17.3 / 17.4 / 17.5 | 207.9 | 17.3 / 86.5 / 155.9 | 155.9 | 33.44 |
+| day patterns | 184 | 17.3 / 17.4 / 34.6 | 197.7 | 17.3 / 86.6 / 138.6 | 138.6 | 23.077 |
+| day astral_projection | 182 | 17.3 / 17.4 / 34.6 | 216.9 | 17.3 / 86.6 / 155.9 | 155.9 | 20.513 |
+| day sunsalutation | 187 | 17.3 / 17.4 / 17.4 | 194.8 | 17.3 / 17.4 / 17.4 | 17.4 | 36.448 |
+| day taichi | 187 | 17.3 / 17.4 / 17.7 | 186.8 | 17.3 / 17.4 / 17.6 | 17.6 | 33.802 |
+| day workout | 183 | 17.3 / 17.4 / 52.0 | 191.4 | 17.3 / 34.5 / 34.7 | 34.7 | 30.757 |
+| day workout-short | 185 | 17.3 / 17.4 / 17.5 | 202.4 | 17.3 / 34.7 / 34.7 | 34.7 | 34.301 |
+| day workout-custom | 185 | 17.3 / 17.4 / 17.4 | 198.7 | 17.3 / 34.7 / 51.9 | 51.9 | 34.363 |
+
+| Tap | Dispatch CPU | Dispatch wall | Release to swap | Release to next presentation after swap |
+|---|---:|---:|---|---|
+| toggle-0 | 267.0 | 285.1 | 388.2–390.2 | 416.6–418.6 |
+| night/tab/sunsalutation | 87.7 | 94.4 | 160.4–162.4 | 177.7–179.7 |
+| night/tab/taichi | 61.8 | 61.8 | 102.6–104.6 | 115.5–117.5 |
+| night/tab/workout | 74.0 | 76.5 | 115.3–117.3 | 161.3–163.3 |
+| toggle-1 | 234.6 | 238.5 | 343.7–345.7 | 360.3–362.3 |
+| day/tab/whm | 67.5 | 67.6 | 172.3–174.3 | 206.6–208.6 |
+| day/tab/sunsalutation | 68.1 | 68.1 | 132.1–134.1 | 171.5–173.5 |
+| day/tab/taichi | 54.8 | 54.8 | 90.5–92.5 | 105.8–107.8 |
+| day/tab/workout | 28.4 | 28.4 | 66.5–68.5 | 68.0–70.0 |
+
+14 native settles, 310 sliding swaps in the capture windows and 10 Three draws through the scheduled end of motion.
+
+| Phase | Samples | Median / p95 / worst ms |
+|---|---:|---|
+| Native down to up | 14 | 237.6 / 240.6 / 240.6 |
+| Down to first sliding swap | 14 | 24.1 / 44.4 / 44.4 |
+| Presentation gaps through settle | 271 | 17.3 / 17.4 / 17.9 |
+| Sliding render to swap | 310 | 7.5 / 16.5 / 17.6 |
+| Tree rebuild after release | 14 | 41.4 / 93.0 / 93.0 |
+| Longest silence after settle | 14 | 138.6 / 201.0 / 201.0 |
+
+PSS started at 239.3 MiB, reached 239.3 MiB in samples and ended at 191.7 MiB.
