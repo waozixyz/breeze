@@ -3,7 +3,7 @@
 set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
-sdk="$workspace/ziran"
+sdk="$workspace/ziran/ziran"
 revision=65d9938aeae6920c226a1e1809523abb25d8c19b
 if [ ! -d "$sdk/.git" ]; then
     git init -q "$sdk"
@@ -19,7 +19,7 @@ import sys
 
 workspace = Path(sys.argv[1])
 revision = sys.argv[2]
-sdk = workspace / 'ziran'
+sdk = workspace / 'ziran' / 'ziran'
 packages = json.loads(Path('ziran.lock').read_text())['packages']
 # The SDK build and its symlinks read the compiler, runtime, specification and
 # module submodules at the SDK's own pins.
@@ -29,7 +29,7 @@ subprocess.run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', 
 for name, record in packages.items():
     if 'source' not in record:
         continue
-    source = record['source'].replace('../../ziran/ziran/modules/', '../../ziran/modules/')
+    source = record['source']
     repo = (workspace / 'waozi/breeze' / source).resolve()
     commit = record['commit']
     if name.startswith('waozi/') and repo.parent == workspace / 'waozi' and repo == workspace / name:
@@ -58,7 +58,6 @@ app="$workspace/waozi/breeze"
 mkdir -p "$app"
 trap 'rm -rf -- "$app"' EXIT
 git archive HEAD | tar -x -C "$app"
-# The release archive keeps the SDK directly under the workspace.
-sed -i 's|[.][.]/[.][.]/ziran/ziran/modules/|../../ziran/modules/|g' "$app/ziran.toml" "$app/ziran.lock"
+# The release archive unpacks to the ziran/ziran and waozi layout the release scripts resolve.
 "$app/release/update-version.sh"
 tar -czf "$RUNNER_TEMP/source.tar.gz" -C "$workspace" ziran waozi

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 022
-app=../waozi/breeze
+app=../../waozi/breeze
 export ZIRAN_DISTRIBUTION=direct
 # Capability remains opt-in; merchant activation is an independent issuer gate.
 export ZIRAN_WALT_PAY=${ZIRAN_WALT_PAY:-0}

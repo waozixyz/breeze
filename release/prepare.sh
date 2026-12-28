@@ -10,15 +10,15 @@ python3 - <<'PY'
 from pathlib import Path
 import json
 root = Path.cwd()
-packages = json.loads(Path('../waozi/breeze/ziran.lock').read_text())['packages']
-for app in Path('../waozi').glob('*/ziran.toml'):
+packages = json.loads(Path('../../waozi/breeze/ziran.lock').read_text())['packages']
+for app in Path('../../waozi').glob('*/ziran.toml'):
     if not app.with_name('ziran.lock').is_file():
         continue
     rows = ['[links]']
     for name in sorted(packages.keys() & json.loads(app.with_name('ziran.lock').read_text())['packages'].keys()):
         # ziran/* comes from the SDK's own modules, which source.sh checked
         # against the lock: one root per package.
-        source = root / ('modules' if name.startswith('ziran/') else '../waozi') / name.split('/')[1]
+        source = root / ('modules' if name.startswith('ziran/') else '../../waozi') / name.split('/')[1]
         source = source.resolve()
         if not source.is_dir():
             raise ValueError(name)
@@ -26,4 +26,4 @@ for app in Path('../waozi').glob('*/ziran.toml'):
             rows.append(f'"{name}" = "{source}"')
     app.with_name('ziran.local.toml').write_text('\n'.join(rows) + '\n')
 PY
-(cd ../waozi/breeze && ../../ziran/ziran install)
+(cd ../../waozi/breeze && ../../ziran/ziran/ziran install)
