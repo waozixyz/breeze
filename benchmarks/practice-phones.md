@@ -225,6 +225,14 @@ Both immediate starts arrived within 13 ms of selection. The 251 ms interval ove
 
 All eight screenshots showed the selected guide. Display followed swap by 25–47 ms. No trial proves a start just beyond the 250 ms deadline. Guide 0's immediate trial recorded two model reuses, eight texture decodes and nine uploads starting between Start and draw. Guide 1's two-second trial still recorded seven decodes and eight uploads in that interval. The traces include overlapping work and neighbouring canvases. They cannot assign every upload to the runner or establish audio synchronization. This build changed the app image and instrumentation, so these single observations cannot establish a speedup over build 284.
 
+### Start dispatch and first presentation
+
+The Android host timestamps input swap start and return inside the corresponding frame interval. `moto-practice-stages.py` requires a single containing interval and uses its exact EGL display record. This identifies the first scene submitted for Start. Its timestamp alone cannot prove which controls visibly changed.
+
+In the immediate trials, Start dispatch began 117.8–119.8 ms and 146.3–148.3 ms after the respective taps. Tab selection took 82.7 and 102.8 ms of dispatch time and finished only 9.0 and 8.6 ms before Start dispatch. The other six starts waited 12.8–24.7 ms. Start dispatch itself took 75.7–112.1 ms across all eight runs.
+
+Six first scenes contained the populated pose. In the other two runs the first scene appeared at 250.6–252.6 ms (guide 0, immediate) and 175.3–177.3 ms (guide 1, two seconds). The pose followed 294.4 and 242.4 ms later respectively. This separates the delay before Start dispatch from preparation still outstanding after the first presentation.
+
 ## Android lifecycle
 
 `lifecycle` releases the phone lock between two isolated installs. The first sends Back just after Start, dismisses the exit confirmation with Back, delivers `RUNNING_LOW` and presses Home. The second presses Home immediately after Start. Both return through the launcher, check the PID and window mode, then tap Pause. Inspect the foreground screenshots to verify the confirmation, resumed guide and change of button. A trim signal tests the notification path only. It does not reproduce process eviction.

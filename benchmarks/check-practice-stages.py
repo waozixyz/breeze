@@ -56,6 +56,18 @@ early['displays_ns'] = [[5, 99_999_999, 120_000_000]]
 assert stages(early)['pose_display_ms'] is None
 early['displays_ns'].append([6, 100_000_000, 130_000_000])
 assert stages(early)['pose_display_ms'] == [127, 129]
+# Controls can reach the screen before the populated pose. Match the entire
+# input swap within a single frame and reject a cross-frame interval.
+control = dict(early, swaps_ns=[[5_000_000, 40_000_000], *early['swaps_ns']],
+               displays_ns=[[4, 40_000_000, 60_000_000], *early['displays_ns']])
+scene = dict(swap_start_ns=32_000_000, swap_end_ns=39_999_000)
+control['events'] = [dict(early['events'][0], first_scene=scene,
+                          first_swap_ns=39_999_000, dispatch_start_ns=4_000_000)]
+assert stages(control)['dispatch_start_ms'] == [1, 3]
+assert stages(control)['first_scene_display_ms'] == [57, 59]
+assert stages(control)['pose_display_ms'] == [127, 129]
+scene['swap_start_ns'] = 4_999_999
+assert stages(control)['first_scene_display_ms'] is None
 early['displays_ns'].append([7, 100_000_000, 140_000_000])
 assert stages(early)['pose_display_ms'] is None
 early['presentation_ns'] = [2_000_000, 13_000_000, 24_000_000, 150_000_000]
