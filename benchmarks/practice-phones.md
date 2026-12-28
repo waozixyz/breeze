@@ -276,3 +276,9 @@ The longest gap was 50.008 ms, just above the 50 ms target. No texture decode ev
 | 1 | 2000 | 2008.7–2012.7 | 86.5–88.5 | 219.1–221.1 | 82.8 |
 
 All eight screenshots showed the selected guide. Six poses appeared within 100 ms. The requested 249 and 251 ms trials cannot establish the exact warmup boundary. After a two-second dwell, guide 1 reused the parsed model but logged six texture decodes and subsequent uploads. Its first scene preceded the populated pose by 132.7 ms. No other trial logged a decode. Display timing alone cannot establish audible cue alignment.
+
+### Pixel 4a narration and restart on 288
+
+[Three ordinary starts and playback controls](pixel4a-yoga-288.json) displayed the guide at 76.9–78.9, 91.0–93.0 and 96.2–98.2 ms. Android reported playback for both enabled guides and none for the disabled control. Screenshots confirmed the intended guide in all three cases. The Tai Chi Lessons screenshots showed the list moving from Posture and breathing to Stances and Stepping. The input trace did not identify the first changed Lessons frame.
+
+[Same-process restarts](pixel4a-repeat-288.json) passed pause, breath-bar hold, resume, exit and restart for both guides. Guide 0 displayed at 76.6–78.6 and 76.4–78.4 ms with zero texture decodes. Guide 1 displayed at 232.4–234.4 and 153.7–155.7 ms with six texture decodes each time. Returning to the banner and restarting in one process did not eliminate the second guide's delay. All disposable test packages were removed.
