@@ -6,6 +6,7 @@
     "jsx": "preserve",
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": false,
     "lib": ["ES2022"],
     "types": [],
@@ -36,5 +37,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "../../ziran/ziran/types/ziran-core.d.ts"],
-  "exclude": ["modules", "build", "benchmarks/react-native"]
+  "exclude": ["modules", "build", "benchmarks/react-native", "src/device/web.ts"]
 }

@@ -69,8 +69,12 @@ bounded to 512 MiB and expire after a week without use.
 ```sh
 sh ../../waozi/breeze/android/current-tree.sh
 PATH="$PWD/node_modules/.bin:$PATH" python3 tools/check-installed-types.py ../../waozi/breeze/tsconfig.json
+./node_modules/.bin/tsc -p ../../waozi/breeze/tsconfig.web.json
 ./ziran check ../../waozi/breeze/app.tsx
 ```
+
+The browser device provider has its own type check so browser globals stay
+out of the portable React Native components.
 
 ## Shared application packages
 

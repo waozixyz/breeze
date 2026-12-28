@@ -35,7 +35,7 @@ jobs:
           github-server-url: https://git.waozi.xyz
           repository: ziran/ziran
           ref: 9e10ee50a75df02fcbf15e1e813e58cf67dc4c3c
-          path: ziran
+          path: ziran/ziran
           persist-credentials: false
           submodules: true
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
@@ -103,7 +103,7 @@ jobs:
           persist-credentials: false
           token: ${{ secrets.BREEZE_ROUTINES_READ_TOKEN }}
       - name: Build Ziran and verify dependencies
-        working-directory: ziran
+        working-directory: ziran/ziran
         run: |
           set -eu
           echo /usr/local/lib/gitea-native/sdk/node-v22.23.5/bin >> "$GITHUB_PATH"
@@ -112,10 +112,8 @@ jobs:
           npm ci --prefer-offline --no-audit --no-fund
           sh modules/oqs/prepare.sh
           make -j2 build/ziran-compile build/ziran-run
-          cd ../waozi/breeze
-          # The runner checks the SDK out directly at workspace/ziran.
+          cd ../../waozi/breeze
           git diff --exit-code -- ziran.lock
-          sed -i 's|[.][.]/[.][.]/ziran/ziran/modules/|../../ziran/modules/|g' ziran.toml ziran.lock
           lock_hash=$(git hash-object ziran.lock)
           python3 - <<'PY'
           import json, pathlib, re, subprocess
@@ -123,22 +121,25 @@ jobs:
           for name, source in lock['sources'].items():
               revision = lock['packages'][name]['commit']
               assert re.fullmatch('[0-9a-f]{40}', revision)
-              assert pathlib.Path(source).resolve() == pathlib.Path('../..',name.replace('ziran/', 'ziran/modules/')).resolve()
+              assert pathlib.Path(source).resolve() == pathlib.Path('../..',name.replace('ziran/', 'ziran/ziran/modules/')).resolve()
               git = ['git','-C',source]
               actual = subprocess.check_output(git + ['rev-parse', 'HEAD'], text=True).strip()
               if actual != revision:
                   raise SystemExit(f'{name} checkout {actual} differs from lock {revision}')
           PY
-          ../../ziran/ziran install
+          ../../ziran/ziran/ziran install
           test "$(git hash-object ziran.lock)" = "$lock_hash"
       - name: Compile, inspect and test the portable application
         working-directory: waozi/breeze
         run: |
           set -eu
-          ../../ziran/ziran check app.tsx
-          ../../ziran/ziran build app.tsx --target zx01 -o "$RUNNER_TEMP/breeze.zx"
-          ../../ziran/ziran inspect "$RUNNER_TEMP/breeze.zx" >/dev/null
+          python3 ../../ziran/ziran/tools/check-installed-types.py tsconfig.json
+          ../../ziran/ziran/node_modules/.bin/tsc -p tsconfig.web.json
+          ../../ziran/ziran/ziran check app.tsx
+          ../../ziran/ziran/ziran run tests/shared-navigation.test.ts
+          ../../ziran/ziran/ziran build app.tsx --target zx01 -o "$RUNNER_TEMP/breeze.zx"
+          ../../ziran/ziran/ziran inspect "$RUNNER_TEMP/breeze.zx" >/dev/null
           sha256sum "$RUNNER_TEMP/breeze.zx"
           cd ../routines
-          ../../ziran/ziran run tests/feedback.ts
-          ../../ziran/ziran run tests/engine.ts
+          ../../ziran/ziran/ziran run tests/feedback.ts
+          ../../ziran/ziran/ziran run tests/engine.ts
