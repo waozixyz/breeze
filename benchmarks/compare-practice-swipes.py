@@ -7,13 +7,30 @@ import runpy
 stats = runpy.run_path('benchmarks/moto-banner-report.py')['stats']
 
 
+def first_draw_display(sample, end):
+    """Match the first subsequent Three draw to its own displayed frame."""
+    draw = min((t for t, _, _ in sample['three_draws'] if t >= end), default=None)
+    if draw is None:
+        return None
+    swaps = [b for a, b in sample['swaps_ns'] if a <= draw <= b]
+    if len(swaps) != 1:
+        return None
+    times = {at for _, swap, at in sample['displays_ns'] if swap == swaps[0] and at >= draw}
+    return times.pop() - end if len(times) == 1 else None
+
+
+def boundary(sample, release):
+    if release:
+        end, = [a for phase, a, _ in sample['ui_work_ns']
+                if phase == 'release' and a >= sample['native_up_ns']]
+        return end
+    return sample['settle_ns'][-1][1]
+
+
 def metrics(sample, release):
     lo, hi = sample['window_ns']
     up = sample['native_up_ns']
-    if release:
-        end, = [a for phase, a, _ in sample['ui_work_ns'] if phase == 'release' and a >= up]
-    else:
-        end = sample['settle_ns'][-1][1]
+    end = boundary(sample, release)
     if not lo < up <= end < hi:
         raise ValueError('Incomplete settle window')
     shown = [t for t in sample['presentation_ns'] if lo <= t <= hi]
@@ -50,6 +67,21 @@ def compare(before, after, release=False):
     for name in rows[0][0]:
         values = [stats([v for row in group for v in row[name]]) for group in rows]
         print(f'| {name} | {values[0]} | {values[1]} |')
+
+    if all('displays_ns' in run[k] and 'model_events' in run[k] for run in runs for k in keys):
+        for tab, workout in [('Meditation', False), ('Workout', True)]:
+            group = [k for k in keys if k.split('/')[-1].startswith('workout') == workout]
+            if not group:
+                continue
+            decodes = [sum(event.startswith('stage=decode ') for k in group
+                           for event in run[k]['model_events']) for run in runs]
+            print(f'| {tab} decode events across {len(group)} windows | {decodes[0]} | {decodes[1]} |')
+            pairs = [[first_draw_display(run[k], boundary(run[k], release)) for run in runs]
+                     for k in group]
+            matched = [pair for pair in pairs if None not in pair]
+            left, right = [stats([pair[i] for pair in matched]) for i in range(2)]
+            print(f'| {tab} first Three draw to screen, from boundary '
+                  f'({len(matched)}/{len(group)} pairs) | {left} | {right} |')
 
 
 if __name__ == '__main__':

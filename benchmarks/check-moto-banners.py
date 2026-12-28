@@ -92,3 +92,18 @@ for path in sorted(path for name in ('moto', 'pixel4a') for kind in ('banners', 
         doc = 'practice-phones.md' if path.name.startswith('pixel4a-') else 'moto-banners.md'
         assert output.getvalue() in (captures/doc).read_text()
     print('PASS all', count, 'recorded windows and published tables for', path.name)
+
+compare = runpy.run_path('benchmarks/compare-practice-swipes.py')
+first = compare['first_draw_display']
+trace = json.loads((captures/'moto-transitions-286.json').read_text())['samples']
+row = trace['night/swipe/meditation']
+end = compare['boundary'](row, False)
+assert round(first(row, end)/ms, 1) == 349.3
+# The earlier cached frame and later draws cannot stand in for missing display data.
+row = dict(three_draws=[[25, '1x1', 1], [45, '1x1', 1]], swaps_ns=[[20, 30], [40, 50]],
+           displays_ns=[[1, 19, 34], [3, 50, 65]])
+assert first(row, 10) is None and first(row, 35) == 30
+assert first(row, 46) is None
+row['displays_ns'].extend([[2, 30, 40], [2, 30, 41]])
+assert first(row, 10) is None
+print('PASS first Three display correlation, missing and ambiguous frames')
