@@ -244,3 +244,18 @@ Six first scenes contained the populated pose. In the other two runs the first s
 On Pixel 4a build 284, the first run entered pinned mode. The immediate Home run was backgrounded without a pinned window at the two-second observation. Both returned to the correct fullscreen guide in the original process and responded to Pause.
 
 On Moto build 284, both runs entered pinned mode, including Home immediately after Start. Both returned to the original fullscreen process. Screenshots showed the Sun Salutation guide with Pause available, then Play after tapping Pause. Both phones showed the exit confirmation on early Back and returned to the guide on a second Back.
+
+## Pixel 4a build 288
+
+The [18-window swipe run](pixel4a-transitions-288.json) used the offline dual-ABI development APK `84c45943` and image `1cae7e6e` on physical ARM64. Sources at build start were Breeze `ebb105269`, linked Practice `38b94d1e` including Yoga `8185ea26`, Lumi `2f9b85df`, SDK `3a604de1b` and Three `e44adc2ca`. The existing compiler changed on disk from `f6276e8d` to `191d2d99` at 20:49 UTC, after image, native units and service generation at 20:42. Compare complete builds. The packaging, runtime and phone conditions changed together.
+
+All forward, reverse and short drags saved the expected selection. `compare-practice-swipes.py --release` compared 14 actual changes using callback entry in both builds. Values are median / p95 / worst in milliseconds.
+
+| Measure | 284 | 288 |
+|---|---:|---:|
+| Motion intervals | 16.6 / 16.6 / 16.6 | 16.6 / 16.6 / 16.9 |
+| Longest gap across or after landing | 66.4 / 133.0 / 133.0 | 33.2 / 50.0 / 50.0 |
+| Tree work per release | 8.4 / 24.4 / 24.4 | 8.7 / 21.1 / 21.1 |
+| Layout work per release | 5.4 / 7.0 / 7.0 | 5.6 / 8.1 / 8.1 |
+
+The longest gap was 50.008 ms, just above the 50 ms target. No texture decode events appeared in the 14 change windows. From release callback entry to the display of the first subsequent Three draw, Meditation measured 95.2 / 113.2 / 113.2 across eight changes and Workout 62.2 / 78.8 / 78.8 across six. Build 284 lacks equivalent decode and EGL records. Peak RSS was 367.0 MiB, with no older peak for comparison. The disposable package was removed.
