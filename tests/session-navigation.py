@@ -196,9 +196,8 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     click('fixture-lumi')
                     result = wait(lambda s: s['receipt'] != before and s['receipt'].startswith('['),
                                   'Lumi reads saved data from current node')
-                    habits, routines = map(json.loads, json.loads(result['receipt']))
+                    habits, = map(json.loads, json.loads(result['receipt']))
                     assert [row['name'] for row in habits['items']] == [expected], habits
-                    assert isinstance(routines.get('items'), list), routines
 
                 def accounts():
                     click('fixture-reminders')
@@ -241,7 +240,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     wait(lambda s: s.get('node') == original and bool(s.get('firstDay')),
                          'Returning to the original node restores its local habits')
                     lumi_habits('First node local habit')
-                    print('PASS Lumi reads scoped habits and routines across node switches', flush=True)
+                    print('PASS Lumi reads scoped habits across node switches', flush=True)
                     click('breeze-tab-practice')
                     home()
                     start()

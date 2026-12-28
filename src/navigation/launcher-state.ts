@@ -13,7 +13,6 @@ const titles: Record<string, string> = {
   lumi: "achievement_group_lumi",
   habits: "tab_habits",
   practice: "tab_practice",
-  routines: "tab_routines",
   lists: "tab_elist",
   diary: "tab_diary",
   more: "more",
@@ -23,7 +22,7 @@ const titles: Record<string, string> = {
   breaks: "breaks_title",
   account: "tab_profile"
 };
-export const installed = ["lumi", "habits", "practice", "routines", "lists", "diary"];
+export const installed = ["lumi", "habits", "practice", "lists", "diary"];
 if (guestsDebugEnabled()) {
   installed.push("guests");
 }
@@ -173,7 +172,6 @@ export function movePin(id: string, delta: number) {
 }
 
 export function nativeTab(id: string): Tab | undefined {
-  if (id === "routines") return "routines";
   if (id === "practice") return "practice";
   if (id === "diary") return "diary";
   if (id === "habits") return "habits";

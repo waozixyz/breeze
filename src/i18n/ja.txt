@@ -32,7 +32,6 @@ apps_previous|前へ
 apps_next|次へ
 apps_tab_profile|プロフィール
 apps_tab_habits|習慣
-apps_tab_routines|ルーティン
 apps_tab_practice|練習
 apps_tab_diary|日記
 apps_tab_elist|リスト
@@ -345,4 +344,4 @@ report_sent|送信しました。
 report_failed|送信を確認できません。もう一度お試しください。
 report_connect|送信するにはアカウントに接続してください。
 report_size|32 KB 以下にしてください。
-lumi_data|今回と直前の最大3件のメッセージ、文字起こしする録音。回答のために、Lumi は端末の習慣、達成記録、ルーティン、リスト、練習履歴、日記の文章も読み取れます。これらのデータはアカウントのサーバーとその AI モデルに送信されます。
+lumi_data|今回と直前の最大3件のメッセージ、文字起こしする録音。回答のために、Lumi は端末の習慣、達成記録、リスト、練習履歴、日記の文章も読み取れます。これらのデータはアカウントのサーバーとその AI モデルに送信されます。

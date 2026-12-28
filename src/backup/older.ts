@@ -14,7 +14,6 @@ export interface OlderBackup {
   habits?: NonNullable<ReturnType<typeof olderHabitsBackup>>;
   practice?: NonNullable<ReturnType<PracticeBackupAccess["read"]>>;
   lists?: ListsBackup;
-  routines?: { text: string; count: number };
   missing: number;
 }
 

@@ -1,6 +1,6 @@
 # Native development install
 
-Build the full shell, including the locally linked Routines app, from Breeze:
+Build the full shell from Breeze:
 
 ```sh
 sh android/current-tree.sh
@@ -19,5 +19,5 @@ The development installation on Luna (`ssh luna-laptop`, user `luna`) uses
 `/home/luna/.local/lib/inner-breeze/`, with the stable launcher symlink
 `/home/luna/.local/bin/inner-breeze`. Omega's launcher is
 `/home/wao/.local/bin/inner-breeze`, pointing to this checkout's `build/launch`.
-These are full native Breeze installations, including Routines in Apps.
+These are full native Breeze installations.
 Installing a build does not publish a release.

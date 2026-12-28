@@ -32,7 +32,6 @@ apps_previous|Previous
 apps_next|Next
 apps_tab_profile|Profile
 apps_tab_habits|Habits
-apps_tab_routines|Routines
 apps_tab_practice|Practice
 apps_tab_diary|Diary
 apps_tab_elist|Lists
@@ -345,4 +344,4 @@ report_sent|Report sent.
 report_failed|Delivery unconfirmed. Try again.
 report_connect|Connect your account to send.
 report_size|Shorten the report to 32 KB.
-lumi_data|Your message, up to three earlier messages and recordings you transcribe. For answers, Lumi can also request saved habits, check-ins, routines, lists, practice history and diary text from this device. These records go to your account server and its AI model.
+lumi_data|Your message, up to three earlier messages and recordings you transcribe. For answers, Lumi can also request saved habits, check-ins, lists, practice history and diary text from this device. These records go to your account server and its AI model.

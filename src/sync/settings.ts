@@ -28,9 +28,10 @@ function preferences(scope: AccountScope, currentSession: () => boolean) {
     selectedScope()?.node === scope.node &&
     selectedScope()?.owner === scope.owner;
   let version: DocumentVersion | undefined;
-  let paused: AppId[] = [];
+  // Names of apps this version does not have stay in the saved list.
+  let paused: string[] = [];
   let write: DocumentWrite | undefined;
-  let next: AppId[] = [];
+  let next: string[] = [];
   let clear: AppId[] = [];
   let removal: ReturnType<typeof removeRemote> | undefined;
   let seen: number | undefined;
@@ -63,7 +64,7 @@ function preferences(scope: AccountScope, currentSession: () => boolean) {
       if (
         value.ok &&
         Array.isArray(value.value) &&
-        value.value.every((id) => apps.includes(id))
+        value.value.every((id) => typeof id === "string")
       ) {
         version = { text: saved.text };
         paused = value.value;
@@ -77,7 +78,10 @@ function preferences(scope: AccountScope, currentSession: () => boolean) {
   function save(disabled: AppId[], erase: AppId[]) {
     if (!current() || !version || busy() || working.value) return false;
     clear = erase;
-    next = apps.filter((id) => disabled.includes(id) || erase.includes(id));
+    next = [
+      ...apps.filter((id) => disabled.includes(id) || erase.includes(id)),
+      ...paused.filter((id) => !apps.some((known) => known === id))
+    ];
     write = local.writeIf(name, JSON.stringify(next), version);
     if (!write) return finish("apps_write_error");
     working.value = true;

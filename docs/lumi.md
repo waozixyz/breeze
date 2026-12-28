@@ -18,7 +18,7 @@ It opens directly in chat. [Apps](../src/navigation/launcher.tsx) owns launcher 
   messages on entry and loads older messages on request.
 - To use Lumi online, open the wrench, review the account connection and agree.
   The account server receives up to four chat messages. Its model can request
-  saved habits, check-ins, routines, lists, practice history and diary entries
+  saved habits, check-ins, lists, practice history and diary entries
   for the current account. Tool results stay out of saved chat history.
   Earlier chat-only approval requires a new decision. Switching offline
   cancels pending reads. A custom provider has no local data tools.

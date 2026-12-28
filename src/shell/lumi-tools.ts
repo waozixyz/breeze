@@ -9,7 +9,6 @@ const sources = [
   ["read_habits", "Saved habits, schedules and goals"],
   ["read_habit_days", "Habit check-ins and counts by local date"],
   ["read_habit_entries", "Individual habit sessions and check-in answers"],
-  ["read_routines", "Saved routines, schedules and ordered steps"],
   ["read_practice", "Practice sessions, durations, rounds and moods"],
   ["read_lists", "Task list names and IDs"],
   ["read_list", "All tasks including completed tasks and notes. Specify list_id from read_lists"],

@@ -49,9 +49,9 @@ function tool(name, args = {}) {
 }
 const ask = start();
 assert.equal(reads.length, 0);
-reply = { role: "assistant", tool_calls: [tool("read_habits"), tool("read_routines"), tool("read_diary", { date: 20261228 })] };
+reply = { role: "assistant", tool_calls: [tool("read_habits"), tool("read_diary", { date: 20261228 })] };
 assert.equal(ask.poll().state, "pending");
-assert.deepEqual(reads.map(r => r.name), ["read_habits", "read_routines", "read_diary"]);
+assert.deepEqual(reads.map(r => r.name), ["read_habits", "read_diary"]);
 assert.equal(reads.at(-1).date, 20261228);
 assert.equal(JSON.parse(turns.at(-1).messages[2].content).next_offset, 50);
 reply = { role: "assistant", tool_calls: [tool("read_list", { list_id: "chores", offset: 50 })] };
@@ -64,7 +64,7 @@ const stale = start();
 owner = "two";
 reply = { role: "assistant", tool_calls: [tool("read_habits")] };
 assert.equal(stale.poll().state, "failed");
-assert.equal(reads.length, 4);
+assert.equal(reads.length, 3);
 owner = "one";
 reply = { role: "assistant", tool_calls: [tool("report_feedback", { message: "Lost progress\nAfter PiP" })] };
 assert.equal(start().poll().text, "review");

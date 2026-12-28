@@ -176,7 +176,7 @@ export default (
       <div style="position:fixed;top:0;right:0;z-index:30000;display:flex">
         <div style="display:flex" onClick={() => true}>
           <button id="fixture-lumi" onClick={() => {
-            receipt = JSON.stringify([readLumiTool("read_habits", {}), readLumiTool("read_routines", {})]);
+            receipt = JSON.stringify([readLumiTool("read_habits", {})]);
             return true;
           }}>Read</button>
           <div id="fixture-card-icon">+</div>

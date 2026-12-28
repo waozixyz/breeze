@@ -202,7 +202,7 @@ def habit_flush():
     print('all ten taps survived:', len(days), 'days', flush=True)
 
 def signed_in():
-    defaults = ['diary', 'practice', 'habits', 'lists', 'routines']
+    defaults = ['diary', 'practice', 'habits', 'lists']
     start('sync')
     wait(lambda: (read().get('sync') or {}).get('enabled') == defaults,
          30, 'expected all default sync switches')

@@ -9,7 +9,6 @@
 - Breathing: refreshed circles and a new guide. Wim Hof counts completed breaths again.
 - Practice: smoother banners and 3D Astral lessons. Resume an interrupted session.
 - Habits: opens faster and scrolls more smoothly.
-- Routines: create one in three steps, pin it, mark favorites and include it in backups.
 - Stars and Dew: preview a circle and its price before buying.
 - Send bug reports from inside Breeze.
 - The Android app is smaller.

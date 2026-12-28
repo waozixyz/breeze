@@ -127,7 +127,7 @@ export function reminderTarget(locale: number, profileOpen = false): string {
   last = second;
   const key = accountKey();
   // A settled, empty schedule has nothing to reschedule on a zone or
-  // permission change. Still consume incoming Habits and Routines intents.
+  // permission change. Still consume incoming Habits intents.
   if (daily && supported.value && !profileOpen && !visible.value && !dirty &&
       scope === key && !rows.value.some((row) => row.enabled)) {
     return openedTarget();
@@ -161,6 +161,5 @@ export function reminderTarget(locale: number, profileOpen = false): string {
 function openedTarget(): string {
   if (!scope) return "";
   const opened = call({ op: "opened" })?.open;
-  if (typeof opened === "string" && opened.startsWith("routine-")) return opened;
   return destination(opened, rows.value);
 }

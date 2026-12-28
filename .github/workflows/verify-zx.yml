@@ -94,14 +94,6 @@ jobs:
           ref: 5fbad034488fc630268c8d25daa6ecad4bf49f6d
           path: waozi/practice
           persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/routines
-          ref: 8520eab4d75f7a4383c6f1c659fc86abc365fc42
-          path: waozi/routines
-          persist-credentials: false
-          token: ${{ secrets.BREEZE_ROUTINES_READ_TOKEN }}
       - name: Build Ziran and verify dependencies
         working-directory: ziran/ziran
         run: |
@@ -140,6 +132,3 @@ jobs:
           ../../ziran/ziran/ziran build app.tsx --target zx01 -o "$RUNNER_TEMP/breeze.zx"
           ../../ziran/ziran/ziran inspect "$RUNNER_TEMP/breeze.zx" >/dev/null
           sha256sum "$RUNNER_TEMP/breeze.zx"
-          cd ../routines
-          ../../ziran/ziran/ziran run tests/feedback.ts
-          ../../ziran/ziran/ziran run tests/engine.ts

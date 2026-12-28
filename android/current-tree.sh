@@ -23,7 +23,7 @@ link_source() {
     )
 }
 
-for app in apps habits diary practice entity lumi lists routines grants; do
+for app in apps habits diary practice entity lumi lists grants; do
     link_source breeze "waozi/$app" "../../waozi/$app"
 done
 # Resolve the shell and its embedded apps against the same SDK sources.

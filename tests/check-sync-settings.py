@@ -16,7 +16,7 @@ store.mkdir(parents=True, exist_ok=True)
 (store / 'backup-case').write_text('sync')
 (store / 'guide').write_text('{"version":1,"step":3,"done":true}')
 file = store / 'test-observation'
-apps = ['diary', 'practice', 'habits', 'lists', 'routines']
+apps = ['diary', 'practice', 'habits', 'lists']
 without_lists = [app for app in apps if app != 'lists']
 
 
@@ -56,6 +56,10 @@ def click(key):
 
 for stage in ['pause', 'cancel', 'confirm', 'restart']:
     file.unlink(missing_ok=True)
+    if stage == 'restart':
+        # An app this version does not have must not stop sync for the others.
+        saved, = (path for path in base.rglob('*') if path.is_file() and path.read_bytes() == b'["diary","lists"]')
+        saved.write_text('["diary","lists","routines"]')
     process = subprocess.Popen([sys.argv[1]], stdout=subprocess.DEVNULL)
     try:
         expected = apps if stage == 'pause' else without_lists[1:] if stage == 'restart' else apps[1:]
@@ -67,6 +71,7 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
             click('diary')
             click('save')
             wait(lambda s, st: s['enabled'] == without_lists and s['notice'] == 'sync_saved')
+            assert saved.read_text() == '["lists","routines"]'
         elif stage == 'pause':
             click('diary')
             click('save')

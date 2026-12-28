@@ -1,5 +1,3 @@
-import type { routinesBackup } from "waozi/routines/v1";
-import { byteLength } from "ziran/text/utf8";
 import { parseJson } from "ziran";
 import { isObject } from "ziran/json/json";
 import type { Workspace } from "ziran/files/workspace";
@@ -17,9 +15,9 @@ export const limits = { maxBytes: 2147483647, maxEntries: 65535 };
 export const filename = "breeze.zip";
 const manifest = "manifest.json";
 const listsFile = "lists/lists.json";
-const routinesFile = "routines/routines.json";
-const routinesLimit = 32 * 1024 * 1024;
-const apps = ["diary", "practice", "habits", "lists", "routines"];
+const apps = ["diary", "practice", "habits", "lists"];
+// Development builds also saved these. Restore the other apps from such a file.
+const skipped = ["routines"];
 export interface Access {
   key: string;
   current: () => boolean;
@@ -27,14 +25,12 @@ export interface Access {
   practice: PracticeBackupAccess;
   habits: HabitsBackupAccess;
   lists: ListsSession;
-  routines?: ReturnType<typeof routinesBackup>;
 }
 export interface Choice {
   diary: boolean;
   practice: boolean;
   habits: boolean;
   lists: boolean;
-  routines: boolean;
   photos: boolean;
   music: boolean;
   restore: boolean;
@@ -50,7 +46,6 @@ export function counts(access: Access, diary: ReturnType<DiaryBackupAccess["coun
     trackBytes: practice.trackBytes,
     habits: access.habits.count().habits,
     lists: listsInBackup(access.lists.lists.value).lists,
-    routines: access.routines?.count() ?? -1,
     deleted: 0
   };
 }
@@ -75,7 +70,6 @@ export function contents(
     trackBytes: audio.reduce((sum, track) => sum + track.size, 0),
     habits: habits ? habitsInBackup(habits).habits : -1,
     lists: lists ? listsInBackup(lists).lists : -1,
-    routines: data.routines?.count ?? -1,
     deleted:
       (d?.deleted ?? 0) +
       (p?.deleted ?? 0) +
@@ -187,18 +181,6 @@ export function pack(access: Access, choice: Choice, root: string) {
         return "done";
       }
     }));
-  if (choice.routines)
-    parts.push(() => ({
-      step: () => {
-        const text = access.routines?.exportBackup();
-        if (!text || byteLength(text) > routinesLimit) return "failed";
-        const count = access.routines?.count();
-        if (count === undefined || count < 0) return "failed";
-        saved.routines = count;
-        zip.writestr(routinesFile, text);
-        return "done";
-      }
-    }));
   const job = sequence(
     access,
     parts,
@@ -262,7 +244,11 @@ export function inspect(
   )
     return undefined;
   const chosen = Object.keys(info.apps);
-  if (!chosen.length || chosen.some((key) => !apps.includes(key))) return undefined;
+  if (
+    !chosen.some((key) => apps.includes(key)) ||
+    chosen.some((key) => !apps.includes(key) && !skipped.includes(key))
+  )
+    return undefined;
   const data: OlderBackup = { missing: info.missing };
   let habitsReader: HabitsRead | undefined;
   for (const key of chosen) {
@@ -280,11 +266,6 @@ export function inspect(
       data.practice = access.practice.read(archive, "practice/");
     }
     if (key === "habits") habitsReader = access.habits.readJob(archive, "habits/");
-    if (key === "routines") {
-      const text = archive.readText(routinesFile, routinesLimit);
-      if (access.routines?.preview(text) !== count) return undefined;
-      data.routines = { text, count };
-    }
     if (key === "lists")
       data.lists = readListsArchive(archive.readText(listsFile, 32 * 1024 * 1024));
     if (
@@ -310,7 +291,6 @@ export function inspect(
     "diary/diary.json",
     "habits/habits.json",
     listsFile,
-    routinesFile,
     "practice/sessions.json",
     "practice/awards.json",
     "practice/settings.json",
@@ -326,6 +306,7 @@ export function inspect(
         const entry = pending[index++];
         const name = entry.name;
         if (!chosen.some((key) => name.startsWith(key + "/"))) return "failed";
+        if (skipped.some((key) => name.startsWith(key + "/"))) continue;
         if (json.includes(name)) continue; // Already checked by its app's reader.
         if (name.startsWith("diary/photos/")) {
           const hash = name.slice(name.lastIndexOf("/") + 1).split(".")[0];
@@ -420,20 +401,6 @@ export function merge(
         },
         finish: () => {
           added += count ?? 0;
-        }
-      };
-    });
-  const routines = data.routines;
-  if (choice.routines && routines)
-    parts.push(() => {
-      const job = access.routines?.restore(routines.text);
-      return {
-        step: () => {
-          const status = job?.step();
-          return status === "working" ? "working" : status === "done" ? "done" : "failed";
-        },
-        finish: () => {
-          added += job?.added ?? 0;
         }
       };
     });

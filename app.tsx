@@ -1,5 +1,3 @@
-import { Panel as RoutinesPanel, createRoutinesModule } from "waozi/routines/embedded";
-import { practiceEvidence, practiceKeys } from "./src/shell/routine-practice";
 import { homeKey } from "./src/launch/keys";
 import { launchTarget } from "./src/launch/controls";
 import { reminderTarget } from "./src/reminders/controller";
@@ -42,9 +40,7 @@ import {
 } from "waozi/entity/profile";
 import {
   App as HabitsPanel,
-  createHabitsModule,
-  routineDayOpen,
-  routineRequest
+  createHabitsModule
 } from "waozi/habits/embedded";
 import { createLinkRegistry } from "ziran/app/links";
 import type { LinkOpen } from "ziran/app/links";
@@ -52,7 +48,6 @@ import {
   App as PracticePanel,
   createPracticeRuntime,
   startExercise,
-  startHostedExercise,
   miniPlayer,
   expandMiniPlayer,
   practiceRunning,
@@ -457,69 +452,12 @@ function navigate(value: Tab): boolean {
   return selectTab(value);
 }
 
-// A guided step borrows the existing player. Only a saved Practice record can
-// complete it. Closing the runner or its results returns to the same checklist.
-let routineReturn: { page: "habits" | "practice"; current: () => boolean } | undefined;
-
-function returnToRoutine(): boolean {
-  const step = routineReturn;
-  if (!step) return false;
-  if (tab.value !== step.page || !step.current()) {
-    routineReturn = undefined;
-    return false;
-  }
-  if (step.page === "habits" ? routineDayOpen() : practiceScrollKey() !== "practice-home") {
-    return false;
-  }
-  routineReturn = undefined;
-  openPage("routines", navigate);
-  return true;
-}
-
-const routinesSession = createRoutinesModule({
-  scope: habitsScope,
-  locale: () => languageCode(language.value),
-  sync: () => syncEnabled("routines"),
-  profile: () => openPage("account", navigate),
-  habit: (request) => {
-    if (request.op !== "open") return routineRequest(habitsSession, request);
-    const scope = habitsScope();
-    if (!scope?.current()) return '{"status":"unavailable"}';
-    const reply = routineRequest(habitsSession, request);
-    if (reply === '{"status":"opened"}') {
-      routineReturn = {
-        page: "habits",
-        current: () => {
-          const active = habitsScope();
-          return scope.current() && active !== undefined && active.owner === scope.owner &&
-            active.node === scope.node && active.localUser === scope.localUser;
-        }
-      };
-      openPage("habits", navigate);
-    }
-    return reply;
-  },
-  practice: (key) => {
-    const binding = practiceSession.unlockContext();
-    if (!binding?.current() || !startHostedExercise(practiceSession, key)) return false;
-    routineReturn = { page: "practice", current: binding.current };
-    openPage("practice", navigate);
-    return true;
-  },
-  evidence: (key, date) => {
-    const scope = habitsScope();
-    const selected = practiceSession.scope();
-    if (!scope || !scope.current() || !selected || selected.owner !== scope.owner ||
-        selected.node !== scope.node || (selected.localUser ?? guestUser) !== (scope.localUser ?? guestUser) ||
-        practiceSession.writeStatus() !== "ok") return undefined;
-    return practiceEvidence(practiceSession.read(), key, date);
-  }
-});
+// Practice's persisted activity ids.
+const practiceKeys = ["whm", "meditation", "sunsalutation", "patterns", "taichi", "astral_projection", "workout"];
 
 connectLumi((name, date, list) => {
   const scope = habitsScope();
   if (!scope?.owner || !scope.current() || accountKey() !== "owner-" + scope.owner) return undefined;
-  if (name === "read_routines") return routinesSession.savedRoutines();
   if (name === "read_lists" || name === "read_list") {
     listSession.pollLists();
     if (listSession.failed.value || listSession.scope.value !== accountKey()) return undefined;
@@ -559,10 +497,6 @@ connectLumi((name, date, list) => {
 });
 
 function back(): boolean {
-  if (tab.value === "routines") {
-    if (!routinesSession.back()) openPage("apps", navigate);
-    return true;
-  }
   if (pageBack(tab.value)) return true;
   if (tab.value === "diary" || tab.value === "habits") {
     openPage("apps", navigate);
@@ -613,7 +547,6 @@ export function App() {
         updateFrame(now());
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
-        if (returnToRoutine()) return true;
         const active = tab.value;
         if (
           miniPlayer.value &&
@@ -676,14 +609,8 @@ export function App() {
         const habitsChanged = tab.value !== "habits" && habitsSession.frame(time);
         const target = reminderTarget(language.value, active === "profile");
         const requested = target || launchTarget();
-        const routineAlarm = requested.startsWith("routine-") ? requested.slice(8) : "";
-        // The checklist keeps processing alarms, writes and account changes
-        // while hidden. Its redraw request only belongs to its mounted panel.
-        // Navigation from a reminder is handled separately below.
-        const routineChanged = routinesSession.frame(time, routineAlarm) && active === "routines";
         const reminded = requested !== "" && !practiceRunning();
         if (reminded && requested === "habits") openPage("habits", navigate);
-        else if (reminded && routineAlarm) openPage("routines", navigate);
         else if (reminded) {
           openPage("practice", navigate);
           requestedPractice = { key: requested, owner: accountKey(), until: Date.now() + 10000 };
@@ -695,7 +622,6 @@ export function App() {
           displayChanged ||
           syncChanged ||
           listsChanged ||
-          routineChanged ||
           backupChanged ||
           audioChanged ||
           trayChanged ||
@@ -745,8 +671,6 @@ export function App() {
           <PracticePanel session={practiceSession} locale={() => language.value} />
         ) : tab.value === "diary" ? (
           <EmbeddedDiary session={diarySession} locale={() => language.value} />
-        ) : tab.value === "routines" ? (
-          <RoutinesPanel />
         ) : tab.value === "habits" ? (
           <HabitsPanel
             session={habitsSession}

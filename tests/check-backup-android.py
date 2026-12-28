@@ -40,7 +40,7 @@ prefix = 'BreezeQA' + secrets.token_hex(5)
 own = re.compile(re.escape(prefix) + r'[A-Za-z0-9]+\.zip\Z')
 created = set()
 installed = False
-apps = ['diary', 'practice', 'habits', 'lists', 'routines']
+apps = ['diary', 'practice', 'habits', 'lists']
 extra_days = 300
 track_size = 8 * 1024 * 1024 - 64
 work: Path
@@ -488,7 +488,7 @@ def run():
     archive = legacy()
     old_name = upload('Old', archive)
     state = import_zip(old_name)
-    assert all(state['preview'][app] == (-1 if app == 'routines' else 1) for app in apps), state
+    assert all(state['preview'][app] == 1 for app in apps), state
     photo = fixture_photo()
     assert state['preview']['photos'] == 1, state
     assert state['preview']['photoBytes'] == len(photo), state
@@ -566,7 +566,7 @@ def finish(solos, combined):
         if from_host:
             solo = upload(app.capitalize(), solo.read_bytes())
         state = import_zip(solo)
-        assert state['preview'][app] >= (0 if app == 'routines' else 1), state
+        assert state['preview'][app] >= 1, state
         assert all(state['preview'][a] == -1 for a in apps if a != app), state
         if from_host and app == apps[0]:
             # Cross-platform fixtures skip run(), including its cancellation checks.

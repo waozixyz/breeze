@@ -26,13 +26,6 @@
   padding-bottom: 12px;
 }
 
-.breeze .routines-root input,
-.breeze .routines-root textarea {
-  background: var(--mui-field);
-  color: var(--mui-field-text);
-  padding: var(--mui-field-padding);
-}
-
 .breeze-content > #screen-overview.habits {
   flex-basis: 0px;
   flex-grow: 1;

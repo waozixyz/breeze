@@ -32,7 +32,6 @@ apps_previous|上一个
 apps_next|下一个
 apps_tab_profile|个人资料
 apps_tab_habits|习惯
-apps_tab_routines|练习组合
 apps_tab_practice|练习
 apps_tab_diary|日记
 apps_tab_elist|清单
@@ -345,4 +344,4 @@ report_sent|报告已发送。
 report_failed|未确认送达，请重试。
 report_connect|请先连接账号再发送。
 report_size|请将报告缩短至 32 KB 以内。
-lumi_data|你的消息、最多三条之前的消息及需要转写的录音。为了回答问题，Lumi 还可以读取此设备上保存的习惯、打卡、日常安排、列表、练习记录和日记文字。这些数据会发送给账号服务器及其 AI 模型。
+lumi_data|你的消息、最多三条之前的消息及需要转写的录音。为了回答问题，Lumi 还可以读取此设备上保存的习惯、打卡、列表、练习记录和日记文字。这些数据会发送给账号服务器及其 AI 模型。
