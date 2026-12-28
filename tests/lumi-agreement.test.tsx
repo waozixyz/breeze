@@ -1,6 +1,7 @@
 // First local visit, without accepting the agreement or connecting to a provider.
 import { bounds, print, viewport } from "ziran";
 import { createTheme } from "ziran/mui/theme";
+import { t } from "../src/i18n/locale";
 import { Chat, createChat } from "waozi/lumi/chat";
 import "ziran/mui/palette.css";
 import "ziran/mui/foundation.css";
@@ -8,7 +9,10 @@ import "ziran/mui/typography.css";
 import "ziran/mui/controls.css";
 
 const theme = createTheme({ mode: "light", radius: 6, buttonRadius: 20 })!;
-const chat = createChat({ scope: () => "isolated-layout", open: () => false });
+const chat = createChat({
+  scope: () => "isolated-layout", open: () => false,
+  accountData: { version: "breeze-1", disclosure: (locale) => t(locale, "lumi_data") }
+});
 let width = 0;
 function verify(): boolean {
   const size = viewport();

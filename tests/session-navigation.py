@@ -41,6 +41,9 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
     if not args.image:
         subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
                         '--target', 'native', '-o', image], cwd=root, env=env, check=True)
+        subprocess.run(['python3', '../practice/figure/pack-models.py', 'assets/figure',
+                        image.parent / 'assets/figure'], cwd=root, env=env, check=True)
+    env['ZIRAN_ASSETS_BESIDE_EXECUTABLE'] = '1'
     store = data / 'ziran/breeze'
     store.mkdir(parents=True)
     (store / 'isolated-navigation').write_text('1')
@@ -188,6 +191,15 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     home()
                     server.close()
 
+                def lumi_habits(expected):
+                    before = state['receipt']
+                    click('fixture-lumi')
+                    result = wait(lambda s: s['receipt'] != before and s['receipt'].startswith('['),
+                                  'Lumi reads saved data from current node')
+                    habits, routines = map(json.loads, json.loads(result['receipt']))
+                    assert [row['name'] for row in habits['items']] == [expected], habits
+                    assert isinstance(routines.get('items'), list), routines
+
                 def accounts():
                     click('fixture-reminders')
                     wait(visible('breeze-break-reading'), 'local reminder preferences open')
@@ -212,6 +224,7 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     habits()
                     wait(lambda s: not s.get('firstDay'), 'Guest habits stay out of signed account')
                     add_habit('First node local habit')
+                    lumi_habits('First node local habit')
                     click('breeze-tab-practice')
                     home()
                     start()
@@ -223,9 +236,12 @@ with tempfile.TemporaryDirectory(prefix='breeze-navigation-') as temporary:
                     habits()
                     wait(lambda s: not s.get('firstDay'), 'First-node records stay out of second node')
                     add_habit('Second node local habit')
+                    lumi_habits('Second node local habit')
                     click('fixture-original-node')
                     wait(lambda s: s.get('node') == original and bool(s.get('firstDay')),
                          'Returning to the original node restores its local habits')
+                    lumi_habits('First node local habit')
+                    print('PASS Lumi reads scoped habits and routines across node switches', flush=True)
                     click('breeze-tab-practice')
                     home()
                     start()

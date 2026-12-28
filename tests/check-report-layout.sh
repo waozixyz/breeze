@@ -14,4 +14,9 @@ xvfb-run -a -s '-screen 0 900x800x24 -nolisten tcp' unshare -Urn sh -eu -c '
     xdotool windowsize "$id" "$w" 640
     timeout 10 sh -c "until grep -Fq \"Report [${w},\" \"$HOME/layout\"; do sleep 0.1; done"
   done
+  set -- $(grep "^Targets " "$HOME/layout" | tail -1)
+  xdotool windowfocus "$id" mousemove --window "$id" "$2" "$3" click 1
+  xdotool type --delay 30 "Practice stopped after PiP"
+  xdotool mousemove --window "$id" "$4" "$5" click 1
+  timeout 8 sh -c "until grep -Fq \"PASS Send\" \"$HOME/layout\"; do sleep 0.1; done"
 '

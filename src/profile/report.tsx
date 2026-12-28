@@ -83,7 +83,7 @@ export function ReportDialog(props: { locale: () => number }) {
           <p>{text("report_share") + " · " + appVersion}</p>
           <textarea id="breeze-report-text" aria-label={text("report_bug")}
             value={draft.value} onInput={edit} disabled={busy.value} />
-          {status.value ? <p role="status">{text(status.value)}</p> : undefined}
+          {status.value ? <p id="breeze-report-status" role="status">{text(status.value)}</p> : undefined}
         </div>
       </DialogBody>
       <DialogActions>

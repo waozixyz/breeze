@@ -7,6 +7,7 @@ import { accountOwner, accountSession, accountStatus } from "waozi/entity/profil
 import { handleRequest } from "waozi/habits/embedded";
 import { miniPlayer, practiceRunning, startExercise } from "waozi/practice/embedded";
 import { App, closeBreezeWindow } from "../app";
+import { readLumiTool } from "../src/shell/lumi-tools";
 import { selectedScope, selectTab, tab } from "../src/shell/state";
 import { reminderEngine, reminderIndex, reminderStatus } from "../src/breaks/controller";
 import { accountKey, openPage } from "../src/navigation/launcher-state";
@@ -38,6 +39,7 @@ let receipt = "",
   last = "";
 const ids = [
   "fixture-start",
+  "fixture-lumi",
   "fixture-card-icon",
   "fixture-disabled",
   "fixture-explicit",
@@ -173,6 +175,10 @@ export default (
       <App />
       <div style="position:fixed;top:0;right:0;z-index:30000;display:flex">
         <div style="display:flex" onClick={() => true}>
+          <button id="fixture-lumi" onClick={() => {
+            receipt = JSON.stringify([readLumiTool("read_habits", {}), readLumiTool("read_routines", {})]);
+            return true;
+          }}>Read</button>
           <div id="fixture-card-icon">+</div>
           <button disabled id="fixture-disabled" onClick={() => true}>Off</button>
           <div id="fixture-explicit" style="cursor:col-resize">Resize</div>

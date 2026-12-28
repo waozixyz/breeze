@@ -7,18 +7,26 @@ import "ziran/mui/typography.css";
 import "ziran/mui/controls.css";
 import "../src/profile/update.css";
 const theme = createTheme({ mode: "light", radius: 6, buttonRadius: 20 })!;
-openReport("Practice stopped.\nI returned from picture-in-picture.");
+openReport();
 let width = 0;
+let clicked = false;
 function verify(): boolean {
   const size = viewport();
   const field = bounds("breeze-report-text");
   const send = bounds("breeze-report-send");
-  if (width === size.width || !field || !send) return false;
+  if (!field || !send) return false;
+  if (!clicked && bounds("breeze-report-status")) {
+    clicked = true;
+    print("PASS Send reached account validation");
+  }
+  if (width === size.width) return false;
   if (field.width < 160 || field.height < 80 || field.x < 0 || field.x + field.width > size.width ||
       send.width < 44 || send.height < 32 || send.x < 0 || send.x + send.width > size.width ||
       send.y < field.y + field.height || send.y + send.height > size.height) throw "Report layout";
   width = size.width;
   print("Report " + JSON.stringify([width, field, send]));
+  if (width === 480) print("Targets " + Math.floor(field.x + 20) + " " + Math.floor(field.y + 20) +
+    " " + Math.floor(send.x + send.width / 2) + " " + Math.floor(send.y + send.height / 2));
   return false;
 }
 export default (
