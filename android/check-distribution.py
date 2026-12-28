@@ -47,7 +47,8 @@ def graph(path, edition, exclude=False):
         scan(output, edition, exclude=exclude)
 
 
-def scan(handle, edition, image=False, exclude=False):
+def scan(handle, edition, image=False, exclude=False, required=()):
+    missing = set(required)
     tail = b""
     descriptors = []
     offset = 0
@@ -55,6 +56,8 @@ def scan(handle, edition, image=False, exclude=False):
     connector = False
     while chunk := handle.read(1024 * 1024):
         data = tail + chunk
+        if missing:
+            missing = {marker for marker in missing if marker not in data}
         if FORBIDDEN.search(data):
             connector = True
             if edition != "direct" or exclude:
@@ -67,6 +70,8 @@ def scan(handle, edition, image=False, exclude=False):
                     seen.add(position)
         offset += len(chunk)
         tail = data[-512:]
+    if missing:
+        raise ValueError(f"{handle.name} lacks embedded WebP guide support")
     if image:
         if len(descriptors) != 1 or descriptors[0]["edition"] != edition:
             raise ValueError("Missing, ambiguous or mismatched distribution descriptor")
@@ -77,7 +82,7 @@ def scan(handle, edition, image=False, exclude=False):
         return descriptors[0]
 
 
-def check(path, edition, decoded=True, moto_guests=False):
+def check(path, edition, decoded=True, moto_guests=False, webp_guides=False):
     path = Path(path)
     if path.suffix in (".apk", ".aab"):
         with ZipFile(path) as archive:
@@ -93,11 +98,18 @@ def check(path, edition, decoded=True, moto_guests=False):
             with archive.open(app_image) as handle:
                 descriptor = scan(handle, edition, True)
             exclude = not descriptor["waltPay"]
+            # Check both the glTF parser and the Three texture loader in every ABI.
+            libraries = {n for n in names if n.endswith('/libziran.so')}
+            if webp_guides and not libraries:
+                raise ValueError("Missing native guide loader")
             for name in names:
                 if (edition != "direct" or exclude) and FORBIDDEN.search(name.encode()):
                     raise ValueError("Excluded connector resource name")
                 with archive.open(name) as handle:
-                    scan(handle, edition, name == app_image, exclude)
+                    required = ()
+                    if webp_guides and name in libraries:
+                        required = (b"EXT_texture_webp", b"embedded PNG or WebP")
+                    scan(handle, edition, name == app_image, exclude, required)
                 if name == app_image and decoded:
                     with tempfile.TemporaryDirectory() as directory:
                         image = Path(directory) / 'app.zx'
@@ -118,6 +130,7 @@ if __name__ == "__main__":
     parser.add_argument("--raw", action="store_true",
                         help="scan payloads only; the build job inspected the decoded image")
     parser.add_argument("--moto-guests", action="store_true")
+    parser.add_argument("--webp-guides", action="store_true")
     args = parser.parse_args()
-    check(args.artifact, args.edition, not args.raw, args.moto_guests)
+    check(args.artifact, args.edition, not args.raw, args.moto_guests, args.webp_guides)
     print("Distribution metadata and connector scan passed:", args.edition)

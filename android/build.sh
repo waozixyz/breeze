@@ -74,7 +74,7 @@ fi
 # on ARMv7. Keep single-device builds tuned for input and animation speed.
 if [ "${ZIRAN_ANDROID_COMPRESSION:-}" = maximum ]; then
     case "${ZIRAN_ANDROID_ABIS:-armeabi-v7a arm64-v8a}" in
-        *armeabi-v7a*arm64-v8a*|*arm64-v8a*armeabi-v7a*) optimization=-Os ;;
+        *armeabi-v7a*arm64-v8a*|*arm64-v8a*armeabi-v7a*) optimization=-Oz ;;
         *) optimization=-O2 ;;
     esac
     export ZIRAN_ANDROID_OPTIMIZATION=${ZIRAN_ANDROID_OPTIMIZATION:-$optimization}
@@ -89,7 +89,7 @@ flock 6
 rm -rf "$work"
 mkdir -p "$work"
 trap 'rm -rf "$work"' EXIT
-python3 "$app/../practice/figure/pack-models.py" "$app/assets/figure" "$work/files/assets/figure"
+python3 "$app/../practice/figure/pack-models.py" --webp "$app/assets/figure" "$work/files/assets/figure"
 
 if [ "$guest_test" = 1 ]; then
     printf '1' > "$work/files/guest-debug.txt"
@@ -149,7 +149,7 @@ case "${ZIRAN_ANDROID_EDITION:-standard}" in
     fdroid|gplay) distribution=$ZIRAN_ANDROID_EDITION ;;
 esac
 if [ -f "$work/breeze.apk" ]; then
-    set -- "$distribution" "$work/breeze.apk"
+    set -- "$distribution" "$work/breeze.apk" --webp-guides
     if [ "$guest_test" = 1 ]; then set -- "$@" --moto-guests; fi
     BREEZE_ZIRAN="$PWD/ziran" python3 "$app/android/check-distribution.py" "$@"
 fi
@@ -157,7 +157,7 @@ fi
 # The SDK writes a requested Play bundle directly to its final path.
 if [ -n "${ZIRAN_ANDROID_BUNDLE:-}" ]; then
     test -s "$ZIRAN_ANDROID_BUNDLE"
-    BREEZE_ZIRAN="$PWD/ziran" python3 "$app/android/check-distribution.py" gplay "$ZIRAN_ANDROID_BUNDLE"
+    BREEZE_ZIRAN="$PWD/ziran" python3 "$app/android/check-distribution.py" gplay "$ZIRAN_ANDROID_BUNDLE" --webp-guides
     exit 0
 fi
 mv -f "$work/breeze.apk" "$app/build/$apk"
