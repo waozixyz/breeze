@@ -69,7 +69,7 @@ def measure(pid, gesture=None):
     previous = max(moto['presented'](before))
     raw = adb('logcat', '-d', '-v', 'raw', '--pid='+pid, 'ZX_FRAME:I', 'ZX_SCROLL:I', 'ZX_THREE:I', '*:S').decode()
     swaps = moto['frame_swaps'](raw)[1]
-    if not swaps or min(swaps) > previous:
+    if times and (not swaps or min(swaps) > times[0]):
         raise RuntimeError('Frame timing missing or truncated')
     sample = dict(refresh_ns=refresh, presentation_ns=times, ready_ns=ready,
                   snapshot_elapsed_s=round(elapsed, 3))
@@ -134,7 +134,7 @@ def exercise(folder, toggle):
             sample['pss_kb'] = memory(pid)
         results['samples'][label] = sample
         (folder/'banners.json').write_text(json.dumps(results, separators=(',', ':'))+'\n')
-        print(label, sample['summary'], sample.get('pss_kb'), flush=True)
+        print(label, sample['summary'], len(sample['three_draws']), sample.get('pss_kb'), flush=True)
         if expected and touch['card']() != expected:
             raise RuntimeError('Wrong persisted card, expected '+expected)
 
@@ -151,6 +151,10 @@ def exercise(folder, toggle):
             for index, source in enumerate(cards):
                 target = cards[(index+1) % len(cards)]
                 record(mode+'/idle/'+source, expected=source if tab or cycle or index else None)
+                if source == 'workout-custom':
+                    # banner-clock.ts stops motion after 30 seconds without input.
+                    time.sleep(31)
+                    record(mode+'/rest/'+source, expected=source)
                 record(mode+'/swipe/'+source, SWIPE, target)
     results['final_pss_kb'] = memory(pid)
     results['battery'] = practice['battery_summary'](shell('dumpsys battery'))
@@ -160,7 +164,7 @@ def exercise(folder, toggle):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    parser.add_argument('--toggle', type=int, nargs=2, default=(540, 350))
+    parser.add_argument('--toggle', type=int, nargs=2, default=(562, 208))
     args = parser.parse_args()
     args.character = 0
     with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:

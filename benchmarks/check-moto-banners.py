@@ -47,3 +47,18 @@ with TemporaryDirectory() as folder:
             db.commit()
             assert bench['saved_mode'](path) == name
 print('PASS nine cards, archived swipes, timing boundaries, stalled windows and live WAL theme changes')
+
+capture = json.loads(Path('benchmarks/moto-banners-265.json').read_text())
+assert len(capture['samples']) == 47
+for key, row in capture['samples'].items():
+    assert summary(row) == row['summary'], key
+    assert len(row['presentation_ns']) == len(row['ready_ns'])
+    assert row['presentation_ns'] == sorted(set(row['presentation_ns']))
+    assert row['snapshot_elapsed_s'] >= (2 if 'gesture' in row else 3)
+from contextlib import redirect_stdout
+from io import StringIO
+output = StringIO()
+with redirect_stdout(output):
+    runpy.run_path('benchmarks/moto-banner-report.py')['report'](capture)
+assert output.getvalue() in Path('benchmarks/moto-banners.md').read_text()
+print('PASS all 47 recorded windows and published tables')
