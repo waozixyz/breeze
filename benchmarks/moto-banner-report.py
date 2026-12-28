@@ -31,6 +31,22 @@ def row(name, trials):
     print(f'| {name} | {stats(gaps)} | {fraction} | {stats(renders)} | {draws} | {stats(fresh)} |')
 
 
+def frame_report(data):
+    print('| Card | Presented fps | Gaps over 1.5 refresh periods | UI frame work | Target |')
+    print('|---|---:|---:|---|---|')
+    for key, sample in data['samples'].items():
+        if '/idle/' not in key:
+            continue
+        times = sample['presentation_ns']
+        gaps = len(times) - 1
+        rate = f'{gaps * 1e9 / (times[-1] - times[0]):.1f}' if gaps > 0 else '—'
+        slow = bench['summary'](sample)['jank']
+        misses = f'{slow}/{gaps}' if gaps > 0 else '—'
+        work = [b-a for phase, a, b in sample['ui_work_ns'] if phase == 'frame']
+        sizes = ', '.join(sorted({size for _, size, _ in sample['three_draws']}))
+        print(f"| {key.replace('/idle/', ' ')} | {rate} | {misses} | {stats(work)} | {sizes} |")
+
+
 def report(data):
     samples = data['samples']
     for mode in ('day', 'night'):
@@ -41,6 +57,9 @@ def report(data):
                         raise ValueError(f'Missing {mode} {kind} for {card}')
     if 'final_pss_kb' not in data:
         raise ValueError('Incomplete capture')
+    if 'ui_work_ns' in samples['day/idle/whm']:
+        frame_report(data)
+        print()
     print('| Window | Presentation gaps | Over 1.5 refresh periods | Render through swap | Three draws | Down to fresh presentation |')
     print('|---|---|---|---|---:|---|')
     for kind in ('idle', 'swipe', 'tab', 'rest'):
