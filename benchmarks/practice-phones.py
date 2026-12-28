@@ -87,7 +87,31 @@ def repeat(touch, folder, character, pixel):
     print('PASS pause, resume, discard and repeat with guide', character, flush=True)
 
 
-def dwell(touch, folder, character, delay):
+def timed_dwell(touch, folder, character, delay):
+    import hashlib
+    import shlex
+    import subprocess
+    helper = 'xyz.waozi.practicetaps'
+    apk = Path('build/practice-taps.apk')
+    info = subprocess.check_output(['aapt', 'dump', 'badging', apk], text=True)
+    shell, adb = touch['shell'], touch['adb']
+    if (f"name='{helper}'" not in info.splitlines()[0] or 'android.permission.INTERNET' in info
+            or shell('pm list packages ' + helper)):
+        raise RuntimeError('Expected a fresh offline PracticeTaps fixture')
+    if b'Success' not in adb('install', '-t', apk):
+        raise RuntimeError('PracticeTaps installation failed')
+    try:
+        path = shell('pm path ' + helper).removeprefix('package:')
+        if shell('sha256sum ' + shlex.quote(path)).split()[0] != hashlib.sha256(apk.read_bytes()).hexdigest():
+            raise RuntimeError('PracticeTaps APK mismatch')
+        dwell(touch, folder, character, delay, helper)
+    finally:
+        if b'Success' not in adb('uninstall', helper) or shell('pm list packages ' + helper):
+            raise RuntimeError('PracticeTaps removal failed')
+        print('Removed test instrumentation', flush=True)
+
+
+def dwell(touch, folder, character, delay, helper=None):
     import json
     moto = touch['moto']
     shell, package = moto['shell'], touch['package']
@@ -95,9 +119,16 @@ def dwell(touch, folder, character, delay):
         shell(f'run-as {package} mkdir -p files/ziran/practice')
         moto['seed']('files/ziran/practice/data.db',
                      touch['practice_settings']({'sun_character': character}))
-    moto['launch'](11)
+    if helper:
+        result = shell(f'am instrument -e delay {delay} {helper}/.PracticeTaps')
+        if result:
+            raise RuntimeError(result)
+        time.sleep(11)
+        moto['foreground']()
+    else:
+        moto['launch'](11)
     moto['tap'](628, 125, 1)
-    sample = touch['probe']('tap 190 1260', delay)
+    sample = touch['probe']('tap 190 1260', delay, instrumented=bool(helper))
     (folder/'touch.json').write_text(json.dumps(sample)+'\n')
     touch['capture'](folder, 'started')
     if 'draw_swap_ms' not in sample or touch['card']() != 'sunsalutation':
@@ -178,7 +209,7 @@ def exercise(args):
     def run(name, scenario=None, voice=None, character=0):
         options = argparse.Namespace(folder=root/name, character=character, narration=voice,
                                      astral=False, counter=None, trials=3, start_y=1260,
-                                     yoga_controls=args.case in ('repeat', 'dwell', 'lifecycle'))
+                                     yoga_controls=args.case in ('repeat', 'dwell', 'timed', 'lifecycle'))
         # Let other suites take the phone between isolated installations.
         with reserve(pixel):
             if shell('getprop ro.serialno') != moto['SERIAL']:
@@ -194,10 +225,11 @@ def exercise(args):
     if args.case == 'lifecycle':
         run('trim', lambda folder: lifecycle(touch, folder, pixel, False))
         run('immediate', lambda folder: lifecycle(touch, folder, pixel, True))
-    elif args.case == 'dwell':
+    elif args.case in ('dwell', 'timed'):
+        scenario = timed_dwell if args.case == 'timed' else dwell
         for delay in (0, 249, 251, 2000):
             for guide in (0, 1):
-                run(f'guide-{guide}-{delay}', lambda path: dwell(
+                run(f'guide-{guide}-{delay}', lambda path: scenario(
                     touch, path, guide, delay), character=guide)
     elif args.case == 'repeat':
         for guide in [0, 1]:
@@ -217,6 +249,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phone', choices=['moto', 'pixel4a'])
     parser.add_argument('apk', type=Path)
-    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat', 'dwell', 'lifecycle'])
+    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat', 'dwell', 'timed', 'lifecycle'])
     parser.add_argument('folder', type=Path)
     exercise(parser.parse_args())

@@ -57,7 +57,7 @@ def yoga_draw(raw, after, size=None):
         if int(m[1]) > after), None)
 
 
-def probe(gesture, delay=None):
+def probe(gesture, delay=None, instrumented=False):
     gesture = moto['physical_gesture'](gesture)
     moto['foreground']()
     pid = shell('pidof ' + package)
@@ -70,7 +70,13 @@ def probe(gesture, delay=None):
     command = f'{report}; echo BEGIN; input {gesture}; sleep 1; {report}'
     if gesture.startswith('tap'):
         command += f'; echo BEGIN; sleep 1.2; {report}' * 2
-    if delay is not None:
+    if instrumented:
+        # The instrumentation process is already waiting in this test app.
+        # The first snapshot must cover both taps for the short trials.
+        command = (f'run-as {package} touch files/practice-go || exit 1; '
+                   f'echo BEGIN; sleep {delay / 1000 + .8:.3f}; {report}')
+        command += f'; echo BEGIN; sleep 1.2; {report}' * 2
+    elif delay is not None:
         # Schedule the two input commands on one phone clock. Process
         # startup varies, so record actual tap separation from ZX_INPUT.
         selection = moto['physical_gesture']('tap 270 125')
@@ -94,6 +100,8 @@ def probe(gesture, delay=None):
     result = dict(gesture=gesture, refresh_ns=int(after.strip().splitlines()[0]), events=events,
                   presentation_ns=times, ready_ns=fences)
     if selection:
+        if instrumented:
+            result['source'] = 'PracticeTaps'
         result['target_ms'] = delay
         result['selection'] = selection
         a, b = selection['event_monotonic_bounds_ns']

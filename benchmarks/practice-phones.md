@@ -11,6 +11,8 @@ python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk yog
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk repeat build/pixel-repeat
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk dwell build/pixel-dwell
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk lifecycle build/pixel-lifecycle
+sh tests/android/build-practice-taps.sh
+python3 -B benchmarks/practice-phones.py moto build/breeze-timing-284.apk timed build/moto-timed
 python3 -B benchmarks/check-moto-banners.py
 python3 -B benchmarks/check-practice-stages.py
 ```
@@ -188,6 +190,23 @@ On the second Moto start, guide 1 took two tree passes and twelve recorded layou
 | moto | 1 | 2000 | 2118.4–2122.4 | 409.0–411.0 | 121.3 | 121.3 |
 
 The shortest Moto interval was 847–851 ms. Starting a second Android shell input process masks the early Start case on this device. All eight Moto screenshots showed the selected guide.
+
+### Instrumented taps on Moto
+
+[Build 284 captures](moto-timed-284.json) use a test-only Android Instrumentation APK targeting the offline app. It sends both taps through Android from one process and measures the separation again from the app events. The interval begins at the tab tap. The 250 ms warmup starts on the first Yoga home frame, which can be later.
+
+| Phone | Guide | Target | Measured tap interval | Populated swap | Before draw | Whole window |
+|---|---:|---:|---:|---:|---:|---:|
+| moto | 0 | 0 | 8.3–12.4 | 420.7–422.7 | 207.8 | 207.8 |
+| moto | 0 | 249 | 244.8–248.8 | 168.1–170.1 | 70.6 | 103.9 |
+| moto | 0 | 251 | 247.4–251.5 | 219.7–221.7 | 122.2 | 155.9 |
+| moto | 0 | 2000 | 1997.2–2001.2 | 151.6–153.6 | 106.7 | 155.9 |
+| moto | 1 | 0 | 8.9–12.9 | 218.6–220.6 | 193.4 | 225.2 |
+| moto | 1 | 249 | 244.7–248.8 | 146.5–148.5 | 86.6 | 86.6 |
+| moto | 1 | 251 | 247.3–251.4 | 210.0–212.0 | 109.5 | 138.5 |
+| moto | 1 | 2000 | 1997.3–2001.3 | 379.5–381.5 | 155.8 | 155.8 |
+
+Both immediate starts arrived within 13 ms of selection. The 251 ms interval overlaps 250 ms for both guides. Each screenshot showed the selected guide. The slowest populated swap was 423 ms and the longest gap was 225 ms, on different trials. The measurements include test instrumentation. They cannot establish cue alignment or identify the first displayed pose.
 
 ## Android lifecycle
 

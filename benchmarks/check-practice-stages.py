@@ -114,7 +114,8 @@ for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
         print('PASS separate initial and repeat Yoga starts for both guides in', path.name)
 
 for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
-    for path in sorted(Path('benchmarks').glob(f'{phone}-dwell-[0-9]*.json')):
+    for path in sorted(p for mode in ('dwell', 'timed')
+                       for p in Path('benchmarks').glob(f'{phone}-{mode}-[0-9]*.json')):
         trials = json.loads(path.read_text())
         assert len(trials) == 8
         assert len({row['identity']['apk_sha256'] for row in trials.values()}) == 1
@@ -124,6 +125,8 @@ for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
                 assert row['identity']['requested_character'] == guide
                 trial = row['sample']
                 assert trial['target_ms'] == target
+                if '-timed-' in path.name:
+                    assert trial['source'] == 'PracticeTaps'
                 a, b = trial['selection']['event_monotonic_bounds_ns']
                 c, d = trial['events'][0]['event_monotonic_bounds_ns']
                 assert a <= b < c <= d
