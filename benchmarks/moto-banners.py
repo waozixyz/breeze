@@ -67,7 +67,7 @@ def measure(pid, gesture=None):
     times, ready = touch['merge_reports'](before, reports)
     refresh, = {int(r.split()[0]) for r in [before]+reports}
     previous = max(moto['presented'](before))
-    raw = adb('logcat', '-d', '-v', 'raw', '--pid='+pid, 'ZX_FRAME:I', 'ZX_SCROLL:I', 'ZX_THREE:I', 'ZX_UI_WORK:I', '*:S').decode()
+    raw = adb('logcat', '-d', '-v', 'raw', '--pid='+pid, 'ZX_FRAME:I', 'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_THREE:I', 'ZX_UI_WORK:I', '*:S').decode()
     swaps = moto['frame_swaps'](raw)[1]
     if times and (not swaps or min(swaps) > times[0]):
         raise RuntimeError('Frame timing missing or truncated')
@@ -86,6 +86,14 @@ def measure(pid, gesture=None):
                 raise RuntimeError('Unmatched swipe')
             lo = down[2]
             sample['native_up_ns'] = up[2]
+            # Track the finger, the settle and the next animated scene separately.
+            sample['scroll_ns'] = [list(map(int, row[1:])) for line in raw.splitlines()
+                                   if line.startswith('ZX_SCROLL\t') and len(row := line.split('\t')) == 10
+                                   and lo <= int(row[1]) <= hi]
+            sample['scene_serials'] = [[int(t), int(serial)] for t, serial in re.findall(
+                r'^draw=(\d+) serial=(\d+) size=', raw, re.M) if lo <= int(t) <= hi]
+            sample['settle_ns'] = sorted({(int(a), int(b)) for a, b in re.findall(
+                r'^ZX_PHASE\t2\t(\d+)\t(\d+)$', raw, re.M) if lo <= int(a) <= hi})
         sample.update(gesture=gesture, event=event)
     # Keep host work separate from GL submission and display presentation.
     sample['ui_work_ns'] = [[phase, int(a), int(b)] for phase, a, b in re.findall(
@@ -121,7 +129,7 @@ def memory(pid):
     return int(re.search(r'^\s*TOTAL\s+(\d+)\s', text, re.M)[1])
 
 
-def exercise(folder, toggle):
+def exercise(folder, toggle, transitions=False):
     moto['wake']()
     moto['launch'](11)
     moto['tap'](628, 125, 1)
@@ -142,23 +150,33 @@ def exercise(folder, toggle):
             raise RuntimeError('Wrong persisted card, expected '+expected)
 
     modes = set()
-    for cycle in range(2):
+    for cycle in range(1 if transitions else 2):
         record('toggle-'+str(cycle), 'tap %d %d' % tuple(toggle))
         mode = theme()
         if mode in modes:
             raise RuntimeError('Theme did not change')
         modes.add(mode)
         for tab, cards in enumerate(CATEGORIES):
+            if transitions and len(cards) == 1:
+                continue
             if tab or cycle:
                 record(mode+'/tab/'+cards[0], f'tap {90+180*tab} 125', cards[0])
             for index, source in enumerate(cards):
                 target = cards[(index+1) % len(cards)]
+                if transitions:
+                    record(mode+'/swipe/'+source, SWIPE, target)
+                    continue
                 record(mode+'/idle/'+source, expected=source if tab or cycle or index else None)
                 if source == 'workout-custom':
                     # banner-clock.ts stops motion after 30 seconds without input.
                     time.sleep(31)
                     record(mode+'/rest/'+source, expected=source)
                 record(mode+'/swipe/'+source, SWIPE, target)
+            if transitions:
+                # 44 physical pixels are below the 40 layout-pixel threshold.
+                record(mode+'/abort/'+cards[0], 'swipe 355 515 311 515 200', cards[0])
+                for i in range(len(cards)):
+                    record(mode+'/reverse/'+cards[-i], 'swipe 126 515 595 515 245', cards[-i-1])
     results['final_pss_kb'] = memory(pid)
     results['battery'] = practice['battery_summary'](shell('dumpsys battery'))
     (folder/'banners.json').write_text(json.dumps(results, separators=(',', ':'))+'\n')
@@ -168,6 +186,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--toggle', type=int, nargs=2, default=(562, 208))
+    parser.add_argument('--transitions', action='store_true',
+                        help='Swipe both ways and below threshold on each multi-card tab')
     args = parser.parse_args()
     args.character = 0
     with (Path.home()/'.cache/harmony/moto.lock').open('a') as lock:
@@ -180,4 +200,4 @@ if __name__ == '__main__':
                 if time.monotonic() >= deadline:
                     raise
                 time.sleep(1)
-        touch['run'](args, lambda folder: exercise(folder, args.toggle))
+        touch['run'](args, lambda folder: exercise(folder, args.toggle, args.transitions))

@@ -47,16 +47,55 @@ def frame_report(data):
         print(f"| {key.replace('/idle/', ' ')} | {rate} | {misses} | {stats(work)} | {sizes} |")
 
 
+def transition_report(samples):
+    rows = [s for s in samples.values() if s.get('settle_ns')]
+    if not rows:
+        return
+    starts, gaps, tail, trees, renders, downs, calls = [], [], [], [], [], [], 0
+    for s in rows:
+        lo, hi = s['window_ns']
+        up = s['native_up_ns']
+        end = s['settle_ns'][-1][1]
+        downs.append(up-lo)
+        shown = [t for t in s['presentation_ns'] if lo <= t <= end]
+        gaps.extend(b-a for a, b in zip(shown, shown[1:]))
+        after = [end]+[t for t in s['presentation_ns'] if end < t <= hi]+[hi]
+        tail.append(max(b-a for a, b in zip(after, after[1:])))
+        slides = [(a, b) for a, b, sliding, *_ in s['scroll_ns'] if sliding]
+        if slides:
+            starts.append(slides[0][1]-lo)
+        renders.extend(b-a for a, b in slides)
+        trees.extend(b-a for phase, a, b in s['ui_work_ns'] if phase == 'tree' and a >= up)
+        calls += sum(t <= end for t, _ in s['scene_serials'])
+    print(f'\n{len(rows)} native settles, {len(renders)} sliding swaps in the capture windows and {calls} Three draws through the scheduled end of motion.\n')
+    print('| Phase | Samples | Median / p95 / worst ms |')
+    print('|---|---:|---|')
+    for title, values in [('Native down to up', downs), ('Down to first sliding swap', starts),
+                          ('Presentation gaps through settle', gaps), ('Sliding render to swap', renders),
+                          ('Tree rebuild after release', trees), ('Longest silence after settle', tail)]:
+        print(f'| {title} | {len(values)} | {stats(values)} |')
+
+
 def report(data):
     samples = data['samples']
+    if 'final_pss_kb' not in data:
+        raise ValueError('Incomplete capture')
+    if any('/reverse/' in key for key in samples):
+        mode, = {key.split('/')[0] for key in samples if '/reverse/' in key}
+        for cards in bench['CATEGORIES']:
+            if len(cards) > 1:
+                for kind in ('swipe', 'reverse', 'abort'):
+                    for card in cards[:1] if kind == 'abort' else cards:
+                        if f'{mode}/{kind}/{card}' not in samples:
+                            raise ValueError(f'Missing {mode} {kind} for {card}')
+        transition_report(samples)
+        return
     for mode in ('day', 'night'):
         for category in bench['CATEGORIES']:
             for card in category:
                 for kind in ('idle', 'swipe'):
                     if f'{mode}/{kind}/{card}' not in samples:
                         raise ValueError(f'Missing {mode} {kind} for {card}')
-    if 'final_pss_kb' not in data:
-        raise ValueError('Incomplete capture')
     if 'ui_work_ns' in samples['day/idle/whm']:
         frame_report(data)
         print()
@@ -92,6 +131,7 @@ def report(data):
                 return '–'.join(f'{v:.1f}' for v in values) if values else '—'
             print(f"| {key} | {sample['event']['dispatch_cpu_ms']:.1f} | {result['dispatch_ms']:.1f} "
                   f"| {bounds(result['input_to_swap_ms'])} | {bounds(result.get('input_to_next_present_after_swap_ms'))} |")
+    transition_report(samples)
     memory = [data['initial_pss_kb']]+[s['pss_kb'] for s in samples.values() if 'pss_kb' in s]+[data['final_pss_kb']]
     print(f'\nPSS started at {memory[0]/1024:.1f} MiB, reached {max(memory)/1024:.1f} MiB in samples and ended at {memory[-1]/1024:.1f} MiB.')
 

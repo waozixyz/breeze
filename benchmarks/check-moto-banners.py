@@ -59,9 +59,12 @@ print('PASS nine cards, archived swipes, timing boundaries, stalled windows and 
 
 from contextlib import redirect_stdout
 from io import StringIO
-for path in sorted(Path('benchmarks').glob('moto-banners-[0-9]*.json')):
+captures = Path('benchmarks')
+for path in sorted([*captures.glob('moto-banners-[0-9]*.json'),
+                    *captures.glob('moto-transitions-[0-9]*.json')]):
     capture = json.loads(path.read_text())
-    assert len(capture['samples']) == 47
+    count = 18 if path.name.startswith('moto-transitions-') else 47
+    assert len(capture['samples']) == count
     for key, row in capture['samples'].items():
         assert summary(row) == row['summary'], key
         assert len(row['presentation_ns']) == len(row['ready_ns'])
@@ -71,4 +74,4 @@ for path in sorted(Path('benchmarks').glob('moto-banners-[0-9]*.json')):
     with redirect_stdout(output):
         runpy.run_path('benchmarks/moto-banner-report.py')['report'](capture)
     assert output.getvalue() in Path('benchmarks/moto-banners.md').read_text()
-    print('PASS all 47 recorded windows and published tables for', path.name)
+    print('PASS all', count, 'recorded windows and published tables for', path.name)
