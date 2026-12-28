@@ -9,6 +9,7 @@ python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk swi
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk full build/pixel-full
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk yoga build/pixel-yoga
 python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk repeat build/pixel-repeat
+python3 -B benchmarks/practice-phones.py pixel4a build/breeze-timing-284.apk dwell build/pixel-dwell
 python3 -B benchmarks/check-moto-banners.py
 python3 -B benchmarks/check-practice-stages.py
 ```
@@ -155,3 +156,20 @@ Both builds passed the silent control and Android player checks for both guides 
 |---|---:|---:|---:|---:|
 | [Pixel 4a 284](pixel4a-repeat-284.json) | 0 | 49.1–51.1 | 61.3–63.3 | 66.44 |
 | [Pixel 4a 284](pixel4a-repeat-284.json) | 1 | 190.0–192.0 | 133.8–135.8 | 66.44 |
+
+## Two taps on a fresh install
+
+`dwell` selects Yoga and taps Start in one device shell. Each trial uses a fresh install. Targets are the intended separation of the two input commands in ms. The measured interval uses both app input timestamps and their uncertainty. The 249 and 251 ms targets can overlap or arrive on the same side of the warmup threshold. Only the Linux frame clock tests set exact delays from the first Yoga frame.
+
+[Pixel 4a build 284](pixel4a-dwell-284.json). The last two columns show the longest silence up to the first populated draw and the longest presentation gap from input through two seconds after its swap. All times are ms.
+
+| Phone | Guide | Target | Measured tap interval | Populated swap | Before draw | Whole window |
+|---|---:|---:|---:|---:|---:|---:|
+| pixel4a | 0 | 0 | 33.2–37.2 | 184.8–186.8 | 83.0 | 83.0 |
+| pixel4a | 0 | 249 | 265.4–269.4 | 102.9–104.9 | 28.9 | 66.4 |
+| pixel4a | 0 | 251 | 272.6–276.6 | 95.4–97.4 | 30.7 | 66.4 |
+| pixel4a | 0 | 2000 | 2025.7–2029.7 | 77.6–79.6 | 24.1 | 66.5 |
+| pixel4a | 1 | 0 | 24.4–28.4 | 80.7–82.7 | 20.5 | 99.7 |
+| pixel4a | 1 | 249 | 263.5–267.5 | 77.9–79.9 | 20.2 | 49.8 |
+| pixel4a | 1 | 251 | 264.7–268.7 | 221.0–223.0 | 99.6 | 99.6 |
+| pixel4a | 1 | 2000 | 2020.1–2024.1 | 167.2–169.2 | 83.0 | 83.0 |

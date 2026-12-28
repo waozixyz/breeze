@@ -57,7 +57,7 @@ def yoga_draw(raw, after, size=None):
         if int(m[1]) > after), None)
 
 
-def probe(gesture):
+def probe(gesture, delay=None):
     gesture = moto['physical_gesture'](gesture)
     moto['foreground']()
     pid = shell('pidof ' + package)
@@ -70,13 +70,35 @@ def probe(gesture):
     command = f'{report}; echo BEGIN; input {gesture}; sleep 1; {report}'
     if gesture.startswith('tap'):
         command += f'; echo BEGIN; sleep 1.2; {report}' * 2
+    if delay is not None:
+        # Schedule the two input commands on one phone clock. Process
+        # startup varies, so record actual tap separation from ZX_INPUT.
+        selection = moto['physical_gesture']('tap 270 125')
+        command = (f'stamp=$(date +%s%3N); input {selection} || exit 1; '
+                   f'left=$((stamp + {delay} - $(date +%s%3N))); '
+                   'if [ "$left" -gt 0 ]; then sleep "$(printf "%d.%03d" '
+                   '$((left/1000)) $((left%1000)))"; fi; '
+                   f'input {gesture} || exit 1; echo BEGIN; sleep .8; {report}')
+        command += f'; echo BEGIN; sleep 1.2; {report}' * 2
     before, *reports = shell(command).split('BEGIN')
     after = reports[0]
     times, fences = merge_reports(before, reports)
     moto['foreground']()
     events = moto['input_events'](pid, marker)
+    selection = None
+    if delay is not None:
+        selection, start = events
+        events = [start]
+        if not times or min(times) >= start['event_monotonic_bounds_ns'][0]:
+            raise ValueError('No pre-Start presentation in ring')
     result = dict(gesture=gesture, refresh_ns=int(after.strip().splitlines()[0]), events=events,
                   presentation_ns=times, ready_ns=fences)
+    if selection:
+        result['target_ms'] = delay
+        result['selection'] = selection
+        a, b = selection['event_monotonic_bounds_ns']
+        c, d = start['event_monotonic_bounds_ns']
+        result['tap_interval_ms'] = [(c-b)/1e6, (d-a)/1e6]
     raw = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_THREE:I', 'ZX_FRAME:I',
               'ZX_SCROLL:I', 'ZX_PHASE:I', 'ZX_UI_WORK:I', '*:S').decode()
     if times and gesture.startswith('swipe'):
@@ -297,7 +319,7 @@ def run(args, scenario=None):
         path = shell('pm path ' + package).removeprefix('package:')
         if shell('sha256sum ' + shlex.quote(path)).split()[0] != identity['apk_sha256']:
             raise RuntimeError('Installed APK mismatch')
-        if pixel and (scenario is None or getattr(args, 'repeat', False)):
+        if pixel and (scenario is None or getattr(args, 'yoga_controls', False)):
             # Android 13 otherwise puts a system prompt over the first Yoga
             # pose. This grant belongs only to the verified disposable APK.
             shell(f'pm grant {package} android.permission.POST_NOTIFICATIONS')

@@ -112,3 +112,23 @@ for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
                 assert device['yoga_draw'](trial['draw'], trial['events'][0]['event_monotonic_bounds_ns'][1])
                 assert stages(trial)['full_two_seconds']
         print('PASS separate initial and repeat Yoga starts for both guides in', path.name)
+
+for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
+    for path in sorted(Path('benchmarks').glob(f'{phone}-dwell-[0-9]*.json')):
+        trials = json.loads(path.read_text())
+        assert len(trials) == 8
+        assert len({row['identity']['apk_sha256'] for row in trials.values()}) == 1
+        for guide in (0, 1):
+            for target in (0, 249, 251, 2000):
+                row = trials[f'guide-{guide}-{target}']
+                assert row['identity']['requested_character'] == guide
+                trial = row['sample']
+                assert trial['target_ms'] == target
+                a, b = trial['selection']['event_monotonic_bounds_ns']
+                c, d = trial['events'][0]['event_monotonic_bounds_ns']
+                assert a <= b < c <= d
+                assert trial['tap_interval_ms'] == [(c-b)/1e6, (d-a)/1e6]
+                assert min(trial['presentation_ns']) < c
+                assert device['yoga_draw'](trial['draw'], d)
+                assert stages(trial)['full_two_seconds']
+        print('PASS paired Yoga tab and Start timings for both guides in', path.name)

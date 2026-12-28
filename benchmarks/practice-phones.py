@@ -87,6 +87,25 @@ def repeat(touch, folder, character, pixel):
     print('PASS pause, resume, discard and repeat with guide', character, flush=True)
 
 
+def dwell(touch, folder, character, delay):
+    import json
+    moto = touch['moto']
+    shell, package = moto['shell'], touch['package']
+    if character:
+        shell(f'run-as {package} mkdir -p files/ziran/practice')
+        moto['seed']('files/ziran/practice/data.db',
+                     touch['practice_settings']({'sun_character': character}))
+    moto['launch'](11)
+    moto['tap'](628, 125, 1)
+    sample = touch['probe']('tap 190 1260', delay)
+    (folder/'touch.json').write_text(json.dumps(sample)+'\n')
+    touch['capture'](folder, 'started')
+    if 'draw_swap_ms' not in sample or touch['card']() != 'sunsalutation':
+        raise RuntimeError('No populated Yoga runner or wrong selection')
+    print('guide', character, 'target', delay, 'measured', sample['tap_interval_ms'],
+          'swap', sample['draw_swap_ms'], flush=True)
+
+
 def exercise(args):
     pixel = args.phone == 'pixel4a'
     bench = runpy.run_path('benchmarks/moto-banners.py', init_globals={
@@ -108,10 +127,15 @@ def exercise(args):
     def run(name, scenario=None, voice=None, character=0):
         options = argparse.Namespace(folder=root/name, character=character, narration=voice,
                                      astral=False, counter=None, trials=3, start_y=1260,
-                                     repeat=args.case == 'repeat')
+                                     yoga_controls=args.case in ('repeat', 'dwell'))
         touch['run'](options, scenario)
 
-    if args.case == 'repeat':
+    if args.case == 'dwell':
+        for delay in (0, 249, 251, 2000):
+            for guide in (0, 1):
+                run(f'guide-{guide}-{delay}', lambda path: dwell(
+                    touch, path, guide, delay), character=guide)
+    elif args.case == 'repeat':
         for guide in [0, 1]:
             run(f'guide-{guide}', lambda path: repeat(touch, path, guide, pixel), character=guide)
     elif args.case in ('full', 'swipe'):
@@ -129,7 +153,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phone', choices=['moto', 'pixel4a'])
     parser.add_argument('apk', type=Path)
-    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat'])
+    parser.add_argument('case', choices=['swipe', 'full', 'yoga', 'repeat', 'dwell'])
     parser.add_argument('folder', type=Path)
     options = parser.parse_args()
     with reserve(options.phone == 'pixel4a'):
