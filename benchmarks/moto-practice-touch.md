@@ -1,6 +1,6 @@
 # Practice touch checks on Moto e6 play
 
-## Moto 280 on December 28, 2026
+## Moto 280 and 281 on December 28, 2026
 
 [Build 280](moto-yoga-280.json) matches the [banner loop](moto-banners.md#build-280-short-transition-loop) by APK and image hash. The offline ARMv7 driver checked the installed APK and removed each profile. Each row covers Start through two seconds after the first populated 664×790 runner swap. The continuous gap uses presentations across the draw and swap boundaries. For example, the last restart had a 156 ms gap that would be split between phases if the swap counted as a visible update. Times are in ms.
 
@@ -9,6 +9,11 @@
 | 280 from tab | 75.28 | 63.40 | 123.35–125.36 | 66.17 | 138.55 | 138.55 |
 | 280 restart 1 | 75.98 | 60.17 | 171.14–173.15 | 115.75 | 52.00 | 138.54 |
 | 280 restart 2 | 84.87 | 66.77 | 223.97–225.98 | 124.86 | 52.03 | 155.89 |
+| 281 from tab | 73.10 | 59.51 | 137.48–139.49 | 67.83 | 103.92 | 103.92 |
+| 281 restart 1 | 76.03 | 60.00 | 175.88–177.88 | 119.64 | 52.06 | 155.97 |
+| 281 restart 2 | 77.00 | 59.90 | 182.00–184.01 | 96.12 | 52.02 | 121.22 |
+
+[Build 281](moto-yoga-281.json) used the [experimental slide cache](moto-banners.md#build-281-rejected-slide-cache-experiment) and the monotonic Yoga clock. The first observed presentation on the Lessons drag took 72.27 ms. The worst continuous gap across Yoga startup was within 0.1 ms of 280. The traces cover a settled card and two process restarts per build. They do not measure the 249/251 ms dwell boundary or a same-process restart. Both builds missed the 50 ms gap target.
 
 On 280, both process restarts had a second tree build of about 30 ms before draw. All four card changes persisted. The first observed presentation after the Tai Chi Lessons drag began took 69.37 ms. The settled dialog moved from Posture and breathing to Stances through Lesson 2. The Yoga screenshot showed the standing guide, cue and controls. With session music disabled, only the two voice-enabled launches showed Android playback. No shader link was recorded starting between Start and first draw. These traces cannot identify the displayed pose, upload costs or audible cue onset.
 
