@@ -1,5 +1,7 @@
+import { galaxy } from "./bloom.js";
 export default `
 varying vec2 v;
+uniform float breath,bloomRadius;
 uniform float aspect,t,portrait,lightPos;
 uniform int mode;
 uniform vec3 drops[6];
@@ -10,38 +12,36 @@ float ridge(float x){return mist(vec2(x,12.3))+.037*noise(vec2(x*121.,3.));}
 void main(){
  float grain=(hash(gl_FragCoord.xy)-.5)*.034;
  vec2 scale=vec2(aspect,1.);
- vec2 center=mix(vec2(.746,.55),vec2(.5,.31),portrait);
+ vec2 center=mix(vec2(mode==1?.74:.746,mode==1?.5:.55),vec2(.5,.31),portrait);
  vec2 p=(v-center)*scale;
- if(mode==1){
-  float a=mist(3.*p+vec2(.016*t,0.));
-  vec3 c=mix(vec3(.008,.078,.096),vec3(.29,.52,.39),a*.68+.55-.85*length(p));
-  c+=vec3(.68,.4,.14)*exp(-4.*length(p-vec2(.08,.12)));
-  for(int i=1;i<=3;i++){
-   vec2 g=p*float(4+i*3)+vec2(float(i)*3.,-t*.04);
-   float h=hash(floor(g));float d=length(fract(g)-.5-.35*sin(vec2(47.,77.)*h+.24*t));
-   c+=vec3(1.,.84,.48)*smoothstep(.65,1.,h)*(.5*exp(-d*65.)+.085*exp(-d*8.));
-  }
-  gl_FragColor=vec4(c+grain,1.);return;
- }
+ if(mode==1){${galaxy}}
  bool lake=mode==0;
  float horizon=mix(.47,.25,portrait);
  float depth=horizon-v.y;
  float day=lake?1.:smoothstep(.08,.76,lightPos);
  vec2 sun=lake?vec2(center.x,horizon+.15-.053*portrait):vec2(mix(.51,.91,lightPos)-.18*portrait,horizon+.12+.24*lightPos-.08*portrait);
  vec2 q=v;
+ float shore=smoothstep(0.,.12*horizon,depth);
  float wave=0.;float rings=0.;
  if(lake && depth>0.){
   vec2 grid=vec2(p.x,depth*15.)*33./(.65+depth*2.5);
   wave=noise(grid+vec2(0,t*.46))-.5+.48*(noise(grid*2.6-t*.32)-.5)+.22*(noise(grid*6.3+t*.53)-.5);
   for(int i=0;i<6;i++){
    float age=t-drops[i].z;
-   float r=length((v-drops[i].xy)*vec2(aspect,2.45));
+   if(age>5.)continue;
+   // Project the local wavefront on the water plane. Its far edge is flatter.
+   float origin=(horizon-drops[i].y)/horizon;
+   float z=depth/horizon;
+   float stretch=mix(.105,.58,origin);
+   vec2 offset=(v-drops[i].xy)*vec2(aspect,1./stretch);
+   float r=length(offset)*(.42+.58*origin)/(.42+.58*z)/(.35+.65*origin);
    float delta=r-.21*age;
    rings+=cos(158.*delta)*exp(-190.*delta*delta-1.25*age);
   }
-  wave+=1.25*rings;
-  q.y=horizon+depth+wave*(.017+depth*.32);
-  q.x+=wave*(.01+.11*depth)/aspect;
+  rings*=shore;
+  wave=shore*wave+.68*rings;
+  q.y=horizon+depth+wave*depth*.28;
+  q.x+=wave*.09*depth/aspect;
  }
  vec2 s=(q-sun)*scale;float d=length(s);
  float y=max(0.,q.y-horizon);
@@ -73,7 +73,7 @@ void main(){
   col=mix(col,rock,smoothstep(-.001,.001,dist));
  }
  if(lake && depth>0.){
-  float shine=exp(-abs(s.x)*11.);
+  float shine=shore*exp(-abs(s.x)*11.);
   col=mix(col,vec3(.015,.26,.32),smoothstep(0.,.61,depth)*.89+.12);
   col+=wave*.085+max(rings,0.)*.36+vec3(1.,.82,.46)*shine*(.22+1.7*smoothstep(.21,.39,wave));
  }

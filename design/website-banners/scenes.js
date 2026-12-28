@@ -1,3 +1,4 @@
+import { createBloom } from "./bloom.js";
 import * as T from "../../site/static/assets/radio/three-r187.module.js";
 import landscape from "./landscape.js";
 const canvas = document.querySelector("canvas"),
@@ -10,6 +11,9 @@ camera.position.z = 3;
 const drops = Array.from({ length: 6 }, () => new T.Vector3(0, 0, -30));
 const uniforms = {
   drops: { value: drops },
+  breath: { value: 0.5 },
+  pixels: { value: 1 },
+  bloomRadius: { value: 1 },
   t: { value: 0 },
   mode: { value: 0 },
   portrait: { value: 0 },
@@ -27,63 +31,9 @@ const landscapeMesh = new T.Mesh(
 );
 landscapeMesh.renderOrder = -1;
 scene.add(landscapeMesh);
-const flower = new T.Group();
-scene.add(flower);
-// Each whorl pivots at the receptacle. The cross-section cups towards the tip.
-const petal = new T.PlaneGeometry(1, 1, 32, 48),
-  pos = petal.attributes.position;
-for (let i = 0; i < pos.count; i++) {
-  const u = pos.getX(i) * 2,
-    v = pos.getY(i) + 0.5;
-  const width = 0.315 * Math.sin(Math.PI * v ** 1.38) ** 0.71;
-  pos.setXYZ(
-    i,
-    width * u,
-    v,
-    0.29 * v * v - 0.11 * v + width * (0.49 * u * u + 0.027 * Math.cos(17 * u)),
-  );
-}
-petal.computeVertexNormals();
-for (let j = 0; j < 5; j++) {
-  const count = 14 - 2 * j;
-  const mat = new T.ShaderMaterial({
-    side: T.DoubleSide,
-    uniforms: { layer: { value: j / 4 } },
-    vertexShader: `varying vec3 n;varying vec2 st;void main(){st=uv;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 n;varying vec2 st;uniform float layer;
- void main(){float u=st.x*2.-1.;float v=st.y;vec3 N=normalize(n);
- float l=.5+.5*dot(N,normalize(vec3(.5,.8,.4)));
- float vein=pow(abs(sin(u*57.+sin(u*9.)+v*3.)),10.);
- vec3 c=mix(vec3(.47,.105,.135),vec3(1.,.56,.42),smoothstep(.1,.88,v));
- c=mix(c,vec3(1.,.93,.71),.65*layer+.43*v*v);
- c*=.52+.54*l;c+=.045*vein+.12*pow(abs(u),5.)+.18*pow(1.-abs(N.z),3.);
- gl_FragColor=vec4(c,1.);}`,
-  });
-  for (let i = 0; i < count; i++) {
-    const pivot = new T.Group(),
-      leaf = new T.Mesh(petal, mat);
-    pivot.rotation.z = (i * 2 * Math.PI) / count + j * 2.4;
-    leaf.scale.setScalar(1 - 0.13 * j + 0.035 * Math.sin(i * 43));
-    leaf.position.z = j * 0.047;
-    pivot.add(leaf);
-    flower.add(pivot);
-    pivot.userData.layer = j;
-  }
-}
-const pollen = new T.Mesh(
-  new T.SphereGeometry(0.014, 8, 6),
-  new T.MeshBasicMaterial({ color: 0xffdf86 }),
-);
-for (let i = 0; i < 105; i++) {
-  const seed = pollen.clone(),
-    r = 0.011 * Math.sqrt(i);
-  seed.position.set(
-    r * Math.cos(i * 2.4),
-    r * Math.sin(i * 2.4),
-    0.265 - r * r * 5,
-  );
-  flower.add(seed);
-}
+const bloom = createBloom(uniforms);
+scene.add(bloom.group);
+let cycle = 0;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
   buttons = [...document.querySelectorAll("section button")];
 let paused = reduced.matches,
@@ -96,20 +46,27 @@ let paused = reduced.matches,
   lastDrop = -2;
 function render(now) {
   cancelAnimationFrame(frame);
-  const dt = paused ? 0 : Math.min(0.06, (now - last) / 1000);
+  const dt = paused ? 0 : Math.min(0.5, Math.max(0, (now - last) / 1000));
   last = now;
   t += dt;
   uniforms.t.value = t;
-  const target = held ? 1 : paused ? 0.4 : 0.38 + 0.32 * Math.sin(t * 0.75);
-  open += (target - open) * (paused ? 1 : 1 - Math.exp(-dt * 5));
-  flower.visible = mode === 1;
-  if (flower.visible) {
-    flower.rotation.set(-0.39, 0.14, 0.11 * Math.sin(0.34 * t));
-    for (const pivot of flower.children) {
-      const j = pivot.userData.layer;
-      if (j != null)
-        pivot.children[0].rotation.x = 0.49 + 0.15 * j - open * 0.68;
-    }
+  bloom.group.visible = mode === 1;
+  if (bloom.group.visible) {
+    // Four seconds in, six out. Resume on the exhale after a manual hold.
+    cycle = held ? 4 : (cycle + dt) % 10;
+    const phase = cycle < 4 ? cycle / 4 : (10 - cycle) / 6;
+    const target = held
+      ? 1
+      : paused
+        ? 0.55
+        : 0.5 - 0.5 * Math.cos(Math.PI * phase);
+    open += (target - open) * (paused ? 1 : 1 - Math.exp(-dt * (held ? 4 : 8)));
+    bloom.animate(open);
+    const label =
+      paused || held
+        ? "Hold to open the petals"
+        : (cycle < 4 ? "Inhale" : "Exhale") + "  ·  Hold to open";
+    if (cue.textContent !== label) cue.textContent = label;
   }
   renderer.render(scene, camera);
   if (!paused) frame = requestAnimationFrame(render);
@@ -129,18 +86,25 @@ function resize() {
   camera.left = -a / 2;
   camera.right = a / 2;
   camera.updateProjectionMatrix();
-  flower.position.set(phone ? 0 : a * 0.24, phone ? -0.19 : 0, 0);
-  flower.scale.setScalar(
-    phone ? Math.min(0.203, a * 0.43) : Math.min(0.35, a * 0.245),
+  bloom.group.position.set(phone ? 0 : a * 0.24, phone ? -0.19 : 0, 0);
+  bloom.group.scale.setScalar(
+    phone ? Math.min(0.175, a * 0.36) : Math.min(0.3, a * 0.214),
   );
   renderer.setPixelRatio(
     Math.min(devicePixelRatio, Math.sqrt(1900000 / (w * h))),
   );
+  uniforms.bloomRadius.value = bloom.group.scale.x;
+  uniforms.pixels.value =
+    h * renderer.getPixelRatio() * uniforms.bloomRadius.value;
   renderer.setSize(w, h, false);
   refresh();
 }
 new ResizeObserver(resize).observe(canvas);
 function select(i) {
+  if (i === 1 && mode !== 1) {
+    cycle = 0;
+    open = 0;
+  }
   mode = uniforms.mode.value = i;
   held = false;
   buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
@@ -163,16 +127,9 @@ reduced.onchange = () => setMotion(reduced.matches);
 motion.onclick = () => setMotion(!paused);
 function interact(x, y) {
   if (mode === 0) {
+    if (y >= (uniforms.portrait.value ? 0.25 : 0.47)) return;
     if (paused) for (const drop of drops) drop.z = -30;
-    drops.push(
-      drops
-        .shift()
-        .set(
-          x,
-          Math.min(y, uniforms.portrait.value ? 0.24 : 0.46),
-          t - (paused ? 0.43 : 0.04),
-        ),
-    );
+    drops.push(drops.shift().set(x, y, t - (paused ? 0.43 : 0.04)));
     lastDrop = t;
   }
   if (mode === 2) uniforms.lightPos.value = Math.max(0, Math.min(1, x));

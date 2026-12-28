@@ -79,6 +79,24 @@ const out = process.env.HOME + "/Documents/inner-breeze/Website-banners/";
           y = Math.round(
             box.height * (name === "Lake" ? 0.85 : width > 500 ? 0.51 : 0.68),
           );
+        if (name === "Lake") {
+          const horizon = width === 390 ? 0.75 : 0.53;
+          await page.mouse.click(
+            x,
+            Math.round(box.height * (width === 390 ? 0.52 : 0.32)),
+          );
+          assert(before.equals(await snap()), "Sky tap disturbed water");
+          await page.mouse.click(x, Math.round(box.height * (horizon + 0.035)));
+          const shore = await snap();
+          assert(!before.equals(shore), "No near-shore response");
+          fs.writeFileSync(out + file + "-shore.jpg", shore);
+          await page.mouse.click(
+            x,
+            Math.round(box.height * (width === 390 ? 0.52 : 0.32)),
+          );
+          assert(shore.equals(await snap()), "Sky tap cleared existing ripple");
+          evidence[file] = { skyUnchanged: true, shoreResponse: true };
+        }
         if (width < 500 && name !== "Bloom")
           await page.touchscreen.tap(name === "Peaks" ? 42 : x, y);
         else {
@@ -107,6 +125,22 @@ const out = process.env.HOME + "/Documents/inner-breeze/Website-banners/";
       const moving = await c.screenshot();
       await page.waitForTimeout(350);
       assert(!moving.equals(await c.screenshot()));
+      await page.getByRole("button", { name: "Bloom", exact: true }).click();
+      const cue = page.locator("#cue");
+      await cue.getByText(/Inhale/).waitFor();
+      const gathered = await c.screenshot({ type: "jpeg", quality: 92 });
+      await cue.getByText(/Exhale/).waitFor();
+      const expanded = await c.screenshot({ type: "jpeg", quality: 92 });
+      assert(!expanded.equals(gathered));
+      fs.writeFileSync(out + `Bloom-${width}-gathered.jpg`, gathered);
+      fs.writeFileSync(out + `Bloom-${width}-expanded.jpg`, expanded);
+      await cue.getByText(/Inhale/).waitFor();
+      await page.mouse.move(width * 0.74, box.height * 0.68);
+      await page.mouse.down();
+      await cue.getByText(/Hold to open the petals/).waitFor();
+      await page.mouse.up();
+      await cue.getByText(/Exhale/).waitFor();
+      evidence[`Bloom-${width}`] = { cycle: true, holdAndRelease: true };
       await page.close();
     }
     assert.deepEqual(evidence.errors, []);
