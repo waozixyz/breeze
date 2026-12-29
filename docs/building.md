@@ -14,7 +14,17 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 - `android`, `extensions` and `site` contain platform integrations.
 - `tests` holds test entry points, fixture styles and their runners.
 - `benchmarks/react-native` hosts the production breathing components for comparison with stock React Native. The stock build writes generated files to `build/rn`.
+- `linux/package.sh` builds the relocatable Linux package, see below.
 - `release` builds and verifies the distribution packages. GitHub and Gitea workflows live in their respective workflow directories.
+
+## Linux package and Taiji
+
+`linux/package.sh` writes `build/taiji/inner-breeze`: the portable `app.zx`, its
+runner, the native services that Breeze needs, compiled code and Practice's
+figures. The folder can move as a whole. Taiji installs it as `/bin/breeze.zx`
+and keeps the data in the guest home. `python3 benchmarks/taiji-frames.py
+build/taiji/inner-breeze` measures starts, frames and page changes on a private
+display. Use one with a graphics card, software rendering says nothing about it.
 
 ## Checking shared React Native components
 

@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - Meditation, Breathing Patterns and the ice bath now show gentle belly breathing. The Astral Projection guide keeps the same outfit as she floats.
+- Smoother Practice on Linux: switching between categories and coming back no longer pauses the scene.
+- Breeze opens again after clearing its data in Taiji.
 
 ## [2.3.7] - 2026-12-28
 

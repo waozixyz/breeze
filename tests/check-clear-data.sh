@@ -11,3 +11,6 @@ cc -std=gnu11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -Isrc/device
     tests/clear-data.c src/device/erase.c src/device/old_keys.c $flags \
     -o "$work/clear-data-test"
 LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-$HOME/.local/lib}" "$work/clear-data-test" "$work/data"
+cc -std=gnu11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -Isrc/device \
+    tests/restart.c src/device/restart.c -o "$work/restart-test"
+"$work/restart-test"
