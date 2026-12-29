@@ -612,5 +612,20 @@
   "before: the same kind of package with the runner from before ziran/ziran 935760545",
   "software: package and runner of 13:54, before nested GPU drawing (05498006e) existed",
   "yoga-intro is drawn at 20 frames a second on purpose, so every frame counts as late"
- ]
+ ],
+ "inside the Taiji desktop (taiji --desktop, window 934x522, nested in the same display)": {
+  "first_frame_ms": 1191,
+  "banner": {
+   "fps": 59.8,
+   "gap_median_ms": 16.6,
+   "gap_max_ms": 31.4,
+   "late_percent": 0.3
+  },
+  "swipes": {
+   "fps": 55.8,
+   "gap_median_ms": 16.9,
+   "gap_max_ms": 62.5,
+   "late_percent": 2.7
+  }
+ }
 }
