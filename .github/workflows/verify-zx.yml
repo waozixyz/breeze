@@ -13,7 +13,7 @@ concurrency:
 jobs:
   verify:
     if: github.ref == 'refs/heads/master'
-    runs-on: build-native-breeze
+    runs-on: build-native
     timeout-minutes: 45
     env:
       MAKEFLAGS: -j2
