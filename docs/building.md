@@ -31,8 +31,8 @@ which takes minutes. If the SDK changes meanwhile, the second command stops with
 "run it again". Repeat only that command: it takes the finished code from its cache.
 
 Taiji's window is a nested X server, where OpenGL falls back to software. Set
-`ZIRAN_X11_GPU=device` to draw on the graphics card there; Ziran exits if there is
-none. `--until tabs-first --starts 1` keeps the benchmark short on a slow display.
+`ZIRAN_X11_GPU=device` to draw on the graphics card there. Without a card the app
+still runs, only slower. `--until tabs-first --starts 1` keeps the benchmark short on a slow display.
 
 ## Checking shared React Native components
 
