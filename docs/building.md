@@ -19,12 +19,20 @@ Practice, Habits, Diary and Lumi modules pinned in `ziran.toml` and `ziran.lock`
 
 ## Linux package and Taiji
 
-`linux/package.sh` writes `build/taiji/inner-breeze`: the portable `app.zx`, its
+`linux/package.sh` writes `build/taiji/inner-breeze`: the portable `breeze.zx`, its
 runner, the native services that Breeze needs, compiled code and Practice's
 figures. The folder can move as a whole. Taiji installs it as `/bin/breeze.zx`
 and keeps the data in the guest home. `python3 benchmarks/taiji-frames.py
 build/taiji/inner-breeze` measures starts, frames and page changes on a private
 display. Use one with a graphics card, software rendering says nothing about it.
+
+The script first builds `build/breeze.zx` and then compiles machine code for it,
+which takes minutes. If the SDK changes meanwhile, the second command stops with
+"run it again". Repeat only that command: it takes the finished code from its cache.
+
+Taiji's window is a nested X server, where OpenGL falls back to software. Set
+`ZIRAN_X11_GPU=device` to draw on the graphics card there; Ziran exits if there is
+none. `--until tabs-first --starts 1` keeps the benchmark short on a slow display.
 
 ## Checking shared React Native components
 

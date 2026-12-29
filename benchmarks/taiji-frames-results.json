@@ -1,0 +1,616 @@
+{
+ "machine": "Alpha, RTX 5060 Ti shared with a running miner, 2 CPUs, private 60 Hz X display, 2026-12-29",
+ "direct": {
+  "before": {
+   "refresh_ms": 16.68,
+   "size": "1120x800",
+   "cpus": 12,
+   "load": [
+    4.2,
+    3.5,
+    3.6
+   ],
+   "start_ms": [
+    1224,
+    1163,
+    1193,
+    1194
+   ],
+   "scenes": {
+    "banner": {
+     "seconds": 5.0,
+     "frames": 287,
+     "cpu_percent": 43.6,
+     "gap_median_ms": 17.45,
+     "gap_p95_ms": 17.84,
+     "gap_p99_ms": 18.2,
+     "gap_max_ms": 18.78,
+     "late_percent": 0.0,
+     "draw_median_ms": 17.42,
+     "draw_p95_ms": 17.82
+    },
+    "swipes": {
+     "seconds": 5.52,
+     "frames": 309,
+     "cpu_percent": 34.8,
+     "gap_median_ms": 17.44,
+     "gap_p95_ms": 23.8,
+     "gap_p99_ms": 33.59,
+     "gap_max_ms": 44.88,
+     "late_percent": 2.6,
+     "draw_median_ms": 5.23,
+     "draw_p95_ms": 17.21
+    },
+    "tabs-first": [
+     {
+      "first_ms": 15.9,
+      "longest_gap_ms": 7.1
+     },
+     {
+      "first_ms": 33.1,
+      "longest_gap_ms": 9.1
+     },
+     {
+      "first_ms": 17.0,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 19.0,
+      "longest_gap_ms": 78.0
+     },
+     {
+      "first_ms": 28.5,
+      "longest_gap_ms": 5.0
+     }
+    ],
+    "tabs-again": [
+     {
+      "first_ms": null,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 18.8,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 16.7,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 32.0,
+      "longest_gap_ms": 53.9
+     },
+     {
+      "first_ms": 30.3,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 25.6,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 23.8,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 17.9,
+      "longest_gap_ms": 53.9
+     },
+     {
+      "first_ms": 11.1,
+      "longest_gap_ms": 0.0
+     }
+    ],
+    "practice": [
+     {
+      "first_ms": 219.5,
+      "longest_gap_ms": 19.6
+     }
+    ],
+    "categories": [
+     {
+      "first_ms": 7.8,
+      "longest_gap_ms": 17.6
+     },
+     {
+      "first_ms": 6.1,
+      "longest_gap_ms": 129.5
+     },
+     {
+      "first_ms": 16.6,
+      "longest_gap_ms": 94.6
+     },
+     {
+      "first_ms": 17.0,
+      "longest_gap_ms": 138.6
+     },
+     {
+      "first_ms": 3.3,
+      "longest_gap_ms": 18.0
+     },
+     {
+      "first_ms": 4.4,
+      "longest_gap_ms": 88.9
+     },
+     {
+      "first_ms": 9.8,
+      "longest_gap_ms": 113.1
+     },
+     {
+      "first_ms": 5.2,
+      "longest_gap_ms": 119.2
+     },
+     {
+      "first_ms": 9.2,
+      "longest_gap_ms": 17.8
+     }
+    ],
+    "yoga-banner": {
+     "seconds": 3.0,
+     "frames": 172,
+     "cpu_percent": 24.0,
+     "gap_median_ms": 17.46,
+     "gap_p95_ms": 17.57,
+     "gap_p99_ms": 17.74,
+     "gap_max_ms": 19.09,
+     "late_percent": 0.0,
+     "draw_median_ms": 17.44,
+     "draw_p95_ms": 17.55
+    },
+    "yoga-start": [
+     {
+      "first_ms": 15.9,
+      "longest_gap_ms": 63.4
+     }
+    ],
+    "yoga-intro": {
+     "seconds": 2.0,
+     "frames": 45,
+     "cpu_percent": 16.5,
+     "gap_median_ms": 49.53,
+     "gap_p95_ms": 51.21,
+     "gap_p99_ms": 52.96,
+     "gap_max_ms": 52.96,
+     "late_percent": 100.0,
+     "draw_median_ms": 1.11,
+     "draw_p95_ms": 1.15
+    },
+    "yoga-skip": [
+     {
+      "first_ms": 3.3,
+      "longest_gap_ms": 52.6
+     }
+    ],
+    "yoga-rounds": {
+     "seconds": 8.0,
+     "frames": 458,
+     "cpu_percent": 31.4,
+     "gap_median_ms": 17.45,
+     "gap_p95_ms": 17.62,
+     "gap_p99_ms": 17.82,
+     "gap_max_ms": 50.39,
+     "late_percent": 0.2,
+     "draw_median_ms": 17.43,
+     "draw_p95_ms": 17.56
+    }
+   }
+  },
+  "after": {
+   "refresh_ms": 16.68,
+   "size": "1120x800",
+   "cpus": 12,
+   "load": [
+    2.4,
+    3.9,
+    4.0
+   ],
+   "start_ms": [
+    1176,
+    1140,
+    1162,
+    1182
+   ],
+   "scenes": {
+    "banner": {
+     "seconds": 5.0,
+     "frames": 287,
+     "cpu_percent": 40.8,
+     "gap_median_ms": 17.44,
+     "gap_p95_ms": 17.68,
+     "gap_p99_ms": 18.21,
+     "gap_max_ms": 18.38,
+     "late_percent": 0.0,
+     "draw_median_ms": 17.42,
+     "draw_p95_ms": 17.67
+    },
+    "swipes": {
+     "seconds": 5.47,
+     "frames": 304,
+     "cpu_percent": 35.1,
+     "gap_median_ms": 17.46,
+     "gap_p95_ms": 23.32,
+     "gap_p99_ms": 30.36,
+     "gap_max_ms": 80.56,
+     "late_percent": 2.6,
+     "draw_median_ms": 5.6,
+     "draw_p95_ms": 17.47
+    },
+    "tabs-first": [
+     {
+      "first_ms": 34.8,
+      "longest_gap_ms": 19.7
+     },
+     {
+      "first_ms": 22.5,
+      "longest_gap_ms": 9.9
+     },
+     {
+      "first_ms": 17.5,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 8.7,
+      "longest_gap_ms": 55.2
+     },
+     {
+      "first_ms": 8.2,
+      "longest_gap_ms": 0.0
+     }
+    ],
+    "tabs-again": [
+     {
+      "first_ms": null,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 14.6,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 5.8,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 18.6,
+      "longest_gap_ms": 54.3
+     },
+     {
+      "first_ms": 28.7,
+      "longest_gap_ms": 6.0
+     },
+     {
+      "first_ms": 26.3,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 15.8,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 8.9,
+      "longest_gap_ms": 54.7
+     },
+     {
+      "first_ms": 11.8,
+      "longest_gap_ms": 0.0
+     }
+    ],
+    "practice": [
+     {
+      "first_ms": 58.5,
+      "longest_gap_ms": 30.7
+     }
+    ],
+    "categories": [
+     {
+      "first_ms": 13.9,
+      "longest_gap_ms": 25.8
+     },
+     {
+      "first_ms": 1.8,
+      "longest_gap_ms": 17.6
+     },
+     {
+      "first_ms": 14.5,
+      "longest_gap_ms": 25.4
+     },
+     {
+      "first_ms": 3.2,
+      "longest_gap_ms": 18.2
+     },
+     {
+      "first_ms": 13.5,
+      "longest_gap_ms": 17.7
+     },
+     {
+      "first_ms": 16.7,
+      "longest_gap_ms": 17.8
+     },
+     {
+      "first_ms": 5.3,
+      "longest_gap_ms": 19.0
+     },
+     {
+      "first_ms": 1.4,
+      "longest_gap_ms": 18.0
+     },
+     {
+      "first_ms": 6.2,
+      "longest_gap_ms": 17.8
+     }
+    ],
+    "yoga-banner": {
+     "seconds": 3.0,
+     "frames": 172,
+     "cpu_percent": 23.3,
+     "gap_median_ms": 17.45,
+     "gap_p95_ms": 17.63,
+     "gap_p99_ms": 17.91,
+     "gap_max_ms": 20.74,
+     "late_percent": 0.0,
+     "draw_median_ms": 17.43,
+     "draw_p95_ms": 17.62
+    },
+    "yoga-start": [
+     {
+      "first_ms": 5.7,
+      "longest_gap_ms": 52.9
+     }
+    ],
+    "yoga-intro": {
+     "seconds": 2.0,
+     "frames": 45,
+     "cpu_percent": 14.5,
+     "gap_median_ms": 49.49,
+     "gap_p95_ms": 52.05,
+     "gap_p99_ms": 52.81,
+     "gap_max_ms": 52.81,
+     "late_percent": 100.0,
+     "draw_median_ms": 1.09,
+     "draw_p95_ms": 1.22
+    },
+    "yoga-skip": [
+     {
+      "first_ms": 25.0,
+      "longest_gap_ms": 50.8
+     }
+    ],
+    "yoga-rounds": {
+     "seconds": 8.0,
+     "frames": 458,
+     "cpu_percent": 31.0,
+     "gap_median_ms": 17.46,
+     "gap_p95_ms": 17.63,
+     "gap_p99_ms": 18.14,
+     "gap_max_ms": 49.76,
+     "late_percent": 0.2,
+     "draw_median_ms": 17.44,
+     "draw_p95_ms": 17.54
+    }
+   }
+  }
+ },
+ "nested in Xephyr -glamor, as in Taiji": {
+  "software": {
+   "refresh_ms": 16.67,
+   "size": "1120x800",
+   "cpus": 12,
+   "load": [
+    3.2,
+    3.7,
+    3.7
+   ],
+   "start_ms": [
+    2650
+   ],
+   "scenes": {
+    "banner": {
+     "seconds": 5.0,
+     "frames": 29,
+     "cpu_percent": 196.6,
+     "gap_median_ms": 101.67,
+     "gap_p95_ms": 412.09,
+     "gap_p99_ms": 596.23,
+     "gap_max_ms": 596.23,
+     "late_percent": 100.0,
+     "draw_median_ms": 101.67,
+     "draw_p95_ms": 412.08
+    },
+    "swipes": {
+     "seconds": 13.5,
+     "frames": 26,
+     "cpu_percent": 190.8,
+     "gap_median_ms": 600.36,
+     "gap_p95_ms": 913.52,
+     "gap_p99_ms": 993.33,
+     "gap_max_ms": 993.33,
+     "late_percent": 100.0,
+     "draw_median_ms": 549.24,
+     "draw_p95_ms": 913.5
+    },
+    "tabs-first": [
+     {
+      "first_ms": 5.4,
+      "longest_gap_ms": 19.6
+     },
+     {
+      "first_ms": 111.2,
+      "longest_gap_ms": 86.1
+     },
+     {
+      "first_ms": 36.6,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 15.3,
+      "longest_gap_ms": 62.4
+     },
+     {
+      "first_ms": 8.5,
+      "longest_gap_ms": 0.0
+     }
+    ]
+   }
+  },
+  "ZIRAN_X11_GPU=device": {
+   "refresh_ms": 16.67,
+   "size": "1120x800",
+   "cpus": 12,
+   "load": [
+    2.4,
+    3.6,
+    3.9
+   ],
+   "start_ms": [
+    1170
+   ],
+   "scenes": {
+    "banner": {
+     "seconds": 5.0,
+     "frames": 288,
+     "cpu_percent": 38.8,
+     "gap_median_ms": 17.46,
+     "gap_p95_ms": 20.41,
+     "gap_p99_ms": 33.93,
+     "gap_max_ms": 39.36,
+     "late_percent": 3.5,
+     "draw_median_ms": 17.4,
+     "draw_p95_ms": 20.0
+    },
+    "swipes": {
+     "seconds": 5.29,
+     "frames": 302,
+     "cpu_percent": 33.7,
+     "gap_median_ms": 16.66,
+     "gap_p95_ms": 24.34,
+     "gap_p99_ms": 36.9,
+     "gap_max_ms": 53.17,
+     "late_percent": 3.7,
+     "draw_median_ms": 9.08,
+     "draw_p95_ms": 17.64
+    },
+    "tabs-first": [
+     {
+      "first_ms": 35.1,
+      "longest_gap_ms": 26.1
+     },
+     {
+      "first_ms": 38.1,
+      "longest_gap_ms": 21.9
+     },
+     {
+      "first_ms": 14.4,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 15.8,
+      "longest_gap_ms": 53.4
+     },
+     {
+      "first_ms": 13.2,
+      "longest_gap_ms": 0.0
+     }
+    ],
+    "tabs-again": [
+     {
+      "first_ms": null,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 22.9,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 9.5,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 11.0,
+      "longest_gap_ms": 53.3
+     },
+     {
+      "first_ms": 29.1,
+      "longest_gap_ms": 23.2
+     },
+     {
+      "first_ms": 18.8,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 20.4,
+      "longest_gap_ms": 0.0
+     },
+     {
+      "first_ms": 18.6,
+      "longest_gap_ms": 55.4
+     },
+     {
+      "first_ms": 31.3,
+      "longest_gap_ms": 13.7
+     }
+    ],
+    "practice": [
+     {
+      "first_ms": 32.3,
+      "longest_gap_ms": 35.7
+     }
+    ],
+    "categories": [
+     {
+      "first_ms": 0.7,
+      "longest_gap_ms": 37.3
+     },
+     {
+      "first_ms": 7.3,
+      "longest_gap_ms": 32.3
+     },
+     {
+      "first_ms": 15.4,
+      "longest_gap_ms": 39.0
+     },
+     {
+      "first_ms": 24.4,
+      "longest_gap_ms": 37.2
+     },
+     {
+      "first_ms": 2.2,
+      "longest_gap_ms": 36.5
+     },
+     {
+      "first_ms": 4.6,
+      "longest_gap_ms": 34.9
+     },
+     {
+      "first_ms": 13.0,
+      "longest_gap_ms": 33.5
+     },
+     {
+      "first_ms": 15.2,
+      "longest_gap_ms": 33.9
+     },
+     {
+      "first_ms": 3.2,
+      "longest_gap_ms": 36.4
+     }
+    ],
+    "yoga-banner": {
+     "seconds": 3.0,
+     "frames": 172,
+     "cpu_percent": 31.3,
+     "gap_median_ms": 16.85,
+     "gap_p95_ms": 31.96,
+     "gap_p99_ms": 35.88,
+     "gap_max_ms": 35.99,
+     "late_percent": 15.2,
+     "draw_median_ms": 15.98,
+     "draw_p95_ms": 25.3
+    }
+   }
+  }
+ },
+ "notes": [
+  "before: the same kind of package with the runner from before ziran/ziran 935760545",
+  "software: package and runner of 13:54, before nested GPU drawing (05498006e) existed",
+  "yoga-intro is drawn at 20 frames a second on purpose, so every frame counts as late"
+ ]
+}

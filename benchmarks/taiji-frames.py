@@ -33,7 +33,9 @@ def refresh():
     for line in subprocess.run(['xrandr'], capture_output=True, text=True).stdout.splitlines():
         for word in line.split():
             if word.endswith(('*', '*+')):
-                return 1000 / float(word.rstrip('*+'))
+                rate = float(word.rstrip('*+'))
+                # A nested Xephyr screen has a rate of 0.
+                return 1000 / (rate or 60)
     return 1000 / 60
 
 
@@ -67,10 +69,11 @@ class App:
                    XDG_RUNTIME_DIR=str(data), XMODIFIERS='@im=none')
         for name in ('DBUS_SESSION_BUS_ADDRESS', 'WAYLAND_DISPLAY', 'ZIRAN_RUN_IMAGE_FD'):
             env.pop(name, None)
+        image = json.loads((package / 'launch.json').read_text())['image']
         self.started = time.monotonic_ns()
         with self.log.open('wb') as log:
             self.process = subprocess.Popen(
-                ['unshare', '-rn', package / 'ziran-ui', package / 'app.zx'],
+                ['unshare', '-rn', package / 'ziran-ui', package / image],
                 env=env, stdout=log, stderr=log)
         while not self.frames():
             assert self.process.poll() is None, self.log.read_text()[-2000:]
@@ -117,12 +120,18 @@ def measure(app, interval, act):
     return result
 
 
+class Last(Exception):
+    """The scene named by --until is done."""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('package', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--shots', type=Path)
     parser.add_argument('--size', default='1120x800')
+    parser.add_argument('--until', metavar='SCENE', help='stop after this scene')
+    parser.add_argument('--starts', type=int, default=4, help='how often to start the app')
     args = parser.parse_args()
     package = args.package.resolve()
     width, height = map(int, args.size.split('x'))
@@ -133,10 +142,10 @@ def main():
         args.shots.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix='breeze-frames-'))
     try:
-        for attempt in range(4):
+        for attempt in range(args.starts):
             app = App(package, folder)
             report['start_ms'].append(round((app.frames()[0][1] - app.started) / 1e6))
-            if attempt < 3:
+            if attempt < args.starts - 1:
                 time.sleep(1)
                 app.close()
         try:
@@ -148,6 +157,8 @@ def main():
                 if args.shots:
                     subprocess.run(['import', '-window', app.window, args.shots / (name + '.png')],
                                    check=True)
+                if name == args.until:
+                    raise Last
 
             def scene(name, act):
                 report['scenes'][name] = measure(app, interval, act)
@@ -204,6 +215,9 @@ def main():
             scene('yoga-intro', lambda: time.sleep(2))
             answers('yoga-skip', [(width * 641 // 1120, height * 653 // 800)], .5)
             scene('yoga-rounds', lambda: time.sleep(8))
+        except Last:
+            pass
+        else:
             assert app.process.poll() is None, app.log.read_text()[-2000:]
         finally:
             app.close()
