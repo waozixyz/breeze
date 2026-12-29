@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Meditation, Breathing Patterns and the ice bath now show gentle belly breathing. The Astral Projection guide keeps the same outfit as she floats.
+
 ## [2.3.7] - 2026-12-28
 
 - Fixed a startup crash on Android devices with memory tagging enabled, including phones running GrapheneOS.
