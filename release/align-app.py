@@ -5,12 +5,14 @@ Usage: release/align-app.py ../NAME
 
 Every exact (40-hex) dependency pin in the app's zx-package.json and its
 ziran.toml [dependencies] that Breeze also pins becomes Breeze's commit, so
-`ziran update` in Breeze resolves one commit per package. "latest" stays.
+`ziran update` in Breeze resolves one commit per package. A ziran/* module that
+only the app pins becomes the module of Breeze's SDK commit. "latest" stays.
 Then run `ziran update` and the app's tests in that app, commit and push.
 """
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 root = Path(__file__).resolve().parent.parent
@@ -28,6 +30,12 @@ def dependencies(text):
 text = (root / 'ziran.toml').read_text()
 start, end = dependencies(text)
 pins = dict(re.findall(r'^"([^"]+)" = "([0-9a-f]{40})"$', text[start:end], re.M))
+revision = re.search(r'^revision=([0-9a-f]{40})$', (root / 'release/source.sh').read_text(), re.M)[1]
+for line in subprocess.check_output(['git', '-C', root / '../../ziran/ziran', 'ls-tree', revision, 'modules/'],
+                                    text=True).splitlines():
+    _, kind, commit, path = line.split(None, 3)
+    if kind == 'commit':
+        pins.setdefault('ziran/' + path.split('/', 1)[1], commit)
 pinned = re.compile(r'[0-9a-f]{40}')
 changed = []
 
