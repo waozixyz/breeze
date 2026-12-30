@@ -5,11 +5,25 @@ app once and runs two offline profiles under separate Xvfb servers. The first
 uses normal animation. The second disables GTK animations. Each has a fresh
 home, data directory and namespace, with the welcome guide marked complete.
 
+Use `sh benchmarks/practice-idle.sh --audio` to check audio on the same build
+before measuring idle CPU. This adds a separate offline guest profile and a
+private PipeWire server with a null sink. It requires `dbus-run-session`,
+`pipewire`, `wireplumber` with the policy profile, `pipewire-pulse`, `pactl`
+and `parec`. Xvfb, xdotool, ImageMagick and unprivileged user and network
+namespaces are required for the idle check.
+
+The audio test opens Meditation with a local 500 Hz tone. It checks the sink
+monitor while playing, hidden and restored, repeats those states after an
+explicit pause, then resumes. Each state gets 800 ms to settle before ten
+100 ms samples. This tests sustained playback and pause state. Short gaps
+during transitions can escape detection.
+
 Practice c904745d removed the old 30-second timeout. Visible Home should keep
 moving. The benchmark samples a 320 × 180 banner crop once a second, checks
 motion again after 34 seconds, unmaps the window for 18 seconds and maps it
-again. Reduced motion should stay still throughout. The hidden measurements
-read only `/proc`, without requesting pixels or adding app callbacks.
+again. Normal animation must produce two distinct changes within three seconds
+of restore so a single expose repaint cannot pass. Reduced motion should stay
+still throughout. The hidden measurements read only `/proc`, without requesting pixels or adding app callbacks.
 
 CPU is process user plus system time as a percentage of one core. Voluntary
 context switches count only the main thread and are a proxy for polling.
@@ -50,6 +64,33 @@ work. The first and last executable SHA-256 values were
 `3e183b9bca1ca051cb4f3d307ff7558443f1b4f1463761ac870a4acc26397383`.
 Xvfb foreground CPU varies with software rendering and system load. The
 samples establish motion across intervals, not first-frame latency.
+
+## Stationary canvas deadlines
+
+Practice 1c593d35 uses the frame deadline exposed by Three db5fb59f when
+banner canvases are inactive or still. The scheduler can sleep immediately
+instead of polling for quiet frames. Window events can still wake it early.
+
+| Profile | Main switches 0–2 s | CPU 0–2 s | CPU 2–10 s | CPU 10–18 s | Two changes after restore |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 12 | 6.00% | 0.37% | 0.62% | 791 ms |
+| Normal repeat | 16 | 8.49% | 0.37% | 0.50% | 959 ms |
+| Reduced | 19 | 1.00% | 0.50% | 0.62% | Still |
+| Reduced repeat | 11 | 0.50% | 0.62% | 0.37% | Still |
+
+The previous two runs recorded 47 and 41 main-thread switches during the
+normal transition and 42 and 43 with reduced motion. The reduction in polling
+was consistent. Transition CPU overlapped the previous range. Both normal
+runs changed all four later samples after restore. Capture time is included.
+Active software rendering remained expensive on Xvfb, using 369% of one core
+initially and 136% after 34 seconds in the repeat.
+
+The two locally linked native builds had SHA-256 values
+`5b56e107c4a58b2761f126eefce2eb7f98eee686f4b7185588f3851dd398c859` and
+`75d71d055df1509d02ab7f4e4e133a48a8619e9a366a03c03dd5961269fbee03`.
+The repeat included `--audio`. All playing samples measured at least 5243
+in 16-bit amplitude at 500 Hz, including while hidden and after resume.
+All paused samples measured zero, including after restore.
 
 ## Historical 30-second cutoff
 

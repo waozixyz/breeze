@@ -8,6 +8,9 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 ../../ziran/ziran/ziran build app.tsx --target native -o "$work/breeze"
 sha256sum "$work/breeze"
+if [ "${1:-}" = --audio ]; then
+    sh tests/hidden-audio.sh "$work/breeze"
+fi
 export XDG_SESSION_TYPE=x11
 for motion in normal reduced; do
     export HOME="$work/$motion"

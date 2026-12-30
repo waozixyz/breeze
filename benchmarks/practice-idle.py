@@ -51,7 +51,21 @@ try:
     hidden = interval('hidden', 8, False)
     settled = interval('settled', 8, False)
     subprocess.run(['xdotool', 'windowmap', '--sync', window], check=True, timeout=5)
-    time.sleep(.5)
+    if profile == 'normal':
+        # A single change can be the expose repaint. Require motion after that.
+        start = time.monotonic()
+        previous = sample(True)[3]
+        changed = 0
+        while changed < 2:
+            time.sleep(.02)
+            current = sample(True)[3]
+            changed += current != previous
+            previous = current
+            if time.monotonic() - start >= 3:
+                raise AssertionError('animation did not resume')
+        print('two_changes_after_map_ms', round(1000 * (time.monotonic() - start)), flush=True)
+    else:
+        time.sleep(.5)
     resumed = interval('remapped', 4)
     for changes, _, _ in (active, late, resumed):
         assert (changes >= 2 if profile == 'normal' else changes == 0), (profile, changes)
