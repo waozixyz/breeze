@@ -32,6 +32,53 @@ After the first two seconds, each eight-second hidden interval must stay below
 from the observed 60 Hz loop. They apply to this empty offline fixture. They
 do not set a budget for active audio, pending writes or foreground rendering.
 
+## Locked Linux comparison on 2026-12-30
+
+Run `LP_NUM_THREADS=4 sh benchmarks/practice-idle.sh --locked --audio --repeat`
+with `ziran.local.toml` absent. The command prints the lock and executable
+hashes, checks audio once and runs each motion profile twice with fresh homes.
+The thread setting keeps the Mesa software worker count consistent on Xvfb.
+
+Breeze 10ce4eedd used Practice cc6479df. Breeze 86d68d7ad changed only the
+Practice pin to 7834ff32. All 58 package commits came from the lock, including
+React 15a6e53 and Three db5fb59 from SDK 1f0697916. The compiler and native
+host came from the active SDK checkout during concurrent development.
+These checks cover the locked packages on Linux. They do not establish a
+reproducible build of the historical compiler or performance on hardware GPUs.
+
+The GTK canvas now schedules at most 12 updates per second for resting
+scenery. Pointer parallax requests interactive frames until it settles.
+Animation phase still uses elapsed time. The clock check exercises the rate
+limit, input bypass, reset, suspension and resume.
+
+| Build | Initial CPU | CPU after 34 s | CPU restored | Hidden 2–10 s | Hidden 10–18 s | Two changes after restore |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Locked baseline | 302.18% | 308.73% | 314.36% | 0.37% | 0.37% | 701 ms |
+| Paced | 168.40% | 163.31% | 164.72% | 0.87% | 0.62% | 1314 ms |
+| Paced repeat | 162.32% | 163.70% | 119.20% | 0.37% | 0.62% | 740 ms |
+
+After 34 seconds the paced runs used about 47% less CPU. Main-thread
+voluntary switches over the same eight samples fell from 662 to 239 and 247.
+All three runs changed every normal sample, including four after restore.
+Reduced motion stayed still across every sample. Its late CPU was 0.49%
+before pacing and 0.61% and 0.49% afterwards.
+The time to two changes varied, with the slowest restore on the first paced
+run. This check includes capture overhead and cannot isolate input latency.
+
+Separate 14-second launches with `ZIRAN_FRAME_TIMING=1` recorded 205
+`ZX_FRAME` lines before pacing and 108 afterwards, including startup.
+The first frame took 2.67 and 2.76 seconds respectively. These traces used
+fresh profiles on separate displays during the hidden portion of the first
+pair of tests. Both builds passed the private audio check. The paced build
+measured at least 3263 at the fixture frequency during playback and zero
+throughout the paused samples. The locked Diary draft and slow-storage tests,
+legacy audio migration and Practice clock checks also passed.
+
+| Build | SHA-256 of ziran.lock | SHA-256 of native executable |
+| --- | --- | --- |
+| Baseline | `9dad62e753c103d1939c68cd4d8c8446e71ff35726a102181cec75692dc8cbb1` | `2bcf02f2820ab4b7a4a5cde5376ece38c8ddad62aa2680555e948111ec599f04` |
+| Paced | `b26da2f37293baf2f29f2a9e92b784e0d437f98fe949963cc192237dcf23a448` | `87f6361eaac04cd2eeb35ccdc51485e2befff634feb70e26f8923632bf292e30` |
+
 ## X11 measurements on 2026-12-30
 
 Breeze b91589f3f and Practice cdd34865 started with the old test failing
