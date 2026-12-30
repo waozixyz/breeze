@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - The shop and all-habit statistics avoid repeatedly scanning long check-in histories.
-- English custom workout summaries handle single exercises and rounds.
+- Tai Chi steps put the duration below the name. English workout summaries handle single exercises and rounds.
 - Repeat Yoga starts reuse the opening pose and mat when the guide and screen size stay the same.
 - Yoga, Tai Chi and Workout reuse camera calculations while the view stays fixed.
 - On Linux, Practice scenery uses fewer frames when the pointer rests. Hidden windows pause scenery and defer page preparation.
