@@ -1,3 +1,4 @@
+import { pollLumiAgreement } from "./src/shell/lumi";
 import { homeKey } from "./src/launch/keys";
 import { launchTarget } from "./src/launch/controls";
 import { reminderTarget } from "./src/reminders/controller";
@@ -591,6 +592,7 @@ export function App() {
         const dataChanged = runFrame();
         const audioChanged = audioMigrationFrame(backupBusy() || practiceRunning() || clearing());
         const syncChanged = syncFrame();
+        const agreementChanged = pollLumiAgreement();
         const listsChanged = listSession.pollLists();
         const themeChanged = appearance.frame(time);
         if (!player() && !floating()) {
@@ -621,6 +623,7 @@ export function App() {
         const changed =
           displayChanged ||
           syncChanged ||
+          agreementChanged ||
           listsChanged ||
           backupChanged ||
           audioChanged ||

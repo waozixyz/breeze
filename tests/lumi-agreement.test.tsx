@@ -26,6 +26,8 @@ function verify(): boolean {
   if (agree.x < later.x + later.width && later.x < agree.x + agree.width &&
       agree.y < later.y + later.height && later.y < agree.y + agree.height)
     throw "Overlapping agreement actions";
+  if (size.width === 840 && (agree.x + agree.width - later.x < 580 || agree.y !== later.y))
+    throw "Desktop actions must share the wider dialog row";
   width = size.width;
   print("Agreement " + JSON.stringify([width, agree, later]));
   return false;

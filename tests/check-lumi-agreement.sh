@@ -10,7 +10,7 @@ xvfb-run -a -s '-screen 0 900x800x24 -nolisten tcp' unshare -Urn sh -eu -c '
   stdbuf -oL "$HOME/check" >"$HOME/layout" & pid=$!
   trap '\''kill "$pid"; wait "$pid" || true'\'' EXIT
   id=$(timeout 15 xdotool search --sync --onlyvisible --name "Breeze isolated agreement" |head -1)
-  for w in 320 360 480; do
+  for w in 320 360 480 840; do
     xdotool windowsize "$id" "$w" 640
     timeout 10 sh -c "until grep -Fq \"Agreement [${w},\" \"$HOME/layout\"; do sleep 0.1; done"
     # Layout can precede the first GPU presentation on a cold start.
@@ -31,7 +31,7 @@ for line in (root / 'layout').read_text().splitlines():
     if not line.startswith('Agreement '):
         continue
     width, agree, later = json.loads(line.split(' ', 1)[1])
-    if width not in (320, 360, 480):
+    if width not in (320, 360, 480, 840):
         continue
     image = Image.open(root / f'{width}.png').convert('RGB')
     x, y, w, h = (agree[key] for key in ('x', 'y', 'width', 'height'))

@@ -1,3 +1,4 @@
+import { lumiAgreement, lumiAgreementFrame } from "../sync/lumi-agreement";
 import {
   accountSession,
   canUseLumi,
@@ -73,6 +74,7 @@ function task(action: string, title: string): () => string {
 let activeLocale = 0;
 let active: HabitsTabSession | undefined;
 const chat = createChat({
+  agreement: lumiAgreement,
   accountData: { version: "breeze-1", disclosure: (locale) => t(locale, "lumi_data") },
   ask: (messages) => {
     const key = accountKey();
@@ -108,6 +110,11 @@ const chat = createChat({
   },
   task
 });
+
+export function pollLumiAgreement() {
+  lumiAgreementFrame(!!active);
+  return !!active && chat.refreshAgreement();
+}
 
 export function leaveLumi() {
   if (active) {
