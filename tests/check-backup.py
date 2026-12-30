@@ -91,13 +91,20 @@ def choose(name, path, process):
     time.sleep(2 if large else .3)
     xdo('windowfocus', '--sync', dialog)
     if name == 'Import data':
-        xdo('key', 'ctrl+l')
-        if large:
-            time.sleep(.35)
+        # Ctrl+L toggles an already visible location entry on repeat imports.
+        # Typing '/' opens the entry or starts a path in the focused field.
+        xdo('key', 'slash')
+        time.sleep(.35 if large else .1)
     xdo('key', 'ctrl+a')
     xdo('type', '--delay', 8 if large else 2, path)
     time.sleep(.3)
     xdo('key', 'Return')
+    # A stuck picker is independent of archive size and transfer time.
+    until = time.monotonic() + 10
+    while dialog in xdo('search', '--onlyvisible', '--name', '^' + name + '$').splitlines():
+        if time.monotonic() >= until:
+            raise AssertionError((name, 'picker did not close', path.name))
+        time.sleep(.1)
 
 
 def run(profile, mode, name='', omit=False, expect='', kill=False, only='', uploaded=None):
