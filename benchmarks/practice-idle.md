@@ -31,13 +31,18 @@ column covers seconds 2–10 after unmapping. The last covers seconds 10–18.
 | AppState read without X11 delivery | 10.49% | 488 | unmeasured |
 | Paused clock, page preparation enabled | 35.72% | 270 | 0.37% |
 | Paused clock, hidden preparation deferred | 0.75% | 65 | 0.87% |
+| Repeat with the same executable | 0.62% | 65 | 0.62% |
+
+Both runs changed all four samples after restore. With GTK animations disabled,
+all visible samples stayed still, including after restore. Hidden CPU with that
+preference was 0.87% then 0.75% in the first run and 0.75% then 0.87% in the repeat.
 
 The X11 host was already suppressing presentation. React 15a6e53 forwards
 visibility to AppState. Practice b9abb3ea pauses the clock while preserving the
 mounted scene. When animation stops, quiet frames can start speculative page
 builds. Breeze now defers these while hidden. The service polls and session
 callbacks still run. The first two seconds included transition work (15.99%
-CPU in the last row). Normal motion changed all four samples after restore.
+CPU in the first fixed run and 8.49% in the repeat).
 
 These are local development builds with linked modules and concurrent SDK
 work. The first and last executable SHA-256 values were
