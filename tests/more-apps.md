@@ -2,7 +2,9 @@
 
 The installer controls the links shown in More Apps. The checks below use
 public listings from 21 December 2026 and genuine Android package records.
-Shovey’s F-Droid page and package API were rechecked on 27 December 2026.
+On 30 December 2026 the F-Droid APIs still recommended Werkzeug code 21
+and Shovey code 188. Both US English Play pages still returned HTTP 404. The Moto
+again reported a null installer for `xyz.waozi.inbe`.
 
 ## Official listings
 

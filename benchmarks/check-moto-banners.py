@@ -107,3 +107,10 @@ assert first(row, 46) is None
 row['displays_ns'].extend([[2, 30, 40], [2, 30, 41]])
 assert first(row, 10) is None
 print('PASS first Three display correlation, missing and ambiguous frames')
+
+# The rounded worst interval is 50.0 ms, but one landing missed the deadline.
+output = StringIO()
+with redirect_stdout(output):
+    compare['compare'](*(json.loads((captures/f'pixel4a-transitions-{build}.json').read_text())
+                         for build in (284, 288)), release=True)
+assert '1/14 (worst 50007609 ns)' in output.getvalue()

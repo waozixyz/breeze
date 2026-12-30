@@ -198,3 +198,12 @@ assert events['model_events'] == ['stage=upload start=2 end=3 more=1']
 neighbor = raw.replace('meshes=0', 'meshes=35')
 assert sequence(neighbor, '411x515', 52)['banner_swap_index'] == 1
 assert sequence(neighbor, '411x515', 30)['banner_swap_index'] is None
+
+# Swap return and screen presentation can have different delays.
+assert first['banner_display_delay_ms'] == 0
+assert sequence(raw, '411x515')['banner_display_delay_ms'] is None
+both = raw + 'capture=1 swap=8 display=10\ncapture=2 swap=8 display=10\n'
+assert sequence(both, '411x515')['banner_display_delay_ms'] == 9 / 1e6
+conflict = sequence(both + 'capture=5 swap=15 display=20\n', '411x515')
+assert conflict['banner_display_ns'] is None and conflict['banner_display_delay_ms'] is None
+assert sequence(raw + 'capture=1 swap=8 display=0\n', '411x515')['first_display_ns'] is None

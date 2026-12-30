@@ -23,14 +23,26 @@ def sequence(raw, size, meshes=None):
         raise ValueError('No window swap captured')
     first = next((i for i, (begin, end) in enumerate(swaps)
                   if any(begin <= at <= end for at, _, _ in wanted)), None)
-    displays = {int(swap): int(at) for swap, at in re.findall(
-        r'^capture=\d+ swap=(\d+) display=(\d+)$', raw, re.M)}
+    displays = {}
+    for swap, at in re.findall(r'^capture=\d+ swap=(\d+) display=(\d+)$', raw, re.M):
+        if int(at) > 0:
+            displays.setdefault(int(swap), set()).add(int(at))
+
+    def display(index):
+        if index is None:
+            return None
+        times = displays.get(swaps[index][1], set())
+        return next(iter(times)) if len(times) == 1 else None
+
+    first_at, banner_at = display(0), display(first)
     first_draws = [d for d in draws if swaps[0][0] <= d[0] <= swaps[0][1]]
     banner = next((d for d in wanted if first is not None
                    and swaps[first][0] <= d[0] <= swaps[first][1]), None)
     return dict(banner_swap_index=first, first_swap_ns=swaps[0][1],
                 first_draws=first_draws, banner_draw=banner,
-                first_display_ns=displays.get(swaps[0][1]),
+                first_display_ns=first_at, banner_display_ns=banner_at,
+                banner_display_delay_ms=(banner_at - first_at) / 1e6
+                if first_at and banner_at else None,
                 banner_delay_ms=None if first is None else (swaps[first][1] - swaps[0][1])/1e6,
                 swaps=swaps[:(first or 0)+3], draws=draws[:12])
 
@@ -70,7 +82,8 @@ def observe(touch, folder, case, pixel):
         ('stage=', 'capture=', 'supported=', 'ZX_THREE linked=', 'first presented viewport'))]
     (folder/'stages.log').write_text('\n'.join(filtered)+'\n')
     print(case, result['am_ms'], 'banner swap index', result['banner_swap_index'],
-          'delay ms', result['banner_delay_ms'], 'display', result['first_display_ns'], flush=True)
+          'swap delay ms', result['banner_delay_ms'],
+          'display delay ms', result['banner_display_delay_ms'], flush=True)
     return result['banner_swap_index']
 
 

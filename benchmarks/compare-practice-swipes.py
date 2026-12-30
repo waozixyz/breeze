@@ -68,6 +68,13 @@ def compare(before, after, release=False):
         values = [stats([v for row in group for v in row[name]]) for group in rows]
         print(f'| {name} | {values[0]} | {values[1]} |')
 
+    # A missed deadline can round to 50.0 ms in the summary above.
+    counts = []
+    for group in rows:
+        gaps = [row['Longest gap across or after landing'][0] for row in group]
+        counts.append(f'{sum(g > 50_000_000 for g in gaps)}/{len(gaps)} (worst {max(gaps)} ns)')
+    print(f'| Landing windows over 50 ms | {counts[0]} | {counts[1]} |')
+
     if all('displays_ns' in run[k] and 'model_events' in run[k] for run in runs for k in keys):
         for tab, workout in [('Meditation', False), ('Workout', True)]:
             group = [k for k in keys if k.split('/')[-1].startswith('workout') == workout]
