@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.8] - 2026-12-29
+
 - Practice banners swipe without blank or resized pictures on Android, and their animation no longer stops after 30 seconds.
 - Your Dew shows as soon as Breeze has signed in, so buying a breathing skin no longer fails after opening the app. A purchase you confirm waits for the connection and is paid once.
 - Meditation, Breathing Patterns and the ice bath now show gentle belly breathing. The Astral Projection guide keeps the same outfit as she floats.

@@ -1,4 +1,6 @@
 name: Publish Inner Breeze to stores
+# The publisher on Omega starts this for each store once a release is live, and finds it by this name.
+run-name: Publish Inner Breeze ${{ inputs.version }} to ${{ inputs.store }}
 on:
   workflow_dispatch:
     inputs:
