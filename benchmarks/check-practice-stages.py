@@ -7,7 +7,16 @@ from tempfile import TemporaryDirectory
 
 probe = runpy.run_path('benchmarks/moto-practice-touch.py')
 merge = probe['merge_reports']
-stages = runpy.run_path('benchmarks/moto-practice-stages.py')['stages']
+analysis = runpy.run_path('benchmarks/moto-practice-stages.py')
+stages = analysis['stages']
+work = analysis['texture_work']
+assert work(None, 0, 1) is None
+assert work(['stage=decode start=3000000 end=6000000',
+             'stage=decode start=0 end=4000000',
+             'stage=upload start=8000000 end=12000000',
+             'stage=upload start=10000000 end=12000000'], 1000000, 10000000) == {
+                 'decode': 2, 'upload': 1, 'covered_ms': 7}
+
 
 
 draw = probe['yoga_draw']
@@ -133,6 +142,12 @@ for path in sorted(path for name in ('moto', 'pixel4a')
 for phone, device in [('moto', probe), ('pixel4a', pixel['touch'])]:
     for path in sorted(Path('benchmarks').glob(f'{phone}-repeat-[0-9]*.json')):
         guides = json.loads(path.read_text())
+        trials = dict(analysis['starts'](guides))
+        assert set(trials) == {f'guide-{g}/start-{i}' for g in range(2) for i in range(2)}
+        if path.name == 'pixel4a-repeat-288.json':
+            for key, trial in trials.items():
+                work_before_draw = stages(trial)['texture_work_before_draw']
+                assert work_before_draw['decode'] == (6 if key.startswith('guide-1/') else 0)
         assert set(guides) == {'guide-0', 'guide-1'}
         assert len({case['identity']['apk_sha256'] for case in guides.values()}) == 1
         for guide, case in guides.items():

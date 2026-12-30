@@ -5,6 +5,28 @@ from pathlib import Path
 import re
 
 
+def texture_work(events, begin, end):
+    """Union recorded intervals within the wait, including overlapping workers."""
+    if events is None:
+        return None
+    intervals = []
+    counts = dict(decode=0, upload=0)
+    for line in events:
+        stage = line.split()[0].removeprefix('stage=')
+        if stage not in counts:
+            continue
+        start, stop = map(int, re.search(r'\bstart=(\d+) end=(\d+)', line).groups())
+        start, stop = max(start, begin), min(stop, end)
+        if start < stop:
+            counts[stage] += 1
+            intervals.append((start, stop))
+    covered, cursor = 0, begin
+    for start, stop in sorted(intervals):
+        covered += max(0, stop - max(start, cursor))
+        cursor = max(cursor, stop)
+    return dict(**counts, covered_ms=round(covered / 1e6, 2))
+
+
 def stages(sample):
     event, = sample['events']
     lower, upper = event['event_monotonic_bounds_ns']
@@ -63,7 +85,8 @@ def stages(sample):
     # A draw and a swap are not presentations. Splitting a gap there can
     # hide the longest freeze while the runner takes over from the banner.
     continuous = [upper, *(t for t in times if upper < t < observed), observed]
-    return dict(dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
+    return dict(texture_work_before_draw=texture_work(sample.get('model_events'), upper, draw),
+                dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
                 swap_ms=bounds(swap_end, lower, upper),
@@ -93,12 +116,23 @@ def largest_gap(times):
     return max((round((b - a) / 1e6, 2) for a, b in zip(times, times[1:])), default=None)
 
 
+def starts(data):
+    for label, sample in data.get('samples', data).items():
+        if label.startswith('guide-') and 'samples' in sample:
+            for name, trial in starts(sample):
+                yield f'{label}/{name}', trial
+        elif label.startswith('guide-') and 'sample' in sample:
+            yield label, sample['sample']
+        elif label.startswith('start-'):
+            yield label, sample
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trace', type=Path, nargs='?', default=Path(__file__).with_name('moto-practice-touch.json'))
     data = json.loads(parser.parse_args().trace.read_text())
-    for label, sample in data.get('samples', data).items():
-        if label.startswith('guide-') and 'sample' in sample:
-            print(label, json.dumps(stages(sample['sample'])))
-        elif label.startswith('start-'):
-            print(label, json.dumps(stages(sample)))
+    trials = list(starts(data))
+    if not trials:
+        parser.error('No Yoga starts in trace')
+    for label, sample in trials:
+        print(label, json.dumps(stages(sample)))
