@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Hidden Linux windows pause Practice scenery and defer page preparation to reduce CPU use.
+- On Linux, Practice scenery uses fewer frames when the pointer rests. Hidden windows pause scenery and defer page preparation.
 
 ## [2.3.9] - 2026-12-30
 
