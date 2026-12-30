@@ -29,7 +29,7 @@ import { readLanPairingCode, startLanPairing } from "waozi/entity/lan-pairing";
 import { offerDirectPairing, profileTheme } from "waozi/entity/profile";
 import { breezeTheme } from "./src/profile/theme";
 import { desktopDisplay, displayFrame, displayKey } from "./src/profile/display";
-import { habitArchiveDropVisible, offerPracticeHabit } from "waozi/habits/embedded";
+import { habitArchiveDropVisible, habitEditorFullscreen, offerPracticeHabit } from "waozi/habits/embedded";
 import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
 import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
@@ -527,7 +527,7 @@ export function App() {
   const player = () => picture() || tab.value === "practice";
   const fullscreen = () => picture() || (tab.value === "practice" && practiceRunning());
   const hideNavigation = () =>
-    fullscreen() || (tab.value === "habits" && habitArchiveDropVisible());
+    fullscreen() || (tab.value === "habits" && (habitArchiveDropVisible() || habitEditorFullscreen()));
   setToastLocale(() => language.value);
   const notice = practiceAlerts?.notice(() => language.value);
   return (

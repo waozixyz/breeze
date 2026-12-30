@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Edit habits full screen with details first, expandable settings and Save always in reach.
+
 ## [2.3.8] - 2026-12-29
 
 - Practice banners swipe without blank or resized pictures on Android, and their animation no longer stops after 30 seconds.
