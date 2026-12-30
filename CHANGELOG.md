@@ -1,8 +1,9 @@
 # Changelog
 
 ## [Unreleased]
-- Repeat Yoga starts reuse the opening pose and mat when the guide and screen size stay the same.
 
+- Repeat Yoga starts reuse the opening pose and mat when the guide and screen size stay the same.
+- Yoga, Tai Chi and Workout reuse camera calculations while the view stays fixed.
 - On Linux, Practice scenery uses fewer frames when the pointer rests. Hidden windows pause scenery and defer page preparation.
 
 ## [2.3.9] - 2026-12-30
