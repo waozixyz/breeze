@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Hidden Linux windows pause Practice scenery and defer page preparation to reduce CPU use.
+
 ## [2.3.9] - 2026-12-30
 
 - Edit habits full screen with details first, expandable settings and Save always in reach.

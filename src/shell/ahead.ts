@@ -1,3 +1,4 @@
+import { AppState } from "react-native";
 import type { Signal } from "ziran";
 import { homeDialogs, startAhead } from "waozi/practice/embedded";
 import { nativeTab, page, pins } from "../navigation/launcher-state";
@@ -47,6 +48,8 @@ function nextStart(shown: string): Preparation | undefined {
 
 /** Shows the next page that was not open yet; its result goes back. */
 export function nextPage(): Preparation | undefined {
+  // A hidden banner yields idle frames. Do not spend them building other pages.
+  if (AppState.currentState === "background") return undefined;
   const shown = tab.value === "profile" ? page.value : tab.value;
   built[shown] = true;
   // Every speculative page forces a synchronous restore of the visible list.
