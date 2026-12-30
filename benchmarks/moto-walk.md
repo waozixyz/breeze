@@ -1,0 +1,107 @@
+# Moto e6 play walkthrough with two years of history
+
+On 30 December 2026 the first Statistics tap blocked dispatch for 43.806 s.
+Two further gestures queued. Grouping day records by habit cut dispatch to
+2.752 s. Limiting overview calculations to the 30 days shown cut it to 574 ms.
+Indexing live habits for Shop cut its dispatch from 9.536 s to 975 ms.
+These are individual observations on a physical Android 9 phone. Neither
+screen reached the 100 ms first-response target on first use.
+
+## Conditions
+
+Use a disposable offline ARMv7 AOT timing package on a 720 × 1560 Moto.
+Check that its package ID is absent before installation. Verify the installed
+APK hash and lack of Internet permission. Complete the English guest tour.
+With the app stopped, seed `fixture(template, 200)` from `moto-habits.py`
+using the original guest file. Seed 7 selects 87,833 completions in 730 days.
+Seed Lists v2 with 100 projects of 100 tasks each in index order. Mark every
+fourth task done and put “Check supplies” on zero-based multiples of five.
+The stored inputs were 13,635,414 and 1,530,822 bytes respectively.
+Keep that guest across updates. Use real Android taps, text, Back and swipes.
+
+| Build | Breeze | APK SHA-256 |
+| --- | --- | --- |
+| 310 | 74d59e06e | `7fdc8d1cc5316b1012a91cab7b887f36ae6bf72c1d9480732981f3922ed6c3b1` |
+| 311 | 73e794eef | `caa3758574ddb2b419a9cfad0977fb031c76bec330fab965a18a0088b49f033b` |
+| 312 | 9dc47c00f | `b1f5306166f642ab94a3ce7e2c0972aeeb78136c9c52ced8f457134db6199bf0` |
+| 313 | 0505188cf | `16c5eebc4d1e8aa1418da178099561488e9935cde75a12aac0e83630b8f3c734` |
+
+Builds used local module links. For dispatch use the duration of the input
+handler. For response use `present_bounds` on the first linked swap and
+SurfaceFlinger presentations. The refresh period reported was 17.129 ms.
+Response does not prove all content is ready. Gaps are between presentations
+in the first 1.5 s from input. Static content and sleeping timers can leave
+long gaps without a stall. The 50 ms limit applies to continuous motion.
+
+## Practice on build 310
+
+| Start | Response (ms) | Largest observed gap (ms) | Interaction |
+| --- | ---: | ---: | --- |
+| Guided breathing | 218–220 | 139 | Skin picker, pause, resume, advance and exit |
+| Meditation | 126–128 | 970 | Added a minute, paused and exited. Timer updates about once a second |
+| Breathing patterns | 112–114 | 69 | Switched to 4-7-8, cancelled exit, then left |
+| Astral | 289–291 | 104 | Foundation Touch advanced with offline narration warning |
+| Yoga | 179–181 | 121 | Next pose, pause, exit and repeat |
+| Yoga repeat | 108–110 | 69 | Same guide |
+| Yoga other guide | 117–119 | 52 | Changed guide and started again |
+| Tai Chi | 176–179 | 104 | Changed views and guides, finished 48 s and 67 s foundation steps |
+| Seven-minute workout | 192–194 | 121 | Pause, resume, advance and discard |
+| Three-minute workout | 132–134 | 87 | Advanced to the end and saved 61 s |
+| Custom workout | 138–140 | 104 | Created Morning, finished 35 s, saw minimum-duration notice |
+
+A 52 s follow-along in lesson 3 also finished on build 311. A single step
+does not count as a finished lesson. Build 312 kept Morning with its corrected
+“Exercises (1)” label. On build 313 the title of step 7 in lesson 3 fit on
+one line with duration underneath and its completion mark intact. Previously
+the words stacked vertically. These checks do not cover every duration.
+
+## Data and navigation
+
+On build 310 Habits opened in 161–163 ms empty and 306–308 ms seeded.
+Checking the first two habits took 88–90 and 65–67 ms. Opening an individual
+habit after flinging took 946–948 ms. Statistics showed 3,492 completions.
+On 311 removing yesterday from the first habit changed its streak from 3
+to 1. After renaming it to Fixture 1Walk, Shop showed that name and Fixture 2
+with one credit each. Build 312 showed 3,491 completions and 200 habits.
+
+Lists opened in 155–157 ms empty and 327–329 ms seeded. Checking task one
+took 530–532 ms. Saving “Mango” on task two took 527–529 ms. Visited projects
+1, 2, 11, 61 and 100, including the last completed task in project 100.
+The other projects were checked in storage. Diary retained
+“Morning walk” across date changes and reopening. Tested calendar, timestamp,
+Undo, launcher search, grid, pin editor, offline Lumi consent dismissal,
+Radio retry, Profile, Appearance (495–497 ms), Achievements (202–204 ms),
+Reminders, Manage Data, Dew sign-in prompt and direct-install More Apps.
+No external destinations or purchases were activated.
+
+## Three repeated process starts on build 312
+
+Force-stop only the timing package. Use `am start -W`, wait seven seconds,
+open Habits, wait three seconds, open Statistics, go Back, open Shop, go
+Back and repeat the two screens. Times below are milliseconds. Android
+TotalTime measures activity launch. The banner appeared on the first display
+in all three startup traces. The first launch after the update took 1,149 ms.
+
+| Run | TotalTime | Habits | Statistics | Shop | Statistics again | Shop again |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 756 | 221–223 | 602–604 | 972–974 | 87–89 | 65–67 |
+| 2 | 683 | 204–206 | 608–610 | 1,119–1,121 | 96–98 | 65–67 |
+| 3 | 679 | 215–217 | 615–617 | 1,000–1,002 | 95–97 | 72–74 |
+
+After each run, all 200 habit names, 87,834 completion keys, the recent
+count, all 100 projects and all 10,000 task IDs, titles, status, notes,
+deletion flags, project assignments and sort orders matched the expected
+edits. Battery temperature was 30 °C. Sampled PSS after Shop was 279,426,
+278,510 and 229,386 KiB. These samples cannot establish peak memory.
+The largest early Habits frame gaps were 173, 156 and 156 ms.
+Check active motion separately from the roughly 1.5 s interval before
+later redraws. The paired cold series, 30 warm runs, peak memory check and
+uninstrumented confirmation remain open.
+
+Build 313 repeated the audit after visiting Tai Chi. Android launch after
+update took 1,285 ms with the banner on the first display. Habits responded
+in 230–232 ms. Statistics dispatched in 496 ms and appeared in 618–620 ms.
+Shop dispatched in 888 ms and appeared in 956–958 ms. Both showed the
+expected totals and the storage audit passed. On build 312, selecting
+project 100 took 175–177 ms. Its first vertical fling responded in 46–48 ms
+with a maximum observed presentation gap of 17.5 ms over 84 frames.
