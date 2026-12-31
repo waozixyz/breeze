@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 - Breathing Patterns shows the chosen preset and duration on the card. Results preserve zero-length holds and all digits of longer holds.
+- Workouts and other guided exercises save in the background and create less temporary data, which leaves fewer pauses.
 - Practice now offers simple banners for each exercise and groups Customize settings by activity and audio.
 
 - Profile → About now explains how to use Lumi before you open Telegram.

@@ -1291,3 +1291,26 @@ Scalar commits fell from 145 to 9, the longest 0.06 ms. Two callbacks of
 107.15 and 111.24 ms remain at 18.77 and 91.25 s. Practice took at most
 1.34 ms of each and no logged commit, tree or layout ran inside them, so their
 cause is still open. Repeat the full run before comparing frame gaps.
+
+## Less memory per guided frame, Linux only
+
+Practice `2fa009ce` updates the workout countdown in place, keeps the shadow,
+lights and canvas size between frames, and works out each position once.
+The other exercises now save their recovery draft on the storage worker too
+(`a3f77551`). Less memory per frame means fewer collections, which are the
+likely cause of the two remaining callbacks above. That link is not proven.
+
+`practice/tests/normal-frames-native.c` with `PRACTICE_HEAP=1` measured the
+last 120 of 240 steady frames of the packaged app, with the versions Breeze
+pins. Both versions drew the same scene and pixels in all 365 checked steps of
+each exercise.
+
+| Exercise | Before, bytes per frame | After | Less |
+| --- | ---: | ---: | ---: |
+| Workout | 23,355 | 9,768 | 58% |
+| Yoga | 16,705 | 14,063 | 16% |
+| Tai Chi | 44,146 | 34,332 | 22% |
+
+The Workout had rebuilt its whole view for every second of the countdown. It
+rebuilt twice in the frames before and not at all after. None of this has run on
+the Moto, which was still disconnected.
