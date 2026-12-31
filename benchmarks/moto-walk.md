@@ -1224,3 +1224,42 @@ The 10–420 s window contained 22,420 `request-layout-*` spans, median
 passing a fraction to a 0–100 control. The Linux native pose test matched
 1,800 samples across both guides and reduced allocation per sample from
 7,876 to 589 bytes. This run still had more long pauses than build 334.
+
+## Build 338 on Moto with timed storage commits
+
+Breeze `cd61c1902` selected Practice `8bd4f1b8`. Use the same local SDK
+links, large guest fixture, route and timing method as build 336. The ARMv7
+AOT APK SHA-256 was
+`676ef576411d8cc2c29b229b50bd13a98ea313628ee535330ca3c9fb6fe4fa0a`.
+The ZX image SHA-256 was
+`15fdc1954accb5ce79ba4063280f373b1766ceb5621e699b846f03850b6b40f0`.
+The refresh period was 17.129 ms and the battery was at 34 °C. Times
+below are in ms.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Habits | 110.55 | 223.81–225.82 |
+| Statistics | 288.95 | 421.35–423.36 |
+| Fixture 1 | 182.76 | 366.97–368.98 |
+| Practice | 34.94 | 87.44–89.45 |
+| Workout | 73.31 | 173.24–175.25 |
+| Start 7-Minute Workout | 84.82 | 260.05–262.06 |
+
+The progress bar filled in proportion at a quarter, half and three quarters.
+Results showed 7m 00s.
+
+| Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10–420 | 23061 | 17.32 | 17.41 | 156.05 | 55 | 14 |
+| Entire capture, 4.23–432.07 | 24049 | 17.32 | 17.41 | 363.66 | 57 | 16 |
+
+This build logs a `data-commit` span around each SQLite COMMIT of the scalar
+app data. The 10–420 s window held 460 commits on the frame thread, median
+9.90 ms, p95 35.71 ms and maximum 113.55 ms. All 37 Practice frame callbacks
+over 25 ms contained one, and the commit was a median 95% of their time. The
+rest of those callbacks took at most 4.08 ms. The recovery draft is the write
+that repeats every second.
+
+Commits over 10 ms overlapped 33 of the 55 intervals above 50 ms and 9 of the
+14 above 100 ms. No commit over 10 ms or explicit collection overlapped the
+other 22 and 5. The causes of those remain open.
