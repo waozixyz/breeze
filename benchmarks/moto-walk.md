@@ -1109,3 +1109,43 @@ The nine long intervals began at 12.15, 63.36, 115.37, 162.38, 207.94,
 245.97, 297.51, 350.94 and 404.15 s. The final two began at 431.41
 and 431.72 s near the Results transition. This run did not capture callback
 or collection spans, so the causes are unresolved.
+
+## Build 334 on Moto with Meditation and Breathing Patterns
+
+Use the same APK and a fresh guest with the build 333 fixture. The battery
+was at 32 °C. Android reported 745 ms for the seeded activity. From Yoga,
+select the Meditation tab, then move one card right. Under Customize, tap
+−5 three times to reach one minute. Turn off both the add-time buttons and
+overtime. Press Back, Start and wait for Results. The timer ended at 1m 00s.
+Tap Done, advance to Breathing Patterns, select three minutes, turn on the
+Box timer and switch to Coherent. Its own timer was still off. Reopen
+Customize, turn it on, go Back and press Start. Both sessions ran to the end
+without input. Times below are single observations in ms.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Meditation tab | 34.27 | 96.05–98.06 |
+| Meditation card | 119.54 | 206.05–208.06 |
+| Customize Meditation | 97.73 | 247.85–249.86 |
+| Start Meditation | 86.66 | 197.71–199.72 |
+| Done after Meditation | 152.34 | 301.67–303.68 |
+| Breathing Patterns card | 71.58 | 148.83–150.84 |
+| Customize Breathing Patterns | 64.99 | 289.06–291.07 |
+| Select three minutes | 38.77 | 111.61–113.62 |
+| Select Coherent | 20.64 | 72.76–74.77 |
+| Show Coherent timer | 19.09 | 73.30–75.31 |
+| Start Breathing Patterns | 77.76 | 211.06–213.08 |
+| Done after Breathing Patterns | 137.34 | 324.40–326.41 |
+
+The card still advertised five minutes. The runner showed 2m 52s during
+the first cycle. Results reported 3m 00s and 18 cycles but displayed
+`5-0-5-` for Coherent. The missing final zero came from trimming characters
+from the saved ratio, which also turned a ten-second hold into one second
+in the label. The clock used the full phase lengths.
+
+Poll SurfaceFlinger every 850 ms following the initial probe. All windows
+overlapped. From 10 to 175 s after the midpoint of the Start event bounds,
+9,491 consecutive presentation intervals had median 17.32 ms, p95 17.37 ms
+and maximum 34.72 ms. None exceeded 50 ms. Peak RSS reached 407,080 KiB.
+After Done the guest retained 200 habits, 87,833 completions, 100 projects
+and 10,000 distinct tasks in Lists v2. The disposable package was removed.
