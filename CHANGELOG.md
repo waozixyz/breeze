@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- The shop and all-habit statistics avoid repeatedly scanning long check-in histories.
+- Habit details, statistics and the shop reuse indexed history. Editing a task skips unchanged tasks in other lists.
 - Tai Chi steps put the duration below the name. English workout summaries handle single exercises and rounds.
 - Repeat Yoga starts reuse the opening pose and mat when the guide and screen size stay the same.
 - Yoga, Tai Chi and Workout reuse camera calculations while the view stays fixed.
