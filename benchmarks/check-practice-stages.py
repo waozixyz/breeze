@@ -19,6 +19,18 @@ assert work(['stage=decode start=3000000 end=6000000',
 
 
 
+runner_work = probe['runner_work']
+assert runner_work('', 0) == {'early': [], 'steady': {}}
+spans = [('tree', -5, 10), ('rebuild-0', 120, 121), ('tree', 180, 216),
+         ('frame', 399, 422), ('frame', 400, 404), ('request-layout-28', 401, 402),
+         ('frame', 500, 506), ('frame', 2999, 3001)]
+raw = '\n'.join(f'ZX_UI_WORK\t{phase}\t{(a+10)*1000000}\t{(b+10)*1000000}'
+                for phase, a, b in spans)
+record = runner_work(raw, 10_000_000)
+assert [item['phase'] for item in record['early']] == ['rebuild-0', 'tree']
+assert record['steady'] == {'frame': {'count': 2, 'median_ms': 5},
+                            'request-layout-28': {'count': 1, 'median_ms': 1}}
+
 draw = probe['yoga_draw']
 log = """draw=100 serial=7 size=664x790 meshes=31
 draw=110 serial=8 size=411x515 meshes=52

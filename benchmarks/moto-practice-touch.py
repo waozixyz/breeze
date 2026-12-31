@@ -12,6 +12,7 @@ import re
 import runpy
 import shlex
 import sqlite3
+from statistics import median
 import subprocess
 import time
 
@@ -73,6 +74,25 @@ def render_events(raw, lo, hi):
             if stamp and lo <= int(stamp[1]) <= hi:
                 stages.append(line)
     return dict(queue_ns=queue, displays_ns=displays, model_events=stages)
+
+
+def runner_work(raw, start):
+    """Keep early rebuilds even when they finish after the first pose draw."""
+    spans = moto['work_spans'](raw, start, start + 3_000_000_000, start)
+    early = [s for s in spans if 0 <= s['start_ms'] < 400
+             and (s['phase'] == 'tree' or s['phase'].startswith('rebuild-'))]
+    # Include only complete spans. Layout requests are nested in frames.
+    # Logcat can lose records, so retain sample counts for each phase.
+    groups = {}
+    for span in spans:
+        phase = span['phase']
+        if phase != 'frame' and not phase.startswith('request-layout-'):
+            continue
+        begin, end = span['start_ms'], span['end_ms']
+        if 400 <= begin <= end <= 3000:
+            groups.setdefault(phase, []).append(end - begin)
+    return dict(early=early, steady={key: dict(count=len(values), median_ms=round(median(values), 3))
+                                    for key, values in groups.items()})
 
 
 def probe(gesture, delay=None, instrumented=False):
@@ -150,6 +170,7 @@ def probe(gesture, delay=None, instrumented=False):
         draw = yoga_draw(raw, bounds[1]) if gesture.startswith('tap') else None
         if draw:
             result['draw'] = draw[0]
+            result['runner_work'] = runner_work(raw, bounds[1])
             result['ui_work'] = moto['work_spans'](raw, bounds[0], int(draw[1]), bounds[0])
             ends = [end for end, start in swaps.items() if start <= int(draw[1]) <= end]
             if len(ends) == 1:
