@@ -35,6 +35,7 @@ import type { LinkTarget } from "ziran/app/links";
 import type { Status } from "ziran/rpc/reply";
 import { createEmbeddedDiary, EmbeddedDiary } from "waozi/diary/embedded";
 import {
+  accountOwner,
   accountSession,
   profileLanguage,
   standaloneAccountsDue
@@ -47,6 +48,7 @@ import { createLinkRegistry } from "ziran/app/links";
 import type { LinkOpen } from "ziran/app/links";
 import {
   App as PracticePanel,
+  type PracticeScope,
   createPracticeRuntime,
   startExercise,
   miniPlayer,
@@ -232,12 +234,26 @@ const practicePreferences = {
   }
 };
 const guestUser = "breeze.guest";
+let practiceGuest: PracticeScope | undefined;
 const practice = createPracticeRuntime(() => {
+  // Every runner preference checks its owner. Keep the guest selection while
+  // both the Entity generation and the imported local user are unchanged.
+  if (
+    practiceGuest !== undefined &&
+    practiceGuest.current() &&
+    accountOwner.value === "" &&
+    legacyMigration.value !== "loading" &&
+    practiceGuest.localUser === (legacyLocalUser() || guestUser)
+  ) {
+    return practiceGuest;
+  }
+  practiceGuest = undefined;
   const scope = habitsScope();
   if (scope === undefined || scope.owner !== "") {
     return scope && { ...scope, syncPaused: !syncEnabled("practice") };
   }
-  return { ...scope, localUser: scope.localUser ?? guestUser };
+  practiceGuest = { ...scope, localUser: scope.localUser ?? guestUser };
+  return practiceGuest;
 }, practicePreferences);
 const practiceSession = practice.session;
 // Practice selects its account on its own first frame. Starting before that
