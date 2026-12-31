@@ -839,3 +839,72 @@ movement gap fell from 173 to 156 ms. One run per guide cannot establish
 an overall improvement. The [solver measurements](https://git.waozi.xyz/waozi/practice/src/commit/17de9da1a5b867540e9aa47ce30323ff80362b48/benchmarks/salutation-solver.md)
 cover only the CPU pose math. The 100 ms first-pose and 50 ms transition
 targets remain open.
+
+### Build 327 Habits, Lists and restarts
+
+Use `moto-habits.py` without input tracing on the same offline Moto APK
+and a fresh 200-habit guest. Battery temperature before the run was 32 °C.
+After the gestures the independent reader verified 200 habits and 87,833
+unique completed days. Process peak RSS was 364,060 KiB.
+
+Add the same Lists v1 guest fixture from the guide runs. Force-stop the
+process, start the launcher with `am start -W`, wait ten seconds, tap
+Habits and wait six seconds. Toggle the first day at (362, 303) on the
+first two launches, then inspect the saved state again on a third launch.
+
+| Launch | Android TotalTime (ms) | WaitTime (ms) | Peak RSS (KiB) | Saved completions |
+| --- | ---: | ---: | ---: | ---: |
+| Check | 764 | 792 | 368,020 | 87,834 |
+| Uncheck | 701 | 742 | 352,184 | 87,833 |
+| Reopen | 700 | 728 | 352,416 | 87,833 |
+
+Only `made000` on 20261231 was added. The first cell had 2,083 blue
+pixels after checking and zero after clearing. After the second and third
+launches the complete set of habit and date pairs matched the input.
+Each storage audit found Lists v2 with 100 projects and 10,000 distinct
+task IDs. Android launch timing ends before a user can verify the seeded
+content. It measures a process restart with a warm filesystem cache.
+
+### Build 328 Habits swipe attribution
+
+Two ordinary build 327 passes had one 364–381 ms presentation interval
+per 200 ms swipe. Fast 90 ms flings had maxima of 17.48–17.55 ms. The
+fixed header stayed put when dragged and the return fling moved the list.
+In the second pass both long gaps were followed by 15 more intervals.
+
+Repeat with input and frame timing enabled on build 328, APK SHA-256
+`69925a048adeb4745ea65971d046b5b69d6569e2a2b1b6ea9bfe6c00dad27ee6`.
+The embedded ZX image matched 327. Join the package's `ZX_SCROLL` and
+`ZX_DAMAGE` events to successful `ZX_FRAME` timestamps and compare with
+new SurfaceFlinger presentations over each gesture and the next 1.5 s.
+
+| Swipe | Gap (ms) | First swap in gap (ms) | Redrawn rectangle (x, y, w, h) | Following intervals |
+| --- | ---: | ---: | --- | ---: |
+| Up | 381.15 | 367.07 | 661, 1079, 10, 56 | 15 |
+| Down | 381.06 | 366.02 | 661, 1171, 10, 56 | 15 |
+
+In both directions the last scroll sample before the gap had ended its
+glide. The next six samples showed fading with no glide. Only the bar
+strip was damaged on the last swap inside either gap. This matches the
+400 ms hold and 250 ms fade in `src/zx/ui/pan.c`. Count these as idle
+time before fading. All other intervals in the traced swipes were under
+30 ms and the flings peaked at 17.51 and 17.52 ms. This test does not
+measure touch latency before the first presentation.
+
+### Build 328 first pose with both large fixtures
+
+Use the build 327 lesson fixture and `moto-practice-touch.py` input probe
+with `moto-practice-stages.py`. Each row is a fresh process. Bounds are
+for tap to first presented pose. Dispatch includes the tree work. Peak RSS
+is the process high-water mark at the probe, in KiB. Other units are ms.
+
+| Guide | Start | Dispatch | Longest tree | Submit to draw | First pose | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 1 | 58.17 | 41.13 | 21.88 | 153.60–155.61 | 363916 |
+| Default | 2 | 58.21 | 41.53 | 29.79 | 146.05–148.06 | 316788 |
+| Default | 3 | 56.73 | 40.20 | 51.99 | 182.02–184.03 | 315516 |
+| Second | 1 | 65.12 | 45.68 | 17.23 | 167.49–169.50 | 367460 |
+| Second | 2 | 58.51 | 40.99 | 40.15 | 183.01–185.02 | 316084 |
+| Second | 3 | 55.85 | 37.99 | 24.33 | 176.24–178.25 | 318032 |
+
+All six first poses missed 100 ms. The timing packages were uninstalled.
