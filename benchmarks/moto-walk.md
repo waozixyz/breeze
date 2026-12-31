@@ -1416,7 +1416,32 @@ collector, so the difference between their totals is variation between runs.
 
 Build 344 still had two 104 ms gaps: one without app work and one with a 48 ms tree
 build at 105 s. Each run also had a gap of 242–329 ms at 431 s, when the
-workout ended, without logged app work. These have no proven cause.
+workout ended, without logged app work. Build 345 below explains the last one.
 
 The Pixel 4a run did not happen: its battery was at 10 % and a system dialog covered
 the app.
+
+## Build 345: the end of the guided session
+
+The gap at the end is the first drawing of Results. In build 344 its capture took 144 ms,
+but labels, pictures and controls only 15 ms of that. Most of the rest was the glow behind
+the page, with a square root and a mix of colors for each pixel. Ziran UI
+[dec64388](https://git.waozi.xyz/ziran/ziran-ui/commit/dec64388f9bd7a8fbd5b5c54b5df171e7e6ab6a1)
+takes these colors from a table. A test on the Moto drew a similar glow in 278 ms without
+the table and in 41–54 ms with it, and 13.2 million random pixels were identical.
+
+The test repeated the full 7-minute workout with the data of build 344.
+
+| Build | Intervals 10–420 s | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 344 | 23600 | 17.32 | 17.39 | 103.93 | 10 | 2 | 424,156 |
+| 345 | 23603 | 17.32 | 17.39 | 86.62 | 11 | 0 | 419,456 |
+
+| At the end | First gap (ms) | Second gap (ms) | Results capture (ms) |
+| --- | ---: | ---: | ---: |
+| 344 | 277.1 | 86.6 | 144.0 |
+| 345 | 190.5 | 104.0 | 75.0 |
+
+Building the Results view (27 ms), its tree (49 ms) and its layout make up the rest of the
+first gap. All 87,833 history days and 10,000 tasks were kept, and the app offered to
+resume a workout after a force-stop.
