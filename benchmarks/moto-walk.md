@@ -1428,7 +1428,7 @@ but labels, pictures and controls only 15 ms of that. Most of the rest was the g
 the page, with a square root and a mix of colors for each pixel. Ziran UI
 [dec64388](https://git.waozi.xyz/ziran/ziran-ui/commit/dec64388f9bd7a8fbd5b5c54b5df171e7e6ab6a1)
 takes these colors from a table. A test on the Moto drew a similar glow in 278 ms without
-the table and in 41–54 ms with it, and 13.2 million random pixels were identical.
+the table and in 41–52 ms with it, and 13.2 million random pixels were identical.
 
 The test repeated the full 7-minute workout with the data of build 344.
 
