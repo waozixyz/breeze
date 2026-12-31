@@ -962,3 +962,47 @@ packages were removed. The traces show shorter recurring callbacks, with
 no demonstrated improvement in worst gap or first pose. The extra probes
 and single playback per build limit comparisons. Neither build includes
 Breeze guest reuse `d46f2f533` or Practice scene reuse `2fd45b66`.
+
+## Build 332 on Moto with guest and scene reuse
+
+Breeze `3269a7b70` includes guest reuse `d46f2f533` and pins Practice
+`2fd45b66`. The traced ARMv7 AOT development build linked audio
+`12316a76` locally. The distribution lock still selects audio `09b4f211`.
+APK SHA-256 was `a2e6262279dd3229f6c831917e3e4901b8dd8d75edee37ff7b19c3615efcab2e`
+and `assets/app.zx` SHA-256 was
+`5fda98bcda261b2c867066408109821b11150b80b9ffd7d511575598af78a6f7`.
+The build used the standard input and frame probes without the extra
+allocation counters. The reported refresh period was 17.129 ms. Battery
+temperatures were 29 and 31 °C for the default and second guides.
+
+Use the build 331 fixture and capture method. Start each stopped process
+with `am start -W` using MAIN and LAUNCHER. Android TotalTime measures
+activity startup. First pose measures the Start tap to the first presented
+pose, which was also the first linked scene in each case. All times are ms.
+
+| Guide | Start | TotalTime | Dispatch CPU | Longest tree | Submit to draw | First pose | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 1 | 748 | 61.98 | 43.83 | 22.28 | 165.55–167.56 | 365392 |
+| Default | 2 | 760 | 57.34 | 39.57 | 25.89 | 168.37–170.38 | 317080 |
+| Second | 1 | 756 | 57.55 | 39.58 | 18.87 | 155.43–157.44 | 379664 |
+| Second | 2 | 730 | 56.44 | 51.42 | 22.55 | 224.91–226.92 | 319012 |
+
+| Guide | Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 22–194 | 9839 | 17.32 | 17.37 | 155.89 | 11 | 2 |
+| Second | 22–194 | 9842 | 17.32 | 17.38 | 155.75 | 9 | 2 |
+
+The 103.91 and 121.21 ms gaps at 34.55 and 36.70 s overlapped collections
+of 94.18 and 131.02 ms. The 155.89 and 155.75 ms gaps at 142.31 and
+144.40 s overlapped callback spans of 150.77 and 145.53 ms with no separate
+collection marker. The similar interval between pauses does not identify
+the second cause. After startup, callback 3 stayed under 5.4 ms on both
+runs. All four starts missed the 100 ms target and each movement window
+missed the 50 ms target.
+
+Both Results pages showed two rounds and 2m 56s active. Their content
+matched pixel for pixel. Both guest audits found 200 habits, 87,833 day
+records and Lists v2 with 100 projects and 10,000 distinct tasks. The
+first audit used a separate read after the movement window because the
+original test helper expected v1 task nesting. The second used the updated
+v2 reader. Both disposable installations were removed.
