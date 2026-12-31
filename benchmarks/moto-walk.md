@@ -320,3 +320,67 @@ The first tab transition itself still showed gaps up to 139 ms. Captures
 confirmed both figures on the mat with the breathing cue and controls.
 Neither display target passed. Repeat without profiling and with large
 profiles and full sessions before making broader performance claims.
+
+## Build 318 Yoga drawing and breathing bar
+
+Breeze `482d667f8` reproduced the build 317 ZX image. The candidate used
+Practice `d77903ba` through local links, pinned in Breeze `303c47d3a`.
+Both used offline ARMv7 AOT debug packages with timing enabled. Use the
+build 317 guest, dwell and restart procedure above. Run the baseline with
+both guides, then the candidate with both guides. Reverse the order for
+the second pass. Each guide and image gets two fresh starts and four
+process restarts. Each trial uses a real Start tap on the reserved Moto.
+
+| Version | APK SHA-256 | ZX SHA-256 |
+| --- | --- | --- |
+| Baseline | `ccb32c11dd9fd33231c3043fae2197c185d3407e1dec983187f6fd02cb4d1c8a` | `51bd5e8558d077e08944b73ab353e7f6c6944c96251b539830b2b82d7e8100e3` |
+| Visible steps | `1ed58178061b552dc6df82b052154be68729d543ffe99ef96a62ab15c71212b0` | `ce57c2856faf0a8fd1c6eff7471ef17bec0604ef7b5e9b521ddcf3bf0e6e7b34` |
+
+Use `pose_render_work` in `moto-practice-stages.py` to match the displayed
+swap to its capture and queue pickup. Split the remaining interval at the
+start of the enclosing `ZX_PHASE 14` region draw. This measures elapsed
+time through the Yoga draw marker, including earlier regions and possible
+driver waits. It cannot distinguish individual GLES calls or GPU time.
+
+Six extra starts tested four-sample hardware antialiasing with the new bar.
+Against the first baseline pass, default median submission to draw rose
+from 44.36 to 94.94 ms and first pose from 218 to 266 ms. One second-guide
+restart took 223.56 ms from submission to draw, including 220.80 ms inside
+region drawing. Its presentation gap reached 311.63 ms. This localizes a
+similar stall under extra rendering load. The exact cause of build 317's
+182 ms sample remains unknown. The candidate excludes this experiment.
+
+Medians in milliseconds for six starts per row, except the last column.
+The first populated pose shared the input display in all 24 starts. Gap
+covers tap through two seconds past swap. Frame is the per-run median UI
+frame duration between 400 and 3000 ms. Pickup, preparation and drawing
+are independent medians of the three intervals above.
+
+| Guide | Bar | First pose | Pickup | Preparation | Drawing | Frame | Gap | Worst gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Default | Baseline | 211–213 | 0.23 | 2.91 | 43.13 | 5.47 | 139 | 208 |
+| Default | Visible steps | 221–223 | 0.24 | 3.12 | 57.63 | 3.18 | 165 | 294 |
+| Second | Baseline | 224–226 | 0.23 | 3.63 | 54.68 | 7.14 | 156 | 191 |
+| Second | Visible steps | 213–215 | 0.23 | 3.15 | 48.08 | 3.78 | 156 | 243 |
+
+The baseline requested layout on all 150 steady frames. Updating only at
+rounded bar edges or direction changes reduced this to 58 requests in
+149–150 frames. Median presentations stayed near 58 for both guides. The
+median layout request itself rose from 2.08 to 2.51 ms for default and
+2.89 to 2.95 ms for second. The worst steady presentation interval stayed
+near 104 ms for default and rose from 87 to 104 ms for second.
+
+The default guide's slowest candidate restart displayed at 358–360 ms.
+Of 166.86 ms between submission and the pose marker, 163.43 ms elapsed
+inside region drawing. The second guide's slowest took 330–332 ms with
+115.77 of 118.78 ms inside drawing. Both occurred in the reverse pass.
+Split region work further before attributing the stalls to a specific
+operation. Neither the 100 ms response nor the 50 ms gap target passed.
+
+Maximum process peak RSS went from 308988 to 301928 KiB for default and
+302612 to 299056 KiB for second. Refresh period was 17.129 ms and battery
+temperature ranged from 30 to 34 °C. Thermal service returned no data.
+Captures showed both guides on the mat with the cue, bar and controls.
+All temporary installs were removed. These checks cover the opening pose
+with fresh guest data. Repeat without profiling and with full lessons and
+large profiles before generalizing the results.
