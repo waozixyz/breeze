@@ -268,3 +268,55 @@ repeat went from 299984 to 299400 KiB on first launch and from 239484 to
 237116 and 235828 to 236572 KiB on restarts. These readings include startup.
 All temporary installs were hash checked and removed. Repeat with alternating
 builds, warm starts and profiling off before drawing broader conclusions.
+
+## Build 317 selected guide preparation
+
+The baseline at `97f2449f4` reproduced the build 316 updated ZX hash.
+The candidate used Practice `8412ae03` through local links, pinned in Breeze
+`796bc345a`. Both were offline ARMv7 AOT debug builds on the same Moto.
+
+| Version | APK SHA-256 | ZX SHA-256 |
+| --- | --- | --- |
+| Baseline | `154eac1d8eafaf68303f333493a941f6b4579e676b865332515f257f4709efe0` | `42ddc529edf8a5dc9fd906eef60771edcc5acbd3be6e2ccad58d8331848c3c88` |
+| Prepared | `06589adb9fa5c2d6c407c1b741e8b30e661263b3687cecce0bced440192ba3b0` | `51bd5e8558d077e08944b73ab353e7f6c6944c96251b539830b2b82d7e8100e3` |
+
+Use `practice_settings` to seed just `sun_character` for each fresh guest.
+Skip the tour and use `probe` on the Practice tab, then on Start after the
+3.4 s tab probe. Force-stop twice and repeat Start seven seconds after each
+relaunch. Run baseline then prepared for guide 1 and prepared then baseline
+for guide 0. Repeat with both orders reversed. Exclude the earlier pilot
+with a shorter dwell. Check the installed hash and remove each test package.
+
+Use `stages` on each Start. The first linked scene and populated pose shared
+a display frame in every measured trial. Measure the gap continuously from
+tap through two seconds after the pose swap. Count the interval from scene
+submission to the recorded Yoga draw only when the two share a frame.
+This interval can include other work. UI frame times are per-run medians
+from 400 to 3000 ms. Each row gives medians for six starts in milliseconds.
+
+| Guide | Version | First scene and pose | Initial tree | Submit to draw | Longest gap | UI frame |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Second | Baseline | 207–209 | 60.00 | 49.75 | 138.53 | 5.26 |
+| Second | Prepared | 205–207 | 57.93 | 49.20 | 129.84 | 7.24 |
+| Default | Baseline | 220–222 | 65.04 | 47.53 | 138.51 | 4.97 |
+| Default | Prepared | 220–222 | 64.87 | 55.20 | 147.22 | 4.66 |
+
+On fresh second-guide installs the two pose times went from 192 and 191 ms
+to 162 and 154 ms using the lower bounds. Four restarts had medians of
+215 and 211 ms. Default guide first starts averaged 179 and 180 ms, with
+restart medians of 229 and 225 ms. The second guide's higher steady frame
+cost and the default guide's longer transition gaps need further investigation.
+The worst default restart took 377–379 ms with a 312 ms gap, versus a 225 ms
+worst baseline gap. The tree took 65.52 ms. The renderer took the submitted
+frame within 0.23 ms, then the pose draw was logged 182.22 ms after submission.
+The trace showed model reuse and no shader link in that interval.
+
+The Moto reported a 17.129 ms period and battery temperatures of 30–33 °C.
+Thermal service returned no data. Maximum process peak RSS went from 298024
+to 299260 KiB for the second guide and 307156 to 304608 KiB for the default.
+Between 250 and 1500 ms after selecting Practice, intervals between card
+presentations stayed below 18 ms with preparation and 35 ms at baseline.
+The first tab transition itself still showed gaps up to 139 ms. Captures
+confirmed both figures on the mat with the breathing cue and controls.
+Neither display target passed. Repeat without profiling and with large
+profiles and full sessions before making broader performance claims.
