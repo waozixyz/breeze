@@ -780,3 +780,62 @@ to 156 ms. One run per guide cannot establish a speedup or isolate a cause.
 Most of each pause elapsed before readiness. Align runtime collection,
 scene work and GPU timings with these fences on a profiled run. The 100 ms
 first-pose and 50 ms transition checks remain open.
+
+## Build 325 profiled Yoga on Moto
+
+On the default guide with the build 324 large guest fixture, the input
+probe bounded first pose presentation at 167–169, 155–157 and 170–172 ms
+from the tap. Dispatch took 58–61 ms including 41–44 ms for the longest
+tree build. Submit to pose draw took 20–39 ms. Peak process RSS ranged
+from 317,328 to 355,448 KiB. These instrumented times include tracing.
+
+Aligning the third start's monotonic ZX work spans with SurfaceFlinger
+showed a 109.59 ms collection overlapping a 155.87 ms gap at 16.04 s and
+a 153.97 ms collection overlapping a 155.84 ms gap at 79.75 s. The latter
+frame was ready 143.28 ms after the previous presentation. The 103.88 ms
+gap at 142.50 s overlapped a 107.37 ms callbacks span without a separately
+logged collection. Callback 3 took 58–72 ms around the first four spoken
+cues at eight-second intervals. The trace does not separate decoding from
+other work inside that callback. Times are relative to the last startup
+sample as in build 324, about 4.2 s after the first cue.
+
+## Build 327 ARMv7 guide and playback checks
+
+Breeze `23718856a` uses Practice `17de9da1`. The ARMv7 AOT offline debug
+APK SHA-256 was `ad3a42bbaadaa6c7262003e91fb0ee399e42f7bf0cc142bdc1f833d44ded3219`
+and `assets/app.zx` SHA-256 was
+`0a39c4b2f0283abdc465616f21dbfd7ac18b7a2da5e07a69b66c3017d1064814`.
+The Android build used local links. Both the locked and linked app checks
+passed. Repeat the uninstrumented build 324 protocol with 200 habits,
+87,833 check-ins and 100 projects of 100 unchecked tasks each in Lists v1.
+Each fresh offline guest was seeded with the app stopped and both files
+verified by hash. Startup maxima include shell input overhead. The movement
+window starts after the intro, so it excludes the first voice callbacks.
+
+| Guide | Startup maxima (ms) | Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 121, 121, 104 | 22–74 | 2979 | 17.32 | 17.37 | 52.01 | 4 | 0 |
+| Default | Same run | 22–194 | 9829 | 17.32 | 17.37 | 138.53 | 16 | 2 |
+| Second | 121, 104, 121 | 22–74 | 2977 | 17.32 | 17.39 | 51.99 | 5 | 0 |
+| Second | Same run | 22–194 | 9822 | 17.32 | 17.37 | 155.82 | 20 | 3 |
+
+| Guide | Start (s) | Ready (ms) | Presented (ms) |
+| --- | ---: | ---: | ---: |
+| Default | 86.99 | 131.33 | 138.53 |
+| Default | 144.02 | 104.32 | 121.21 |
+| Second | 74.40 | 127.11 | 138.73 |
+| Second | 133.65 | 139.32 | 155.82 |
+| Second | 190.23 | 111.42 | 121.25 |
+
+The first 22 seconds after the startup sample included gaps up to 173 ms
+and 191 ms respectively. The guide stands still during the intro and
+presentation spacing alone cannot identify a missed animation deadline.
+Both opening captures showed the selected guide and mat. Both results
+showed two rounds and 2m 56s. The test package was removed after each run.
+
+Across the two movement windows, intervals above 100 ms remained at five
+versus build 324. Intervals above 50 ms rose from 31 to 36. The longest
+movement gap fell from 173 to 156 ms. One run per guide cannot establish
+an overall improvement. The [solver measurements](https://git.waozi.xyz/waozi/practice/src/commit/17de9da1a5b867540e9aa47ce30323ff80362b48/benchmarks/salutation-solver.md)
+cover only the CPU pose math. The 100 ms first-pose and 50 ms transition
+targets remain open.
