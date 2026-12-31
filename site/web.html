@@ -47,6 +47,8 @@
         const retry = loading.querySelector('button');
         retry.hidden = false;
         retry.onclick = () => location.reload();
+        // The app may have shown its frame, and removed this, before it failed.
+        document.body.append(loading);
       }
     </script>
   </body>

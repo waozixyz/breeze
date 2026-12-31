@@ -1,4 +1,9 @@
-"""Drive the production keyboard handlers in an isolated X11 window manager."""
+"""Drive the production keyboard handlers in an isolated X11 window manager.
+
+Build app.tsx --target native -o build/fullscreen-check, then
+python3 ../practice/figure/pack-models.py assets/figure build/assets/figure
+../../ziran/ziran/tools/private-app python3 tests/check-fullscreen.py build/fullscreen-check
+"""
 import os
 from pathlib import Path
 import subprocess
@@ -40,7 +45,7 @@ def stop(proc):
 wm = subprocess.Popen(['xfwm4', '--compositor=off'])
 try:
     wait(lambda: 'window id #' in output('xprop', '-root', '_NET_SUPPORTING_WM_CHECK'), 'no WM')
-    app = subprocess.Popen([sys.argv[1]])
+    app = subprocess.Popen([sys.argv[1]], env=dict(os.environ, ZIRAN_ASSETS_BESIDE_EXECUTABLE='1'))
     try:
         win = wait(lambda: output('xdotool', 'search', '--onlyvisible', '--name',
                                   '^Inner Breeze$'), 'no fixture')

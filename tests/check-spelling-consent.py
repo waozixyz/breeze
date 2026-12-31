@@ -42,7 +42,8 @@ def start(mode, language):
             db.execute('INSERT OR REPLACE INTO app_state VALUES(?,?,?,?,?)',
                        ('main', 'language', 0, language, None))
     env = dict(os.environ, XDG_DATA_HOME=str(work),
-               ZX_NAMESPACE_ROOT=str(work / 'files'), LC_ALL='C.UTF-8')
+               ZX_NAMESPACE_ROOT=str(work / 'files'), LC_ALL='C.UTF-8',
+               ZIRAN_ASSETS_BESIDE_EXECUTABLE='1')
     (work / 'files').mkdir()
     log = (work / 'app.log').open('wb')
     process = subprocess.Popen(['stdbuf', '-oL', str(binary)], env=env,

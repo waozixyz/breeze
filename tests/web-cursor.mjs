@@ -25,7 +25,7 @@ try {
       const url = new URL(route.request().url());
       const path = resolve("build", url.pathname.slice(1));
       return url.origin === "http://127.0.0.1" &&
-        /^\/web-cursor-check[\w.-]+$/.test(url.pathname) && existsSync(path)
+        /^\/(web-cursor-check|assets\/figure\/)[\w.-]+$/.test(url.pathname) && existsSync(path)
         ? route.fulfill({ path }) : route.abort();
     });
     await page.goto("http://127.0.0.1/web-cursor-check.html");

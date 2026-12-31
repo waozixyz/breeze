@@ -55,7 +55,8 @@ def click(control):
 for mode in ('lan', 'lan-import', 'lan-restart'):
     observation.unlink(missing_ok=True)
     (store / 'backup-case').write_text(mode)
-    app = subprocess.Popen([sys.argv[1]], stdout=subprocess.DEVNULL)
+    app = subprocess.Popen([sys.argv[1]], stdout=subprocess.DEVNULL,
+                           env=dict(os.environ, ZIRAN_ASSETS_BESIDE_EXECUTABLE='1'))
     try:
         if mode == 'lan':
             click('receive')

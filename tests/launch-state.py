@@ -66,7 +66,7 @@ def run(image, artifacts, migrated):
     with tempfile.TemporaryDirectory(prefix='launch-profile-', dir=artifacts) as temporary:
         profile = Path(temporary)
         seed(profile / 'ziran', migrated)
-        env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0')
+        env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0', ZIRAN_ASSETS_BESIDE_EXECUTABLE='1')
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS'):
             env.pop(key, None)
         env.update(HOME=str(profile), XDG_CONFIG_HOME=str(profile), XDG_DATA_HOME=str(profile),
@@ -123,6 +123,8 @@ def main():
     if not args.image:
         subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/launch-state.test.tsx',
                         '--target', 'native', '-o', str(image)], cwd=root, check=True)
+        subprocess.run(['python3', '../practice/figure/pack-models.py', 'assets/figure',
+                        image.parent / 'assets/figure'], cwd=root, check=True)
     try:
         for migrated in (False, True):
             run(image, args.artifacts, migrated)

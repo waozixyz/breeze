@@ -1312,8 +1312,7 @@ each exercise.
 | Tai Chi | 44,146 | 34,332 | 22% |
 
 The Workout had rebuilt its whole view for every second of the countdown. It
-rebuilt twice in the frames before and not at all after. None of this has run on
-the Moto, which was still disconnected. The Pixel run follows.
+rebuilt twice in the frames before and not at all after. The phone runs follow.
 
 ## Build 340 on the Pixel 4a
 
@@ -1348,3 +1347,42 @@ double in software. Ziran now uses double precision and fills the pixels past
 the glow directly. Build 341 drew the same step in 70 and 73 ms with an
 identical glow. Under a profiler, a second run of build 340 took 2,091 ms. The Moto spent about
 215 ms there in builds 336 and 338, where a long double is a double.
+
+## Build 341 on Moto with less memory per guided frame
+
+Practice `2fa009ce` with the faster gradients, same fixture, route and timing
+method as build 338. The ARMv7 AOT APK SHA-256 was
+`205a6ea1ebf2f78493ff72f52ab6a128b35c4e027edd638d8a7bbe30e146b260`. The
+battery was at 26 °C, 8 °C cooler than for build 338. This PC was busy with
+other builds during the run. Times are in ms.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Habits | 113.00 | 217.58–219.59 |
+| Statistics | 282.72 | 415.51–417.52 |
+| Fixture 1 | 187.04 | 387.01–389.03 |
+| Practice | 35.26 | 113.04–115.05 |
+| Workout | 74.78 | 152.64–154.65 |
+| Start 7-Minute Workout | 82.97 | 238.37–240.40 |
+
+| 10–420 s | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Build 338 | 23061 | 17.32 | 17.41 | 156.05 | 55 | 14 |
+| Build 341 | 23324 | 17.32 | 17.43 | 467.66 | 36 | 9 |
+
+The longest Practice callback fell from 115.69 to 18.86 ms. The nine intervals
+above 100 ms were:
+
+- Four without app work over 25 ms, including the longest two (468 and
+  225 ms). The app drew 30 and 16 frames on time inside those two, so the
+  compositor or the sampling lost them.
+- Three with frame callbacks of 114, 122 and 290 ms at 42, 307 and 178 s.
+  Build 338 had five such callbacks above 110 ms without a logged cause. The likely
+  cause is a full collection: Ziran collects early only on a frame where
+  nothing changes, and a guided session has none. No span proves this yet.
+- One with a 156 ms view rebuild at 105 s. Build 338 had one of 144 ms.
+- One with a 59 ms shell callback at 96 s.
+
+Results showed 7m 00s, all fixture data survived, and after a force-stop the
+app offered to resume. Peak RSS was 415,012 KiB. Opening Results took 148 ms
+in the `capture` step.

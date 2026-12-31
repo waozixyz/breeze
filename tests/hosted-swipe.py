@@ -71,7 +71,8 @@ def exercise(profile, env, mode):
 with tempfile.TemporaryDirectory(prefix='hosted-swipe-') as directory:
     profile = Path(directory)
     launch['seed'](profile / 'ziran')
-    env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0', XMODIFIERS='@im=none')
+    env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0', XMODIFIERS='@im=none',
+               ZIRAN_ASSETS_BESIDE_EXECUTABLE='1')
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS'):
         env.pop(key, None)
     for key in ('HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME',

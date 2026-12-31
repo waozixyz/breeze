@@ -60,7 +60,8 @@ for stage in ['pause', 'cancel', 'confirm', 'restart']:
         # An app this version does not have must not stop sync for the others.
         saved, = (path for path in base.rglob('*') if path.is_file() and path.read_bytes() == b'["diary","lists"]')
         saved.write_text('["diary","lists","routines"]')
-    process = subprocess.Popen([sys.argv[1]], stdout=subprocess.DEVNULL)
+    process = subprocess.Popen([sys.argv[1]], stdout=subprocess.DEVNULL,
+                               env=dict(os.environ, ZIRAN_ASSETS_BESIDE_EXECUTABLE='1'))
     try:
         expected = apps if stage == 'pause' else without_lists[1:] if stage == 'restart' else apps[1:]
         wait(lambda s, st: s['enabled'] == expected and st.get('data'))

@@ -155,9 +155,10 @@ def edge(name, steps, start=False, **options):
     """A picture in an unusual window, where the badge has to stay small and in its corner."""
     def case(image, pictures):
         with Session(image, steps, **options) as app:
-            box = app.shown()[OPEN]
-            time.sleep(.9)
-            app.read(0)
+            app.shown()
+            # The badge grows into its place first.
+            app.watch(.9)
+            box = app.state['visible'][OPEN]
             if pictures:
                 app.picture(pictures / f'{name}.png')
             width = options['size'][0] / options['dpi'] * 96
@@ -291,6 +292,8 @@ if __name__ == '__main__':
         built.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/badge-alert.test.tsx',
                         '--target', 'native', '-o', built], cwd=root, check=True)
+        subprocess.run(['python3', '../practice/figure/pack-models.py', 'assets/figure',
+                        built.parent / 'assets/figure'], cwd=root, check=True)
     failed = []
     with ThreadPoolExecutor(3) as pool:
         running = {name: pool.submit(cases[name], built, args.pictures) for name in args.case or cases}

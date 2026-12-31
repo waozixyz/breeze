@@ -24,7 +24,8 @@ def drive(image):
     store.mkdir(parents=True)
     (store / 'isolated-library').write_text('1')
     (store / 'guide').write_text('{"version":1,"step":3,"done":true}')
-    app = subprocess.Popen(['stdbuf', '-oL', image], stdout=subprocess.PIPE, bufsize=0)
+    app = subprocess.Popen(['stdbuf', '-oL', image], stdout=subprocess.PIPE, bufsize=0,
+                           env=dict(os.environ, ZIRAN_ASSETS_BESIDE_EXECUTABLE='1'))
     state = {}
     pending = b''
 
@@ -122,6 +123,8 @@ def main():
         image = Path(tmp) / 'library-reader'
         subprocess.run([SDK / 'ziran', 'build', 'tests/library-reader.test.tsx', '--target', 'native',
                         '-o', image], cwd=ROOT, check=True)
+        subprocess.run(['python3', '../practice/figure/pack-models.py', 'assets/figure',
+                        image.parent / 'assets/figure'], cwd=ROOT, check=True)
         subprocess.run([SDK / 'tools/private-app', '--folder', image.parent / 'sandbox',
                         sys.executable, Path(__file__).resolve(), image], cwd=ROOT, check=True, timeout=75)
 

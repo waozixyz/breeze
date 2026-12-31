@@ -248,7 +248,11 @@ def isolated(image, artifacts, reminders=False):
                 activate()
                 wait(mapped, 'indicator restores draft window')
                 assert visible('edit-name')
-                assert 'Tray draft preserved' in image_text('edit-name', 'restored-draft')
+                # The restored window can show empty contents until its next frame.
+                deadline = time.monotonic() + 5
+                while 'Tray draft preserved' not in (text := image_text('edit-name', 'restored-draft')):
+                    assert time.monotonic() < deadline, ('restored draft', text)
+                    pump()
                 click('save-habit')
                 wait(lambda: not visible('save-habit'), 'restored draft saves locally')
                 print('PASS window close/indicator restore retains actual habit draft', flush=True)
@@ -459,6 +463,9 @@ def main():
         if not args.image:
             subprocess.run(['../../ziran/ziran/ziran', 'build', 'tests/session-navigation.test.tsx',
                             '--target', 'native', '-o', image], cwd=ROOT, env=env, check=True)
+            subprocess.run(['python3', '../practice/figure/pack-models.py', 'assets/figure',
+                            image.parent / 'assets/figure'], cwd=ROOT, env=env, check=True)
+        env['ZIRAN_ASSETS_BESIDE_EXECUTABLE'] = '1'
         store = data / 'ziran/breeze'
         store.mkdir(parents=True)
         (store / 'isolated-navigation').write_text('1')

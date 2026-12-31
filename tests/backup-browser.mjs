@@ -1,5 +1,6 @@
 // Build app.tsx --target web -o build/backup-web, then run one mode at a time:
 // ../../ziran/ziran/tools/private-app node tests/backup-browser.mjs [download|firefox|picker|switch|quota|upgrade|photos|recovery]
+// Every mode needs python3 ../practice/figure/pack-models.py assets/figure build/assets/figure.
 // quota uses Chromium with the standard build. switch uses Firefox with both the
 // standard build and tests/backup-account-browser.test.tsx built for web as
 // build/backup-account-web. Add --retry to test the new account's import button.
@@ -30,8 +31,7 @@ const browser =
     ? await firefox.launch()
     : await chromium.launch({
         headless: !picker,
-        executablePath:
-          picker || mode === "quota" || mode === "recovery" ? "/usr/bin/chromium" : "/usr/bin/brave-browser",
+        executablePath: "/usr/bin/chromium",
         args: ["--enable-unsafe-swiftshader", ...(mode === "recovery" ?
           ["--enable-automation", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] : [])],
         // Use GTK directly. The private session cannot mount the document portal.
@@ -68,8 +68,8 @@ async function serveBuild(page) {
     }
     const file = resolve("build", u.pathname.slice(1));
     return u.origin === "http://127.0.0.1" &&
-      (u.pathname.startsWith("/" + prefix) || u.pathname.startsWith("/" + entry)) &&
-      /^\/[\w.-]+$/.test(u.pathname) &&
+      (/^\/assets\/figure\/\w+\.vrm$/.test(u.pathname) || /^\/[\w.-]+$/.test(u.pathname) &&
+        (u.pathname.startsWith("/" + prefix) || u.pathname.startsWith("/" + entry))) &&
       existsSync(file)
       ? route.fulfill({ path: file })
       : route.abort();
