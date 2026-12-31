@@ -1173,3 +1173,54 @@ All SurfaceFlinger samples overlapped. In the same 10–175 s window, 9,488
 intervals had median 17.32 ms and p95 17.37 ms. One exceeded 50 ms, a
 121.25 ms gap at 74.72 s. Peak RSS was 403,104 KiB. The differing setup
 and one run per build do not establish a cause for the gap.
+
+## Build 336 on Moto with reusable workout poses
+
+Breeze `dfa02469e` selected Practice `d5cb7f6a`. Use the same local SDK
+links, large guest fixture, route and timing method as build 334. The ARMv7
+AOT APK SHA-256 was
+`9abf6e1652ae98d36bfd7e906680531e16b7b0093cfee683edaf4d6cdb917242`.
+The ZX image SHA-256 was
+`22acefcc02a6960caf43a6cd3c1b2303d147a2c8e11a491694f7d2e5533fa409`.
+The refresh period was 17.129 ms and the battery was at 32 °C. Android
+reported 812 ms to start the seeded activity. Times below are in ms.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Habits | 112.46 | 206.38–208.38 |
+| Statistics | 299.80 | 433.79–435.80 |
+| Fixture 1 | 176.31 | 356.66–358.67 |
+| Practice | 31.34 | 94.46–96.47 |
+| Workout | 71.43 | 156.13–158.15 |
+| Start 7-Minute Workout | 98.64 | 272.63–274.64 |
+
+Habits and Statistics matched build 333 pixel for pixel in the app area.
+Statistics showed 3,490 completions in the last 30 days. Start dispatch
+ran from 41.73 to 163.42 ms after the event midpoint, including a 77.45 ms
+tree build and 10.33 ms layout. Capture took 21.02 ms. Submission finished
+at 184.99 ms and the first swap returned at 242.41 ms.
+
+In addition to overlapping SurfaceFlinger samples, read `ZX_UI_WORK` from
+logcat for this process throughout playback. There were no input events
+after Start. Results showed 7m 00s. All 200 habits, 87,833 completions,
+100 lists and 10,000 distinct tasks survived the run and Lists migration
+to version 2. Peak RSS was 398,032 KiB. The disposable package was removed.
+
+| Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10–420 | 22829 | 17.32 | 17.54 | 190.53 | 80 | 15 |
+| Entire capture, 4.38–432.00 | 23807 | 17.32 | 17.54 | 329.04 | 82 | 17 |
+
+The longest interval during playback overlapped a 149.04 ms `rebuild-3`
+at 156.17 s. All 60 `callback-3` and `rebuild-3` spans over 25 ms began
+100–300 ms into a second relative to Start. The workout saves a recovery
+checkpoint once per wall-clock second and at phase changes. These traces
+do not time that write independently. There were no explicit `collection`
+spans in the window. The VM can also collect within callbacks. Two more
+gaps of 329.04 and 121.25 ms occurred near Results at 431.44 and 431.77 s.
+
+The 10–420 s window contained 22,420 `request-layout-*` spans, median
+2.09 ms. The old progress binding requested an update on every tick while
+passing a fraction to a 0–100 control. The Linux native pose test matched
+1,800 samples across both guides and reduced allocation per sample from
+7,876 to 589 bytes. This run still had more long pauses than build 334.
