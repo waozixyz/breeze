@@ -384,3 +384,60 @@ Captures showed both guides on the mat with the cue, bar and controls.
 All temporary installs were removed. These checks cover the opening pose
 with fresh guest data. Repeat without profiling and with full lessons and
 large profiles before generalizing the results.
+
+## Build 319 direct Android Yoga drawing
+
+The baseline at `ea1e1542f` reproduced the build 318 ZX image. Practice
+`fa5ccf4f` draws the full-size Android Sun Salutation guide directly into
+the existing 664 × 790 target. This skips the 1328 × 1580 color and depth
+buffers and their resolve. The mat, figure and controls keep their size.
+Single sampling makes diagonal edges and thin mat stripes less smooth.
+Picture-in-picture and other practices retain their previous sampling.
+Breeze `7d16cfe6d` pins the tested Practice sources.
+
+| Version | APK SHA-256 | ZX SHA-256 |
+| --- | --- | --- |
+| Baseline | `85e1fc285589bee27c9d8c820263c758297c2ae6ebc31a65a85a4bc4df53aa4e` | `ce57c2856faf0a8fd1c6eff7471ef17bec0604ef7b5e9b521ddcf3bf0e6e7b34` |
+| Direct | `a3ba1a97c7bc10c81bc00e059ff8a0ce0b607db61c87c718f860e6fd4f7b0595` | `4d654a7e050d0de9fd42b132a474d1b3c4b05e1899c359bb020ed289944ef8e0` |
+
+Use the build 318 procedure with the same local SDK links, offline ARMv7
+AOT debug configuration and both guide orders. Measure baseline 0, 1,
+then direct 1, 0. Reverse build order for the second pass. Six separate
+diagnostic starts between the first baseline and direct runs used the
+baseline ZX with temporary monotonic timestamps in Three `surface.c`.
+Time from the beginning of region drawing to `resize_framebuffers`, then
+to entry and exit of `three_renderer_draw_viewport`, then through `resolve`.
+These are elapsed times on the renderer thread, including any driver waits.
+
+| Diagnostic median (ms) | Earlier work | Buffer setup | Scene draw | Resolve and depth discard |
+| --- | --- | --- | --- | --- |
+| Default | 6.11 | 11.79 | 32.36 | 1.08 |
+| Second | 5.87 | 22.92 | 25.32 | 1.55 |
+
+The diagnostic samples did not reproduce the previous 163 ms stall. Both
+comparison APKs exclude the temporary markers. Each row below uses six
+starts and the same timing definitions as build 318.
+
+| Guide | Sampling | First pose | Submit to draw | Entire region draw | Steady UI frame | Gap | Worst gap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Default | Baseline | 225–227 | 51.34 | 64.04 | 3.58 | 156 | 173 |
+| Default | Direct | 198–200 | 31.94 | 39.34 | 3.72 | 139 | 239 |
+| Second | Baseline | 207–209 | 46.39 | 53.91 | 3.21 | 130 | 139 |
+| Second | Direct | 182–184 | 24.43 | 29.99 | 3.93 | 113 | 121 |
+
+The first input scene and populated pose shared a display frame in all
+30 starts. Median tree times stayed near 65 and 57 ms. Direct drawing
+improved both first-pose medians, but the reverse pass had two slow default
+restarts at 308–310 and 254–256 ms. The first spent 96.64 ms in region
+drawing before the pose marker and 34.39 ms after it. The second spent
+41.02 ms before and 60.87 ms after. Keep both sides of the marker in
+future traces. The second guide's median maximum gap after the swap rose
+from 69 to 78 ms. Neither display target passed.
+
+Steady presentations remained at a median of 58 for each guide. Maximum
+process peak RSS rose from 294448 to 300012 KiB for default and 300620 to
+303560 KiB for second. Battery temperature was 31–33 °C. The display period
+was 17.129 ms. Screen captures showed both guides, mat, breath cue and
+controls. All disposable packages were removed. Confirm moving poses and
+edge quality across densities, unprofiled starts and full large-profile
+lessons separately.
