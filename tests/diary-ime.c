@@ -1,6 +1,7 @@
 /* Test-only entry into the production Breeze image. No desktop input. */
 #include "zx/ui/internal.h"
 #include <assert.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -124,7 +125,8 @@ static int returns_next(void) {
  * and checks the journal queued for sync between them. */
 static int returns_run(ZxRuntime *runtime) {
   zx_ui_open(runtime);
-  zx_ui_resize(390, 780);
+  const char *offline = getenv("DIARY_OFFLINE");
+  zx_ui_resize(offline ? 1024 : 390, 780);
   returns_pump(1500);
   if (find("breeze-guide-close") >= 0) {
     tap("breeze-guide-close");
@@ -135,10 +137,29 @@ static int returns_run(ZxRuntime *runtime) {
     returns_pump(25);
   }
   tap("diary-entry-text");
-  zx_ui_resize(390, 400);
+  if (!offline) zx_ui_resize(390, 400);
   returns_pump(300);
   if (strcmp(zx_ui_focused_input(), "diary-entry-text")) {
     returns_fail("Diary panel focused %s", zx_ui_focused_input());
+  }
+  if (offline) {
+    if (!strcmp(offline, "type")) {
+      char *paste = returns_paste();
+      returns_save("paste.txt", paste);
+      free(paste);
+      // Keep the version debounce pending across several draft checkpoints.
+      for (int i = 0; i < 90; i++) {
+        char key[] = {(char)('a' + i % 26), 0};
+        zx_ui_key(key[0], key);
+        returns_pump(100);
+      }
+      returns_save("kill.txt", "SIGKILL");
+      raise(SIGKILL);
+    }
+    returns_pump(6000);
+    zx_ui_close();
+    puts("Diary reopened");
+    return 0;
   }
   puts("ready");
   fflush(stdout);
