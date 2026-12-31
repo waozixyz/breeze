@@ -105,3 +105,67 @@ Shop dispatched in 888 ms and appeared in 956–958 ms. Both showed the
 expected totals and the storage audit passed. On build 312, selecting
 project 100 took 175–177 ms. Its first vertical fling responded in 46–48 ms
 with a maximum observed presentation gap of 17.5 ms over 84 frames.
+
+## Indexed history and Lists edits on build 314
+
+Breeze `c02399577` used Habits `d914aca` and Lists `7891c8a`. The offline
+ARMv7 APK SHA-256 was `4b1ce50422dcc691892f15c944c181703496c98d8669931af494e2f47a159b42`.
+Recreated the same two synthetic inputs in a fresh guest profile. The first
+seeded launch took 726 ms. Discarded the initial installation launch because
+Android reported TotalTime of 318,954 ms but WaitTime of 1,326 ms.
+
+After opening Habits, checked the first two rows today. Kept yesterday's
+check-in and the original names, so Statistics should show 3,492 for the
+last 30 days and Shop should show one credit each for Fixture 1 and Fixture 2.
+Both matched. Fixture 1 showed a current streak of three days and best of 11.
+
+| First interaction | Response (ms) | Dispatch (ms) |
+| --- | ---: | ---: |
+| Empty Habits | 160–162 | 64 |
+| Seeded Habits | 240–242 | 127 |
+| Check-ins | 78–80, 63–65 | 31, 22 |
+| Open Fixture 1 immediately after edits | 391–393 | 202 |
+| Statistics after edits | 586–588 | 485 |
+| Shop after edits | 139–141 | 73 |
+| Lists | 313–315 | 148 |
+| Check first task | 450–452 | 346 |
+| Save Mango on second task | 438–440 | 351 |
+
+The first attempt at Save landed below the button after the keyboard moved
+the form. The editor retained the draft. Only the successful tap is timed.
+The initial audit after saving found exactly two new completion keys, one
+task checked and one note edited. The earlier detail measurement used a
+different row after a fling. Treat those detail times as separate scenarios.
+
+Three more force-stopped launches with the same guest gave the following
+response times in ms. Opened Statistics, Shop, Fixture 1 and Shop again,
+returning to the overview between taps. The banner appeared on the first
+display every time. The UI check and storage audit ran on the physical Moto.
+
+| Run | TotalTime | Habits | Statistics | Shop | Fixture 1 | Repeat Shop |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 816 | 220–223 | 588–590 | 129–131 | 391–393 | 60–62 |
+| 2 | 709 | 215–217 | 595–597 | 147–149 | 377–379 | 58–60 |
+| 3 | 701 | 212–214 | 579–581 | 151–153 | 380–382 | 59–61 |
+
+Every restart preserved all 200 names, 87,835 completion keys, 100 projects
+and 10,000 tasks with the expected edits. Sampled PSS was 284,239, 277,701
+and 298,710 KiB at 31 °C battery temperature. Early Habits gaps were 156,
+138 and 156 ms. This small series shows no startup improvement. Statistics
+remains slow even with fewer day records to inspect. The local differential
+check compared 48 ascending and descending runs against full scans over
+17,568 rows, including overlapping dates and six edits. History, statistics,
+shop activity and wallet totals matched.
+
+After the third restart, returned to Practice and opened Sun Salutation.
+The first populated 664 × 790 Yoga pose reached the display in 205–207 ms
+and the repeat in 123–125 ms. In the first 1.5 seconds the largest gaps
+were 156 and 52 ms, with 17 and 18 intervals above 50 ms. Next pose and
+pause responded in 85–87 and 76–78 ms. Practice code was unchanged.
+
+Returning from Yoga, the first vertical Habits swipe had a 381 ms gap and
+the following fling had a maximum gap of 17.6 ms. Tapping Fixture 120 after
+the fling dispatched in 89 ms and responded in 314–316 ms, versus 946–948 ms
+on build 310. Other detail screens had already been opened in this process.
+Back restored the same rows. The final storage audit passed after both Yoga
+and the fling. These are individual observations, not paired release trials.
