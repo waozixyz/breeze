@@ -642,3 +642,38 @@ was 33 °C for both starts. Maximum startup gaps were 139 and 104 ms. These
 two spot checks provide no new first-pose timing or full-lesson comparison.
 All disposable packages were removed. Keep the 100 ms response and 50 ms
 transition targets open, including immediate starts and repeated restarts.
+
+## Build 322 Yoga joint rotations on ARMv7
+
+Breeze `17703883e` pins Practice `699b9a97`. The Android ARMv7 solver
+interleaves four double-precision VFP accumulators for each local joint
+rotation. Both guides reuse the static hand and leg bind frames. See
+[Practice solver measurements](https://git.waozi.xyz/waozi/practice/src/commit/699b9a97ffb3edf95444ff32e5861b036ddf1b6d/benchmarks/salutation-solver.md).
+The full change saved 1.61 and 1.28 µs per VRM solve on Moto. The assembly
+alone saved 0.23 and 0.14 µs against the cached C version. All 24,960 test
+poses matched the prior implementation byte for byte.
+
+The unprofiled ARMv7 AOT debug APK was
+`dff7df133d70ef93d8304e519f8635e093b790266ad27d94aeb06d2f0f458d0b`
+with ZX `ed867ea448d5460cb5bd52bf19df73075bae8103804815885bdb53aaeed64429`.
+Disassembly of libziran.so contained 44 instances of the full 16-instruction
+sequence. Use the build 321 fresh offline guest, 200 habits, 87,833 check-ins
+and 10,000 tasks, with three unprofiled starts per guide. Continue from the
+second restart, merging overlapping SurfaceFlinger snapshots every 850 ms.
+Sample 22–74 s from monitoring start with no screenshots during movement.
+These are presentation gaps, including input overhead for the startup
+window. They do not measure time to first pose. The shorter movement window
+excludes the earlier 191 ms event at 160.68 s.
+
+| Guide | Startup maxima (ms) | Movement intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 104, 121, 139 | 2972 | 17.32 | 17.38 | 173.19 | 6 |
+| Second | 104, 104, 104 | 2974 | 17.32 | 17.38 | 121.27 | 6 |
+
+The longest gaps began at 62.66 and 65.53 s. The next frame was ready
+15.37 and 17.58 ms before presentation respectively. Most of each gap
+preceded readiness. The snapshots cannot isolate the cause within that
+interval. Both guides reached Step 7 with the Cobra cue, instruction and
+mat visible. Initial battery temperatures were 29 and 30 °C. Both test
+packages were removed. The 50 ms target remains open. Recheck complete
+lessons and profile work before the ready fence near these spikes.
