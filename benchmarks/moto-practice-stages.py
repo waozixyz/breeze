@@ -88,6 +88,13 @@ def stages(sample):
         submit_to_draw = round((draw - submitted) / 1e6, 2)
         render_work = pose_render_work(sample, submitted, draw, swap_end)
 
+    # Only the phase containing the displayed pose belongs to this split.
+    # Keep the pre-marker components above additive to submit_to_pose_draw_ms.
+    remaining_draw = None
+    if render_work is not None:
+        (_, region_end), = sample['draw_regions_ns']
+        remaining_draw = round((region_end - draw) / 1e6, 3)
+
     selection = sample.get('selection')
     links = []
     for worker in sample['shaders']:
@@ -121,6 +128,7 @@ def stages(sample):
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
                 submit_to_pose_draw_ms=submit_to_draw, pose_render_work=render_work,
+                pose_draw_to_regions_end_ms=remaining_draw,
                 swap_ms=bounds(swap_end, lower, upper),
                 pose_display_ms=display_bounds(swap_end, (lower, upper)),
                 first_scene_display_ms=input_display(event),
