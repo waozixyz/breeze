@@ -6,7 +6,9 @@ unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 export HARMONY_DESKTOP_RECOVERY=0
 ulimit -c 0
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/breeze-close.XXXXXX")
-trap 'rm -rf "$scratch"' EXIT
+# Assets resolve beside the entry, and Practice's banners show the guides.
+ln -s ../assets tests/assets
+trap 'rm -f tests/assets; rm -rf "$scratch"' EXIT
 export ZIRAN_ROOT="$sdk" BUILD_DIR="$scratch"
 export PKG_CONFIG_PATH="$(sh "$sdk/tools/native-env" --print-pkg-config-path)"
 make -s -j1 -C "$sdk" -f Makefile -f - "$BUILD_DIR/ziran-ui" <<MAKE
