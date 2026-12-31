@@ -1061,3 +1061,51 @@ without advancing, pausing or ending early. Results showed 3m 00s. During
 and after the workout, the guest audit still found exactly the original
 three task changes with the same project, task, habit and day counts.
 The temporary package was removed.
+
+## Build 334 on Moto with shared calendar calculations
+
+Breeze `53c296b2b` advanced Habits to `1182429d` with the other build 333
+module selections unchanged. The ARMv7 AOT APK SHA-256 was
+`f8b12c9b844c71a9a0fb7a8da2db7fcda0b245158d1f31d7f48d899852f2cda9`.
+The ZX image SHA-256 was
+`d94c3ea42dd055cb8d999ecf56187bb0402aef6a5fd81e2c0f4f50dd9b66dac7`.
+The refresh period was 17.129 ms and the battery was at 31 °C before and
+after setup. Android reported 734 ms to start the seeded activity.
+
+Use the build 333 fixture and input probe. From the Yoga card, open Habits,
+Statistics, Back, Fixture 1, Back, Practice and Workout. Start the default
+seven-minute program. Times in ms follow the first-response convention above.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Habits | 109.16 | 209.51–211.52 |
+| Statistics | 294.49 | 401.28–403.29 |
+| Fixture 1 | 185.65 | 416.92–418.93 |
+| Practice | 35.95 | 113.75–115.76 |
+| Workout | 71.37 | 194.13–196.16 |
+| Start 7-Minute Workout | 81.29 | 200.41–202.42 |
+
+The Habits and Statistics captures matched build 333 pixel for pixel across
+the application area (y = 53 through 1473). Statistics still showed 3,490
+completions across 200 habits. The preceding navigation differed from build
+333, which visited Lists and More Apps first. The two measurements are single
+observations. All six actions still missed the 100 ms response target.
+
+The workout ran from Jumping jacks (exercise 1 of 12) through Results
+without any inputs after Start. Results reported 7m 00s. The same process
+retained the full guest fixture, including 10,000 distinct task IDs. Peak
+RSS was 419,292 KiB including setup. The disposable package was removed.
+
+Read the layer's SurfaceFlinger timestamps every 850 ms after the Start
+probe and initial capture. Consecutive samples overlapped throughout.
+Times below are relative to the midpoint of the Start event bounds.
+
+| Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10–420 | 23138 | 17.32 | 17.40 | 138.54 | 52 | 9 |
+| Entire capture, 4.31–431.91 | 24118 | 17.32 | 17.40 | 311.73 | 54 | 11 |
+
+The nine long intervals began at 12.15, 63.36, 115.37, 162.38, 207.94,
+245.97, 297.51, 350.94 and 404.15 s. The final two began at 431.41
+and 431.72 s near the Results transition. This run did not capture callback
+or collection spans, so the causes are unresolved.
