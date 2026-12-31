@@ -730,3 +730,53 @@ Initial battery temperatures were 29 and 30 °C. Peak resident memory at
 results was 376708 and 370348 KiB. Both results showed two rounds and
 2m56s with identical pixels in rows 53–1329. Both disposable packages
 were removed. Persistence and audio were outside this measurement.
+
+## Build 324 Yoga frame reuse
+
+Breeze `6f1331119` pins Practice `555a2c51`. The live reader now keeps its
+placement and view inside the same session as the joints. The portable
+Linux `tests/salutation-stream.c` test compared 480 samples against fresh
+snapshots, including two guides, both sides, changing widths and collections
+every 20 samples. The separate held stream stayed unchanged. A second
+480-call pass after setup allocated zero ZX objects and zero bytes in the
+native reader, down from 1,063 bytes per call in build 323. This excludes
+the renderer, session setup and other app allocations.
+
+The offline ARMv7 AOT debug APK had SHA-256
+`27c8ef250e4921eeff382d98ed70da4a87de230fb4bce7d6479714b284b1b94f`
+and embedded `assets/app.zx` had SHA-256
+`29b136e6d71fee8381f98fd89f3db13857787ca1cabe00c4a1084755d28728e2`.
+Repeat the build 323 Moto e6 play fixture with 200 habits, 87,833 check-ins
+and 100 lists of 100 tasks on disk. Use a new offline guest per guide.
+Capture the opening pose on the first start only. On the third start,
+merge overlapping SurfaceFlinger snapshots at 850 ms intervals without
+mid-lesson screenshots or memory probes. Use the last presentation in the
+startup sample as time zero. Startup gaps include shell input overhead.
+
+| Guide | Startup maxima (ms) | Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 104, 104, 121 | 22–74 | 2977 | 17.32 | 17.37 | 86.62 | 2 | 0 |
+| Default | Same run | 22–194 | 9815 | 17.32 | 17.37 | 173.16 | 16 | 3 |
+| Second | 121, 156, 104 | 22–74 | 2979 | 17.32 | 17.38 | 52.02 | 2 | 0 |
+| Second | Same run | 22–194 | 9831 | 17.32 | 17.38 | 155.92 | 15 | 2 |
+
+Both guides displayed their selected opening figure and finished with two
+rounds and 2m 56s active. For each gap above 100 ms the rows below show
+elapsed time to the next frame's ready fence and to presentation, both
+relative to the preceding presentation.
+
+| Guide | Start (s) | Ready (ms) | Presented (ms) |
+| --- | ---: | ---: | ---: |
+| Default | 74.77 | 138.16 | 155.87 |
+| Default | 127.00 | 124.58 | 173.16 |
+| Default | 186.26 | 88.58 | 104.01 |
+| Second | 82.65 | 146.22 | 155.92 |
+| Second | 145.65 | 92.26 | 103.90 |
+
+The short window misses every long pause. Over the full movement window,
+gaps over 100 ms changed from six to five across both guides, while the
+worst increased from 156 to 173 ms. The largest startup gap rose from 104
+to 156 ms. One run per guide cannot establish a speedup or isolate a cause.
+Most of each pause elapsed before readiness. Align runtime collection,
+scene work and GPU timings with these fences on a profiled run. The 100 ms
+first-pose and 50 ms transition checks remain open.
