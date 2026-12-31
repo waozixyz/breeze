@@ -176,6 +176,11 @@ def probe(gesture, delay=None, instrumented=False):
         draw = yoga_draw(raw, bounds[1]) if gesture.startswith('tap') else None
         if draw:
             result['draw'] = draw[0]
+            # Phase 14 covers drawing all regions, including the Three canvas.
+            stamp = int(draw[1])
+            result['draw_regions_ns'] = [[begin, end] for begin, end in
+                (tuple(map(int, pair)) for pair in re.findall(
+                    r'^ZX_PHASE\t14\t(\d+)\t(\d+)$', raw, re.M)) if begin <= stamp <= end]
             if not pixel:
                 # Sample after the timed snapshots, before checking PID continuity.
                 status = shell(f'run-as {package} cat /proc/{pid}/status')

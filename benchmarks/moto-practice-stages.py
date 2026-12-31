@@ -27,6 +27,24 @@ def texture_work(events, begin, end):
     return dict(**counts, covered_ms=round(covered / 1e6, 2))
 
 
+def pose_render_work(sample, submitted, draw, swap_end):
+    """Match the displayed capture to its pickup, excluding superseded captures."""
+    captures = {key for key, swap, display in sample.get('displays_ns', [])
+                if swap == swap_end and display > 0}
+    regions = sample.get('draw_regions_ns', [])
+    if len(captures) != 1 or len(regions) != 1:
+        return None
+    begin, end = regions[0]
+    pickups = [taken for key, queued, outcome, taken in sample.get('queue_ns', [])
+               if key in captures and outcome == 'taken' and submitted <= queued <= taken]
+    if len(pickups) != 1 or not pickups[0] <= begin <= draw <= end <= swap_end:
+        return None
+    taken = pickups[0]
+    return dict(submit_to_pickup_ms=round((taken - submitted) / 1e6, 3),
+                pickup_to_regions_ms=round((begin - taken) / 1e6, 3),
+                regions_to_pose_draw_ms=round((draw - begin) / 1e6, 3))
+
+
 def stages(sample):
     event, = sample['events']
     lower, upper = event['event_monotonic_bounds_ns']
@@ -65,8 +83,10 @@ def stages(sample):
     # wait at submission when the input and the pose share the same frame.
     submitted = (event.get('first_scene') or {}).get('submitted_ns')
     submit_to_draw = None
+    render_work = None
     if submitted and upper <= submitted <= draw and input_swap(event) == swap_end:
         submit_to_draw = round((draw - submitted) / 1e6, 2)
+        render_work = pose_render_work(sample, submitted, draw, swap_end)
 
     selection = sample.get('selection')
     links = []
@@ -100,7 +120,7 @@ def stages(sample):
                 dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
-                submit_to_pose_draw_ms=submit_to_draw,
+                submit_to_pose_draw_ms=submit_to_draw, pose_render_work=render_work,
                 swap_ms=bounds(swap_end, lower, upper),
                 pose_display_ms=display_bounds(swap_end, (lower, upper)),
                 first_scene_display_ms=input_display(event),
