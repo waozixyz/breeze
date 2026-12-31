@@ -17,7 +17,8 @@ assert work(['stage=decode start=3000000 end=6000000',
              'stage=upload start=10000000 end=12000000'], 1000000, 10000000) == {
                  'decode': 2, 'upload': 1, 'covered_ms': 7}
 
-
+assert probe['process_memory']('VmPeak: 910000 kB\nVmHWM:\t  306260 kB\nVmRSS:   267144 kB') == {
+    'peak_rss_kib': 306260, 'rss_kib': 267144}
 
 runner_work = probe['runner_work']
 assert runner_work('', 0) == {'early': [], 'steady': {}}

@@ -221,3 +221,50 @@ first 1.5 seconds after each tap.
 The test verified the installed APK hash and removed the temporary package.
 The profile and entry sequence differ from build 314. Startup and Yoga
 still need work, and these trials establish no app-wide speedup.
+
+## Build 316 Android Yoga runner
+
+Both offline ARMv7 AOT debug builds used local module links and timing enabled.
+The Moto reported a 17.129 ms refresh period. The battery was at 30 °C before
+baseline tests and 32 °C before the updates. Thermal service returned no data.
+
+| Version | Breeze | Practice | APK SHA-256 | ZX SHA-256 |
+| --- | --- | --- | --- | --- |
+| Baseline | `43e933901` | `8ae6646f` | `9a7c14089ff8807e4d91327dc96094baf634bb9ce90e28b736b725c22c857049` | `5948dc7dc595e146878d4b8a23c722bf81d1c57f5f304f96c51c79544b7fc8be` |
+| Updated | `56acc1572` | `c31b81ef` | `1841ed4f453492bbc6b0b547270436b796a3dff4fac1b78d1882da30f11759f3` | `42ddc529edf8a5dc9fd906eef60771edcc5acbd3be6e2ccad58d8331848c3c88` |
+
+Each row starts with a fresh guest, either default settings or `sun_character`
+set to 1. Skip the tour, switch to Practice, wait two seconds and tap Start.
+Force-stop twice, waiting seven seconds on Practice after each relaunch before
+starting Yoga. Rows follow run order. Values are medians of three starts in ms.
+
+The first input-linked scene and the first populated 664 × 790 pose reached
+the same display frame in each trial. Use `stages` in `moto-practice-stages.py`
+to measure the longest gap from tap through two seconds after the pose swap.
+Use `runner_work` in `moto-practice-touch.py` to count trees starting within
+400 ms and take each trial's median complete UI frame and `request-layout-28`
+duration from 400 to 3000 ms. Layout work occurs inside the frame.
+
+| Version | Guide | First scene and pose | Longest gap | UI frame | Layout request | Trees |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | Default | 252–254 | 156 | 4.83 | 2.01 | 2 |
+| Baseline | Second | 210–212 | 121 | 5.09 | 2.14 | 2 |
+| Updated | Second | 224–226 | 173 | 6.89 | 2.80 | 1 |
+| Updated | Default | 229–231 | 139 | 4.61 | 1.79 | 1 |
+| Updated repeat | Second | 206–208 | 139 | 4.49 | 1.75 | 1 |
+| Baseline repeat | Second | 203–205 | 138 | 4.72 | 1.98 | 2 |
+
+The extra tree took 29.8–45.8 ms in all nine baseline starts and disappeared
+in all nine updated starts. Some of that work followed the first draw.
+Default guide latency improved. The second guide took longer in both orders,
+with a smaller difference on repeat. No trial reached 100 ms or kept the
+transition gap within 50 ms. Both guide captures showed the selected figure,
+mat, cue and progress bar. The stationary opening pose limits what these
+samples say about motion later in a session.
+
+For process peak RSS, read `VmHWM` after the timed window. One separate
+fresh default run went from 296876 to 306260 KiB (+3.2%). The second-guide
+repeat went from 299984 to 299400 KiB on first launch and from 239484 to
+237116 and 235828 to 236572 KiB on restarts. These readings include startup.
+All temporary installs were hash checked and removed. Repeat with alternating
+builds, warm starts and profiling off before drawing broader conclusions.

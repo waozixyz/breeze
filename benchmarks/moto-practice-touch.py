@@ -76,6 +76,12 @@ def render_events(raw, lo, hi):
     return dict(queue_ns=queue, displays_ns=displays, model_events=stages)
 
 
+def process_memory(status):
+    # VmHWM covers the process lifetime, including the tour and home screen.
+    fields = dict(re.findall(r'^(VmHWM|VmRSS):[ \t]+(\d+) kB$', status, re.M))
+    return dict(peak_rss_kib=int(fields['VmHWM']), rss_kib=int(fields['VmRSS']))
+
+
 def runner_work(raw, start):
     """Keep early rebuilds even when they finish after the first pose draw."""
     spans = moto['work_spans'](raw, start, start + 3_000_000_000, start)
@@ -170,6 +176,10 @@ def probe(gesture, delay=None, instrumented=False):
         draw = yoga_draw(raw, bounds[1]) if gesture.startswith('tap') else None
         if draw:
             result['draw'] = draw[0]
+            if not pixel:
+                # Sample after the timed snapshots, before checking PID continuity.
+                status = shell(f'run-as {package} cat /proc/{pid}/status')
+                result['process_memory'] = process_memory(status)
             result['runner_work'] = runner_work(raw, bounds[1])
             result['ui_work'] = moto['work_spans'](raw, bounds[0], int(draw[1]), bounds[0])
             ends = [end for end, start in swaps.items() if start <= int(draw[1]) <= end]
