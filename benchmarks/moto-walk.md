@@ -169,3 +169,55 @@ the fling dispatched in 89 ms and responded in 314–316 ms, versus 946–948 ms
 on build 310. Other detail screens had already been opened in this process.
 Back restored the same rows. The final storage audit passed after both Yoga
 and the fling. These are individual observations, not paired release trials.
+
+## Android text scan on Moto, build 315
+
+Breeze `264e7775c` used the local ARMv7 AOT runner with platform `32b3ced`
+([SDK change](https://git.waozi.xyz/ziran/ziran/commit/2a8ea829781d6822ca0c81acbb6f9accad541ebc)).
+The offline test APK SHA-256 was
+`fd12445289e8ea9b9cbe4eed1330339a9d084e56a1bf5cac6d259fdcd5dcac77`.
+Disassembly of its `libziran.so` confirmed the paired `vmov` after `vtst.8`
+and `vshrn.i16` at both the prefix and main loop sites.
+
+Use SDK `tests/android/text_mask.c` with NDK 28.2, ARMv7 API 23, C99 and
+`-fPIC`. Compare the same test against platform `a35efec` and `32b3ced`.
+Each cell averages two runs of three 1,500-scan samples on 64-row masks,
+in microseconds per scan. Run old/new/new/old at `-O2` and reverse the order
+at `-Oz -mthumb`. All 4,032 isolated pixel cases and 1,285 complete masks
+matched the scalar reference on both versions.
+
+| Width | Old O2 | New O2 | Old Oz | New Oz |
+| ---: | ---: | ---: | ---: | ---: |
+| 47 | 6.80 | 3.69 | 6.29 | 4.29 |
+| 48 | 4.25 | 4.22 | 4.72 | 4.97 |
+| 49 | 4.72 | 4.66 | 5.07 | 5.24 |
+| 95 | 12.10 | 7.48 | 11.31 | 8.00 |
+| 96 | 9.40 | 9.01 | 9.04 | 9.37 |
+| 103 | 12.84 | 8.53 | 11.90 | 9.02 |
+| 191 | 20.45 | 13.50 | 20.38 | 15.11 |
+| 192 | 17.42 | 16.65 | 18.06 | 18.23 |
+
+The overlapping NEON block helps most at widths with long remainders.
+At 48, 49, 96 and 192 pixels, the size build cost an extra 0.17–0.33 µs.
+These isolated scans measure one part of drawing an uncached label.
+
+For this run only Habits was seeded, with 200 habits and 87,833 completions.
+After a process restart, Android reported 740 ms Activity TotalTime. Habits
+dispatch took 116 ms and the first presentation after swap took 227–229 ms.
+The screen showed 0/200 done and the expected history grid. A separate run
+reached 777 ms and 228–230 ms before the test tapped Lumi by mistake.
+
+From Habits, switch to Practice, select Sun Salutation and tap Start. Then
+restart the process twice and repeat from Practice. Match the populated Yoga
+draw to the EGL display timestamp. Count SurfaceFlinger intervals in the
+first 1.5 seconds after each tap.
+
+| Activity TotalTime (ms) | First pose (ms) | Frames | Largest gap (ms) | Gaps over 50 ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 740 | 198–200 | 33 | 138.5 | 17 |
+| 756 | 225–227 | 33 | 173.1 | 17 |
+| 714 | 244–246 | 35 | 173.2 | 18 |
+
+The test verified the installed APK hash and removed the temporary package.
+The profile and entry sequence differ from build 314. Startup and Yoga
+still need work, and these trials establish no app-wide speedup.
