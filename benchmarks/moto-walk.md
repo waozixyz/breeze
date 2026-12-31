@@ -677,3 +677,56 @@ interval. Both guides reached Step 7 with the Cobra cue, instruction and
 mat visible. Initial battery temperatures were 29 and 30 °C. Both test
 packages were removed. The 50 ms target remains open. Recheck complete
 lessons and profile work before the ready fence near these spikes.
+
+## Build 323 Yoga playback allocations
+
+Breeze `1cc416097` pins Practice `36d1afcd`. Live Sun Salutation frames
+reuse the 26 joint arrays through a session-specific native closure.
+The introductory Mountain, character previews and other runners continue
+to use independent snapshots. The placement and camera still refresh.
+
+The [native test](https://git.waozi.xyz/waozi/practice/src/commit/36d1afcdfe344a22112079ae1d816ae3f34e8e47/tests/salutation-stream.c)
+compared 480 samples with the snapshot path, changing guides, sides, steps
+and viewport width, with a collection every 20 samples. A separate stream
+held its original pose. In the allocation pass with collection paused,
+the Linux portable runtime averaged 46.26 objects and 6,922 bytes per call
+for snapshots versus 6.38 objects and 1,063 bytes for live playback. This
+measures the native binding only, excluding stream construction, rendering
+and the rest of the app. It does not identify a phone garbage collection.
+
+Unprofiled ARMv7 AOT debug APK
+`692ee54fb407669957e8a96f0c515f38182d6e9bb177a5c28c907b2a0565bff6`
+contained ZX `a2e95437ee643235256167f4507fe04549d8319c62de9bb88b120f1941126e07`.
+Use the build 322 offline guest with 200 habits, 87,833 check-ins and 10,000
+tasks on disk. Repeat its three starts per guide and continue the second
+restart to results. Merge overlapping SurfaceFlinger samples every 850 ms.
+Use 22–74 s for comparison with build 322 and 22–194 s for the longer
+movement window from build 321. Read process memory and take screenshots
+at 76, 170 and 218 s after the startup capture. The two checks inside
+the lesson can perturb the longer sample. Startup maxima include shell
+input overhead and do not measure first-pose latency.
+
+| Guide | Startup maxima (ms) | Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 104, 104, 104 | 22–74 | 2976 | 17.32 | 17.38 | 155.82 | 2 | 1 |
+| Second | 104, 87, 104 | 22–74 | 2972 | 17.32 | 17.38 | 138.64 | 4 | 1 |
+| Default | Same run | 22–194 | 9837 | 17.32 | 17.37 | 155.82 | 15 | 3 |
+| Second | Same run | 22–194 | 9828 | 17.32 | 17.38 | 155.97 | 17 | 3 |
+
+The short sample had two and four gaps over 50 ms versus six each on build
+322. The second guide's short maximum rose from 121 to 139 ms. The longer
+samples had the same 15 and 17 gaps over 50 ms as the bound labels in build
+321, with three over 100 ms per guide instead of four. These are single
+runs with different capture schedules and intervening code changes.
+
+Default gaps over 100 ms began at 65.38, 115.27 and 172.84 s. Second-guide
+gaps began at 66.21, 114.84 and 172.50 s. The middle pair coincided with
+the round change. The last pair followed the 170 s check. Repeat without
+mid-lesson captures and trace work before frame readiness at those times.
+The earlier 191 ms gap did not recur at 159–162 s (maxima 34.70 and
+17.55 ms). Neither the restart nor movement target is established.
+
+Initial battery temperatures were 29 and 30 °C. Peak resident memory at
+results was 376708 and 370348 KiB. Both results showed two rounds and
+2m56s with identical pixels in rows 53–1329. Both disposable packages
+were removed. Persistence and audio were outside this measurement.
