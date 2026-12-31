@@ -908,3 +908,57 @@ is the process high-water mark at the probe, in KiB. Other units are ms.
 | Second | 3 | 55.85 | 37.99 | 24.33 | 176.24–178.25 | 318032 |
 
 All six first poses missed 100 ms. The timing packages were uninstalled.
+
+## Builds 330 and 331 on Moto with background narration decoding
+
+Both traced ARMv7 AOT builds used local sources at Breeze `472b12074`,
+Practice `ebe21b64`, compiler `351abeb2` and the build 327 large offline
+fixture. Build 329 failed to start because a TypeScript import resolved to
+`utf8.d.ts` instead of its C implementation. The compiler fix is covered
+by `test_typescript_c_imports.py`. Builds 330 and 331 opened normally.
+Both contained the same `assets/app.zx` with SHA-256
+`ccac4ac9d08ec541f17c8d951bb016874263e6923ec7c829a0017871c4a13e2d`.
+
+- Build 330 used audio `6d8e6585` with compact byte uploads. Battery
+  temperature was 29 °C. APK SHA-256 was
+  `d7146b8f09b2740b8f34f3466202130137c8f6eef95ca2e668a0e6fe0cb607e7`.
+- Build 331 used audio `12316a76` with background decoding and sampled
+  allocation counters around callbacks and bindings. Battery temperature
+  was 30 °C. APK SHA-256 was
+  `13db3776268c348effd611e0b89705cd77bb4f4fc82be972fead1d3ec395a7c9`.
+
+The default guide was started twice per build in fresh processes. The
+first scene matched the first pose on every start. Measurements use the
+build 328 input probe. Dispatch includes the tree work. Times are in ms.
+
+| Build | Start | Dispatch | Longest tree | Submit to draw | First pose | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 330 | 1 | 57.31 | 43.12 | 20.74 | 163.12–165.12 | 351368 |
+| 330 | 2 | 58.52 | 41.23 | 38.27 | 182.67–184.68 | 315444 |
+| 331 | 1 | 60.15 | 42.23 | 19.72 | 197.45–199.46 | 358304 |
+| 331 | 2 | 60.12 | 42.52 | 54.97 | 223.26–225.27 | 324744 |
+
+For the second start, collect overlapping SurfaceFlinger histories every
+850 ms. Measure consecutive presented frames wholly inside each window.
+Zero is the last presentation in the startup sample, 4.30 and 4.35 s
+after dispatch respectively. Match `ZX_UI_WORK` spans by monotonic time.
+
+| Build | Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 330 | 22–111 | 5089 | 17.32 | 17.37 | 121.28 | 7 | 1 |
+| 331 | 22–111 | 5103 | 17.32 | 17.37 | 155.89 | 4 | 1 |
+| 331 | 22–194 | 9839 | 17.32 | 17.37 | 155.89 | 12 | 2 |
+
+In 330, callback 3 took 45.64 and 45.33 ms at 3.79 and 11.79 s.
+Its 120.95 ms span at 89.72 s overlapped the 121.28 ms display gap.
+In 331, the two longest calls during startup took 28.18 and 22.68 ms.
+From the end of startup through the movement window, the longest logged
+callback 3 took 5.85 ms. The 155.89 and 121.35 ms gaps overlapped
+collections of 141.07 and 103.48 ms at 80.60 and 148.11 s. An earlier
+125.44 ms collection at 18.60 s fell outside the movement window.
+
+Build 331 reached Results with two rounds and 2m 56s active. Both test
+packages were removed. The traces show shorter recurring callbacks, with
+no demonstrated improvement in worst gap or first pose. The extra probes
+and single playback per build limit comparisons. Neither build includes
+Breeze guest reuse `d46f2f533` or Practice scene reuse `2fd45b66`.
