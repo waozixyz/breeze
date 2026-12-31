@@ -37,12 +37,11 @@ function SrcEntry() {
             about: "About",
             updateRow: "Update available",
             download: "Download",
-            reportBug: "Report a bug",
-            reportHint: "Support"
+            reportBug: "Report a bug"
           }}
           theme={{ text: "#101418", secondary: "#607080", divider: "#607080" }}
           actions={{
-            support: ({ id, label }) => (
+            report: ({ id, label }) => (
               <Pressable
                 testID={id}
                 accessibilityRole="link"

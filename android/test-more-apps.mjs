@@ -164,6 +164,7 @@ for (const source of [
       }
     },
     "ziran/mui/material": { Button: "button" },
+    "ziran/ui/dialog": { Dialog: "dialog", DialogBody: "body", DialogActions: "actions" },
     "../i18n/locale": { t: (_, key) => words.get(key) },
     "../version.txt": read("version.txt"),
     "./update.css": {},
@@ -188,21 +189,34 @@ for (const source of [
   ]);
   assert.equal(blocks[0].props.style[1].color, "var(--mui-text-secondary)");
   const support = blocks.at(-1);
-  const [report, supportAction] = support.children[0].children;
+  const [report, telegram] = support.children;
+  assert.equal(support.children.length, 2);
   assert.equal(report.props.id, "breeze-report");
   assert.equal(report.type, "button");
   assert.deepEqual(texts(report), [words.get("report_bug")]);
   assert.equal(reports, 0);
   report.props.onClick();
   assert.equal(reports, 1);
-  assert.equal(supportAction.props.id, "breeze-telegram");
-  assert.deepEqual(texts(supportAction), ["Telegram"]);
-  assert.deepEqual(texts(support.children[1]), [words.get("report_hint")]);
+  assert.equal(telegram.props.id, "breeze-telegram");
+  assert.equal(telegram.type, "button");
+  assert.deepEqual(texts(telegram), [words.get("telegram_lumi")]);
+  const dialog = view.TelegramDialog({ locale: () => 0 });
+  assert.equal(dialog.props.open(), false);
+  telegram.props.onClick();
+  assert.equal(dialog.props.open(), true);
+  assert.deepEqual(texts(dialog.children[1]), [words.get("telegram_help"), words.get("telegram_tasks")]);
+  const [close, supportAction] = dialog.children[2].children;
+  close.props.onClick();
+  assert.equal(dialog.props.open(), false);
+  telegram.props.onClick();
+  assert.equal(supportAction.props.id, "breeze-telegram-open");
+  assert.deepEqual(texts(supportAction), [words.get("telegram_open")]);
   assert.deepEqual(opened, []);
+  assert.equal(reports, 1);
   if (anchored) {
     assert.equal(supportAction.type, "a");
     assert.equal(supportAction.props.href, "https://t.me/inlumi_bot");
-    assert.equal(supportAction.props.className, "breeze-support-link");
+    assert.equal(supportAction.props.className, "breeze-telegram-link");
   } else {
     assert.equal(supportAction.type, "button");
     supportAction.props.onClick();

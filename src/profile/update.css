@@ -1,7 +1,4 @@
-/* The About block's layout and text live in the portable About component
-   (about.tsx). The stylesheet keeps only the support anchor that the web
-   shell injects into it. */
-.breeze-support-link {
+.breeze-telegram-link {
   color: var(--mui-primary-main);
   padding: 12px;
 }

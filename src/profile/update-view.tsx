@@ -1,3 +1,5 @@
+import { signal, viewport } from "ziran";
+import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import { Button } from "ziran/mui/material";
 import { toast } from "waozi/practice/embedded";
 import { t } from "../i18n/locale";
@@ -5,8 +7,8 @@ import { ProfileAbout, type AboutAction } from "./about";
 import {
   appVersion,
   availableUpdate,
-  openSupport,
-  supportUrl,
+  openTelegram,
+  telegramUrl,
   openUpdate,
   releaseUrl,
   updateSource,
@@ -52,18 +54,12 @@ export function VersionLine(props: { locale: () => number }) {
         updateRow: text("update_available_row"),
         download: text("update_download"),
         reportBug: text("report_bug"),
-        reportHint: text("report_hint")
+        telegram: text("telegram_lumi")
       }}
       actions={{
         download: anchored ? link(releaseUrl) : press(openUpdate),
-        support: (action) => (
-          <div className="mui-stack">
-            {press(() => openReport())(action)}
-            {(anchored ? link(supportUrl, "breeze-support-link") : press(openSupport))({
-              id: "breeze-telegram", label: "Telegram"
-            })}
-          </div>
-        )
+        report: press(() => openReport()),
+        telegram: press(() => { telegramVisible.value = true; })
       }}
       theme={{
         text: "var(--mui-text)",
@@ -71,6 +67,33 @@ export function VersionLine(props: { locale: () => number }) {
         divider: "var(--mui-divider)"
       }}
     />
+  );
+}
+
+const telegramVisible = signal(false);
+
+export function TelegramDialog(props: { locale: () => number }) {
+  const text = (key: string) => t(props.locale(), key);
+  const close = () => { telegramVisible.value = false; };
+  const open = updateSource() === undefined
+    ? link(telegramUrl, "breeze-telegram-link")
+    : press(openTelegram);
+  return (
+    <Dialog id="breeze-telegram-info" open={() => telegramVisible.value} scrollable
+      label={() => text("telegram_lumi")} closeLabel={() => text("guests_close")}
+      width={() => Math.min(480, viewport().width - 32)} onCancel={close}>
+      <h2>{text("telegram_lumi")}</h2>
+      <DialogBody>
+        <div className="breeze-report-body">
+          <p>{text("telegram_help")}</p>
+          <p>{text("telegram_tasks")}</p>
+        </div>
+      </DialogBody>
+      <DialogActions>
+        <button className="mui-text" onClick={close}>{text("guests_close")}</button>
+        {open({ id: "breeze-telegram-open", label: text("telegram_open") })}
+      </DialogActions>
+    </Dialog>
   );
 }
 

@@ -50,5 +50,6 @@ also supported Diary writes, habit deletion with confirmation and changes to
 appearance throughout Breeze. [Progress charts](https://git.waozi.xyz/waozi/breeze/src/commit/454a9e19ad115502c2e8f6bf407e7af1edd73cfe/src/apps/lumi_progress.zi)
 are still missing, as are developer reply notifications.
 
-The separate Telegram button opens `https://t.me/inlumi_bot` without attaching
-app data. Send `/support` there to review the Telegram sharing terms.
+Under **Profile → About**, **Lumi on Telegram** explains the bot’s commands.
+**Open Telegram** opens `https://t.me/inlumi_bot` without attaching app data or
+sending a message. Send `/help` in the chat to see commands and examples.

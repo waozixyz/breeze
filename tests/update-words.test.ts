@@ -25,7 +25,7 @@ const keys = [
   "report_bug",
   "report_send", "report_share", "report_sent", "report_failed",
   "report_connect", "report_size", "lumi_data",
-  "report_hint",
+  "telegram_lumi", "telegram_help", "telegram_tasks", "telegram_open",
   "update_download"
 ];
 
@@ -67,8 +67,11 @@ const catalogs: Array<[string, string]> = [
   ["it", catalogIt]
 ];
 for (const [code, catalog] of catalogs) {
-  const hint = value(catalog, "report_hint") ?? "";
-  check(hint.includes("/support") && hint.includes("@inlumi_bot"), "Support instructions in " + code);
+  const help = value(catalog, "telegram_help") ?? "";
+  const tasks = value(catalog, "telegram_tasks") ?? "";
+  check(help.includes("/help") && help.includes("@inlumi_bot"), "Bot instructions in " + code);
+  check(tasks.includes("/lists") && tasks.includes("/todo"), "Task examples in " + code);
+  check(count(catalog, "report_hint") === 0, "No inline support prompt in " + code);
   for (const key of keys) {
     check(count(catalog, key) === 1, "Single " + key + " in " + code);
     const text = value(catalog, key);

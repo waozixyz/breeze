@@ -275,10 +275,10 @@ export function updateDue(timeMs: number, seconds: number = now()): number {
 }
 
 /** Open only the public bot address. No account details or draft are attached. */
-export const supportUrl = "https://t.me/inlumi_bot";
+export const telegramUrl = "https://t.me/inlumi_bot";
 
-export function openSupport(): void {
-  openLink(supportUrl);
+export function openTelegram(): void {
+  openLink(telegramUrl);
 }
 
 export function openUpdate(): void {

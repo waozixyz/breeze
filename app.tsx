@@ -115,7 +115,7 @@ import {
   audioMigrationBusy,
   audioMigrationFrame
 } from "./src/migration/audio-frame";
-import { UpdateNotice } from "./src/profile/update-view";
+import { TelegramDialog, UpdateNotice } from "./src/profile/update-view";
 import { BreakNotice } from "./src/breaks/view";
 import "./src/shell/app.css";
 
@@ -698,6 +698,7 @@ export function App() {
           <PracticePanel session={practiceSession} locale={() => language.value} />
         </MiniPlayer>
       ) : undefined}
+      <TelegramDialog locale={() => language.value} />
       <ReportDialog locale={() => language.value} />
       <BackupDialog locale={() => language.value} />
     </main>

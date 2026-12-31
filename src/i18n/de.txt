@@ -317,7 +317,10 @@ settings_tab_about|Info
 update_available_row|Update verfügbar
 update_available_toast|Eine neue Version ist verfügbar. Siehe Einstellungen -> Info.
 report_bug|Fehler über Lumi melden
-report_hint|Sende /support an @inlumi_bot auf Telegram, um zu sehen, was du teilst.
+telegram_lumi|Lumi auf Telegram
+telegram_help|Öffne den Chat mit @inlumi_bot und sende /help für Befehle und Beispiele.
+telegram_tasks|Nach dem Verknüpfen deines Kontos zeigt /lists offene Aufgaben an. Mit /todo Tee kaufen fügst du eine hinzu. Lass Inner Breeze auf einem Gerät geöffnet, um Antworten zu erhalten.
+telegram_open|Telegram öffnen
 update_download|Herunterladen
 reminder_add|Erinnerung hinzufügen
 notifications_reminders_section|Erinnerungen

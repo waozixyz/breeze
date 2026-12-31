@@ -317,7 +317,10 @@ settings_tab_about|アプリについて
 update_available_row|アップデートがあります
 update_available_toast|新しいバージョンがあります。設定 -> アプリについて をご覧ください。
 report_bug|Lumi で不具合を報告
-report_hint|Telegram で @inlumi_bot に /support を送信し、共有内容を確認してください。
+telegram_lumi|Telegram で Lumi を使う
+telegram_help|@inlumi_bot とのチャットを開き、/help を送るとコマンドと使用例を確認できます。
+telegram_tasks|アカウントの連携後、/lists で未完了のタスクを確認し、/todo お茶を買う でタスクを追加できます。返信を受け取るには、いずれかの端末で Inner Breeze を開いたままにしてください。
+telegram_open|Telegram を開く
 update_download|ダウンロード
 reminder_add|リマインダーを追加
 notifications_reminders_section|リマインダー

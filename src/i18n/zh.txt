@@ -317,7 +317,10 @@ settings_tab_about|关于
 update_available_row|有可用更新
 update_available_toast|有新版本。请在“设置”->“关于”中查看。
 report_bug|通过 Lumi 报告问题
-report_hint|在 Telegram 上向 @inlumi_bot 发送 /support，查看将要分享的内容。
+telegram_lumi|在 Telegram 上使用 Lumi
+telegram_help|打开与 @inlumi_bot 的聊天，发送 /help 查看命令和示例。
+telegram_tasks|关联账户后，发送 /lists 查看待办事项，或发送 /todo 买茶 添加任务。请在一台设备上保持 Inner Breeze 打开，以便接收回复。
+telegram_open|打开 Telegram
 update_download|下载
 reminder_add|添加提醒
 notifications_reminders_section|提醒

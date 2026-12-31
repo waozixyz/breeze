@@ -9,7 +9,7 @@ import { StyleSheet, Text, View } from "react-native";
 export interface AboutTheme {
   /** The usual text color, for the update row. */
   text: string;
-  /** The muted color of the version line and the support hint. */
+  /** The muted color of the version line. */
   secondary: string;
   /** The rule that opens the block, drawn over the caller's surface. */
   divider: string;
@@ -28,9 +28,9 @@ export function ProfileAbout(props: {
     updateRow: string;
     download: string;
     reportBug: string;
-    reportHint: string;
+    telegram?: string;
   };
-  actions: { download?: AboutAction; support: AboutAction };
+  actions: { download?: AboutAction; report: AboutAction; telegram?: AboutAction };
   theme: AboutTheme;
 }): ReactNode {
   const download = props.updateVisible ? props.actions.download : undefined;
@@ -52,10 +52,10 @@ export function ProfileAbout(props: {
         </View>
       )}
       <View style={styles.support}>
-        {props.actions.support({ id: "breeze-report", label: props.labels.reportBug })}
-        <Text style={[styles.line, { color: props.theme.secondary }]}>
-          {props.labels.reportHint}
-        </Text>
+        {props.actions.report({ id: "breeze-report", label: props.labels.reportBug })}
+        {props.actions.telegram && props.labels.telegram
+          ? props.actions.telegram({ id: "breeze-telegram", label: props.labels.telegram })
+          : undefined}
       </View>
     </View>
   );
@@ -63,7 +63,7 @@ export function ProfileAbout(props: {
 
 // The measures of the block this component replaces: a rule after 24px of
 // air, muted 13px lines at the shell's 1.5 line height, and a centered
-// column with the anchor and the hint 8px apart.
+// column with the two actions 8px apart.
 const styles = StyleSheet.create({
   about: { marginTop: 24, paddingTop: 16, borderTopWidth: 1 },
   line: { fontSize: 13, lineHeight: 19.5, letterSpacing: 0.15, textAlign: "center" },
