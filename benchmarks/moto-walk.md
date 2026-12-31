@@ -1386,3 +1386,37 @@ above 100 ms were:
 Results showed 7m 00s, all fixture data survived, and after a force-stop the
 app offered to resume. Peak RSS was 415,012 KiB. Opening Results took 148 ms
 in the `capture` step.
+
+## Builds 342–344: garbage collection in the guided session
+
+The test repeated the full 7-minute workout with 200 habits, 87,833 history days and
+10,000 tasks. Build 342 adds timers to Ziran's old collector. Build 343 frees memory
+in small steps and marks with up to three helper threads. Build 344 starts those
+threads earlier and is the version in
+[zx-runtime d4ca2dcd](https://git.waozi.xyz/ziran/zx-runtime/commit/d4ca2dcd741898bf1fdd2e3d7109bc4e20330b40).
+
+| 10–420 s | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Build 341 | 23324 | 17.32 | 17.43 | 467.66 | 36 | 9 | 415,012 |
+| Build 342 | 23576 | 17.32 | 17.39 | 190.65 | 8 | 4 | 412,496 |
+| Build 343 | 23588 | 17.32 | 17.42 | 86.77 | 10 | 0 | 380,100 |
+| Build 344 | 23599 | 17.32 | 17.39 | 103.93 | 10 | 2 | 424,156 |
+
+Each session had three collections in this window:
+
+| Build | Mark (ms) | Longest free step (ms) | Longest frame gap at each collection (ms) |
+| --- | --- | ---: | --- |
+| 342 | 69.9, 57.6, 63.5 | 59.0 | 190.6, 155.9, 155.9 |
+| 343 | 40.1, 34.8, 43.2 | 3.4 | 51.9, 52.0, 51.9 |
+| 344 | 31.6, 34.2, 31.8 | 2.2 | 52.1, 52.0, 52.0 |
+
+This proves the collector caused three of the four gaps above 100 ms in build 342. The
+165 ms view rebuild there contained a collection. Build 341 and 342 run the same
+collector, so the difference between their totals is variation between runs.
+
+Build 344 still had two 104 ms gaps: one without app work and one with a 48 ms tree
+build at 105 s. Each run also had a gap of 242–329 ms at 431 s, when the
+workout ended, without logged app work. These have no proven cause.
+
+The Pixel 4a run did not happen: its battery was at 10 % and a system dialog covered
+the app.
