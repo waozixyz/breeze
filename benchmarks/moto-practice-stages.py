@@ -45,7 +45,7 @@ def stages(sample):
     swap_end, = containing_swap(draw, draw)
     # Android records the input swap return just before recording ZX_FRAME.
     # Require both timestamps of the input swap to lie inside a single frame.
-    def input_display(action):
+    def input_swap(action):
         if not action:
             return None
         origin = action['event_monotonic_bounds_ns']
@@ -54,8 +54,19 @@ def stages(sample):
         if start and stop and origin[1] < start <= stop and stop == action.get('first_swap_ns'):
             matches = containing_swap(start, stop)
             if len(matches) == 1:
-                return display_bounds(matches[0], origin)
+                return matches[0]
         return None
+
+    def input_display(action):
+        end = input_swap(action)
+        return display_bounds(end, action['event_monotonic_bounds_ns']) if end else None
+
+    # An earlier controls-only scene has its own submit time. Only split the
+    # wait at submission when the input and the pose share the same frame.
+    submitted = (event.get('first_scene') or {}).get('submitted_ns')
+    submit_to_draw = None
+    if submitted and upper <= submitted <= draw and input_swap(event) == swap_end:
+        submit_to_draw = round((draw - submitted) / 1e6, 2)
 
     selection = sample.get('selection')
     links = []
@@ -89,6 +100,7 @@ def stages(sample):
                 dispatch_cpu_ms=round(event['dispatch_cpu_ms'], 2),
                 longest_tree_ms=round(tree, 2) if tree is not None else None,
                 workers=links, draw_ms=bounds(draw, lower, upper),
+                submit_to_pose_draw_ms=submit_to_draw,
                 swap_ms=bounds(swap_end, lower, upper),
                 pose_display_ms=display_bounds(swap_end, (lower, upper)),
                 first_scene_display_ms=input_display(event),

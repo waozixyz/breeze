@@ -88,6 +88,13 @@ control['events'] = [dict(early['events'][0], first_scene=scene,
 assert stages(control)['dispatch_start_ms'] == [1, 3]
 assert stages(control)['first_scene_display_ms'] == [57, 59]
 assert stages(control)['pose_display_ms'] == [127, 129]
+scene['submitted_ns'] = 8_000_000
+assert stages(control)['submit_to_pose_draw_ms'] is None
+same = dict(early, events=[dict(early['events'][0], first_swap_ns=99_999_000,
+            first_scene=dict(submitted_ns=73_000_000, swap_start_ns=95_000_000, swap_end_ns=99_999_000))])
+assert stages(same)['submit_to_pose_draw_ms'] == 17
+same['events'][0]['first_scene']['submitted_ns'] = 91_000_000
+assert stages(same)['submit_to_pose_draw_ms'] is None
 # A tab tap has a different clock origin from Start. Older captures omit
 # the tab frame and immediate Start may supersede it entirely.
 paired = dict(control, selection=dict(event_monotonic_bounds_ns=[100_000, 200_000],
