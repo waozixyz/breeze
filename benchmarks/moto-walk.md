@@ -1263,3 +1263,31 @@ that repeats every second.
 Commits over 10 ms overlapped 33 of the 55 intervals above 50 ms and 9 of the
 14 above 100 ms. No commit over 10 ms or explicit collection overlapped the
 other 22 and 5. The causes of those remain open.
+
+## Build 339 on Moto with background draft saves, partial run
+
+Breeze `43977982d` selected Practice `0c702f4f`, which saves the workout
+recovery draft through the document store. Its worker thread syncs the file.
+Same fixture, route and timing method as build 338. The ARMv7 AOT APK
+SHA-256 was
+`55d8156363a9341a34a217c606f359b442ec2358eb619930d5df9f3fdda64f02`.
+The ZX image SHA-256 was
+`bbb1331e6c6fd4cfe762a351092b9ac8e686827c873b135cb52c5750fc9d7d21`.
+The battery was at 29 °C.
+
+The Moto left USB 153 s into the workout. The seven-minute result, data audit,
+frame intervals and the planned force-stop recovery check are missing, and the
+disposable package could not be removed. Compare only the callback spans from
+10–140 s, which both logs cover. Times are in ms.
+
+| Frame callback, 10–140 s | Build | Count | p95 | Max | >25 ms | >50 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Practice `callback-3` | 338 | 6639 | 2.80 | 115.69 | 9 | 3 |
+| Practice `callback-3` | 339 | 6321 | 2.32 | 5.14 | 0 | 0 |
+| All `callbacks` | 338 | 7323 | 8.27 | 118.73 | 18 | 5 |
+| All `callbacks` | 339 | 7373 | 7.05 | 111.24 | 3 | 2 |
+
+Scalar commits fell from 145 to 9, the longest 0.06 ms. Two callbacks of
+107.15 and 111.24 ms remain at 18.77 and 91.25 s. Practice took at most
+1.34 ms of each and no logged commit, tree or layout ran inside them, so their
+cause is still open. Repeat the full run before comparing frame gaps.
