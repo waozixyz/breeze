@@ -1313,4 +1313,38 @@ each exercise.
 
 The Workout had rebuilt its whole view for every second of the countdown. It
 rebuilt twice in the frames before and not at all after. None of this has run on
-the Moto, which was still disconnected.
+the Moto, which was still disconnected. The Pixel run follows.
+
+## Build 340 on the Pixel 4a
+
+The same route ran on a wireless Pixel 4a with Android 13 and an arm64 AOT
+build of Practice `2fa009ce`, SHA-256
+`b65735d8824aa6dd90ef438ed189293f0c231ab63b51c5606735df5ff8e2e9d0`. The phone is
+faster than the Moto, so compare neither table with builds 336–339. Startup of
+the seeded activity took 347 ms. Times are in ms.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Habits | 30.40 | 77.29–79.29 |
+| Statistics | 76.30 | 129.64–131.64 |
+| Fixture 1 | 45.91 | 140.92–142.92 |
+| Practice | 11.57 | 61.81–63.81 |
+| Workout | 21.19 | 51.73–53.74 |
+| Start 7-Minute Workout | 27.66 | 112.15–114.15 |
+
+| Window (s) | Intervals | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10–420 | 24680 | 16.60 | 16.62 | 49.82 | 0 | 0 |
+
+No Practice callback passed 4.32 ms. The progress bar was right at a quarter,
+half and three quarters, and Results showed 7m 00s. All 200 habits, 87,833
+completions, 100 lists and 10,000 tasks survived. Peak RSS was 477,928 KiB.
+After a force-stop the app offered to resume the workout. Resume was checked
+in build 341 and continued in the first exercise.
+
+Results then froze for 2,049 ms while its first frame was captured. The glow
+behind the page called `hypotl` for every pixel, and arm64 calculates a long
+double in software. Ziran now uses double precision and fills the pixels past
+the glow directly. Build 341 drew the same step in 70 and 73 ms with an
+identical glow. Under a profiler, a second run of build 340 took 2,091 ms. The Moto spent about
+215 ms there in builds 336 and 338, where a long double is a double.
