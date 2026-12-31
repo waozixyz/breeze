@@ -1149,3 +1149,27 @@ overlapped. From 10 to 175 s after the midpoint of the Start event bounds,
 and maximum 34.72 ms. None exceeded 50 ms. Peak RSS reached 407,080 KiB.
 After Done the guest retained 200 habits, 87,833 completions, 100 projects
 and 10,000 distinct tasks in Lists v2. The disposable package was removed.
+
+## Build 335 on Moto with the saved breathing pattern
+
+Breeze `1dbd48b6f` pins Practice `4ea85bc3`. Using the build 334 development
+links and timing flags, APK SHA-256 was
+`05104251bcf696770ce4e1a6b4e7225c401ca8bddce584c3e1ca209c90c9ed56` and
+`assets/app.zx` SHA-256 was
+`ab22b96743847dbed8579f0a4f4effedc08324024424a570db39cf8bbb815628`.
+The battery was at 32 °C. Android reported 990 ms after seeding, then
+849 ms on the force-stopped restart. Use the same fixture as build 334,
+but go straight to Breathing Patterns without running Meditation first.
+
+The initial card showed “Box · 5 min”. Set three minutes, select Coherent,
+enable its timer and press Back. The card changed to “Coherent · 3 min”.
+Start took 111.60 ms of dispatch CPU and 217.92–219.92 ms to first response.
+After an uninterrupted run, Results showed “Coherent · 5-0-5-0”, 18 cycles
+and 3m 00s. The card still showed “Coherent · 3 min” after Done and again
+when reopening Practice after the restart. The large guest audit passed
+with 10,000 distinct tasks and 87,833 completions. The package was removed.
+
+All SurfaceFlinger samples overlapped. In the same 10–175 s window, 9,488
+intervals had median 17.32 ms and p95 17.37 ms. One exceeded 50 ms, a
+121.25 ms gap at 74.72 s. Peak RSS was 403,104 KiB. The differing setup
+and one run per build do not establish a cause for the gap.
