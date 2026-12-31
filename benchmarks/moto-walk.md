@@ -1006,3 +1006,58 @@ records and Lists v2 with 100 projects and 10,000 distinct tasks. The
 first audit used a separate read after the movement window because the
 original test helper expected v1 task nesting. The second used the updated
 v2 reader. Both disposable installations were removed.
+
+## Build 333 on Moto with 10,000 tasks
+
+Breeze `2602a2dd9` used Lists `c25f30e9`, Practice `2fd45b66` and Habits
+`d914acab` with local audio `12316a76`. The disposable offline ARMv7 AOT APK
+had SHA-256 `5fefcd28dd9557bcaadf14448a278c0d6fcf9f08346b5b6c26cc9da14e2e2e4e`.
+The embedded ZX image had SHA-256
+`e37b9fd9c2c7bc5ef848235110f18561ae0c29896967c4760567577783981132`.
+Refresh period was 17.129 ms. Battery temperature rose from 31 to 32 °C
+during setup. Android reported 789 ms for the seeded activity start and
+745 ms after force-stop.
+
+Use the build 332 fixture with 100 projects of 100 initially unchecked
+tasks, starting at Project 0. Tap the first pending row three times at
+(66, 592), allowing each edit to settle. Check the guest file, force-stop,
+reopen and check again. Each read found just `t0-0`, `t0-1` and `t0-2`
+completed and 10,000 distinct tasks in Lists v2. The reopened project
+showed 3/100 with Task 3 first. All 200 habits and 87,833 day records
+remained present. Build 310 started with different task content and order.
+
+Times in ms use `moto-practice-touch.py` and the first SurfaceFlinger
+presentation after the linked swap. An older buffer can still be queued.
+These intervals measure the first response. The content checks used
+separate settled captures.
+
+| Tap | Dispatch CPU | First response |
+| --- | ---: | ---: |
+| Apps from Practice | 49.84 | 174.74–176.75 |
+| Lists | 106.29 | 275.20–277.21 |
+| Task 0 | 209.27 | 316.52–318.53 |
+| Task 1 | 195.99 | 273.22–275.23 |
+| Task 2 | 349.19 | 430.97–432.99 |
+| Apps after restart | 49.35 | 177.24–179.25 |
+| Lists after restart | 128.47 | 333.85–335.85 |
+| More Apps | 60.49 | 352.35–354.36 |
+| Habits | 129.17 | 279.63–281.63 |
+| Statistics | 461.75 | 590.05–592.06 |
+| Inactive habits | 28.88 | 86.53–88.54 |
+| Shop | 65.36 | 136.48–138.49 |
+| Fixture 1 | 281.19 | 489.19–491.19 |
+| Practice | 35.48 | 129.85–131.85 |
+| Workout | 110.10 | 286.59–288.60 |
+| Next workout | 107.87 | 195.51–197.52 |
+| Start 3-Minute Workout | 83.04 | 227.01–229.02 |
+
+More Apps showed Shovey and Werkzeug. No external links were activated.
+The Statistics overview showed 3,490 completions in 30 days across 200
+habits. Inactive habits and Shop were empty. Fixture 1 showed a current
+streak of two days and a best streak of eleven.
+
+The three-minute workout ran from Step jacks (exercise 1 of 6) to Results
+without advancing, pausing or ending early. Results showed 3m 00s. During
+and after the workout, the guest audit still found exactly the original
+three task changes with the same project, task, habit and day counts.
+The temporary package was removed.
