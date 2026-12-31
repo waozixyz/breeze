@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- Google Play: buy and spend Dew without an account. Create one later on the same page and the Dew comes along.
+- Tap your Dew in Practice to open the page that sells it. Back returns to Practice.
 - Breathing Patterns shows the chosen preset and duration on the card. Results preserve zero-length holds and all digits of longer holds.
 - Workouts and other guided exercises save in the background and create less temporary data, which leaves fewer pauses.
 - Results open without a two-second freeze on 64-bit Android phones.

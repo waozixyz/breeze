@@ -18,6 +18,7 @@ import { practiceBack } from "waozi/practice/embedded";
 import { Launcher, leaveEditing } from "../navigation/launcher";
 import { openPage, page, pins, title } from "../navigation/launcher-state";
 import { leaveLumi, Lumi } from "../shell/lumi";
+import { selectTab, type Tab } from "../shell/state";
 import {
   cancelAccount,
   ProfileScreen,
@@ -42,16 +43,31 @@ export function pageBack(tab: string): boolean {
     if (accountBack?.()) {
       return true;
     }
-    cancelAccount();
+    leaveAccount();
+    return true;
   }
   openPage("apps");
   return true;
+}
+
+function leaveAccount(): void {
+  cancelAccount();
+  openPage(boughtFrom ?? "apps");
+}
+
+/** Opens the page that sells Dew. Back returns to the tab that needed it. */
+export function openDew(from: Tab, navigate = selectTab): void {
+  buyingFrom = from;
+  accountPage = undefined;
+  openPage("account", navigate);
 }
 
 // A profile visit owns its nested dialogs. Recreating them on the next frame
 // discards the username tap before the public ID can be displayed.
 let accountPage: Element | undefined;
 let accountBack: (() => boolean) | undefined;
+let buyingFrom: Tab | undefined;
+let boughtFrom: Tab | undefined;
 
 export function Profile(props: {
   active: () => boolean;
@@ -68,6 +84,7 @@ export function Profile(props: {
     if (accountPage !== undefined) props.achievements.close();
     accountPage = undefined;
     accountBack = undefined;
+    boughtFrom = undefined;
   }
   if (!props.active()) {
     return <div className="breeze-pages" />;
@@ -77,13 +94,15 @@ export function Profile(props: {
   }
   if (current === "account") {
     if (accountPage === undefined) {
+      boughtFrom = buyingFrom;
+      buyingFrom = undefined;
       // Re-evaluate appearance controls inside the cached profile so controlled
       // Material inputs receive the current selection on every change.
       accountPage = (
         <ProfileScreen
           appName="Inner Breeze"
           active={() => props.active() && page.value === "account"}
-          onBack={() => openPage("apps")}
+          onBack={leaveAccount}
           locale={props.locale}
           dew={{
             app: "breeze",
@@ -91,6 +110,7 @@ export function Profile(props: {
             edition: localDistribution().edition,
             waltPay: localDistribution().waltPay,
             storage: true,
+            purchase: boughtFrom !== undefined,
             registerBack: (back) => {
               accountBack = back;
             }

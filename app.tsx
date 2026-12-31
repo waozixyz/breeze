@@ -85,7 +85,7 @@ import { AppBar } from "./src/navigation/app-bar";
 import { BottomNav } from "./src/navigation/bottom-nav";
 import { Guide } from "./src/shell/guide";
 import { ClearDataNotice, clearFrame, clearing } from "./src/profile/clear-data";
-import { pageBack, Profile } from "./src/profile/profile";
+import { openDew, pageBack, Profile } from "./src/profile/profile";
 import { achievements, registerAchievements } from "./src/profile/achievements";
 import { badgeArt } from "./src/profile/badge-art";
 import { openBadge } from "./src/profile/badge-gallery";
@@ -225,6 +225,7 @@ const practicePreferences = {
   legacySetting: legacyPracticeSetting,
   ledger: achievements.ledger,
   externalAchievementAlerts: true,
+  openDew: () => openDew("practice", navigate),
   badges: {
     art: (id: string) => badgeArt[id],
     open: (id: string) => {

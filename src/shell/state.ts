@@ -11,6 +11,7 @@ import {
   accountOwner,
   accountSession,
   accountStatus,
+  allowGuestDew,
   profile,
   startStandaloneAccounts
 } from "waozi/entity/profile";
@@ -20,6 +21,7 @@ import {
   startLegacyImport
 } from "../migration/legacy";
 import type { LegacyProviders } from "../migration/legacy";
+import { localDistribution } from "../profile/distribution";
 
 import {
   practiceRunning,
@@ -167,7 +169,8 @@ export function selectedScope(): AccountScope | undefined {
 }
 
 let accounts: (() => boolean) | undefined,
-  loaded = false;
+  loaded = false,
+  guestOffered = false;
 
 export function habitsScope(): HabitsModuleScope | undefined {
   const session = accountSession();
@@ -201,6 +204,16 @@ export function habitsScope(): HabitsModuleScope | undefined {
   };
 }
 
+/** Buyers on Google Play need no account: a guest on the device holds their Dew.
+    An account from the previous app is taken over first. */
+function offerGuest(): void {
+  const status = legacyMigration.value;
+  if (!guestOffered && (status === "missing" || status === "done" || status === "partial")) {
+    guestOffered = true;
+    allowGuestDew(localDistribution().edition === "gplay");
+  }
+}
+
 /** Connect the shared Entity account poll and the breeze document store,
     and return the shell frame driver. */
 export function startBreeze(providers: LegacyProviders): () => boolean {
@@ -211,6 +224,7 @@ export function startBreeze(providers: LegacyProviders): () => boolean {
   return () => {
     const changed = accounts !== undefined ? accounts() : false;
     const migrated = migrate();
+    offerGuest();
     if (!loaded && storage.ready()) {
       loaded = true;
       load();
