@@ -441,3 +441,91 @@ was 17.129 ms. Screen captures showed both guides, mat, breath cue and
 controls. All disposable packages were removed. Confirm moving poses and
 edge quality across densities, unprofiled starts and full large-profile
 lessons separately.
+
+## Build 320 Yoga model preparation and mat bands
+
+Compared the build 319 image (`d85e4618f`, Practice `fa5ccf4f`) with
+`7a1dd642c` (Practice `9221c41c`) on the Moto e6 play. Both kept direct
+Android drawing. The new version prepares the model on the selected card,
+uses three fewer mat meshes and skips repeated session setup between polls
+while Yoga eligibility stays unchanged. These measurements cover the changes
+together. Build 320 was a disposable ARMv7 AOT debug package `xyz.waozi.inby`
+without Internet permission. Profiling toggled input and frame timing together.
+
+| SHA-256 | Baseline | Updated |
+| --- | --- | --- |
+| ZX in both modes | `4d654a7e050d0de9fd42b132a474d1b3c4b05e1899c359bb020ed289944ef8e0` | `a5945d9e44449917076bb508962f80079de5fbbf2488d49edcc486ccfb477d93` |
+| Profiled APK | `d4a02a7b85a5dfced232a71c83111c4be652bce92e7423e3f14f42b30e78ed1b` | `4d8a55f876c88e0b8e93613f2c871c42a0047e1b4a5ffb66df3e51f9d5f819e3` |
+| Unprofiled APK | `d247523760fc4f9ff873e26b83f13517f3180d90b8c03183b486775bc66a7a0d` | `43d8bdb78bb1b6995b008377530eb258a9ede6d759b811614e49e1354f44d8c8` |
+
+Each install used a fresh English guest with only the guide selected.
+Skip the tour after 9 s, open Practice after 1 s, allow about 3.4 s on the
+card and tap Start at (190, 1260). Force-stop and launch twice more, allowing
+7 s before each Start. These are rested starts. They exclude the launch wait
+and do not measure starting immediately after selecting the card. Profiled
+order was baseline default, baseline second, updated second, updated default,
+then the reverse. The second pass also traced the Practice tab tap.
+
+All 24 traced starts displayed the populated pose with the first input scene.
+The gap spans input through two seconds after the pose swap. Columns show
+independent medians in ms across six starts per row except the worst gap.
+Before and after split region drawing at the pose marker for the displayed
+capture. Submit to marker includes the before interval.
+
+| Guide | Version | First pose | Tree | Submit to marker | Before | After | Region | Gap | Worst gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Default | Baseline | 187–189 | 65.01 | 26.84 | 23.73 | 9.57 | 34.21 | 121 | 139 |
+| Default | Updated | 167–169 | 40.25 | 27.49 | 24.23 | 9.19 | 35.03 | 104 | 104 |
+| Second | Baseline | 182–184 | 57.95 | 23.16 | 19.97 | 13.42 | 34.88 | 113 | 121 |
+| Second | Updated | 161–163 | 38.40 | 22.32 | 18.96 | 9.93 | 29.66 | 104 | 104 |
+
+The default gain came primarily from building the UI. Its median region
+draw grew by 0.82 ms. Across the four force-stop restarts per row, median
+time to the pose fell from 188 to 183 ms for default and 193 to 169 ms
+for second (lower bounds). The slowest restarts rose from 197 to 198 ms
+and 195 to 200 ms. The largest individual updated region intervals before
+and after the marker were 28.28 and 12.96 ms for default and 34.89 and
+13.82 ms for second. Neither profiled build repeated the 239 ms gap.
+
+From 400 to 3000 ms after Start the median presentation count stayed at
+58. Median UI frame work fell from 3.79 to 2.44 ms for default and 3.75
+to 3.51 ms for second. Default steady intervals over 50 ms fell from
+198/343 to 187/342, but the worst grew from 87 to 104 ms. Second stayed
+at 193/344 and its median per-run maximum rose from 69 to 78 ms. Maximum
+process peak RSS changed from 306512 to 302664 KiB for default and from
+292464 to 308756 KiB for second.
+
+One Practice tab probe per condition showed slower card display before the
+250 ms preparation delay. Lower bounds rose from 185 to 205 ms for default
+and 164 to 182 ms for second. Between 250 and 1500 ms, the largest gaps
+overlapping the window changed from 17 to 17 ms and 18 to 35 ms. Repeat
+card entry and immediate Start to distinguish variability from a regression.
+
+At 664 × 790 the runner drew 29 instead of 32 meshes for default and 23
+instead of 26 for second. For the two visible bands in 720 × 1560 captures,
+take the maximum red minus blue per column in x=122–309, y=988–1006 and
+x=324–523, y=1062–1080. These strips avoid the feet and corners. Adjacent
+columns jumped by up to 81 and 79 levels on the narrow stripes. Both wider
+bands measured 69 in every sampled column. Check moving edges and other
+densities separately.
+
+For 18 unprofiled starts, check that input traces are absent and merge
+overlapping SurfaceFlinger latency snapshots. Start with the last presentation
+before invoking Android input and sample through about 3.4 seconds after the
+tap command returns. This includes command overhead and cannot establish
+exact tap-to-pose time. Test baseline default and second, then updated second
+and default. Repeat default in reverse order. Largest gaps per start in ms
+follow, with the first start and two force-stop restarts grouped per install.
+
+| Guide | Baseline | Updated |
+| --- | --- | --- |
+| Default | 104, 104, 139 / 121, 121, 139 | 121, 225, 104 / 156, 104, 104 |
+| Second | 104, 104, 104 | 104, 104, 104 |
+
+Default median gap fell from 121 to 113 ms, but the worst grew from 139
+to 225 ms. The spike occurred on the first restart and did not repeat in
+the reverse pass. The unprofiled trace cannot isolate the responsible stage.
+Battery temperature was 31–33 °C, reported refresh period 17.129 ms. All
+14 disposable installs were removed. Keep the 100 ms response and 50 ms gap
+targets open. Repeat cold and warm with more unprofiled restarts and measure
+full lessons with large Habits and Lists profiles separately.
