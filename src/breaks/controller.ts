@@ -300,9 +300,13 @@ export function remindersFrame(time: number, practicing: boolean): boolean {
     nextPoll = nextSave = 0;
     changed = true;
   }
-  if (paused !== practicing) {
+  const pauseChanged = paused !== practicing;
+  if (pauseChanged) {
+    // Pausing affects only notice visibility. Avoid rebuilding the runner
+    // just after Start when there is no break to hide or restore.
+    const previousNotice = reminderIndex();
     paused = practicing;
-    changed = true;
+    changed = changed || previousNotice !== reminderIndex();
   }
   if (!identity || time < nextPoll) {
     if (changed) {
@@ -339,7 +343,7 @@ export function remindersFrame(time: number, practicing: boolean): boolean {
   if (before !== activeBreak(engine)) {
     changed = true;
   }
-  if (time >= nextSave || changed) {
+  if (time >= nextSave || changed || pauseChanged) {
     save();
     nextSave = time + 15000;
   }
