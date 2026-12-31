@@ -529,3 +529,116 @@ Battery temperature was 31–33 °C, reported refresh period 17.129 ms. All
 14 disposable installs were removed. Keep the 100 ms response and 50 ms gap
 targets open. Repeat cold and warm with more unprofiled restarts and measure
 full lessons with large Habits and Lists profiles separately.
+
+## Build 321 Yoga starts with large histories
+
+Compared Breeze `cf23678ee` and Practice `9221c41c` with `dcfdaff81`
+and `ff52fc3d` on the physical Moto e6 play. Android prepares a single
+unmounted canvas after the selected guide becomes ready. The live runner
+consumes it only if the model and dimensions still match. The clock now
+reads tempo without building settings objects, and summaries calculate
+breath duration once per round. No renderer, assembly or SDK pin changed.
+
+| Build 321 ARMv7 AOT debug | APK SHA-256 |
+| --- | --- |
+| Baseline profiled | `526c34fc546a2cf5425ca3978728bb731cc35654b3c4dd126a18c296f9a8ff50` |
+| Updated profiled | `25b32f2a42a0767b0eaacc9d4752030a6f06c040e16ee9ba088dea0ebad68355` |
+| Updated unprofiled | `5c3e80700ee88cad7999b7443a467fe973d12209f591e223e20616e95b6ff207` |
+
+The baseline ZX matched build 320. Both updated packages carried
+`c5f49d2eba8399eb3ef59a61cfb09f34e2a4c3231778684d11fb1864c172a478`.
+For each fresh offline `xyz.waozi.inby` guest, select the guide, skip
+the tour, open Habits and stop the process. Write the 200-habit fixture
+(87,833 completions) and 100 Lists projects of 100 tasks each to
+`files/ziran/habits/habits-v1.json` and `files/ziran/breeze-lists/local-guest`.
+Verify both hashes. Exclude preliminary runs that used a `.json` suffix on
+the Lists key or opened the wrong tab. These checks exercise Practice with
+stored histories, not a walk through every project or habit.
+
+Launch, wait 12 s, tap Practice at (450, 1410), wait 3 s, select Yoga at
+(270, 125) and allow 3.4 s plus capture time. Tap Start at (190, 1260).
+Force-stop and relaunch twice with 9 s before each Start. Run baseline then
+updated for each guide. Battery was 32 °C at all four profiled installs.
+The first input scene displayed the populated pose in all 12 traces.
+Use the build 320 definitions. Times in ms are independent medians of three
+observations, with the last column showing the maximum continuous gap.
+
+| Guide | Version | First pose | Tree | Submit to marker | Before | After | Steady UI | Worst gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Default | Baseline | 175–177 | 40.93 | 39.82 | 35.74 | 10.37 | 2.05 | 121 |
+| Default | Updated | 170–172 | 39.74 | 29.18 | 26.19 | 8.94 | 1.98 | 121 |
+| Second | Baseline | 177–179 | 42.94 | 21.56 | 18.83 | 11.81 | 2.28 | 104 |
+| Second | Updated | 169–171 | 37.62 | 22.49 | 19.51 | 15.46 | 2.34 | 121 |
+
+The slowest default start rose from 184 to 199 ms and the slowest second
+start fell from 195 to 179 ms (lower bounds). Each trace had 58 steady
+presentations. Worst steady gaps stayed near 52 ms for default and rose
+from 69 to 87 ms for second. Peak process RSS maxima changed from 359296
+to 360148 KiB and 321832 to 350656 KiB respectively. The sample cannot
+separate thermal or scheduling effects from the code change.
+
+### Full lessons and repeat starts without profiling
+
+Practice `f088d04b` (Breeze pin `a5a685f29`) updates the step, heading and
+hint through bindings. The regular and delayed clock tests now request five
+structural updates instead of 25, with 29 cues, one completion at 216 s and
+176 active seconds. The phone comparison used the unprofiled package above
+and a working-tree APK `dc8e8b727b5ce8606d8bf097cdd4208e68ee9bfa2f58c6770e099ac5983845d0`
+with ZX `1f66c7710ff8061734e7a3d97ffe8af4a08c4d273a535ae93d5cd2fe74b8c966`.
+The latter predates the final banner and Customize commits. Treat this as an
+observational comparison, with one full lesson per guide and version.
+
+Repeat the same three starts per guide with both timing flags off. Merge
+SurfaceFlinger latency snapshots from the last presentation before shell
+input through about 3.4 s after it returns. The gaps include input overhead.
+They do not measure tap-to-pose latency. Continue the final restart for 219 s
+at normal speed, polling every 850 ms. All four runs retained overlapping
+histories. Time zero below is the first presentation monitored after the
+startup capture, about 4.5 s into the lesson. Use 22–194 s to sample movement
+inside both rounds, excluding intro and closing. All times below are ms.
+
+| Guide | Labels | Three startup maxima | Movement intervals | Median | p95 | Max | >50 | >100 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Default | Original | 104, 87, 104 | 9823 | 17.32 | 17.37 | 155.92 | 17 | 4 |
+| Default | Bound | 121, 104, 104 | 9815 | 17.32 | 17.37 | 190.64 | 15 | 4 |
+| Second | Original | 104, 121, 104 | 9814 | 17.32 | 17.38 | 155.94 | 17 | 4 |
+| Second | Bound | 104, 139, 104 | 9816 | 17.32 | 17.44 | 155.90 | 17 | 4 |
+
+Over 0–210 s including stationary breath cues, counts above 50 ms changed
+from 396 to 390 and 373 to 436 respectively. Presentation intervals reached
+2.84–2.91 s after the static results appeared. These intervals alone cannot
+establish input stalls. The worst default movement gap started at 160.68 s.
+Fewer tree updates did not eliminate the long gaps. The earlier 225 ms
+restart did not recur in this sample and remains unresolved.
+
+Compare step and heading (y 53–239) and instruction (y 1110–1169) at 32,
+67, 127, 155 and 199 s on the 720 × 1560 display. Nine of ten pairs matched
+pixel for pixel. The second guide at 67 s showed the end of Step 5 versus
+the start of Step 6, with matching instructions for each phase. Both result
+pairs matched at 218 s (y 53–1329), showing two rounds and 2m56s. This
+checks the displayed result only. Persistence and audible playback remain open.
+
+### Camera correction on the same Moto
+
+The low poses showed a hard cut at x=28, the left canvas boundary. Practice
+`13bfd2bc`, pinned by Breeze `d626abb30`, expands the authored camera window
+only where the projected mat or shadow exceeds it. This makes the guide
+smaller in floor poses. The C test failed on a corner before the change and
+passed afterward at width/height ratios 0.69, 0.84, 1 and 1.8 across both
+turns. The plank and return lunge checks passed for both rigs, both sides
+and breaths from 3 to 12 seconds.
+
+The final unprofiled debug APK was
+`c83a43393dccacf789374616bd60aa5a2d40f6ba78ef88c5755800d2d405efcc`
+with ZX `cb75e88d43e299f17c6cd08b08de58949191926e3774c3b801cfbcc84dc366f7`.
+Repeat the same large profile setup for one start per guide. Capture at
+40, 61 and 71 s after the startup sample. Compare exact #2b5c5d pixels
+between y=310 and 1099 with the canvas limits x=28 and 691.
+All six samples stayed inside. At 40 s the bounds were 71–614 and 70–616.
+At 61 and 71 s both guides spanned 77–643. The full shadow and both bands
+were visible in the inspected Plank and Step 6 frames. Single-sample edges
+still show stair steps. Check other densities separately. Battery temperature
+was 33 °C for both starts. Maximum startup gaps were 139 and 104 ms. These
+two spot checks provide no new first-pose timing or full-lesson comparison.
+All disposable packages were removed. Keep the 100 ms response and 50 ms
+transition targets open, including immediate starts and repeated restarts.
