@@ -4,7 +4,7 @@
 
 - Habit details, statistics and the shop reuse indexed history. Editing a task skips unchanged tasks in other lists.
 - Tai Chi steps put the duration below the name. English workout summaries handle single exercises and rounds.
-- Starting Practice skips a redraw when no break notice is visible. Yoga prepares the opening pose and mat while the selected card rests. Android draws the full-size Yoga guide at screen resolution.
+- Starting Practice skips a redraw when no break notice is visible. Yoga prepares the guide before Start and uses wider mat stripes. Android draws the full-size Yoga guide at screen resolution.
 - Yoga, Tai Chi and Workout reuse camera calculations while the view stays fixed. Yoga skips layout updates when the breathing cue and bar stay unchanged.
 - On Linux, Practice scenery uses fewer frames when the pointer rests. Hidden windows pause scenery and defer page preparation.
 
