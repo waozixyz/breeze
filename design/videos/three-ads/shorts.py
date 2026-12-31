@@ -64,11 +64,12 @@ def mix(stem, film, version, voice, lines):
         clip = WORK / f'{stem}-{i}'
         meta = json.loads(clip.with_suffix('.speech.json').read_text())
         assert meta['voice'] == voice and meta['text'] == text
-        speed = max(1, meta['duration'] / (CUES[i+1]-CUES[i]-.42))
-        if speed > 1.18:
+        if meta['model'] != 'Qwen/Qwen3-TTS-12Hz-1.7B-Base':
+            raise ValueError(f'Wrong narration model for {clip}')
+        if meta['duration'] > CUES[i+1]-CUES[i]-.42:
             raise ValueError(f'Record shorter line for {clip}')
         args += ['-i',clip.with_suffix('.wav')]
-        filters.append(f'[{i+1}:a]highpass=f=75,atempo={speed},loudnorm=I=-17:TP=-3:LRA=7,'
+        filters.append(f'[{i+1}:a]highpass=f=75,loudnorm=I=-17:TP=-3:LRA=7,'
                        f'aresample=48000,adelay={CUES[i]*1000+160}:all=1[v{i}]')
     gain = -8 if version == 'gentle' else -5
     filters += ['[v0][v1][v2]amix=inputs=3:normalize=0,apad=whole_dur=14,asplit=2[voice][key]',

@@ -45,9 +45,10 @@ Chromium and FFmpeg available. This writes three 14-second, 1080 × 1920 masters
 30 fps to `build/videos/shorts`. Wait for all three renders to finish before mixing.
 
 Each row of `lines.txt` contains the language, version, voice, film and three spoken
-lines separated by pipes. Use local `generate_speech` for each line in order with
-Kokoro (`en-us` or `es`) or the German Victoria and Martin models (`de`). Use speed
-0.93 for gentle and 1.0 for bright. Save the WAV and generated speech metadata in
+lines separated by pipes. Use Jungle’s Qwen3-TTS 1.7B Base with the Bright Teacher
+reference on Alpha. Follow `waozi/jungle/docs/local-narration.md` and verify
+identity and pace against `waozi/jungle/speech.json`. Check each transcript and
+keep the original pace. Save the WAV and generated speech metadata in
 `build/videos/shorts` under `LANG-VERSION-FILM-INDEX` with indexes 0 through 2.
 
 Run `python3 design/videos/three-ads/shorts.py` with Pillow, Liberation fonts and
