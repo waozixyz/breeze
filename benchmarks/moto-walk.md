@@ -1670,3 +1670,21 @@ first openings had gaps of 34.6 and 103.9 ms, 138.5 and 138.6 ms in total.
 Inputs: SDK `5f10789fc`, compiler `3c12be00` with another session's uncommitted changes to its type
 checking and Java frontend (diff SHA-256 `336fe876`, the same before and after the build), Practice
 `54a2bc13`, Habits `2cf399c3`, Lists `b19c9491`.
+
+## Breeze 7f2ce4813 with Ziran 54772926d on Moto
+
+On January 1, 2027, `benchmarks/moto-short-workouts.py` ran once on the Moto e6 play
+(ARMv7, offline debug package, AOT, frame timing). The pinned compiler `0d9b98bd` and its
+frontends passed the host check. The APK (`f0896366`) contained the same image (`972d8ef5`)
+as the direct release preflight. The earlier timing APK above used a different image.
+
+| Shortened 7-Minute Workout | Results gaps over 30 ms | Total | Workouts saved so far |
+|---|---|---|---|
+| First | 51.9, 86.6 ms | 138.5 ms | 1 |
+| Second | 121.3 ms | 121.3 ms | 2 |
+
+Both saves occurred in one process. The guest retained 200 habits, 87,833 days, 100 lists and
+10,000 distinct tasks. Peak RSS was 416,784 KiB. The script removed the test package and
+confirmed it was absent. Both openings exceeded the 50 ms frame gap target. The second was
+slower than all three earlier runs. A matched comparison is needed to isolate the cause and
+assess memory growth.
