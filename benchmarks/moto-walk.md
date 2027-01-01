@@ -1602,3 +1602,38 @@ runs of 24 collections per setting, after 10 ms of sleep each:
 
 This measures the number of threads only. The heap of Breeze differs. No SDK code was changed, so
 there is no new app comparison.
+
+## Builds 373 and 374: rounded boxes drawn in half the time
+
+January 1, 2027. Ziran master `ef63e4289`, zx-runtime `dc419f878`, Practice `8d079370`, newer than
+the release pins. Build 374 adds only ziran-ui `16d931a5`. It computes the edge pixels of rounded
+boxes without square roots, divisions and samples that cannot change them. Old and new code gave
+the same pixels for 60,000 random boxes on Linux and 4,000 on the Moto.
+
+Time to draw one box in the app, from logged spans (the Moto dropped most of its log, so these
+are single values or small groups):
+
+| Box (pixels) | Build 373 (ms) | Build 374 (ms) |
+| --- | --- | --- |
+| 52 × 53 | 2.6 | 1.3 |
+| 53 × 52 | 2.6 | 1.4 |
+| 59 × 59 | 2.9, 2.9, 2.9, 3.0 | 1.5 |
+| 375 × 84 | 5.1 | 2.6 |
+| 590 × 84 | 5.2, 5.3 | 2.7, 2.8 |
+
+Two short workouts per run with the same seeded data, five alternating runs per build. "Total" is
+the time from the first gap above 30 ms to the page at rest. "Longest" is the longest gap between
+displayed frames in it:
+
+| Opening | Build | Total of each run (ms) | Median | Longest of each run (ms) | Median |
+| --- | --- | --- | ---: | --- | ---: |
+| First | 373 | 208, 208, 260, 191, 191 | 208 | 104, 104, 139, 104, 139 | 104 |
+| First | 374 | 208, 139, 243, 156, 208 | 208 | 156, 104, 139, 121, 104 | 121 |
+| Second | 373 | 35, 69, 52, 52, 139 | 52 | 35, 69, 52, 52, 104 | 52 |
+| Second | 374 | 35, 52, none, 35, none | 35 | 35, 52, none, 35, none | 35 |
+
+The first opening is not proven faster: its medians did not fall. The second had no gap above
+52 ms in build 374. The spread between runs is larger than the time saved. Peak memory was
+361,624–402,332 KiB in build 373 and 375,476–424,400 KiB in build 374. All habits, days, lists and
+tasks were kept. Of three compared Results screens of build 374, all matched build 373 except for
+the workout's duration in one.
