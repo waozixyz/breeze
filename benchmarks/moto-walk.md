@@ -1543,3 +1543,38 @@ On the Pixel 4a (build 364), the longest gap between displayed frames as Results
 frame just before the first rebuild through the last frame before the screen went idle. The
 rebuilds began 105.563 and 251.414 seconds after the first recorded frame, respectively. These
 are two transitions in one run. The idle time after the page settled is excluded.
+
+## Builds 363–372: four attempts at the Results gaps, none kept
+
+January 1, 2027. The same two short workouts on the Moto, one run per build, with Ziran master
+`b6334d45f` to `71808dc78` and zx-runtime `dc419f878`. These are newer than the release pins.
+Gaps are the times between displayed frames as Results opens, in order:
+
+| Build | Change | First workout (ms) | Second workout (ms) |
+| --- | --- | --- | --- |
+| 363 | before | 104, 139 | 35, 104 |
+| 372 | habit offer and faces one frame apart | 52, 121, 52 | 156 |
+| 367 | and idle frames free garbage in steps of 6 ms | 87, 87, 52 | 35, 35, 104, 173 |
+| 369 | and no early collection for 250 ms after a page change | 156, 225, 69 | 35, 69 |
+| 371 | 372 and the save sent before the page is drawn | 121, 52, 52 | 156, 35 |
+| 365 | 372 and live bindings only while saving | 69, 191, 35 | 139 |
+
+No build lowered the longest gap of both workouts. Earlier builds ranged from 104 to 173 ms, so
+one run per build cannot show small gains. All of these changes were removed. Peak memory was
+360,156–415,388 KiB.
+
+What fills the time, from a trace of build 366 and the logs:
+
+- First workout: building, laying out and drawing the page for the first time takes about 64 ms,
+  starting the save 22 ms, and the cards after it about 66 and 50 ms.
+- Second workout: a garbage collection falls between the page and the cards. Marking took
+  57–66 ms in one piece. Freeing already works in steps; marking does not. Delaying the collection
+  moved it into the page of the first workout.
+
+A lower gap needs marking in steps in zx-runtime, and less work to draw rounded boxes and faces
+(2–4 ms each) in Ziran.
+
+The first runs of builds 368 and 369 are left out. Another app on the phone restarted every 3–6 s,
+and Breeze's thread waited 4–7 s for a processor instead of about one. On the Pixel 4a build 370,
+the same code as 369, had one gap of 33 ms after the first workout and none above 30 ms after the
+second.
