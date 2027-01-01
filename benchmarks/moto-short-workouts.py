@@ -112,12 +112,16 @@ def measure(probe, folder, three_minute):
     probe['capture'](folder, 'home')
 
     pid = shell(f'pidof {PACKAGE}')
+
+    def memory():
+        return probe['process_memory'](shell(f'run-as {PACKAGE} cat /proc/{pid}/status'))
+
     report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(moto['find_layer']())
     thread = next(line.split()[0] for line in
                   shell(f'for t in /proc/{pid}/task/*; do echo $t $(cat $t/comm); done').splitlines()
                   if line.endswith(' zx-runtime'))
     refresh = int(shell(report).splitlines()[0])
-    result, saved = dict(item=item, refresh_ns=refresh, openings=[]), {}
+    result, saved = dict(item=item, refresh_ns=refresh, home_memory=memory(), openings=[]), {}
     for number in (1, 2):
         if probe['card']() != ('workout-short' if three_minute else 'workout'):
             raise RuntimeError(f'Expected the home card for {item}')
@@ -129,6 +133,7 @@ def measure(probe, folder, three_minute):
             time.sleep(95)
             for _ in range(12):  # Skip to the last exercise.
                 tap(503, 1314, .8)
+        running_memory = memory()
         end = time.monotonic() + 56
         frames = Frames(lambda: moto['presented'](shell(report)))
         frames.update()
@@ -146,6 +151,7 @@ def measure(probe, folder, three_minute):
         saved = probe['check_short_workout'](saved, item, expected_seconds=180 if three_minute else None)
         # Long waiting means that another app kept the phone busy.
         result['openings'].append(dict(opening(frames.all, after, quiet), saved_workouts=len(saved),
+                                       running_memory=running_memory, results_memory=memory(),
                                        running_s=round(work[0] / 1e9, 2), waiting_s=round(work[1] / 1e9, 2)))
         print(json.dumps(result['openings'][-1]), flush=True)
         if number == 1:
@@ -153,7 +159,7 @@ def measure(probe, folder, three_minute):
             probe['capture'](folder, 'done')
     if shell(f'pidof {PACKAGE}') != pid:
         raise RuntimeError('Breeze restarted')
-    result['memory'] = probe['process_memory'](shell(f'run-as {PACKAGE} cat /proc/{pid}/status'))
+    result['memory'] = memory()
     result['kept'] = kept(read(habits), read(lists))
     (folder / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(dict(memory=result['memory'], kept=result['kept'])), flush=True)
