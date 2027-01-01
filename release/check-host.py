@@ -1,9 +1,12 @@
 """Check Omega's release prerequisites without touching version files or starting a release."""
+import json
 import os
 from pathlib import Path
 import runpy
 import shutil
 import subprocess
+
+from sdk_pins import required_modules
 
 root = Path(__file__).resolve().parents[1]
 tools = ('git', 'gh', 'aapt', 'zipalign', 'apksigner', 'jarsigner', 'keytool', 'fdroid', 'unzip', 'systemctl')
@@ -17,6 +20,8 @@ scanner = runpy.run_path(str(root / 'android/check-distribution.py'))
 sdk = scanner['release_sdk']()
 if not os.access(sdk, os.X_OK):
     raise SystemExit(f'The pinned SDK is not executable at {sdk}')
+packages = json.loads((root / 'ziran.lock').read_text())['packages']
+required_modules(sdk.parent, 'HEAD', packages)
 if subprocess.run(['systemctl', '--user', 'is-active', '--quiet', 'breeze-release.timer']).returncode:
     raise SystemExit('The Inner Breeze release timer is inactive')
 # Import the same scanner dependencies as the release verifier, without running a scan.

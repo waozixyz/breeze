@@ -4,8 +4,8 @@ set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran/ziran"
-revision=0205cd4be35285997bd7ae04857288ddcb0c5d7e
-python3 - "$workspace" "$revision" <<'PY'
+revision=71808dc78d2dfa29711021523f5a48dc2c418726
+python3 -B - "$workspace" "$revision" <<'PY'
 import json
 from pathlib import Path
 import subprocess
@@ -34,19 +34,22 @@ def checkout(repo, name, commit):
         raise SystemExit('Wrong locked revision for ' + name)
 
 
+sys.path.insert(0, 'release')
+from sdk_pins import required_modules
+
 workspace = Path(sys.argv[1])
 revision = sys.argv[2]
 sdk = workspace / 'ziran' / 'ziran'
 packages = json.loads(Path('ziran.lock').read_text())['packages']
-# The SDK build and its symlinks read the compiler, runtime, specification and
-# module submodules at the SDK's own pins. The compiler's front ends are its own.
+# Only the toolchain still uses gitlinks. Ziran resolves the locked module graph.
 checkout(sdk, 'ziran/ziran', revision)
-download(sdk, 'submodule', 'update', '--init', '--recursive', '--depth=1', '--jobs=4')
+modules = required_modules(sdk, revision, packages)
+download(sdk, 'submodule', 'update', '--init', '--recursive', '--depth=1', '--jobs=3', '--',
+         'spec/zx-spec', 'zx-runtime', 'zx-runner', 'src/compiler', 'src/ui', 'src/platform')
+subprocess.run(['./ziran', 'modules', 'install', *modules], cwd=sdk, check=True)
 
 # The application sources are pinned by Breeze, independently of the SDK.
 for name, record in packages.items():
-    if 'source' not in record:
-        continue
     source = record['source']
     repo = (workspace / 'waozi/breeze' / source).resolve()
     commit = record['commit']

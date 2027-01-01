@@ -3,7 +3,7 @@
 
 Usage: release/pin-sdk.py ZIRAN_COMMIT [waozi/NAME=COMMIT ...]
 
-Every ziran/* dependency becomes the SDK commit's own module gitlink, so the
+Every ziran/* dependency becomes the SDK commit's recorded module version, so the
 packages and the SDK that release/source.sh builds are one state. waozi/*
 dependencies named on the command line move to that commit; the others keep
 their pin. release/source.sh names the SDK commit. Then run `ziran update`,
@@ -14,18 +14,15 @@ import re
 import subprocess
 import sys
 
+from sdk_pins import module_pins
+
 root = Path(__file__).resolve().parent.parent
 if len(sys.argv) < 2:
     raise SystemExit(__doc__)
 sdk_repo = (root / '../../ziran/ziran').resolve()
 sdk = subprocess.check_output(['git', '-C', sdk_repo, 'rev-parse', sys.argv[1] + '^{commit}'],
                               text=True).strip()
-links = {}
-for line in subprocess.check_output(['git', '-C', sdk_repo, 'ls-tree', sdk, 'modules/'],
-                                    text=True).splitlines():
-    mode, kind, commit, path = line.split(None, 3)
-    if kind == 'commit':
-        links['ziran/' + path.split('/', 1)[1]] = commit
+links = module_pins(sdk_repo, sdk)
 apps = {}
 for arg in sys.argv[2:]:
     name, _, commit = arg.partition('=')

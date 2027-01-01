@@ -12,8 +12,9 @@ Then run `ziran update` and the app's tests in that app, commit and push.
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
+
+from sdk_pins import module_pins
 
 root = Path(__file__).resolve().parent.parent
 if len(sys.argv) != 2:
@@ -31,11 +32,8 @@ text = (root / 'ziran.toml').read_text()
 start, end = dependencies(text)
 pins = dict(re.findall(r'^"([^"]+)" = "([0-9a-f]{40})"$', text[start:end], re.M))
 revision = re.search(r'^revision=([0-9a-f]{40})$', (root / 'release/source.sh').read_text(), re.M)[1]
-for line in subprocess.check_output(['git', '-C', root / '../../ziran/ziran', 'ls-tree', revision, 'modules/'],
-                                    text=True).splitlines():
-    _, kind, commit, path = line.split(None, 3)
-    if kind == 'commit':
-        pins.setdefault('ziran/' + path.split('/', 1)[1], commit)
+for name, commit in module_pins(root / '../../ziran/ziran', revision).items():
+    pins.setdefault(name, commit)
 pinned = re.compile(r'[0-9a-f]{40}')
 changed = []
 
