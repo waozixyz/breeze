@@ -1944,3 +1944,67 @@ All eight workouts saved once. Each guest retained 200 habits, 87,833 days,
 100 lists and 10,000 distinct tasks. Corresponding Results screens matched
 pixel for pixel below the status bar. No late frames appeared. The harness
 verified removal of all four disposable installs.
+
+## Keeping Results mounted through save confirmation
+
+January 1, 2027, Moto e6 play. Each row used a fresh offline ARMv7 AOT install,
+two complete 180-second workouts in one process and the same seeded history.
+Run `python3 -B benchmarks/moto-short-workouts.py --three-minute OUTPUT_DIRECTORY`.
+The repeated samples used the same verified APK hashes in reverse order.
+
+| Build | Breeze | Practice | Local runtime | APK / image SHA-256 prefixes |
+|---|---|---|---|---|
+| Control | `e081df01d` | `431ade75` | `3da7872` | `3a50e1076f` / `cdd22648b5` |
+| Mounted controls | `eb6de05b0` | `c64ebfb2` | `ac30148` | `388acacdaa` / `f84647ed1d` |
+| Stable card styles | `3be882634` | `60213482` | `ac30148` | `d1fb9fa59b` / `35e19ac88b` |
+| Retained elements | `0cfa7fe72` | `5bcc10b2` | `0b9473b` | `2ba7fe1d7a` / `20c41bed88` |
+
+These are local builds. The compiler changed during the series and included
+uncommitted edits. The last build used the compiler checkout at `f3e72375`.
+Breeze pins SDK `9d4a48478` with runtime `9fa98d3` for release builds. The
+updated local runtimes include that change and later work. This comparison
+cannot isolate the cost of any single optimization.
+
+The Results columns give individual display gaps over 30 ms in the final
+700 ms. Playback maxima cover approximately the preceding 40 seconds. CPU
+is time on the runtime thread from starting the workout through the wait
+after Results. Paired readings follow workout order.
+
+| Build and starting battery temperature | First gaps (ms) | Second gaps (ms) | Peak RSS (KiB) | Playback maxima (ms) | CPU (s) |
+|---|---|---|---:|---|---|
+| Control, 32 °C | 51.9, 138.7 | 52.0 | 360,868 | 34.6 / 34.7 | 101.26 / 105.19 |
+| Mounted controls, 33 °C | 103.9, 86.6 | 138.5 | 346,472 | 51.9 / 34.6 | 102.64 / 97.72 |
+| Stable card styles, 34 °C | 155.9, 104.1 | 34.6, 138.5 | 352,420 | 86.6 / 34.6 | 102.30 / 100.48 |
+| Stable card styles, 37 °C | 103.9, 52.0 | 34.7, 34.5 | 355,676 | 34.7 / 34.7 | 102.34 / 104.02 |
+| Control, 37 °C | 86.6, 103.9 | 34.6 | 349,612 | 34.7 / 34.7 | 100.77 / 105.80 |
+| Retained elements, 37 °C | 121.2, 34.7 | 103.9 | 357,812 | 34.7 / 34.6 | 100.34 / 100.78 |
+| Retained elements, 37 °C | 121.3, 34.6 | 121.2 | 358,504 | 34.7 / 34.7 | 101.51 / 102.93 |
+
+The control built the page at workout completion and built it again on save
+confirmation. The intermediate versions still requested another tree when
+the second workout had no habit offer. The final version keeps the actual
+card elements through confirmation and lets a pack scan proceed without
+rebuilding Results. Each of its four openings logged one tree and a layout
+request for the controls. Those requests took 16.5 and 16.7 ms on the first
+workout, 3.5 and 3.4 ms on the second. The private desktop recovery test
+also checks the receipt frame on both workout presets.
+
+Time from the first measured gap to the last presentation fell from 190.6
+and 190.5 ms to 156.0 and 155.9 ms on the first opening. The second opening
+regressed from 52.0 and 34.6 ms to 103.9 and 121.2 ms. In those last two
+gaps, 78.2 and 94.2 ms were outside logged frame, capture and submit work.
+Frame callbacks continued before confirmation. The traces do not measure
+how much of that interval the durable write took. No collection mark
+overlapped an opening. The longest gap still exceeds the 50 ms target.
+
+Mean runtime thread CPU per workout fell from 103.26 to 101.39 seconds.
+Mean peak RSS increased from 346.9 to 349.8 MiB. In both final runs the
+home card had already reached at least 357,352 KiB, above the 330 MiB
+target. Two samples per APK give limited evidence about repeatability.
+The collector now spreads immutable image text marking across allocation
+steps. Mutable references still require a single tracing pass.
+
+Across seven installs all 14 workouts saved exactly once. Each guest kept
+200 habits, 87,833 days, 100 lists and 10,000 distinct tasks. Corresponding
+Results screens matched pixel for pixel below the status bar. There were no
+late presentations. Each run verified removal of its disposable package.
