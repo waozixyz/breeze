@@ -21,6 +21,15 @@ def git(*args):
     return subprocess.check_output(['git', '-C', ROOT, *args], text=True).strip()
 
 
+def source_scan_build(source):
+    build = metadata.Build()
+    # Only older tags contained the website converter. F-Droid rejects unmatched paths.
+    converter = 'site/static/assets-sqljs-1.12.0'
+    if (source / converter).is_dir():
+        build.scandelete = [converter]
+    return build
+
+
 def package(source, version, stage, local):
     suffix = '-unsigned' if stage == 'unsigned' else ''
     name = f'inbe-{version}-fdroid{suffix}.apk'
@@ -82,9 +91,7 @@ def main():
             if proc.wait():
                 raise RuntimeError('Source archive failed')
         scan = scanner.MessageStore()
-        # Match fdroiddata’s scandelete rule for the website-only SQL.js asset.
-        build = metadata.Build()
-        build.scandelete = ["site/static/assets-sqljs-1.12.0"]
+        build = source_scan_build(source)
         if scanner.scan_source(str(source), build, json_per_build=scan):
             print(scan.errors, flush=True)
             raise RuntimeError('F-Droid source scan failed')
