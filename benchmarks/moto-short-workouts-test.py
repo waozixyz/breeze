@@ -38,6 +38,15 @@ class ShortWorkouts(unittest.TestCase):
         self.assertEqual(script['opening'](stamps(*[17] * 60, 104, 52), 0, 20000),
                          dict(later_frames=0, gaps_ms=[104, 52], longest_ms=104, total_ms=156))
 
+    def test_idle_runtime_frames(self):
+        spans = touch['moto']['work_spans']
+        last = 1_000_000_000
+        log = '\n'.join(f'ZX_UI_WORK\t{phase}\t{start}\t{start + 2_000_000}' for phase, start in [
+            ('frame', last), ('frame', 3_000_000_000), ('callbacks', 3_000_000_000),
+            ('frame', 6_900_000_000), ('frame', 7_000_000_000)])
+        self.assertIsNone(script['idle_work'](spans, log, last, 5999))
+        self.assertEqual(script['idle_work'](spans, log, last, 6000), dict(frames=2, work_ms=4))
+
     def test_lost_history(self):
         reports = [{1, 2}, {2, 3}, {3}, {5, 6}]
         frames = script['Frames'](lambda: reports.pop(0))

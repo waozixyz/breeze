@@ -54,6 +54,15 @@ def opening(stamps, after, quiet):
                 total_ms=round(rest - slow[0][0], 1) if slow else 0)
 
 
+def idle_work(work_spans, log, last, quiet):
+    """Logged runtime frames overlapping seconds 2–6 after the last presentation."""
+    if quiet < 6000:
+        return None
+    spans = work_spans(log, last + 2_000_000_000, last + 6_000_000_000, last)
+    frames = [s for s in spans if s['phase'] == 'frame']
+    return dict(frames=len(frames), work_ms=round(sum(s['end_ms'] - s['start_ms'] for s in frames), 1))
+
+
 def kept(habits, lists):
     """Count the seeded records, whichever version of Lists has stored them."""
     records = json.loads(json.loads(habits)['records'])
@@ -117,9 +126,10 @@ def measure(probe, folder, three_minute):
         return probe['process_memory'](shell(f'run-as {PACKAGE} cat /proc/{pid}/status'))
 
     report = 'dumpsys SurfaceFlinger --latency ' + shlex.quote(moto['find_layer']())
-    thread = next(line.split()[0] for line in
-                  shell(f'for t in /proc/{pid}/task/*; do echo $t $(cat $t/comm); done').splitlines()
-                  if line.endswith(' zx-runtime'))
+    # Short-lived threads can exit between listing the directory and reading comm.
+    threads = shell(f'for t in /proc/{pid}/task/*; do '
+                    'if name=$(cat $t/comm 2>/dev/null); then echo $t $name; fi; done')
+    thread = next(line.split()[0] for line in threads.splitlines() if line.endswith(' zx-runtime'))
     refresh = int(shell(report).splitlines()[0])
     result, saved = dict(item=item, refresh_ns=refresh, home_memory=memory(), openings=[]), {}
     for number in (1, 2):
@@ -144,7 +154,9 @@ def measure(probe, folder, three_minute):
         quiet = (time.monotonic() - frames.changed) * 1000
         work = [int(b) - int(a) for a, b in zip(before, shell(f'cat {thread}/schedstat').split())]
         log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_UI_WORK:I', '*:S').decode()
-        spans = moto['work_spans'](log, after, max(frames.all), after)
+        last = max(frames.all)
+        spans = moto['work_spans'](log, after, last, after)
+        idle = idle_work(moto['work_spans'], log, last, quiet)
         (folder / f'work{number}.json').write_text(json.dumps(dict(origin_ns=after, spans=spans)))
         probe['capture'](folder, f'results{number}')
         (folder / f'frames{number}.json').write_text(json.dumps(sorted(frames.all)))
@@ -152,6 +164,7 @@ def measure(probe, folder, three_minute):
         # Long waiting means that another app kept the phone busy.
         result['openings'].append(dict(opening(frames.all, after, quiet), saved_workouts=len(saved),
                                        running_memory=running_memory, results_memory=memory(),
+                                       idle_2_to_6s=idle,
                                        running_s=round(work[0] / 1e9, 2), waiting_s=round(work[1] / 1e9, 2)))
         print(json.dumps(result['openings'][-1]), flush=True)
         if number == 1:
