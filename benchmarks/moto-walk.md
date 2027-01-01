@@ -1496,5 +1496,26 @@ The builds use the Ziran checkout of that night, which also fixes a faint line a
 buttons with a border. That fix is in neither Ziran 0.14.1 nor 0.14.2.
 
 After build 352 the Previous and Next buttons update in place too, so the first rest no longer
-builds the page. In the Practice test on a PC, that step went from 1.8 ms to 1.1 ms. It has not
-been measured on the Moto yet.
+builds the page. On the Moto, build 358 still built it there, because a button that turns on gets
+its handlers back: 84 ms for that frame. Since build 360 the handlers stay and the frame takes
+34 ms. Practice `09b7e8f1`.
+
+Results on the Moto after a first short workout, when the habit offer also appears, one run each:
+
+| Build | Gaps over 50 ms (ms) | Together |
+| --- | --- | ---: |
+| 360 | 103.9, 121.2, 103.9 | 329.0 |
+| 361 | 103.9, 121.2 | 225.1 |
+
+Build 360 read the history while it was being saved and so waited 75 ms for the disk. Build 361
+shows the history from before the save until the save is done. It also turns background playback
+off one second later. The other two gaps are the page builds with their layout and drawing. All
+records were kept. Peak memory was 404,344 KiB for 360 and 396,260 KiB for 361.
+
+A screen recording of build 361 showed "Saving the session." flash for about 0.1 s over every
+Results page, with Discard gray. Since Practice `7187307f` the message appears only when a save
+takes a second. The recording of build 362 shows neither. Peak memory was 387,560 KiB.
+
+Still open: about 1.1 s after the second Results page opens, the app builds a page for 181–223 ms,
+and mostly a second time for 84–98 ms. Nothing changes on the screen then. The cause is not known.
+It is in builds 360, 361 and 362, and not after the first workout.
