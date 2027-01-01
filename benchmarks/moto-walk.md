@@ -1536,3 +1536,10 @@ proven to fall inside a page build. Two short workouts on each phone kept all re
 memory was 382,424 KiB on the Moto and 503,480 KiB on the Pixel. Results on the Moto had gaps of
 103.9 and 138.5 ms after the first workout, and 34.6 and 103.9 ms after the second. They are the
 build, layout and drawing of the page, and of the cards that follow the save.
+
+On the Pixel 4a (build 364), the longest gap between displayed frames as Results opened was
+49.8 ms after the first workout and 16.7 ms after the second. For each opening, match the two
+`rebuild-3` events in `ZX_UI_WORK` to the SurfaceFlinger presentation timestamps. Count from the
+frame just before the first rebuild through the last frame before the screen went idle. The
+rebuilds began 105.563 and 251.414 seconds after the first recorded frame, respectively. These
+are two transitions in one run. The idle time after the page settled is excluded.
