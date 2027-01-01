@@ -34,11 +34,12 @@ def write_loader(compiled, runtime, parts):
     # worker URLs intact. The loader checks the reassembled image against the
     # digest of the compiled image before it runs.
     script = (compiled / 'index.js').read_text()
-    request = 'fetch(new URL("./index-web.zx",import.meta.url))'
-    if script.count(request) != 1:
-        raise ValueError('Expected exactly one Ziran web image request')
     image = hashlib.sha256((compiled / 'index-web.zx').read_bytes()).digest()
     options = {'integrity': 'sha256-' + base64.b64encode(image).decode()}
+    request = ('fetch(new URL("./index-web.zx",import.meta.url),'
+               f'{{integrity:"{options["integrity"]}"}})')
+    if script.count(request) != 1:
+        raise ValueError('Expected exactly one Ziran web image request')
     loader = 'import { fetchBundle } from "./bundle.js";\n'
     script = script.replace(request, f'fetchBundle({json.dumps(parts)},{json.dumps(options)})')
     (runtime / 'index.js').write_text(loader + script)
