@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Contact Waozi on WhatsApp from the Inner Breeze website footer.
 - On Linux, a newer Inner Breeze takes over the open window and goes on with the running session, tab and page.
 - Workouts switch exercises more smoothly, and the progress bar now fills all the way.
 - Guided sessions save in the background so the guide keeps moving, even when a workout is interrupted.
