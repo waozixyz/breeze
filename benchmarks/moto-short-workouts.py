@@ -1,17 +1,19 @@
-"""Measure Results after two short workouts in one start of Breeze on the Moto.
+"""Measure Results after two shortened 7-Minute Workouts in one start of Breeze on the Moto.
+
+Steps are skipped near the end. This is not the 3-Minute Workout of the app.
 
     python3 -B benchmarks/moto-short-workouts.py OUTPUT_DIRECTORY
 
 Run from Breeze. Each run installs build/breeze-short-workouts.apk, an offline
 debug build of its own package, and removes it afterwards. It seeds 200 habits with
-87,833 days and 10,000 tasks. Build it from the resolved inputs with frame timing:
+87,833 days and 10,000 tasks. Build it from android/ with frame timing. The edits
+give it a package of its own, as the phone may hold another xyz.waozi.inbx:
 
+    sed -e 's/xyz\\.waozi\\.inbx/xyz.waozi.inbz/g' \\
+        -e 's/breeze-timing\\.apk/breeze-short-workouts.apk/g' build.sh |
     ZIRAN_ANDROID_ABIS=armeabi-v7a ZIRAN_ANDROID_EXECUTION=aot \\
     ZIRAN_ANDROID_SIGNING=debug ZIRAN_ANDROID_PACKAGE=xyz.waozi.inbz \\
-    ZIRAN_ANDROID_FRAME_TIMING=1 sh android/SCRIPT build
-
-where SCRIPT is a copy of android/build.sh with xyz.waozi.inbx replaced by
-xyz.waozi.inbz and breeze-timing.apk by breeze-short-workouts.apk.
+    ZIRAN_ANDROID_FRAME_TIMING=1 sh -s build
 """
 import argparse
 import fcntl
@@ -27,16 +29,19 @@ KEPT = dict(habits=200, days=87833, lists=100, tasks=10000, task_ids=10000)
 GAP, SLACK, REST = 30, 700, 1000  # ms
 
 
-def opening(stamps, after):
+def opening(stamps, after, quiet):
     """The gaps between displayed frames while Results opens, in ms.
 
     STAMPS are presentation times in ns and AFTER is the time of the last tap on
     Skip. The guide moves until the workout ends, so the first second without a new
-    frame is the page at rest. Its frames are those of the 700 ms before.
+    frame is the page at rest. Its frames are those of the 700 ms before. Nothing may
+    move after that, so QUIET tells how long there was no frame at the end.
     """
     times = sorted(stamps)
     gaps = [(a / 1e6, (b - a) / 1e6) for a, b in zip(times, times[1:]) if a >= after]
     rest = next((a for a, length in gaps if length >= REST), None)
+    if rest is None and quiet >= REST:
+        rest = times[-1] / 1e6
     if rest is None:
         raise ValueError('Results did not come to rest')
     slow = [(a, length) for a, length in gaps if rest - SLACK <= a < rest and length > GAP]
@@ -58,12 +63,14 @@ class Frames:
     """Collects presentation times and notices when SurfaceFlinger forgot some."""
 
     def __init__(self, read):
-        self.read, self.last, self.all = read, set(), set()
+        self.read, self.last, self.all, self.changed = read, set(), set(), time.monotonic()
 
     def update(self):
         current = self.read()
         if self.last and not self.last & current:
             raise ValueError('SurfaceFlinger history lost between latency snapshots')
+        if current - self.all:
+            self.changed = time.monotonic()
         self.last = current
         self.all |= current
 
@@ -116,12 +123,13 @@ def measure(probe, folder):
         while time.monotonic() < end:
             frames.update()
             time.sleep(.3)
+        quiet = (time.monotonic() - frames.changed) * 1000
         work = [int(b) - int(a) for a, b in zip(before, shell(f'cat {thread}/schedstat').split())]
         probe['capture'](folder, f'results{number}')
         (folder / f'frames{number}.json').write_text(json.dumps(sorted(frames.all)))
-        saved = probe['check_short_workout'](saved)
+        saved = probe['check_short_workout'](saved, 'workout_full')
         # Long waiting means that another app kept the phone busy.
-        result['openings'].append(dict(opening(frames.all, after), saved_workouts=len(saved),
+        result['openings'].append(dict(opening(frames.all, after, quiet), saved_workouts=len(saved),
                                        running_s=round(work[0] / 1e9, 2), waiting_s=round(work[1] / 1e9, 2)))
         print(json.dumps(result['openings'][-1]), flush=True)
         if number == 1:

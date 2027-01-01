@@ -37,16 +37,20 @@ def card():
     return json.loads(adb('exec-out', 'run-as', package, 'cat', path))[0]
 
 
-def check_short_workout(previous):
-    """Check one new save after Results settles in a fresh offline guest run."""
+def check_short_workout(previous, item='workout_short'):
+    """Check one new save after Results settles in a fresh offline guest run.
+
+    Practice stores the 3-Minute Workout as workout_short and the 7-Minute Workout as
+    workout_full, also when steps were skipped.
+    """
     # Practice stores preferences in data.db and history in an account document.
     # See localPracticeScope in Practice and account_prefix in Ziran storage.
     scope = b'["breeze-device-user:breeze.guest","local:breeze"]'
     path = f'files/ziran/practice/account-{hashlib.sha256(scope).hexdigest()}-practice-sessions-v1.json'
-    return short_workouts(adb('exec-out', 'run-as', package, 'cat', path), previous)
+    return short_workouts(adb('exec-out', 'run-as', package, 'cat', path), previous, item)
 
 
-def short_workouts(raw, previous):
+def short_workouts(raw, previous, item='workout_short'):
     rows = json.loads(raw)['rows']
     if len(rows) != len(previous) + 1:
         raise ValueError('Expected exactly one new workout in the guest history')
@@ -59,9 +63,9 @@ def short_workouts(raw, previous):
         # finishWorkout only saves a workout after a minute of active time.
         duration = session['details']['duration_seconds']
         if (session['id'] != row['id'] or session['activity'] != 6
-                or session['details']['item'] != 'workout_short'
+                or session['details']['item'] != item
                 or type(duration) is not int or duration < 60 or not session['started_at']):
-            raise ValueError('Expected a completed short workout')
+            raise ValueError(f'Expected a completed {item}')
         saved[row['id']] = session['started_at']
     if not previous.items() <= saved.items() or len(set(saved.values())) != len(saved):
         raise ValueError('A workout was replaced or saved twice')
