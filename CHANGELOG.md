@@ -6,6 +6,7 @@
 - Breathing Patterns shows the chosen preset and duration on the card. Results preserve zero-length holds and all digits of longer holds.
 - Workouts and other guided exercises save in the background and create less temporary data, which leaves fewer pauses.
 - Results open without a two-second freeze on 64-bit Android phones.
+- A finished workout opens its results with a shorter pause.
 - On the web, Breeze says so when it could not load and offers to try again, instead of staying blank.
 - Practice now offers simple banners for each exercise and groups Customize settings by activity and audio.
 

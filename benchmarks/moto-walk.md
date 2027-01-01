@@ -1445,3 +1445,27 @@ The test repeated the full 7-minute workout with the data of build 344.
 Building the Results view (27 ms), its tree (49 ms) and its layout make up the rest of the
 first gap. All 87,833 history days and 10,000 tasks were kept, and the app offered to
 resume a workout after a force-stop.
+
+## Build 346: a shorter pause when Results opens
+
+Results now shows the mood choice after the session is saved, one frame later than the rest.
+Before that it could not be used, and the habit offer pushed it down. Ziran UI
+[6bed8f16](https://git.waozi.xyz/ziran/ziran-ui/commit/6bed8f16ace46d7330d84edd6f7c4eb93ed8dcd7)
+also paints radial gradients outward from the center and mirrors the other half: a similar glow
+took 21 ms before and 10 ms after on the Moto, with 13.2 million identical random pixels.
+Ziran 0.14.1 does not contain that commit, so a build with 0.14.1 draws the glow as before.
+
+One full 7-minute workout with the data of build 345:
+
+| Build | Intervals 10–420 s | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 345 | 23603 | 17.32 | 17.39 | 86.62 | 11 | 0 | 419,456 |
+| 346 | 23561 | 17.32 | 17.38 | 104.08 | 10 | 1 | 411,720 |
+
+| At the end | First gap (ms) | Second gap (ms) | Results capture (ms) |
+| --- | ---: | ---: | ---: |
+| 345 | 190.5 | 104.0 | 75.0 |
+| 346 | 121.3 | 103.9 | 54.8 |
+
+What is left in the first gap: view 20 ms, tree 32 ms, layout 7 ms, capture 55 ms. The second gap
+adds the habit offer and the mood choice. All 87,833 history days and 10,000 tasks were kept.
