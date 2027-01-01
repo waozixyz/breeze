@@ -30,7 +30,25 @@ KEPT = dict(habits=200, days=87833, lists=100, tasks=10000, task_ids=10000)
 GAP, SLACK, REST = 30, 700, 1000  # ms
 
 
-def opening(stamps, after, quiet):
+def gap_work(start, end, spans):
+    """Wall time inside logged work during a presentation gap, in ms.
+
+    Runtime frames include the callbacks, tree and layout. Capture and GC can
+    overlap them. Count the union once. Time outside these spans might include
+    scheduling, storage or display waits and missing log entries.
+    """
+    intervals = sorted((max(start, s['start_ms']), min(end, s['end_ms'])) for s in spans
+                       if s['phase'] in ('frame', 'capture', 'submit', 'collection')
+                       or s['phase'].startswith('collection-'))
+    covered, cursor = 0, start
+    for lo, hi in intervals:
+        if hi > max(cursor, lo):
+            covered += hi - max(cursor, lo)
+            cursor = hi
+    return dict(logged_ms=round(covered, 1), outside_ms=round(end - start - covered, 1))
+
+
+def opening(stamps, after, quiet, spans=None):
     """The gaps between displayed frames while Results opens, in ms.
 
     STAMPS are presentation times in ns and AFTER is a displayed frame during
@@ -48,10 +66,19 @@ def opening(stamps, after, quiet):
     if rest is None:
         raise ValueError('Results did not come to rest')
     slow = [(a, length) for a, length in gaps if rest - SLACK <= a < rest and length > GAP]
-    return dict(later_frames=sum(a >= rest for a, _ in gaps),
-                gaps_ms=[round(length, 1) for _, length in slow],
-                longest_ms=round(max((length for _, length in slow), default=0), 1),
-                total_ms=round(rest - slow[0][0], 1) if slow else 0)
+    result = dict(later_frames=sum(a >= rest for a, _ in gaps),
+                  gaps_ms=[round(length, 1) for _, length in slow],
+                  longest_ms=round(max((length for _, length in slow), default=0), 1),
+                  total_ms=round(rest - slow[0][0], 1) if slow else 0)
+    if spans is not None:
+        # The trace uses AFTER as its origin. Keep a gap on exactly one side
+        # of the same boundary as opening(), even if it straddles that point.
+        playback = [length for a, length in gaps if a < rest - SLACK]
+        result['playback'] = dict(intervals=len(playback), over_50_ms=sum(g > 50 for g in playback),
+                                  longest_ms=round(max(playback), 1) if playback else None)
+        result['gap_work'] = [gap_work(a - after / 1e6, a - after / 1e6 + length, spans)
+                              for a, length in slow]
+    return result
 
 
 def idle_work(work_spans, log, last, quiet):
@@ -162,7 +189,7 @@ def measure(probe, folder, three_minute):
         (folder / f'frames{number}.json').write_text(json.dumps(sorted(frames.all)))
         saved = probe['check_short_workout'](saved, item, expected_seconds=180 if three_minute else None)
         # Long waiting means that another app kept the phone busy.
-        result['openings'].append(dict(opening(frames.all, after, quiet), saved_workouts=len(saved),
+        result['openings'].append(dict(opening(frames.all, after, quiet, spans), saved_workouts=len(saved),
                                        running_memory=running_memory, results_memory=memory(),
                                        idle_2_to_6s=idle,
                                        running_s=round(work[0] / 1e9, 2), waiting_s=round(work[1] / 1e9, 2)))

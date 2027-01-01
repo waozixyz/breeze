@@ -38,6 +38,24 @@ class ShortWorkouts(unittest.TestCase):
         self.assertEqual(script['opening'](stamps(*[17] * 60, 104, 52), 0, 20000),
                          dict(later_frames=0, gaps_ms=[104, 52], longest_ms=104, total_ms=156))
 
+    def test_gap_work_and_playback(self):
+        # Two 100 ms gaps with different causes. Ignore late frames and
+        # nested work, including a collection that overlaps the capture.
+        times = stamps(85, 50, 51, *[17] * 40, 100, 100, 1300, 55)
+        start = (times[-5] - times[1]) / 1e6
+        spans = [dict(phase=phase, start_ms=start + a, end_ms=start + b)
+                 for phase, a, b in [('tree', 0, 30), ('frame', -10, 40), ('capture', 30, 50),
+                                     ('collection-mark', 45, 55), ('submit', 90, 105),
+                                     ('frame', 180, 230), ('frame', 300, 400)]]
+        measured = script['opening'](times, times[1], 0, spans)
+        self.assertEqual(measured['playback'], dict(intervals=13, over_50_ms=1, longest_ms=51))
+        self.assertEqual(measured['gap_work'], [dict(logged_ms=65, outside_ms=35),
+                                                dict(logged_ms=25, outside_ms=75)])
+        self.assertEqual(measured['later_frames'], 2)
+        short = script['opening'](stamps(100), 1_000_000_000, 1500, [])
+        self.assertIsNone(short['playback']['longest_ms'])
+        self.assertEqual(short['gap_work'], [dict(logged_ms=0, outside_ms=100)])
+
     def test_idle_runtime_frames(self):
         spans = touch['moto']['work_spans']
         last = 1_000_000_000
