@@ -1791,3 +1791,44 @@ one process. Each workout was saved exactly once. Both guests retained 200 habit
 days, 100 lists and 10,000 distinct tasks. Neither run showed late frames. Both pairs of
 Results screenshots matched below the status bar. The script removed both test installs
 and checked absence. APK SHA-256 prefixes were `3cb78930` and `e3c5e44b` respectively.
+
+## Saving during the first Results paint
+
+January 1, 2027. Two full 3-Minute Workouts per build on the Moto e6 play, one process
+per pair. `moto-short-workouts.py --three-minute` used the offline ARMv7 AOT package,
+the same 17.13 ms reported display period, Ziran `c18e04aec`, UI `50db8f9` and compiler
+`44687633`. The first row is the previous measurement above. The release SDK pin remains
+`54772926d`. Times measure gaps between presentations, including any wait for storage.
+
+| Breeze / Practice | First gaps (ms) | First total (ms) | Second gaps (ms) | Second total (ms) | Peak RSS (KiB) |
+|---|---|---:|---|---:|---:|
+| `9e6f1536f` / `54a2bc13` | 52.0, 138.5 | 190.5 | 138.7 | 138.7 | 423,372 |
+| `b48d868c7` / `b2c172bc` | 51.9, 121.2 | 173.1 | 52.0, 155.9 | 207.8 | 424,208 |
+| `c7af12011` / `a0590773` | 86.6, 103.9 | 190.6 | 51.9, 34.6 | 86.6 | 411,412 |
+
+The middle build starts a local save before painting Results when the writer is free.
+It reads projected history directly and drops references to the completed animation.
+The final build consumes the initial pending reply immediately. On the first ready
+frame it asks for the receipt by ID and reads back history. Recovery still requires
+both a successful receipt and the matching stored session before clearing the draft.
+
+The first opening still builds the summary and then the saved page. Those trees took
+22.7 and 24.3 ms on the final build, layout 10.5 and 12.8 ms, and capture 15.6 and
+20.6 ms. The longest gap shrank, but the first total was unchanged. The second opening
+had trees of 30.9 and 8.7 ms. Neither opening met the 50 ms maximum gap target.
+One pair per build cannot establish a repeatable latency or memory improvement.
+
+Peak RSS was already 411,412 KiB during the first workout on the final build. Neither
+Results opening raised it. Resident memory on the home card and after each workout was
+364,800, 356,756 and 322,032 KiB. Peak was 2.8% below the preceding section's 423,372
+KiB but still 5.5% above the earlier 390,100 KiB reference with other build inputs.
+The final build logged 24 and 20 runtime frames taking 152.2 and 148.5 ms in seconds
+2–6 after the last presentation. These are frame spans, not CPU time. All four new
+openings had zero late presentations.
+
+The two new APK / image SHA-256 prefixes were `9f1e9eea` / `56b697a9` and `90d476fc` /
+`79fbc523`. Starting battery temperatures were 31 and 33 °C. Both runs stored each
+180-second workout exactly once, retained 200 habits, 87,833 days, 100 lists and
+10,000 distinct tasks and verified removal of the test package. Corresponding Results
+screens were pixel-identical below the status bar. The private Linux fixture passed
+all 19 badge cases, including the check that alerts stay off until re-enabled.
