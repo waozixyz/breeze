@@ -1638,14 +1638,12 @@ The first opening is not proven faster: its medians did not fall. The second had
 tasks were kept. Of three compared Results screens of build 374, all matched build 373 except for
 the workout's duration in one.
 
-These runs did not confirm the two saved sessions on the phone. The guest's Practice history
-is an account document, separate from the settings database. For the next two-workout run,
-start with `saved = {}` in the fresh offline guest scenario. Call
-`saved = touch['check_short_workout'](saved)` from `moto-practice-touch.py` after each Results
-measurement, before leaving the page or uninstalling the test APK. This reads the guest document
-outside the timed interval and requires one new short workout with a distinct start time while
-preserving the previous session. Run `python3 -B benchmarks/check-practice-stages.py` for the
-offline checks.
+Builds 373 and 374 did not verify the saved sessions on the phone. For repeat measurements,
+use `benchmarks/moto-short-workouts.py`. After each timed opening it checks the guest history
+document for one new `workout_full` record and verifies that the earlier session is still present.
+The default `workout_short` check is for the separate 3-Minute Workout preset. Run both
+`python3 -B benchmarks/check-practice-stages.py` and `python3 -B benchmarks/moto-short-workouts-test.py`
+for the offline checks.
 
 ## Breeze 47cda262c: Results after two shortened 7-Minute Workouts
 
