@@ -1,22 +1,21 @@
 # Changelog
 
 ## [Unreleased]
-- Google Play: buy and spend Dew without an account. Create one later on the same page and the Dew comes along.
-- Tap your Dew in Practice to open the page that sells it. Back returns to Practice.
-- Breathing Patterns shows the chosen preset and duration on the card. Results preserve zero-length holds and all digits of longer holds.
-- Workouts and other guided exercises save in the background and create less temporary data, which leaves fewer pauses.
-- Results open without a two-second freeze on 64-bit Android phones.
-- Workouts change exercises without a pause, and a finished one opens its results sooner.
-- On the web, Breeze says so when it could not load and offers to try again, instead of staying blank.
-- Practice now offers simple banners for each exercise and groups Customize settings by activity and audio.
 
-- Profile → About now explains how to use Lumi before you open Telegram.
-
-- Habit details, statistics and the shop reuse indexed history. Editing a task skips unchanged tasks in other lists.
-- Tai Chi steps put the duration below the name. English workout summaries handle single exercises and rounds.
-- Practice reuses the current guest selection during playback and skips a redraw when no break notice is visible. Yoga prepares the guide and Android scene before Start, reuses its clock and skips repeated audio commands. Android draws the guide at screen resolution with wider mat stripes. The mat stays in frame through turns.
-- Yoga, Tai Chi and Workout reuse fixed joint rotations and camera calculations while the view stays fixed. Yoga and Workout reuse joint, placement and camera storage. Workout progress now fills the entire bar, and saving an interrupted workout no longer pauses the guide. Yoga updates step instructions in place and skips layout when the breathing cue and bar stay unchanged.
-- On Linux, Practice scenery uses fewer frames when the pointer rests. Hidden windows pause scenery and defer page preparation.
+- Workouts switch exercises more smoothly, and the progress bar now fills all the way.
+- Guided sessions save in the background so the guide keeps moving, even when a workout is interrupted.
+- Results open sooner after a workout. Fixed a two-second freeze on 64-bit Android phones.
+- Breathing Patterns shows your chosen preset and duration. Results keep zero-length holds and show longer holds in full.
+- Yoga starts faster on Android, keeps the mat in view through turns and shows clearer stripes on the mat.
+- Yoga, Tai Chi and Workout use less processing power to animate the guide.
+- Practice has a banner for each exercise. Customize groups settings by activity and audio.
+- Tai Chi shows each step’s duration below its name. English workout summaries use the correct singular for one exercise or round.
+- Habit details, statistics and the shop open faster with long histories. Editing a task skips unchanged lists.
+- In the Google Play edition, you can buy and spend Dew without an account. Your balance carries over if you create one later.
+- Tap your Dew balance in Practice to open the shop. Back takes you straight to Practice.
+- Profile → About explains how to use Lumi before you open Telegram.
+- If the web app fails to load, you can retry from the error screen.
+- On Linux, Practice uses less CPU when the pointer is still and pauses the scenery when the window is hidden.
 
 ## [2.3.9] - 2026-12-30
 
