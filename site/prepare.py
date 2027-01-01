@@ -46,6 +46,8 @@ def main():
         parser.error('Web app does not match the release')
     output.mkdir()
     shutil.copytree(source / 'static', output, dirs_exist_ok=True)
+    # Give share cards a fresh URL while keeping older og.jpg links working.
+    shutil.copyfile(output / 'og.jpg', output / 'inner-breeze-share.jpg')
     shutil.copyfile(source / 'index.html', output / 'index.html')
     for name in ('css', 'themes'):
         shutil.copytree(source / name, output / name)
