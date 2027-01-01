@@ -1832,3 +1832,60 @@ The two new APK / image SHA-256 prefixes were `9f1e9eea` / `56b697a9` and `90d47
 10,000 distinct tasks and verified removal of the test package. Corresponding Results
 screens were pixel-identical below the status bar. The private Linux fixture passed
 all 19 badge cases, including the check that alerts stay off until re-enabled.
+
+## Moto memory during two complete workouts
+
+January 1, 2027. Each fresh offline ARMv7 AOT install ran two full 180-second workouts
+in one process on the Moto e6 play. The command was
+`python3 -B benchmarks/moto-short-workouts.py --three-minute OUTPUT_DIRECTORY`.
+The reference is Breeze `c7af12011` from the preceding section. Memory is in KiB.
+Paired readings follow workout order. Playback samples were taken after 140 seconds.
+
+| Build | Home RSS | Playback RSS | Results RSS | Peak RSS |
+|---|---:|---:|---:|---:|
+| Reference | 364,800 | — | 356,756 / 322,032 | 411,412 |
+| Release unused pages | 347,656 | 308,028 / 310,708 | 322,432 / 324,720 | 392,680 |
+| Cache workout properties and equipment | 354,524 | 328,484 / 322,764 | 343,852 / 334,956 | 413,004 |
+| Limit growth between collections | 343,568 | 291,324 / 286,648 | 278,560 / 294,936 | 349,400 |
+
+The first build also avoided copying the full history of habit days and released the
+finished workout's frame callback. The second reused property names and equipment in
+the native pose reader. The final runtime schedules collection after at most 32 MiB
+of new heap growth on 32-bit hosts. Peak RSS reached 349,400 KiB during the first
+workout and stayed there through both saves, 62,012 KiB (15.1%) below the reference.
+Only one pair ran per build. Repeat with matched compiler inputs to check the gain.
+
+| Build | First gaps (ms) | First span (ms) | Second gaps (ms) | Second span (ms) |
+|---|---|---:|---|---:|
+| Reference | 86.6, 103.9 | 190.6 | 51.9, 34.6 | 86.6 |
+| Release unused pages | 51.9, 103.9 | 155.8 | 103.9 | 103.9 |
+| Cache workout properties and equipment | 34.7, 51.7, 104.1 | 346.5 | 34.6 | 51.9 |
+| Limit growth between collections | 155.9, 104.0 | 259.9 | 121.3 | 121.3 |
+
+Spans include normal frames between gaps. In the 346.5 ms span the first gap occurred
+during animation and the final two gaps covered 155.8 ms. Across all six recorded
+playback segments (roughly the last 40 seconds, excluding the final 700 ms), no gap
+exceeded 50 ms. The final build's playback maxima were 34.8 and 34.7 ms.
+
+Both Results openings on the final build were slower than the reference and missed
+the 50 ms maximum gap target. Neither opening logged a collection. A 32.5 ms mark
+phase ran 9.39 seconds before the first opening. The first page callback took 56.7 ms.
+Building the summary and confirmed page took 68.6 and 26.7 ms, layout took 12.7 and
+12.5 ms and capture took 19.8 and 18.2 ms. The second opening's trees took 11.3 and
+7.3 ms. Frame callbacks continued between builds. These traces do not isolate save time.
+
+| Breeze | Practice | SDK base | ZX runtime tested | APK SHA-256 prefix |
+|---|---|---|---|---|
+| `9c4fdaf41` | `a4b223f4` | `a30d2c33d` | `121574a` | `0b4bb8aa` |
+| `7bd247cd7` | `03171822` | `2db233be6` | `121574a` | `70db4955` |
+| `7bd247cd7` | `03171822` | `3512c396a` | `3da7872` | `fa0e1af7` |
+
+All three used Habits `f3f8d56`, UI `50db8f9` and image SHA-256 prefix `2c8572b6`.
+The first and last builds included local runtime changes identified by their eventual
+commits above. The shared compiler moved from `34dc4e4a` to Java/JVM changes committed
+as `b298c4e5` during the last build. The release SDK pin remains `54772926d`.
+
+Each workout saved exactly once. Each guest retained 200 habits, 87,833 days, 100 lists
+and 10,000 distinct tasks. Corresponding Results screens matched pixel for pixel below
+the status bar. There were no late presentations. Removal of all three test installs
+was verified.
