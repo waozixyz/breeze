@@ -42,6 +42,8 @@ try:
     run(compiler, 'install')
     if manifest.read_bytes() != original_manifest or lock.read_bytes() != original_lock:
         raise AssertionError('Pinned restore rewrote the manifest or lock')
+    # The empty cache also lacks the liboqs source that release/prepare.sh makes.
+    run('sh', root / '../../ziran/ziran/modules/oqs/prepare.sh')
     run(compiler, 'check', 'app.tsx')
     run(compiler, 'build', 'app.tsx', '-o', artifacts / 'breeze.zx')
     if args.navigation:
