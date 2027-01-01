@@ -1724,3 +1724,70 @@ absence. APK and image SHA-256 prefixes were `2348cfe4` / `ee85e68d` before the 
 `843a9c09` / `71085ef5` after. Both used local links, Practice `54a2bc13`, Ziran `89b31b6af`
 and compiler checkout `69b4595e`. The Java frontend had concurrent uncommitted edits.
 These development builds do not establish release-pin performance.
+
+## Moto ARMv7 drawing of matching corners
+
+On January 1, 2027, Ziran UI `5b6e53f` replaced repeated sampling of identical corners with
+reflection. On ARMv7 Android, NEON reverses eight pixels at once. A tile spanning one axis
+can reflect along that axis. A complete box can reuse a single quadrant. Gradients, uneven
+borders and inset shadows still need independent sampling.
+
+A native test compared `16d931a5`, reflection in C, and reflection with NEON on the Moto
+e6 play. Each column gives mean microseconds per whole box across nine batches of ten draws
+after warmup, rotating the order each batch. All boxes had a one-pixel solid border and
+premultiplied output. These timings exclude GPU upload, page layout and presentation.
+
+| Width × height | Radius | Previous | Reflection in C | Reflection with NEON |
+|---|---:|---:|---:|---:|
+| 52 × 53 | 26 | 1,300 | 389 | 388 |
+| 53 × 52 | 26 | 1,297 | 327 | 327 |
+| 59 × 59 | 29 | 1,504 | 381 | 379 |
+| 375 × 84 | 42 | 2,298 | 613 | 596 |
+| 590 × 84 | 42 | 2,315 | 637 | 608 |
+| 512 × 84 | 42 | 2,309 | 628 | 605 |
+| 396 × 74 | 15 | 981 | 288 | 270 |
+
+Most of the gain came from sampling fewer pixels. NEON saved another 3–6% on the four
+wide boxes. On Linux and again on the Moto, 2,200 varied boxes and tiles in both alpha
+formats matched the previous pixels and stride padding in all 4,400 comparisons. Eight
+Linux gradient and shadow controls also matched the previous hashes.
+
+The first app run still spent 1.4–1.8 ms on each of three 59 × 59 boxes and about 2 ms
+on each of two wide buttons. The original restriction to radii in multiples of 1/256 px
+excluded some scaled radii. Ziran UI `50db8f9` checks the exact positions of the
+outer, inner and background edges independently along each axis. Its 13,000 comparisons
+per platform passed, including radii within a quarter pixel of half the short side.
+With a scale of 720/411 in the native test, a 59 × 59 box with a 16 CSS pixel radius took
+377 µs instead of 1,507 µs. A 296 × 70 box with a 20 CSS pixel radius took 489 µs instead
+of 1,918 µs. These are isolated draws, separate from the measurements in Breeze.
+
+Both offline ARMv7 AOT runs used Breeze `eaecc592b`, Practice `54a2bc13`, the same app
+image (`71085ef5`) and local compiler `44687633`. The APKs contained the NEON instructions
+in the native renderer. Ziran moved from `6838e4da3` to `c18e04aec` between builds, which
+also moved the text and process modules. The Breeze release SDK pin stayed unchanged.
+The battery started at 32 and 34 °C respectively. Thermal status was unavailable.
+
+| Ziran UI | First Results gaps | First total | Second Results gaps | Second total | Peak RSS |
+|---|---|---:|---|---:|---:|
+| `5b6e53f` | 86.6, 103.9 ms | 190.5 ms | 155.9 ms | 155.9 ms | 431,176 KiB |
+| `50db8f9` | 52.0, 138.5 ms | 190.5 ms | 138.7 ms | 138.7 ms | 423,372 KiB |
+
+On the first opening, the two scene captures went from 18.0 and 23.0 ms to 14.3 and
+17.7 ms. No rounded box crossed the renderer's 1 ms reporting threshold in the updated
+opening. Building the summary and then the saved page took 24.7 and 23.1 ms, with 9.1
+and 12.4 ms for layout. The habit offer depends on the stored session and the mood
+choices appear once the pending write ends. The first opening still took 190.5 ms.
+
+The second opening had a different pattern. In the revised run the two trees took 14.0
+and 8.3 ms. There were several short runtime frames with callbacks during the 138.7 ms
+without a new presentation. That gap does not measure a continuous draw or a disk write.
+Trace the save request, receipt and subsequent presentation together to separate them.
+One run per build cannot establish an opening or memory improvement. Both missed the 50 ms
+gap target. The final peak RSS was 8.5% above the preceding section's 390,100 KiB, beyond
+the 5% limit in that single comparison. Repeat with matched compiler inputs.
+
+Each run used two complete 180-second workouts, a reported refresh period of 17.13 ms and
+one process. Each workout was saved exactly once. Both guests retained 200 habits, 87,833
+days, 100 lists and 10,000 distinct tasks. Neither run showed late frames. Both pairs of
+Results screenshots matched below the status bar. The script removed both test installs
+and checked absence. APK SHA-256 prefixes were `3cb78930` and `e3c5e44b` respectively.
