@@ -75,6 +75,7 @@ let activeLocale = 0;
 let active: HabitsTabSession | undefined;
 const chat = createChat({
   agreement: lumiAgreement,
+  guest: () => accountSession()?.owner === "",
   accountData: { version: "breeze-1", disclosure: (locale) => t(locale, "lumi_data") },
   ask: (messages) => {
     const key = accountKey();

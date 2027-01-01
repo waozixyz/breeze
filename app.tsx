@@ -532,9 +532,11 @@ export function App() {
     runFrame();
     loadLauncher();
     practice.frame();
-    takeOverWindow();
-    takeOverFrame(practiceSession);
-    offerHandOver(() => diarySession.keepDraft());
+    if (Platform.OS !== "web") {
+      takeOverWindow();
+      takeOverFrame(practiceSession);
+      offerHandOver(() => diarySession.keepDraft());
+    }
     appearance.frame(0);
     // TEST-ONLY (BREEZE_GUEST_AUTOPEN=1): private-display end-to-end runs
     // open the Guests page and start the pinned install instead of driving

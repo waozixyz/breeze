@@ -16,12 +16,13 @@ It opens directly in chat. [Apps](../src/navigation/launcher.tsx) owns launcher 
   A check-in uses the active Habits session and its own persistence rules.
 - Lumi keeps chat history for the selected account. It reads the latest 20
   messages on entry and loads older messages on request.
-- To use Lumi online, open the wrench, review the account connection and agree.
+- To use Lumi online, open the wrench, review the privacy details and agree.
+  Guests can chat without signing in. A device-local guest ID tracks the daily allowance.
   The account server receives up to four chat messages. Its model can request
   saved habits, check-ins, lists, practice history and diary entries
   for the current account. Tool results stay out of saved chat history.
   Earlier chat-only approval requires a new decision. Switching offline
-  cancels pending reads. A custom provider has no local data tools.
+  cancels pending reads.
 - In Profile → About, open Report a bug via Lumi to type a report. Lumi can also
   open a draft from chat. Review the text and press Send to submit through your
   account. Breeze confirms delivery when the server returns the report ID.

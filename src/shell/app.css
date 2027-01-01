@@ -298,6 +298,8 @@
     max-width: 78%;
   }
   .breeze .lumi-history .lumi-user {
+    /* End alignment disables stretching. Give the flex bubble room before wrapping. */
+    width: 78%;
     align-self: flex-end;
     margin-left: 0;
   }
