@@ -6,7 +6,7 @@ import runpy
 import shutil
 import subprocess
 
-from sdk_pins import required_modules
+from sdk_pins import check_toolchain, required_modules
 
 root = Path(__file__).resolve().parents[1]
 tools = ('git', 'gh', 'aapt', 'zipalign', 'apksigner', 'jarsigner', 'keytool', 'fdroid', 'unzip', 'systemctl')
@@ -21,7 +21,11 @@ sdk = scanner['release_sdk']()
 if not os.access(sdk, os.X_OK):
     raise SystemExit(f'The pinned SDK is not executable at {sdk}')
 packages = json.loads((root / 'ziran.lock').read_text())['packages']
-required_modules(sdk.parent, 'HEAD', packages)
+try:
+    check_toolchain(sdk.parent)
+    required_modules(sdk.parent, 'HEAD', packages)
+except ValueError as error:
+    raise SystemExit(f'Release SDK mismatch: {error}') from None
 if subprocess.run(['systemctl', '--user', 'is-active', '--quiet', 'breeze-release.timer']).returncode:
     raise SystemExit('The Inner Breeze release timer is inactive')
 # Import the same scanner dependencies as the release verifier, without running a scan.

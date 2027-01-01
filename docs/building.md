@@ -115,6 +115,10 @@ in `CHANGELOG.md` and move the finished entries under the new date. On Omega run
 `./release/update-version.sh --check-host` before pushing `master`. This checks
 the pinned SDK, Android verification tools and release timer before changing the
 version files. Run `python3 -B release/check-host.py` to check the host alone.
+The check compares the local compiler and other toolchain checkouts with the
+SDK's recorded revisions, including nested frontends. It reports mismatches
+and tracked edits without changing any checkout. Website and coverage work
+does not affect this check.
 Keep work in progress under `Unreleased`. A new dated
 version starts the release automatically. Edits to notes for the current version
 and undated entries do not publish another APK.

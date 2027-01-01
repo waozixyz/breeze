@@ -35,7 +35,7 @@ def checkout(repo, name, commit):
 
 
 sys.path.insert(0, 'release')
-from sdk_pins import required_modules
+from sdk_pins import TOOLCHAIN, required_modules
 
 workspace = Path(sys.argv[1])
 revision = sys.argv[2]
@@ -44,8 +44,7 @@ packages = json.loads(Path('ziran.lock').read_text())['packages']
 # Only the toolchain still uses gitlinks. Ziran resolves the locked module graph.
 checkout(sdk, 'ziran/ziran', revision)
 modules = required_modules(sdk, revision, packages)
-download(sdk, 'submodule', 'update', '--init', '--recursive', '--depth=1', '--jobs=3', '--',
-         'spec/zx-spec', 'zx-runtime', 'zx-runner', 'src/compiler', 'src/ui', 'src/platform')
+download(sdk, 'submodule', 'update', '--init', '--recursive', '--depth=1', '--jobs=3', '--', *TOOLCHAIN)
 subprocess.run(['./ziran', 'modules', 'install', *modules], cwd=sdk, check=True)
 
 # The application sources are pinned by Breeze, independently of the SDK.
