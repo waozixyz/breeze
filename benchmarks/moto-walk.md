@@ -2008,3 +2008,104 @@ Across seven installs all 14 workouts saved exactly once. Each guest kept
 200 habits, 87,833 days, 100 lists and 10,000 distinct tasks. Corresponding
 Results screens matched pixel for pixel below the status bar. There were no
 late presentations. Each run verified removal of its disposable package.
+
+## Moto Results timing at the storage worker
+
+January 1, 2027. The offline ARMv7 AOT test used the retained Results build's
+portable image `20c41bed88fde435f097dcfbaf0a556b8f3d7174674ef1157b6cbedbb366d175`.
+The diagnostic APK was `f345577d28a165e1ce94098899e78a9be6d1a381a52ddc164123593a4a4494d1`.
+The native binary differs from the earlier test. The local SDK and compiler had
+moved, and temporary probes in the POSIX storage worker recorded monotonic times
+for enqueue, job start and end, and the two `fsync` calls. They recorded operation
+kind, status and byte counts without document contents. Memory samples used
+`/proc` and `dumpsys meminfo` outside the measured end of each workout.
+
+Each run of `moto-short-workouts.py --three-minute` played two full workouts.
+All durations below are milliseconds. Queue measures the history write waiting
+behind the final recovery checkpoint. Flush is the part of history write time
+spent syncing the file and parent directory. Controls measures the layout request
+on confirmation. The display span starts at the first gap over 30 ms. These
+columns overlap and cannot be added together.
+
+| Run and workout | Draft write | History queue | History write | Flush | Results tree | Controls | Display span |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A, first | 57.0 | 39.4 | 69.0 | 67.6 | 33.8 | 15.7 | 190.5 |
+| A, second | 10.3 | 0.1 | 15.5 | 13.9 | 16.2 | 3.9 | 51.9 |
+| B, first | 56.6 | 43.1 | 98.4 | 97.1 | 32.4 | 18.0 | 207.8 |
+| B, second | 7.6 | 0.2 | 15.3 | 13.7 | 17.3 | 3.4 | 51.9 |
+
+`finishWorkout` queues a final recovery draft and then the session. One
+storage worker handles both. On the first workouts the session became durable
+51.7 and 84.0 ms after the initial Results capture ended. On the repeats it
+finished 8.5 and 9.2 ms before that capture ended. The confirmation frame
+started 7.6–14.5 ms after durability across all four openings. The empty draft
+write started after confirmation processing began. Its duration is outside the
+wait for the receipt. No collection overlapped an opening.
+
+In run B the history document grew from 7,110 to 7,754 bytes. Its awards
+occupied 6,353 bytes both times. Of 165 regular recovery writes in the four
+playback windows before the final 700 ms, 38 took over 50 ms. The median was
+15.2 ms, the 90th percentile 77.1 ms and the maximum 112.0 ms.
+
+The earlier 103.9 and 121.2 ms repeat spans did not recur. A delayed receipt
+fits the earlier callbacks, but those runs had no worker probes. The display
+span also depends on which frame first crosses 30 ms. From the start of the
+frame that built Results to the last presentation, the repeats took 94.8 and
+94.5 ms. For future tests, time both the first visible summary and the moment
+its controls become usable from the same workout completion event.
+
+A useful next test is a single durable transaction for session completion
+and recovery state. Preserve the last recoverable draft until commit, keep the
+session ID stable and acknowledge only a successful commit. Test a process kill
+on either side of commit, a full disk, concurrent edits and seeking back during
+the final animation. A seek can still change the result during that animation.
+
+Each of the four workouts saved exactly once. Each run kept 200 habits,
+87,833 days, 100 lists and 10,000 distinct tasks. Corresponding Results
+captures matched below the status bar. No playback gap exceeded 34.7 ms in
+the sampled intervals before the last 700 ms.
+
+## Moto memory by stage and packaged assets
+
+Each fresh guest opened Habits once, then the test stopped that package and
+restarted it with the specified data. The route through Lists and Practice ended
+on the 3-Minute Workout card. Peak RSS is the high water mark of the restarted
+process through that card. Graphics is Android's separate memory category at the
+card and should not be added to RSS. All values are MiB.
+
+| Guest data | Peak RSS | Card RSS | Card anonymous RSS | Card file RSS | Card graphics |
+|---|---:|---:|---:|---:|---:|
+| Fresh guest | 272.2 | 248.1 | 124.1 | 123.7 | 67.8 |
+| 200 habits and 87,833 days | 321.9 | 294.1 | 171.0 | 122.8 | 57.0 |
+| 100 lists and 10,000 tasks | 304.3 | 264.1 | 141.4 | 122.5 | 55.6 |
+| Both, A | 338.8 | 304.1 | 184.8 | 119.0 | 65.1 |
+| Both, B | 348.4 | 309.3 | 185.4 | 123.7 | 54.2 |
+
+The full runs peaked at 342.6 and 348.4 MiB. Both were within 4 MiB of
+those peaks before starting a workout. The single-condition samples indicate
+where to investigate and cannot isolate every allocation. The Habits v1 test
+document was 13,635,414 bytes. Its UTF-16 text alone needs 27,270,828 bytes.
+`habits/data/document.ts` keeps the original text for conditional updates.
+`compact-days.c` temporarily converts the envelope to UTF-8 and builds a record
+for every day. The existing history format limits edits to changed days, but
+`restoreHistory` still reads the full base. A bounded reader could retain the
+validated generation and range index and materialize only requested rows.
+Any change must preserve conflicting edits, day order, backups and recovery.
+Each of the five tests verified that its disposable package was removed.
+
+The 31.06 MiB diagnostic APK used 16.17 MiB for the compressed native library,
+10.12 MiB for `app.zx` and 3.66 MiB for the two guide files. The Android host
+keeps the 19.32 MiB uncompressed ZX buffer open. The image reader borrows binary
+resources from it and copies text into UTF-16 strings. Matching text literals of
+at least 150 units against packaged translation sources by SHA-256 identified
+393 catalogs occupying 6,267,265 bytes in the image and 6,269,562 bytes of string
+payload. The same sources use 3,769,166 bytes as UTF-8. These are byte counts,
+not measured RSS savings.
+
+All 204 binary literals had distinct hashes. The 174 WebPs and 16 PNGs use
+4.09 MiB encoded. Their full RGBA sizes sum to 91.73 MiB if decoded together.
+The two VRMs are separate from the image. Each contains eight textures.
+Their RGBA totals are 14.5 and 16 MiB before mipmaps. Three textures match across guides,
+accounting for 160,540 repeated encoded bytes. This inventory cannot determine
+which textures were resident. Three's background parser temporarily copies the
+selected VRM, then releases that copy when it joins the worker.
