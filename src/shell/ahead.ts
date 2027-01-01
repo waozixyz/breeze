@@ -1,6 +1,6 @@
 import { AppState } from "react-native";
 import type { Signal } from "ziran";
-import { homeDialogs, startAhead } from "waozi/practice/embedded";
+import { homeDialogs, practiceScrollKey, startAhead } from "waozi/practice/embedded";
 import { nativeTab, page, pins } from "../navigation/launcher-state";
 import { tab, type Tab } from "./state";
 
@@ -50,6 +50,9 @@ function nextStart(shown: string): Preparation | undefined {
 export function nextPage(): Preparation | undefined {
   // A hidden banner yields idle frames. Do not spend them building other pages.
   if (AppState.currentState === "background") return undefined;
+  // Preparing a tab also rebuilds the visible page before the next tap.
+  // Keep Results ready for a mood or Done. Its tree has no home dialogs to warm.
+  if (tab.value === "practice" && practiceScrollKey() === "practice-results") return undefined;
   const shown = tab.value === "profile" ? page.value : tab.value;
   built[shown] = true;
   // Every speculative page forces a synchronous restore of the visible list.

@@ -252,8 +252,8 @@ def idle(image, _):
         app.gone()
         app.shown()
         app.gone()
-        # The shell first prepares its other pages, as it does after every change.
-        app.watch(5)
+        # Include the first quiet second, when the shell would prepare other tabs.
+        assert app.state['screen'] == 'results', app.state
         redraws = app.redraws(6)
         assert not redraws, redraws
 
