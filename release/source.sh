@@ -39,9 +39,9 @@ revision = sys.argv[2]
 sdk = workspace / 'ziran' / 'ziran'
 packages = json.loads(Path('ziran.lock').read_text())['packages']
 # The SDK build and its symlinks read the compiler, runtime, specification and
-# module submodules at the SDK's own pins.
+# module submodules at the SDK's own pins. The compiler's front ends are its own.
 checkout(sdk, 'ziran/ziran', revision)
-download(sdk, 'submodule', 'update', '--init', '--depth=1', '--jobs=4')
+download(sdk, 'submodule', 'update', '--init', '--recursive', '--depth=1', '--jobs=4')
 
 # The application sources are pinned by Breeze, independently of the SDK.
 for name, record in packages.items():
