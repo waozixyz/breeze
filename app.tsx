@@ -617,7 +617,7 @@ export function App() {
         const audioChanged = audioMigrationFrame(backupBusy() || practiceRunning() || clearing());
         const syncChanged = syncFrame();
         const agreementChanged = pollLumiAgreement();
-        const listsChanged = listSession.pollLists();
+        const listsChanged = listSession.pollBackground();
         const themeChanged = appearance.frame(time);
         if (!player() && !floating()) {
           practicePicture?.hide();

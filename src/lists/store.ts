@@ -1,9 +1,9 @@
 import { syncEnabled } from "../sync/settings";
-import { createListsSession } from "waozi/lists/session";
+import { createBreezeLists } from "./background";
 import { accountKey, owner } from "../navigation/launcher-state";
 import { originalLists } from "./model";
 
-export const listSession = createListsSession({
+export const listSession = createBreezeLists({
   scope: () => {
     const key = accountKey();
     return key && key === owner.value ? key : undefined;

@@ -1,5 +1,5 @@
+import { createBreezeLists } from "../src/lists/background";
 import { print } from "ziran";
-import { createListsSession } from "waozi/lists/session";
 import { listsInBackup, readListsArchive } from "waozi/lists/backup";
 import type { TaskList } from "waozi/lists/model";
 
@@ -11,7 +11,7 @@ export function checkListsBackup(): void {
   // One namespace per run: the document storage persists between processes.
   const namespace = "lists-backup-test-" + Date.now();
   let guest = true;
-  const session = createListsSession({
+  const session = createBreezeLists({
     namespace,
     scope: () => (guest ? undefined : "local-test")
   });
@@ -54,7 +54,12 @@ export function checkListsBackup(): void {
   check(listWriteResult("other", "done") === "unavailable", "wrong key result");
 
   guest = false;
+  check(!session.pollBackground(), "idle local session");
+  check(session.scope.value === "", "unopened until needed");
   pollLists();
+  session.draft.value = "in progress";
+  session.pollBackground();
+  check(session.draft.value === "in progress", "background retained draft");
   check(save(first, false), "save");
   check(settle("local-test") === "done", "settled");
 
@@ -135,7 +140,7 @@ export function checkListsBackup(): void {
 
   // Losing the scope takes everything with it.
   guest = true;
-  pollLists();
+  session.pollBackground();
   check(exportLists("local-test") === undefined, "scope lost");
   check(listWriteResult("local-test", "done") === "unavailable", "scope result");
 
