@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The website now serves only the current web app and downloads. Removed the old web and Telegram builds, APT repository and export converter.
 - Website links show the red panda and current practice details. The footer links to Waozi on WhatsApp.
 - On Linux, a newer Inner Breeze takes over the open window and goes on with the running session, tab and page.
 - Workouts switch exercises more smoothly, and the progress bar now fills all the way.

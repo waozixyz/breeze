@@ -168,28 +168,28 @@ for an explicitly requested destination after checking the public release.
 
 ## Website
 
-`site/` holds the pages of [innerbreeze.org](https://innerbreeze.org).
-`site/index.html` is the landing page, `site/css/` its styles and
-`site/static/` its public assets and supporting pages. To prepare a website-only
-update, use the verified production Pages snapshot as the first argument and
-a new directory outside the checkout as the second. The script compares the latest stable GitHub release
-with `release/assets.sha256` and verifies each direct download. Pass
-`--web PATH/TO/inbe-web.zip` to deploy that release’s browser app as well.
+Build [innerbreeze.org](https://innerbreeze.org) from `site/` and the current
+stable web package. Choose a new output directory outside the checkout.
 
 ```sh
-python3 site/prepare.py "$PUBLISHED_PAGES" "$STAGING_DIR/pages"
+python3 -B site/prepare.py "$STAGING_DIR/pages"
+python3 -B tests/site-pages.py "$STAGING_DIR/pages"
 ```
 
-The same site serves the released web app at `/build/web/`, the Telegram
-variant at `/build/telegram/` and the package repository at `/apt/`. A page
-update keeps those published files byte for byte. Compare every file with the
-live site before and after publishing.
+The assembler verifies the latest stable GitHub release against
+`release/assets.sha256`, including every linked download. It downloads
+`inbe-web.zip` or accepts the same file with `--web PATH/TO/inbe-web.zip`.
+It checks the package digest, runtime file list and checksums before extraction.
+The only inputs are the reviewed current site assets and that release archive.
+Previous Pages deployments are never build inputs.
 
-### Web app update
+Check the preview deployment against the staged files before updating production.
+Verify the homepage, share card, web runtime and current download links on the
+public domain after deployment.
 
-To update the browser app, compile from the current source and stage the full
-site outside the checkout. Start with a verified snapshot of the live Pages
-deployment. From the Ziran root, use fresh staging directories for these steps.
+### Web app build
+
+To test a fresh browser runtime, use the Ziran root and a new staging directory.
 
 ```sh
 app=../../waozi/breeze
@@ -197,19 +197,13 @@ sh "$app/android/current-tree.sh"
 unset ZIRAN_WEB_ASSETS
 python3 ../../waozi/practice/figure/pack-models.py "$app/assets/figure" "$STAGING_DIR/web/assets/figure"
 ./ziran build "$app/app.tsx" --target web -o "$STAGING_DIR/web/index"
-python3 "$app/site/prepare.py" "$PUBLISHED_PAGES" "$STAGING_DIR/site"
-python3 "$app/site/prepare-web.py" "$STAGING_DIR/site" "$STAGING_DIR/web" "$STAGING_DIR/pages"
+python3 "$app/site/prepare-web.py" "$STAGING_DIR/web" "$STAGING_DIR/runtime"
 ```
 
-The assembler places the runtime under a content-specific URL. The browser
-downloads the compressed app in static parts and verifies the complete image
-against the compiler digest. The browser loads each VRM directly from the
-runtime's `assets/figure/` directory when a practice needs it. Verify that
-Sun Salutation displays the moving figure on its mat. The existing
-`/build/web/?legacy-origin=1` entry remains available for exporting old data.
-Test the staging deployment and compare the deployed runtime files with
-`build/web/source-build.sha256` before updating production. Keep the complete
-verified Pages snapshot as the input to the next website or app update.
+The browser loads the compressed image in parts, verifies its digest and
+loads each VRM from the runtime's `assets/figure/` directory on demand.
+Check that Sun Salutation displays the moving figure on its mat.
+`release/web.sh` packages this runtime and its icons for a release.
 
 ## History
 

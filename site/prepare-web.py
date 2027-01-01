@@ -1,13 +1,14 @@
-"""Publish the Ziran browser build without changing the other distributions."""
+"""Package a fresh Ziran web runtime and icons for Inner Breeze."""
 
 import argparse
 import base64
 import gzip
 import hashlib
 import json
-import re
 import shutil
 from pathlib import Path
+
+from PIL import Image
 
 
 SOURCE = Path(__file__).resolve().parent
@@ -48,13 +49,11 @@ def write_loader(compiled, runtime, parts):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('published', type=Path, nargs='?', help='verified production Pages snapshot')
     parser.add_argument('compiled', type=Path, help='Ziran browser output with basename index')
     parser.add_argument('output', type=Path, help='new staging directory outside the checkout')
     args = parser.parse_args()
-    published = args.published.resolve() if args.published else None
     compiled, output = args.compiled.resolve(), args.output.resolve()
-    if any(output.is_relative_to(p) for p in (SOURCE.parent, published, compiled) if p):
+    if output.exists() or any(output.is_relative_to(p) for p in (SOURCE.parent, compiled)):
         parser.error('Choose a separate output directory outside the checkout.')
     # The web host for ziran/assets reads these URLs on demand. Preloading
     # them into Emscripten's private filesystem would also charge every
@@ -66,28 +65,14 @@ def main():
         parser.error('Build Breeze in a fresh directory without ZIRAN_WEB_ASSETS.')
     sums = ''.join(f'{digest(p)}  {p.relative_to(compiled).as_posix()}\n' for p in files)
     version = hashlib.sha256(sums.encode() + (SOURCE / 'bundle.js').read_bytes()).hexdigest()[:16]
-    if published:
-        shutil.copytree(published, output)
-    else:
-        from PIL import Image
-        (output / 'build/web').mkdir(parents=True)
-        (output / 'site-icons').mkdir()
-        with Image.open(SOURCE.parent / 'assets/icon.png') as icon:
-            for size in (32, 192, 512):
-                name = 'favicon' if size == 32 else 'icon'
-                icon.resize((size, size), Image.Resampling.LANCZOS).save(
-                    output / f'site-icons/{name}-{size}x{size}.png')
-        manifest = (SOURCE / 'static/manifest.json').read_text().replace('${asset_version}', version)
-        (output / 'build/web/webmanifest.json').write_text(manifest)
-    worker = (SOURCE / 'static/_worker.js').read_text().replace('${app_host}', 'innerbreeze.org')
-    (output / '_worker.js').write_text(worker)
+    (output / 'build/web').mkdir(parents=True)
+    (output / 'site-icons').mkdir()
+    with Image.open(SOURCE.parent / 'assets/icon.png') as icon:
+        for size in (32, 192, 512):
+            name = 'favicon' if size == 32 else 'icon'
+            icon.resize((size, size), Image.Resampling.LANCZOS).save(
+                output / f'site-icons/{name}-{size}x{size}.png')
     web = output / 'build/web'
-    # Keep the explicit, origin-bound export route for users with old sessions.
-    if published and not (web / 'legacy-export.html').exists():
-        (web / 'index.html').rename(web / 'legacy-export.html')
-    for path in web.iterdir():
-        if path.is_dir() and re.fullmatch(r'app-[a-f0-9]{16}', path.name):
-            shutil.rmtree(path)
     runtime = web / f'app-{version}'
     runtime.mkdir()
     parts = pack(compiled / 'index-web.zx', runtime)
@@ -105,7 +90,7 @@ def main():
     shell = shell.replace('${runtime}', runtime.name).replace('${preloads}', '\n    '.join(preloads))
     (web / 'index.html').write_text(shell)
     manifest = web / 'webmanifest.json'
-    settings = json.loads(manifest.read_text())
+    settings = json.loads((SOURCE / 'static/manifest.json').read_text().replace('${asset_version}', version))
     settings.update(start_url='/build/web/#/start', scope='/build/web/')
     manifest.write_text(json.dumps(settings, indent=2) + '\n')
     (web / 'source-build.txt').write_text(version + '\n')

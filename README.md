@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/static/og.png" alt="Inner Breeze — breathing, meditation, habits" width="100%">
+  <img src="site/static/inner-breeze-share.jpg" alt="Inner Breeze — a red panda meditating by a mountain lake" width="100%">
 </p>
 
 # Inner Breeze
