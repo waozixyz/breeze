@@ -55,6 +55,7 @@ class Session:
         self.app = subprocess.Popen(
             ['../../ziran/ziran/tools/refuse-user-data', 'unshare', '-Urn', 'stdbuf', '-oL', str(image)],
             cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.first_badge_step = None
         self.pending, self.state, self.output = b'', {'step': 0, 'screen': '', 'visible': {}}, []
         try:
             self.window = self.run('xdotool', 'search', '--sync', '--onlyvisible', '--name', '^Breeze badge alert$')
@@ -76,6 +77,8 @@ class Session:
                 line = line.decode(errors='replace')
                 if line.startswith('ALERT '):
                     self.state = json.loads(line[6:])
+                    if self.first_badge_step is None and ALERT in self.state['visible']:
+                        self.first_badge_step = self.state['step']
                 else:
                     self.output.append(line)
 
@@ -238,11 +241,10 @@ def setting(image, _):
     """The setting turns badges off, and those of that time don't come later."""
     steps = [{'at': 1, 'go': 'off'}, {'at': 3, 'activity': 0}, {'at': 7, 'go': 'on'}, {'at': 11, 'activity': 1}]
     with Session(image, steps, **phone) as app:
-        app.wait(lambda s: s['step'] == 1, 'the setting did not change')
-        while app.state['step'] < 4:
-            app.watch(.2)
-            assert ALERT not in app.state['visible'], app.state
+        # The fourth step and its badge can arrive in a single read. Check
+        # the first visible badge across every line, including batched ones.
         app.shown()
+        assert app.first_badge_step == 4, (app.first_badge_step, app.state)
 
 
 def idle(image, _):
