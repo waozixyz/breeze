@@ -1578,3 +1578,27 @@ The first runs of builds 368 and 369 are left out. Another app on the phone rest
 and Breeze's thread waited 4–7 s for a processor instead of about one. On the Pixel 4a build 370,
 the same code as 369, had one gap of 33 ms after the first workout and none above 30 ms after the
 second.
+
+## Marking in steps needs a write barrier
+
+January 1, 2027. The 57–66 ms of marking cannot be split safely in zx-runtime `dc419f878`. If the
+program runs between two steps, it can move a value from a place not yet marked into one already
+marked. The collector would then free a value in use. Nothing tells the collector about such a
+write: the interpreter, compiled code, SDK and modules store straight into `items`, `globals` and
+the data of module values. A text search finds about 1,300 candidate lines in zx-runtime, zx-runner,
+`src` and `modules`, including stores that would need no change. Every real one, and the
+code that the compiler emits, needs a barrier first. Freeing in steps needs none, as nothing can
+reach those values.
+
+More helper threads do not help either. A test program marked 180,005 values on the Moto, three
+runs of 24 collections per setting, after 10 ms of sleep each:
+
+| Helper threads | Median marking time of each run (ms) |
+| ---: | --- |
+| 1 | 21.4, 21.9, 21.9 |
+| 3 (the present setting) | 18.5, 18.6, 19.0 |
+| 5 | 17.4, 22.2, 19.7 |
+| 7 | 23.1, 23.3, 21.9 |
+
+This measures the number of threads only. The heap of Breeze differs. No SDK code was changed, so
+there is no new app comparison.
