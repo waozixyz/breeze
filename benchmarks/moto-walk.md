@@ -1494,3 +1494,7 @@ after the save, 121 and 191 ms later. Nothing moves on the screen then. On the P
 the opening are 50 ms and then up to 117 ms; those also contain times without anything to draw.
 The builds use the Ziran checkout of that night, which also fixes a faint line across cards and
 buttons with a border. That fix is in neither Ziran 0.14.1 nor 0.14.2.
+
+After build 352 the Previous and Next buttons update in place too, so the first rest no longer
+builds the page. In the Practice test on a PC, that step went from 1.8 ms to 1.1 ms. It has not
+been measured on the Moto yet.
