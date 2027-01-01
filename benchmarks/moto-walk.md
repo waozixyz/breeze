@@ -2109,3 +2109,32 @@ Their RGBA totals are 14.5 and 16 MiB before mipmaps. Three textures match acros
 accounting for 160,540 repeated encoded bytes. This inventory cannot determine
 which textures were resident. Three's background parser temporarily copies the
 selected VRM, then releases that copy when it joins the worker.
+
+## Moto after paging history and saving a workout once
+
+On 2027-01-01 one fresh diagnostic run of `moto-short-workouts.py --three-minute`
+played two complete workouts on the Moto e6 play at 31 °C starting temperature.
+Breeze `1de43a0f3` used Ziran `3dc46c391` with local type checker, Java and JVM
+edits present. The ARMv7 APK SHA-256 was
+`011aa6d17bea67b050b5e1aa56f12eebf6ef62d2d72f1a415bbeba71c56abeee`.
+
+| Stage | RSS (MiB) | Peak so far (MiB) | Longest playback interval (ms) | Longest Results interval (ms) | Start of Results frame to final presentation (ms) |
+|---|---:|---:|---:|---:|---:|
+| Workout card | 282.2 | 306.2 | | | |
+| First Results | 287.4 | 306.2 | 34.7 | 103.9 | 181.7 |
+| Second Results | 272.3 | 316.7 | 34.9 | 34.6 | 94.7 |
+
+Peak RSS was 25.9–31.7 MiB below the previous two full runs. This sample
+combines all changes. It cannot assign the difference to any one of them.
+The second opening matched the earlier 94.5–94.8 ms. Building the Results tree
+took 43.5 and 16.8 ms, and the confirmation layout requests took 12.9 and
+3.5 ms. The raw threshold spans were 606.1 and 51.9 ms. The first started
+with a 34.6 ms interval during playback and included several hundred milliseconds
+of smoothly presented frames before Results began. It overstates the wait.
+Each workout saved once. All 200 habits, 87,833 days, 100 lists and 10,000
+distinct tasks remained. The test removed the disposable package.
+
+The APK was 32,750,902 bytes. Its ZX image was 17,990,152 bytes (17.16 MiB),
+10,620,535 compressed. Matching resource lengths and bytes found each of the
+393 packaged UTF-8 catalogs exactly once (3,769,166 bytes combined), with no
+matching wide-string literals. The compressed image size barely changed.
