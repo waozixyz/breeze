@@ -1637,3 +1637,12 @@ The first opening is not proven faster: its medians did not fall. The second had
 361,624–402,332 KiB in build 373 and 375,476–424,400 KiB in build 374. All habits, days, lists and
 tasks were kept. Of three compared Results screens of build 374, all matched build 373 except for
 the workout's duration in one.
+
+These runs did not confirm the two saved sessions on the phone. The guest's Practice history
+is an account document, separate from the settings database. For the next two-workout run,
+start with `saved = {}` in the fresh offline guest scenario. Call
+`saved = touch['check_short_workout'](saved)` from `moto-practice-touch.py` after each Results
+measurement, before leaving the page or uninstalling the test APK. This reads the guest document
+outside the timed interval and requires one new short workout with a distinct start time while
+preserving the previous session. Run `python3 -B benchmarks/check-practice-stages.py` for the
+offline checks.

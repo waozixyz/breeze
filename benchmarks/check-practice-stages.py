@@ -6,6 +6,36 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 probe = runpy.run_path('benchmarks/moto-practice-touch.py')
+
+
+def workout(key, start, duration=105):
+    session = dict(id=key, activity=6, started_at=start,
+                   details=dict(item='workout_short', duration_seconds=duration))
+    return dict(id=key, collection='private.inbe.v1.sessions', deleted_at=0,
+                document=json.dumps(session))
+
+
+def check_history(rows, previous):
+    return probe['short_workouts'](json.dumps({'rows': rows}).encode(), previous)
+
+
+one = workout('a', '2027-01-01T10:00:00Z')
+two = workout('b', '2027-01-01T10:02:00Z')
+previous = check_history({'$a': one}, {})
+assert set(check_history({'$a': one, '$b': two}, previous)) == {'a', 'b'}
+for rows in ({}, {'$a': one}, {'$a': one, '$b': dict(two, deleted_at=1)},
+             {'$a': one, '$b': workout('b', '2027-01-01T10:02:00Z', 59)},
+             {'$a': one, '$b': dict(two, document=one['document'])},
+             {'$a': one, '$b': workout('b', previous['a'])},
+             {'$c': workout('c', '2027-01-01T10:04:00Z'), '$b': two},
+             {'$a': one, '$b': two, '$c': workout('c', '2027-01-01T10:04:00Z')}):
+    try:
+        check_history(rows, previous)
+    except ValueError:
+        continue
+    raise AssertionError('Accepted missing, deleted, replaced or duplicate workout')
+print('PASS short workouts accumulate exactly once in guest history')
+
 merge = probe['merge_reports']
 analysis = runpy.run_path('benchmarks/moto-practice-stages.py')
 stages = analysis['stages']

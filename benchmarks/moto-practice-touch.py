@@ -6,6 +6,7 @@ pose that actually appeared on the screen.
 """
 import argparse
 import fcntl
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -34,6 +35,37 @@ def card():
     paths = shell(f'run-as {package} find files/ziran/practice -type f').splitlines()
     path, = [p for p in paths if re.fullmatch(r'files/ziran/practice/[a-zA-Z0-9_.-]*home-cards-v1\.json', p)]
     return json.loads(adb('exec-out', 'run-as', package, 'cat', path))[0]
+
+
+def check_short_workout(previous):
+    """Check one new save after Results settles in a fresh offline guest run."""
+    # Practice stores preferences in data.db and history in an account document.
+    # See localPracticeScope in Practice and account_prefix in Ziran storage.
+    scope = b'["breeze-device-user:breeze.guest","local:breeze"]'
+    path = f'files/ziran/practice/account-{hashlib.sha256(scope).hexdigest()}-practice-sessions-v1.json'
+    return short_workouts(adb('exec-out', 'run-as', package, 'cat', path), previous)
+
+
+def short_workouts(raw, previous):
+    rows = json.loads(raw)['rows']
+    if len(rows) != len(previous) + 1:
+        raise ValueError('Expected exactly one new workout in the guest history')
+    saved = {}
+    for key, row in rows.items():
+        if (row['collection'] != 'private.inbe.v1.sessions' or row['deleted_at'] != 0
+                or not row['id'] or key != '$' + row['id']):
+            raise ValueError('Invalid guest session row')
+        session = json.loads(row['document'])
+        # finishWorkout only saves a workout after a minute of active time.
+        duration = session['details']['duration_seconds']
+        if (session['id'] != row['id'] or session['activity'] != 6
+                or session['details']['item'] != 'workout_short'
+                or type(duration) is not int or duration < 60 or not session['started_at']):
+            raise ValueError('Expected a completed short workout')
+        saved[row['id']] = session['started_at']
+    if not previous.items() <= saved.items() or len(set(saved.values())) != len(saved):
+        raise ValueError('A workout was replaced or saved twice')
+    return saved
 
 
 def merge_reports(before, reports):
