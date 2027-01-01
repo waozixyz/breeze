@@ -1889,3 +1889,58 @@ Each workout saved exactly once. Each guest retained 200 habits, 87,833 days, 10
 and 10,000 distinct tasks. Corresponding Results screens matched pixel for pixel below
 the status bar. There were no late presentations. Removal of all three test installs
 was verified.
+
+## Moto playback ownership and session encoding
+
+January 1, 2027. Each fresh install ran two full 180-second workouts in one
+process on the Moto e6 play. We ran the same two offline ARMv7 AOT APKs in
+opposite orders with `moto-short-workouts.py --three-minute`. The update frees
+the native player on teardown, reuses one frame wrapper per run and encodes the
+session once. A player occupies 4,872 bytes in the Linux native test. Freeing it
+alone cannot explain a difference of several MiB on the phone.
+
+| APK | Breeze | Practice | SDK base | APK / image SHA-256 prefixes |
+|---|---|---|---|---|
+| Control | `e2b0855e9` | `03171822` | `6e9e0468c` | `717a901336` / `2c8572b6` |
+| Updated | `39a19d1dd` | `d934f678` | `3837512ea` | `f6c84d891e` / `d8aa17bc` |
+
+Both builds used runtime `3da7872`, UI `c4cdbe6` and compiler `63f4c226` with
+local type checker and Java edits. The SDK parent moved between builds. The
+release pin remains `54772926d`. Each repeat matched its original APK hash.
+
+| Order and starting battery temperature | First Results gaps (ms) | Second Results gaps (ms) | Peak RSS (KiB) | Playback maxima (ms) | Runtime thread CPU (s) |
+|---|---|---|---:|---|---|
+| Control, 31 °C | 51.9, 121.2 | 121.2 | 365,452 | 34.7 / 34.7 | 101.25 / 101.04 |
+| Updated, 34 °C | 103.9, 51.9 | 34.8 | 350,752 | 34.7 / 51.9 | 102.05 / 105.22 |
+| Updated, 36 °C | 51.9, 155.9 | 34.6 | 351,188 | 34.6 / 34.6 | 101.27 / 103.92 |
+| Control, 36 °C | 34.6, 51.9, 121.3 | 86.6 | 356,116 | 34.7 / 34.8 | 101.01 / 105.21 |
+
+Results columns list individual display gaps over 30 ms in the final 700 ms.
+The first opening missed the 50 ms maximum gap target in every run. The final
+control's 34.6 ms gap started before the first Results rebuild, stretching the
+measurement window to 363.7 ms. The last two gaps covered 173.2 ms. In the two
+updated runs, the first opening spanned 155.8 and 207.8 ms. The second opening
+met the target both times, with one gap around 35 ms each time.
+
+Breeze builds the summary first and updates the page after confirming the save.
+The slower updated run spent 20.9 and 20.2 ms building those trees, down from
+29.7 and 25.3 ms in the faster run. The interval from the end of the first
+capture to the next rebuild grew from 16.9 to 106.3 ms. During the 155.9 ms
+gap, frame, capture and submit spans covered 71.9 ms. The remaining 84.0 ms
+cannot be attributed to storage from this trace. None of the eight openings
+logged garbage collection.
+
+Playback maxima cover roughly the last 40 seconds before the Results window.
+One of 9,808 updated intervals exceeded 50 ms. It overlapped a 43.7 ms mark
+phase about 42 seconds before the second page settled. The controls had no
+such gap. Mean callback time per runtime frame during the second workout was
+5.54 and 5.29 ms in the controls and 6.04 and 5.89 ms in the updated runs.
+Runtime thread CPU over each full measurement including the wait after Results
+averaged 102.13 s before and 103.12 s after. Mean peak RSS fell from 352.3 to
+342.7 MiB. Both controls had already reached peak RSS by the home card. Two
+runs per APK cannot establish the cause of the CPU or memory differences.
+
+All eight workouts saved once. Each guest retained 200 habits, 87,833 days,
+100 lists and 10,000 distinct tasks. Corresponding Results screens matched
+pixel for pixel below the status bar. No late frames appeared. The harness
+verified removal of all four disposable installs.
