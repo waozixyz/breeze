@@ -42,6 +42,27 @@ def install_web(archive, output):
     archive.extractall(output, members=files)
 
 
+def prepare_worker(output):
+    # Pages can still return a cached asset after it disappears from a deploy.
+    # Limit asset lookups to this build and its clean HTML URLs.
+    worker = output / '_worker.js'
+    routes = set()
+    for path in output.rglob('*'):
+        if not path.is_file() or path == worker:
+            continue
+        route = '/' + path.relative_to(output).as_posix()
+        routes.add(route)
+        if route.endswith('.html'):
+            clean = route.removesuffix('.html')
+            routes.update((clean, clean + '/'))
+            if clean.endswith('/index'):
+                directory = clean.removesuffix('index')
+                routes.update((directory, directory.rstrip('/') or '/'))
+    prelude = (f'const published = new Set({json.dumps(sorted(routes))});\n'
+               f'const notFound = {json.dumps((output / "404.html").read_text())};\n')
+    worker.write_text(prelude + worker.read_text())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='new directory outside the checkout')
@@ -114,6 +135,7 @@ def main():
         for key, value in values.items():
             text = text.replace('${' + key + '}', value)
         path.write_text(text)
+    prepare_worker(output)
     homepage = (output / 'index.html').read_text()
     for link in re.findall(r'href="(https://github.com/waozixyz/breeze/releases/download/[^" ]+)"', homepage):
         if not link.startswith(base) or link[len(base):] not in valid:

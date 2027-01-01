@@ -181,7 +181,8 @@ The assembler verifies the latest stable GitHub release against
 `inbe-web.zip` or accepts the same file with `--web PATH/TO/inbe-web.zip`.
 It checks the package digest, runtime file list and checksums before extraction.
 The only inputs are the reviewed current site assets and that release archive.
-Previous Pages deployments are never build inputs.
+Previous Pages deployments are never build inputs. The Pages worker checks
+each path against the new build before looking up any cached files.
 
 Check the preview deployment against the staged files before updating production.
 Verify the homepage, share card, web runtime and current download links on the

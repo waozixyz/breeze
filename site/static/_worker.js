@@ -10,6 +10,16 @@ export default {
       url.port = "";
       return Response.redirect(url, 308);
     }
+    if (!published.has(url.pathname)) {
+      return new Response(request.method === "HEAD" ? null : notFound, {
+        status: 404,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, follow",
+        },
+      });
+    }
     const response = await env.ASSETS.fetch(request);
     if (
       response.headers.get("Content-Type")?.includes("text/html") &&

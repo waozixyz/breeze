@@ -55,6 +55,11 @@ def check(root):
             assert hashlib.file_digest(stream, 'sha256').hexdigest() == checksum, name
     assert {n for n in files if n.startswith('build/')} == expected
     assert {prefix + n for n in ('index.js', 'index.wasm', 'index-web.zx.gz.000')} <= expected
+    worker = (root / '_worker.js').read_text()
+    routes = set(json.loads(re.search(r'^const published = new Set\((.+)\);', worker)[1]))
+    assert {'/' + f for f in files if f != '_worker.js'} <= routes
+    assert {'/', '/build/web', '/build/web/', '/privacy', '/delete-account/', '/radio'} <= routes
+    assert not {'/_worker.js', '/build/web/legacy-export', '/og.jpg', '/apt/inbe.sources'} & routes
     for path in root.rglob('*.html'):
         assert '${asset_version}' not in path.read_text(), path
         for link in Page(path).links:
