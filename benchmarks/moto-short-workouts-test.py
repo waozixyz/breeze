@@ -57,6 +57,10 @@ class ShortWorkouts(unittest.TestCase):
         saved = check(rows(first), {}, 'workout_full')
         self.assertEqual(len(check(rows(first, ('b', 2, 'workout_full', 103)), saved, 'workout_full')), 2)
         self.assertEqual(len(check(rows(('c', 1, 'workout_short', 60)), {})), 1)
+        full = rows(('c', 1, 'workout_short', 180))
+        self.assertEqual(check(full, {}, expected_seconds=180), {'c': 1})
+        with self.assertRaisesRegex(ValueError, '180 seconds'):
+            check(rows(('c', 1, 'workout_short', 179)), {}, expected_seconds=180)
         for wrong in (('a', 1, 'workout_short', 145), ('a', 1, 'workout_full', 59)):
             with self.assertRaises(ValueError):
                 check(rows(wrong), {}, 'workout_full')

@@ -37,7 +37,7 @@ def card():
     return json.loads(adb('exec-out', 'run-as', package, 'cat', path))[0]
 
 
-def check_short_workout(previous, item='workout_short'):
+def check_short_workout(previous, item='workout_short', *, expected_seconds=None):
     """Check one new save after Results settles in a fresh offline guest run.
 
     Practice stores the 3-Minute Workout as workout_short and the 7-Minute Workout as
@@ -47,10 +47,11 @@ def check_short_workout(previous, item='workout_short'):
     # See localPracticeScope in Practice and account_prefix in Ziran storage.
     scope = b'["breeze-device-user:breeze.guest","local:breeze"]'
     path = f'files/ziran/practice/account-{hashlib.sha256(scope).hexdigest()}-practice-sessions-v1.json'
-    return short_workouts(adb('exec-out', 'run-as', package, 'cat', path), previous, item)
+    return short_workouts(adb('exec-out', 'run-as', package, 'cat', path), previous, item,
+                          expected_seconds=expected_seconds)
 
 
-def short_workouts(raw, previous, item='workout_short'):
+def short_workouts(raw, previous, item='workout_short', *, expected_seconds=None):
     rows = json.loads(raw)['rows']
     if len(rows) != len(previous) + 1:
         raise ValueError('Expected exactly one new workout in the guest history')
@@ -66,6 +67,8 @@ def short_workouts(raw, previous, item='workout_short'):
                 or session['details']['item'] != item
                 or type(duration) is not int or duration < 60 or not session['started_at']):
             raise ValueError(f'Expected a completed {item}')
+        if expected_seconds is not None and duration != expected_seconds:
+            raise ValueError(f'Expected {expected_seconds} seconds for {item}, got {duration}')
         saved[row['id']] = session['started_at']
     if not previous.items() <= saved.items() or len(set(saved.values())) != len(saved):
         raise ValueError('A workout was replaced or saved twice')

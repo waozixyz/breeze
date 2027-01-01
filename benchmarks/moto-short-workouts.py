@@ -1,8 +1,9 @@
-"""Measure Results after two shortened 7-Minute Workouts in one start of Breeze on the Moto.
+"""Measure Results after two workouts in one start of Breeze on the Moto.
 
-Steps are skipped near the end. This is not the 3-Minute Workout of the app.
+By default, skip steps near the end of the 7-Minute Workout. Use --three-minute
+to play the entire 3-Minute Workout twice without skipping.
 
-    python3 -B benchmarks/moto-short-workouts.py OUTPUT_DIRECTORY
+    python3 -B benchmarks/moto-short-workouts.py [--three-minute] OUTPUT_DIRECTORY
 
 Run from Breeze. Each run installs build/breeze-short-workouts.apk, an offline
 debug build of its own package, and removes it afterwards. It seeds 200 habits with
@@ -32,10 +33,10 @@ GAP, SLACK, REST = 30, 700, 1000  # ms
 def opening(stamps, after, quiet):
     """The gaps between displayed frames while Results opens, in ms.
 
-    STAMPS are presentation times in ns and AFTER is the time of the last tap on
-    Skip. The guide moves until the workout ends, so the first second without a new
-    frame is the page at rest. Its frames are those of the 700 ms before. Nothing may
-    move after that, so QUIET tells how long there was no frame at the end.
+    STAMPS are presentation times in ns and AFTER is a displayed frame during
+    the final stretch of the workout. The guide moves until the workout ends,
+    so the first second without a new frame marks the page at rest. Look at
+    the preceding 700 ms. QUIET is the time since the last new frame.
     """
     times = sorted(stamps)
     gaps = [(a / 1e6, (b - a) / 1e6) for a, b in zip(times, times[1:]) if a >= after]
@@ -75,7 +76,7 @@ class Frames:
         self.all |= current
 
 
-def measure(probe, folder):
+def measure(probe, folder, three_minute):
     moto, adb, shell, tap = probe['moto'], probe['adb'], probe['shell'], probe['tap']
     habits, lists = 'files/ziran/habits/habits-v1.json', 'files/ziran/breeze-lists/local-guest'
 
@@ -102,6 +103,9 @@ def measure(probe, folder):
         raise RuntimeError('Practice did not open')
     tap(450, 1400, 3)
     tap(627, 105, 3)  # Workout
+    if three_minute:
+        tap(656, 503, 3)  # Next workout card
+    item = 'workout_short' if three_minute else 'workout_full'
     probe['capture'](folder, 'home')
 
     pid = shell(f'pidof {PACKAGE}')
@@ -109,13 +113,19 @@ def measure(probe, folder):
     thread = next(line.split()[0] for line in
                   shell(f'for t in /proc/{pid}/task/*; do echo $t $(cat $t/comm); done').splitlines()
                   if line.endswith(' zx-runtime'))
-    result, saved = dict(openings=[]), {}
+    refresh = int(shell(report).splitlines()[0])
+    result, saved = dict(item=item, refresh_ns=refresh, openings=[]), {}
     for number in (1, 2):
+        if probe['card']() != ('workout-short' if three_minute else 'workout'):
+            raise RuntimeError(f'Expected the home card for {item}')
         tap(175, 1273, 0)
         before = shell(f'cat {thread}/schedstat').split()
-        time.sleep(95)
-        for _ in range(12):  # Skip to the last exercise.
-            tap(503, 1314, .8)
+        if three_minute:
+            time.sleep(140)  # Record the last 40 s and the settled Results page.
+        else:
+            time.sleep(95)
+            for _ in range(12):  # Skip to the last exercise.
+                tap(503, 1314, .8)
         end = time.monotonic() + 56
         frames = Frames(lambda: moto['presented'](shell(report)))
         frames.update()
@@ -125,9 +135,12 @@ def measure(probe, folder):
             time.sleep(.3)
         quiet = (time.monotonic() - frames.changed) * 1000
         work = [int(b) - int(a) for a, b in zip(before, shell(f'cat {thread}/schedstat').split())]
+        log = adb('logcat', '-d', '-v', 'raw', '--pid=' + pid, 'ZX_UI_WORK:I', '*:S').decode()
+        spans = moto['work_spans'](log, after, max(frames.all), after)
+        (folder / f'work{number}.json').write_text(json.dumps(dict(origin_ns=after, spans=spans)))
         probe['capture'](folder, f'results{number}')
         (folder / f'frames{number}.json').write_text(json.dumps(sorted(frames.all)))
-        saved = probe['check_short_workout'](saved, 'workout_full')
+        saved = probe['check_short_workout'](saved, item, expected_seconds=180 if three_minute else None)
         # Long waiting means that another app kept the phone busy.
         result['openings'].append(dict(opening(frames.all, after, quiet), saved_workouts=len(saved),
                                        running_s=round(work[0] / 1e9, 2), waiting_s=round(work[1] / 1e9, 2)))
@@ -148,6 +161,7 @@ def measure(probe, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('folder', type=Path)
+    parser.add_argument('--three-minute', action='store_true', help='Play the 3-Minute preset in full')
     args = parser.parse_args()
     args.character = 0
     probe = runpy.run_path('benchmarks/moto-practice-touch.py', init_globals={'PRACTICE_APK': APK})
@@ -155,7 +169,7 @@ def main():
     probe['shell'].__globals__['PACKAGE'] = probe['run'].__globals__['package'] = PACKAGE
     with open(Path.home() / '.cache/harmony/moto.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        probe['run'](args, lambda folder: measure(probe, folder))
+        probe['run'](args, lambda folder: measure(probe, folder, args.three_minute))
 
 
 if __name__ == '__main__':
