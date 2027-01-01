@@ -106,6 +106,7 @@ import {
 import { env } from "ziran/process/command";
 import { now } from "ziran/time/time";
 import { MiniPlayer } from "./src/shell/mini-player";
+import { offerHandOver, takeOverFrame, takeOverWindow, takingOver } from "./src/shell/handover";
 import {
   remindersDue,
   remindersFrame,
@@ -531,6 +532,9 @@ export function App() {
     runFrame();
     loadLauncher();
     practice.frame();
+    takeOverWindow();
+    takeOverFrame(practiceSession);
+    offerHandOver(() => diarySession.keepDraft());
     appearance.frame(0);
     // TEST-ONLY (BREEZE_GUEST_AUTOPEN=1): private-display end-to-end runs
     // open the Guests page and start the pinned install instead of driving
@@ -576,6 +580,7 @@ export function App() {
         }
         const pollDue =
           requestedPractice === undefined &&
+          !takingOver() &&
           !backupRunning() &&
           (!audioMigrationBusy() || practiceRunning() || backupBusy()) &&
           !syncBusy() &&
@@ -634,7 +639,7 @@ export function App() {
           openPage("practice", navigate);
           requestedPractice = { key: requested, owner: accountKey(), until: Date.now() + 10000 };
         }
-        const launchStarted = startRequestedPractice();
+        const launchStarted = takeOverFrame(practiceSession) || startRequestedPractice();
         const backupChanged = backupFrame();
         const trayChanged = tray.frame(time);
         const changed =
