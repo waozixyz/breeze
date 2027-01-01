@@ -1688,3 +1688,39 @@ Both saves occurred in one process. The guest retained 200 habits, 87,833 days, 
 confirmed it was absent. Both openings exceeded the 50 ms frame gap target. The second was
 slower than all three earlier runs. A matched comparison is needed to isolate the cause and
 assess memory growth.
+
+## Complete 3-Minute Workouts on Moto
+
+On January 1, 2027, `python3 -B benchmarks/moto-short-workouts.py --three-minute OUTPUT_DIRECTORY`
+ran twice on the Moto e6 play. Each offline ARMv7 debug install used AOT and frame timing,
+with two uninterrupted workouts in one process. SurfaceFlinger reported a 17.13 ms refresh
+period. Battery temperatures at the start were 31 and 34 °C. No thermal status was available.
+
+| Breeze | Workout | Results gaps over 30 ms | Total to rest | Frames after rest | Peak RSS per run |
+|---|---|---|---|---:|---:|
+| `7f5fa124b` | First | 86.6, 103.9 ms | 190.5 ms | 0 | 408,524 KiB |
+| `7f5fa124b` | Second | 34.6 ms | 51.9 ms | 6 | |
+| `196295de8` | First | 51.9, 138.6 ms | 190.5 ms | 0 | 390,100 KiB |
+| `196295de8` | Second | 86.6, 34.6 ms | 121.2 ms | 0 | |
+
+After the first full second without a presentation, count every further presentation in the
+recording separately. Before the change, six more frames followed the second opening. The
+first of those runtime frames took 275.4 ms and included two tree builds. The earlier pinned
+7-Minute retest also had six late frames on its second opening. Breeze now leaves other tabs
+and Practice home dialogs unprepared while Results is visible. Neither opening showed any
+late frames in the updated run. Both Results screens matched the original pixels below the
+Android status bar.
+
+The opening itself still misses the 50 ms gap target. In the updated first opening, building
+the two trees took 28.3 and 25.1 ms, layout took 12.5 and 12.0 ms, and scene capture took
+18.4 and 24.2 ms. In the second opening the initial tree took 61.1 ms, up from 12.9 ms.
+One pair cannot establish an opening speed or memory improvement. The trace does not
+identify the cause of the longer tree build.
+
+In both runs the guest history contained one `workout_short` record after the first workout
+and two after the second, each exactly 180 seconds. Both guests retained 200 habits, 87,833
+days, 100 lists and 10,000 distinct tasks. The script removed both installs and confirmed
+absence. APK and image SHA-256 prefixes were `2348cfe4` / `ee85e68d` before the change and
+`843a9c09` / `71085ef5` after. Both used local links, Practice `54a2bc13`, Ziran `89b31b6af`
+and compiler checkout `69b4595e`. The Java frontend had concurrent uncommitted edits.
+These development builds do not establish release-pin performance.
