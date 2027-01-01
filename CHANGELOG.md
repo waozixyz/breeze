@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Long habit histories open without an extra copy of every day. Workouts reuse equipment while playing and release animation data when done.
+- Long habit histories open without an extra copy of every day. Workout previews and sessions reuse animation frames and free the player when they end. Results builds each save document once.
 - The website now serves only the current web app and downloads. Removed the old web and Telegram builds, APT repository and export converter.
 - Website links show the red panda and current practice details. The footer links to Waozi on WhatsApp.
 - On Linux, a newer Inner Breeze takes over the open window and goes on with the running session, tab and page.
