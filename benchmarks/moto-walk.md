@@ -1516,6 +1516,23 @@ A screen recording of build 361 showed "Saving the session." flash for about 0.1
 Results page, with Discard gray. Since Practice `7187307f` the message appears only when a save
 takes a second. The recording of build 362 shows neither. Peak memory was 387,560 KiB.
 
-Still open: about 1.1 s after the second Results page opens, the app builds a page for 181–223 ms,
-and mostly a second time for 84–98 ms. Nothing changes on the screen then. The cause is not known.
-It is in builds 360, 361 and 362, and not after the first workout.
+About 1.1 s after the second Results page opens, the app builds pages for 181–223 ms and again
+for 84–98 ms, with no change on the screen. That is `nextPage` in `src/shell/ahead.ts`: after a
+quiet second Breeze builds each page that was not open yet once, so its first visit is fast. It
+starts only if the last build of the visible page fits in one frame. After the first workout it
+took about 34 ms, after the second about 11 ms. A touch ends the work.
+
+Builds 363 (Moto) and 364 (Pixel 4a), Practice `7187307f`, Ziran `b6334d45f` with zx-runtime
+`dc419f878`, newer than the release pins. Touches aimed at that work, from the event to the
+app's handler:
+
+| Phone | Logged touches | Median (ms) | Longest (ms) |
+| --- | ---: | ---: | ---: |
+| Moto, Apps page after the start | 9 | 15.8 | 20.4 |
+| Pixel 4a, Practice after the start | 27 | 3.5 | 12.0 |
+
+The Moto dropped part of its log, so most of its touches are missing, and no logged touch is
+proven to fall inside a page build. Two short workouts on each phone kept all records. Peak
+memory was 382,424 KiB on the Moto and 503,480 KiB on the Pixel. Results on the Moto had gaps of
+103.9 and 138.5 ms after the first workout, and 34.6 and 103.9 ms after the second. They are the
+build, layout and drawing of the page, and of the cards that follow the save.
