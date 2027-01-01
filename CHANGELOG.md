@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Lumi works online without signing in. The agreement shows guest usage and no longer offers custom servers. Sent messages wrap normally on wide screens.
-- Long habit histories open without an extra copy of every day. Workout previews and sessions reuse animation frames and free the player when they end. Results builds each save document once.
+- Long habit histories open without an extra copy of every day. Workout previews and sessions reuse animation frames and free the player when they end. Results prepares the summary during the last exercise and reveals the controls when the save finishes.
 - The website now serves only the current web app and downloads. Removed the old web and Telegram builds, APT repository and export converter.
 - Website links show the red panda and current practice details. The footer links to Waozi on WhatsApp.
 - On Linux, a newer Inner Breeze takes over the open window and goes on with the running session, tab and page.
