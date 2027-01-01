@@ -6,7 +6,7 @@ const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d', {willReadFrequently:true})
 const [lake, person] = await Promise.all(['landscape','character'].map(async name => {
   const img = new Image()
-  img.src = `/site/static/images/hero/meditation-${name}.webp`
+  img.src = `./meditation-${name}.webp`
   await img.decode()
   return img
 }))
