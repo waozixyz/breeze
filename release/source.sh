@@ -4,7 +4,7 @@ set -euo pipefail
 : "${RUNNER_TEMP:?GitHub runner required}"
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran/ziran"
-revision=ef63e4289bb4090f28d6d34063b915a2f1c825f7
+revision=5f10789fc1f2e52c0e9f68c14585fde73dc06959
 python3 -B - "$workspace" "$revision" <<'PY'
 import json
 from pathlib import Path
