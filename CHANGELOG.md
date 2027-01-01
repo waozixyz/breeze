@@ -5,7 +5,7 @@
 - On Linux, a newer Inner Breeze takes over the open window and goes on with the running session, tab and page.
 - Workouts switch exercises more smoothly, and the progress bar now fills all the way.
 - Guided sessions save in the background so the guide keeps moving, even when a workout is interrupted.
-- Results open sooner after a workout . Other tabs wait to preload until you leave Results. Fixed a two-second freeze on 64-bit Android phones.
+- Results open sooner after a workout. Other tabs preload only after you leave Results. Fixed a two-second freeze on 64-bit Android phones.
 - Breathing Patterns shows your chosen preset and duration. Results keep zero-length holds and show longer holds in full.
 - Yoga starts faster on Android, keeps the mat in view through turns and shows clearer stripes on the mat.
 - Yoga, Tai Chi and Workout use less processing power to animate the guide.

@@ -37,6 +37,8 @@ def opening(stamps, after, quiet):
     the final stretch of the workout. The guide moves until the workout ends,
     so the first second without a new frame marks the page at rest. Look at
     the preceding 700 ms. QUIET is the time since the last new frame.
+    Count later presentations separately so idle work cannot disappear from
+    the report or inflate the opening time.
     """
     times = sorted(stamps)
     gaps = [(a / 1e6, (b - a) / 1e6) for a, b in zip(times, times[1:]) if a >= after]
@@ -46,7 +48,8 @@ def opening(stamps, after, quiet):
     if rest is None:
         raise ValueError('Results did not come to rest')
     slow = [(a, length) for a, length in gaps if rest - SLACK <= a < rest and length > GAP]
-    return dict(gaps_ms=[round(length, 1) for _, length in slow],
+    return dict(later_frames=sum(a >= rest for a, _ in gaps),
+                gaps_ms=[round(length, 1) for _, length in slow],
                 longest_ms=round(max((length for _, length in slow), default=0), 1),
                 total_ms=round(rest - slow[0][0], 1) if slow else 0)
 

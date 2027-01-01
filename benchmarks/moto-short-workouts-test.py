@@ -22,13 +22,13 @@ class ShortWorkouts(unittest.TestCase):
     def test_opening(self):
         times = stamps(*[17] * 60, 104, 17, 121, 1400, 156, 24000)
         self.assertEqual(script['opening'](times, times[5], 0),
-                         dict(gaps_ms=[104, 121], longest_ms=121, total_ms=242))
+                         dict(later_frames=3, gaps_ms=[104, 121], longest_ms=121, total_ms=242))
 
     def test_opening_ignores_what_came_before(self):
         times = stamps(1500, 90, *[17] * 60, 52, 1200)
         self.assertEqual(script['opening'](times, times[2], 0)['gaps_ms'], [52])
         self.assertEqual(script['opening'](stamps(*[17] * 60, 1200), 0, 0),
-                         dict(gaps_ms=[], longest_ms=0, total_ms=0))
+                         dict(later_frames=1, gaps_ms=[], longest_ms=0, total_ms=0))
 
     def test_opening_needs_rest(self):
         with self.assertRaisesRegex(ValueError, 'rest'):
@@ -36,7 +36,7 @@ class ShortWorkouts(unittest.TestCase):
 
     def test_opening_that_nothing_follows(self):
         self.assertEqual(script['opening'](stamps(*[17] * 60, 104, 52), 0, 20000),
-                         dict(gaps_ms=[104, 52], longest_ms=104, total_ms=156))
+                         dict(later_frames=0, gaps_ms=[104, 52], longest_ms=104, total_ms=156))
 
     def test_lost_history(self):
         reports = [{1, 2}, {2, 3}, {3}, {5, 6}]
