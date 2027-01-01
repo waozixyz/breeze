@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Exercise progress saves locally while offline. Results keeps Discard available and background sync retries stay quiet.
+- Sun Salutation keeps the mat fixed in three 3D scenes, with smoother arm, knee and toe movements.
 - Lumi works online without signing in. The agreement shows guest usage and no longer offers custom servers. Sent messages wrap normally on wide screens.
 - Local tasks load when needed. Long habit histories open in smaller pages, and only the selected language is decoded.
 - Workout previews and sessions share animation frames and use less memory for the guide. Results prepares the summary during the last exercise and saves history and recovery together.
