@@ -1469,3 +1469,28 @@ One full 7-minute workout with the data of build 345:
 
 What is left in the first gap: view 20 ms, tree 32 ms, layout 7 ms, capture 55 ms. The second gap
 adds the habit offer and the mood choice. All 87,833 history days and 10,000 tasks were kept.
+
+## Builds 351 and 352: exercises change without a page build, and a small glow
+
+Practice [9283698e](https://git.waozi.xyz/waozi/practice/commit/9283698e8836f221d4bf944b63cd7517271bd5f4)
+changes the exercise texts, progress and wall or chair in place. Only the Previous button that
+turns on at the first rest still builds the page (52 ms, once). The glow of Results is drawn at a
+quarter of its size and scaled: 3.4 ms instead of 43.5 ms, with colors at most 3 of 255 apart.
+
+One full 7-minute workout each, with 200 habits, 87,833 history days and 10,000 tasks, all kept:
+
+| Phone and build | Intervals 10–420 s | Median (ms) | p95 (ms) | Max (ms) | >50 ms | >100 ms | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Moto 346 | 23567 | 17.32 | 17.38 | 86.63 | 9 | 0 | 411,720 |
+| Moto 351 | 23611 | 17.32 | 17.38 | 103.86 | 5 | 1 | 411,452 |
+| Pixel 4a 345 | 24688 | 16.61 | 16.63 | 33.25 | 0 | 0 | 502,952 |
+| Pixel 4a 352 | 24692 | 16.60 | 16.62 | 33.21 | 0 | 0 | 496,980 |
+
+The 104 ms on the Moto fall on a screenshot of the test at 315 s. The app drew on in that time.
+
+When Results opens, the first gap on the Moto was 87 ms after a short workout (156 ms with the
+large glow, build 350) and 104 ms after the full one. The habit offer and the mood choice follow
+after the save, 121 and 191 ms later. Nothing moves on the screen then. On the Pixel the gaps at
+the opening are 50 ms and then up to 117 ms; those also contain times without anything to draw.
+The builds use the Ziran checkout of that night, which also fixes a faint line across cards and
+buttons with a border. That fix is in neither Ziran 0.14.1 nor 0.14.2.
