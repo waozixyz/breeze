@@ -1646,3 +1646,29 @@ measurement, before leaving the page or uninstalling the test APK. This reads th
 outside the timed interval and requires one new short workout with a distinct start time while
 preserving the previous session. Run `python3 -B benchmarks/check-practice-stages.py` for the
 offline checks.
+
+## Breeze 47cda262c: Results after two shortened 7-Minute Workouts
+
+January 1, 2027, Moto e6 play (Android 9, ARMv7), offline test package, three complete runs of
+`benchmarks/moto-short-workouts.py` with one APK (`ffa367ce`, image `df950ee2`). Each run starts
+fresh with 200 habits (87,833 days) and 10,000 tasks and does two 7-Minute Workouts in one app
+start, skipping steps near the end. Practice stores them as `workout_full`, so the script checks
+for that. The 3-Minute Workout (`workout_short`) was not run.
+
+| Run | First opening: gaps over 30 ms | Total | Second opening: gaps over 30 ms | Peak RSS |
+|---|---|---|---|---|
+| 1 | 103.9, 103.9 ms | 207.8 ms | 34.6 ms | 399,464 KiB |
+| 2 | 86.6, 121.3 ms | 207.9 ms | 34.7 ms | 411,188 KiB |
+| 3 | 52.0, 138.6 ms | 190.5 ms | 51.9 ms | 390,228 KiB |
+
+After the first opening the guest history held one workout, after the second it held two. All
+habits, days, lists and tasks were kept in every run. The medians, 207.8 and 34.7 ms, match those of
+build 374. There is no matched older build here, so this shows no new gain.
+
+Two attempts before these stopped in the script and give no complete pair. The first expected
+`workout_short`. The second waited for a frame after Results came to rest, and none came. Their
+first openings had gaps of 34.6 and 103.9 ms, 138.5 and 138.6 ms in total.
+
+Inputs: SDK `5f10789fc`, compiler `3c12be00` with another session's uncommitted changes to its type
+checking and Java frontend (diff SHA-256 `336fe876`, the same before and after the build), Practice
+`54a2bc13`, Habits `2cf399c3`, Lists `b19c9491`.
