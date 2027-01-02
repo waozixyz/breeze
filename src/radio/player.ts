@@ -1,3 +1,4 @@
+import { countUsage } from "../profile/usage-events";
 import { readData, service, signal, writeData } from "ziran";
 import { now } from "ziran/time/time";
 
@@ -41,6 +42,7 @@ export function tune(index: number) {
   station.value = index;
   writeData("breeze", "station-" + scope, index);
   status.value = player("tune:" + index) ?? "error";
+  if (status.value === "error") countUsage("radio_error");
   next = now() + 1;
 }
 
@@ -57,6 +59,7 @@ export function pollRadio(): boolean {
   if (actual === status.value) {
     return false;
   }
+  if (actual === "error") countUsage("radio_error");
   status.value = actual;
   return true;
 }

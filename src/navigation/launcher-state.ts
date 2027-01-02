@@ -1,3 +1,4 @@
+import { countUsage } from "../profile/usage-events";
 import { parseJson, readData, signal, writeData } from "ziran";
 import { isObject } from "ziran/json/json";
 import { accountOwner, accountStatus } from "waozi/entity/profile";
@@ -142,6 +143,13 @@ export function updateLayout(
   if (!owner.value || owner.value !== accountKey()) {
     return;
   }
+  const before = design.value;
+  if (before.color !== appearance.color || before.theme !== appearance.theme) countUsage("theme");
+  if (before.radius !== appearance.radius) countUsage("radius");
+  if (before.density !== appearance.density) countUsage("density");
+  if (before.orientation !== appearance.orientation) countUsage("orientation");
+  if (before.fullscreen !== appearance.fullscreen) countUsage("fullscreen");
+  if (tiles !== grid.value || order.join(",") !== pins.value.join(",")) countUsage("layout");
   pins.value = clean(order);
   grid.value = tiles;
   design.value = appearance;

@@ -350,5 +350,5 @@ report_size|Shorten the report to 32 KB.
 lumi_data|Your message, up to three earlier messages and recordings you transcribe. For answers, Lumi can also request saved habits, check-ins, lists, practice history and diary text from this device. These records go to your account server and its AI model.
 usage_title|Improve Inner Breeze
 usage_info|What gets sent?
-usage_description|Waozi receives counts of visits to each main screen to help improve the app. No account or device IDs, personal content or health records are included.
+usage_description|To improve the app, Waozi receives the app version and counts of visits, returns, backtracks, exercise starts and exits, guide use, settings changes, errors, crashes and slowdowns. No IDs, personal content or health records.
 usage_accept|Turn on

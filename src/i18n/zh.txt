@@ -350,5 +350,5 @@ report_size|请将报告缩短至 32 KB 以内。
 lumi_data|你的消息、最多三条之前的消息及需要转写的录音。为了回答问题，Lumi 还可以读取此设备上保存的习惯、打卡、列表、练习记录和日记文字。这些数据会发送给账号服务器及其 AI 模型。
 usage_title|帮助改进 Inner Breeze
 usage_info|会发送什么？
-usage_description|为改进应用，Waozi 会收到各主要页面的访问次数。不包含账号或设备标识符、个人内容或健康记录。
+usage_description|为改进应用，Waozi 会收到应用版本，以及页面访问、回访、返回上一页、练习开始和退出、使用引导、更改设置、出错、崩溃和卡顿的次数。不含标识符、个人内容或健康记录。
 usage_accept|开启

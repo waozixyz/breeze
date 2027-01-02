@@ -1,3 +1,4 @@
+import { countUsage } from "../profile/usage-events";
 // The shell state: the open tab, the shared Entity account scope and the
 // Lumi guide progress kept in the app-scoped breeze document store.
 
@@ -144,6 +145,7 @@ export function guideFinish(): boolean {
   if (guide.value.done) {
     return false;
   }
+  countUsage(guide.value.step + 1 >= guideSteps ? "guide_done" : "guide_skip");
   guide.value = { step: guide.value.step, done: true };
   save();
   return true;

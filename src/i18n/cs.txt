@@ -350,5 +350,5 @@ report_size|Zkraťte hlášení na 32 kB.
 lumi_data|Vaše zpráva, až tři předchozí zprávy a nahrávky k přepisu. Lumi může také číst zde uložené návyky, záznamy, seznamy, historii cvičení a text deníku. Údaje se odešlou na server účtu a jeho modelu AI.
 usage_title|Vylepšit Inner Breeze
 usage_info|Co se odesílá?
-usage_description|Waozi dostává počty návštěv jednotlivých hlavních obrazovek pro zlepšení aplikace. Nezahrnují identifikátory účtu ani zařízení, osobní obsah ani zdravotní údaje.
+usage_description|Pro zlepšení aplikace dostává Waozi verzi a počty návštěv, návratů, kroků zpět, zahájení a ukončení cvičení, použití průvodce, změn nastavení, chyb, pádů a zpomalení. Bez ID, osobního obsahu a zdravotních záznamů.
 usage_accept|Zapnout

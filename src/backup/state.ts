@@ -1,3 +1,4 @@
+import { countUsage } from "../profile/usage-events";
 import { Platform } from "react-native";
 import { signal } from "ziran";
 import {
@@ -85,6 +86,7 @@ export function running() {
 }
 
 function end(message: string) {
+  if (message === "backup_failed") countUsage("backup_error");
   if (transfer >= 0) cancel(transfer);
   transfer = -1;
   writing?.stop();

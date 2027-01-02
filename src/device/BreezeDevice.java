@@ -1,6 +1,8 @@
 package xyz.waozi.inbe;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -9,6 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /** What Breeze asks of Android, apart from the services of Ziran. */
 public final class BreezeDevice {
     private final Context context;
+    private volatile String exitReason = "none";
     private final AtomicReference<Activity> window;
 
     public BreezeDevice(Context context, AtomicReference<Activity> window) {
@@ -21,6 +24,15 @@ public final class BreezeDevice {
             if ("platform".equals(request)) {
                 return "android";
             }
+            if ("usage-exit".equals(request)) {
+                return exitReason;
+            }
+            if (Build.VERSION.SDK_INT >= 30 && request.startsWith("usage-exit:")) {
+                final long after = Long.parseLong(request.substring("usage-exit:".length())) * 1000L;
+                exitReason = "pending";
+                new Thread(() -> exitReason = previousExit(after), "breeze-exit").start();
+                return "pending";
+            }
             if ("restart".equals(request)) {
                 return restart();
             }
@@ -31,6 +43,30 @@ public final class BreezeDevice {
             return "failed";
         }
         return "unknown";
+    }
+
+    // Only read the most recent exit of this app's main process. Never open its trace.
+    @android.annotation.TargetApi(30)
+    private String previousExit(long after) {
+        try {
+            ActivityManager manager = context.getSystemService(ActivityManager.class);
+            for (ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 8)) {
+                if (!context.getPackageName().equals(exit.getProcessName())) continue;
+                if (exit.getTimestamp() <= after) break;
+                switch (exit.getReason()) {
+                    case ApplicationExitInfo.REASON_CRASH:
+                    case ApplicationExitInfo.REASON_CRASH_NATIVE:
+                        return "crash";
+                    case ApplicationExitInfo.REASON_ANR:
+                        return "anr";
+                    default:
+                        return "none";
+                }
+            }
+        } catch (RuntimeException unavailable) {
+            return "none";
+        }
+        return "none";
     }
 
     /** The modes of 2.1.62; a split window or picture-in-picture refuses. */

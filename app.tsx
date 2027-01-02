@@ -1,4 +1,4 @@
-import { usageFrame } from "./src/profile/usage";
+import { usageFrame, usagePoll } from "./src/profile/usage";
 import { pollLumiAgreement } from "./src/shell/lumi";
 import { homeKey } from "./src/launch/keys";
 import { launchTarget } from "./src/launch/controls";
@@ -573,7 +573,8 @@ export function App() {
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
-        usageFrame(time, active === "profile" ? page.value : active);
+        usageFrame(time, active === "profile" ? page.value : active, practiceRunning(),
+          practiceScrollKey() === "practice-results");
         if (
           miniPlayer.value &&
           !picture() &&
@@ -605,6 +606,7 @@ export function App() {
             }
           );
         }
+        const pollStart = Date.now();
         lastShellPoll = time;
         polledTab = active;
         // Counted before the services read, so a later write is followed again.
@@ -666,6 +668,7 @@ export function App() {
         if (changed || lastShellChange < 0) {
           lastShellChange = time;
         }
+        usagePoll(time, Date.now() - pollStart);
         const due = shellDue(time);
         const next = Math.min(due, sideDue(time));
         if (changed || due <= time) {

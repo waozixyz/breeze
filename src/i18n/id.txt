@@ -350,5 +350,5 @@ report_size|Persingkat laporan hingga 32 KB.
 lumi_data|Pesan Anda, hingga tiga pesan sebelumnya, dan rekaman yang ditranskripsikan. Lumi juga dapat membaca kebiasaan, catatan, daftar, riwayat latihan, dan teks buku harian di perangkat ini. Data dikirim ke server akun dan model AI-nya.
 usage_title|Bantu tingkatkan Inner Breeze
 usage_info|Apa yang dikirim?
-usage_description|Waozi menerima jumlah kunjungan ke setiap layar utama untuk meningkatkan aplikasi. ID akun dan perangkat, konten pribadi, serta catatan kesehatan tidak disertakan.
+usage_description|Untuk memperbaiki aplikasi, Waozi menerima versi dan jumlah kunjungan, kunjungan ulang, langkah mundur, latihan dimulai dan diakhiri, penggunaan panduan, perubahan setelan, kesalahan, aplikasi tertutup paksa dan pelambatan. Tanpa ID, konten pribadi atau catatan kesehatan.
 usage_accept|Aktifkan

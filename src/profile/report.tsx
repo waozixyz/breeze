@@ -1,3 +1,4 @@
+import { countUsage } from "../profile/usage-events";
 import { randomId, signal, viewport } from "ziran";
 import { sha256 } from "ziran/crypto/sha256";
 import { encodeUtf8 } from "ziran/text/utf8";
@@ -66,7 +67,10 @@ export function reportFrame(): boolean {
   if (response.state === "done" && response.text === id) {
     edit("");
     status.value = "report_sent";
-  } else status.value = "report_failed";
+  } else {
+    countUsage("report_error");
+    status.value = "report_failed";
+  }
   return true;
 }
 
