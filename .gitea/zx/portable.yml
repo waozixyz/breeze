@@ -1,0 +1,37 @@
+name: Inner Breeze ZX
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: breeze-zx-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  image:
+    if: github.repository == 'waozi/breeze' && github.ref == 'refs/heads/master' && !github.event.deleted
+    runs-on: build-native-breeze
+    timeout-minutes: 45
+    env:
+      MAKEFLAGS: -j2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile the portable application with the locked SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH=/usr/local/lib/gitea-native/sdk/node-v22.23.5/bin:/usr/lib/llvm-18/bin:$PATH
+          bash release/source.sh --zx
+          cd "$RUNNER_TEMP/sdk/ziran/ziran"
+          bash ../../waozi/breeze/release/prepare.sh --zx
+          npm ci --prefer-offline --no-audit --no-fund
+          cd ../../waozi/breeze
+          ../../ziran/ziran/ziran build app.tsx --target zx -o "$RUNNER_TEMP/breeze.zx"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: breeze-zx
+          path: ${{ runner.temp }}/breeze.zx
+          if-no-files-found: error
+          retention-days: 7

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Cache the SDK and the independent application revisions required by Breeze.
 set -euo pipefail
-: "${RUNNER_TEMP:?GitHub runner required}"
+: "${RUNNER_TEMP:?Actions runner required}"
+case "$#:${1:-}" in 0:|1:--zx) ;; *) echo "Usage: $0 [--zx]" >&2; exit 2 ;; esac
 workspace="$RUNNER_TEMP/sdk"
 sdk="$workspace/ziran/ziran"
 revision=3dc46c391bbd5de06e34bbab2e255cc0639af877
@@ -64,11 +65,15 @@ for name, record in packages.items():
     else:
         raise ValueError(name)
 PY
-# Stop here, not deep inside a platform build, when the SDK cannot build them.
-python3 release/check-lock.py "$sdk" $(python3 -c "import json; print(' '.join('$sdk/modules/' + n.split('/')[1] for n in json.load(open('ziran.lock'))['packages'] if n.startswith('ziran/')))")
 # The cache excludes Breeze itself. Always package the triggering commit.
 app="$workspace/waozi/breeze"
 mkdir -p "$app"
+if [ "${1:-}" = --zx ]; then
+    git archive HEAD | tar -x -C "$app"
+    exit 0
+fi
+# Stop here, not deep inside a platform build, when the SDK cannot build them.
+python3 release/check-lock.py "$sdk" $(python3 -c "import json; print(' '.join('$sdk/modules/' + n.split('/')[1] for n in json.load(open('ziran.lock'))['packages'] if n.startswith('ziran/')))")
 trap 'rm -rf -- "$app"' EXIT
 git archive HEAD | tar -x -C "$app"
 # The release archive unpacks to the ziran/ziran and waozi layout the release scripts resolve.
