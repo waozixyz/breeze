@@ -348,3 +348,7 @@ report_failed|Envío sin confirmar. Vuelve a intentarlo.
 report_connect|Conecta tu cuenta para enviar.
 report_size|Reduce el informe a 32 KB.
 lumi_data|Tu mensaje, hasta tres mensajes anteriores y las grabaciones que transcribas. Lumi también puede consultar hábitos, registros, listas, historial de prácticas y textos del diario guardados en este dispositivo. Se enviarán al servidor de tu cuenta y a su modelo de IA.
+usage_title|Mejorar Inner Breeze
+usage_info|¿Qué se envía?
+usage_description|Waozi recibe el número de visitas a cada pantalla principal para mejorar la app. No se incluyen identificadores de cuenta o dispositivo, contenido personal ni datos de salud.
+usage_accept|Activar

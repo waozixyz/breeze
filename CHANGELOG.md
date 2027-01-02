@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Control screen visit statistics with Improve Inner Breeze in your profile.
 - Exercise progress saves locally while offline. Results keeps Discard available and background sync retries stay quiet.
 - Sun Salutation keeps the mat fixed in three 3D scenes, with smoother arm, knee and toe movements.
 - Lumi works online without signing in. The agreement shows guest usage and no longer offers custom servers. Sent messages wrap normally on wide screens.

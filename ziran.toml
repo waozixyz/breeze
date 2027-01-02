@@ -26,13 +26,13 @@ ui = true
 
 [dependencies]
 "waozi/apps" = "b88f2c6bb3ae1896af73c2f8177e5c22b39abb4a"
-"waozi/diary" = "48cc2784b988916364b47313e14983cd0b8708be"
-"waozi/entity" = "fef733f9ee32941d35edd4d321baf5058ef68bee"
+"waozi/diary" = "6fa23249679d9bbd2f3a64f2bcbde0195741ecf4"
+"waozi/entity" = "a88294ac23f7a328969b8132b6701f11878b806c"
 "waozi/grants" = "bf0146d2bd0c4685f6e48ac5044b91f7992e282a"
-"waozi/habits" = "4a1ffd18f414b456833c5aac96772536e6a8be7e"
-"waozi/lists" = "cbea93d1dd916fd485fda5ad4d135043461238f5"
+"waozi/habits" = "d5352fc7e0ecdf11d86b076a9c59656d73808c77"
+"waozi/lists" = "097905f0949c3536aca00baeeb517f2c147ee13c"
 "waozi/lumi" = "f0628f93c128303d7f91a7ed9b4b753cf6b926d2"
-"waozi/practice" = "68c6431930cea1e27a916a2aba0f582b79184f30"
+"waozi/practice" = "915d368f92bce720ab70f8efdc0600e32bb374ce"
 "ziran/app" = "3bdeacced203c5457c2e40cb97b7bf3c39714ae7"
 "ziran/argon2id" = "796d879c315f8d7b56d80fb6644273b0e9402aca"
 "ziran/assets" = "4ad56c2b1acb5caa5717dd92d308a85a4ae99238"

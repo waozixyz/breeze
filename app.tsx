@@ -1,3 +1,4 @@
+import { usageFrame } from "./src/profile/usage";
 import { pollLumiAgreement } from "./src/shell/lumi";
 import { homeKey } from "./src/launch/keys";
 import { launchTarget } from "./src/launch/controls";
@@ -572,6 +573,7 @@ export function App() {
         // Runners, audio and text input have their own callbacks. Once the
         // shell is ready, poll its background services independently of vsync.
         const active = tab.value;
+        usageFrame(time, active === "profile" ? page.value : active);
         if (
           miniPlayer.value &&
           !picture() &&

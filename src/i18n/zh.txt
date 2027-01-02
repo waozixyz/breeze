@@ -348,3 +348,7 @@ report_failed|未确认送达，请重试。
 report_connect|请先连接账号再发送。
 report_size|请将报告缩短至 32 KB 以内。
 lumi_data|你的消息、最多三条之前的消息及需要转写的录音。为了回答问题，Lumi 还可以读取此设备上保存的习惯、打卡、列表、练习记录和日记文字。这些数据会发送给账号服务器及其 AI 模型。
+usage_title|帮助改进 Inner Breeze
+usage_info|会发送什么？
+usage_description|为改进应用，Waozi 会收到各主要页面的访问次数。不包含账号或设备标识符、个人内容或健康记录。
+usage_accept|开启
