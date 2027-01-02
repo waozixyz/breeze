@@ -46,9 +46,23 @@ jobs:
           bash ../../waozi/breeze/release/prepare.sh meson ninja-build nasm lld libavif-dev xvfb xauth libasound2-dev libpulse-dev libsecret-1-dev libsamplerate0-dev libsndfile1-dev libogg-dev libvorbis-dev libopusfile-dev
           npm ci --prefer-offline --no-audit --no-fund
           make -j2 build/ziran-compile build/ziran-run build/ziran-ui
+      - name: Cache the Linux test host libraries
+        uses: actions/cache@v4
+        id: native
+        with:
+          path: |
+            ${{ runner.temp }}/packaging/crypto
+            ${{ runner.temp }}/packaging/crypto.sha256
+          key: verify-linux-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('release/linux-deps.sh', 'release/prepare.sh') }}
+      - name: Prepare the release versions of OpenSSL and WebSocket curl
+        env:
+          BREEZE_LINUX_DEPS_HIT: ${{ steps.native.outputs.cache-hit }}
+        run: bash release/linux-deps.sh
       - name: Type-check and test the portable application
         working-directory: ${{ runner.temp }}/verify/waozi/breeze
         run: |
+          export PKG_CONFIG_PATH="$RUNNER_TEMP/packaging/crypto/lib/pkgconfig"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/packaging/crypto/lib"
           python3 ../../ziran/ziran/tools/check-installed-types.py tsconfig.json
           ../../ziran/ziran/node_modules/.bin/tsc -p tsconfig.web.json
           ../../ziran/ziran/ziran check app.tsx
