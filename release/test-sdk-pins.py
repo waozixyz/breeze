@@ -69,9 +69,14 @@ class ReleaseToolchain(unittest.TestCase):
 class ReleaseModules(unittest.TestCase):
     def test_locked_sources(self):
         modules = required_modules(SDK, REVISION, PACKAGES)
-        self.assertEqual(set(modules), {'ip'} | {n[6:] for n in PACKAGES if n.startswith('ziran/')})
+        self.assertEqual(set(modules), {'ip', 'avif'} | {n[6:] for n in PACKAGES if n.startswith('ziran/')})
         self.assertIn('sql', modules)
         self.assertIn('sqlite', modules)
+
+    def test_missing_host_source_pin(self):
+        with patch('sdk_pins.module_pins', return_value={'ziran/ip': '1' * 40}):
+            with self.assertRaisesRegex(ValueError, 'host module avif'):
+                required_modules(SDK, REVISION, {})
 
     def test_reject_unreproducible_sources(self):
         for name, change in [('ziran/sql', {'commit': '0' * 40}),

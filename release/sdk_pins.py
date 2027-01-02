@@ -45,8 +45,11 @@ def module_pins(sdk, revision):
 
 def required_modules(sdk, revision, packages):
     pins = module_pins(sdk, revision)
-    # The SDK HTML host includes modules/ip/ip.h outside the app graph.
-    modules = {'ip'}
+    # The SDK's HTML and X11 hosts compile these outside the app graph.
+    modules = {'ip', 'avif'}
+    for module in sorted(modules):
+        if 'ziran/' + module not in pins:
+            raise ValueError(f'SDK {revision} lacks the required host module {module}')
     for name, record in packages.items():
         if (not record.get('source') or record.get('local')
                 or not re.fullmatch(r'[0-9a-f]{40}', record.get('commit', ''))):

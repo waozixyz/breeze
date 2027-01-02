@@ -43,15 +43,17 @@ jobs:
       - name: Prepare the pinned compiler and app dependencies
         working-directory: ${{ runner.temp }}/verify/ziran/ziran
         run: |
-          bash ../../waozi/breeze/release/prepare.sh meson ninja-build nasm lld libasound2-dev libpulse-dev libsecret-1-dev libsamplerate0-dev libsndfile1-dev libogg-dev libvorbis-dev libopusfile-dev
+          bash ../../waozi/breeze/release/prepare.sh meson ninja-build nasm lld libavif-dev xvfb xauth libasound2-dev libpulse-dev libsecret-1-dev libsamplerate0-dev libsndfile1-dev libogg-dev libvorbis-dev libopusfile-dev
           npm ci --prefer-offline --no-audit --no-fund
-          make -j2 build/ziran-compile build/ziran-run
+          make -j2 build/ziran-compile build/ziran-run build/ziran-ui
       - name: Type-check and test the portable application
         working-directory: ${{ runner.temp }}/verify/waozi/breeze
         run: |
           python3 ../../ziran/ziran/tools/check-installed-types.py tsconfig.json
           ../../ziran/ziran/node_modules/.bin/tsc -p tsconfig.web.json
           ../../ziran/ziran/ziran check app.tsx
-          ../../ziran/ziran/ziran run tests/shared-navigation.test.ts
+          unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
+          export XDG_DATA_HOME="$RUNNER_TEMP/navigation-data"
+          xvfb-run -a -s '-screen 0 1100x800x24 -nolisten tcp' ../../ziran/ziran/ziran run tests/shared-navigation.test.ts
           ../../ziran/ziran/ziran build app.tsx --target zx -o "$RUNNER_TEMP/breeze.zx"
           ../../ziran/ziran/ziran inspect "$RUNNER_TEMP/breeze.zx" >/dev/null
