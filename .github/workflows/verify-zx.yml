@@ -1,134 +1,57 @@
-name: Verify breeze ZX image
+name: Verify Inner Breeze
 on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
     inputs:
       revision:
         description: Expected master commit
         required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: verify-zx-${{ github.sha }}
-  cancel-in-progress: false
+  group: verify-zx-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
-    if: github.ref == 'refs/heads/master'
-    runs-on: build-native
+    if: github.server_url == 'https://github.com' && github.repository == 'waozixyz/breeze'
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       MAKEFLAGS: -j2
       HARMONY_DESKTOP_RECOVERY: '0'
     steps:
       - name: Require the requested master revision
+        if: github.event_name == 'workflow_dispatch'
         env:
-          EXPECTED: ${{ github.event.inputs.revision }}
-        run: test "$GITHUB_SHA" = "$EXPECTED"
+          EXPECTED: ${{ inputs.revision }}
+        run: test "$GITHUB_REF" = refs/heads/master && test "$GITHUB_SHA" = "$EXPECTED"
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/breeze
-          ref: ${{ github.sha }}
-          path: waozi/breeze
           persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      - uses: actions/setup-node@v4
         with:
-          github-server-url: https://git.waozi.xyz
-          repository: ziran/ziran
-          ref: 95921e88aa10e9d48cf4fb85e6ffed612b4429b1
-          path: ziran/ziran
-          persist-credentials: false
-          submodules: true
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/apps
-          ref: 59e58a7ba1b9c7caac0f7cedd80c395fb4baa534
-          path: waozi/apps
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/diary
-          ref: 94690523efabc919b0773227acc90c4c45a6f125
-          path: waozi/diary
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/entity
-          ref: 98765f7a80b5bc42dbf96cb85ecad18f343aa206
-          path: waozi/entity
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/grants
-          ref: dcf9d9bd974bf7f4f3e63f8c2e39c2289f8d70bf
-          path: waozi/grants
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/habits
-          ref: 1b162aafa3e8fdb851eef2cc421fc7c716172213
-          path: waozi/habits
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/lists
-          ref: 39cb3bfeef6f8a04337f7a1ef9322bd0894e1652
-          path: waozi/lists
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/lumi
-          ref: ce814f8a94839bb05898039f3ade61fb69f00b1e
-          path: waozi/lumi
-          persist-credentials: false
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        with:
-          github-server-url: https://git.waozi.xyz
-          repository: waozi/practice
-          ref: cdd34865ebbe244a40a1344a9a8f12bc26d6d52d
-          path: waozi/practice
-          persist-credentials: false
-      - name: Build Ziran and verify dependencies
-        working-directory: ziran/ziran
+          node-version: 22
+      - name: Resolve the locked release sources
         run: |
-          set -eu
-          echo /usr/local/lib/gitea-native/sdk/node-v22.23.5/bin >> "$GITHUB_PATH"
-          export PATH=/usr/local/lib/gitea-native/sdk/node-v22.23.5/bin:/usr/lib/llvm-18/bin:$PATH
-          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          bash release/source.sh
+          mkdir "$RUNNER_TEMP/verify"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$RUNNER_TEMP/verify"
+      - name: Prepare the pinned compiler and app dependencies
+        working-directory: ${{ runner.temp }}/verify/ziran/ziran
+        run: |
+          bash ../../waozi/breeze/release/prepare.sh meson ninja-build nasm lld libasound2-dev libpulse-dev libsecret-1-dev libsamplerate0-dev libsndfile1-dev libogg-dev libvorbis-dev libopusfile-dev
           npm ci --prefer-offline --no-audit --no-fund
-          sh modules/oqs/prepare.sh
           make -j2 build/ziran-compile build/ziran-run
-          cd ../../waozi/breeze
-          git diff --exit-code -- ziran.lock
-          lock_hash=$(git hash-object ziran.lock)
-          python3 - <<'PY'
-          import json, pathlib, re, subprocess
-          lock = json.loads(pathlib.Path('ziran.lock').read_text())
-          for name, source in lock['sources'].items():
-              revision = lock['packages'][name]['commit']
-              assert re.fullmatch('[0-9a-f]{40}', revision)
-              assert pathlib.Path(source).resolve() == pathlib.Path('../..',name.replace('ziran/', 'ziran/ziran/modules/')).resolve()
-              git = ['git','-C',source]
-              actual = subprocess.check_output(git + ['rev-parse', 'HEAD'], text=True).strip()
-              if actual != revision:
-                  raise SystemExit(f'{name} checkout {actual} differs from lock {revision}')
-          PY
-          ../../ziran/ziran/ziran install
-          test "$(git hash-object ziran.lock)" = "$lock_hash"
-      - name: Compile, inspect and test the portable application
-        working-directory: waozi/breeze
+      - name: Type-check and test the portable application
+        working-directory: ${{ runner.temp }}/verify/waozi/breeze
         run: |
-          set -eu
           python3 ../../ziran/ziran/tools/check-installed-types.py tsconfig.json
           ../../ziran/ziran/node_modules/.bin/tsc -p tsconfig.web.json
           ../../ziran/ziran/ziran check app.tsx
           ../../ziran/ziran/ziran run tests/shared-navigation.test.ts
-          ../../ziran/ziran/ziran build app.tsx --target zx01 -o "$RUNNER_TEMP/breeze.zx"
+          ../../ziran/ziran/ziran build app.tsx --target zx -o "$RUNNER_TEMP/breeze.zx"
           ../../ziran/ziran/ziran inspect "$RUNNER_TEMP/breeze.zx" >/dev/null
-          sha256sum "$RUNNER_TEMP/breeze.zx"
